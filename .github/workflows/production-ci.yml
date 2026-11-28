@@ -8,11 +8,23 @@
 # test, and Trivy image scan. Every job fails closed: a failing step fails
 # the job, and downstream jobs that need it do not run.
 #
-# Status 2026-11-27 (v22, Agent D): this workflow has NEVER run on GitHub
-# — there is no GitHub remote for this repository in this environment, so
-# no run ID or link exists. It is validated by reading only (no actionlint
-# or yamllint binary exists here). Do NOT claim a green GitHub run until
-# one has actually happened on a connected runner with a remote.
+# Status 2026-11-28 (CI fix, run #6): this workflow HAS now run on GitHub
+# (public repo ewhisktennesse/aletheia-proofos-commons). Six runs by
+# 2026-11-28: run #1 failed, runs #2-#5 were cancelled by the concurrency
+# group, run #6 (head 2ad3a3a4, id 46112357097) failed — the docker job
+# failed at setup ("Set up job": failure, the job's only step) with
+# "Unable to resolve action aquasecurity/trivy-action@0.33.1, unable to
+# find version 0.33.1". The bare tag 0.33.1 does not exist upstream: tags
+# migrated to the `v` prefix and only bare 0.35.0 was retained, so
+# `v0.33.1` exists but `0.33.1` does not. This revision pins
+# trivy-action@v0.36.0 (latest stable, verified via the GitHub API
+# 2026-11-28) and fixes the further docker-job defects found by reading
+# the job against the repo: required compose secrets were unset, the
+# compose stack was never bootstrapped (no roles/migrations, no init, no
+# key service), the Trivy-scanned :sha image was not the :22.0.0 image
+# compose runs, and the runtime smoke test needs dist/ which the job
+# never built. No green GitHub run exists yet — do NOT claim one until a
+# run passes on a connected runner.
 #
 # v22 changes: `test:integration` and `test:security` are separate jobs
 # (they were folded into the single suite before); the offline
@@ -95,6 +107,14 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      - name: Install SoftHSM2 and OpenSC (key-service tests)
+        # tests/unit/key-service.test.ts provisions a REAL SoftHSM2 token
+        # via softhsm2-util / pkcs11-tool and signs through
+        # /usr/lib/softhsm/libsofthsm2.so. None of these are preinstalled
+        # on ubuntu-latest (CI run #6: all 5 key-service tests failed with
+        # "spawnSync softhsm2-util ENOENT"). No test is skipped when they
+        # are absent — the hook fails closed — so install them here.
+        run: sudo apt-get update && sudo apt-get install -y softhsm2 opensc
       - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
       - name: Unit tests
@@ -131,6 +151,13 @@ jobs:
           cache: npm
       - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
+      - name: Build
+        # db:migrate imports dist/src/server/db/postgres.js and exits 2
+        # when dist/ is missing (scripts/db-migrate.mjs). A fresh checkout
+        # has no dist/ (gitignored), and jobs do not share the build job's
+        # workspace, so build here before migrating. (CI run #6 failed
+        # here with exit 2.)
+        run: npm run build
       - name: Create Postgres roles and apply migrations
         # Roles + migrations must exist before the integration suite runs.
         # The app URL above uses the app role; the migrator URL uses the
@@ -169,6 +196,30 @@ jobs:
     needs: build
     permissions:
       contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aletheia_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+        ports:
+          - 5432:5432
+    env:
+      # The adversarial / fail-closed / fault-injection suites execute
+      # protected actions, and the release gate is PG-only: without this
+      # URL the harness boots on SQLite, the gate answers 503
+      # POSTGRES_GATE_UNAVAILABLE, and the PG-only assertions fail (CI
+      # run #6). The tests are NOT weakened to pass on SQLite — this job
+      # gets the same real Postgres service as test-integration. Only
+      # the superuser URL is needed here: no security-scope test reads
+      # ALETHEIA_TEST_POSTGRES_APP_URL.
+      ALETHEIA_TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/aletheia_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -180,6 +231,34 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
+      - name: Build
+        # db:migrate below imports dist/ and exits 2 without it, so the
+        # build runs BEFORE the bootstrap (not, as in test-integration,
+        # only inside the test step that follows it).
+        run: npm run build
+      - name: Create Postgres roles and apply migrations
+        # Same bootstrap as test-integration. The harness drops the
+        # public schema for every test env and the app re-migrates, and
+        # migration 008 references the aletheia_app role, so the roles
+        # must exist before any test boots: without this step the PG
+        # suites fail with 'Postgres migrations failed (role
+        # "aletheia_app" does not exist)'. Passwords here are CI-only
+        # throwaway values for a disposable service container, never
+        # real credentials. roles.sql runs TWICE by design: its GRANT
+        # block assumes the tables already exist, so pass 1 creates the
+        # roles, db:migrate creates the tables, and pass 2 applies the
+        # grants (see migrations/pg/roles.sql).
+        run: |
+          set -euo pipefail
+          SUPER="postgres://postgres:postgres@127.0.0.1:5432/aletheia_test"
+          MIGRATOR="postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres \
+            -f migrations/pg/roles.sql
       - name: Security tests (adversarial + fail-closed + tamper)
         run: npm run test:security
       - name: Python verifier tests
@@ -191,6 +270,36 @@ jobs:
     needs: build
     permissions:
       contents: read
+    # The release gate is Postgres-only since the v21 cutover
+    # (src/server/proofspine/execution.ts: requirePgGate fails closed with
+    # 503 POSTGRES_GATE_UNAVAILABLE when no gate is attached, and
+    # openAppAsync attaches it only for a Postgres store). On the SQLite
+    # server the gate-preview call fails, the action page shows a load
+    # error instead of "Not releasable yet.", and workflow.e2e.mjs times
+    # out waiting for that text (exit 1). So this job needs the same
+    # throwaway Postgres service as test-integration, and the e2e server
+    # must be told to use it via ALETHEIA_E2E_POSTGRES_URL
+    # (tests/e2e/e2e-server.mjs: Postgres mode drops/recreates schema
+    # public and attaches the production gate). The URL uses the
+    # superuser on purpose: the e2e server drops schema public, which
+    # the migrator/app roles do not own. CI-only throwaway password for
+    # a disposable service container, never a real credential.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aletheia_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+        ports:
+          - 5432:5432
+    env:
+      ALETHEIA_E2E_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/aletheia_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -218,6 +327,11 @@ jobs:
           cache: npm
       - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
+      - name: Install SoftHSM2 and OpenSC (key-service tests)
+        # The coverage run executes the full suite, including
+        # tests/unit/key-service.test.ts, which provisions a real SoftHSM2
+        # token (see the same step in the test-unit job).
+        run: sudo apt-get update && sudo apt-get install -y softhsm2 opensc
       - name: Coverage (server/core >=90% line, >=80% branch; client >=80% line)
         run: |
           npm run build
@@ -289,15 +403,186 @@ jobs:
     needs: build
     permissions:
       contents: read
+    env:
+      # CI-only throwaway values for the disposable compose stack. The
+      # compose file fails closed (${VAR:?…}) when ALETHEIA_PG_APP_PASSWORD,
+      # KEY_SERVICE_TOKEN or KEY_SERVICE_KEY_ID are unset, so they must be
+      # set before any `docker compose` command runs; none of these is a
+      # real credential. KEY_SERVICE_URL / KEY_SERVICE_TOKEN /
+      # KEY_SERVICE_KEY_ID are NOT set here: the key-service step writes
+      # the real values to $GITHUB_ENV after the service starts (its port
+      # is ephemeral).
+      ALETHEIA_PG_APP_PASSWORD: ci-app-password
+      ALETHEIA_PG_MIGRATOR_PASSWORD: ci-migrator-password
+      ALETHEIA_PG_AUDITOR_PASSWORD: ci-auditor-password
+      POSTGRES_PASSWORD: ci-postgres-password
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ci-keycloak-password
+      # Password for the first admin created by `aletheia init`. Supplied
+      # (rather than generated) so init does not print a password into the
+      # CI log; the admin must still replace it at first sign-in.
+      ALETHEIA_ADMIN_PASSWORD: ci-admin-password
+      # TEST-ONLY SoftHSM PINs, same values as tests/unit/key-service.test.ts.
+      KEY_SERVICE_PIN: "4242"
+      KEY_SERVICE_SO_PIN: "4343"
+      # CI-only compose override (written by the job, see below): lets the
+      # app container reach the host-side key service via
+      # host.docker.internal, and publishes Postgres on 127.0.0.1:5432 so
+      # the runner-side psql / db:migrate steps can reach it.
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        # dist/ is required by three later steps in THIS job: the runtime
+        # smoke test copies dist/ out of the checkout, db:migrate imports
+        # dist/, and the key-service launcher imports dist/. The job
+        # previously never built, so the smoke test could not run.
+        run: npm run build
+      - name: Install SoftHSM2 (key-service PKCS#11 token)
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends softhsm2 opensc
       - name: Build image
-        run: docker build -t aletheia-proofos-commons:${{ github.sha }} .
+        # Tag BOTH names: the :sha tag the Trivy step scans and the
+        # :22.0.0 tag the compose file runs (image: ...:22.0.0). The job
+        # previously built only :sha and then ran `compose up --build`,
+        # which rebuilt a second, unscanned :22.0.0 image. Both tags here
+        # are the same image ID, and `up` below runs WITHOUT --build.
+        run: docker build -t aletheia-proofos-commons:${{ github.sha }} -t aletheia-proofos-commons:22.0.0 .
+      - name: Write CI compose override
+        run: |
+          cat > docker-compose.ci.yml <<'EOF'
+          # CI-only override, generated by the docker job in Production CI.
+          # Not part of the product: it exists only so the CI stack can run.
+          #   aletheia extra_hosts: the key service runs on the runner host,
+          #     so the app container reaches it as host.docker.internal.
+          #   postgres ports: publishes Postgres on 127.0.0.1:5432 so the
+          #     runner-side psql / db:migrate bootstrap steps can reach it
+          #     (the product compose file publishes no Postgres port).
+          services:
+            aletheia:
+              extra_hosts:
+                - "host.docker.internal:host-gateway"
+            postgres:
+              ports:
+                - "127.0.0.1:5432:5432"
+          EOF
+          cat docker-compose.ci.yml
+      - name: Provision SoftHSM token and Ed25519 key
+        # Same provisioning as tests/unit/key-service.test.ts (fresh token
+        # + Ed25519 keypair via softhsm2-util / pkcs11-tool), in a temp
+        # directory that dies with the runner. TEST-ONLY PINs (job env).
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/softhsm/tokens"
+          cat > "$RUNNER_TEMP/softhsm/softhsm2.conf" <<EOF
+          directories.tokendir = $RUNNER_TEMP/softhsm/tokens
+          objectstore.backend = file
+          log.level = ERROR
+          slots.phantom = false
+          slots.removable = false
+          EOF
+          echo "SOFTHSM2_CONF=$RUNNER_TEMP/softhsm/softhsm2.conf" >> "$GITHUB_ENV"
+          INIT_OUT="$(softhsm2-util --init-token --slot 0 --label ci-key-token --pin "$KEY_SERVICE_PIN" --so-pin "$KEY_SERVICE_SO_PIN")"
+          echo "$INIT_OUT"
+          SLOT="$(echo "$INIT_OUT" | grep -oE 'slot [0-9]+' | grep -oE '[0-9]+')"
+          test -n "$SLOT"
+          echo "KEY_SERVICE_SLOT=$SLOT" >> "$GITHUB_ENV"
+          pkcs11-tool --module /usr/lib/softhsm/libsofthsm2.so --slot "$SLOT" --login --pin "$KEY_SERVICE_PIN" --keypairgen --key-type EC:edwards25519 --usage-sign --label ci-key --id 01
+      - name: Start the key service on the host
+        # The app refuses to start in production without a key service
+        # (NODE_ENV=production is baked into the image; a file keystore is
+        # refused), and the compose file's KEY_SERVICE_URL default is
+        # http://127.0.0.1:0 — no service. Start the repo's real key
+        # service (src/server/crypto/key-service.ts) from dist/ in the
+        # background; it binds an ephemeral 127.0.0.1 port. The launcher
+        # records the URL (rewritten to host.docker.internal for the app
+        # container), bearer token and key id for the later steps.
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ci-key-service.mjs" <<'EOF'
+          // CI-only key-service launcher (see the "Start the key service"
+          // step). Provisions nothing: the token/keypair already exist.
+          // Starts the repo's real key service from ./dist, records its
+          // URL/key/token for later steps, then stays alive until the job
+          // ends (the runner is discarded, so no stop step is needed).
+          import { appendFileSync } from "node:fs";
+          const workspace = process.env.GITHUB_WORKSPACE;
+          const { startKeyService } = await import(`${workspace}/dist/src/server/crypto/key-service.js`);
+          const handle = await startKeyService({
+            libraryPath: "/usr/lib/softhsm/libsofthsm2.so",
+            slot: Number(process.env.KEY_SERVICE_SLOT),
+            pin: process.env.KEY_SERVICE_PIN,
+            keyLabel: "ci-key",
+            providerModulePath: `${workspace}/dist/src/server/crypto/pkcs11-cli-provider.js`,
+          });
+          const out = process.env.KEY_SERVICE_ENV_FILE;
+          appendFileSync(out, `KEY_SERVICE_URL=${handle.url.replace("127.0.0.1", "host.docker.internal")}\n`);
+          appendFileSync(out, `KEY_SERVICE_HEALTH_URL=${handle.url}\n`);
+          appendFileSync(out, `KEY_SERVICE_TOKEN=${handle.authToken}\n`);
+          appendFileSync(out, `KEY_SERVICE_KEY_ID=${handle.keyId}\n`);
+          console.log(`key service up: ${handle.url} keyId=${handle.keyId}`);
+          await new Promise(() => {});
+          EOF
+          export KEY_SERVICE_ENV_FILE="$RUNNER_TEMP/key-service.env"
+          rm -f "$KEY_SERVICE_ENV_FILE"
+          node "$RUNNER_TEMP/ci-key-service.mjs" > "$RUNNER_TEMP/key-service.log" 2>&1 &
+          for i in $(seq 1 30); do
+            test -f "$KEY_SERVICE_ENV_FILE" && break || sleep 1
+          done
+          test -f "$KEY_SERVICE_ENV_FILE" || { cat "$RUNNER_TEMP/key-service.log"; exit 1; }
+          cat "$KEY_SERVICE_ENV_FILE" >> "$GITHUB_ENV"
+          # shellcheck disable=SC1090
+          source "$KEY_SERVICE_ENV_FILE"
+          for i in $(seq 1 30); do
+            curl -fsS "$KEY_SERVICE_HEALTH_URL/health" && break || sleep 1
+          done
+          curl -fsS "$KEY_SERVICE_HEALTH_URL/health"
       - name: Validate compose file
         run: docker compose --profile keycloak --profile mailpit config --quiet
-      - name: Compose up (app + Postgres + Keycloak + Mailpit)
+      - name: Compose up (Postgres only, for the database bootstrap)
         run: |
-          docker compose --profile keycloak --profile mailpit up -d --build
+          docker compose up -d postgres
+          docker compose ps
+          for i in $(seq 1 30); do
+            docker compose exec -T postgres pg_isready -U postgres -d aletheia && break || sleep 2
+          done
+          docker compose exec -T postgres pg_isready -U postgres -d aletheia
+      - name: Bootstrap Postgres roles and migrations
+        # The compose postgres starts empty: no aletheia_app role, no
+        # tables, and ALETHEIA_PG_AUTO_MIGRATE=0, so the app would refuse
+        # to start ("schema_migrations is empty"). Same two-pass pattern
+        # as the test-integration job (roles pass 1, migrations as
+        # migrator, roles pass 2 for the GRANT block).
+        run: |
+          set -euo pipefail
+          SUPER="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432/aletheia"
+          MIGRATOR="postgres://aletheia_migrator:${ALETHEIA_PG_MIGRATOR_PASSWORD}@127.0.0.1:5432/aletheia"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password="$ALETHEIA_PG_APP_PASSWORD" -v migrator_password="$ALETHEIA_PG_MIGRATOR_PASSWORD" -v auditor_password="$ALETHEIA_PG_AUDITOR_PASSWORD" \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password="$ALETHEIA_PG_APP_PASSWORD" -v migrator_password="$ALETHEIA_PG_MIGRATOR_PASSWORD" -v auditor_password="$ALETHEIA_PG_AUDITOR_PASSWORD" \
+            -f migrations/pg/roles.sql
+      - name: Initialise the deployment
+        # `serve` on a fresh /data volume fails closed: KeyStore.open
+        # throws "No keyset found ... Run aletheia init first", so the app
+        # can never become healthy without init. Init creates the release
+        # signing key and signs keys.initialized via the key service.
+        # Runs in a one-off container on the shared aletheia-data volume.
+        run: docker compose run --rm aletheia init --admin-email admin@ci.invalid
+      - name: Compose up (app + Postgres + Keycloak + Mailpit)
+        # No --build: the prebuilt :22.0.0 image is used (same image ID as
+        # the :sha tag the Trivy step scans).
+        run: |
+          docker compose --profile keycloak --profile mailpit up -d
           docker compose ps
       - name: Wait for app health
         run: |
@@ -308,7 +593,7 @@ jobs:
       - name: Runtime smoke test (layout + release flow, no Docker)
         run: node scripts/runtime-smoke.mjs
       - name: Trivy image scan (0 unresolved critical/high)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: aletheia-proofos-commons:${{ github.sha }}
           format: table
@@ -317,7 +602,7 @@ jobs:
           ignore-unfixed: true
       - name: Compose logs on failure
         if: failure()
-        run: docker compose logs --tail=200
+        run: docker compose --profile keycloak --profile mailpit logs --tail=200
       - name: Compose down
         if: always()
         run: docker compose --profile keycloak --profile mailpit down -v
