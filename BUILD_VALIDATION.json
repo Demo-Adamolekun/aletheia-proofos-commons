@@ -382,7 +382,7 @@
  "validator": "validation + packaging agent (final step)",
  "version": "22.0.0",
  "weighted_scores": {
-  "delta": 0.74,
+  "delta": 0.86,
   "framework": "Architecture 12%, Code quality 10%, Authorization+security 15%, Crypto+verification 10%, Functional completeness 10%, Deployment 12%, Testing 12%, Database 6%, UX+accessibility 5%, Open-source governance 5%, Public interest 3%",
   "note": "No category is 10/10. Every category has material unresolved deficiencies (see V21_TO_V22_ENGINEERING_AUDIT.md section 7).",
   "v21": {
@@ -405,13 +405,13 @@
    "code_quality": 8.5,
    "crypto_verification": 8.5,
    "database": 8.5,
-   "deployment": 7.5,
+   "deployment": 8.0,
    "functional_completeness": 8.5,
    "open_source_governance": 8.5,
    "public_interest": 8.5,
-   "testing": 8.0,
+   "testing": 8.5,
    "ux_accessibility": 7.5,
-   "weighted_overall": 8.27
+   "weighted_overall": 8.39
   },
   "deployment": 8.0,
   "testing": 8.5
