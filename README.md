@@ -100,7 +100,7 @@ same Dockerfile **was** built via Podman (image
 image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
 that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
 suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
-each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/ewhisktennesse/aletheia-proofos-commons/actions). The latest run checked here (#9, 28 November 2026, commit `f17e11a`) failed with 5 passed, 3 failed, 2 skipped — unit and security tests pass; integration tests, browser end-to-end, and Docker still fail. No green run yet. Typecheck, the build, the full suite, and
+each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/ewhisktennesse/aletheia-proofos-commons/actions). The latest run checked here (#14, 28 November 2026, commit `48e2beb`) failed with 5 passed, 3 failed, 2 skipped — unit and security tests pass; integration tests, browser end-to-end, and Docker still fail. No green run yet. Typecheck, the build, the full suite, and
 the Postgres tests ran and passed during validation
 (see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
 up` and CI must still pass on a standard host before any production
