@@ -55,8 +55,35 @@ BEGIN
   END IF;
 END $$;
 
--- The migrator owns the schema; the app only uses it.
+-- The migrator OWNS the schema; the app only uses it.
 -- (Run as the database owner / superuser.)
+-- PostgreSQL 15+ creates schema public owned by the database owner
+-- (pg_database_owner), NOT by any role this file creates, and the
+-- GRANT USAGE, CREATE below is not ownership: DROP SCHEMA public —
+-- the hermetic reset the test harness (tests/helpers/harness.ts,
+-- startTestEnv) and the e2e server (tests/e2e/e2e-server.mjs) run as
+-- aletheia_migrator — fails with 42501 "must be owner of schema
+-- public" without this transfer. CI integration runs #12/#14/#16
+-- failed exactly this way (125 of 279 tests). Transferring ownership
+-- does not widen the app role (unchanged: USAGE only) and does not
+-- touch the 008 hardening revokes; the migrator already owns every
+-- table the migrations create and is the trusted DDL role. Idempotent
+-- and order-safe: re-running this file (pass 2, after migrations)
+-- sets the same owner again.
+ALTER SCHEMA public OWNER TO aletheia_migrator;
+-- CREATE SCHEMA needs CREATE on the database itself (the database
+-- owner holds it by default): ownership alone is NOT enough — the
+-- CREATE half of the reset then fails with 42501 "permission denied
+-- for database" (verified locally 2026-11-28: DROP succeeded, CREATE
+-- failed, and the multi-statement reset rolled back). The grant
+-- targets only the database this file is applied to
+-- (current_database()); it lets the migrator create schemas in a
+-- database whose tables it already fully controls, and nothing else.
+-- Idempotent; re-running is a no-op.
+DO $$
+BEGIN
+  EXECUTE format('GRANT CREATE ON DATABASE %I TO aletheia_migrator', current_database());
+END $$;
 GRANT USAGE, CREATE ON SCHEMA public TO aletheia_migrator;
 GRANT USAGE ON SCHEMA public TO aletheia_app;
 GRANT USAGE ON SCHEMA public TO aletheia_auditor;
