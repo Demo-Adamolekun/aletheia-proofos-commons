@@ -200,6 +200,21 @@ dependencies; `npm ci` is the reproducible path. Postgres tests need
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) and
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
+**Key revocation and tampered evidence.** Revocation is a signed, dated
+Ed25519 list (`src/server/crypto/revocation.ts`); revoking a key invalidates
+every signature it ever made, because `signedAt` can be backdated by a
+compromised key. That is covered by
+`tests/integration/evidence-tamper.test.ts:244` (records signed before a
+rotation still verify; a revoked key fails everything it signed — both
+verifiers reject with `KEY_REVOKED`) and by
+`tests/integration/fail-closed.test.ts:87` (revoke the active key as a
+simulated compromise, recover by rotating); the admin UI rotation flow,
+which needs a second administrator's approval, is exercised in
+`tests/e2e/v21-client-admin.e2e.mjs`. Tampered packages are rejected by
+both the Node and Python verifiers — see
+`tests/integration/evidence-tamper.test.ts:166` and `docs/VERIFICATION.md`
+(A10); `docs/REVIEWER_FAST_PATH.md` has the tamper demo steps.
+
 **This development increment is not suitable for real client records.** No real
 client data is included. All bundled export fixtures are synthetic. The inherited
 v17/v18 source, design and original claims remain available in
