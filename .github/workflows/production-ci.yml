@@ -488,6 +488,12 @@ jobs:
           slots.phantom = false
           slots.removable = false
           EOF
+          # $GITHUB_ENV only takes effect in LATER steps: the tools in THIS
+          # step would still see the system default config
+          # (/etc/softhsm/softhsm2.conf, tokendir /var/lib/softhsm/tokens,
+          # root:softhsm, not writable by the runner), so --init-token
+          # failed there. Export it in this shell as well.
+          export SOFTHSM2_CONF="$RUNNER_TEMP/softhsm/softhsm2.conf"
           echo "SOFTHSM2_CONF=$RUNNER_TEMP/softhsm/softhsm2.conf" >> "$GITHUB_ENV"
           INIT_OUT="$(softhsm2-util --init-token --slot 0 --label ci-key-token --pin "$KEY_SERVICE_PIN" --so-pin "$KEY_SERVICE_SO_PIN")"
           echo "$INIT_OUT"
