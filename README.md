@@ -5,6 +5,32 @@ Aletheia ProofOS Commons is an open-source reference implementation for verifiab
 **Status as of 28 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
 (NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
 
+## Quickstart
+
+Prerequisites: Node.js >= 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). No other runtime dependency.
+
+```sh
+cp .env.example .env        # then edit it: set the Postgres URLs and secrets
+npm ci --no-audit --no-fund # frozen lockfile; never `npm install` for a release build
+npm run build               # strict type-check + React bundle + offline verifiers
+```
+
+PostgreSQL setup (roles first, then migrations — the app never migrates as the app role): create the three roles with `migrations/pg/roles.sql` as a superuser (exact command in [`START_HERE.md`](START_HERE.md)), then apply migrations:
+
+```sh
+npm run db:migrate
+```
+
+Start the demo:
+
+```sh
+npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js init --admin-email you@your-org.example
+npm run dev                 # serves on http://127.0.0.1:8080
+npm run db:seed             # synthetic demo users + matters, labelled synthetic
+```
+
+Check it is alive: `curl -fsS http://127.0.0.1:8080/api/health`. For the full verification commands (`npm run validate`, the Python verifier, the offline verifiers), see [`START_HERE.md`](START_HERE.md). The container route (`docker compose up`) has never run anywhere yet — do not treat it as verified.
+
 **Evidence in this repo.** This repository contains the source, the
 documentation, and the small evidence sets: `evidence/v19/conformance/` (102 files),
 `evidence/v20/` (35 files), and `evidence/v18/` (the two JSONs the v19
