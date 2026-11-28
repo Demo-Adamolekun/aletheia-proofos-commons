@@ -1,0 +1,17 @@
+{
+  "tool": "scripts/differential-check.mjs",
+  "status": "PASS",
+  "seed": 10583576,
+  "total": 10000,
+  "families": {
+    "decision": 4000,
+    "canonical": 4000,
+    "scan": 2000
+  },
+  "inputSha256": "8b25baa169c7129b5f3a6ba29f6fe4fd3ecf6a1d06fcdcddf63fe2e189ea7d6b",
+  "pythonOutputSha256": "d246f209c518cababd156e42ba4253b42984be196f60f687ee757af9375549a1",
+  "limitations": [
+    "tests independent verifier primitives rather than 10,000 complete evidence packages",
+    "does not run against an HTTP API"
+  ]
+}

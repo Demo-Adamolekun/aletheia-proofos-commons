@@ -1,0 +1,5 @@
+=== FINAL suite on final tree 2026-11-23T00:18:54Z ===
+[build] esbuild web app (/home/hatch/workspace/aletheia-proofos-v20/web/src/main.tsx)
+[build] esbuild single-file verifier for download
+[build] done
+build exit: 0

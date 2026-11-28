@@ -1,0 +1,28 @@
+app http://127.0.0.1:35043 (redirectUri origin http://127.0.0.1:8080)
+PASS discovery issuer — http://localhost:8180/realms/aletheia
+PASS discovery endpoints
+PASS jwks RS256 key present — keys=2 rs256=1 kids=AsXVDvP2QCzXER5KCFfl-2iXQLwY09gkEumYjsoiGO0
+PASS oidc/start 200 — status=200
+PASS oidc/start issuer
+authorization_url host=localhost:8180 state_len=37 nonce_len=32
+PASS keycloak login POST 302 to app callback — status=302 location=http://127.0.0.1:8080/api/auth/oidc/callback?state=oidc_yWTxnttfOD65hA_cXOHxrJf33Ubd1ntx&session_state=3c9dfd27-e8a2-18f
+PASS callback code issued — code_len=110
+PASS callback state matches start
+PASS app callback 200 — status=200
+PASS callback user is alice — email=alice@example.test
+PASS callback authSource oidc — authSource=oidc
+PASS callback sets session cookie
+PASS session user alice
+PASS meta oidcConfigured — authMethods=["local","oidc","totp","webauthn"]
+PASS round 2 login POST 302 to app callback — status=302
+PASS round 2 code issued — code_len=110
+PASS round 2 id_token RS256 — alg=RS256 kid=AsXVDvP2QCzXER5KCFfl-2iXQLwY09gkEumYjsoiGO0
+PASS round 2 verifyIdToken OK with correct nonce — sub=94e60667-2fbe-4ee3-86fe-d51f93a1a719 email=alice@example.test nonce_len=32
+PASS NEGATIVE tampered-signature rejected — The identity token could not be verified. (signature)
+PASS NEGATIVE wrong-audience rejected — The identity token could not be verified. (aud)
+PASS NEGATIVE wrong-nonce rejected — The identity token could not be verified. (nonce)
+PASS bob direct grant 200 — status=200
+PASS bob id_token RS256 — alg=RS256 kid=AsXVDvP2QCzXER5KCFfl-2iXQLwY09gkEumYjsoiGO0
+PASS bob verifyIdToken OK — sub=f5a98092-d360-4c08-babc-49252ee1fcdd
+PASS NEGATIVE wrong password gets no callback code — status=200 location=
+RESULT: REAL KEYCLOAK LOGIN FLOW PASS (25/25 checks)

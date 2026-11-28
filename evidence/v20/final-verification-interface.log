@@ -1,0 +1,12 @@
+▶ i18n string parity (en/es)
+  ✔ every English key has a Spanish translation with the same placeholders (5.285452ms)
+  ✔ no value is empty and no key leaks its own name as the translation (2.73186ms)
+✔ i18n string parity (en/es) (9.431294ms)
+ℹ tests 5
+ℹ suites 2
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 290.519224

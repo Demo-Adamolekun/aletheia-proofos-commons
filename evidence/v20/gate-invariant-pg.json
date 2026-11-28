@@ -1,0 +1,23 @@
+{
+  "backend": "postgres-direct (executeProtectedActionPg; HTTP invariant on Postgres is blocked on domain dual-write — see evidence/v20/gate-wiring.log)",
+  "seed": 20261122,
+  "totalOpsRequested": 10000,
+  "counts": {
+    "ops": 11877,
+    "permits": 439,
+    "denies": 8513,
+    "replays": 474,
+    "keyReuse422": 50,
+    "races": 234,
+    "racePermit": 234,
+    "raceDeny": 2106,
+    "revocations": 61,
+    "revokedDenies": 61,
+    "unexpectedErrors": 0,
+    "seeded": 734
+  },
+  "violations": [],
+  "durationMs": 583072,
+  "postgres": "16.15",
+  "pass": true
+}

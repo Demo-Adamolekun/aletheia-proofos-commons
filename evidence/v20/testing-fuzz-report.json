@@ -1,0 +1,30 @@
+{
+  "tool": "scripts/fuzz-gate.mjs",
+  "seed": 10583578,
+  "cases": 10000,
+  "generatedAt": "2026-11-22T22:45:52.048Z",
+  "durationMs": 1596,
+  "stats": {
+    "gate": {
+      "cases": 4000,
+      "permits": 252,
+      "denies": 3748,
+      "maxMs": 45
+    },
+    "canonical": {
+      "cases": 3000,
+      "ok": 1119,
+      "rejected": 1881,
+      "maxMs": 39
+    },
+    "scanner": {
+      "cases": 3000,
+      "maxMs": 60,
+      "maxFindings": 5,
+      "totalFindings": 345
+    }
+  },
+  "violations": [],
+  "violationCount": 0,
+  "pass": true
+}

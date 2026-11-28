@@ -1,0 +1,60 @@
+(node:23262) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:23280) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: interface coverage: every API route is reachable in the UI
+    # Subtest: no route is missing from the UI except documented exceptions
+    ok 1 - no route is missing from the UI except documented exceptions
+      ---
+      duration_ms: 98.332184
+      type: 'test'
+      ...
+    # Subtest: every route the UI calls exists in the router
+    ok 2 - every route the UI calls exists in the router
+      ---
+      duration_ms: 14.961673
+      type: 'test'
+      ...
+    # Subtest: the exception list only names routes that exist
+    ok 3 - the exception list only names routes that exist
+      ---
+      duration_ms: 2.538994
+      type: 'test'
+      ...
+    1..3
+ok 1 - interface coverage: every API route is reachable in the UI
+  ---
+  duration_ms: 117.696594
+  type: 'suite'
+  ...
+# (node:23288) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: i18n string parity (en/es)
+    # Subtest: every English key has a Spanish translation with the same placeholders
+    ok 1 - every English key has a Spanish translation with the same placeholders
+      ---
+      duration_ms: 4.700972
+      type: 'test'
+      ...
+    # Subtest: no value is empty and no key leaks its own name as the translation
+    ok 2 - no value is empty and no key leaks its own name as the translation
+      ---
+      duration_ms: 4.008625
+      type: 'test'
+      ...
+    1..2
+ok 2 - i18n string parity (en/es)
+  ---
+  duration_ms: 10.065098
+  type: 'suite'
+  ...
+1..2
+# tests 5
+# suites 2
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 693.658252

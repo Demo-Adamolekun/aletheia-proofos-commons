@@ -1,0 +1,27 @@
+{
+  "tool": "scripts/model-check-identity.mjs",
+  "status": "PASS",
+  "boundedModel": true,
+  "scope": "one matter, one third-party release (2 approvers, consent, redaction), one pending change, one non-admin caller, step-up fresh/stale, wall on/off, ACL listed/unlisted",
+  "states": 13440,
+  "edges": 116152,
+  "executedStates": 1920,
+  "appliedChangeStates": 1792,
+  "statesWithDeniedAccess": 1680,
+  "statesWithGrantedAccess": 5040,
+  "maxDepth": 16,
+  "properties": [
+    "I1 execute only with gate PERMIT (actual decide())",
+    "I2 execute only with fresh step-up (<5 min)",
+    "I3 no execution with active rejection, revoked sole approval, or missing consent",
+    "I4 pending change applies only via a second distinct admin (self-approval is a no-op)",
+    "I5 expired or tampered pending changes never apply",
+    "I6 walled matter denies unlisted callers",
+    "two distinct approvers required where the policy demands two"
+  ],
+  "limitations": [
+    "abstract model of the documented identity rules, not the database or HTTP layer",
+    "no concurrency, no clock beyond fresh/stale, no OIDC/TOTP/WebAuthn protocol states",
+    "does not establish identity authenticity"
+  ]
+}

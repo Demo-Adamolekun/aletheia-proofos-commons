@@ -1,0 +1,25 @@
+✔ validateRule: non-objects, missing and unknown fields (2.474303ms)
+✔ validateRule: requiredApprovals and TTL hard floors (0.620972ms)
+✔ validateRule: role lists — non-array, empty, duplicates, unknown roles, admin floor (0.426039ms)
+✔ validateRule: consent and redaction sub-objects (0.475724ms)
+✔ validatePolicyDefinition: non-objects, schema, name/description bounds, actionRules (1.135143ms)
+✔ decodeEvidenceBytes: valid UTF-8 passes, invalid bytes and BOM handling are strict (2.224238ms)
+✔ parseEvidenceJson: strict JSON — duplicates, fractions, exponents, -0, big ints, depth, trailing data (2.807443ms)
+✔ base64urlDecode and sha256Hex: known vectors and rejected alphabets (7.256079ms)
+✔ loadTrustedKeys: a well-formed keyset loads; fingerprint, key ID, algorithm and length are checked (5.47095ms)
+✔ verifyEnvelope: OK, tampering, unknown/revoked/out-of-validity keys, malformed envelopes (8.139635ms)
+✔ verifyPackage: structural tampering — manifest schema, collections, duplicate entries, chain head, revocation list (37.738855ms)
+✔ verifyPackage: the v18 synthetic v17 package verifies with trusted keys (7.759946ms)
+✔ verifyPackage: no keys, embedded-keys trust, fingerprint pinning, and tampering all fail closed (33.928036ms)
+✔ CBOR round-trips ints, strings, bytes, arrays, maps, booleans and null (3.482206ms)
+✔ CBOR rejects truncated input, trailing bytes and unsupported types (0.813571ms)
+✔ parseAuthData extracts rpIdHash, flags, counter and the COSE P-256 key (1.839741ms)
+✔ parseAuthData rejects short and truncated authenticator data (0.413821ms)
+ℹ tests 325
+ℹ suites 43
+ℹ pass 314
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 11
+ℹ todo 0
+ℹ duration_ms 59142.935093

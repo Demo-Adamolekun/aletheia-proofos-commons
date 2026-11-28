@@ -1,0 +1,13 @@
+[walkthrough] ok   empty matters list shows the empty state
+[walkthrough] ok   empty actions list shows the empty state
+[walkthrough] ok   empty consents list shows the empty state
+[walkthrough] ok   empty evidence shows the empty state
+[walkthrough] ok   fresh matter ACL lists its creator (empty state unreachable: creator is always listed)
+[walkthrough] ok   empty pending approvals shows the empty state
+[walkthrough] ok   empty jobs/outbox shows the empty state
+[walkthrough] ok   360px action page shows the gate preview
+[walkthrough] ok   loading state shows while matters load
+[walkthrough] ok   wrong password shows an error notice
+[walkthrough] ok   unknown matter shows an error with Try again
+[walkthrough] ok   stale step-up shows an error notice
+[walkthrough] PASS: empty, error and loading states all render with screenshots

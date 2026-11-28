@@ -1,0 +1,60 @@
+[keyboard] login tab order: input#login-email[] outline=solid 3px | input#login-password[] outline=solid 3px | input#login-totp[] outline=solid 3px | button[Sign in] outline=solid 3px
+[keyboard] reaches Sign in: true; every stop has a visible outline: true
+[axe] login (1280px): 0 violation(s)
+[axe] matters list (1280px): 0 violation(s)
+[axe] matter work tab (1280px): 0 violation(s)
+[axe] matter consent tab (1280px): 0 violation(s)
+[axe] matter evidence tab (1280px): 0 violation(s)
+[axe] matter timeline tab (1280px): 0 violation(s)
+[axe] matter access tab (1280px): 0 violation(s)
+[axe] action (1280px): 0 violation(s)
+[axe] policy (1280px): 0 violation(s)
+[axe] verify (1280px): 0 violation(s)
+[axe] security (1280px): 0 violation(s)
+[axe] account (change password) (1280px): 0 violation(s)
+[axe] admin users tab (1280px): 0 violation(s)
+[axe] admin pending tab (1280px): 0 violation(s)
+[axe] admin retention tab (1280px): 0 violation(s)
+[axe] admin policies tab (1280px): 0 violation(s)
+[axe] admin keys tab (1280px): 0 violation(s)
+[axe] audit chains tab (1280px): 0 violation(s)
+[axe] audit system tab (1280px): 0 violation(s)
+[axe] audit security tab (1280px): 0 violation(s)
+[axe] audit metrics tab (1280px): 0 violation(s)
+[axe] audit jobs tab (1280px): 0 violation(s)
+[axe] password reset request (1280px): 0 violation(s)
+[360px] login horizontal overflow: 0px
+[axe] login (360px): 0 violation(s)
+[360px] matters list horizontal overflow: 0px
+[axe] matters list (360px): 0 violation(s)
+[360px] matter work tab horizontal overflow: 0px
+[axe] matter work tab (360px): 0 violation(s)
+[360px] action horizontal overflow: 0px
+[axe] action (360px): 0 violation(s)
+[360px] policy horizontal overflow: 0px
+[axe] policy (360px): 0 violation(s)
+[360px] verify horizontal overflow: 0px
+[axe] verify (360px): 0 violation(s)
+[360px] security horizontal overflow: 0px
+[axe] security (360px): 0 violation(s)
+[360px] account horizontal overflow: 0px
+[axe] account (360px): 0 violation(s)
+[axe] matter Client consent tab (360px): 0 violation(s)
+[axe] matter Evidence tab (360px): 0 violation(s)
+[axe] matter Timeline tab (360px): 0 violation(s)
+[axe] matter Access tab (360px): 0 violation(s)
+[360px] admin users tab horizontal overflow: 0px
+[axe] admin users tab (360px): 0 violation(s)
+[360px] audit chains tab horizontal overflow: 0px
+[axe] audit chains tab (360px): 0 violation(s)
+[axe] admin Pending approvals tab (360px): 0 violation(s)
+[axe] admin Retention and holds tab (360px): 0 violation(s)
+[axe] admin Release policy tab (360px): 0 violation(s)
+[axe] admin Signing keys tab (360px): 0 violation(s)
+[axe] audit System events tab (360px): 0 violation(s)
+[axe] audit Security log tab (360px): 0 violation(s)
+[axe] audit Metrics tab (360px): 0 violation(s)
+[axe] audit Jobs and outbox tab (360px): 0 violation(s)
+[360px] password reset request horizontal overflow: 0px
+[axe] password reset request (360px): 0 violation(s)
+[a11y] PASS: 0 axe violations on every page at 1280px and 360px; keyboard + overflow clean

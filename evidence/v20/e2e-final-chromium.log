@@ -1,0 +1,20 @@
+===== chromium 2026-11-23T00:20:09Z =====
+server http://127.0.0.1:45819
+browser chromium
+  ✓ caseworker opened a matter (synthetic)
+  ✓ advisor suggestion adopted as a draft, findings highlighted, submitted; gate shows what is missing
+  ✓ reviewer cleared redaction and approved revision 1
+  ✓ release permitted, re-checked at dispatch, delivered, signed receipt shown
+  ✓ unapproved release denied; plain-language reasons displayed; denial recorded
+  ✓ caseworker recorded the client's consent; it is listed with its scope and evidence reference
+  ✓ reviewer replayed the authorizing decision: the recorded decision follows from its recorded inputs
+  ✓ reviewer closed the matter; the signed ledger record seals its hash chain
+  ✓ auditor, whose account an administrator set up, had to choose a password before anything else
+  ✓ auditor downloaded aletheia-evidence-M-2026-400541-full.json (with the consent, replay, denial and ledger records) and the public keys
+  ✓ in-browser verification: valid, 0 problems
+  ✓ downloaded package verified offline by the bundled Node verifier and the independent Python verifier
+  ✓ admin, policy and audit pages show live data
+  ✓ mobile layout renders
+  ✓ no browser console errors (including Content-Security-Policy violations)
+E2E PASSED
+chromium exit: 0

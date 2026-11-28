@@ -1,0 +1,26 @@
+{
+  "tool": "scripts/model-check-gate.mjs",
+  "status": "PASS",
+  "boundedModel": true,
+  "scope": "one matter, one release, 3 reviewer identities, max 12 transitions, finite action statuses, no time progression",
+  "states": 490,
+  "edges": 1665,
+  "executedStates": 166,
+  "deliveredStates": 48,
+  "haltedStates": 70,
+  "maxDepth": 12,
+  "properties": [
+    "execute PERMIT",
+    "dispatch PERMIT",
+    "consent withdrawal before dispatch",
+    "at-most-once execution",
+    "active rejection block",
+    "distinct reviewers"
+  ],
+  "limitations": [
+    "not a database concurrency proof",
+    "not a stateful API test",
+    "not a TLA+ specification",
+    "does not establish identity authenticity"
+  ]
+}

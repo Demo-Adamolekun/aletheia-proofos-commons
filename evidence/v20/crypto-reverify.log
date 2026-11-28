@@ -1,0 +1,101 @@
+error: PKCS11 function C_OpenSession failed: rv = CKR_SLOT_ID_INVALID (0x3)
+Aborting.
+FAIL Pkcs11Signer.initialize() — provider/session/key lookup failed
+RESULT: SOFTHSM RE-VERIFY FAIL (initialize)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/hatch/workspace/aletheia-proofos-v20/dist/src/server/crypto/signer.js' imported from /home/hatch/workspace/aletheia-proofos-v20/scripts/softhsm-reverify.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at node:internal/modules/esm/loader:636:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:370:14) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///home/hatch/workspace/aletheia-proofos-v20/dist/src/server/crypto/signer.js'
+}
+
+Node.js v24.22.1
+
+=== SoftHSM2 re-verification, second attempt (2026-11-22) ===
+Provisioning history (honest): the first token ("aletheia-reverify",
+slot 1270468472) was orphaned — its random PIN lived only in a per-exec
+shell and was lost when that shell exited. It holds no keys and is inert;
+it was left in place rather than deleting token files by guesswork (the
+original "aletheia-v20" token must not be disturbed). A second token
+("aletheia-reverify2", slot 1977519489) was provisioned with its PIN in
+~/workspace/tools/softhsm-reverify.pin (0600, outside the repo).
+Existing "aletheia-v20" token (slot 996042922) is present; its PIN was
+never recorded by the earlier session, so it could not be opened — the
+re-verification therefore uses the fresh token, not the original key
+(keyId ed25519:15714fe76a5a35316d800cfd3a61cc1b from the earlier probe
+could not be re-opened). opensc 0.25.0 installed via apt (Ubuntu noble)
+because pkcs11-tool was absent; the repo's pkcs11-cli-provider shells
+out to it.
+PASS Pkcs11Signer.initialize()
+PASS activeKeyId is ed25519:<32 hex> — keyId=ed25519:8d693667d928dcdfc8ff989367e3e170
+PASS public key is 32 raw bytes — bytes=32
+PASS keyId matches SHA-256(public key)
+Using signature algorithm EDDSA
+PASS signature is 64 bytes — bytes=64
+PASS Node Ed25519 verifies the SoftHSM signature
+PASS NEGATIVE tampered message does NOT verify
+Using signature algorithm EDDSA
+PASS second message signs and verifies
+PASS NEGATIVE wrong key label fails to initialize
+RESULT: SOFTHSM RE-VERIFY PASS (9/9 checks) keyId=ed25519:8d693667d928dcdfc8ff989367e3e170
+
+=== v2 conformance re-run (2026-11-22) ===
+{
+  "generatedAt": "2026-11-21T12:00:00.000Z",
+  "vectors": 100,
+  "js": {
+    "pass": 100,
+    "fail": 0
+  },
+  "py": {
+    "pass": 100,
+    "fail": 0
+  },
+  "mismatches": 0,
+  "agreement": true
+}
+
+=== TOTP envelope check (2026-11-22) ===
+Script: scripts/totp-envelope-check.mjs (real HTTP server + fresh KEK). See appended run output above.
+PASS setup 200 — status=200
+PASS setup reports encryptedAtRest=true
+PASS setup returned a secret
+PASS user_totp row exists
+PASS plaintext secret column is empty — secret=""
+PASS secret_envelope is set
+PASS secret_envelope parses as a KEK envelope — format=aletheia.totp-secret-envelope/v1
+PASS envelope text does not contain the plaintext secret
+PASS loadTotpSecret decrypts back to the same secret
+PASS loadTotpSecret reports encrypted=true, legacy=false
+PASS verify wrong code 401
+PASS verify correct code 200
+PASS status enrolled+enabled after verify
+PASS pg migrations 006 and 007 applied — versions=1,2,3,4,6,7
+PASS pg user_totp.secret_envelope column exists — type=text
+RESULT: TOTP ENVELOPE PASS (15/15 checks)
+
+=== TSA production CMS/X.509 state (code read only, 2026-11-22) ===
+NOT verified in this workstream: CMS/X.509 TSA token verification is
+priority #1, owned by another workstream (which was actively running
+during this session). Code state recorded only: src/server/crypto/tsa.ts
+contains verifyCmsTimestampToken (CMS SignedData verification via
+`openssl cms -verify -noverify`, pinned cert, fingerprint check) plus
+parseTstInfoDer / buildTstInfoDer / verifyTimestampToken /
+extractCmsTokenBytes and a CMS_TOKEN_NOT_SUPPORTED rejection path when
+no CMS support is configured. Its header notes freetsa.org cert pinned
+out-of-band (a copy exists at ~/workspace/.v20-tools/freetas-tsa.crt).
+V19 reported production CMS tokens unsupported; whether the v20 CMS
+path actually verifies a real production token is workstream #1's
+verification, not this log's claim.

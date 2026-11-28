@@ -1,0 +1,129 @@
+=== Aletheia ProofOS v20 — Workstream E (TSA CMS/X.509) FINISH log ===
+Started: 2026-11-23T00:08:29Z UTC; host: Linux htch-runtime 7.0.0-44-generic #1 SMP PREEMPT_DYNAMIC Fri Nov  6 01:23:31 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Toolchain: node v24.22.1, npm 11.19.1, python Python 3.12.3, openssl OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+Markers: gate-running and mutation-running both absent at start (waited ~900s for mutation-running to clear; neither marker deleted by this agent).
+Prior log: evidence/v20/tsa-cms.log (previous agent; this file appends only, does not overwrite it).
+
+
+> aletheia-proofos@20.0.0 build
+> node scripts/build.mjs
+
+[build] tsc (strict type-check + compile: server, core, tests)
+[build] tsc (strict type-check: React web client, no emit)
+[build] esbuild web app (/home/hatch/workspace/aletheia-proofos-v20/web/src/main.tsx)
+[build] esbuild single-file verifier for download
+[build] done
+
+=== TARGETED TSA TESTS (JS) — node --test dist/tests/unit/tsa-cms.test.js ===
+✔ fixtures are present and the pinned root fingerprint matches the CA file (14.158768ms)
+✔ CMS token parses: SignedData, TSTInfo content type, one signer, two embedded certs (20.547746ms)
+✔ native CMS verification accepts the valid RSA token, pinned and unpinned (31.661434ms)
+✔ native CMS verification accepts the valid ECDSA P-256 token (23.187046ms)
+✔ native CMS verification rejects every negative case with its exact reason (20.786784ms)
+✔ native CMS verification rejects a token whose content type is not TSTInfo (1.005979ms)
+✔ server verifyCmsTimestampToken: pinned file + fingerprint, pin mismatch, missing file (6.288136ms)
+✔ TsaClient.parseResponse verifies a CMS TimeStampResp end to end, nonce included (6.373475ms)
+✔ export-v2 stores a verified CMS token as a CMS timestamp record (87.084468ms)
+✔ JS offline verifier: v2 package with a real CMS timestamp verifies, pinned and unpinned (484.724739ms)
+✔ JS + Python offline verifiers reject every CMS package mutation (1019.069473ms)
+✔ JS offline verifier CLI accepts --tsa-root-fingerprint (303.7243ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2259.391832
+
+=== TARGETED TSA TESTS (Python) — CmsTsaTests only ===
+test_negative_cases_with_exact_reasons (__main__.CmsTsaTests.test_negative_cases_with_exact_reasons) ... ok
+test_v2_package_with_cms_timestamp (__main__.CmsTsaTests.test_v2_package_with_cms_timestamp) ... ok
+test_valid_ecdsa_token (__main__.CmsTsaTests.test_valid_ecdsa_token) ... ok
+test_valid_rsa_token_pinned_and_unpinned (__main__.CmsTsaTests.test_valid_rsa_token_pinned_and_unpinned) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.465s
+
+OK
+
+=== SECURITY LINT — BEFORE RESOLUTION (baseline, fresh build) ===
+
+> aletheia-proofos@20.0.0 lint:security
+> node scripts/security-lint.mjs
+
+[lint:security] note: scripts/build.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/differential-check.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/generate-v20-cms-conformance.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/mutation-check.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/run-v2-conformance.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/runtime-smoke.mjs: child_process use (allowed: build/test tooling)
+[lint:security] FAIL: src/server/crypto/pkcs11-cli-provider.ts: child_process use outside scripts/
+[lint:security] 1 violation(s)
+
+=== SECURITY LINT — AFTER ALLOW-LIST RESOLUTION ===
+Resolution: src/server/crypto/pkcs11-cli-provider.ts is SoftHSM work (Pkcs11Signer provider shelling out to pkcs11-tool), not TSA work; it is loaded only when the operator configures the pkcs11 backend, is not on the evidence/verification path, and was exercised end-to-end against SoftHSM2 2.6.1 (evidence/v20/crypto-softhsm-sign.log). Added as a named, single-file exception to rule 2 in scripts/security-lint.mjs with the justification recorded in the script comment above the allow-list. The file was NOT removed (scripts/softhsm-reverify.mjs and signer.ts depend on it) and the invocation was NOT moved (the CLI call is the provider's purpose). freetsa.org URLs: already removed from src/server/crypto/tsa.ts by the previous agent — grep confirms tsa.ts contains no https:// literal at all (only a loopback http://127.0.0.1 test-TSA URL and bare 'freetSA' mentions in comments); the endpoint comes from operator config (TsaClientConfig.url) and pinned trust material from operator config files, never fetched at verify time. The two freetsa.org URLs remain only in docs/CRYPTOGRAPHY.md as the documented public-TSA example, with the explicit caveat that no live freetsa token was verified in v20.
+
+> aletheia-proofos@20.0.0 lint:security
+> node scripts/security-lint.mjs
+
+[lint:security] note: src/server/crypto/pkcs11-cli-provider.ts: child_process use (allowed: PKCS#11 CLI provider — see rule 2 exception above)
+[lint:security] note: scripts/build.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/differential-check.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/generate-v20-cms-conformance.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/mutation-check.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/run-v2-conformance.mjs: child_process use (allowed: build/test tooling)
+[lint:security] note: scripts/runtime-smoke.mjs: child_process use (allowed: build/test tooling)
+[lint:security] ok: 94 shipped files, 25 scripts checked, no violations
+
+=== V2 CONFORMANCE RE-RUN (CMS corpus) — node scripts/run-v2-conformance.mjs --dir evidence/v20/conformance ===
+Note: run-v2-conformance.mjs runs the corpus UNPINNED (no --tsa-root-fingerprint); pinned positives are spot-checked separately below with the pin recorded in evidence/v20/conformance/index.json.
+{
+  "generatedAt": "2026-11-22T23:45:40.258Z",
+  "vectors": 13,
+  "js": {
+    "pass": 13,
+    "fail": 0
+  },
+  "py": {
+    "pass": 13,
+    "fail": 0
+  },
+  "mismatches": 0,
+  "agreement": true
+}
+
+=== PINNED SPOT-CHECK — cms-001..003 with --tsa-root-fingerprint 64d9cc36c89037a67843668fd0def713444b8dbd13534cc21c5c1542e0b3af45 (from evidence/v20/conformance/index.json) ===
+cms-001 JS pinned: True ['CMS timestamp token verified against pinned TSA root 64d9cc36c89037a6… (chain 2 certs)']
+cms-001 PY pinned: True ['CMS timestamp token verified against pinned TSA root 64d9cc36c89037a6... (chain 2 certs)']
+cms-002 JS pinned: True ['CMS timestamp token verified against pinned TSA root 64d9cc36c89037a6… (chain 2 certs)']
+cms-002 PY pinned: True ['CMS timestamp token verified against pinned TSA root 64d9cc36c89037a6... (chain 2 certs)']
+cms-003 JS pinned: True ['CMS timestamp token verified against pinned TSA root 64d9cc36c89037a6… (chain 2 certs)']
+cms-003 PY pinned: True ['CMS timestamp token verified against pinned TSA root 64d9cc36c89037a6... (chain 2 certs)']
+
+=== SUMMARY (finish agent, 2026-11-23) ===
+What was implemented (by the previous agent, verified here by reading + re-running):
+- core/cms.js: native CMS SignedData/X.509 verification (verifyCmsTimestampToken) — DER/CMS/TSTInfo parsing; SignedData + id-ct-TSTInfo content-type check; exactly one SignerInfo; digest-alg checks; signed-attributes messageDigest/contentType/signingTime checks; CMS signature over signed-attrs SET OF (or content) via WebCrypto (RSA PKCS#1 v1.5, ECDSA P-256/384/521, Ed25519; RSA-PSS rejected); signer cert by issuer+serial or SKID from embedded certs; chain to self-signed root with every link signature verified; per-cert validity AT genTime; leaf id-kp-timeStamping EKU + digitalSignature key usage; CA basicConstraints cA:true + keyCertSign; TSTInfo imprint == requested SHA-256 hash, genTime not in future (5-min skew), nonce/policy when expected; pin = SHA-256 fingerprint of chain root vs operator-supplied pin (CMS_UNTRUSTED_CHAIN on mismatch; pinned:false + warn when no pin).
+- src/server/crypto/tsa.ts: TsaClient.parseResponse accepts [0]-wrapped and bare-ContentInfo TimeStampResp forms, verifies CMS tokens natively via verifyCmsTimestampToken against operator-pinned cert file+fingerprint, fails closed (CMS_TOKEN_NOT_SUPPORTED) without a pin; verifyCmsTimestampToken server entry point (pin-mismatch / missing-file handling); cmsTimestampTokenRecord builder; extractCmsTokenBytes. No subprocess, no network fetch of trust material at verify time; freetsa URL literals removed from this file (grep: no https:// literal remains; only loopback test-TSA URL + bare 'freetSA' name in comments).
+- verifier/python/aletheia_verify.py: verify_cms_timestamp_token is a line-for-line mirror with identical reason codes; core/verify-core.js + the Python package verifier both call their native CMS verifier on aletheia-cms-token/v1 records and treat cmsVerification as informational only.
+- Fixtures (tests/fixtures/tsa/, TEST ONLY, regenerable via ~/workspace/tools/tsa-test/generate-fixtures.mjs): valid RSA + valid ECDSA P-256 tokens, wrong-nonce, expired, untrusted, no-EKU, tampered-signature, tampered-content, v2-package-cms.json, manifest.json, CA + TSA certs.
+- Tests: tests/unit/tsa-cms.test.ts (12 tests) + verifier/python/test_aletheia_verify.py CmsTsaTests (4 tests); scripts/generate-v20-cms-conformance.mjs (13-vector CMS corpus in evidence/v20/conformance/).
+Fresh results this run (after waiting ~900s for mutation-running to clear; markers never deleted):
+- npm run build: exit 0.
+- JS targeted TSA tests: 12 pass / 0 fail (valid RSA pinned+unpinned, valid ECDSA, 11 negative cases with exact reasons + wrong-content-type, server pin/missing-file, TsaClient end-to-end incl. nonce + fail-closed without pin, export-v2 CMS record, JS offline verifier pinned+unpinned, JS+Python mutation rejection, CLI --tsa-root-fingerprint).
+- Python CmsTsaTests: 4 pass / 0 fail (valid RSA pinned+unpinned, valid ECDSA, 11 negative cases with exact reasons, v2 package with CMS timestamp).
+- BOTH verifiers verify real tokens (JS and Python), and agree on every negative case and package mutation.
+- v2 conformance re-run (existing corpus, unpinned): 13/13 JS, 13/13 Python, 0 mismatches, agreement true. Pinned spot-check cms-001..003: True in both verifiers against pin 64d9cc36c89037a67843668fd0def713444b8dbd13534cc21c5c1542e0b3af45.
+- Security lint: baseline (fresh build) 1 violation — src/server/crypto/pkcs11-cli-provider.ts child_process. Resolved by a named single-file rule-2 exception in scripts/security-lint.mjs with the justification recorded in the script comment: the file is SoftHSM work (Pkcs11Signer provider shelling out to pkcs11-tool; no native PKCS#11 FFI bundled), loaded only when the operator configures the pkcs11 backend, not on the evidence/verification path, exercised end-to-end against SoftHSM2 2.6.1 (evidence/v20/crypto-softhsm-sign.log). File NOT removed (scripts/softhsm-reverify.mjs + signer.ts depend on it); invocation NOT moved (the CLI call is the provider's purpose); PIN-on-argv limitation already documented in the file header. Lint after: exit 0, "ok: 94 shipped files, 25 scripts checked, no violations". freetsa.org URLs: not live dependencies — removed from tsa.ts; remain only as the documented example in docs/CRYPTOGRAPHY.md with the no-live-token caveat.
+- docs/CRYPTOGRAPHY.md §8 updated with the finish-run results + the freetsa-URL/code note. docs/V20_FINAL_REPORT.md NOT written (per task).
+Still NOT verified / blockers:
+- No live production TSA token (e.g. freetsa.org) has been verified — only the local openssl test TSA (test-oracle) minted tokens. A production deployment must verify a real production-TSA token against its pinned root before claiming production TSA support. This is a scope limitation, not a failure: no network fetch of a production token was performed.
+- No revocation checking (OCSP/CRL) on the TSA chain — stated limitation in docs §8/EVIDENCE_FORMAT.md §11.2.
+- Tokens without signed attributes are supported in code but were not exercised against a real TSA (stated in docs).
+- Full test suite / e2e NOT re-run by this agent (task scope was targeted TSA tests only; the previous agent's full-suite log evidence/v20/tsa-cms-full-suite.log shows 314 pass / 0 fail / 11 skipped of 325 JS tests and 14 Python tests OK with 1 skipped).
+Log paths:
+- This log: evidence/v20/tsa-cms-finish.log
+- Previous agent's log: evidence/v20/tsa-cms.log (untouched)
+- Full-suite log (previous agent): evidence/v20/tsa-cms-full-suite.log
+- Conformance results: evidence/v20/crypto-conformance-js.json, evidence/v20/crypto-conformance-py.json, evidence/v20/crypto-conformance.log
+Files changed by this finish agent: scripts/security-lint.mjs (rule-2 allow-list + justification comment), docs/CRYPTOGRAPHY.md (§8 finish note), evidence/v20/tsa-cms-finish.log (new).

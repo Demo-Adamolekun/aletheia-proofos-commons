@@ -1,0 +1,32 @@
+
+> aletheia-proofos@20.0.0 lint:boundaries
+> depcruise --validate .dependency-cruiser.cjs --output-type err src core web/src verifier scripts
+
+
+  warn no-circular: src/server/events.ts → 
+      src/server/proofspine/migration-checkpoint.ts →
+      src/server/events.ts
+  warn no-circular: src/server/domain/actions.ts → 
+      src/server/domain/matters.ts →
+      src/server/context.ts →
+      src/server/transports/types.ts →
+      src/server/domain/actions.ts
+  warn no-circular: src/server/domain/actions.ts → 
+      src/server/domain/contents.ts →
+      src/server/context.ts →
+      src/server/transports/types.ts →
+      src/server/domain/actions.ts
+  warn no-circular: src/server/context.ts → 
+      src/server/transports/types.ts →
+      src/server/domain/actions.ts →
+      src/server/context.ts
+  warn no-circular: src/server/context.ts → 
+      src/server/mail/mailer.ts →
+      src/server/context.ts
+  warn no-circular: src/server/advisor/types.ts → 
+      src/server/domain/matters.ts →
+      src/server/context.ts →
+      src/server/advisor/types.ts
+
+x 6 dependency violations (0 errors, 6 warnings). 112 modules, 488 dependencies cruised.
+

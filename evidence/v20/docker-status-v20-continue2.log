@@ -1,0 +1,54 @@
+=== v20 continue2 Docker privilege checks — 2026-11-23T00:08:51Z ===
+--- 1. unshare user+mount+pid+fork+mount-proc ---
+unshare: mount /proc failed: Operation not permitted
+rc=1
+--- 2. unshare user+net ---
+rc=0
+--- 3. unshare user+mount (baseline repeat) ---
+rc=0
+--- 4. sysctl files ---
+/proc/sys/kernel/unprivileged_userns_clone:
+1
+/proc/sys/user/max_user_namespaces:
+2147483647
+--- 5. cgroup ---
+drwxrwx--- 2 root root 0 Nov 23 00:08 /sys/fs/cgroup
+touch: cannot touch '/sys/fs/cgroup/test-write': Permission denied
+cgroup NOT writable rc=1
+--- 6. user namespaces count ---
+         0     131072      65536
+cgroup
+ipc
+mnt
+net
+pid
+pid_for_children
+time
+time_for_children
+user
+uts
+--- 7. current user/id ---
+uid=0(root) gid=0(root) groups=0(root)
+root
+
+=== VERDICT — 2026-11-23T00:08:59Z ===
+Docker: NOT RUN
+Blocking failures:
+  (a) unshare --user --map-root-user --mount --pid --fork --mount-proc true
+      -> 'unshare: mount /proc failed: Operation not permitted', rc=1
+      A container runtime must mount a fresh /proc inside the new pid namespace;
+      this is the same class of denial as the first v20 run's runc
+      'setns: operation not permitted' / netlink 'operation not permitted'.
+  (b) /sys/fs/cgroup is NOT writable (drwxrwx--- root root; touch -> Permission denied)
+      and no cgroup v2 delegation is present, so dockerd could not manage container cgroups.
+Passing checks (do NOT override the failures):
+  - unshare --user --map-root-user --mount true -> rc=0
+  - unshare --user --map-root-user --net true -> rc=0
+  - /proc/sys/kernel/unprivileged_userns_clone = 1
+  - /proc/sys/user/max_user_namespaces = 2147483647
+  - current uid=0(root) — even as root, proc-mount and cgroup writes are denied,
+    indicating a sandbox/seccomp/AppArmor-level restriction, not a uid problem.
+Actions NOT taken, per task rules: docker.io NOT installed, dockerd NOT started,
+no docker build / compose / run attempted, no image unpacking, no host-root workarounds.
+Deployability remains blocked on Docker at this privilege level; no image scan performed
+because no image was built (scanner availability not assessed).
