@@ -1,0 +1,355 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { get, post, setCsrfToken } from "./api";
+import type { Meta, User } from "./types";
+import { roleLabel } from "./messages";
+import { webauthnSignIn, webauthnSupported } from "./webauthn-client";
+import { navigate } from "./nav";
+import { Field, Notice, errorText } from "./ui";
+import { LanguageSwitcher, useLang } from "./i18n";
+import { MattersPage } from "./pages/Matters";
+import { MatterPage } from "./pages/Matter";
+import { ActionPage } from "./pages/Action";
+import { VerifyPage } from "./pages/Verify";
+import { AuditPage } from "./pages/Audit";
+import { AdminPage } from "./pages/Admin";
+import { PolicyPage } from "./pages/Policy";
+import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
+import { SecurityPage } from "./pages/Security";
+import { DemoPage } from "./pages/Demo";
+
+function useHashRoute(): { path: string; query: URLSearchParams } {
+  const read = (): { path: string; query: URLSearchParams } => {
+    const hash = window.location.hash.replace(/^#/, "") || "/matters";
+    const [pathPart, queryPart] = hash.split("?");
+    return { path: pathPart ?? "/matters", query: new URLSearchParams(queryPart ?? "") };
+  };
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const on = () => setRoute(read());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return route;
+}
+
+function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notice: string | null }): React.JSX.Element {
+  const { t } = useLang();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await post<{ user: User; csrfToken: string }>("/api/auth/login", { email, password, ...(totpCode.trim() ? { totpCode: totpCode.trim() } : {}) });
+      setCsrfToken(res.csrfToken);
+      onSignedIn(res.user);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const oidcSignIn = async (): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await get<{ authorizationUrl: string }>("/api/auth/oidc/start");
+      window.location.href = res.authorizationUrl;
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  };
+  const keySignIn = async (): Promise<void> => {
+    if (!email.trim()) return setError(t("login.webauthnEmailFirst"));
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await webauthnSignIn(email.trim());
+      setCsrfToken(res.csrfToken);
+      onSignedIn(res.user);
+    } catch {
+      setError(t("login.webauthnFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <main className="login" id="main" tabIndex={-1}>
+      <div className="login-panel">
+        <h1 className="wordmark">{t("app.name")}</h1>
+        <p className="lede">{t("app.tagline")}</p>
+        {notice ? <Notice notice={{ kind: "ok", text: notice }} /> : null}
+        <form onSubmit={submit}>
+          <Field label={t("login.email")} id="login-email">
+            <input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </Field>
+          <Field label={t("login.password")} id="login-password">
+            <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </Field>
+          <Field label={t("login.totpCode")} id="login-totp" hint={t("login.totpHint")}>
+            <input id="login-totp" type="text" inputMode="numeric" autoComplete="one-time-code" value={totpCode} onChange={(e) => setTotpCode(e.target.value)} maxLength={6} />
+          </Field>
+          {error ? <Notice notice={{ kind: "error", text: error }} /> : null}
+          <button type="submit" className="primary" disabled={busy}>
+            {busy ? t("login.signingIn") : t("login.signIn")}
+          </button>
+        </form>
+        <div className="button-row">
+          <button type="button" disabled={busy} onClick={oidcSignIn}>
+            {t("login.oidcButton")}
+          </button>
+          {webauthnSupported() ? (
+            <button type="button" disabled={busy} onClick={keySignIn}>
+              {t("login.webauthnButton")}
+            </button>
+          ) : null}
+        </div>
+        <p>
+          <a href="#/reset-password">{t("login.forgot")}</a>
+        </p>
+        <p>
+          <a href="#/demo">{t("login.demoLink")}</a>
+        </p>
+        <p className="fineprint">
+          {t("app.version")} · <LanguageSwitcher />
+        </p>
+      </div>
+    </main>
+  );
+}
+
+/**
+ * Choose a new password. Shown on its own when someone else set the current password (an
+ * administrator, or the command line at installation): the server refuses everything else until then.
+ */
+function ChangePassword({ user, forced, onChanged, onSignOut }: { user: User; forced: boolean; onChanged: () => void; onSignOut: () => void }): React.JSX.Element {
+  const { t } = useLang();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [repeat, setRepeat] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (next !== repeat) return setError(t("pwChange.mismatch"));
+    setBusy(true);
+    setError(null);
+    try {
+      await post("/api/auth/password", { currentPassword: current, newPassword: next });
+      onChanged();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Forced: a full-screen panel like sign-in. Otherwise a section inside the normal page.
+  const Outer = forced ? "main" : "section";
+  return (
+    <Outer className={forced ? "login" : undefined} id={forced ? "main" : undefined} tabIndex={forced ? -1 : undefined}>
+      <div className={forced ? "login-panel" : "panel narrow"}>
+        <h1 className={forced ? "wordmark" : undefined}>{forced ? t("app.name") : t("pwChange.title")}</h1>
+        {forced ? (
+          <p className="lede">{t("pwChange.forcedLede", { name: user.displayName })}</p>
+        ) : (
+          <p className="muted">{t("pwChange.note")}</p>
+        )}
+        <form onSubmit={submit}>
+          <Field label={t("pwChange.current")} id="pw-current">
+            <input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+          </Field>
+          <Field label={t("pwChange.new")} id="pw-new" hint={t("pwChange.newHint")}>
+            <input id="pw-new" type="password" autoComplete="new-password" minLength={12} value={next} onChange={(e) => setNext(e.target.value)} required />
+          </Field>
+          <Field label={t("pwChange.newAgain")} id="pw-repeat">
+            <input id="pw-repeat" type="password" autoComplete="new-password" minLength={12} value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
+          </Field>
+          {error ? <Notice notice={{ kind: "error", text: error }} /> : null}
+          <div className="button-row">
+            <button type="submit" className="primary" disabled={busy}>
+              {busy ? t("pwChange.saving") : t("pwChange.save")}
+            </button>
+            {forced ? (
+              <button type="button" className="link" onClick={onSignOut}>
+                {t("nav.signOut")}
+              </button>
+            ) : null}
+          </div>
+        </form>
+      </div>
+    </Outer>
+  );
+}
+
+function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; path: string; onSignOut: () => void }): React.JSX.Element {
+  const { t } = useLang();
+  const can = (p: string): boolean => user.permissions.includes(p);
+  const links: [string, string, boolean][] = [
+    ["/matters", t("nav.matters"), true],
+    ["/demo", t("nav.demo"), true],
+    ["/policy", t("nav.policy"), true],
+    ["/verify", t("nav.verify"), true],
+    ["/security", t("nav.security"), true],
+    ["/audit", t("nav.audit"), can("audit.read") || can("jobs.read")],
+    ["/admin", t("nav.admin"), can("users.manage") || can("policies.manage") || can("keys.read")],
+  ];
+  return (
+    <header className="topbar">
+      <div className="brand">
+        <a href="#/matters" className="wordmark">
+          {t("app.name")}
+        </a>
+        <span className="institution">{meta?.institution ?? ""}</span>
+      </div>
+      <nav aria-label={t("nav.main")}>
+        {links
+          .filter(([, , show]) => show)
+          .map(([href, label]) => (
+            <a key={href} href={`#${href}`} className={path.startsWith(href) ? "current" : undefined} aria-current={path.startsWith(href) ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+      </nav>
+      <div className="who">
+        <span>
+          {user.displayName}
+          <span className="roles">{user.roles.map((r) => roleLabel(r)).join(", ")}</span>
+        </span>
+        <LanguageSwitcher />
+        <a href="#/account" className="link">
+          {t("nav.account")}
+        </a>
+        <button type="button" className="link" onClick={onSignOut}>
+          {t("nav.signOut")}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+export function App(): React.JSX.Element {
+  const { t } = useLang();
+  const [session, setSession] = useState<{ loading: boolean; user: User | null }>({ loading: true, user: null });
+  const [loginNotice, setLoginNotice] = useState<string | null>(null);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const { path, query } = useHashRoute();
+  // On in-app navigation, move keyboard focus to the main landmark so screen
+  // reader and keyboard users land on the new page (not on first mount).
+  const firstPath = useRef(true);
+  useEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false;
+      return;
+    }
+    document.getElementById("main")?.focus({ preventScroll: true });
+  }, [path]);
+
+  const loadSession = useCallback(async () => {
+    try {
+      const res = await get<{ user: User | null; csrfToken: string }>("/api/auth/session");
+      if (res.user) setCsrfToken(res.csrfToken);
+      setSession({ loading: false, user: res.user });
+    } catch {
+      setSession({ loading: false, user: null });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSession();
+  }, [loadSession]);
+
+  useEffect(() => {
+    if (session.user && !session.user.passwordChangeRequired) get<Meta>("/api/meta").then(setMeta, () => setMeta(null));
+  }, [session.user]);
+
+  // The server signs the user out everywhere after a password change.
+  const passwordChanged = () => {
+    setCsrfToken(null);
+    setLoginNotice(t("pwChange.done"));
+    setSession({ loading: false, user: null });
+    navigate("/matters");
+  };
+
+  const signOut = async () => {
+    try {
+      await post("/api/auth/logout", {});
+    } finally {
+      setCsrfToken(null);
+      setSession({ loading: false, user: null });
+      navigate("/matters");
+    }
+  };
+
+  if (session.loading) return <p className="boot">{t("common.loading")}</p>;
+  // The demo page is public: the entry point for reviewers of the demo scenario.
+  if (path === "/demo") {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <DemoPage />
+      </>
+    );
+  }
+  // Password reset is reachable without a session: the link arrives by email.
+  if (path === "/reset-password") {
+    const token = query.get("token");
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        {token ? <ResetPasswordPage token={token} /> : <RequestPasswordResetPage />}
+      </>
+    );
+  }
+  if (!session.user)
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <Login notice={loginNotice} onSignedIn={(user) => (setLoginNotice(null), setSession({ loading: false, user }))} />
+      </>
+    );
+
+  const user = session.user;
+  if (user.passwordChangeRequired)
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <ChangePassword user={user} forced onChanged={passwordChanged} onSignOut={signOut} />
+      </>
+    );
+  const parts = path.split("/").filter(Boolean);
+  let page;
+  if (parts[0] === "matters" && parts[1] && parts[2] === "actions" && parts[3]) page = <ActionPage user={user} matterId={parts[1]} actionId={parts[3]} />;
+  else if (parts[0] === "matters" && parts[1]) page = <MatterPage user={user} meta={meta} matterId={parts[1]} />;
+  else if (parts[0] === "verify") page = <VerifyPage />;
+  else if (parts[0] === "security") page = <SecurityPage user={user} meta={meta} />;
+  else if (parts[0] === "audit") page = <AuditPage user={user} />;
+  else if (parts[0] === "admin") page = <AdminPage user={user} />;
+  else if (parts[0] === "policy") page = <PolicyPage />;
+  else if (parts[0] === "account") page = <ChangePassword user={user} forced={false} onChanged={passwordChanged} onSignOut={signOut} />;
+  else page = <MattersPage user={user} meta={meta} />;
+
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        {t("nav.skip")}
+      </a>
+      <Nav user={user} meta={meta} path={path} onSignOut={signOut} />
+      <main className="page" id="main" tabIndex={-1}>
+        {page}
+      </main>
+    </>
+  );
+}

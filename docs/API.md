@@ -1,0 +1,171 @@
+# API — Aletheia ProofOS Commons v22
+
+**Source of truth:** `src/server/routes.ts` (83 routes, extracted
+2026-11-27 by parsing the route table — method, path, and the
+`access` permission shown). If this file and `routes.ts` disagree,
+`routes.ts` wins; report the drift.
+
+**Conventions (verified in code, `src/server/http/server.ts` +
+`routes.ts` + `src/server/http/validate.ts`):**
+- Auth is an HttpOnly `SameSite=Strict` session cookie + a per-session
+  CSRF token, enforced on every mutating call. Bodies are JSON only,
+  size-limited, strictly schema-validated: unknown fields are refused,
+  and client-asserted authorization fields (`humanApprovalValid`,
+  `approved`, `roles`, `decision`, …) get their own error code.
+- Errors use stable codes; unexpected errors return a generic 500 with
+  a request ID, never a stack trace.
+- The gate preview (`GET /api/actions/:actionId/gate-preview`) records
+  nothing and authorizes nothing.
+- Roles: `admin`, `caseworker`, `reviewer`, `auditor`. The `admin` role
+  cannot be combined with any other role and can never approve or
+  review. Permissions are checked server-side on every route; the web
+  client makes no authorization decisions.
+- `access: public` below means no session is required; `session` means
+  any authenticated session.
+
+## Health, meta, metrics
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/health` | public — 200 `{status: "ok", version, database, signing, policy}` or 503 `degraded` if any of database / signing / policy is unavailable |
+| GET | `/api/meta` | session |
+| GET | `/api/metrics` | `audit.read` — Prometheus text; 503 `METRICS_DISABLED` when disabled |
+
+## Auth
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/auth/login` | public |
+| POST | `/api/auth/logout` | session |
+| GET | `/api/auth/session` | public (returns the current session, if any) |
+| POST | `/api/auth/password` | session — change own password |
+| POST | `/api/auth/password-reset/request` | public — generic response; 503 `MAIL_NOT_CONFIGURED` without SMTP |
+| POST | `/api/auth/password-reset/reset` | public — token hashed (SHA-256), 60-minute expiry, single-use |
+| POST | `/api/auth/step-up` | session — step-up confirmation (< 5 min, server-enforced) |
+| POST | `/api/auth/totp/setup` | session |
+| POST | `/api/auth/totp/verify` | session |
+| GET | `/api/auth/totp/status` | session |
+| POST | `/api/auth/totp/disable` | session |
+| GET | `/api/auth/oidc/start` | public |
+| GET | `/api/auth/oidc/callback` | public |
+| POST | `/api/auth/webauthn/register/begin` | session |
+| POST | `/api/auth/webauthn/register/finish` | session |
+| GET | `/api/auth/webauthn/credentials` | session |
+| POST | `/api/auth/webauthn/auth/begin` | public |
+| POST | `/api/auth/webauthn/auth/finish` | public |
+
+**Fixed in v22 (audit D5–D7 — were open gaps in v21, now closed in code
+and executed):** step-up (< 5 min, server-enforced) is now required on
+finalize, ACL grant, retention/legal-hold changes, and TOTP
+verify/disable; login revokes prior sessions in the same transaction as
+the new session insert; an OIDC token that omits `email_verified`
+entirely is now rejected (`OIDC_EMAIL_UNVERIFIED`) — only an explicit
+`true` verifies the email. Evidence: `docs/LIMITATIONS.md` §3,
+`docs/V21_TO_V22_ENGINEERING_AUDIT.md` §4, and the full node suite on
+Postgres (574 tests, 573 pass / 0 fail / 1 skipped, plus the skipped
+roles test 3/3 — `BUILD_VALIDATION.json`), which includes the D5
+finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
+"FIXED-IN-v22 (D5)"). WebAuthn is software P-256 only, attestation
+`none` / `packed`-self only, and the origin check is skipped when
+`ALETHEIA_WEBAUTHN_ORIGIN` is unset.
+
+## Matters
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/matters` | `matters.read` |
+| POST | `/api/matters` | `matters.create` |
+| GET | `/api/matters/:matterId` | `matters.read` |
+| PATCH | `/api/matters/:matterId` | `matters.update` |
+| POST | `/api/matters/:matterId/finalize` | `matters.finalize` |
+| GET | `/api/matters/:matterId/acl` | `matters.read` |
+| POST | `/api/matters/:matterId/acl` | `users.manage` |
+| POST | `/api/matters/:matterId/acl/grant` | `users.manage` |
+| POST | `/api/matters/:matterId/acl/revoke` | `users.manage` |
+| GET | `/api/matters/:matterId/consents` | `matters.read` |
+| POST | `/api/matters/:matterId/consents` | `consents.record` |
+| GET | `/api/matters/:matterId/recommendations` | `matters.read` |
+| POST | `/api/matters/:matterId/recommendations` | `recommendations.create` |
+| POST | `/api/matters/:matterId/recommendations/generate` | `recommendations.create` |
+| GET | `/api/matters/:matterId/retention` | `evidence.read` |
+
+## Actions (the release workflow)
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/matters/:matterId/actions` | `actions.create` |
+| GET | `/api/actions/:actionId` | `matters.read` |
+| PATCH | `/api/actions/:actionId` | `actions.update` |
+| POST | `/api/actions/:actionId/submit` | `actions.update` |
+| POST | `/api/actions/:actionId/withdraw` | `actions.update` |
+| POST | `/api/actions/:actionId/cancel` | `matters.read` |
+| POST | `/api/actions/:actionId/apply-redactions` | `actions.update` |
+| POST | `/api/actions/:actionId/redaction-reviews` | `redaction.review` |
+| POST | `/api/actions/:actionId/approvals` | `actions.approve` |
+| POST | `/api/actions/:actionId/gate-preview` | `matters.read` — records nothing, authorizes nothing |
+| POST | `/api/actions/:actionId/execute` | `actions.execute` — the protected execution route; requires a PERMIT gate evaluation or it does not run |
+| POST | `/api/actions/:actionId/schedule` | `jobs.schedule` |
+| POST | `/api/admin/actions/:actionId/execute` | `admin.execute` — administrative execution route; still requires the gate |
+
+Self-approval is refused server-side; approvals are bound to the
+action revision, payload hash, policy version, and expiry. With no
+gate attached, protected actions return 503
+`POSTGRES_GATE_UNAVAILABLE`.
+
+## Approvals, consents, evaluations, receipts
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/approvals/:approvalId/revoke` | `actions.approve` (restricted to the deciding reviewer) |
+| POST | `/api/consents/:consentId/revoke` | `consents.revoke` — **fixed in v22 (audit D8):** authorship check enforced; only the staff member who recorded the consent may revoke it (see `docs/LIMITATIONS.md` §3) |
+| GET | `/api/matters/:matterId/evaluations` | `evidence.read` |
+| GET | `/api/evaluations/:evaluationId` | `evidence.read` |
+| POST | `/api/evaluations/:evaluationId/replay` | `replay.run` |
+| GET | `/api/matters/:matterId/receipts` | `evidence.read` |
+| GET | `/api/matters/:matterId/events` | `evidence.read` |
+| GET | `/api/matters/:matterId/evidence-package` | `evidence.export` |
+| GET | `/api/audit/chains` | `audit.read` |
+| GET | `/api/audit/events` | `audit.read` |
+| GET | `/api/audit/security-log` | `audit.read` |
+
+## Policies, jobs, keys
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/policies` | session |
+| GET | `/api/policies/:policyId/versions/:version` | session |
+| POST | `/api/admin/policies/:policyId/versions` | `policies.manage` |
+| POST | `/api/admin/policies/:policyId/versions/:version/activate` | `policies.manage` |
+| GET | `/api/jobs` | `jobs.read` |
+| POST | `/api/jobs/:jobId/cancel` | session |
+| GET | `/api/keys/trusted` | session — a convenience, NOT a trust anchor; verifiers must use out-of-band trusted keys |
+| GET | `/api/admin/keys` | `keys.read` |
+| POST | `/api/admin/keys/rotate` | `keys.manage` |
+| POST | `/api/admin/keys/:keyId/revoke` | `keys.manage` |
+
+## Admin
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/admin/users` | `users.manage` |
+| POST | `/api/admin/users` | `users.manage` |
+| PATCH | `/api/admin/users/:userId` | `users.manage` |
+| POST | `/api/admin/users/:userId/password` | `users.manage` — two-person pending change; a second administrator must approve it |
+| POST | `/api/admin/oidc-links` | `users.manage` |
+| GET | `/api/admin/pending-changes` | `users.manage` |
+| GET | `/api/admin/pending-changes/:pendingChangeId` | `users.manage` |
+| POST | `/api/admin/pending-changes/:pendingChangeId/approve` | `users.manage` |
+| POST | `/api/admin/pending-changes/:pendingChangeId/reject` | `users.manage` |
+| GET | `/api/admin/retention` | `audit.read` |
+| POST | `/api/admin/retention/policy` | `users.manage` |
+| POST | `/api/admin/matters/:matterId/legal-hold` | `users.manage` |
+| POST | `/api/admin/matters/:matterId/legal-hold/release` | `users.manage` |
+
+## What is NOT an API
+
+There is no public API for third parties to authorize releases, and no
+endpoint accepts a client-asserted approval, consent, or gate decision.
+The web client (`web/src/api.ts`) calls the real server for every
+operation. Evidence packages are verified offline with
+`verifier/aletheia-verify.mjs` (Node) or `verifier/python/` (Python) —
+verification needs no server and no trust in the server.

@@ -1,0 +1,46 @@
+# Release Acceptance Matrix — Aletheia ProofOS Commons v22
+
+**Date:** 2026-11-27. **Validator:** validation + packaging agent.
+**Overall classification: C — development-only / pilot with synthetic data only. NO-GO for production.**
+Status key: **passed** (executed, green) · **failed** (executed, red) · **blocked** (could not execute here; reason stated) · **incomplete** (partly executed / open residual).
+
+| Req | Requirement | Implementation (file refs) | Verification method | Actual result | Evidence | Status | Release implication |
+|---|---|---|---|---|---|---|---|
+| R01 | D1: revocation-list staleness fails closed | `src/server/crypto/*`, `core/verify-core.js` (Agent B) | PG suite; verifier demo | Stale list rejects; valid + tampered packages behave correctly under both verifiers | Full suite green; docs/VERIFICATION_DEMO.md | passed | OK for pilot |
+| R02 | D2: verify-chains checks attestations | `src/server/cli.ts` verify-chains; `src/server/events.ts` | CLI test | Fully recomputed tampered chain fails authentication | CLI test ok 51 "FIXED-IN-v22, D2" | passed | OK for pilot |
+| R03 | D4: TOTP envelopes owner-bound | `src/server/auth/*` (Agent B) | Auth-adversarial suites (bun) | Pass | Agent B report; PG suite green | passed | OK for pilot; residual: pre-v22 TOTP envelopes unbound until re-enrollment |
+| R04 | D5: step-up gaps closed | `src/server/auth/*` (Agent B) | Auth-adversarial suites (bun) | Pass | Agent B report; PG suite green | passed | OK for pilot |
+| R05 | D6: login revokes prior sessions | `src/server/auth/*` (Agent B) | §9 + multiprocess tests | Revocation is real — tests had to use a second caseworker user | acceptance-attacks §9, multiprocess pass | passed | OK for pilot |
+| R06 | D7: OIDC `email_verified` honoured | `src/server/auth/*` (Agent B) | Auth-adversarial suites (bun) | Pass | Agent B report | passed | OK for pilot |
+| R07 | D8: consent-revoke authorship enforced | `src/server/auth/*` (Agent B) | Auth-adversarial suites (bun) | Pass | Agent B report | passed | OK for pilot |
+| R08 | D9: client coverage ≥80% branch | `web/src/*` | Coverage run | 65.8% branch (v21 figure; not re-run for v22) | docs/V21_FINAL_REPORT.md | incomplete | Open blocker for production; unchanged from v21 |
+| R09 | D10: main Dockerfile builds; compose up runs | `Dockerfile`, `docker-compose.yml` | `docker build`; `docker compose up` | `docker build` attempted 4 ways, all BLOCKED by kernel permissions (iptables NAT, overlay mount, bridge, runc setns); **same Dockerfile built via Podman 2026-11-27** (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, 21/21 steps; health/smoke passed); compose up still never ran | BUILD_VALIDATION.json commands; `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md` §§2, 4, 7 | blocked | Production blocker; `docker build` + compose up must run on a normal host |
+| R10 | D11: admin e2e TOTP root cause fixed | `tests/e2e/*` (Agent C) | Playwright e2e | Code fix in tree; e2e NOT RUN (no browsers) | Agent C notes | incomplete | Must run `npm run test:e2e` on a host with browsers |
+| R11 | D15: seed-demo production guard | `src/server/cli.ts` (validator) | CLI test + code read | Refuses when `NODE_ENV=production` unless `ALETHEIA_ALLOW_DEMO_SEED=1` | CLI test ok 100 (seed-demo runs) | passed | OK for pilot |
+| R12 | Typecheck clean (server + web) | all TS sources | `tsc -p tsconfig.json`, `tsc -p tsconfig.web.json` | Both exit 0 (server was exit 2 / 30 errors on arrival; fixed by validator) | /tmp/v22-tc3.txt; BUILD_VALIDATION.json | passed | OK; note the delivered tree failed typecheck on arrival |
+| R13 | Build produces dist/ | `package.json` scripts; esbuild | `npm run build` | exit 0; dist/ created | /tmp/v22-build4.log | passed | OK |
+| R14 | Lint clean | `lint:security`, `lint:boundaries` | npm scripts | security exit 0 (99 files); boundaries exit 0 (0 errors, 11 warnings) | /tmp/v22-lint-sec.log, /tmp/v22-lint-bound.log | passed | OK |
+| R15 | Full test suite green on Postgres | `tests/**/*`, `dist/tests/**/*` | `npm test` with PG URL | 574 tests, 573 pass, 0 fail, 1 skipped; skipped roles test 3/3 on re-run | /tmp/v22-fulltest4.log, /tmp/v22-rroles2.log | passed | OK for pilot |
+| R16 | Python verifier suite | `verifier/python/*` | `python3 -I verifier/python/test_aletheia_verify.py` | 15 tests OK (skipped=1); `--self-test` passed | BUILD_VALIDATION.json | passed | OK |
+| R17 | Independent verification demo: valid verifies, tampered fails | `examples/licensing-decision/*`, `verifier/*` | Executed demo (JS + Python verifiers) | Valid: both exit 0, 14/0 claims. Tampered (PERMIT→DENY): both exit 1, identical unverified sets | docs/VERIFICATION_DEMO.md | passed | OK |
+| R18 | No secrets in tree | whole tree | grep scan | No private keys; no `.env`; 7 `.pem` public TSA certs | BUILD_VALIDATION.json | passed | OK |
+| R19 | npm audit (prod) clean | `package-lock.json` | `npm audit --omit=dev` | 0 vulnerabilities | BUILD_VALIDATION.json | passed | OK (npm audit only; Trivy still open — see R20) |
+| R20 | Trivy clean (no unresolved CRITICAL/HIGH) | `Dockerfile` base image | `trivy image` | **RAN 2026-11-27** (Trivy 0.76.2, SHA-verified): built image **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH; app layer adds zero); `trivy fs` 0 vulns. Per-finding exceptions in `docs/TRIVY_EXCEPTIONS.md` | `~/workspace/work/v22-build/_coord/trivy-image-v22-built.json`; docs/VERIFICATION.md §4 | blocked | **Production blocker** — gate fails until findings fixed or exceptions formally accepted |
+| R21 | ZAP baseline | running app | `zap-baseline.py` | **RAN 2026-11-27** against the running Podman-built image: **0 FAIL-NEW, 1 informational WARN** (10109 Modern Web Application), **61 PASS**, 6 URLs crawled (unauthenticated baseline only) | `~/workspace/work/v22-build/_coord/zap-baseline.json`, `zap-baseline.html` | passed (baseline scope) | OK for pilot; authenticated/SPA coverage still open |
+| R22 | 20-repeat suite run | `tests/**/*` | 20× `npm test` | In progress (test-track owned): runs 1–3 green (573 pass / 0 fail each); run 4 shows failures in partial output (jobs-pg-gate assertion; proofspine-async timeout) and a repeat run is still executing | `~/workspace/work/v22-build/_coord/repeat-runs.log`, `repeat-run-4.out` | incomplete | Production blocker (flakiness unproven) until 20/20 green |
+| R23 | Server coverage ≥90% line / ≥80% branch | `src/server/*` | `coverage:server` | NOT re-run for v22 (v21: 95.32% / 85.45%) | docs/V21_FINAL_REPORT.md | incomplete | Must re-run; do not assume v21 numbers hold |
+| R24 | Mutation re-run | `tests/**/*` | mutation suite | NOT re-run (v21: 55/55 killed) | BUILD_VALIDATION.json | incomplete | Must re-run |
+| R25 | Licensing matter category + seed | `src/server/domain/matters.ts`, `web/src/messages.ts`, `src/server/cli.ts`, `examples/licensing-decision/*` | CLI test; code read | Category + labels + seed matter present; CLI test ok 100 | BUILD_VALIDATION.json | passed | OK; residual: template advisor has no licensing text |
+| R26 | Authorization lifecycle + PG persistence (migrations 011/009) | `src/server/proofspine/*`, `migrations/pg/*` | PG suite (dispatcher, execution-pg, roles) | Green; roles test 3/3 after roles.sql pass 2 | /tmp/v22-fulltest4.log | passed | OK for pilot; residual: `released`/`verified` states not wired end-to-end |
+| R27 | Tenant foundation + RLS | `migrations/pg/*`, `src/server/proofspine/*` | Roles test; PG suite | Pass; RLS is defence-in-depth, not FORCE; SQLite has no RLS | /tmp/v22-rroles2.log | incomplete | Foundation only; no membership provisioning UI/API, no per-request tenant selection |
+| R28 | #/demo page + ARIA + i18n parity | `web/src/*` | Unit tests (i18n parity 2 pass); code read | In tree; e2e NOT RUN | Agent C notes; full suite green | incomplete | Needs Playwright e2e + screen-reader audit |
+| R29 | LICENSE MPL-2.0 at root; package 22.0.0 | `LICENSE`, `package.json` | File read | MPL-2.0 at root; `aletheia-proofos-commons` 22.0.0, `private: true` | Tree root | passed | OK |
+| R30 | GitHub CI runs green | `.github/workflows/production-ci.yml` | GitHub Actions run | Never run anywhere; no remote | docs/VERIFICATION.md §5 | blocked | **Production blocker** |
+| R31 | Human Tier B gates | — | Pen test; screen-reader audit; auth/crypto review | Pending (not executable here) | docs/VERIFICATION.md | blocked | **Production blocker** |
+| R32 | SBOM / provenance | `package-lock.json` | CycloneDX SBOM | Inventory only (156 packages via bun, /tmp); no CycloneDX, no provenance metadata | Agent D notes | incomplete | Must produce before any release claim |
+| R33 | Bun sweep matches Agent B | `tests/**/*` | `bun test` | 365 pass / 141 skip / 14 fail / 7 errors — same 14 pre-existing/environmental failures | BUILD_VALIDATION.json | incomplete | Bun-only failures are environmental; node suite is authoritative |
+
+**Release implication summary:** v22 is releasable as a **pilot / synthetic-data prototype only (class C)**.
+It may not be called production-ready, and no 10/10 or validated-release classification
+is supported by the executed evidence. The next host must close R09, R20, R21, R22,
+R23, R24, R30, R31 (in that order) before any production claim.

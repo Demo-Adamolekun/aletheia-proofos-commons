@@ -1,0 +1,75 @@
+// Role-based permissions for API routes. These control who may *ask* for something.
+// Whether a protected action may *run* is decided separately by the release gate, using the
+// active policy (which names approver, executor and redaction-reviewer roles).
+
+export type Role = "admin" | "caseworker" | "reviewer" | "auditor";
+export const ROLE_LIST: readonly Role[] = ["admin", "caseworker", "reviewer", "auditor"];
+
+export type Permission =
+  | "matters.read"
+  | "matters.create"
+  | "matters.update"
+  | "matters.finalize"
+  | "recommendations.create"
+  | "actions.create"
+  | "actions.update"
+  | "actions.approve"
+  | "actions.execute"
+  | "redaction.review"
+  | "consents.record"
+  | "consents.revoke"
+  | "evidence.read"
+  | "evidence.export"
+  | "replay.run"
+  | "audit.read"
+  | "jobs.read"
+  | "jobs.schedule"
+  | "users.manage"
+  | "policies.manage"
+  | "keys.read"
+  | "keys.manage"
+  | "admin.execute";
+
+export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
+  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute"],
+  caseworker: [
+    "matters.read",
+    "matters.create",
+    "matters.update",
+    "recommendations.create",
+    "actions.create",
+    "actions.update",
+    "actions.execute",
+    "consents.record",
+    "consents.revoke",
+    "evidence.read",
+    "jobs.schedule",
+  ],
+  reviewer: [
+    "matters.read",
+    "actions.approve",
+    "redaction.review",
+    "actions.execute",
+    "consents.revoke",
+    "evidence.read",
+    "evidence.export",
+    "replay.run",
+    "matters.finalize",
+    "jobs.schedule",
+  ],
+  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "replay.run", "jobs.read", "keys.read"],
+});
+
+export function isRole(value: unknown): value is Role {
+  return typeof value === "string" && (ROLE_LIST as readonly string[]).includes(value);
+}
+
+export function permissionsFor(roles: readonly string[]): Set<Permission> {
+  const out = new Set<Permission>();
+  for (const role of roles) if (isRole(role)) for (const p of ROLE_PERMISSIONS[role]) out.add(p);
+  return out;
+}
+
+export function hasPermission(roles: readonly string[], permission: Permission): boolean {
+  return permissionsFor(roles).has(permission);
+}

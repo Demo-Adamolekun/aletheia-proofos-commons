@@ -1,0 +1,31 @@
+# /etc/systemd/system/aletheia.service — not exercised in the development environment.
+[Unit]
+Description=Aletheia ProofOS v17 (AgentCounselor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aletheia
+Group=aletheia
+WorkingDirectory=/opt/aletheia-proofos
+EnvironmentFile=/etc/aletheia/aletheia.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning dist/src/server/cli.js serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/aletheia
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

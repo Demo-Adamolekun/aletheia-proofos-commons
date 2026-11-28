@@ -1,0 +1,57 @@
+{
+  "name": "aletheia-proofos-commons",
+  "version": "22.0.0",
+  "private": true,
+  "description": "Aletheia ProofOS Commons v22 \u2014 MPL-2.0 public reference implementation of the Proof Spine release-gate model: an advisory layer that may suggest, and a verification layer that alone may authorize. Development build, NOT production-ready (see docs/VERIFICATION.md).",
+  "type": "module",
+  "license": "MPL-2.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "aletheia": "dist/src/server/cli.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check:differential": "node scripts/differential-check.mjs",
+    "check:model": "node scripts/model-check-gate.mjs",
+    "ci:install": "npm ci --no-audit --no-fund",
+    "cli": "node --disable-warning=ExperimentalWarning dist/src/server/cli.js",
+    "coverage:server": "node scripts/coverage-server.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:seed": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js seed-demo",
+    "dev": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js serve",
+    "lint": "npm run lint:security && npm run lint:boundaries && npm run lint:dead-code",
+    "lint:boundaries": "depcruise --validate .dependency-cruiser.cjs --output-type err src core web/src verifier scripts",
+    "lint:dead-code": "knip --no-progress",
+    "lint:security": "node scripts/security-lint.mjs",
+    "sbom": "node scripts/sbom.mjs",
+    "start": "node --disable-warning=ExperimentalWarning dist/src/server/cli.js serve",
+    "test": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/**/*.test.js\"",
+    "test:e2e": "npm run build && node --disable-warning=ExperimentalWarning tests/e2e/workflow.e2e.mjs",
+    "test:integration": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/integration/**/*.test.js\"",
+    "test:python": "python3 -I verifier/python/test_aletheia_verify.py",
+    "test:security": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/adversarial/**/*.test.js\" \"dist/tests/integration/security.test.js\" \"dist/tests/integration/fail-closed.test.js\" \"dist/tests/integration/acceptance-attacks.test.js\" \"dist/tests/integration/evidence-tamper.test.js\" \"dist/tests/integration/v19-fault-injection.test.js\"",
+    "test:unit": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/unit/**/*.test.js\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "validate": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:python && npm run test:security",
+    "verify-package": "node verifier/aletheia-verify.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.3",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "dependency-cruiser": "18.9.0",
+    "esbuild": "0.28.2",
+    "knip": "6.48.0",
+    "playwright": "1.63.0",
+    "typescript": "6.0.3"
+  },
+  "optionalDependencies": {
+    "pg": "8.16.3"
+  }
+}

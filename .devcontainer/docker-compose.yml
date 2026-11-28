@@ -1,0 +1,43 @@
+# Dev-container services for Aletheia ProofOS Commons v22.
+#
+# `app` is the dev container itself (Node.js 22 image; see
+# devcontainer.json). `db` is a disposable PostgreSQL 16 for development
+# and for the test suite. Credentials here are DEV-ONLY defaults for a
+# disposable Codespace — never reuse them outside it, and never use them
+# as the model for a real deployment (see docker-compose.yml at the repo
+# root for the deployment stack, and docs/DEPLOYMENT.md).
+#
+# The app connects as the app role (ALETHEIA_POSTGRES_URL); migrations
+# run as the migrator role (`npm run db:migrate`). The three roles
+# (aletheia_app / aletheia_migrator / aletheia_auditor) are NOT created by
+# this file: create them from migrations/pg/roles.sql before migrating
+# (see START_HERE.md). This file has NOT been launched in this
+# environment (no Docker daemon); see docs/VERIFICATION.md.
+
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/typescript-node:22-bookworm
+    volumes:
+      - ..:/workspaces/aletheia-proofos-commons-v22:cached
+    command: sleep infinity
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "dev-only"
+      POSTGRES_DB: "aletheia"
+    volumes:
+      - dev-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aletheia"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  dev-db-data:

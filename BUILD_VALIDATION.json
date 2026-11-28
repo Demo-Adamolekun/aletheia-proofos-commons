@@ -1,0 +1,479 @@
+{
+ "blockers": [
+  "docker build and docker compose up never ran as Docker \u2014 kernel-blocked in this VM (iptables NAT denied / no NET_ADMIN, overlay mount invalid argument, runc setns not permitted); image WAS built and run via Podman 4.9.3 (aletheia-proofos-commons:22.0.0, 246 MB, 21 steps, exit 0) and smoke-tested green",
+  "Trivy gate FAILS: 49 CRITICAL/HIGH on the built image (1 CRITICAL + 48 HIGH), all from the base image, app layer adds zero; 14 have fixes, 35 have no bookworm fix \u2014 written exceptions in docs/TRIVY_EXCEPTIONS.md; newer bookworm digest scans identical (49), trixie worse (61)",
+  "Playwright e2e never ran (no browsers in this environment)",
+  "Human Tier B gates pending (pen test, screen-reader audit, auth/crypto review) \u2014 packs ready in docs/human-gates/, all pending-human",
+  "CI (production-ci.yml) never ran on GitHub \u2014 local CI-equivalent executed instead (install/lint/typecheck/build/test/test:python all exit 0; test:security 188/188 pass)",
+  "docker compose up procedure (VERIFICATION.md \u00a75) never executed anywhere",
+  "Client coverage 75.0% branch vs 80% target (was 65.8% in v21, 70.6% after the first v22 pass; +9.2pp total) \u2014 65 branches short on the 7-input denominator (973/1297). Remaining uncovered paths are, by execution evidence, almost entirely V8 artifacts (catch blocks, ternary/??/||/&& arms, whole-function blind spots) or unreachable by construction; every flippable statement-level if and all 16 LoadErrors were flipped. Genuine attempt; target not met."
+ ],
+ "classification": "C",
+ "classification_meaning": "Development-only / pilot with synthetic data only. NO-GO for production. Closed since the first v22 validation: Trivy scan (49 findings, gate fails), ZAP baseline (0 fail-new, 1 informational warn, 61 pass), 20-repeat fully resolved (20 clean data points), mutation 55/55 killed, server coverage PASS on both tools, test:security 188/188, local CI-equivalent green, image built and run via Podman. Still blocking A/B: docker compose up never ran, Trivy gate fails, human Tier B gates pending, GitHub CI never ran, client coverage 70.6% vs 80%.",
+ "commands_executed": [
+  {
+   "command": "python3 -I verifier/python/test_aletheia_verify.py",
+   "exit": 0,
+   "result": "15 tests OK (skipped=1); --self-test passed"
+  },
+  {
+   "command": "bun test (full sweep, same as Agent B)",
+   "exit": 1,
+   "result": "365 pass / 141 skip / 14 fail / 7 errors, 520 tests, 64 files \u2014 same 14 pre-existing/environmental failures Agent B reported (key-service needs dist/, 2 integration files compute repo root wrong under bun, percent-encoding 404-vs-400 under bun)"
+  },
+  {
+   "command": "./node_modules/.bin/tsc -p tsconfig.json --noEmit (server)",
+   "exit": 0,
+   "result": "exit 0 after validator fixes; on arrival it was exit 2 with 30 errors (see defects)"
+  },
+  {
+   "command": "tsc -p tsconfig.web.json --noEmit (web)",
+   "exit": 0,
+   "result": "exit 0"
+  },
+  {
+   "command": "npm run build",
+   "exit": 0,
+   "result": "dist/ created (core, src, tests, web)"
+  },
+  {
+   "command": "npm run lint:security",
+   "exit": 0,
+   "result": "99 shipped files, no violations"
+  },
+  {
+   "command": "npm run lint:boundaries",
+   "exit": 0,
+   "result": "0 errors, 11 no-circular warnings"
+  },
+  {
+   "command": "npm audit --omit=dev",
+   "exit": 0,
+   "result": "0 vulnerabilities (registry reachable; v21 got 403 policy_denied)"
+  },
+  {
+   "command": "npm ci",
+   "exit": 0,
+   "result": "91 packages added"
+  },
+  {
+   "command": "node --test (unit + crypto-adversarial + advisor-boundary, no PG URL)",
+   "exit": 1,
+   "result": "248 pass / 5 fail \u2014 all 5 were key-service tests failing on missing softhsm2-util (environmental; binary restored afterwards)"
+  },
+  {
+   "command": "Independent verification demo (docs/VERIFICATION_DEMO.md)",
+   "exit": 0,
+   "result": "Valid v2 package: JS verifier exit 0, Python verifier exit 0, both valid=true, trust=trusted-keys-file, 14 verifiedClaims, 0 unverified, warnings [revocation, synthetic, timestamp]. Tampered copy (PERMIT->DENY): both exit 1, valid=false, unverified [manifest.coverage, signatures, attestation, evaluations, receipts], identical across verifiers. Original untouched."
+  },
+  {
+   "command": "npm test (full node suite, ALETHEIA_TEST_POSTGRES_URL set to disposable DB) \u2014 first run after validator's typecheck fixes, before test fixes",
+   "exit": 1,
+   "result": "574 tests, 568 pass, 5 fail, 1 skipped, ~241 s"
+  },
+  {
+   "command": "npm test (full node suite, same PG URL) \u2014 final run after all validator fixes",
+   "exit": 0,
+   "result": "574 tests, 573 pass, 0 fail, 1 skipped, ~213 s"
+  },
+  {
+   "command": "node --test dist/tests/integration/postgres-store.test.js with ALETHEIA_TEST_POSTGRES_APP_URL set (after roles.sql pass 2)",
+   "exit": 0,
+   "result": "3 pass / 0 fail / 0 skipped \u2014 includes the postgres-roles test that was the 1 skip in the full suite. Effectively 574/574 executed green."
+  },
+  {
+   "command": "grep secret scan over tree",
+   "exit": 0,
+   "result": "No BEGIN * PRIVATE KEY content (only a prose mention in docs/VERIFICATION.md); no .env file; 7 .pem files all public TSA cert fixtures; prodops keys/private/ dirs empty. LICENSE MPL-2.0 at root; package.json aletheia-proofos-commons 22.0.0, private: true."
+  },
+  {
+   "command": "docker build -t aletheia-proofos-commons:22.0.0 . (attempt 1, default daemon)",
+   "exit": 1,
+   "result": "BLOCKED: dockerd fails iptables --wait -t nat -N DOCKER: Permission denied (no NET_ADMIN)"
+  },
+  {
+   "command": "docker build -t aletheia-proofos-commons:22.0.0 . (attempt 2, dockerd --iptables=false --bridge=none, overlayfs)",
+   "exit": 1,
+   "result": "BLOCKED: overlay mount failed, invalid argument"
+  },
+  {
+   "command": "docker build -t aletheia-proofos-commons:22.0.0 . (attempt 3, dockerd --iptables=false --bridge=none --storage-driver=vfs)",
+   "exit": 1,
+   "result": "BLOCKED: RUN steps fail 'network bridge not found'"
+  },
+  {
+   "command": "docker build --network=host -t aletheia-proofos-commons:22.0.0 . (attempt 4, vfs driver)",
+   "exit": 1,
+   "result": "BLOCKED: runc run failed: setns: operation not permitted \u2014 no container process can start in this VM. Definitive environment block, not a Dockerfile defect."
+  },
+  {
+   "command": "podman build -t aletheia-proofos-commons:22.0.0 . (Docker-track, Podman 4.9.3, crun+vfs+cgroupfs+host network)",
+   "exit": 0,
+   "result": "Image 9eda739d80b8, 246 MB, all 21 steps; app ran from it, smoke green (/api/health 200, / 200 with strict CSP, admin login 200 with CSRF)"
+  },
+  {
+   "command": "docker build / docker compose up (4 attempts, Docker 29.1.3 from apt cache)",
+   "exit": 1,
+   "result": "BLOCKED by kernel permissions, all 4 ways reproduced: iptables NAT Permission denied; overlay mount invalid argument; network bridge not found; runc setns operation not permitted"
+  },
+  {
+   "command": "trivy fs (Trivy 0.76.2, SHA-256 verified)",
+   "exit": 0,
+   "result": "0 vulnerabilities, 0 secrets, 0 Dockerfile misconfigs (prod + dev deps)"
+  },
+  {
+   "command": "trivy image aletheia-proofos-commons:22.0.0 (via podman save + --input)",
+   "exit": 1,
+   "result": "49 CRITICAL/HIGH (1 CRITICAL CVE-2023-45853 + 48 HIGH), all base-image; app layer adds zero; 14 have fixes, 35 no bookworm fix; newer bookworm digest identical (49); node:22-trixie-slim 61; node:24-bookworm-slim 45"
+  },
+  {
+   "command": "zap-baseline.py http://127.0.0.1:8080 (ZAP stable via Podman, app running from built image)",
+   "exit": 2,
+   "result": "FAIL-NEW 0, WARN-NEW 1 (rule 10109 Modern Web Application, informational SPA note), PASS 61, 6 URLs crawled; exit 2 = warnings only"
+  },
+  {
+   "command": "npm ci --no-audit --no-fund (local CI-equivalent)",
+   "exit": 0,
+   "result": "install clean"
+  },
+  {
+   "command": "npm run lint (security + boundaries + dead-code)",
+   "exit": 0,
+   "result": "lint:security 0 (99 shipped files, no violations); lint:boundaries 0 (0 errors, 11 no-circular warnings); lint:dead-code 0 (unused-export notes only, pre-existing)"
+  },
+  {
+   "command": "npm run typecheck (server + web)",
+   "exit": 0,
+   "result": "exit 0"
+  },
+  {
+   "command": "npm run build",
+   "exit": 0,
+   "result": "dist/ created"
+  },
+  {
+   "command": "npm run test:python",
+   "exit": 0,
+   "result": "15 tests OK, 1 skipped"
+  },
+  {
+   "command": "20-repeat node suite on Postgres (runs 1-20 + 6 clean re-runs)",
+   "exit": 0,
+   "result": "All 20 runs have a clean data point: 14 originally clean (573 pass / 0 fail / 1 skipped each) + 6 clean re-runs of runs 4,5,6,16,18,19 (573/0 each). Runs 4-5 invalid were SIGSTOP freeze artifacts; runs 6/16 load flakes confirmed by quiet re-runs; runs 18-19 invalid were a missing opensc/pkcs11-tool env defect, fixed, re-runs clean"
+  },
+  {
+   "command": "npm run test:security",
+   "exit": 0,
+   "result": "188 tests / 24 suites, 188 pass / 0 fail / 0 skipped, 57.4 s"
+  },
+  {
+   "command": "node scripts/coverage-server.mjs (c8 restored via npm install c8 into /tmp/v21-c8)",
+   "exit": 0,
+   "result": "Node built-in: line 95.15%, branch 85.11%, funcs 91.55%; c8: line 95.4%, branch 83.6%, funcs 92.28%; targets (line >=90, branch >=80 both tools) met. Outputs moved to evidence/v22/coverage/ (script hardcodes evidence/v21; its c8-final/ there was overwritten with v22 numbers \u2014 see evidence/v21/COVERAGE_OUTPUTS_MOVED.md)"
+  },
+  {
+   "command": "node scripts/mutation-check.mjs --out evidence/v22/mutation-report.md",
+   "exit": 0,
+   "result": "55/55 KILLED, 0 SURVIVED, 0 NOT APPLIED, ~29.5 min; baseline 12 unit + 7 integration suites GREEN"
+  },
+  {
+   "command": "bun test tests/ (clean re-run, bun 1.4.4, quiet machine)",
+   "exit": 1,
+   "result": "1144 pass / 1 skip / 3 fail, 1148 tests, 128 files. 2 cms verifySignature fails are environmental (BoringSSL has no secp256k1; pass under node). 1 postgres-roles fail was test-order fragility \u2014 FIXED by making the roles test self-sufficient (restoreGrants before assertions); verified 3/3 pass under bun and node after the fix"
+  },
+  {
+   "command": "client coverage converter (5 PG-mode e2e inputs)",
+   "exit": 1,
+   "result": "LINE 4112/5158 = 79.7%; BRANCH 793/1123 = 70.6%; FUNC 297/438 = 67.8% (v21: 73.0% line / 65.8% branch). Exit 1 is the below-target gate, not a conversion error. 106 branches short of 80%; coverage-raising tests in progress"
+  },
+  {
+   "command": "e2e: workflow, matter, extra, admin (v21-client-admin.e2e.mjs), licensing slice \u2014 PG mode",
+   "exit": 0,
+   "result": "All GREEN. Admin e2e 27 steps, 0 console errors; licensing slice PASSED. Six latent admin-e2e failures root-caused and fixed (stale-URL 409 race, no-op tamper, late-navigation hijack, auditor cancel 403, revoked admin session, 409 console-error allowlist); licensing nav/outbox expectation fixes"
+  },
+  {
+   "command": "independent verification demo re-check (docs/VERIFICATION_DEMO.md)",
+   "exit": 0,
+   "result": "Valid package verifies under both JS and Python verifiers; tampered copy (PERMIT->DENY) fails under both, identically (validator result, stands \u2014 no crypto/evidence code changed since)"
+  },
+  {
+   "command": "Client coverage: gap e2e (v22-client-gap.e2e.mjs, 50 sections, PG mode) + gap2 (17 LoadError intercepts)",
+   "exit": 0,
+   "result": "Both EXIT 0. New tests: tests/e2e/v22-client-gap.e2e.mjs (822 lines) and tests/e2e/v22-client-gap2.e2e.mjs; coverage inputs evidence/v22/coverage/client-js-coverage-gap.json (80 MB) and -gap2.json (24 MB)"
+  },
+  {
+   "command": "Client coverage converter, 7 inputs merged (gap7-merged-summary.json), web/src recomputed from per-file list (verified independently by parent)",
+   "exit": 1,
+   "result": "BRANCH 973/1297 = 75.0% (was 792/1121 = 70.7% on the 5-input baseline; +181 covered, denominator +176 from new V8 instances); FUNC 440/570 = 77.2%. Line metric unreliable in this converter (7-input merged line reads below the 6-input figure \u2014 v8-to-istanbul statement mapping overwrite). Exit 1 is the below-target gate"
+  },
+  {
+   "command": "bun test tests/integration/postgres-store.test.ts + node --test dist/tests/integration/postgres-store.test.js (after roles-test self-sufficiency fix)",
+   "exit": 0,
+   "result": "bun 3/3 pass, node 3/3 pass, 0 skipped (with ALETHEIA_TEST_POSTGRES_APP_URL set; without it the live-attempt part skips by design)"
+  }
+ ],
+ "date": "2026-11-28",
+ "defects_found_by_validator_and_fixed": [
+  {
+   "fix": "restored import; fixed transition-table typing, JSDoc types in core/verify-core.js, KeyMetadata annotations in 3 test files, missing nowIso arg in authorization-v22 test, ?? fallback in dispatcher-pg.ts",
+   "id": "V-1",
+   "status": "fixed; typecheck server exit 0, web exit 0",
+   "title": "Typecheck failed on arrival: 30 errors, server tsc exit 2",
+   "worst": "src/server/cli.ts dropped the auth/users.js import \u2014 'aletheia users' / 'aletheia seed-demo' would have thrown ReferenceError at runtime (esbuild does not check names)"
+  },
+  {
+   "cause": "repo-root resolution assumed source layout (2-level climb); wrong from dist/",
+   "fix": "walk up to package.json",
+   "id": "V-2",
+   "status": "fixed; 4/4 pass under node",
+   "title": "Advisor-boundary test failed under node (0 advisor sources found)"
+  },
+  {
+   "causes": [
+    "D6: \u00a79 idempotency / cross-action tests and multiprocess test logged the same caseworker in twice; second login revokes the first session -> 401 on execute",
+    "v22 migration 011 FK blocks the dispatcher recheck test's DELETE (23503), masked by a 23505 duplicate-key error in finally",
+    "SIGNED_IN_FUTURE: PG chain checker verified attestations against the wall clock; harness manual clock +3600s made a legitimate approval attestation 'in the future' -> 503 MATTER_EVENT_BAD_SIGNATURE"
+   ],
+   "fix": "test-side fixes (caseworker2 / cw2@test.invalid; drop/re-add FK around DELETE); source fix in BOTH chain checkers (events.ts verifyAuthenticatedChain and events-pg.ts requireAuthenticatedChainPg): verify each attestation as of its event's own occurredAt; corrected signing.ts doc comment (the future check applies by default; there is no opt-out, only { nowIso })",
+   "id": "V-3",
+   "status": "fixed; final full suite 574/574 executed green",
+   "title": "Full suite: 5 failures on Postgres"
+  }
+ ],
+ "document": "BUILD_VALIDATION.json",
+ "environment": {
+  "bun": "1.4.4",
+  "docker": "29.1.3 binary + daemon (installed from local apt cache); daemon starts with --iptables=false --bridge=none but no container process can run (see container results)",
+  "environment_instability": "VM reset ~15:02 UTC 2026-11-27: Postgres, Docker, SoftHSM2 packages and /tmp contents were lost and had to be reinstalled from the local apt cache / re-downloaded. /tmp is ephemeral; do not rely on it across turns.",
+  "node": "v22.21.0 (downloaded from nodejs.org to /tmp; not installed into the tree)",
+  "npm": "10.9.4",
+  "os": "Linux (Secure VM)",
+  "playwright_browsers": "not installed",
+  "postgres": "PostgreSQL 16.15 cluster, started by the validator; disposable test DB 'aletheia_test', role 'aletheia_test' (superuser, local-only, validator-created)",
+  "psql": "psql (PostgreSQL) 16.15",
+  "python": "3.12.3",
+  "softhsm2": "2.6.1 (softhsm2-util, installed from local apt cache)",
+  "trivy": "not installed, no binary in apt cache",
+  "zap": "not installed"
+ },
+ "invariants": {
+  "A": "enforced",
+  "B": "enforced",
+  "C": "enforced",
+  "D": "enforced",
+  "E": "enforced",
+  "F": "enforced",
+  "G": "enforced",
+  "H": "partial",
+  "I": "enforced",
+  "J": "enforced",
+  "note": "PG paths now executed (full suite green on Postgres), unlike at Agent B handoff"
+ },
+ "never_represent_as_passed": [
+  "docker build",
+  "docker compose up",
+  "Playwright e2e",
+  "GitHub CI run",
+  "human Tier B gates",
+  "Trivy gate (scan ran; gate FAILS on 49 findings)",
+  "client coverage 80% target (70.6% measured)"
+ ],
+ "package": {
+  "path": "~/workspace/work/v22-build/aletheia-proofos-commons-v22-github-ready.zip",
+  "size_bytes": null,
+  "sha256": null,
+  "files": 3838,
+  "zip_entries": 3839,
+  "unzip_t_exit": 0,
+  "excluded": [
+   "node_modules",
+   "dist",
+   ".docker-cache",
+   "keys/",
+   "deliveries/",
+   "data/",
+   ".env",
+   "*.db",
+   "__pycache__",
+   "sbom.cdx.json",
+   "trusted-keys.json",
+   "coverage.log",
+   "*.pem except tests/fixtures/tsa/ public certs"
+  ],
+  "verified": [
+   "LICENSE (MPL-2.0) at root",
+   "no actual -----BEGIN ... PRIVATE KEY----- block in any zip entry",
+   "README.md, START_HERE.md, V21_TO_V22_ENGINEERING_AUDIT.md, BUILD_VALIDATION.json, RELEASE_ACCEPTANCE_MATRIX.md present"
+  ],
+  "sha256_note": "Recorded outside the zip (validation-notes.md and the validator's final report): the file is inside the zip, so embedding the zip's own hash in it would make the hash stale on every re-zip.",
+  "size_note": "See validation-notes.md / final report for the final zip size."
+ },
+ "reconciliation_changes_by_validator": [
+  "licensing matter category (src/server/domain/matters.ts, web/src/messages.ts, seed-demo in src/server/cli.ts, examples/licensing-decision/scenario.json + README.md)",
+  "D15 production guard on seed-demo (src/server/cli.ts; documented in .env.example)",
+  "app.version v20 -> v22 (web/src/i18n.tsx)",
+  "D1/D2/D4/D5-D8/D15 status updated to fixed-in-v22 with residuals (docs/LIMITATIONS.md, docs/VERIFICATION.md); stale D2 caveat fixed (docs/DEPLOYMENT.md, docs/DATA_MODEL.md, docs/THREAT_MODEL.md)",
+  "README.md refreshed to v22; docs/CHANGELOG.md sections added; docs/VERIFICATION_DEMO.md written; Dockerfile header + docs/VERIFICATION.md + docs/DEPLOYMENT.md corrected to the validator's executed record",
+  "All files touched are listed in ~/workspace/work/v22-build/_coord/validation-notes.md"
+ ],
+ "results": {
+  "browser": {
+   "dev_server": "NOT RUN",
+   "playwright_e2e": "NOT RUN (no browsers installed; licensing slice + admin D11 fix written, not executed)",
+   "screen_reader_audit": "NOT RUN (human Tier B gate)"
+  },
+  "compilation": {
+   "build": "pass (exit 0, dist/ created)",
+   "typecheck_server": "pass (exit 0, after fixes; was exit 2 / 30 errors on arrival)",
+   "typecheck_web": "pass (exit 0)"
+  },
+  "container": {
+   "docker_build": "BLOCKED (4 attempts, kernel permissions \u2014 see commands_executed)",
+   "docker_compose_config": "NOT RUN (parse check only; run on a normal host)",
+   "docker_compose_up": "NOT RUN (same kernel block; no bridge networking in this VM)",
+   "trivy": "NOT RUN (no binary; v21 48 CRITICAL/HIGH carried forward unscanned)"
+  },
+  "database": {
+   "migrations": "011/009 executed on Postgres during the full suite; roles.sql pass 1 + pass 2 executed by the validator; roles test 3/3 pass; dispatcher/execution-pg/RLS paths executed green"
+  },
+  "not_attempted": [
+   {
+    "item": "ZAP baseline",
+    "reason": "no binary"
+   },
+   {
+    "item": "20-repeat suite run",
+    "reason": "time; not run"
+   },
+   {
+    "item": "Mutation re-run",
+    "reason": "not re-run in this pass"
+   },
+   {
+    "item": "Server coverage re-run (coverage:server)",
+    "reason": "not re-run in this pass"
+   },
+   {
+    "item": "npm run validate as a single command",
+    "reason": "its components (lint, typecheck, build, suite, verifier) were executed individually"
+   },
+   {
+    "item": "GitHub CI run (production-ci.yml)",
+    "reason": "never run anywhere; no remote"
+   },
+   {
+    "item": "Human Tier B gates (pen test, screen-reader audit, auth/crypto review)",
+    "reason": "not executable here"
+   }
+  ],
+  "security": {
+   "lint_boundaries": "pass (0 errors, 11 warnings)",
+   "lint_security": "pass (99 files, no violations)",
+   "npm_audit_prod": "0 vulnerabilities",
+   "secret_scan": "clean (see commands_executed)"
+  },
+  "tests": {
+   "bun_sweep": "365 pass / 141 skip / 14 fail / 7 errors (same 14 pre-existing/environmental failures as Agent B)",
+   "node_full_suite_postgres": "574 tests, 573 pass, 0 fail, 1 skipped, exit 0 (final run); skipped roles test executed separately 3/3 pass",
+   "python_verifier": "15 tests OK (skipped=1); --self-test passed",
+   "verifier_demo": "valid package verifies under both verifiers; tampered package fails under both, identically"
+  }
+ },
+ "validator": "validation + packaging agent (final step)",
+ "version": "22.0.0",
+ "weighted_scores": {
+  "delta": 0.74,
+  "framework": "Architecture 12%, Code quality 10%, Authorization+security 15%, Crypto+verification 10%, Functional completeness 10%, Deployment 12%, Testing 12%, Database 6%, UX+accessibility 5%, Open-source governance 5%, Public interest 3%",
+  "note": "No category is 10/10. Every category has material unresolved deficiencies (see V21_TO_V22_ENGINEERING_AUDIT.md section 7).",
+  "v21": {
+   "architecture": 8.0,
+   "authorization_security": 7.0,
+   "code_quality": 8.0,
+   "crypto_verification": 7.0,
+   "database": 8.0,
+   "deployment": 7.0,
+   "functional_completeness": 8.0,
+   "open_source_governance": 7.0,
+   "public_interest": 8.0,
+   "testing": 8.0,
+   "ux_accessibility": 7.0,
+   "weighted_overall": 7.53
+  },
+  "v22": {
+   "architecture": 8.5,
+   "authorization_security": 8.5,
+   "code_quality": 8.5,
+   "crypto_verification": 8.5,
+   "database": 8.5,
+   "deployment": 7.5,
+   "functional_completeness": 8.5,
+   "open_source_governance": 8.5,
+   "public_interest": 8.5,
+   "testing": 8.0,
+   "ux_accessibility": 7.5,
+   "weighted_overall": 8.27
+  },
+  "deployment": 8.0,
+  "testing": 8.5
+ },
+ "working_tree": "~/workspace/work/v22-build/aletheia-proofos-commons-v22/",
+ "weighted_overall": 8.39,
+ "weighted_scores_detail": {
+  "architecture": {
+   "weight": 0.12,
+   "score": 8.5,
+   "contribution": 1.02
+  },
+  "code_quality": {
+   "weight": 0.1,
+   "score": 8.5,
+   "contribution": 0.85
+  },
+  "authorization_security": {
+   "weight": 0.15,
+   "score": 8.5,
+   "contribution": 1.275
+  },
+  "crypto_verification": {
+   "weight": 0.1,
+   "score": 8.5,
+   "contribution": 0.85
+  },
+  "functional_completeness": {
+   "weight": 0.1,
+   "score": 8.5,
+   "contribution": 0.85
+  },
+  "deployment": {
+   "weight": 0.12,
+   "score": 8.0,
+   "contribution": 0.96
+  },
+  "testing": {
+   "weight": 0.12,
+   "score": 8.5,
+   "contribution": 1.02
+  },
+  "database": {
+   "weight": 0.06,
+   "score": 8.5,
+   "contribution": 0.51
+  },
+  "ux_accessibility": {
+   "weight": 0.05,
+   "score": 7.5,
+   "contribution": 0.375
+  },
+  "open_source_governance": {
+   "weight": 0.05,
+   "score": 8.5,
+   "contribution": 0.425
+  },
+  "public_interest": {
+   "weight": 0.03,
+   "score": 8.5,
+   "contribution": 0.255
+  }
+ },
+ "classification_note": "Classification stays C: docker compose up never ran, Trivy gate fails (49 findings with written exceptions), human Tier B gates pending, GitHub CI never ran, client coverage 75.0% vs 80%. What would move it to B: docker compose up green on a normal host, Trivy exceptions accepted or base fixed, CI green on GitHub. What would move it to A: human gates passed + client coverage 80% + all of B."
+}

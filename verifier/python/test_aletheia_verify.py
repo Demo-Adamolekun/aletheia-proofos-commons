@@ -1,0 +1,299 @@
+"""Unit tests for the independent Python verifier.
+
+Run: python3 -I verifier/python/test_aletheia_verify.py
+
+The pure-Python Ed25519 implementation is checked against RFC 8032 test vectors and, when the
+`cryptography` package is installed, against OpenSSL-backed Ed25519 on random keys and messages.
+"""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import aletheia_verify as av  # noqa: E402
+
+try:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives import serialization
+    HAVE_CRYPTOGRAPHY = True
+except ImportError:  # pragma: no cover
+    HAVE_CRYPTOGRAPHY = False
+except BaseException as error:  # pragma: no cover
+    # A `cryptography` build for a different Python version can fail with a pyo3 PanicException, which
+    # derives from BaseException. Skip the cross-check in that case; never swallow Ctrl-C or exit.
+    if isinstance(error, (KeyboardInterrupt, SystemExit)):
+        raise
+    HAVE_CRYPTOGRAPHY = False
+
+
+class Ed25519Tests(unittest.TestCase):
+    def test_rfc8032_vectors(self):
+        self.assertTrue(av.self_test())
+
+    @unittest.skipUnless(HAVE_CRYPTOGRAPHY, "cryptography package not available for this Python")
+    def test_agrees_with_openssl_on_random_inputs(self):
+        for i in range(40):
+            sk = Ed25519PrivateKey.generate()
+            raw_sk = sk.private_bytes(serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption())
+            raw_pk = sk.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+            msg = os.urandom(i * 7)
+            sig = sk.sign(msg)
+            self.assertEqual(av.ed25519_public_from_secret(raw_sk), raw_pk)
+            self.assertEqual(av.ed25519_sign_for_tests(raw_sk, msg), sig, "Ed25519 is deterministic; both must produce identical signatures")
+            self.assertTrue(av.ed25519_verify(raw_pk, msg, sig))
+            tampered = bytearray(sig)
+            tampered[i % 64] ^= 0x40
+            self.assertFalse(av.ed25519_verify(raw_pk, msg, bytes(tampered)))
+            self.assertFalse(av.ed25519_verify(raw_pk, msg + b"x", sig))
+
+    def test_rejects_non_canonical_s(self):
+        sk, pk, msg, sig = (bytes.fromhex(x) for x in av.RFC8032_VECTORS[0])
+        s = int.from_bytes(sig[32:], "little") + av._q  # s + L is a classic malleability attempt
+        forged = sig[:32] + s.to_bytes(32, "little")
+        self.assertFalse(av.ed25519_verify(pk, msg, forged))
+
+
+class CanonicalTests(unittest.TestCase):
+    def test_key_order_is_utf16(self):
+        # U+FFFF sorts after U+1F600 in UTF-16 code units (0xD83D < 0xFFFF), though not in code points.
+        self.assertEqual(av.canonicalize({"￿": 1, "\U0001F600": 2}), '{"\U0001F600":2,"￿":1}')
+
+    def test_rejects_floats_and_big_ints(self):
+        with self.assertRaises(av.CanonicalizationError):
+            av.canonicalize({"x": 1.5})
+        with self.assertRaises(av.CanonicalizationError):
+            av.canonicalize(2**53)
+
+    def test_escaping(self):
+        self.assertEqual(av.canonicalize('a"b\\c\u001f '), '"a\\"b\\\\c\\u001f "')
+
+
+class ScanTests(unittest.TestCase):
+    def test_categories_and_ordinals(self):
+        text = "SSN 123-45-6789, call 555-201-3344 or (555) 201-3345, mail a@b.example, card 4111 1111 1111 1111, DOB: 01/02/1990"
+        fps = [f["fingerprint"] for f in av.scan_for_evidence(text)]
+        self.assertEqual(fps, ["ssn#1", "payment_card#1", "date_of_birth#1", "phone#1", "phone#2", "email#1"])
+
+    def test_luhn_filters_random_digits(self):
+        self.assertEqual(av.scan_for_evidence("ref 1234 5678 9012 3456"), [])
+
+    def test_lookalike_characters_and_common_formats(self):
+        for text, category in [("SSN 123456789", "ssn"), ("SSN 123\u201145\u20116789", "ssn"),
+                               ("SSN \uff11\uff12\uff13-45-6789", "ssn"), ("card 4111.1111.1111.1111", "payment_card"),
+                               ("born on 01/02/1990", "date_of_birth"), ("routing/acct no: 1234-5678-90", "bank_account")]:
+            self.assertIn(category, [f["category"] for f in av.scan_for_evidence(text)], text)
+        self.assertEqual(len(av.normalize_for_scan("a\u2013b\u00a0c")), 5)
+
+    def test_linear_time_on_crafted_input(self):
+        import time
+        for text in ("account" + " " * 50000 + "x", "DOB" + " " * 50000 + "x", "a." * 25000):
+            t = time.perf_counter()
+            av.scan_for_evidence(text)
+            self.assertLess(time.perf_counter() - t, 2.0, text[:12])
+
+
+class CmsTsaTests(unittest.TestCase):
+    """Native RFC 3161 CMS SignedData / X.509 verification (core/cms.js mirror).
+
+    Uses the same real openssl-minted fixtures as tests/unit/tsa-cms.test.ts
+    (tests/fixtures/tsa/). Every negative case asserts the exact reason code
+    the JavaScript verifier returns, so the two implementations must agree.
+    """
+
+    FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        with open(os.path.join(cls.FIXTURES, "manifest.json")) as f:
+            cls.manifest = json.load(f)
+        cls.data_hash = cls.manifest["dataHash"]
+        cls.pin = cls.manifest["fingerprints"]["rootCa"]
+        cls.other_pin = cls.manifest["fingerprints"]["otherRootCa"]
+        with open(os.path.join(cls.FIXTURES, "ca-cert.pem")) as f:
+            pem = f.read()
+        import base64, re
+        b64 = re.search(r"-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+?)-----END CERTIFICATE-----", pem).group(1)
+        cls.ca_der = base64.b64decode(re.sub(r"\s+", "", b64))
+        with open(os.path.join(cls.FIXTURES, "other-ca-cert.pem")) as f:
+            pem = f.read()
+        b64 = re.search(r"-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+?)-----END CERTIFICATE-----", pem).group(1)
+        cls.other_ca_der = base64.b64decode(re.sub(r"\s+", "", b64))
+
+    def _token(self, resp_name):
+        with open(os.path.join(self.FIXTURES, resp_name), "rb") as f:
+            resp = f.read()
+        root = av._der_parse_root(resp)
+        return root["children"][1]["raw"]
+
+    def test_valid_rsa_token_pinned_and_unpinned(self):
+        token = self._token("valid.tsr")
+        res = av.verify_cms_timestamp_token(token, self.data_hash, pinned_root_fingerprint=self.pin,
+                                            expected_nonce=int(self.manifest["nonces"]["valid"]),
+                                            trusted_certs=[self.ca_der])
+        self.assertTrue(res["verified"], res)
+        self.assertEqual(res["reason"], "OK")
+        self.assertTrue(res["pinned"])
+        self.assertEqual(res["chain_length"], 2)
+        self.assertEqual(res["root_fingerprint"], self.pin)
+        self.assertEqual(res["signer_cert_fingerprint"], self.manifest["fingerprints"]["tsaLeaf"])
+        self.assertEqual(res["tstInfo"]["messageImprint"]["hashedMessage"], self.data_hash)
+        unpinned = av.verify_cms_timestamp_token(token, self.data_hash)
+        self.assertTrue(unpinned["verified"], unpinned)
+        self.assertFalse(unpinned["pinned"])
+        self.assertEqual(unpinned["root_fingerprint"], self.pin)
+
+    def test_valid_ecdsa_token(self):
+        res = av.verify_cms_timestamp_token(self._token("valid-ecdsa.tsr"), self.data_hash,
+                                            pinned_root_fingerprint=self.pin, trusted_certs=[self.ca_der])
+        self.assertTrue(res["verified"], res)
+        self.assertEqual(res["chain_length"], 2)
+        self.assertEqual(res["signer_cert_fingerprint"], self.manifest["fingerprints"]["tsaEcdsaLeaf"])
+
+    def test_negative_cases_with_exact_reasons(self):
+        valid = self._token("valid.tsr")
+        cases = [
+            ("wrong hash", valid, "00" * 32, {"pinned_root_fingerprint": self.pin}, "IMPRINT_MISMATCH"),
+            ("wrong nonce", valid, self.data_hash,
+             {"pinned_root_fingerprint": self.pin, "expected_nonce": int(self.manifest["nonces"]["wrongNonce"])}, "NONCE_MISMATCH"),
+            ("wrong policy", valid, self.data_hash,
+             {"pinned_root_fingerprint": self.pin, "expected_policy": "1.2.3.4"}, "POLICY_MISMATCH"),
+            ("tampered signature", self._token("tampered-signature.tsr"), self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "CMS_BAD_SIGNATURE"),
+            ("tampered content", self._token("tampered-content.tsr"), self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "IMPRINT_MISMATCH"),
+            ("expired TSA cert", self._token("expired.tsr"), self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "CMS_CERT_NOT_VALID_AT_GENTIME"),
+            ("untrusted chain", self._token("untrusted.tsr"), self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "CMS_UNTRUSTED_CHAIN"),
+            ("wrong pin", valid, self.data_hash,
+             {"pinned_root_fingerprint": "00" * 32}, "CMS_UNTRUSTED_CHAIN"),
+            ("no-EKU TSA cert", self._token("noeku.tsr"), self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "CMS_TSA_EKU_MISSING"),
+            ("truncated DER", valid[:40], self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "CMS_BAD_TOKEN"),
+            ("garbage bytes", b"not a cms token at all........", self.data_hash,
+             {"pinned_root_fingerprint": self.pin}, "CMS_BAD_TOKEN"),
+        ]
+        for name, token, h, kwargs, reason in cases:
+            res = av.verify_cms_timestamp_token(token, h, **kwargs)
+            self.assertFalse(res["verified"], "%s: unexpectedly verified" % name)
+            self.assertEqual(res["reason"], reason, "%s: got %s" % (name, res["reason"]))
+        # Positive control: the untrusted token verifies against its own root.
+        other = av.verify_cms_timestamp_token(self._token("untrusted.tsr"), self.data_hash,
+                                              pinned_root_fingerprint=self.other_pin, trusted_certs=[self.other_ca_der])
+        self.assertTrue(other["verified"], other)
+        self.assertEqual(other["root_fingerprint"], self.other_pin)
+
+    def test_v2_package_with_cms_timestamp(self):
+        import copy, json
+        with open(os.path.join(self.FIXTURES, "v2-package-cms.json")) as f:
+            pkg = json.load(f)
+        with open(os.path.join(self.FIXTURES, "v2-package-cms-trusted-keys.json")) as f:
+            trusted = json.load(f)
+        unpinned = av.verify_package(copy.deepcopy(pkg), trusted_keys=copy.deepcopy(trusted))
+        self.assertTrue(unpinned["valid"], [c for c in unpinned["checks"] if c["severity"] == "error"])
+        self.assertTrue(any(c["severity"] == "warning" and "NOT pinned out of band" in c["message"]
+                            for c in unpinned["checks"]), "unpinned CMS token must warn")
+        pinned = av.verify_package(copy.deepcopy(pkg), trusted_keys=copy.deepcopy(trusted),
+                                   tsa_root_fingerprint=self.pin)
+        self.assertTrue(pinned["valid"], [c for c in pinned["checks"] if c["severity"] == "error"])
+        self.assertTrue(any(c["severity"] == "info" and c["id"] == "timestamp" and "pinned TSA root" in c["message"]
+                            for c in pinned["checks"]), "pinned CMS token must pass")
+        wrong_pin = av.verify_package(copy.deepcopy(pkg), trusted_keys=copy.deepcopy(trusted),
+                                      tsa_root_fingerprint=self.other_pin)
+        self.assertFalse(wrong_pin["valid"], "wrong out-of-band pin must reject the package")
+        # Mutating the token DER must reject the package.
+        bad = copy.deepcopy(pkg)
+        der = bytearray(av.b64url_decode(bad["timestamp"]["tokenDerB64u"]))
+        der[-10] ^= 0xFF
+        import base64
+        bad["timestamp"]["tokenDerB64u"] = base64.urlsafe_b64encode(bytes(der)).decode().rstrip("=")
+        mutated = av.verify_package(bad, trusted_keys=copy.deepcopy(trusted), tsa_root_fingerprint=self.pin)
+        self.assertFalse(mutated["valid"], "flipped token byte must reject the package")
+        self.assertTrue(any(c["severity"] == "error" and c["id"] == "timestamp" for c in mutated["checks"]))
+
+    def test_crl_parsing_and_revocation_check(self):
+        """CRL parsing mirror (v21, V18-EVID-004).
+
+        Builds a small CA + TSA leaf with `openssl` (test oracle only) in a
+        temp dir, issues an empty CRL, checks the leaf is not revoked, then
+        revokes the leaf, re-issues the CRL, and checks it is revoked. The
+        v20 fixture leaf (no CRL DP) reports no revocation info at all.
+        """
+        import base64, re, subprocess, tempfile
+        work = tempfile.mkdtemp(prefix="aletheia-py-crl-")
+        try:
+            os.makedirs(os.path.join(work, "demoCA", "newcerts"))
+            def _write(path, text):
+                with open(path, "w") as f:
+                    f.write(text)
+            _write(os.path.join(work, "demoCA", "index.txt"), "")
+            _write(os.path.join(work, "demoCA", "serial"), "1000\n")
+            _write(os.path.join(work, "demoCA", "crlnumber"), "1000\n")
+            crl_url = "http://127.0.0.1:1/tsa.crl"
+            ocsp_url = "http://127.0.0.1:1/ocsp"
+            _write(os.path.join(work, "ca.cnf"),
+                "[req]\ndistinguished_name = dn\nx509_extensions = v3_ca\nprompt = no\n[dn]\nCN = Aletheia Py CRL Test Root (TEST ONLY)\n"
+                "O = Aletheia ProofOS Test Fixtures\nC = US\n[v3_ca]\nbasicConstraints = critical,CA:TRUE,pathlen:0\n"
+                "keyUsage = critical,keyCertSign,cRLSign\nsubjectKeyIdentifier = hash\n"
+                "crlDistributionPoints = URI:%s\n[ca]\ndefault_ca = myca\n[myca]\ndatabase = %s/demoCA/index.txt\n"
+                "new_certs_dir = %s/demoCA/newcerts\nserial = %s/demoCA/serial\ncrlnumber = %s/demoCA/crlnumber\n"
+                "certificate = %s/ca-cert.pem\nprivate_key = %s/ca-key.pem\ndefault_md = sha256\ndefault_days = 3650\n"
+                "policy = pol\n[pol]\ncommonName = supplied\norganizationName = supplied\ncountryName = supplied\n"
+                "[crl_ext]\nauthorityKeyIdentifier = keyid:always\n" % (crl_url, work, work, work, work, work, work))
+            _write(os.path.join(work, "tsa.cnf"),
+                "[req]\ndistinguished_name = dn\nprompt = no\n[dn]\nCN = Aletheia Py CRL Test TSA (TEST ONLY)\n"
+                "O = Aletheia ProofOS Test Fixtures\nC = US\n[tsa_ext]\nbasicConstraints = critical,CA:FALSE\n"
+                "keyUsage = critical,digitalSignature,nonRepudiation\nextendedKeyUsage = critical,timeStamping\n"
+                "subjectKeyIdentifier = hash\nauthorityKeyIdentifier = keyid:always\n"
+                "crlDistributionPoints = URI:%s\nauthorityInfoAccess = OCSP;URI:%s\n" % (crl_url, ocsp_url))
+            def run(args):
+                subprocess.run(["openssl"] + args, cwd=work, check=True, capture_output=True)
+            run(["req", "-x509", "-newkey", "rsa:2048", "-keyout", "ca-key.pem", "-out", "ca-cert.pem",
+                 "-days", "3650", "-nodes", "-config", "ca.cnf"])
+            run(["req", "-newkey", "rsa:2048", "-keyout", "tsa-key.pem", "-out", "tsa.csr",
+                 "-nodes", "-config", "tsa.cnf"])
+            run(["ca", "-batch", "-config", "ca.cnf", "-in", "tsa.csr", "-out", "tsa-cert.pem",
+                 "-extensions", "tsa_ext", "-extfile", "tsa.cnf", "-days", "3650", "-notext"])
+            run(["ca", "-config", "ca.cnf", "-gencrl", "-out", "tsa.crl", "-crldays", "30"])
+            def pem_der(path, kind):
+                with open(path) as f:
+                    pem = f.read()
+                b64 = re.search(r"-----BEGIN %s-----([A-Za-z0-9+/=\s]+?)-----END %s-----" % (kind, kind), pem).group(1)
+                return base64.b64decode(re.sub(r"\s+", "", b64))
+            leaf_der = pem_der(os.path.join(work, "tsa-cert.pem"), "CERTIFICATE")
+            leaf = av._parse_certificate(leaf_der)
+            info = av._cert_revocation_info(leaf)
+            self.assertEqual(info["crl_distribution_point_uris"], [crl_url])
+            self.assertEqual(info["ocsp_responder_uris"], [ocsp_url])
+            crl_der = pem_der(os.path.join(work, "tsa.crl"), "X509 CRL")
+            crl = av._parse_crl_der(crl_der)
+            self.assertEqual(crl["revoked_serials"], [])
+            self.assertEqual(crl["crl_number"], "4096")
+            before = av.check_crl_revocation(leaf_der, crl_der)
+            self.assertTrue(before["checked"], before)
+            self.assertFalse(before["revoked"], before)
+            self.assertEqual(before["reason"], "CRL_OK")
+            run(["ca", "-config", "ca.cnf", "-revoke", "tsa-cert.pem"])
+            run(["ca", "-config", "ca.cnf", "-gencrl", "-out", "tsa.crl", "-crldays", "30"])
+            crl_der2 = pem_der(os.path.join(work, "tsa.crl"), "X509 CRL")
+            crl2 = av._parse_crl_der(crl_der2)
+            self.assertEqual(crl2["revoked_serials"], [leaf["serial"]])
+            after = av.check_crl_revocation(leaf_der, crl_der2)
+            self.assertTrue(after["checked"], after)
+            self.assertTrue(after["revoked"], after)
+            self.assertEqual(after["reason"], "CRL_REVOKED")
+            # The v20 fixture leaf carries no CRL DP and no AIA: no info.
+            with open(os.path.join(self.FIXTURES, "tsa-cert.pem")) as f:
+                fx_leaf = av._parse_certificate(pem_der(os.path.join(self.FIXTURES, "tsa-cert.pem"), "CERTIFICATE"))
+            self.assertEqual(av._cert_revocation_info(fx_leaf),
+                             {"crl_distribution_point_uris": [], "ocsp_responder_uris": []})
+        finally:
+            import shutil
+            shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

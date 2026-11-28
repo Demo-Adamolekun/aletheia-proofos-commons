@@ -1,0 +1,104 @@
+# Aletheia ProofOS Commons v22 container image.
+#
+# Verification status (2026-11-27, v22): this Dockerfile was NOT built
+# successfully in this environment. Docker 29.1.3 binary + daemon ARE
+# available here now (installed by the validator from the apt cache),
+# and `docker build -t aletheia-proofos-commons:22.0.0 .` was attempted
+# four ways — default daemon (iptables NAT denied, no NET_ADMIN);
+# `--iptables=false --bridge=none` + overlayfs (overlay mount `invalid
+# argument`); + vfs storage driver ("network bridge not found" on RUN
+# steps); + `--network=host` (runc `setns: operation not permitted` —
+# no container process can start in this VM). BLOCKED by kernel
+# permissions, not by a Dockerfile defect. It is carried forward from
+# the v21 image, which WAS built on 2026-11-23 via Dockerfile.cell
+# (byte-equivalent content — same lockfile, same node_modules, same
+# dist/) as image 38e24bc61497, 240 MB, with the deployment test
+# passing 55/55 (evidence/v21/docker-build.log,
+# evidence/v21/docker-deployment-test.log). The only v22 changes to this
+# file are the header, the OCI labels, and the version label; the base
+# image digest is UNCHANGED on purpose (see below). Before any v22
+# release, build this file on a normal host and re-run the Trivy scan —
+# the v21 Trivy findings (48 CRITICAL/HIGH) were carried forward, not
+# re-scanned. On a normal host, build this file directly, not
+# Dockerfile.cell (cell-only workarounds).
+#
+# Base image: pinned by digest (both stages). A newer
+# node:22-bookworm-slim digest exists (sha256:170fab70…acb8a94,
+# 2026-11-24) and was NOT adopted: a base change would invalidate the
+# deployment-tested image, and a fresh Trivy scan of a rebuilt image
+# cannot run in this environment, so its vulnerability state would be
+# unverified. Adopting a new base digest is a follow-up for a host where
+# `docker build` and `trivy image` both run; see docs/VERIFICATION.md.
+#
+# The runtime layout it produces — package.json, dist/, migrations/, core/,
+# verifier/ and a pruned node_modules (production + optional dependencies
+# only) — is the layout scripts/runtime-smoke.mjs exercises; see
+# docs/CLAIMS_AND_EVIDENCE.md §11.
+#
+# Build with the committed lockfile (`npm ci`, reproducible). The build runs
+# the full `node scripts/build.mjs`: strict tsc for server/core/tests, strict
+# tsc for the React web client, the esbuild web bundle (dist/web — the server
+# only serves static files, and only answers 400 rather than 404 for a
+# malformed static path, when dist/web/index.html exists), and the
+# downloadable offline verifiers. The build FAILS if any of those artifacts
+# is missing. The security lint runs as a build step too.
+#
+# Runtime dependencies are minimal by design: React is bundled into dist/web
+# at build time, and the only runtime npm dependency is `pg` (optional,
+# 8.16.3), which the PostgreSQL adapter (src/server/db/postgres.ts) loads
+# through a dynamic import. PostgreSQL 16 is the system of record (v21
+# full cutover, ADR 020): there is no SQLite runtime path any more —
+# `serve` requires ALETHEIA_POSTGRES_URL and fails closed without one.
+# /data holds keys and deliveries, not the database.
+
+FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tsconfig.json tsconfig.web.json ./
+COPY core ./core
+COPY src ./src
+COPY tests ./tests
+COPY web ./web
+COPY verifier ./verifier
+COPY scripts ./scripts
+COPY migrations ./migrations
+# The build context's file modes come from the builder host (this repo's
+# files are commonly 0660); the runtime stage runs as the non-root aletheia
+# user, so normalise the app tree to world-readable before building.
+RUN chmod -R a+rX /app
+# The security lint runs as a build step (it checks dist/web for source maps,
+# among other invariants). Then drop dev-only packages (typescript, esbuild,
+# playwright, @types/*) so the runtime image only carries what the server can
+# import at runtime: react, react-dom (declared prod deps, unused at runtime
+# — the bundle is in dist/web) and pg (optional dep, Postgres adapter only).
+RUN node scripts/build.mjs \
+ && node scripts/security-lint.mjs \
+ && npm prune --omit=dev
+
+FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
+LABEL org.opencontainers.image.title="Aletheia ProofOS Commons"
+LABEL org.opencontainers.image.version="22.0.0"
+LABEL org.opencontainers.image.licenses="MPL-2.0"
+LABEL org.opencontainers.image.description="Proof Spine release-gate reference implementation. Development build, NOT production-ready — see docs/VERIFICATION.md."
+ENV NODE_ENV=production \
+    ALETHEIA_DATA_DIR=/data \
+    ALETHEIA_HOST=0.0.0.0 \
+    ALETHEIA_PORT=8080
+WORKDIR /app
+RUN groupadd --system aletheia \
+ && useradd --system --gid aletheia --home-dir /app --shell /usr/sbin/nologin aletheia \
+ && mkdir -p /data && chown aletheia:aletheia /data && chmod 0700 /data
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/migrations ./migrations
+COPY --from=build /app/core ./core
+COPY --from=build /app/verifier ./verifier
+USER aletheia
+VOLUME ["/data"]
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD node -e "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+ENTRYPOINT ["node", "--disable-warning=ExperimentalWarning", "dist/src/server/cli.js"]
+CMD ["serve"]

@@ -1,0 +1,263 @@
+# Verification — Aletheia ProofOS Commons v22
+
+Date: 2026-11-27 (Agent D, deployment/CI/packaging). This is the v22
+go / no-go gate. It carries the v21 gate forward and records exactly
+what changed in v22, what was executed in this environment, and what is
+blocked. **Nothing in this file claims a run that did not happen.**
+
+## Verdict
+
+**NOT production-ready. NO-GO — the four open v21 Tier A items carry
+forward unchanged into v22** (see the table). v22 adds no new
+verification evidence of its own: no test suite, build, container, or
+scan ran in this environment, because the environment has no Node.js.
+v22's contribution is deployment, packaging, CI, and governance work
+(detailed in `docs/CHANGELOG.md`) — that work is itself unverified by
+execution here and must be proven on a host with Node 22, Docker, and
+PostgreSQL before any release claim.
+
+**What IS true now:** the v21 pilot claim stands as v21 evidence only
+(single container, local auth + TOTP, Postgres gate, host key service,
+file transport; deployment test 55/55 via containerd on the v21 image
+38e24bc61497). It is not a v22 claim.
+
+**Update 2026-11-27 — validator + Docker/Trivy/ZAP track (after the
+phase-agent text above was written):** a v22 image **does** now exist —
+`aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, built from
+the main `Dockerfile` via Podman (Docker itself is kernel-blocked in
+this VM; see `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`
+§§1–2, 4). Trivy **was** run: fresh scan of the built image with Trivy
+0.76.2 (SHA-verified) — **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH;
+app layer adds zero), `trivy fs` 0 vulnerabilities; see
+`docs/TRIVY_EXCEPTIONS.md`. ZAP baseline **ran** against the running
+image: 0 FAIL-NEW, 1 informational WARN, 61 PASS
+(`_coord/zap-baseline.json`). `docker compose up` still has **never
+run anywhere**; `docker build` still needs a normal host. The 20-repeat
+run is in progress (runs 1–3 green; run 4 shows failures in partial
+output — test-track owned).
+The verdict is unchanged: **NOT production-ready, NO-GO.**
+
+**Added blockers from the v22 baseline audit
+(`docs/V21_BASELINE_AUDIT.md` §6, B5–B6) — FIXED in v22 code; pure-path
+tests pass under bun, PG/CLI paths still unexecuted:**
+- **B5 (crypto correctness, HIGH):** revocation-list binding
+  (audit D1), `verify-chains` attestation checking + signed-head
+  anchoring (audit D2), TOTP envelope owner binding (audit D4).
+  Residuals: v21-era exports carry an unbound revocation list
+  (verifiers warn); pre-v22 TOTP envelopes stay unbound until
+  re-enrollment. **Update 2026-11-27 (validator): the CLI
+  `verify-chains` path HAS now run end to end** (CLI test ok 51,
+  "FIXED-IN-v22, D2"; full suite on Postgres green).
+- **B6 (auth scope, MED):** step-up on finalize / ACL / retention /
+  legal-hold / TOTP disable (D5), revoke prior sessions on login (D6),
+  reject OIDC tokens omitting `email_verified` (D7), authorship check
+  on consent revoke (D8). **Update 2026-11-27 (validator): the
+  PG-guarded D5 finalize test HAS now run** — it is part of the full
+  node suite on Postgres (574 tests, 573 pass / 0 fail / 1 skipped).
+- **B7 (evidence hygiene):** regenerate the evidence matrix from the
+  final v22 tree and fix the generator so slice-scoped NOT RUN rows
+  cannot masquerade as the project state (D12); purge stale SQLite-era
+  statements (D23 — in progress in v22, see `docs/CHANGELOG.md`).
+- **B8 (re-verification sweep):** re-verify in v22 scope what v21 left
+  as v20 evidence — real Keycloak login, multibrowser e2e,
+  deterministic double build, knip/depcruise, password-reset,
+  Mailpit/TLS-SMTP (D18, D27, D29) — or explicitly downgrade those
+  claims to "v20 evidence, not re-verified".
+- **Evidence-matrix headline (D12):** the v21 matrix headline
+  ("16 DONE / 10 PARTIAL / 41 NOT RUN", 67 rows) is an artefact of
+  slice-scoping and its full-suite section cites the 325-test baseline,
+  not the final 536-test run. **Do not quote that headline as the v21
+  baseline.** The v22 baseline is the audit plus the final-run evidence
+  files; the correct v21 suite number is **536 pass / 0 fail /
+  0 skipped** (`evidence/v21/full-suite-final-pg.log`).
+
+## 1. Environment limits (recorded exactly, 2026-11-27)
+
+| Tool | Result in this environment |
+|---|---|
+| `node --version` | `node: command not found`, exit 127 |
+| `npm --version` | `/usr/bin/env: 'node': No such file or directory`, exit 127 (npm shim exists, unusable without node) |
+| `docker --version` / `docker compose version` | `docker: command not found`, exit 127 |
+| `psql --version` | `psql: command not found`, exit 127 |
+| `pnpm --version` | `pnpm: command not found`, exit 127 |
+| `corepack --version` | `corepack: command not found`, exit 127 |
+| `trivy --version` | `trivy: command not found`, exit 127 |
+| `bun --version` | 1.4.4 (works) |
+| `python3 --version` | Python 3.12.3 (works) |
+| `python3 -c "import yaml"` | `ModuleNotFoundError: No module named 'yaml'` (no PyYAML; no actionlint/yamllint binaries either) |
+
+Consequence: no `npm ci`, build, test, lint, typecheck, `docker build`,
+`docker compose up`, `psql`, Trivy, or actionlint run happened for v22
+in this environment. Every v22 file was verified by reading only.
+
+> **Validator addendum (2026-11-27):** the table above describes the
+> phase agents' environment. The validator installed what was missing
+> from the local apt cache / a node download — node 22.21.0, npm 10.9.4,
+> psql + Postgres 16.15, Docker 29.1.3, softhsm2 2.6.1 — and DID run
+> `npm ci`, build, typecheck, lint, the full test suite (574 tests,
+> 573 pass / 0 fail / 1 skipped, plus the skipped roles test 3/3 on
+> re-run), and the Python verifier. See `BUILD_VALIDATION.json` for the
+> executed evidence. What is still blocked by the kernel, not by missing
+> tooling: `docker build` (attempted 4 ways — iptables NAT denied,
+> overlayfs mount invalid argument, "network bridge not found" with
+> `--bridge=none`, and finally runc `setns: operation not permitted`
+> for every container process) and `docker compose up`. Trivy, ZAP,
+> Playwright, and the 20-repeat run remain NOT RUN (no binaries).
+>
+> **Docker/Trivy/ZAP track addendum (2026-11-27, later the same day):**
+> Trivy and ZAP **did** subsequently run here — Trivy 0.76.2
+> (SHA-verified) scanned the Podman-built image (49 CRITICAL/HIGH;
+> `docs/TRIVY_EXCEPTIONS.md`) and ZAP baseline ran against the running
+> image (0 fail, 1 informational warn, 61 pass). `docker build` /
+> `docker compose up` remain NOT RUN; Playwright e2e remains NOT RUN;
+> the 20-repeat run is in progress (runs 1–3 green; run 4 shows
+> failures in partial output). See
+> `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`.
+
+## 2. Tier A gate (carried forward from v21, 2026-11-24)
+
+Source: `docs/PRODUCTION_READINESS.md` (the v21 gate) and
+`docs/V21_FINAL_REPORT.md`. Statuses below are v21 statuses; v22
+changed none of them because v22 executed none of the re-verification
+commands.
+
+| # | Criterion | Status | v21 evidence | Re-verify (v22) |
+|---|---|---|---|---|
+| A1 | Postgres 16 is the system of record; no SQLite gate call sites | DONE (v21) | 536/536 suite on Postgres; 0 real `app.db` call sites in `src/server` | `grep -rn app.db src/server/ --include=*.ts`; `npm test` on Postgres |
+| A2 | Live RFC 3161 TSA token verified (CMS/X.509) | DONE (v21) | 16/16, local openssl TSA only; production TSA NOT RUN | `node scripts/tsa-live-verify.mjs` |
+| A3 | Separate key service; private keys never in app memory | DONE (v21) | Key service 5/5 on SoftHSM2; production guard refuses file keystore | `node --test tests/unit/key-service.test.ts` |
+| A4 | Coverage: server/shared >=90% line / >=80% branch; client >=80% branch | PARTIAL | Server 95.32%/85.45% (Node), 95.58%/83.81% (c8); **client 73.0% line / 65.8% branch — NOT met** | `node scripts/coverage-server.mjs`; client coverage scripts |
+| A5 | Valid mutation re-run >=85% | DONE (v21) | 55/55 killed (100%) | `node scripts/mutation-check.mjs` |
+| A6 | Docker image built; Trivy/Grype clean; compose deployment test passing | PARTIAL | v22 image built via Podman (not Docker): `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, all 21 build steps; health/smoke passed against the running image. **Trivy 49 CRITICAL/HIGH on the built image** (1 CRITICAL zlib CVE-2023-45853, no bookworm fix; 34 Debian HIGH no bookworm fix; 4 Debian HIGH fixable libpam; 10 Node HIGH bundled npm, not app-reachable) — see `docs/TRIVY_EXCEPTIONS.md`. `docker compose up` NOT RUN anywhere; `docker build` kernel-blocked in this VM | `docker build -t aletheia-proofos-commons:22.0.0 .`; `trivy image aletheia-proofos-commons:22.0.0`; `docker compose up -d` |
+| A7 | PITR + automated restore drill | DONE (v21) | Restore drill PASSED (run 13) | See `docs/runbooks/restore.md` |
+| A8 | DB failover test | DONE (v21) | Failover drill PASSED (run 3, 0 gate decisions lost) | See `docs/runbooks/failover.md` |
+| A9 | Load p95 targets | DONE (v21) | Postgres load, 3 runs, all pass | `node scripts/load-test.mjs --postgres-url <migrator URL>` |
+| A10 | Fault injection failing closed | DONE (v21) | Fail-closed 9/9; tamper rejected by both verifiers | `node --test dist/tests/integration/fail-closed.test.js` |
+| A11 | 20-repeat full-suite run | NOT RUN (in progress, run 4 failing) | Runs 1–3 green (573 pass / 0 fail each). Run 4's partial output shows failures (jobs-pg-gate assertion; proofspine-async timeout) and a repeat run is still executing — test-track owned (`~/workspace/work/v22-build/_coord/repeat-runs.log`, `repeat-run-4.out`). Not closed until 20/20 green. | `npm test` x20 |
+| A12 | Axe re-run on final build: 0 serious/critical; keyboard-only E2E | DONE (v21) | 50 axe runs, 0 violations; walkthrough 14/14 | `node scripts/a11y-check-v21.mjs` |
+| A13 | npm audit clean | DONE (v21) | 0 vulnerabilities (full and --omit=dev) | `npm audit` |
+| A14 | SBOM | DONE (v21, carried) | CycloneDX, 305 components; **not regenerated for the final image** | `trivy image --format cyclonedx` (see §7) |
+| A15 | Runbooks | DONE (v21) | 5 runbooks in `docs/runbooks/`, each exercised by its drill | See `docs/runbooks/` |
+| A16 | Observability / alerts | DONE (v21) | Observability check PASSED (run 2) | See `docs/runbooks/observability.md` |
+| A17 | Retention / legal-hold crypto-shredding tested | DONE (v21) | Retention drill PASSED (run 12) | See `docs/runbooks/retention-purge.md` |
+| A18 | OWASP ZAP baseline (or equivalent DAST) | DONE (v22, baseline only) | ZAP baseline ran 2026-11-27 against the running Podman-built v22 image: **0 FAIL-NEW, 1 informational WARN** (rule 10109 "Modern Web Application" — SPA-coverage note, not a vulnerability), **61 PASS**, 6 URLs crawled (`~/workspace/work/v22-build/_coord/zap-baseline.json`, `zap-baseline.html`). Caveat: unauthenticated baseline only; React SPA routes and authenticated flows were not crawled. | `docker run --rm -v $(pwd):/zap/wrk:rw -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8080 -r zap-baseline.html` |
+
+Open Tier A items: **A4** (client coverage), **A6** (Trivy 49 +
+`docker compose up` never run), **A11** (20-repeat in progress, not
+closed). **A18 (ZAP baseline) closed 2026-11-27** (0 fail, 1
+informational warn, 61 pass — unauthenticated baseline only). Tier B
+human gates (independent pen test, human screen-reader audit, separate
+human auth/crypto review) are also still open; see
+`docs/PRODUCTION_READINESS.md` Tier B and `docs/SECURITY_REVIEW_PACK.md`.
+
+## 3. What v22 executed in this environment
+
+Exactly two executable checks ran here by Agent D; a third ran in the
+baseline audit (Agent A) and is cited as audit evidence, not as an
+Agent D run.
+
+1. **Secret scan (grep-based, executed 2026-11-27).** `find` + `grep`
+   over the whole tree (excluding `node_modules`, `dist`, `.git`),
+   for `.env` files, `*.pem`/`*.key` files, `BEGIN * PRIVATE KEY`
+   blocks, and token/secret/password assignments. Findings:
+   - No `.env` file exists (only `.env.example`).
+   - 7 `.pem` files, all under `tests/fixtures/tsa/`; all are
+     `BEGIN CERTIFICATE` blocks (public test certificates) except
+     `tsa-expired-cert.pem`, which is an openssl text dump of a
+     certificate. None is a private key.
+   - **No `BEGIN * PRIVATE KEY` block anywhere in the tree,
+     including `evidence/`.**
+   - 4 empty `keys/private/` directories survive under
+     `evidence/v21/prodops/*/keys/private/` (mode 0700, 0 files).
+     The 4 synthetic drill private keys that the v21 zip contained
+     are NOT present in this working tree. The empty directories were
+     left untouched (`evidence/` is outside the v22 deployment scope).
+   - No hardcoded real secret: the only credential-like values are
+     the documented `change-me` dev placeholders in
+     `docker-compose.yml` (and the commented keyservice block) plus
+     `generateTotpSecret()` calls (generation, not hardcoding).
+   - `.gitignore` covers `.env`, `.env.*`, `*.pem` (with the TSA
+     fixture exception), and `keys/`; v22 adds `.docker-cache/`,
+     `sbom.cdx.json`, `trusted-keys.json`, `coverage.log`.
+2. **Dependency-inventory script (executed via bun, 2026-11-27).**
+   `bun scripts/sbom.mjs /tmp/sbom-v22-inventory.json` exited 0:
+   `[sbom] wrote /tmp/sbom-v22-inventory.json: 156 packages (17 prod,
+   139 dev-only)`. Note: this ran BEFORE the package.json rename, so
+   the inventory records `aletheia-proofos` 21.0.0; the package set is
+   unchanged by the rename (no dependency was added or removed in
+   v22). The output was written to `/tmp`, not committed — see §7.
+
+## 4. What v22 did NOT execute (BLOCKED / NOT RUN)
+
+| Item | Exact reason |
+|---|---|
+| `npm ci --no-audit --no-fund` | No node binary (`node: command not found`, exit 127); npm shim fails without node |
+| `npm run build` / `typecheck` / `lint` / `test` / `validate` | Same: no node |
+| `scripts/db-migrate.mjs` (new) | Requires `dist/` (build) + a live Postgres; neither exists here. Syntax was NOT executed; it follows the import pattern of `scripts/postgres-check.mjs` verbatim and was reviewed by reading. |
+| `docker build` (Dockerfile, v22) | BLOCKED — attempted 4 ways on 2026-11-27 (daemon 29.1.3 runs; see validator addendum in §1): default daemon fails on iptables NAT (no NET_ADMIN); `--iptables=false --bridge=none` + overlayfs fails on overlay mount (`invalid argument`); + vfs storage driver fails on "network bridge not found" for RUN steps; + `--network=host` fails on runc `setns: operation not permitted` — no container process can start in this VM. Environment block, not a Dockerfile defect. |
+| `docker compose up --build` / `docker compose config` | BLOCKED — same kernel block as `docker build` (`docker compose config` parses the file only; not run here — run it on a normal host). |
+| Fresh Trivy scan | **RAN 2026-11-27** (Docker/Trivy/ZAP track, after the phase-agent table above was written): Trivy 0.76.2 (SHA-verified) scanned the built image — **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH; app layer adds zero); `trivy fs` 0 vulnerabilities. See `docs/TRIVY_EXCEPTIONS.md` and `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md` §§3, 5. The gate still fails on findings. |
+| `docker compose up` smoke / health check | BLOCKED — same kernel block as `docker build` (see above). Health/smoke instead ran against the Podman-built image by hand (see `docs/LIMITATIONS.md` §4). |
+| actionlint / yamllint on `.github/workflows/production-ci.yml` | Neither binary exists here; the workflow was validated by reading only |
+| pnpm migration check | No pnpm, no corepack (`command not found`, exit 127 each); see §6 |
+| ZAP baseline | **RAN 2026-11-27** (Docker/Trivy/ZAP track): baseline scan against the running Podman-built image — 0 FAIL-NEW, 1 informational WARN (10109), 61 PASS. See A18. |
+| 20-repeat suite run | Runs 1–3 green; run 4 shows failures in partial output and a repeat run is still executing (test-track owned). Not closed. |
+
+## 5. v22 changes that need execution on a normal host (in order)
+
+1. `npm ci --no-audit --no-fund` — must succeed from the committed lockfile.
+2. `npm run validate` — lint + typecheck + build + full suite + Python verifier + security tests. This is the first proof the new scripts (`test:unit`, `test:integration`, `test:security`, `db:migrate`, `db:seed`, `dev`, `ci:install`, `validate`) resolve and pass.
+3. `docker compose config --quiet` — proves the v22 compose file (postgres now in the default stack) parses.
+4. `docker build -t aletheia-proofos-commons:22.0.0 .` on a normal host (NOT `Dockerfile.cell`). **Update 2026-11-27:** the same Dockerfile **did** build in this VM via Podman (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB); `docker build` itself still needs a normal host.
+5. `docker compose up -d --build` + `curl -fsS http://127.0.0.1:8080/api/health` — first ever compose-up of this repo on a normal host; record the log. **Still NOT RUN anywhere** (2026-11-27). Health/smoke ran instead against the Podman-built image by hand.
+6. `trivy image aletheia-proofos-commons:22.0.0` — fresh scan; the CI gate fails on any unresolved CRITICAL/HIGH, so expect failure until the base image is updated or findings are excepted with a written reason. **Update 2026-11-27: ran** — 49 CRITICAL/HIGH on the built image; exceptions written in `docs/TRIVY_EXCEPTIONS.md`; the gate still fails.
+7. `npm run db:migrate` against a scratch Postgres (roles from `migrations/pg/roles.sql`, two passes) — first execution of the new script.
+8. Push to GitHub and watch `.github/workflows/production-ci.yml` run green — it has never run anywhere.
+
+## 6. Package-manager decision (npm kept; pnpm NOT adopted)
+
+The v22 directive preferred pnpm. A pnpm migration is only valid with
+a real committed `pnpm-lock.yaml` produced by an executed
+`pnpm install --frozen-lockfile`. In this environment pnpm does not
+exist (`pnpm: command not found`, exit 127) and corepack — the only
+other route to pnpm — also does not exist (`corepack: command not
+found`, exit 127). No pnpm lockfile was fabricated. **The tree stays
+on npm + the committed `package-lock.json`; `npm ci
+--no-audit --no-fund` remains the reproducible install, exposed as
+`npm run ci:install`.** Revisit pnpm on a host where `corepack enable`
++ `corepack prepare pnpm@latest --activate` runs and a real
+`pnpm-lock.yaml` can be committed and CI-switched in the same change.
+
+## 7. SBOM / provenance
+
+- **CycloneDX SBOM: NOT RUN for v22.** It requires `npx
+  @cyclonedx/cyclonedx-npm` (needs node + network); neither is
+  available here. The v21 CycloneDX SBOM (305 components,
+  `evidence/v21/sbom.cyclonedx.json`) is carried forward, not
+  regenerated. Procedure on a normal host:
+  `npx -y @cyclonedx/cyclonedx-npm@7 --output-file sbom.cdx.json --output-reproducible`
+  (also a step in `.github/workflows/production-ci.yml`).
+- **Manual inventory: EXECUTED via bun** (see §3.2): 156 packages
+  (17 prod, 139 dev-only) from the committed lockfile. The script
+  (`scripts/sbom.mjs`) is stdlib-only and works; its default output
+  path is `evidence/v20/sbom.json`, which is outside v22 deployment
+  scope and was not overwritten. Re-run after the rename with
+  `node scripts/sbom.mjs <output-path>` on a host with node.
+3. **Python verifier self-test (executed by the baseline audit,
+   Agent A, 2026-11-27 — NOT by Agent D).**
+   `python3 -I verifier/python/test_aletheia_verify.py` → **15 tests,
+   OK (skipped=1)**. That re-proves the Python verifier's own
+   self-tests in this tree; it does not re-prove the server, the JS
+   verifier, or any deployment claim. Cited here from
+   `docs/V21_BASELINE_AUDIT.md` §0.2.
+- **Release provenance metadata: NOT RUN.** No release exists, no
+  artifact was built, no signing key was available. Do not publish
+  provenance for an unbuilt artifact.
+
+## 8. How to update this file
+
+When a Tier A row changes, update its Status + Evidence + the verdict
+box in the same edit, and cite the evidence file. Never change the
+verdict without changing a row. Never mark a row DONE on the basis of
+a plan, a placeholder, or another version's evidence. v22 rows are
+marked "(v21)" until a v22 run replaces them.

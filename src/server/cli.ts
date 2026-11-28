@@ -1,0 +1,363 @@
+#!/usr/bin/env node
+// aletheia — command-line interface for operators.
+//
+//   aletheia init                 create data dir, schema, signing key, default policy, first admin
+//   aletheia serve                start the HTTP server (and the dispatcher unless ALETHEIA_RUN_WORKER=false)
+//   aletheia worker               run only the dispatcher and scheduled-job loop
+//   aletheia keys list|rotate|revoke <keyId> --reason "..."|export-trusted [--out file]
+//   aletheia users list|add --email E --name N --roles r1,r2
+//   aletheia seed-demo            create clearly-labelled synthetic users and matters
+//   aletheia verify-chains        recompute every hash chain in the database
+//   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
+//   aletheia routes               print every HTTP route with its access rule
+//
+// Postgres is the system of record (v21 full cutover): every command that
+// touches the database requires a Postgres URL and fails closed without
+// one. There is no SQLite runtime path any more. (keys list/export-trusted
+// are read-only keystore operations and do not touch the database.)
+//
+// Passwords are never accepted as command-line arguments (they would land in shell history and
+// process listings). Supply them through ALETHEIA_ADMIN_PASSWORD / ALETHEIA_NEW_USER_PASSWORD /
+// ALETHEIA_DEMO_PASSWORD, or let the CLI generate one and print it once.
+
+import { writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { loadConfig, type AppConfig } from "./config.js";
+import { join } from "node:path";
+import { initializeDeploymentAsync, openAppAsync, packageRoot } from "./app.js";
+import { appendEventStore, openStore, PostgresStore } from "./db/store.js";
+import { migratePostgres } from "./db/postgres.js";
+import { KeyStore } from "./crypto/keystore.js";
+import { jsonLogger } from "./context.js";
+import { listEventsAsync, listScopesAsync, resolveAsyncEventSigner, SYSTEM_SCOPE, verifyAuthenticatedChain, type EventAttestation } from "./events.js";
+import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
+import type { MatterLedgerRecord } from "./proofspine/ledger.js";
+import { isRole, type Role } from "./auth/permissions.js";
+import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
+import { createMatterAsync } from "./domain/matters.js";
+import { buildRouter } from "./routes.js";
+
+function arg(args: string[], name: string): string | null {
+  const i = args.indexOf(name);
+  return i >= 0 && i + 1 < args.length ? (args[i + 1] as string) : null;
+}
+
+function generatedPassword(): string {
+  return randomBytes(18).toString("base64url");
+}
+
+/** Open the app for an admin command: openAppAsync on Postgres, fail closed
+ * when no Postgres URL is configured (v21 full cutover — no SQLite path). */
+async function openCliApp(config: AppConfig) {
+  const logger = jsonLogger(process.stderr, true);
+  return openAppAsync({ config, worker: false, logger });
+}
+
+async function main(argv: string[]): Promise<number> {
+  const [command, ...rest] = argv;
+  const config = loadConfig();
+  switch (command) {
+    case "init": {
+      const email = arg(rest, "--admin-email") ?? process.env["ALETHEIA_ADMIN_EMAIL"] ?? "admin@example.invalid";
+      const name = arg(rest, "--admin-name") ?? "Administrator";
+      const supplied = process.env["ALETHEIA_ADMIN_PASSWORD"] ?? null;
+      const password = supplied ?? generatedPassword();
+      // The first administrator must replace this password at first sign-in: it was printed on a
+      // terminal or passed through the environment, so it is not a secret only they know.
+      const result = await initializeDeploymentAsync(config, { email, displayName: name, password, passwordChangeRequired: true });
+      console.log(`Data directory:      ${config.dataDir}`);
+      console.log(`Database:            ${config.dbPath}`);
+      console.log(`Signing key:         ${result.activeKeyId} ${result.keyCreated ? "(created)" : "(existing)"}`);
+      console.log(`Default policy:      ${result.policyInstalled ? "installed and activated" : "already present"}`);
+      if (result.admin) {
+        console.log(`Administrator:       ${result.admin.email}`);
+        if (!supplied) console.log(`Initial password:    ${password}   <- shown once`);
+        console.log("                     The administrator must choose a new password at first sign-in.");
+      } else {
+        console.log("Administrator:       users already exist; none created");
+      }
+      console.log("Next: publish the trusted keys file (aletheia keys export-trusted --out trusted-keys.json) through a channel verifiers trust.");
+      return 0;
+    }
+    case "serve": {
+      // Postgres is the system of record (v21 full cutover): openAppAsync
+      // fails closed when no URL is configured or Postgres is unreachable,
+      // instead of silently serving from SQLite (there is no SQLite path).
+      const app = await openAppAsync({ config });
+      const { url } = await app.listen();
+      console.log(`Aletheia ProofOS v17 listening on ${url}`);
+      const shutdown = async () => {
+        await app.close();
+        process.exit(0);
+      };
+      process.on("SIGINT", () => void shutdown());
+      process.on("SIGTERM", () => void shutdown());
+      return await new Promise<number>(() => {});
+    }
+    case "worker": {
+      const app = await openAppAsync({ config: { ...config, runWorkerInProcess: false }, worker: false });
+      console.log("Aletheia worker started (dispatcher + scheduled jobs).");
+      let stopped = false;
+      process.on("SIGINT", () => (stopped = true));
+      process.on("SIGTERM", () => (stopped = true));
+      while (!stopped) {
+        try {
+          await app.tick();
+        } catch (error) {
+          console.error(JSON.stringify({ level: "error", message: "worker tick failed", error: (error as Error).message }));
+        }
+        await new Promise((ok) => setTimeout(ok, config.workerIntervalMs));
+      }
+      await app.close();
+      return 0;
+    }
+    case "keys": {
+      const [sub, maybeKeyId] = rest;
+      // Key administration must work even when no usable active key exists (for example right after
+      // revoking the last one), so it opens the keystore directly rather than the full app.
+      const now = new Date().toISOString();
+      const ks = KeyStore.openForAdministration(config.keyDir, config.keyPassphrase);
+      if (sub === "list") {
+        for (const k of ks.list()) console.log(`${k.status.padEnd(8)} ${k.keyId}  from ${k.validFrom}  until ${k.validUntil ?? "-"}  fingerprint ${k.fingerprint}`);
+        return 0;
+      }
+      if (sub === "export-trusted") {
+        const out = arg(rest, "--out");
+        const data = `${JSON.stringify(ks.trustedKeys(config.institutionName, now), null, 2)}\n`;
+        if (out) {
+          writeFileSync(out, data);
+          console.log(`Wrote ${out}`);
+        } else process.stdout.write(data);
+        return 0;
+      }
+      if (sub !== "rotate" && sub !== "revoke") throw new Error("usage: aletheia keys list|rotate|revoke|export-trusted");
+      // rotate/revoke append signed system events, so they need the store
+      // (Postgres — openStore fails closed with no URL; there is no SQLite
+      // path) and the matter-event signer, resolved BEFORE the keystore
+      // change so a missing signer fails before anything is mutated (see
+      // coordinator integration fix). KEY_SERVICE_URL set: the key service
+      // (resolveAsyncEventSigner fails closed when it does not answer).
+      // Otherwise the file matter-event keystore, as before.
+      const asyncSigner = await resolveAsyncEventSigner();
+      const eventKeys = asyncSigner ? null : KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, now).store;
+      const { store } = await openStore(config);
+      if (eventKeys) store.bindMatterEventSigner(eventKeys);
+      try {
+        if (process.env["ALETHEIA_PG_AUTO_MIGRATE"] !== "0") {
+          await migratePostgres((store as PostgresStore).adapter, join(packageRoot(), "migrations", "pg"), now);
+        }
+        if (sub === "rotate") {
+          const res = ks.rotate(now);
+          await store.transaction(async (tx) => {
+            await appendEventStore(tx, eventKeys, { scope: SYSTEM_SCOPE, type: "keys.rotated", actor: { kind: "system", userId: null }, occurredAt: now, payload: res }, { asyncSigner });
+          });
+          console.log(`New active key: ${res.newKeyId}`);
+          if (res.retiredKeyId) console.log(`Retired: ${res.retiredKeyId} (private key destroyed; past signatures remain verifiable)`);
+          console.log("Publish the updated trusted keys file to verifiers.");
+        } else {
+          const reason = arg(rest, "--reason");
+          if (!maybeKeyId || !reason) throw new Error('usage: aletheia keys revoke <keyId> --reason "..."');
+          const meta = ks.revoke(maybeKeyId, reason, now);
+          await store.transaction(async (tx) => {
+            await appendEventStore(tx, eventKeys, { scope: SYSTEM_SCOPE, type: "keys.revoked", actor: { kind: "system", userId: null }, occurredAt: now, payload: { keyId: meta.keyId, reason } }, { asyncSigner });
+          });
+          console.log(`Revoked ${meta.keyId}. Verifiers will reject every signature made with it.`);
+          if (!ks.list().some((k) => k.status === "active")) console.log("No active key remains: run `aletheia keys rotate` before protected actions can run again.");
+        }
+      } finally {
+        await store.close().catch(() => undefined);
+      }
+      return 0;
+    }
+    case "users": {
+      const [sub] = rest;
+      const app = await openCliApp(config);
+      try {
+        if (sub === "list") {
+          for (const u of await listUsersAsync(app.context)) console.log(`${u.status.padEnd(8)} ${u.email.padEnd(32)} ${u.roles.join(",")}`);
+        } else if (sub === "add") {
+          const email = arg(rest, "--email");
+          const name = arg(rest, "--name");
+          const roles = (arg(rest, "--roles") ?? "").split(",").filter(Boolean);
+          if (!email || !name || roles.length === 0 || !roles.every(isRole)) throw new Error("usage: aletheia users add --email E --name N --roles caseworker,reviewer");
+          const supplied = process.env["ALETHEIA_NEW_USER_PASSWORD"] ?? null;
+          const password = supplied ?? generatedPassword();
+          const user = await createUserAsync(app.context, { email, displayName: name, roles: roles as Role[], password, passwordChangeRequired: true }, { kind: "system", userId: null });
+          console.log(`Created ${user.email} (${user.roles.join(", ")})`);
+          if (!supplied) console.log(`Initial password: ${password}   <- shown once`);
+          console.log("The user must choose a new password at first sign-in.");
+        } else throw new Error("usage: aletheia users list|add");
+      } finally {
+        await app.close();
+      }
+      return 0;
+    }
+    case "seed-demo": {
+      // v22 (audit D15): demo seeding creates accounts with printed
+      // passwords and must never run against a production deployment.
+      // Refuse when NODE_ENV=production unless the operator explicitly
+      // opts in on a disposable demo deployment.
+      if (process.env["NODE_ENV"] === "production" && process.env["ALETHEIA_ALLOW_DEMO_SEED"] !== "1") {
+        console.error("seed-demo: refusing to seed demo data in production (NODE_ENV=production). Set ALETHEIA_ALLOW_DEMO_SEED=1 only on a disposable demo deployment to override.");
+        return 1;
+      }
+      const app = await openCliApp(config);
+      const supplied = process.env["ALETHEIA_DEMO_PASSWORD"] ?? null;
+      try {
+        const people: [string, string, Role[]][] = [
+          ["caseworker@demo.invalid", "Casey Caseworker (demo)", ["caseworker"]],
+          ["reviewer1@demo.invalid", "Riley Reviewer (demo)", ["reviewer"]],
+          ["reviewer2@demo.invalid", "Robin Reviewer (demo)", ["reviewer"]],
+          ["auditor@demo.invalid", "Avery Auditor (demo)", ["auditor"]],
+        ];
+        const caseworker = { id: "" };
+        for (const [email, name, roles] of people) {
+          if (await loadUserByEmailAsync(app.context, email)) {
+            console.log(`exists   ${email}`);
+            continue;
+          }
+          const password = supplied ?? generatedPassword();
+          // Demonstration accounts keep their printed password so a demo can start at once.
+          const u = await createUserAsync(app.context, { email, displayName: name, roles, password, passwordChangeRequired: false }, { kind: "system", userId: null });
+          if (roles.includes("caseworker")) caseworker.id = u.id;
+          console.log(`created  ${email.padEnd(28)} ${roles.join(",").padEnd(12)} ${supplied ? "(password from ALETHEIA_DEMO_PASSWORD)" : `password: ${password}`}`);
+        }
+        if (caseworker.id) {
+          const synthetic = [
+            {
+              title: "SYNTHETIC: Notice to quit — habitability dispute",
+              category: "housing" as const,
+              clientName: "Jordan Example",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Tenant received a 14-day notice after reporting no heat for three weeks. Lease and repair requests on file. Client phone 555-201-3344.",
+            },
+            {
+              title: "SYNTHETIC: SNAP benefits reduction",
+              category: "public_benefits" as const,
+              clientName: "Taylor Sample",
+              description: "SYNTHETIC DEMONSTRATION RECORD. Household benefits reduced after a reported income change that the client disputes.",
+            },
+            {
+              title: "SYNTHETIC: Professional licensing — accommodation decision",
+              category: "licensing" as const,
+              clientName: "Alexandra Fictional",
+              description: "SYNTHETIC DEMONSTRATION RECORD. Fictional applicant Alexandra Fictional asked the fictional Meridian State Board of Professional Licensing for extra time on its licensing examination, supported by a fictional evaluation summary (processing speed at the 2nd percentile). The board's staff must send her a written decision letter. Applicant phone 555-014-2287 (fictional).",
+            },
+          ];
+          for (const m of synthetic) {
+            const matter = await createMatterAsync(app.context, { ...m, isSynthetic: true }, { kind: "user", userId: caseworker.id });
+            console.log(`matter   ${matter.reference}  ${matter.title}`);
+          }
+        }
+        console.log("All demo records are flagged as synthetic and labelled as such in the interface and in evidence exports.");
+      } finally {
+        await app.close();
+      }
+      return 0;
+    }
+    case "verify-chains": {
+      // v22 (D2): verify-chains used to recompute unkeyed hashes only, so a
+      // chain rebuilt by someone with database write access passed. It now
+      // requires a valid attestation for every non-legacy event
+      // (verifyAuthenticatedChain) and anchors each matter chain's head to
+      // the latest signed ledger record when one exists: the sealed head
+      // must still be in the chain. A scope with no ledger record yet (or
+      // the system scope, which no ledger record covers) is reported ok
+      // with an explicit "(head unanchored ...)" note rather than failing
+      // a fresh deployment.
+      const app = await openCliApp(config);
+      let bad = 0;
+      try {
+        const eventKeys = app.context.store.eventKeys;
+        if (!eventKeys) {
+          console.error("verify-chains: no event signing keys configured — cannot authenticate chains");
+          return 1;
+        }
+        const trusted = eventKeys.list();
+        for (const scope of await listScopesAsync(app.context.store)) {
+          const events = await listEventsAsync(app.context.store, scope);
+          const rows = await app.context.store.all<{ seq: number; envelope_json: string }>(
+            "SELECT seq, envelope_json FROM event_attestations WHERE scope = ? ORDER BY seq",
+            scope,
+          );
+          const attestations = new Map<number, Envelope<EventAttestation>>();
+          for (const row of rows) {
+            try {
+              attestations.set(Number(row.seq), JSON.parse(row.envelope_json) as Envelope<EventAttestation>);
+            } catch {
+              // Unparseable envelope: leave the seq unattested; the pure
+              // check reports it as a missing/bad attestation.
+            }
+          }
+          const result = verifyAuthenticatedChain(events, attestations, trusted, scope);
+          let anchorError: string | null = null;
+          let anchorNote = "";
+          if (scope.startsWith("matter:")) {
+            const matterId = scope.slice("matter:".length);
+            const rec = await app.context.store.get<{ envelope_json: string }>(
+              "SELECT envelope_json FROM ledger_records WHERE matter_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+              matterId,
+            );
+            if (!rec) {
+              anchorNote = " (head unanchored: no signed ledger record yet)";
+            } else {
+              let env: Envelope<MatterLedgerRecord> | null = null;
+              try {
+                env = JSON.parse(rec.envelope_json) as Envelope<MatterLedgerRecord>;
+              } catch {
+                anchorError = "latest ledger record is unparseable";
+              }
+              if (env) {
+                const head = env.payload?.chainHead;
+                const sealed = head ? events.find((e) => e.seq === head.seq) : undefined;
+                if (!verifyEnvelope(env, trusted).valid) anchorError = "latest ledger record signature is invalid";
+                else if (!head || head.scope !== scope || !sealed || sealed.eventHash !== head.eventHash) anchorError = "ledger anchor mismatch: the sealed head is no longer in the chain";
+                else anchorNote = ` (anchored to ledger ${env.payload.ledgerRecordId} @ seq ${head.seq})`;
+              }
+            }
+          } else {
+            anchorNote = " (head unanchored: no signed manifest yet)";
+          }
+          const ok = result.valid && anchorError === null;
+          if (!ok) bad += 1;
+          const detail = !result.valid ? `  ${result.errors[0]?.message ?? "invalid"}` : anchorError ? `  ${anchorError}` : "";
+          console.log(`${ok ? "ok     " : "INVALID"} ${scope}  seq=${result.head.seq} attested=${result.attestedCount}/${events.length - result.legacyCount}${anchorNote}${detail}`);
+        }
+      } finally {
+        await app.close();
+      }
+      return bad === 0 ? 0 : 1;
+    }
+    case "backup": {
+      const [target] = rest;
+      if (!target) throw new Error("usage: aletheia backup <file>");
+      // VACUUM INTO is SQLite-only, and the server must never spawn
+      // pg_dump (the security lint forbids child_process in src/server
+      // outside the PKCS#11 provider). Postgres is the system of record
+      // (v21 full cutover — the SQLite backup branch was deleted with it),
+      // so fail closed with the exact command instead of producing a
+      // backup that silently misses every domain row.
+      throw new Error(
+        `Postgres is the system of record, so this command cannot back it up with VACUUM INTO. ` +
+          `Run pg_dump against the configured Postgres URL (ALETHEIA_POSTGRES_URL or DATABASE_URL), e.g. ` +
+          `pg_dump "$ALETHEIA_POSTGRES_URL" -Fc -f ${target} ` +
+          `(see docs/runbooks/restore.md for the PITR procedure). Back up ${config.keyDir} separately and store it encrypted.`,
+      );
+    }
+    case "routes": {
+      for (const r of buildRouter().list()) console.log(`${r.method.padEnd(6)} ${r.path.padEnd(58)} ${r.access}`);
+      return 0;
+    }
+    default:
+      console.error("usage: aletheia init|serve|worker|keys|users|seed-demo|verify-chains|backup|routes");
+      return 2;
+  }
+}
+
+main(process.argv.slice(2)).then(
+  (code) => process.exit(code),
+  (error: unknown) => {
+    console.error(`error: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  },
+);

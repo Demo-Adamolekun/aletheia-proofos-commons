@@ -1,0 +1,530 @@
+# V18 architecture decisions
+
+The following records document decisions for this development increment. They were recorded during the rebuild work, not before the original v17 build. Do not interpret them as proof that unimplemented integrations exist.
+
+> **v22 status note (2026-11-27).** ADR entries are history: their status
+> lines describe the moment they were written and are NOT rewritten when
+> later work supersedes them. Two entries below are now stale as current
+> descriptions and are annotated in place — read the annotation, not just
+> the status line:
+> - **ADR 009** ("runtime cutover NOT DONE") is superseded: the
+>   matter-event key-service runtime cutover was completed by ADR 020/021
+>   in v21 (see the v22 note under ADR 009). Do not cite ADR 009 as the
+>   current state; `docs/ASVS_MAPPING.md` V8 cited it that way and was
+>   corrected in v22.
+> - **ADR 010** ("cutover NOT complete… still SQLite") is superseded in
+>   part by ADR 016 and fully by ADR 020 (see the v22 note under ADR 010).
+> - **ADR 001** ("PostgreSQL NOT IMPLEMENTED") is likewise superseded by
+>   the v21 cutover (ADR 020): PostgreSQL 16 is the system of record and
+>   there is no SQLite runtime path. The `SqliteStore` that remains is
+>   test-only.
+> Anything in this file that still says the gate runs on SQLite describes
+> v17/v18, not v21/v22.
+
+## ADR 001: PostgreSQL as the target system of record
+Status: accepted for target architecture; NOT IMPLEMENTED.
+The v17 SQLite transaction gives a single-host serial write critical section. The production target is PostgreSQL 16+ with a separate migration role, SERIALIZABLE evaluation/commit and retry, and limited application grants. This avoids claiming SQLite is multi-host safe. Keep v17 SQLite only for local testing and synthetic pilot work until tests on actual PostgreSQL are possible. Relevant requirements: V18-OPS-001, V18-DEPLOY-001.
+
+## ADR 002: OIDC and separated identity administrators
+Status: accepted for target architecture; NOT IMPLEMENTED.
+Use a real external OIDC provider with server-validated MFA and step-up authentication. Separate identity-provider administration from Aletheia application administration. No local administrator reset endpoint may survive production cutover. A two-person change protocol is required for roles and credentials in the identity provider as well as the application. The existing local password system is NOT sufficient. Relevant requirement: V18-ID-001.
+
+## ADR 003: Detached matter-event signatures
+Status: IMPLEMENTED as an interim defense, NOT a complete evidence format v2.
+Sign each matter-event's scope, sequence, event ID and hash while still inside the transaction that appends the event. Store the detached attestation in `event_attestations` and require all matter events to verify before either gate evaluation. The signing key remains outside the database but in an application-host file-based key store. Use an independent key lifecycle from the release-record signing key, so revoking the latter does not invalidate matter-event provenance. Prevent false retroactive claims by deliberately leaving old v17 events unsigned; they must not be trusted for new v18 releases. The full target is an external KMS/HSM plus a Merkle transparency log and third-party-verifiable evidence v2. Relevant requirement: V18-AUTH-001.
+
+## ADR 004: RFC 9162-style transparency and evidence format v2
+Status: accepted target; NOT IMPLEMENTED.
+Use signed and externally anchored tree heads, inclusion proofs, and consistency proofs, checked independently in JavaScript and Python. Treat a format v2 as a new protocol, not an expansion of v1 members. Preserve both v1 verifiers. No unpublished hashes-only salt scheme or hand-written pseudo-Merkle claims are permitted. Relevant requirement: V18-EVID-002.
+
+## ADR 005: Key service and RFC 3161 authority
+Status: accepted target; NOT IMPLEMENTED.
+Use a PKCS#11 interface verified with a real SoftHSM2, a cloud KMS implementation, and an RFC 3161 timestamp authority verified with a local real TSA service. Sign and verify release records outside the database without exporting private keys into the application. Until implemented, do not describe the file-based Ed25519 signer as an HSM. Relevant requirements: V18-EVID-003 and V18-EVID-004.
+
+## ADR 006: Legacy migration must fail closed
+Status: IMPLEMENTED as a deny-on-unsigned-history rule; production migration tool NOT IMPLEMENTED.
+The v17 signed export can be independently verified, but that is not evidence that the current on-disk SQLite rows were never changed. Automatically attaching newly generated signatures to prior events would launder their provenance. Legacy matters therefore cannot be executed in v18 until a separately documented, anchored, human-reviewed migration establishes a valid checkpoint. The v17 package verifiers remain able to validate original signed v17 packages. Relevant requirement: V18-COMPAT-001.
+
+## ADR 007: Scope of this iteration
+Status: IMPLEMENTED as staged work.
+Prioritize a testable database-only forgery defense, an exhaustive bounded model and independent primitive differential checks over speculative OIDC/KMS integration code. Do not introduce fake integrations or claim unexecuted tests. A later increment must migrate the runtime to PostgreSQL, the identity to OIDC and the evidence protocol to v2 before production claims can be made.
+
+## ADR 008: Live TSA verification and CRL revocation (v21)
+Status: IMPLEMENTED (local live TSA + CRL; OCSP NOT RUN).
+A local RFC 3161 TSA (`openssl ts -reply` over HTTP on 127.0.0.1, fresh TEST ONLY PKI per run) is the "live" authority for v21: it mints real CMS tokens for Merkle tree heads, verified by the JS verifier, the Python verifier, and `openssl ts -verify` (scripts/tsa-live-verify.mjs, 16/16). This is NOT a public production TSA — no freetsa or other production token was fetched. Two findings are recorded as decisions: (1) TimeStampReq now sends certReq=TRUE, because a real TSA honours certReq=FALSE by omitting its certificate chain, which the native verifier rejects (CMS_SIGNER_CERT_NOT_FOUND) — v20's FALSE was a live-verification bug, not a preference. (2) CRL revocation checking is opt-in (TsaClient revocationCheck:"crl"): CRLs are fetched from the chain's distribution points, signature-checked against the issuer, and a revoked chain certificate rejects the token (CMS_CERT_REVOKED); a chain with no CRL DP reports checked:false/NO_CRL_DP rather than a false "not revoked". OCSP is not implemented: responder URLs are extracted and reported with the exact `openssl ocsp` command, but no OCSP request is made. Relevant requirements: V18-EVID-004, V18-EVID-002 (external anchoring still only the log itself).
+
+## ADR 009: Separate key service, async-only; matter-event cutover is follow-up work (v21)
+Status: PARTIALLY IMPLEMENTED — service proven, runtime cutover NOT DONE.
+> **v22 correction (2026-11-27): SUPERSEDED.** The runtime cutover this
+> entry says is "NOT DONE" was completed later in v21 by ADR 020 (full
+> Postgres cutover: `openAppAsync` passes the initialised
+> `KeyServiceSigner`, `appendEventStore` wires the async signer) and ADR
+> 021 (init signs the `keys.initialized` event via the service). The
+> production guard refuses a file matter-event keystore, and the
+> deployment test passed 55/55 with the host key service
+> (`evidence/v21/docker-deployment-test.log`). The status line above is
+> preserved as the record of this slice; it is not the current state.
+> The release-signature keystore remains file-based by design (not
+> covered by the production guard) — that part is still true.
+The signing key for matter events must live in a separate key service (src/server/crypto/key-service.ts: localhost HTTP, per-instance bearer token, key on a SoftHSM2 token via Pkcs11Signer, never extractable, export refused), so the application process never holds private key material. The client (KeyServiceSigner) is async-only by design: Node has no synchronous HTTP, and a synchronous sign would have to shell out, which the security lint forbids in shipped code outside the PKCS#11 provider (same contract as CloudKmsSigner). Two blockers keep the runtime cutover out of this slice: (1) appendEvent() in src/server/events.ts signs synchronously inside a SQLite transaction (Database.transaction refuses promises), so signing must move before the transaction opens, or transactions must go async; (2) src/server/app.ts openApp still binds a file KeyStore via db.bindMatterEventSigner — both files are outside this slice. What this slice delivers is the proven service (sign/verify, tamper rejection, export refusal, rotation, signed revocation list — tests/unit/key-service.test.ts 5/5 on a real SoftHSM2 token), the async seam signPayloadAsync (src/server/crypto/signing.ts), the KEY_SERVICE_URL selection (signerFromEnv) and the production guard that refuses a file keystore when NODE_ENV=production (signerFromConfig). Until the events.ts/app.ts refactor lands, the file keystore remains the runtime default and must be labelled DEV FALLBACK wherever it is used. No cloud KMS adapter was built. Relevant requirement: V18-EVID-003.
+
+## ADR 010: Postgres cutover of the domain — async Store adapter, Async variants, fail-closed fallback (v21)
+Status: SUPERSEDED in part — runtime cutover DONE by ADR 016 (routes + startup on Postgres); adapter/Async design unchanged. Sync domain functions still present (tests call them directly); auth/jobs/retention/Proof Spine still SQLite (see ADR 016).
+> **v22 correction (2026-11-27): SUPERSEDED IN FULL by ADR 020.**
+> Everything this entry says is "still SQLite" was completed by the v21
+> full cutover: sync `openApp()` deleted, sync domain/auth/event
+> functions deleted, routes call domain only via `*Async`, the gate is
+> PG-only, 0 real `app.db` call sites remain in `src/server`, and the
+> SQLite fallback and user-mirror bridge are deleted. The 344
+> `app.db` call sites counted here are gone. The status line and body
+> above are preserved as the record of this slice; they are not the
+> current state. The migration-tool and roles/ordering notes in the body
+> (two-pass roles.sql, 005 skipped in the pg tree) remain accurate.
+One async `Store` interface (src/server/db/store.ts: get/all/run/exec/transaction, runGateTransaction, eventKeys, bindMatterEventSigner) with two implementations: `PostgresStore` (DEFAULT, pg Pool) and `SqliteStore` (DEV/TEST FALLBACK ONLY, wraps the sync Database). Postgres SQL is written with SQLite-style `?` placeholders and translated to `$1..$n` (skipping `?` inside quoted literals/identifiers); booleans stay INTEGER 0/1 as in the PG schema; `INSERT OR IGNORE` becomes `ON CONFLICT DO NOTHING`; `COUNT(*)` int8 is normalized to number for `n`/`count`/`cnt`. Transactions are SERIALIZABLE with retry on 40001/40P01/23505 (runGateTransaction retry budget 15); `Store.transaction` takes `{ lock }` so `SELECT ... FOR UPDATE` statements run first inside the transaction. URL resolution: ALETHEIA_POSTGRES_URL, then DATABASE_URL, then PGDATABASE/PGHOST/PGPORT/PGUSER/PGPASSWORD. Fail closed: no URL and no explicit fallback throws; URL present but Postgres unreachable throws (never silently falls back to SQLite). SQLite fallback only when the ALETHEIA_DB_FALLBACK_SQLITE flag is set (or opts.allowSqliteFallback)eFallback. `appendEventStore` is an async mirror of appendEvent (same hash-chain math, same detached Ed25519 attestation, must run inside a transaction); it lives in store.ts because events.ts is outside this slice.
+Compromise forced by file scope: src/server/routes.ts is not in this slice and calls all domain functions synchronously, so converting domain functions in place to async would break the build. Sync domain functions are left untouched as the LEGACY SQLite path; each domain file also exports `*Async` variants running on `app.store` (Postgres by default) — 45 new in this slice (43 domain + 2 proofspine/records.ts), 48 Async exports total by grep (3 pre-existing pg helpers in execution.ts/jobs.ts). When the routes slice converts routes to `app.store`, the sync versions can be deleted. `pending-changes.ts` request/decide/apply were NOT converted (they call sync auth modules outside this slice); only read helpers were. Proofspine snapshot.ts, export.ts, replay.ts, ledger.ts, dispatcher.ts, execution.ts (SQLite versions) were NOT converted. Grep count at delivery: 344 `app.db` call sites remain (v20 baseline was 336; siblings added some), 0 converted in place — so the cutover is NOT complete and no domain write defaults to Postgres at runtime yet. The 51 `app.store` uses are the Async variants and tests.
+Role enforcement: migrations/pg/008_v21_app_role_hardening.sql REVOKEs UPDATE, DELETE and GRANTs SELECT, INSERT on the 17 append-only tables (contents, recommendations, action_revisions, policy_versions, policy_activations, approvals, approval_revocations, consents, consent_revocations, redaction_reviews, gate_evaluations, export_receipts, replay_verifications, ledger_records, manifests, events, event_attestations) for aletheia_app. `executions`/`outbox` stay OUT of the revoke list (lifecycle tables the dispatcher must UPDATE). Ordering footgun fixed 2026-11-23: roles.sql's broad GRANT on ALL TABLES re-grants UPDATE/DELETE if re-run after 008, so roles.sql now ends with a conditional (existence-checked) REVOKE block making it order-safe. There is NO `matter_events` table (matter events are `events` rows with scope `matter:<id>` + `event_attestations`) and NO Postgres table for the transparency log (signed JSON file under the data dir). Migration 004 seeds one default retention_policies row in both trees.
+Migration tool scripts/migrate-sqlite-to-postgres.mjs: FK-ordered copy (43 tables), one SERIALIZABLE transaction per table that inserts AND verifies inside the same tx (row count + SHA-256 over canonical JSON ordered by PK; events chain contiguity + prev_hash links per scope in the same tx); OVERRIDING SYSTEM VALUE for the 3 GENERATED ALWAYS AS IDENTITY columns; refuses on missing PG table/column, hash mismatch, broken chain, or a target row that is not identical to its source row. Migration-seeded rows identical in both trees are skipped (re-run is idempotent, exit 0). schema_migrations is verified per-tree (each side against its own migration files — the SQLite and PG trees are different files, so cross-tree checksums never match); version 005 (005_v19_evidence.sql, never ported) is reported skipped, not copied. Never writes to SQLite, never drops anything in Postgres. Relevant requirements: V18-OPS-001, V18-ID-006.
+
+## ADR 011: v21 testing slice — isolated runs, slice database, append-only-aware test setups
+Status: IMPLEMENTED (testing slice, 2026-11-23).
+Testing/coverage/mutation work runs ONLY in the isolated copy ~/workspace/work/v21-build/aletheia-testing-v21/ (node_modules symlinked, evidence copied back), never in the live repo tree: a sibling slice's `node scripts/a11y-check-v21.mjs` rebuilt dist/ mid-run and crashed an in-place baseline with 24 MODULE_NOT_FOUND files. Long runs (coverage, mutation) are dist-sensitive and must not share the tree with sibling rebuilds.
+Postgres: the shared disposable database `aletheia_test` is contended — a sibling's `pg-gate-invariant.mjs --ops 10000` run held locks and deadlocked this slice's DROP SCHEMA setup (40P01). This slice uses a separate disposable database `aletheia_test_slice` on the same PG16 cluster (created as the postgres superuser; the migrator role has no CREATEDB), with ALETHEIA_TEST_POSTGRES_URL pointed at it via /tmp/v21-pg-env-slice.sh. No production data; synthetic only.
+Sibling test files held aside in the copy only (NOT RUN, not edited, not deleted from the live repo): tests/integration/postgres-store.test.ts, tests/unit/key-service.test.ts, tests/unit/pg-store-translate.test.ts, tests/unit/tsa-revocation.test.ts reference APIs that do not exist in the current tree (src/server/db/store.js, *Async domain variants, openAppAsync) — the concurrent Postgres-cutover slice's work in progress. They fail `tsc` (69 errors incl. 25 in postgres-store.test.ts) and block the build, so the copy's suite runs without them; the live repo build is broken the same way until that slice lands. They are held in /tmp/v21-held-sibling-tests/ (ephemeral) and must be restored to the copy when the APIs land.
+Append-only discipline shapes the tests: PG migrations install `*_no_change` BEFORE UPDATE OR DELETE triggers (forbid_change) on 17 tables, and SQLite has the same guards plus a trigger that closing a matter requires a MatterLedgerRecord. Tamper setups therefore use INSERTs, never UPDATE/DELETE: broken-hash consents/policies are inserted broken; unhashable policy is published as a new version 2 with a later activation; ghost actions are inserted with foreign_keys toggled OFF for one statement (payload_hash has no contents row). The two branches that need a genuinely dangling reference — snapshot-pg missing policy version (FK policy_activations→policy_versions) and dispatcher-pg recheck missing evaluation (FK executions→gate_evaluations) — are reached by dropping the guard trigger and the FK in the disposable database, deleting, asserting, and restoring row + FK + trigger in `finally`. The CHAIN_TOO_LARGE branch in requireAuthenticatedChainPg is NOT covered: listEventsPg and the COUNT read the same table in the same transaction, so they cannot diverge through the public API. verify-core's verifyEnvelope catch (~dist 392) is defensive-only (ed25519Verify returns false rather than throwing for every malformed input tried) and the §12 replay-verification payload-mismatch branch has no shipped vector carrying a replayVerification — both uncovered by design, recorded here. CMS parseSignerInfo SKID (0x80) sid and the CMS_SIGNER_CERT_NOT_FOUND / CMS_CHAIN_BROKEN / CMS_CA_CONSTRAINT / CMS_TSA_KEY_USAGE / CMS_NO_SIGNER / CMS_MULTIPLE_SIGNERS branches are not covered: no shipped fixture reaches them and hand-building a full CMS SignedData is out of scope.
+Clock rule for PG fixtures: seedPgGateFixture stamps rows with the wall clock, so the app clock must be pinned to wall time AFTER seeding — pinning before seeding makes approvals "from the future" (APPROVAL_NOT_YET_VALID, found by the runDueJobsAsync debug). Transparency-log inclusion proofs carry the Merkle leaf hash sha256(0x00 ‖ leaf), not the entry's plain leafHash field.
+Coverage is judged under BOTH Node's built-in coverage and c8 (scripts/coverage-server.mjs, dist-only includes dist/core/** + dist/src/**): line >= 90% and branch >= 80% under both tools, and the lower number is reported. Mutation is re-run with the real scripts/mutation-check.mjs (47 curated mutants; the two new unit suites v21-cms-branches and v21-verify-core-branches added to its unit list); the score is killed/applied and a survivor fails the run. Relevant requirements: V18-TEST-001 to V18-TEST-005.
+
+## ADR 012: v21 testing slice — results, quirks found, and what stays unmet
+
+- Server/shared coverage PASSES both tools on the fresh tree: Node 95.01% line / 82.95% branch, c8 95.36% line / 81.55% branch (scripts/coverage-server.mjs; full suite 405 tests, 403 pass / 1 fail / 1 skipped). The line jump from the earlier 85.48%/86.38% run is the new Async domain tests covering the Async halves plus the restored sibling suites covering store.js/key-service.js.
+- Valid mutation re-run: 47/47 killed (100%), 0 survived, 0 not-applied (scripts/mutation-check.mjs, ~18 min in the isolated copy; baseline 11 unit + 6 integration green, none excluded). dist/ verified restored afterwards.
+- Differential 10,000 cases PASS; fuzz 10,000 cases, 0 violations. Load over HTTP on SQLite: phase A p50 44ms / p95 176ms (n=50, 0 errors), phase B p50 19ms / p95 67ms (n=100, 0 errors), phase C 1 permit / 9 deny, p50 71ms / p95 72ms. Load over HTTP on Postgres is NOT RUN: scripts/load-test.mjs has no Postgres mode (ALETHEIA_DATA_DIR only).
+- Client coverage measured, target NOT met: web/src 65.1% (3119/4791), overall 43.2% (11079/25643 incl. node_modules). New tests/e2e/v21-client-coverage.e2e.mjs visits Security (76.8%, was 6.7%) and password reset (71.6%, was 11.7%); Matter.tsx stays 21.7%. Reaching 80% needs a dedicated client test harness or a much larger e2e suite — out of scope for this slice.
+- Production quirk found, NOT fixed (not this slice's file to change): installDefaultPolicyAsync always creates a NEW policy version (MAX+1) and then re-activates version 1, so it is not idempotent; tests assert relative to the versions present.
+- Flake recorded, not edited (sibling slice's file): tests/unit/key-service.test.ts "(c) key rotation + revocation end to end" failed in both coverage runs and once standalone (BAD_SIGNATURE after rotation), then passed on retry and had passed 5/5 earlier. If it fails again, the mutation script's baseline pre-check retries RED suites once.
+- canAccessMatterAsync returns true for everyone with the ethical wall OFF (wall-on gates on ACL/admin); assertMatterAccessAsync throws 404, not 403. updateMatterAsync's stale code is STALE_VERSION. PolicyDefinition has no top-level minimumApprovals (the floor is per-action requiredApprovals). recordApprovalAsync seals reviewerName, so SessionUser test doubles must carry displayName. Redaction-review clearing requires acknowledging every finding fingerprint.
+
+## ADR 013: Key-service rotation id collision — flaky BAD_SIGNATURE, fixed (v21)
+
+- Root cause (found 2026-11-23 by the coordinator while re-running the
+  suite): the test creates the initial token key with CKA_ID "01", and
+  `rotateInternal` generated the first rotated key with id
+  `rotationCount.toString(16).padStart(2, "0")` = "01" as well. The CLI
+  provider's `sign()` selected the key by `--id` only, so pkcs11-tool
+  signed with whichever of the two "01" keys it found first — sometimes
+  the old key — while the envelope claimed the new keyId. Verification
+  then failed BAD_SIGNATURE. The failure was intermittent (2 of 3 runs
+  before the fix) because SoftHSM's object ordering varies.
+- Fix (two parts, both in product code):
+  1. `src/server/crypto/pkcs11-cli-provider.ts` `sign()` now selects by
+     `--label <label>` AND `--id <id>`. The label is unique per key, so
+     the selection is unambiguous even when ids collide.
+  2. `src/server/crypto/key-service.ts` `rotateInternal` now uses a random
+     32-bit hex id (`randomBytes(4).toString("hex")`) instead of the
+     rotation counter, so a repeat collision is negligible.
+- Verification: in an isolated copy
+  (~/workspace/work/v21-build/aletheia-keyfix-v21/, built from the fixed
+  sources) the key-service suite passed 5/5 in 10 consecutive runs
+  (previously 2 of 3 runs failed test (c) with BAD_SIGNATURE). The
+  existing test (c) "key rotation + revocation end to end" is the
+  regression test for this bug — no new test file was needed.
+- Consequence for ADR 012: the flake it recorded is now fixed, not just
+  noted. The final v21 suite run must show this file green.
+
+## ADR 014: v21 production-operations slice — PITR, failover, leases, purge, observability (V18-OPS-002/004/005/006/010)
+
+- PITR + automated restore drill PASSED (scripts/restore-drill.mjs, run 13, exit 0): real Postgres 16.15 cluster with WAL archiving on (`wal_level = replica`, `archive_mode = on`, `archive_timeout = 30`, archive in evidence/v21/prodops/wal-archive/). Drill DB migrated (001–008), seeded with a committed SERIALIZABLE gate decision, pre-backup evidence package exported and verified with BOTH verifiers (JS + Python, 0 errors); `pg_basebackup` + WAL archive; database DESTROYED; staging cluster on port 5433 restored to a recovery target and verified — same row counts on all 10 tables, gate decision intact, both hash chains valid with attestations. Evidence: evidence/v21/prodops/restore-drill/restore-drill-report.json. Gotchas recorded in docs/runbooks/restore.md (Debian config files absent from base backups, recovery-target format `YYYY-MM-DD HH:MM:SS+00`, target must follow the base backup and a commit must exist after it, staging max_connections >= primary's, umask 007 / chown blocked).
+- Failover drill PASSED (scripts/failover-drill.mjs, run 3, exit 0): separate primary 5434 + streaming replica 5435 (main 5432 untouched); replica caught up to primary LSN 0/3001378 including a gate decision committed after replication was up; primary killed with `pg_ctl stop -m immediate`; replica promoted; both gate decisions present with identical envelope hashes; outbox exactly 1 row, still pending / 0 attempts (no duplicate send); writes accepted; chains valid; post-failover SKIP LOCKED lease claimed by exactly one worker. Evidence: evidence/v21/prodops/failover-drill/failover-drill-report.json.
+- Two-instance SKIP LOCKED lease drill PASSED (scripts/ops-lease-drill.mjs + scripts/ops-lease-worker.mjs, run 1, exit 0): two separate worker processes sharing one Postgres DB raced 20 pending outbox rows twice (limit 3 + jitter; limit 1, no delay). Both rounds: 20 unique claims, 0 double-claims, every claim attempts == 1, final state all claimed once. Design: `claimDeliveryLeasesPg` (jobs.ts) is one atomic UPDATE ... FOR UPDATE SKIP LOCKED at READ COMMITTED — contention-free and disjoint, unlike `claimNextPg` (dispatcher-pg.ts), which SELECTs then UPDATEs in a SERIALIZABLE transaction and can abort 40001 under contention. Gate logic untouched. LIMIT: end-to-end HTTP delivery on Postgres is NOT RUN — routes still write SQLite in v21 (partial cutover, see evidence/v21/pg-cutover.log); the lease layer only is proven.
+- Retention / legal-hold / crypto-shredding drill PASSED (scripts/ops-retention-drill.mjs, run 10, exit 0): SQLite part — real HTTP flow, hold placed (purge refused LEGAL_HOLD_ACTIVE 409), hold released, purge deleted 1 content row + 1 envelope row (wrapped DEK gone), payload_hash kept, 4 append-only triggers restored, purge event recorded, chain 12/12 valid, pre-purge package verifies with both verifiers; Postgres part — hold refusal 409, app-role purge refused 42501 with zero side effects, migrator purge deleted 2 envelopes + 1 content row, chains valid. Purge design: plaintext + envelope rows deleted inside one transaction that drops the no-change triggers, deletes, verifies, recreates them verbatim, and records a `matter.content_purged` system event; any failure rolls everything back. The purge MUST run as the migrator role (migration 008 revokes DELETE/DDL for `aletheia_app` — the app must never be able to destroy content). Closed matters are read-only via trigger in both trees (a Postgres close additionally needs a ledger record), so the drill advances the test clock rather than backdating `updated_at`. SQLite keeps the `actions.payload_hash -> contents` FK, so `PRAGMA foreign_key_check` reports 1 dangling hash after a SQLite purge — expected and documented. Real bug found and fixed in this slice: the PG trigger-count verification double-counted (information_schema.triggers returns 2 rows per trigger, UPDATE+DELETE); now `SELECT DISTINCT`. Known design tension, NOT fixed here: a full evidence package exported AFTER a purge fails exactly one verifier check (the `contents` completeness rule — the body is gone by design) in both verifiers; the pre-purge package still verifies. The verifiers have no "purged" state yet — that is follow-up work outside this slice's files.
+- Observability check PASSED (scripts/ops-observability-check.mjs, run 2, exit 0): health 200 with all fields (version reported 17.0.0 — pre-existing VERSION constant, not this slice); metrics 200 as auditor, counters +7 after real traffic including a recorded 404; 403 as caseworker; all 5 ALERT_RULES match deploy/alerts.yml (ids, severities, exprs); baseline firing `AletheiaRestarted`; forced failure (app DB closed) → health 503 degraded with database=unavailable and `AletheiaHttp5xx` firing (2 5xx); labelled synthetic evaluation fires `AletheiaNoTraffic`, `AletheiaHttpLatencyHigh`, `AletheiaHttpErrorRate` (0.02); metrics-disabled env → 503 METRICS_DISABLED. `for:` semantics differ: `evaluateAlerts()` reports a condition holding now; Prometheus delays firing by `for:`. Alertmanager pipeline is NOT RUN — no pipeline was exercised, and deploy/alerts.yml itself records paging as unproven until it fires once in staging.
+- Targeted existing tests after the retention.ts/metrics.ts edits: tests/integration/retention.test.ts + tests/integration/metrics.test.ts, 8 pass / 0 fail.
+- Environment note: during this slice a sibling slice (PG wiring) was editing src/server/routes.ts concurrently; one rebuild failed transiently and a partial tsc emit broke dist/routes.js (create matter 500). No file of this slice was involved; the build was re-run after routes.ts had been stable >2 min and exited 0, and all drills ran against that green build. The final build re-check is in evidence/v21/prodops.log (STEP 11).
+- Runbooks added: docs/runbooks/restore.md, failover.md, retention-purge.md, observability.md, leases.md.
+
+## ADR 015: KeyServiceSigner.initialize must derive-and-compare the keyId (v21, crypto review observation D)
+
+- Finding (adversarial crypto review, LOW): `KeyServiceSigner.initialize`
+  trusted the key service's returned `keyId` on its own. Probed with a
+  fake HTTP server returning a mismatched pair: initialize() returned
+  `true` and adopted claimed id `ed25519:0000…` while the returned
+  public key derives to a different id. A compromised/MITM'd key service
+  could make the client trust a keyId that does not match the signing
+  key. Exploitation needs a compromised key service (outside the stated
+  threat model); the real service derives ids correctly.
+- Fix: `src/server/crypto/key-service.ts` initialize() now derives
+  `keyIdFor(Buffer.from(body.publicKey, "base64url"))` and returns false
+  on mismatch — the same derive-and-reject behaviour as CloudKmsSigner.
+  Invalid base64url cannot pass: the derived id simply will not match.
+- Regression test: last test in
+  `tests/adversarial/key-service-adversarial-v21.test.ts` — a fake HTTP
+  server serves a mismatched keyId for a real public key (initialize
+  must return false, available false) plus a matching control
+  (initialize true). Verified in an isolated copy (see evidence below).
+- Verification (isolated copy ~/workspace/work/v21-build/aletheia-keyfix-v21/,
+  built from the fixed sources): key-service 5/5 + key-service-adversarial
+  6/6 + crypto-adversarial 42/42 = 53 pass / 0 fail. Regression proof:
+  with the derivation check temporarily reverted in the isolated copy
+  only, the new test fails (5 pass / 1 fail, the ADR 015 test) and passes
+  again with the fix restored. The shared repo was never reverted.
+
+## ADR 016: Postgres runtime cutover — HTTP routes + app startup on the Async Store (v21)
+Status: IMPLEMENTED (wiring slice, 2026-11-23). ADR 010's runtime cutover is DONE: Postgres 16 is the system of record when configured; SQLite remains only as the dev/test fallback ADR 010 provides and for the modules listed under "Still on SQLite" below.
+- Routes: src/server/routes.ts converted to the Async domain variants (matters, recommendations, actions, approvals, consents, redaction-reviews, contents, policies, events/audit, evaluations, receipts/replays/ledger, gate-preview/execute/admin-execute, health). `app.db` in routes.ts 28 -> 12 (11 real code sites remain: TOTP x3, WebAuthn begin x1, security-log x1, admin users x4, actionDetail jobs x1; +1 comment mention). No sync domain function name remains referenced in routes.ts. `app.store` uses: 51 -> 89 total, 39 in routes.ts.
+- Startup: openAppAsync (src/server/app.ts) attaches the production gate (attachPostgresGate, skipMigrate — openAppAsync already migrates via the store, and the app role has no DDL grant), installs the default policy via installDefaultPolicyAsync only when policy_activations is empty, and mirrors all users (mirrorAllUsers); any failure closes the app and rethrows (fail closed). CLI `serve`/`worker` use openAppAsync when a Postgres URL resolves, else sync openApp.
+- User mirror (src/server/db/user-mirror.ts, NEW): ensureUserMirrored / mirrorAllUsers copy the users row + user_roles rows from SQLite app.db into app.store (ON CONFLICT (id) DO UPDATE); no-op on SQLite; unknown id throws notFound("User"). A bridge until the auth cutover — it exists only because users still live in SQLite while PG FKs (matters.created_by, actions.proposed_by, approvals/reviews reviewer_id, executions/scheduled_jobs requested_by, matter_acl.user_id) reference users(id). Repeated email under a new id fails loudly with 23505 (fail closed, by design).
+- Evaluation ordering (deterministic tiebreak, fixes the workflow.test.js regression the adversarial slice found): EVALUATION_ORDER = "evaluated_at, CASE phase WHEN 'execute' THEN 0 WHEN 'dispatch' THEN 1 ELSE 2 END, id" in routes.ts, used in both evaluations queries. `rowid` was NOT reused: Postgres has no rowid (the store translates it to `id`, which is random), so the phase-lifecycle order carries the tiebreak on both stores. Receipts/replays and listRedactionReviewsAsync restored to `ORDER BY created_at, rowid` (pre-existing SQLite insertion order).
+- Verification (isolated copy ~/workspace/work/v21-build/aletheia-pg-wiring-v21/, disposable DBs aletheia_test_wiring / aletheia_test_wiring_http, Postgres 16.15): full suite 476 tests, 474 pass / 1 fail / 1 skipped — the 1 fail is architecture.test.js #71 "core modules are pure" (a sibling slice's `new Date(ms)` in core/canonical.js lines 127-150 trips the `new Date\(` regex; not this slice's file, not fixed here). workflow.test.js passes (3/3 targeted + in-suite). New tests/integration/pg-http-wiring.test.ts passes: full HTTP workflow on Postgres (preview PERMIT, execute PERMIT, delivery via tick, evaluations [execute, dispatch], PG deltas +1 / SQLite 0). Gate invariant re-run: 11,877 ops / 0 violations (pass=true; identical counts to ADR 010). Migration CLI end to end on a synthetic v20 fixture: exit 0, ok=true, 16 tables copied with matching SHA-256, idempotent re-run verified. scripts/postgres-check.mjs: ok=true. App-role boot with ALETHEIA_PG_AUTO_MIGRATE=0: storeKind postgres, pgGate attached, /api/health 200.
+- Still on SQLite: auth (users.ts 43, password-reset.ts 17, oidc.ts 10, webauthn.ts 9, totp-store.ts 7, stepup.ts 3, security-log.ts 1); jobs (jobs.ts 21; runDueJobsAsync still reads scheduled_jobs from SQLite; scheduleExecution FK-fails loudly for PG actions); retention (domain/retention.ts 28, another agent owns it); Proof Spine sync modules (export.ts 16, snapshot.ts 12, ledger.ts 9, replay.ts 4, dispatcher.ts 26, execution.ts 8, records.ts 4, export-v2.ts 3); pending-changes (13, sync request/decide/apply); the sync domain functions themselves (kept because the existing tests call them directly — ADR 010's delete plan not executed); CLI admin paths (init/keys/users/seed-demo/verify-chains/backup); initializeDeployment (policy + first admin into SQLite only). Total `app.db` in src/server: 359 -> 349.
+- Live-tree breakage found during re-sync, NOT this slice: tests/adversarial/key-service-adversarial-v21.test.ts:224 uses `list.payload.entries` but revoke() returns Promise<RevocationList> (entries direct, no `.payload`), so the live tree fails `tsc`; the file was held aside in the isolated copy only (NOT RUN, not edited, not deleted from the live repo). Evidence: evidence/v21/pg-wiring.log, evidence/v21/gate-invariant-pg.json, evidence/v21/sqlite-to-pg.json, evidence/v21/postgres-check.json.
+
+## ADR 017: parseTimestamp round-trip check rewritten without `new Date` (v21, coordinator fix)
+
+- Conflict found by the Postgres wiring slice (ADR 016): the adversarial
+  crypto review's F4 fix added `const d = new Date(ms)` to
+  `core/canonical.js` (round-trip check for impossible days), which broke
+  the architecture test "core modules are pure" — the rule forbids ANY
+  `new Date(` in core modules (source-scanned, not just no-arg calls).
+- Fix (coordinator, 2026-11-23): the check is now pure integer
+  arithmetic — Howard Hinnant's days-from-civil — comparing the
+  civil-computed epoch ms against `Date.parse(value)`. `Date.parse`
+  itself is allowed by the rule and was already used. Behaviour is
+  identical: impossible days normalise under Date.parse, so the computed
+  ms disagrees and the value is rejected; valid dates agree exactly
+  (all integers, exact in double precision for 4-digit years).
+- The wiring slice also reported the live tree failing `tsc` on
+  `tests/adversarial/key-service-adversarial-v21.test.ts:224`
+  (`list.payload.entries`). That could NOT be reproduced on the current
+  tree: `npx tsc --noEmit` exits 0 and no `.payload.entries` exists in
+  the adversarial tests — the report was made against a transient
+  mid-edit copy. No change made for it.
+- Correction during verification (coordinator, same day): the first pure
+  rewrite — ms comparison against days-from-civil alone — did NOT reject
+  impossible days (isolated copy: architecture 9/10 fixed but F4 test 30
+  failed; Feb 30, Feb 29 non-leap and Apr 31 all accepted). Reason:
+  days-from-civil is linear in the day number, so Feb 30 and Mar 2
+  compute the SAME day count; a ms comparison alone cannot tell them
+  apart. The fix as landed therefore has a leap-aware range check
+  (month 1–12, day 1–daysInMonth, hour 0–23, minute/second 0–59) as the
+  real guard, with the civil computation as a second cross-check.
+  Verified in an isolated copy after the correction: build rc=0,
+  architecture + crypto-adversarial + key-service-adversarial +
+  key-service = 63 pass / 0 fail, plus 14 parseTimestamp spot checks
+  (incl. 2000-02-29 valid, 1900-02-29 rejected, hour 25, month 13,
+  second 60 rejected). The rewrite also needed JSDoc `@param {number}`
+  annotations for tsc strict mode (TS7006 on the untyped parameters).
+
+## ADR 018: ProofSpine full cutover — sync modules deleted, PG-only gate, key-service event signing (v21)
+
+- ProofSpine sync modules are deleted and replaced by Async store
+  variants (all `app.db` call sites 0; only comment mentions remain):
+  dispatcher.ts 26->0 (Dispatcher now runs on app.store; with app.pgGate
+  runOnce delegates ENTIRELY to runPgOutbox, no dual-write), execution.ts
+  8->0, export.ts 16->0 (buildEvidencePackageAsync), export-v2.ts 3->0,
+  snapshot.ts 12->0 (buildSnapshotAsync), ledger.ts 9->0
+  (finalizeMatterAsync), replay.ts 4->0 (load/replayEvaluationAsync),
+  records.ts 4->0 (persist/issueReceiptAsync kept, sync deleted). The
+  `-pg.ts` gate modules (execution-pg, dispatcher-pg, snapshot-pg,
+  records-pg, events-pg) are UNCHANGED: gate logic is untouched, and the
+  gate invariant still runs against executeProtectedActionPg directly.
+- Gate is PG-only: executeProtectedActionAsync / previewGateAsync require
+  app.pgGate (or explicit pgDeps) and throw POSTGRES_GATE_UNAVAILABLE
+  when none is attached — no SQLite fallback, no dual-write. The sync
+  executeProtectedAction / previewGate are deleted.
+- events.ts: new appendEventAsync signs the attestation BEFORE the
+  transaction opens — signPayloadAsync against the key service when
+  KEY_SERVICE_URL is set (signerFromEnv, initialize with ADR 015
+  derive-and-compare, cached per URL+keyId+token-hash), else sync
+  signPayload with the file event keystore, still pre-transaction. A lost
+  head race retries bounded (re-read + re-sign; the chain triggers are
+  the backstop). New store mirrors: chainHeadAsync, hasAttestationAsync,
+  requireAuthenticatedChain(s)Async (checkpoint support kept). The sync
+  appendEvent/listEvents/chainHead/requireAuthenticated* remain ONLY
+  because ~30 call sites in auth, jobs, CLI and the sync domain
+  functions still call them; deleting sync appendEvent is blocked on
+  those slices.
+- app.ts keystore binding: openAppAsync initialises the KeyServiceSigner
+  when KEY_SERVICE_URL is set (fail closed when it does not answer) and
+  buildApp then loads NO file matter-event key and binds none; the async
+  event path resolves the service from the environment. No KEY_SERVICE_URL:
+  the file keystore as before, enforced through signerFromConfig, which
+  refuses a file keystore when NODE_ENV=production. Sync openApp with
+  KEY_SERVICE_URL set throws (it cannot initialise a remote signer).
+  KNOWN SEAM: attachPostgresGate (db/pg-gate.ts, not this slice) still
+  requires a bound sync event signer, so openAppAsync with the key
+  service configured currently fails closed at gate attach; the pg-gate
+  slice must accept an async event signer before that path can start.
+  initializeDeploymentAsync is untouched (CLI init still file-based).
+- Store-based snapshot reads plaintext contents only (getContentAsync);
+  envelope-only payloads read as not intact and fail closed there — the
+  envelope-aware path remains buildSnapshotPg in the production gate.
+  Roles in buildSnapshotAsync come from a direct user_roles read
+  (getRoles has no Async variant; auth slice owns it).
+- The routes slice (routes.ts: replayEvaluationAsync /
+  finalizeMatterAsync / buildEvidencePackageAsync) and the jobs slice
+  (jobs.ts: Async-only, sync runDueJobs deleted) landed concurrently
+  with this slice, so src/ typechecks clean with the sync exports
+  deleted. Remaining typecheck errors at delivery are in other slices'
+  tests (retention.test.ts: assertNotUnderHold; v21-jobs-pg-gate.test.ts:362). Tests updated in this slice:
+  tests/integration/v21-proofspine-async.test.ts (new),
+  v21-proofspine-branches.test.ts (ledger -> finalizeMatterAsync),
+  architecture.test.ts (INSERT/decide expectations).
+
+## ADR 019: HTTP session resolver converted to Async (v21, coordinator fix)
+
+- Blocker found by both the auth slice and the domain slice: login wrote
+  the session to the PG store (`createSessionAsync`), but
+  `src/server/http/server.ts:170` still called sync `resolveSession`,
+  which reads sessions from SQLite — so on PG, login returned 200 and
+  the next authenticated request was 401 `AUTHENTICATION_REQUIRED`
+  (`workflow.test.ts` x2, `multiprocess.test.ts` x1, `pg-http-wiring`
+  at `GET /api/policies`). `server.ts` was nobody's slice file.
+- Fix (coordinator, 2026-11-24): `server.ts` now imports
+  `resolveSessionAsync` / `securityLogAsync` and awaits all 4 call
+  sites (session resolve, CSRF rejection, permission denial,
+  authorization-assertion rejection). `handle()` was already async.
+- Verification (isolated copy `aletheia-serverts-v21`, PG env set):
+  build rc=0; `workflow.test.js` + `multiprocess.test.js` +
+  `pg-http-wiring.test.js` = 4 pass / 0 fail. This unblocks deleting
+  the sync `resolveSession`/`securityLog` legacy functions.
+
+## ADR 020: Full Postgres completion + maintainability — sync deletions, A3 wiring, architecture tests (v21)
+
+- Sync legacy auth functions deleted (`src/server/auth/`): `users.ts`
+  (`getRoles`, `toPublic`, `loadUser`, `listUsers`, `createUser`,
+  `updateUser`, `setPassword`, `login`, `createSession`,
+  `setPasswordHash`, `resolveSession`, `logout`, `changeOwnPassword`,
+  `failuresByApp`, `addressFailures`, `noteAddressFailure`),
+  `oidc.ts` (`createOidcState`, `consumeOidcState`, `linkOidcAccount`,
+  `findOrCreateOidcUser`), `webauthn.ts` (`createChallenge`,
+  `consumeChallenge`, `finishRegistration`, `listCredentials`,
+  `finishAuthentication`), `password-reset.ts`
+  (`requestPasswordReset`, `consumePasswordReset`, `liveTokenCount`,
+  `requestsByApp`, `requestCounts`, `findUser`), `stepup.ts`
+  (`stepUpState`, `isStepUpFresh`, `requireStepUp`, `recordFreshAuth`,
+  `performStepUp`), `totp-store.ts` (`consumeTotpStep`,
+  `loadTotpSecret`, `storeTotpSecret`, `readRow`), `security-log.ts`
+  (sync `securityLog`). Sync events functions deleted
+  (`src/server/events.ts`): `appendEvent`, `listEvents`, `chainHead`,
+  `hasAttestation`, `listScopes`, `requireAuthenticatedChain(s)`.
+  Pure/shared helpers used by the Async variants are kept.
+- No-URL SQLite runtime path deleted. The sync `openApp()` is gone;
+  `openAppAsync` is the only opener and requires a Postgres URL unless
+  the test-only `storeOverride` is passed. `serve` / `worker` / `init` /
+  `users` / `keys` / `seed-demo` / `verify-chains` all require Postgres
+  and fail closed without a URL; `aletheia backup` always throws the
+  `pg_dump` instruction (the `VACUUM INTO` branch is deleted).
+  `SqliteStore` remains ONLY as the named test-only store implementation
+  inside `src/server/db/store.ts`; the test harness constructs it
+  directly and passes it as `storeOverride`. `src/server/db/database.ts`
+  (SQLite access layer) is KEPT: `SqliteStore` still needs it as its
+  test-only backing, and tests import it directly.
+- `AppContext.db` is KEPT (non-optional). Making it optional would break
+  strict `tsc` in dozens of test files, and
+  `tests/integration/pg-http-wiring.test.ts` deliberately uses `ctx.db`
+  as the empty-SQLite negative control (expects 0 counts). No production
+  code in `src/server` reads `app.db` any more: final count 0 real call
+  sites, 10 comment-only mentions. Removing the field entirely is
+  follow-up work requiring test conversion.
+- A3 wiring (closes the ADR 018 KNOWN SEAM): `pg-gate.ts` accepts
+  `opts.asyncEventSigner` (`KeyServiceSigner`); `openAppAsync` passes
+  the signer it already initialised, and attach calls `listAsync()` once
+  so chain verification sees the service keys. `snapshot-pg.ts`
+  `PgGateDeps.eventKeys` widened to `KeyStore | AsyncSigner`
+  (events-pg / records-pg already were). `appendEventStore` takes
+  `opts.asyncSigner` so domain Async functions can use the key service
+  instead of in-transaction sync signing. Test 17 in
+  `v21-proofspine-async.test.ts` now asserts gate attach SUCCEEDS with
+  `KEY_SERVICE_URL` (was: fails closed). Residual, recorded: gate event
+  signing happens INSIDE the SERIALIZABLE gate transaction (the gate's
+  event seq is only known inside the tx, so pre-transaction signing is
+  not possible there); the key service is localhost with a 5s sign
+  timeout, and a signing failure rolls the transaction back.
+- `Database.bindMatterEventSigner` is now idempotent for the same key
+  (same `activeKeyId`): `initializeDeploymentAsync` and `openAppAsync`
+  share one test-only `SqliteStore` database in the harness, and the old
+  throw-on-second-bind broke that flow. Binding a different key still
+  throws.
+- Tests converted to PG mode exactly where execution needs the PG gate
+  (the SQLite gate is deleted): all 3 `attested-matter-events` tests and
+  the executing `system-events` test now run on
+  `startTestEnv({ postgresUrl })` (skip without
+  `ALETHEIA_TEST_POSTGRES_URL`); execution counts are read from the
+  store, not `effectCounts` (which reads the SQLite test surface and is
+  0 in PG mode). `scripts/ops-retention-drill.mjs` Part 1 rewritten to
+  PG mode (disposable `aletheia_purge_drill_http_test`); the FK check is
+  now a `pg_constraint` count (migration 007 dropped the
+  `actions.payload_hash -> contents` FK, so 0 violations). The drill
+  passes end to end in the isolated copy (report ok=true, both parts).
+  `scripts/mutation-check.mjs`: the 4 stale anchors updated to the Async
+  lines (snapshot revocations / attestation, approvals closed-matter
+  check) and verified to apply against a fresh build. The finding-C
+  crypto test now uses `loadTotpSecretAsync` on a fake `store`; the
+  envelope AAD is unchanged and finding C stays open as designed.
+- Architecture tests (`tests/integration/architecture.test.ts`, new):
+  no `app.db` in `src/server`; no `better-sqlite3`; `db/database.ts`
+  imported only by the store module, `app.ts`, `context.ts`; routes call
+  domain only via `*Async` (names derived from the domain Async
+  exports); no sync function with an Async counterpart remains anywhere
+  in `src/server` (plus a static list of deleted names with no Async
+  counterpart; one named collision allowed: the PKCS#11 session
+  `login(pin)` in `crypto/signer.ts`); the sync `openApp` is gone.
+  Existing rules kept (core purity verified still passing).
+- Verification (isolated copy `aletheia-arch-v21`, PG env set):
+  strict build rc=0; architecture + pg-store-translate 21/21;
+  attested-matter-events + system-events + crypto-adversarial 49/49;
+  v21-proofspine-async 17/17; postgres-migration 1/1; TOTP envelope
+  check 15/15; retention drill ok=true (both parts). Full-suite result
+  is the coordinator's run, not this slice's.
+
+### ADR 020 addendum (2026-11-24): full-suite conversion to PG mode
+
+The first full-suite run on the converted tree (isolated copy, PG env
+set) was 500 tests, 407 pass / 66 fail / 27 cancelled. Every failure
+traced to tests executing protected actions in SQLite mode, where the
+gate now returns 503 `POSTGRES_GATE_UNAVAILABLE`. The following tests
+were converted to PG mode exactly for that reason — nothing else was
+converted:
+
+- Whole files: `acceptance-attacks` (44 tests), `evidence-tamper`
+  (27; the shared `before` fixture plus the key-rotation test),
+  `fail-closed` (9), `v19-fault-injection` (6), `cli` (2, rewritten
+  earlier in this slice).
+- Per-test: `review-findings` (11 of 16 — the executing tests; the
+  admin-role trigger, login-flood and malformed-input tests stay in
+  SQLite mode and still pass there), `auth-adversarial-v21` (3 tests:
+  auditor/admin execute, dual-role self-approval, stale-reviewer
+  finalize), `identity-v19` (1 test: the step-up release test).
+- Pattern (established by the event-test conversions): `const PG_URL`
+  + per-test `t.skip` when unset + `startTestEnv({ postgresUrl:
+  PG_URL })`. `evidence-tamper` uses `describe(name, { skip:
+  !PG_URL })` instead: skipping from a `before` hook does not work at
+  runtime (verified by probe) and the hook context type has no `skip`.
+- New harness helper `effectCountsAsync` (store-based, correct in
+  both modes). The sync `effectCounts` reads the SQLite test surface
+  and is 0 in PG mode; PG-mode tests must use the async one.
+- Direct `ctx.db` reads/writes in converted tests became
+  `ctx.store` reads/writes (`await assert.rejects` for refused
+  writes). PG trigger names/messages differ in two places and the
+  tests assert the PG form: `policy_versions_no_change` /
+  "append-only" (SQLite: `policy_versions_no_update` / "immutable"),
+  `policy_activations_no_change` (SQLite: `..._no_delete`).
+
+Three product defects surfaced while converting, all fixed in this
+slice (each is a PG-cutover gap, not a test artifact):
+
+- `dispatcher-pg.ts` dropped the `beforeSend` test seam:
+  `Dispatcher.runOnce()` delegates to `runPgOutbox()` when the PG
+  gate is attached, and `runPgOutbox` never received the dispatcher's
+  hooks, so crash simulation silently did nothing and the send
+  succeeded. `runPgOutbox` / `processPgOutbox` now take an optional
+  `hooks` argument (same shape as the SQLite path) and
+  `runOnce` passes `this.hooks` through. Default is `{}` — no
+  production behaviour change.
+- The execute gate returned 500 for a contended database:
+  `executeProtectedActionPg` runs on `PostgresDatabase` directly, so
+  a lock timeout (55P03) bypassed the store's `wrapUnavailable`
+  mapping. New shared helper `isDatabaseUnavailableError` in
+  `src/server/util.ts` (used by the store and the adapter);
+  `PostgresDatabase.query()` and `transaction()` now map
+  connection-loss / lock-timeout / closed-pool errors to
+  `DATABASE_UNAVAILABLE` (503). A lock timeout is the Postgres
+  equivalent of `SQLITE_BUSY`: it fails closed and is NOT retried
+  (ADR 010 covers 40001/40P01/23505 only). The fail-closed
+  "database locked" test now uses a second connection holding
+  `LOCK TABLE gate_evaluations IN ACCESS EXCLUSIVE MODE` with the app
+  URL carrying `lock_timeout=200`; the locker is always released in
+  a `finally` (a leaked open transaction kept the file's event loop
+  alive and cancelled the rest of the file). "Database closed" and
+  "database fails during dispatch" now close the PG store
+  (`store.close()`); the closed-pool error ("not connected") is part
+  of the shared mapping.
+- `migrations/pg/003_identity_v19.sql` mistranscribed the
+  pending-change status guard: it allowed `pending ->
+  approved/rejected/expired` and `approved -> applied` but NOT
+  `pending -> applied`, while the SQLite guard and
+  `decidePendingChangeAsync` (approve + apply in one UPDATE) allow
+  it. Every two-person approval 500'd in Postgres. Fixed by new
+  migration `migrations/pg/010_v21_pending_change_applied.sql`
+  (`CREATE OR REPLACE FUNCTION pending_changes_status_guard`),
+  restoring the SQLite transition set; the 003 file itself is
+  untouched (checksum guard). The SQLite migration needed no change.
+- Also fixed: `cli.test.ts` provisioning piped `roles.sql` via stdin
+  (`psql -f -`) because the file is mode 660 under `~` and the
+  postgres OS user cannot read it.
+
+Verification (isolated copy, PG env set, after the fixes): full
+suite 520 tests, 520 pass / 0 fail / 0 cancelled (two runs: the
+first re-run after the fixes was 519/520 with one `multiprocess`
+failure — delivery not complete inside the test's 10 s poll; it
+passes 3/3 standalone and the second full run was 520/520, so it
+was load flakiness on a 1.5-CPU VM, not a product failure).
+Per-file: acceptance-attacks 44/44, evidence-tamper 27/27,
+review-findings 16/16, fail-closed 9/9, v19-fault-injection 6/6,
+identity-v19 13/13, auth-adversarial-v21 28/28, cli 2/2,
+architecture 15/15, pg-store-translate 6/6, attested-matter-events
+3/3, system-events 4/4, crypto-adversarial-v21 42/42,
+v21-proofspine-async 17/17, postgres-migration 1/1,
+v21-proofspine-branches 4/4, tsa-cms 13/13,
+postgres-dispatcher-pg 8/8. Without `ALETHEIA_TEST_POSTGRES_URL`
+the converted tests skip (acceptance-attacks 44/44 skipped,
+evidence-tamper 0 run via describe skip) instead of failing.
+
+
+## ADR 021: Key-service init signing + deployment-test fixes (v21, 2026-11-24)
+
+Context: the first Docker deployment test on the final (Postgres) image
+failed in two places, both real product defects, both fixed in source.
+
+1. `initializeDeploymentAsync` signed the `keys.initialized` system event
+   with a FILE matter-event keystore. `openAppAsync` (ADR 020) binds no
+   file event key when KEY_SERVICE_URL is set, so the gate's trust list
+   (the key service's keys, fetched by `listAsync()` at attach) did not
+   contain the file key, and the first execution failed the system-chain
+   check with SYSTEM_EVENT_BAD_SIGNATURE (503). Fix: init now calls
+   `signerFromEnv()` and skips creating/binding the file matter-event
+   keystore when the key service is selected; `appendEventStore` then
+   resolves the async signer from the environment, so the event is signed
+   by the service. With no key service configured, the file keystore
+   path is unchanged. Verified by the deployment test (55/55) and the
+   final full suite (536/536).
+2. The deployment test's restored-database `verify-chains` ran the host
+   CLI without KEY_SERVICE_URL, so the production guard refused the file
+   keystore. Fix (test only): the host CLI call now receives the
+   key-service URL/token/key id, like the containers.
+3. `scripts/a11y-check-v21.mjs` Spanish h1 check raced the post-sign-in
+   navigation (the login page's h1 wordmark was read instead of the
+   matters h1 "Casos"). Fix (script only): poll `main h1` until it reads
+   "Casos". `waitForFunction` cannot be used: it evaluates with eval,
+   which the app's CSP (script-src 'self', no unsafe-eval) blocks.
+4. The audit System events tab overflowed a 360px viewport by 3px: a
+   timeline row can carry a long unbroken key id as its summary, and
+   the grid 1fr track's automatic minimum is the token's full width.
+   Fix (product CSS): `.timeline li > * { min-width: 0; overflow-wrap:
+   anywhere; }` in `web/src/styles.css`. Axe re-run on the final build
+   then passes (50 runs, 0 violations; keyboard PASS; Spanish clean).
+
+## ADR 022: SERIALIZABLE retry budget + jittered backoff under concurrent writes (v21, 2026-11-24)
+
+Context: the Postgres load test (scripts/load-test.mjs --postgres-url)
+failed Phase A with 3–5 of 50 concurrent creates returning 500
+INTERNAL_ERROR. The server log showed the cause: 40001 "could not
+serialize access due to read/write dependencies among transactions",
+raised in appendEventStore / runTransaction during createActionAsync
+and createMatterAsync. The load test uses identical content text for
+every op, so all 10 concurrent clients hit the same content-dedup
+insert (putContentAsync: INSERT OR IGNORE on the same sha256) inside
+SERIALIZABLE transactions. The retry budget was 3 with a deterministic
+backoff (25ms, 50ms, 75ms), so the losers retried in lockstep and
+collided again until the budget was exhausted.
+
+Fix (product code): `src/server/db/postgres.ts` runTransaction now adds
+a random 0–50ms jitter to the backoff, and the default retry budget is
+raised from 3 to 8 in both `PostgresDatabase.transaction` and
+`PostgresStore.transaction` (the gate keeps its explicit 15). No
+mutation anchors to the retry lines, so the mutation suite is
+unaffected. Verified: three consecutive PG load runs after the fix,
+all with Phase A 0 errors, Phase B 0 errors, Phase C exactly 1 permit
+/ 9 denies (evidence/v21/load-report-pg-run{1,2,3}.json). The higher
+p95s vs the SQLite run (A p95 ~473–632ms vs 176ms) are the retry
+backoff under 10-way contention on identical content, not a regression.

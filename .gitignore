@@ -1,0 +1,24 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+*.pem
+# Test-fixture certificates are public test data, not secrets;
+# keep them so a fresh clone can run the TSA tests.
+!tests/fixtures/tsa/*.pem
+keys/
+deliveries/
+# Cell Docker build input (285 MB npm-cache tarball, not part of the product).
+.docker-cache/
+# Locally generated artifacts: CI SBOM, exported trusted keys, coverage log.
+sbom.cdx.json
+trusted-keys.json
+coverage.log
+
+__pycache__/
+*.pyc

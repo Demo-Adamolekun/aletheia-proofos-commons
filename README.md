@@ -1,0 +1,163 @@
+# Aletheia ProofOS Commons v22
+
+**Status as of 27 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
+(NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
+v22 is the security-hardening rebuild of the v21 codebase (see
+[docs/V21_BASELINE_AUDIT.md](docs/V21_BASELINE_AUDIT.md) for the v21
+baseline and [V21_TO_V22_ENGINEERING_AUDIT.md](V21_TO_V22_ENGINEERING_AUDIT.md)
+for what v22 changed and what it did not verify). The v21 verdict carries
+forward: safe only for pilot / synthetic data, in the configuration actually
+tested (single container, local auth + TOTP, Postgres gate, host key service,
+file transport). No real client data until Tier A is green and Tier B human
+sign-off exists (independent pen test, human screen-reader audit, separate
+human auth/crypto review).
+
+## What v22 changed (verified where stated, not assumed)
+
+**Fixed in code (audit D1/D2/D4–D8, D15).** The v2 evidence manifest now
+commits to its embedded revocation list (`revocationListHash`); both
+verifiers reject a swapped list and union an external list instead of
+letting it replace the embedded one. `aletheia verify-chains` now requires
+a valid attestation for every non-legacy event and anchors chain heads to
+signed ledger records. TOTP envelopes are owner-bound. Step-up is required
+on finalize, ACL, retention/legal-hold, and TOTP changes; login revokes
+prior sessions; OIDC tokens omitting `email_verified` are rejected; consent
+revoke is restricted to the recording staff member. `seed-demo` refuses to
+run in production unless `ALETHEIA_ALLOW_DEMO_SEED=1`. The flipped
+adversarial tests pass under bun (crypto 42 pass / 1 skip, auth 26 pass /
+3 skip, Python verifier 15 tests OK / 1 skipped). **Validated 2026-11-27:**
+the Postgres and CLI execution paths for these fixes HAVE now run — the
+full node suite on Postgres is 574 tests, 573 pass / 0 fail / 1 skipped
+(the skipped roles test passed 3/3 on a separate run), and the CLI test
+exercises seed-demo, verify-chains (D2), key rotation, revocation, and
+backup. See [BUILD_VALIDATION.json](BUILD_VALIDATION.json) and the audit.
+
+**New in v22.** Explicit authorization state machine with single-use
+consumption persisted in Postgres (`release_authorizations`, migrations
+`pg/011` + SQLite `009`), tenant binding (`tenants`, `user_tenants`,
+`matters.tenant_id`) with RLS defence-in-depth, dispatcher freshness
+recheck, production startup security gate, verifier claim reporting
+(`verifiedClaims` / `unverifiedClaims` / `warningClaims`), a public
+`#/demo` page with a licensing vertical slice (`examples/licensing-decision`,
+`examples/public-benefits-review`), a `licensing` matter category seeded
+by `seed-demo`, ARIA tabs / manifest preview / Verify status distinctions,
+and rewritten deployment/CI/governance docs (83-route API reference,
+41-table data model, `production-ci.yml`, `.devcontainer`).
+
+**What v22 did NOT close.** Client coverage is still 73.0% line /
+65.8% branch (target 80% NOT met); Trivy lists **49 CRITICAL/HIGH**
+on the built v22 image (was 48 in v21; +1 libzstd HIGH), freshly
+scanned 2026-11-27 with Trivy 0.76.2 — see `docs/TRIVY_EXCEPTIONS.md`
+for the per-finding exceptions; `docker compose up` has still never
+run anywhere; `docker build` is kernel-blocked in this VM, but the
+same Dockerfile **was** built via Podman (image
+`aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB) and the
+image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
+that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
+suite run is in progress (runs 1–3 green; run 4 shows failures in
+partial output — test-track owned); no CI run exists. Typecheck, the build, the full suite, and
+the Postgres tests DID run and pass on this host during validation
+(see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
+up` and CI must still pass on a normal host before any production
+claim. Multi-tenancy is a foundation, not a finished
+product (no membership provisioning UI/API, no per-request tenant
+selection). Legacy v21 v2 exports carry an unbound revocation list
+(verifiers warn); pre-v22 TOTP envelopes stay unbound until
+re-enrollment.
+
+## v21 baseline (carried forward)
+
+PostgreSQL 16 is the system of record (ADR 020 full cutover; no SQLite
+runtime path). Final v21 verification on the final tree: full suite
+**536 tests, 536 pass / 0 fail / 0 skipped** on Postgres; server/shared
+coverage Node 95.32% line / 85.45% branch (both pass the 90%/80%
+targets); mutation **55/55 killed (100%)**; gate invariant 11,877 ops /
+0 violations on Postgres; live TSA 16/16; key service 5/5 on SoftHSM2;
+Docker image built and the deployment test passed **55/55** end to end.
+Scores, limitations and exact recorded commands are in
+[docs/V21_FINAL_REPORT.md](docs/V21_FINAL_REPORT.md). Do not quote the
+v21 evidence-matrix headline ("16 DONE / 10 PARTIAL / 41 NOT RUN") — it
+is slice-scoped and its full-suite section cites the 325-test baseline,
+not the final 536-test run (audit D12).
+
+## What v21 adds over v20
+
+**Identity and release gate.** Generic OIDC (Keycloak-compatible discovery + JWKS,
+RS256, tested against a local mock issuer — no real Keycloak was run), TOTP MFA
+(RFC 6238) and a WebAuthn skeleton (software P-256 only, no hardware), step-up
+authentication (< 5 min, server-enforced) for protected changes, two-person approval
+for account/role/policy/key changes, and per-matter ethical walls / ACLs.
+13,440-state / 116,152-edge bounded identity model check and a 10,000-operation
+live-API invariant check (0 violations) against the real HTTP server.
+
+**Evidence and verification.** Evidence format v2 (schema in
+`evidence/v19/evidence-package-v2.schema.json`) with 100 signed conformance vectors
+(50 positive / 50 negative) verified 100/100 by **both** the JavaScript and Python
+verifiers; RFC 9162-style signed Merkle transparency log with inclusion and
+consistency proofs; signed key revocation; salted commitments; signed matter **and**
+system event chains; a trusted migration checkpoint for legacy v17 matters that
+records the observed head and explicitly does **not** re-sign history. HSM/KMS is an
+interface with a software test backend and a mock KMS server — **no real HSM,
+SoftHSM2, cloud KMS or external TSA was used**; the TSA client handles the local
+test token format and reports production CMS tokens as unsupported.
+
+**Build and reproducibility.** `npm install` works from the registry and
+`package-lock.json` is committed; `npm run build` type-checks server + React web
+client (all 13 web files migrated to TS/TSX) and fails loudly if any bundle artifact
+is missing. Security lint, CycloneDX SBOM, hadolint-clean Dockerfile and a
+validated compose file (Postgres / Keycloak / Mailpit as opt-in profiles).
+
+## Security limitations that block production
+
+* No independent penetration test, no human screen-reader audit, no separate human
+  auth/crypto code review. Do not present this as independently reviewed.
+* File keystores remain the only production signing backend for the release
+  key; HSM/KMS adapters are interfaces with test backends. An attacker who controls
+  the application host or keys can still create apparently valid evidence.
+* The production gate runs on PostgreSQL 16 (v21 full cutover); the only
+  SQLite that remains is the test-only `SqliteStore`, built directly by the
+  test harness and never by a production path.
+* Docker image built (aletheia-proofos:21.0.0, 38e24bc61497, 240 MB) and the
+  deployment test passed 55/55 via containerd; `docker compose up` still NOT
+  RUN (libnetwork setns blocked in v21; no Docker daemon in the v22 build
+  environment). Systemd unit and Caddy example were validated by lint / YAML
+  parse only — never run.
+* `npm audit` could not run in v21 (registry returns 403 `policy_denied` on the audit
+  endpoint); no high/critical fixes were applied. Re-run where the audit endpoint
+  is reachable.
+* TOTP secrets are stored unencrypted at rest (no KMS/envelope wrapping yet);
+  envelope encryption still writes the plaintext `contents` row; no retention
+  delete/purge path; rate limiting is per-process, not distributed.
+* The TSA client does not verify production CMS SignedData/X.509 tokens; the
+  external timestamp in a v2 package comes from the token itself and verifiers
+  warn about it — pin TSA keys out of band.
+* A verifier cannot establish that recorded statements are factually true or that
+  every consequential event was captured.
+
+## Run what is verifiable
+
+```sh
+npm ci
+npm run build
+npm run typecheck
+npm test
+npm run test:python
+node scripts/model-check-gate.mjs
+node scripts/differential-check.mjs
+node scripts/fuzz-gate.mjs
+```
+
+The TypeScript integration tests additionally require the committed lockfile's
+dependencies; `npm ci` is the reproducible path. Postgres tests need
+`ALETHEIA_TEST_POSTGRES_URL` set to a disposable database (see
+`docs/VERIFICATION.md`). See
+[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) and
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+**Do not deploy this development increment for real client records.** No real
+client data is included. All bundled export fixtures are synthetic. The inherited
+v17/v18 source, design and original claims remain available in
+[docs/V17_README.md](docs/V17_README.md),
+[docs/V17_CLAIMS_AND_EVIDENCE.md](docs/V17_CLAIMS_AND_EVIDENCE.md),
+[docs/V17_KNOWN_LIMITATIONS.md](docs/V17_KNOWN_LIMITATIONS.md) and
+[docs/V18_FINAL_REPORT.md](docs/V18_FINAL_REPORT.md).

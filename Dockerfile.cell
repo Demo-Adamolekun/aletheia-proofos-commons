@@ -1,0 +1,88 @@
+# Aletheia ProofOS Commons v22 container image — CELL VARIANT for this VM only.
+#
+# Identical in content to Dockerfile (same lockfile, same node_modules, same
+# dist/), with two workarounds for this cell, both documented here and in
+# evidence/v21/docker-build.log. Do NOT use this file on a normal host —
+# build Dockerfile there instead. v22 note: this file was NOT built in this
+# environment (no Docker daemon/binary); the v21 build it mirrors is
+# evidence/v21/docker-build.log, image 38e24bc61497.
+#
+# Identical in content to Dockerfile (same lockfile, same node_modules, same
+# dist/), with two workarounds for this cell, both documented here and in
+# evidence/v21/docker-build.log. Do NOT use this file on a normal host —
+# build Dockerfile there instead.
+#
+# Workaround 1 — no container egress: the cell's egress gate denies TCP from
+# inside containers (a CONNECT to the egress proxy is answered with a
+# plaintext policy message, not HTTP), so `npm ci` cannot reach the npm
+# registry from a build step, with or without the proxy env vars (verified
+# 2026-11-23: direct fetch fails ERR_SSL_WRONG_VERSION_NUMBER; via proxy
+# fails HPE_INVALID_CONSTANT; a raw CONNECT returns the gate's policy
+# message). The build therefore restores the builder host's warm npm cache
+# from .docker-cache/npm-cache.tar (a build input, created on the host with
+# `tar -cf .docker-cache/npm-cache.tar -C /home/hatch .npm`; it contains
+# only the npm cache, no credentials) and runs `npm ci --prefer-offline`,
+# which installs entirely from that cache. The cache tarball is NOT part of
+# the product and is excluded from the deliverable zip.
+#
+# Workaround 2 — no CAP_CHOWN: containers in this VM run with a restricted
+# capability set, so groupadd/useradd fail (they chown temp files) and
+# chown of /data fails. The aletheia user (uid/gid 999) is created by
+# appending to the account files directly, and /data is world-writable.
+# The server still runs as the non-root aletheia user. On a normal host,
+# Dockerfile restores groupadd/useradd and `chown aletheia:aletheia /data
+# && chmod 0700 /data`.
+#
+# Build with: docker buildx build --network=host -f Dockerfile.cell -t aletheia-proofos-commons:22.0.0 --load .
+
+FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY .docker-cache/npm-cache.tar /tmp/npm-cache.tar
+RUN mkdir -p /root/.npm && tar --no-same-owner -xf /tmp/npm-cache.tar -C /root && rm /tmp/npm-cache.tar \
+ && npm ci --prefer-offline --no-audit --no-fund
+COPY tsconfig.json tsconfig.web.json ./
+COPY core ./core
+COPY src ./src
+COPY tests ./tests
+COPY web ./web
+COPY verifier ./verifier
+COPY scripts ./scripts
+COPY migrations ./migrations
+# The build context's file modes come from the builder host (this repo's
+# files are commonly 0660); the runtime stage runs as the non-root aletheia
+# user, so normalise the app tree to world-readable before building.
+RUN chmod -R a+rX /app
+# The security lint runs as a build step (it checks dist/web for source maps,
+# among other invariants). Then drop dev-only packages (typescript, esbuild,
+# playwright, @types/*) so the runtime image only carries what the server can
+# import at runtime: react, react-dom (declared prod deps, unused at runtime
+# — the bundle is in dist/web) and pg (optional dep, Postgres adapter only).
+RUN node scripts/build.mjs \
+ && node scripts/security-lint.mjs \
+ && npm prune --omit=dev
+
+FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
+ENV NODE_ENV=production \
+    ALETHEIA_DATA_DIR=/data \
+    ALETHEIA_HOST=0.0.0.0 \
+    ALETHEIA_PORT=8080
+WORKDIR /app
+RUN printf '%s\n' 'aletheia:x:999:999::/app:/usr/sbin/nologin' >> /etc/passwd \
+ && printf '%s\n' 'aletheia:x:999:' >> /etc/group \
+ && printf '%s\n' 'aletheia:!::' >> /etc/gshadow \
+ && printf '%s\n' 'aletheia:!*:20000:0:99999:7:::' >> /etc/shadow \
+ && mkdir -p /data && chmod 0777 /data
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/migrations ./migrations
+COPY --from=build /app/core ./core
+COPY --from=build /app/verifier ./verifier
+USER aletheia
+VOLUME ["/data"]
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD node -e "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+ENTRYPOINT ["node", "--disable-warning=ExperimentalWarning", "dist/src/server/cli.js"]
+CMD ["serve"]

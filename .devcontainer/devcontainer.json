@@ -1,0 +1,50 @@
+{
+  // Aletheia ProofOS Commons v22 — GitHub Codespaces / VS Code dev container.
+  //
+  // What a reviewer gets: Node.js 22 (the version package.json engines
+  // requires, >=22.13.0), PostgreSQL 16 (the system of record), Python 3
+  // (for the independent verifier), and the repo's own verification entry
+  // points. Nothing here is verified in this environment — no Docker
+  // daemon exists here, so this file has NOT been launched; it references
+  // only files and commands that exist in the tree (checked 2026-11-27,
+  // see docs/VERIFICATION.md). The first reviewer to launch it should
+  // confirm the post-create steps run and update this comment.
+  //
+  // Layout: .devcontainer/docker-compose.yml defines the `app` service
+  // (this container) and the `db` service (PostgreSQL 16). The database
+  // name and credentials below are DEV-ONLY defaults for a disposable
+  // Codespace; never reuse them outside it. The app connects as the app
+  // role via ALETHEIA_POSTGRES_URL; migrations run as the migrator role
+  // via `npm run db:migrate` (scripts/db-migrate.mjs) — the devcontainer
+  // does NOT create the aletheia_app / aletheia_migrator /
+  // aletheia_auditor roles for you; create them from
+  // migrations/pg/roles.sql before migrating (see START_HERE.md).
+  "name": "Aletheia ProofOS Commons v22",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/aletheia-proofos-commons-v22",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.13"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint"],
+      "settings": {
+        "typescript.tsdk": "node_modules/typescript/lib"
+      }
+    }
+  },
+  "containerEnv": {
+    "ALETHEIA_POSTGRES_URL": "postgres://aletheia_app:dev-only@db:5432/aletheia",
+    "ALETHEIA_POSTGRES_MIGRATOR_URL": "postgres://aletheia_migrator:dev-only@db:5432/aletheia",
+    "ALETHEIA_HOST": "0.0.0.0",
+    "ALETHEIA_PORT": "8080",
+    "ALETHEIA_INSTITUTION_NAME": "Aletheia ProofOS Commons (dev)"
+  },
+  "forwardPorts": [8080],
+  "postCreateCommand": "npm ci --no-audit --no-fund && npm run build",
+  "postStartCommand": "echo 'Next: create the Postgres roles (migrations/pg/roles.sql), run npm run db:migrate, then npm run dev. See START_HERE.md.'",
+  "remoteUser": "node"
+}

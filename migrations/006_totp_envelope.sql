@@ -1,0 +1,14 @@
+-- Aletheia ProofOS v20 — TOTP secrets encrypted at rest (V18-OPS-003 follow-up).
+--
+-- Adds `secret_envelope` to user_totp. When a TOTP KEK is configured
+-- (ALETHEIA_TOTP_KEK_BASE64 / ALETHEIA_TOTP_KEK_FILE), new enrollments store
+-- the AES-256-GCM envelope (see src/server/crypto/envelope.ts
+-- encryptSecret/decryptSecret and src/server/auth/totp-store.ts) in this
+-- column and leave `secret` empty. Rows enrolled before this migration keep
+-- their plaintext secret in `secret` with `secret_envelope` NULL; the server
+-- reads those as legacy plaintext (see totp-store.ts) until the user
+-- re-enrolls. Nothing is backfilled automatically: backfilling would require
+-- the plaintext secret to be readable at migration time, which it is, but
+-- silently rewriting credential material in a migration is out of scope —
+-- re-enrollment is the explicit rotation path.
+ALTER TABLE user_totp ADD COLUMN secret_envelope TEXT;

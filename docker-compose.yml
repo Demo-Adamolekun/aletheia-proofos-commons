@@ -1,0 +1,245 @@
+# Aletheia ProofOS Commons v22 — single-host deployment.
+#
+# v22 changes (2026-11-27, Agent D): image retagged
+# aletheia-proofos-commons:22.0.0; the `postgres` service is NO LONGER
+# behind a profile — it is part of the default stack, because the app
+# depends on it (depends_on: service_healthy) and its
+# ALETHEIA_POSTGRES_URL points at host `postgres`. In v21 postgres was
+# profile-gated, so a plain `docker compose up -d` started the app
+# without its database. Keycloak and Mailpit remain opt-in profiles.
+# Verification status v22: `docker compose up` was NOT RUN in this
+# environment — no Docker binary exists here (`docker: command not
+# found`, exit 127). The v21 compose file validated with
+# `docker compose config` (evidence/v21/docker-compose-config.log) and
+# the v21 deployment test passed 55/55 via containerd; neither proves
+# v22 compose-up. Run `docker compose config --quiet` and the first-run
+# procedure below on a normal Docker host before relying on it.
+#
+# Default stack (what `docker compose up -d` starts):
+#   aletheia   Node 22 app, PostgreSQL 16 as the system of record
+#              (ALETHEIA_POSTGRES_URL, app role aletheia_app, migrations in
+#              migrations/pg/*). The release gate, the web UI (dist/web,
+#              built into the image) and the worker all run here. There is
+#              NO SQLite runtime path in v21/v22: openAppAsync is the only
+#              opener and it fails closed without a Postgres URL. Put a
+#              TLS-terminating reverse proxy in front (deploy/Caddyfile.example).
+#   postgres   PostgreSQL 16 — the database the app uses as its system of
+#              record (ALETHEIA_POSTGRES_URL). The operator must create the
+#              aletheia_app / aletheia_migrator / aletheia_auditor roles and
+#              apply migrations/pg/* before the app starts (see
+#              scripts/db-migrate.mjs and scripts/postgres-check.mjs; the
+#              app itself does not migrate as the app role). Also provides
+#              the database Keycloak stores its own state in. In v22 this
+#              service is in the default stack (it was profile-gated in
+#              v21); see the v22 note at the top of this file.
+#   keyservice Host-side key service (NOT a compose service — see below).
+#              In production the app refuses a file matter-event keystore
+#              (NODE_ENV=production), so a key service backed by a PKCS#11
+#              token (SoftHSM2 or an HSM) must be running and reachable on
+#              127.0.0.1 before the app starts. The proven launcher is
+#              evidence/v21/deploy-key-service.mjs (fresh SoftHSM token per
+#              run, for the deployment test); for a real deployment provision
+#              a persistent token once and start the service from
+#              src/server/crypto/key-service.ts startKeyService against it.
+#              The service binds 127.0.0.1 only, so it must share the app's
+#              network namespace (host process, or a container with
+#              network_mode: "service:aletheia" — see the commented service
+#              below; its image is not built in this repo).
+#
+# Optional profiles (off by default; nothing in the default stack needs them):
+#   keycloak   Keycloak 26 (generic OIDC issuer, ALETHEIA_OIDC_*) for
+#              operator sign-in. Uses the default-stack postgres service
+#              (Keycloak needs a database). Local auth keeps working when OIDC is off.
+#   mailpit    Mailpit SMTP catcher (port 1025) + web UI (port 8025) for
+#              delivery testing. The app only sends mail when its dispatch
+#              transport is SMTP (ALETHEIA_DISPATCH_TRANSPORT=smtp).
+#
+# Verification status (2026-11-24, v21, final image 38e24bc61497): the image
+# was built (evidence/v21/docker-build.log) and the full deployment test
+# passed end-to-end, 55 checks, 0 failures
+# (evidence/v21/docker-deployment-test.log: key service on the host,
+# Postgres deploy database, init, users, local sign-in, TOTP MFA, matter,
+# draft, review, approval, release, delivery, export, three offline
+# verifiers, SIGTERM, verify-chains, pg_dump backup + restore with
+# row-count match + verify-chains on the restored copy). BUT
+# `docker compose up` itself did NOT run in this VM: the Docker daemon's
+# libnetwork calls setns(2), which this cell's seccomp filter blocks
+# ("failed to create default sandbox ... operation not permitted"), so no
+# container can be started through the daemon here. The deployment test
+# therefore ran the same image through the standalone containerd (native
+# snapshotter, crun runtime) instead — same image, same entrypoint, same
+# /data volume semantics. `docker compose up` needs a host where setns(2)
+# is allowed (any normal Docker host); run it there before relying on
+# compose-managed networking. The compose file itself is validated with
+# `docker compose config` (evidence/v21/docker-compose-config.log).
+# Trivy 0.76.2 on the pinned base: HIGH 47 + CRITICAL 1 (CVE-2023-45853
+# zlib, no bookworm fix); see evidence/v21/trivy-analysis.md and
+# evidence/v21/trivy-carryforward.log (the 48 findings were re-verified
+# package-by-package against the new image — same base digest, same
+# lockfile, 0 version mismatches).
+#
+# First run (on a host where compose works):
+#   # 1. Start Postgres, create the roles and apply migrations/pg/* as the
+#   #    migrator (scripts/postgres-check.mjs proves the setup).
+#   # 2. Start the key service on the host (persistent SoftHSM token) and
+#   #    note its URL, bearer token and key id.
+#   # 3. docker compose run --rm aletheia init --admin-email you@your-org.example
+#   #    (KEY_SERVICE_URL/TOKEN/KEY_ID must be in the environment for init;
+#   #    the keys.initialized system event is signed by the key service.)
+#   docker compose run --rm aletheia keys export-trusted > trusted-keys.json   # publish this
+#   docker compose up -d
+#
+# With the optional services:
+#   docker compose --profile keycloak --profile mailpit up -d
+#   # Keycloak admin console: http://127.0.0.1:8081/ (bootstrap admin from
+#   # KC_BOOTSTRAP_ADMIN_* below); create a realm + client, then point the
+#   # app at it with ALETHEIA_OIDC_ISSUER / CLIENT_ID / CLIENT_SECRET /
+#   # REDIRECT_URI (see docs/ENVIRONMENT.md).
+#   # Mailpit inbox: http://127.0.0.1:8025/ (SMTP on 127.0.0.1:1025).
+#
+# Secrets (v22 fail-closed split): the app-facing secrets —
+# ALETHEIA_PG_APP_PASSWORD, KEY_SERVICE_TOKEN, KEY_SERVICE_KEY_ID — have
+# NO defaults: compose refuses to start with an error if they are unset
+# (`${VAR:?…}`), so a careless `up` can no longer run with a placeholder
+# credential. Set them from a secret store / env file excluded from
+# version control and never commit real values here.
+# POSTGRES_PASSWORD and KC_BOOTSTRAP_ADMIN_PASSWORD still have dev-only
+# placeholder defaults below so `up` works for local evaluation; they
+# only guard the disposable local postgres/keycloak containers (ports
+# bound to 127.0.0.1). For any real deployment set them from a secret
+# store too. ALETHEIA_KEY_PASSPHRASE (signing keys at rest) likewise comes from a
+# secret store, never from this file. KEY_SERVICE_TOKEN is likewise a
+# per-instance secret: pass it via an env file, never in this file.
+
+services:
+  aletheia:
+    build: .
+    image: aletheia-proofos-commons:22.0.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ALETHEIA_INSTITUTION_NAME: "Example Legal Aid"
+      ALETHEIA_COOKIE_SECURE: "true"
+      ALETHEIA_TRUST_PROXY: "true"
+      ALETHEIA_DISPATCH_TRANSPORT: "file"
+      # Postgres is the system of record (v21 cutover, carried into v22). The URL must use the app
+      # role (aletheia_app) against the database the operator migrated;
+      # the app never migrates as the app role. ALETHEIA_PG_AUTO_MIGRATE=0
+      # is the safe default here because the compose postgres starts empty
+      # and the operator applies migrations/pg/* first.
+      ALETHEIA_POSTGRES_URL: "postgres://aletheia_app:${ALETHEIA_PG_APP_PASSWORD:?set ALETHEIA_PG_APP_PASSWORD from a secret store or .env file}@postgres:5432/aletheia"
+      ALETHEIA_PG_AUTO_MIGRATE: "0"
+      # Key service (host-side, required in production). The app refuses
+      # to start in production without these when NODE_ENV=production.
+      # v22: these are REQUIRED — compose fails closed with an error if
+      # they are unset, instead of starting with a placeholder. Set them
+      # from an env file or your secret store before `up` or `init`.
+      KEY_SERVICE_URL: "${KEY_SERVICE_URL:-http://127.0.0.1:0}"
+      KEY_SERVICE_TOKEN: "${KEY_SERVICE_TOKEN:?set KEY_SERVICE_TOKEN from a secret store or .env file}"
+      KEY_SERVICE_KEY_ID: "${KEY_SERVICE_KEY_ID:?set KEY_SERVICE_KEY_ID from a secret store or .env file}"
+      # SMTP catcher (mailpit profile). Only used when the dispatch transport
+      # is SMTP; harmless while the transport is "file".
+      ALETHEIA_SMTP_HOST: "mailpit"
+      ALETHEIA_SMTP_PORT: "1025"
+      ALETHEIA_SMTP_TLS: "off"
+      ALETHEIA_SMTP_FROM: "Aletheia ProofOS <no-reply@aletheia.invalid>"
+      # OIDC (keycloak profile). Uncomment and fill in after creating the
+      # Keycloak realm + client; leaving them unset keeps local auth.
+      # ALETHEIA_OIDC_ISSUER: "http://127.0.0.1:8081/realms/aletheia"
+      # ALETHEIA_OIDC_CLIENT_ID: "aletheia"
+      # ALETHEIA_OIDC_CLIENT_SECRET: "<redacted>"
+      # ALETHEIA_OIDC_REDIRECT_URI: "http://127.0.0.1:8080/api/auth/oidc/callback"
+      # Encrypt signing keys at rest by providing ALETHEIA_KEY_PASSPHRASE from a secret store,
+      # e.g. an env_file excluded from version control. Never commit it here.
+    volumes:
+      - aletheia-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Key service as a container (NOT enabled by default, and NOT verified in
+  # this repo). The service binds 127.0.0.1 only, so it must share the app's
+  # network namespace; it also needs softhsm2 + pkcs11-tool + a persistent
+  # token, which the aletheia image does not contain. The proven deployment
+  # is the host-side key service (see the header). Uncomment and supply an
+  # image that bundles softhsm2 and the repo's dist/ only after building
+  # and testing that image.
+  # keyservice:
+  #   image: aletheia-keyservice:22.0.0
+  #   network_mode: "service:aletheia"
+  #   environment:
+  #     SOFTHSM2_CONF: "/etc/softhsm2.conf"
+  #     KEY_SERVICE_SLOT: "0"
+  #     KEY_SERVICE_PIN: "${KEY_SERVICE_PIN:-change-me}"
+  #     KEY_SERVICE_KEY_LABEL: "deploy-key"
+  #     KEY_SERVICE_TOKEN: "${KEY_SERVICE_TOKEN:-change-me}"
+  #   volumes:
+  #     - keyservice-tokens:/var/lib/softhsm/tokens:rw
+
+  postgres:
+    # Part of the default stack in v22 (was profiles: ["postgres"] in v21):
+    # the app depends on this service and cannot start without it.
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-change-me}"
+      POSTGRES_DB: "aletheia"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      # Creates the empty `keycloak` database on first init so the keycloak
+      # profile has somewhere to store its state. No app tables are created
+      # here; the app's Postgres migrations live in migrations/pg/ and are
+      # applied by the operator (see the header).
+      - ./deploy/postgres-initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aletheia"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  keycloak:
+    profiles: ["keycloak"]
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: ["start-dev"]
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      KC_DB: "postgres"
+      KC_DB_URL_HOST: "postgres"
+      KC_DB_URL_DATABASE: "keycloak"
+      KC_DB_USERNAME: "postgres"
+      KC_DB_PASSWORD: "${POSTGRES_PASSWORD:-change-me}"
+      KC_HOSTNAME: "127.0.0.1"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "admin"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KC_BOOTSTRAP_ADMIN_PASSWORD:-change-me}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mailpit:
+    profiles: ["mailpit"]
+    image: axllent/mailpit:v1.34.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_MAX_MESSAGES: "5000"
+    volumes:
+      - mailpit-data:/data
+    # No healthcheck: the mailpit image is a bare static binary with no
+    # shell/curl/wget, so there is nothing to exec for a probe. The SMTP
+    # listener and UI are verified by connecting to the published ports.
+
+volumes:
+  aletheia-data:
+  pg-data:
+  mailpit-data:

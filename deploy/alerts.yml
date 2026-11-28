@@ -1,0 +1,77 @@
+# Aletheia ProofOS v19 — Prometheus alert rules for /api/metrics (V18-OPS-005).
+#
+# Scrape target: the app itself, GET /api/metrics (Prometheus text,
+# audit.read credentials — see docs/DEPLOYMENT.md "Monitoring"). These rules
+# were written from the metrics the endpoint actually exports
+# (aletheia_http_requests_total, aletheia_http_errors_total,
+# aletheia_http_request_duration_milliseconds_*, aletheia_uptime_seconds) and
+# the smoke baselines measured in evidence/v19/ops-ws5-load-smoke.log
+# (200 requests, 0 errors, overall p95 96.6ms at concurrency 10;
+# 500 requests, 0 errors, overall p95 188.4ms at concurrency 20).
+# Thresholds below are deliberately looser than the smoke numbers: this is a
+# small, human-paced tool, not a high-traffic service.
+#
+# NOT wired to any Alertmanager here — this file is the rule set an operator
+# loads into their Prometheus. No alerting pipeline was exercised in this
+# environment; do not claim paging works until it has fired once in staging.
+
+groups:
+  - name: aletheia-http
+    rules:
+      # 5xx responses at all: the gate must fail closed, never silently.
+      - alert: AletheiaHttp5xx
+        expr: increase(aletheia_http_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Aletheia is returning 5xx responses"
+          description: "{{ $value }} 5xx responses in the last 5 minutes on {{ $labels.route }}. Check the structured logs (requestId) and the audit chains."
+
+      # Error rate above 1% over 10 minutes (smoke baseline: 0%).
+      - alert: AletheiaHttpErrorRate
+        expr: |
+          sum by (route) (increase(aletheia_http_errors_total[10m]))
+          /
+          sum by (route) (increase(aletheia_http_requests_total[10m])) > 0.01
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Aletheia error rate above 1% on {{ $labels.route }}"
+
+      # p95 latency above 1s on any route (smoke baseline: 96.6ms at
+      # concurrency 10, 188.4ms at concurrency 20; POST /api/matters alone
+      # reached 545.6ms at concurrency 20 — see the load-smoke log).
+      - alert: AletheiaHttpLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum by (route, le) (rate(aletheia_http_request_duration_milliseconds_bucket[5m]))
+          ) > 1000
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Aletheia p95 latency above 1s on {{ $labels.route }}"
+
+      # Process restarted (uptime reset) — restarts are visible to alerting
+      # because counters reset; a restart during a release window is worth
+      # knowing about, since in-flight executions are re-driven by the worker.
+      - alert: AletheiaRestarted
+        expr: aletheia_uptime_seconds < 120
+        for: 2m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Aletheia restarted within the last 2 minutes"
+
+      # No requests at all for 15 minutes during the working day is a
+      # canary for a dead scrape or a hung process — tune the window to the
+      # deployment's hours before relying on it.
+      - alert: AletheiaNoTraffic
+        expr: increase(aletheia_http_requests_total[15m]) == 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "No HTTP requests to Aletheia in 15 minutes"

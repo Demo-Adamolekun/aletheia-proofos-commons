@@ -1,0 +1,8 @@
+# TLS reverse proxy in front of Aletheia (Caddy obtains certificates automatically).
+# Not exercised in the development environment.
+aletheia.example.org {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+	# Aletheia sets its own security headers (CSP, HSTS when ALETHEIA_COOKIE_SECURE=true, frame and
+	# content-type protections). Add request rate limiting here or in your load balancer.
+}
