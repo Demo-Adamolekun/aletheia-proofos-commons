@@ -74,4 +74,4 @@ single-approval `denialPath` (DENY with `INSUFFICIENT_VALID_APPROVALS`).
 - `seed-demo` seeds this matter already (SNAP benefits reduction, Taylor
   Sample); the scenario reuses it rather than creating a second one.
 - `seed-demo` has no production guard: run it only on a demo deployment.
-  See `_coord/agent-c-notes.md` (D15).
+  See `V21_TO_V22_ENGINEERING_AUDIT.md` §2 (D15).

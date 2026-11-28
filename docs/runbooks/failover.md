@@ -52,7 +52,7 @@ Full log: `evidence/v21/prodops.log` (STEP 6).
   drill-only plumbing, not a production auth design — use a proper
   secret store for a real replica.
 - Pre-create the primary/replica log files with mode 666 (or the server
-  cannot open them under this VM's umask).
+  cannot open them under the validation environment's umask).
 - One execution per action is enforced by a unique key
   (`executions_action_id_key`): a second gate decision needs a second
   action on the same matter.

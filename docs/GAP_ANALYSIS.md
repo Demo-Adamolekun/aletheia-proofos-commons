@@ -44,7 +44,7 @@ and the v20 evidence is untouched.
    build (`npm run build` exit 0, ~19:55 UTC). No file of another slice
    was edited by the interface/docs slice. Full account:
    `evidence/v21/interface-docs.log` entries 8–12.
-2. **No container can execute in this VM** (kernel namespace
+2. **No container can execute in the validation environment** (kernel namespace
    restrictions). Re-checked 2026-11-23T19:58:42Z: `unshare --user
    --map-root-user --mount --pid --fork --mount-proc` fails with `mount
    /proc failed: Operation not permitted`, and cgroup delegation is

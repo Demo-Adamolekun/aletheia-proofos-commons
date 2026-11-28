@@ -8,7 +8,7 @@ on Postgres), the browser workflow, the CLI, the Docker image build
 compose up`, the main `Dockerfile` under Docker on a normal host, the
 systemd unit, and the Caddy example. GitHub CI **has** run since (runs
 #1 and #6 on the public repo, both failed; no green run yet — fixes in
-progress), and the main `Dockerfile` **has** built via Podman in this VM
+progress), and the main `Dockerfile` **has** built via Podman in the validation environment
 (see the update at §5 below). What was never run — until the validator's
 2026-11-27 runs — is any v22 command in this environment (the phase
 agents had no node, no Docker, no psql here; the validator installed
@@ -148,7 +148,7 @@ v22 compose notes:
   5. `docker compose up -d`
 
 `docker compose up` has **never run** (v21: libnetwork `setns(2)`
-blocked in the VM; v22: Docker is kernel-blocked in this VM — `docker
+blocked in the validation environment; v22: Docker is kernel-blocked in the validation environment — `docker
 build` attempted 4 ways, all denied). The deployment test passed 55/55
 via containerd instead — same image, same entrypoint, same `/data`
 volume semantics — but that does not prove compose-managed networking.

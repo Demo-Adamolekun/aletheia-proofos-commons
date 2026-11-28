@@ -35,7 +35,7 @@ not re-fund R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
 |---|---|---|---|
 | R1 | Fix D1/D2/D4 and flip their characterisation tests to expect rejection: revocation-list binding + freshness in both verifiers; `verify-chains` attestation checking + signed-head anchoring; TOTP envelope AAD bound to owner | Guaranteed | Existing code + tests; no new primitive |
 | R2 | Close auth scope gaps D5–D8: step-up on finalize/ACL/retention/legal-hold/TOTP disable; revoke prior sessions on login; reject OIDC tokens omitting `email_verified`; consent-revoke authorship | Guaranteed | Existing auth modules; pinning tests already exist |
-| R3 | Build the main `Dockerfile` + run `docker compose up` on a normal host; fresh Trivy scan; record the log as v22 evidence | Guaranteed | A normal Docker host (outside this VM) |
+| R3 | Build the main `Dockerfile` + run `docker compose up` on a normal host; fresh Trivy scan; record the log as v22 evidence | Guaranteed | A normal Docker host (outside the validation environment) |
 | R4 | Regenerate the evidence matrix from the final v22 tree; fix the generator so slice-scoped NOT RUN rows cannot masquerade as project state (audit B7) | Guaranteed | `scripts/generate-evidence-matrix.mjs` |
 | R5 | First green GitHub CI run of `.github/workflows/production-ci.yml` (it has run twice — runs #1 and #6 — and failed; the work is fixing those failures) | Guaranteed | The public repo + connected runner |
 | R6 | `seed-demo` production guard (audit D15): refuse to run when the target is not a demo database, or require an explicit flag | Guaranteed | CLI change + test |

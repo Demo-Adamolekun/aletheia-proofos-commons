@@ -363,7 +363,13 @@ test("scheduleExecutionAsync on Postgres: job row lands in Postgres, runner PERM
   // Scheduling a Postgres-native action used to FK-fail loudly (ADR 016):
   // the SQLite insert could not see the Postgres action row. Now the job
   // row is written to the store itself.
-  const runAt = new Date(Date.now() + 60_000).toISOString();
+  // Base runAt on the app clock (a ManualClock pinned at boot), not the wall
+  // clock: runDueJobsAsync compares run_at against the app clock, so a
+  // wall-clock runAt is only due after the 61 s advance if the setup above
+  // took under one second of real time — a race that fails on a loaded
+  // machine. With runAt 60 s ahead of the app clock, the advance below
+  // makes it due deterministically.
+  const runAt = new Date(s.clock.now().getTime() + 60_000).toISOString();
   const scheduled = await cw.post(`/api/actions/${actionId}/schedule`, { runAt });
   assert.equal(scheduled.status, 201, `schedule: ${scheduled.text}`);
   const jobId: string = scheduled.body.job.id;

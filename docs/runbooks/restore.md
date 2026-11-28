@@ -27,7 +27,7 @@ Full log: `evidence/v21/prodops.log` (STEP 5).
 1. Take a base backup: `pg_basebackup -D <backup-dir> -Ft -z` (or `-D`
    plain) against the primary, plus the WAL archive.
 2. Prepare a staging data directory owned by `postgres` (the data dir
-   must be postgres-owned and mode 700; `chown` is blocked on this VM, so
+   must be postgres-owned and mode 700; `chown` is blocked on the validation environment, so
    create it under `/var/lib/postgresql/16/` with sudo).
 3. Write a minimal `postgresql.conf` and `pg_hba.conf` into the staging
    dir — **Debian keeps the live config in /etc, so a base backup contains

@@ -2,15 +2,15 @@
 
 These fixtures are synthetic test material for Aletheia ProofOS v20
 Workstream E. They were minted with `openssl ts` (test-oracle only) from
-the test PKI in `~/workspace/tools/tsa-test/` — see
-`evidence/v20/tsa-cms.log` for the exact commands and
-`~/workspace/tools/tsa-test/generate-fixtures.mjs` to regenerate them.
+the test PKI (not in this repo) — see
+`evidence/v20/tsa-cms.log` for the exact commands. The fixtures are
+regenerable with the fixture-generation script (not in this repo).
 
 - `ca-cert.pem` is the TEST root CA. Its fingerprint (see
   `manifest.json` `fingerprints.rootCa`) is the pin used by the tests.
   It must NEVER be pinned as a production TSA trust anchor.
-- No private key is stored here. The TSA private keys live only under
-  `~/workspace/tools/tsa-test/` and must never timestamp real evidence.
+- No private key is stored here. The TSA private keys live only outside this repo
+  and must never timestamp real evidence.
 - `v2-package-cms.json` is the v19 conformance package v2-001 with its
   JSON timestamp replaced by a real CMS token over its manifest envelope
   hash; verify it with `v2-package-cms-trusted-keys.json` (and
@@ -32,13 +32,13 @@ verify each one against its recorded SHA-256; a missing or corrupt
 `.b64` fails the build loudly instead of failing tests with ENOENT.
 The decoded binaries are git-ignored; never commit them.
 
-To re-mint or change a fixture, run
-`~/workspace/tools/tsa-test/generate-fixtures.mjs`, then re-encode the
+To re-mint or change a fixture, run the fixture-generation script
+(not in this repo), then re-encode the
 changed binary (`base64 -w 76 <file> > <file>.b64`) and update its
 SHA-256 in `scripts/decode-tsa-fixtures.mjs` from the freshly minted
 file. Never edit a recorded hash to match a hand-edited binary.
 Regeneration is NOT deterministic and NOT possible in CI: the tokens
 embed the mint-time genTime, per-token serials and random nonces, and
-the test TSA private keys live only under `~/workspace/tools/tsa-test/`
+the test TSA private keys live only outside this repo
 and are never in the repo — which is why the fixtures are shipped as
 base64 instead of regenerated at build time.
