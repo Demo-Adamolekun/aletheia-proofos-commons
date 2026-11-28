@@ -143,7 +143,7 @@ const V21_OVERRIDES = {
   "V18-DEP-002": {
     evidence: [EV("evidence/v21/docker-deployment-test.log", "marker", "DOCKER DEPLOYMENT TEST PASSED")],
     cap: "PARTIAL",
-    note: "Docker image aletheia-proofos:21.0.0 built from the final tree (id 38e24bc61497, 240 MB; evidence/v21/docker-build.log) and the deployment test PASSED end to end, 55 checks / 0 failures, via the standalone containerd (evidence/v21/docker-deployment-test.log). docker compose up itself did NOT run in this VM (libnetwork setns blocked by the cell seccomp filter); the compose file is validated (docker-compose config rc=0) and updated for Postgres + the key service. Needs a host where setns(2) is allowed.",
+    note: "Docker image aletheia-proofos:21.0.0 built from the final tree (id 38e24bc61497, 240 MB; evidence/v21/docker-build.log) and the deployment test PASSED end to end, 55 checks / 0 failures, via the standalone containerd (evidence/v21/docker-deployment-test.log). docker compose up itself did NOT run in the validation environment (libnetwork setns blocked by the cell seccomp filter); the compose file is validated (docker-compose config rc=0) and updated for Postgres + the key service. Needs a host where setns(2) is allowed.",
   },
   "V18-DEP-005": {
     evidence: [EV("evidence/v21/trivy-carryforward.log", "marker", "48 findings"), EV("evidence/v21/npm-audit.log", "marker", "0 vulnerabilities")],
@@ -213,7 +213,7 @@ const V21_OVERRIDES = {
   "V19-OPS-019": {
     evidence: [EV("docker-compose.yml", "marker", "ALETHEIA_POSTGRES_URL")],
     cap: "PARTIAL",
-    note: "Compose file updated for v21: Postgres is the system of record (ALETHEIA_POSTGRES_URL, app role), key service documented as a host-side process (it binds 127.0.0.1 only), image 21.0.0 (docker-compose.yml). docker compose up itself NOT RUN in this VM (libnetwork setns blocked); the deployment test via containerd passed 55/55 instead.",
+    note: "Compose file updated for v21: Postgres is the system of record (ALETHEIA_POSTGRES_URL, app role), key service documented as a host-side process (it binds 127.0.0.1 only), image 21.0.0 (docker-compose.yml). docker compose up itself NOT RUN in the validation environment (libnetwork setns blocked); the deployment test via containerd passed 55/55 instead.",
   },
   "V20-TEST-006": {
     evidence: [EV("evidence/v21/mutation-report.md", "marker", "55 of 55 applied mutants killed")],
@@ -225,10 +225,10 @@ const V21_OVERRIDES = {
 // Static v21 blockers (rendered verbatim in v21 mode; the v20 BLOCKERS
 // below are evaluated from v20 files only in v20 mode).
 const V21_BLOCKERS = [
-  { title: "docker compose up cannot run in this VM (libnetwork setns blocked)",
+  { title: "docker compose up cannot run in the validation environment (libnetwork setns blocked)",
     file: "evidence/v21/docker-deployment-test.log",
     quote: "DOCKER DEPLOYMENT TEST PASSED",
-    consequence: "Updated 2026-11-24: containers DO run in this VM now (Docker 29.1.3 + crun via the crun-cell wrapper, vfs storage driver, standalone containerd with the native snapshotter). The image aletheia-proofos:21.0.0 was built and the deployment test passed 55/55 end to end through containerd. What still cannot run here is `docker compose up` itself: the daemon's libnetwork calls setns(2), which the cell's seccomp filter blocks ('failed to create default sandbox ... operation not permitted'). Needs a host where setns(2) is allowed for compose-managed networking." },
+    consequence: "Updated 2026-11-24: containers DO run in the validation environment now (Docker 29.1.3 + crun via the crun-cell wrapper, vfs storage driver, standalone containerd with the native snapshotter). The image aletheia-proofos:21.0.0 was built and the deployment test passed 55/55 end to end through containerd. What still cannot run here is `docker compose up` itself: the daemon's libnetwork calls setns(2), which the cell's seccomp filter blocks ('failed to create default sandbox ... operation not permitted'). Needs a host where setns(2) is allowed for compose-managed networking." },
   { title: "Concurrent-slice build breakage (transient, 2026-11-23 19:48–19:52 UTC)",
     file: "evidence/v21/interface-docs.log",
     quote: "another v21 slice was mid-edit of src/server/domain/actions.ts",
@@ -434,7 +434,7 @@ const ROWS = [
     note: "Lockfile committed in v19; `npm ci` exit 0 in v20 (27 packages in the first-run log; re-verified exit 0 at the continuation baseline, 91 packages, evidence/v20/baseline-npm-ci.log). No new lockfile change in v20." },
   { id: "V18-DEP-002", section: "Deployability", req: "Docker image built, compose stack run",
     evidence: [E("evidence/v20/docker-status-v20-continue2.log", "marker", "Docker: NOT RUN")], cap: "NOT RUN",
-    notRunReason: "No container can execute in this VM: namespace checks fail (unshare --user --mount --pid --fork --mount-proc: mount /proc failed: Operation not permitted; cgroup delegation denied even as uid 0). docker.io NOT installed; dockerd never started; no `docker build` / `compose up` / `run` attempted; no image unpacked. Needs a host with real namespace/cgroup privileges.",
+    notRunReason: "No container can execute in the validation environment: namespace checks fail (unshare --user --mount --pid --fork --mount-proc: mount /proc failed: Operation not permitted; cgroup delegation denied even as uid 0). docker.io NOT installed; dockerd never started; no `docker build` / `compose up` / `run` attempted; no image unpacked. Needs a host with real namespace/cgroup privileges.",
     note: "Privilege checks re-run 2026-11-23 (evidence/v20/docker-status-v20-continue2.log). See also V19-OPS-019." },
   { id: "V18-DEP-003", section: "Deployability", req: "Full per-push and nightly CI green",
     evidence: [E(".github/workflows/production-ci.yml", "marker", "NEVER run on GitHub")], cap: "NOT RUN",
@@ -633,7 +633,7 @@ const ROWS = [
     note: "No v20 evidence file." },
   { id: "V19-OPS-019", section: "Production operations (v19)", req: "Compose services for Postgres + Mailpit proposed",
     evidence: [E("evidence/v20/docker-status-v20-continue2.log", "marker", "Docker: NOT RUN")], cap: "NOT RUN",
-    notRunReason: "Compose file defines postgres/mailpit/keycloak profiles but was NOT run (no working container runtime in this VM).",
+    notRunReason: "Compose file defines postgres/mailpit/keycloak profiles but was NOT run (no working container runtime in the validation environment).",
     note: "File reference only; never executed." },
   { id: "V19-DOC-003", section: "Documentation (v19)", req: "v19 docs match what was actually built",
     evidence: [E("docs/V19_EVIDENCE_MATRIX.md", "exists")], cap: "DONE",
@@ -677,12 +677,12 @@ const BLOCKERS = [
     consequence: "RESOLVED 2026-11-22: envelope-cutover migration renumbered to 007_v20_envelope_cutover.sql in both trees; duplicate secret_envelope ALTER fixed (evidence/v20/migration-005-fix.log). Startup verified. All re-runs now done on the final tree: full suite 325/314, mutation 47/47, PG gate invariant 11,877 ops 0 violations, axe PASS, walkthrough PASS, multibrowser e2e PASS. The quote below is the verbatim incident record from testing-notes.md." },
   { file: "evidence/v20/docker-status.txt", pattern: "Kaniko unpacks the base image into the host root filesystem",
     title: "Host libc damaged by kaniko run on the host root (Workstream D incident, 2026-11-22 ~22:49 UTC)",
-    consequence: "Toolchain restored 2026-11-22 (Node 24.22.1 via bun fetch + tar into ~/workspace/tools; python3/curl/Postgres via apt); glibc 2.39 confirmed; no further repair needed. Docker still cannot run in this VM (see the container blocker below)." },
+    consequence: "Toolchain restored 2026-11-22 (Node 24.22.1 via bun fetch + tar into a local tools directory; python3/curl/Postgres via apt); glibc 2.39 confirmed; no further repair needed. Docker still cannot run in the validation environment (see the container blocker below)." },
   { file: "evidence/v20/e2e-final-webkit.log", pattern: "due to access control checks",
     title: "WebKit e2e console-gate flake (1 of 3 runs, 2026-11-23)",
     consequence: "A single console error in 1 of 3 identical WebKit runs: an in-flight /api/auth/session fetch cancelled by the sign-in navigation. 2 re-runs clean; the console gate was NOT weakened. Recorded as a flake, not a product defect." },
   { file: "evidence/v20/docker-status-v20-continue2.log", pattern: "unshare: mount /proc failed: Operation not permitted",
-    title: "No container can execute in this VM",
+    title: "No container can execute in the validation environment",
     consequence: "Even as uid 0, mounting a fresh /proc inside a new pid namespace and writing cgroup delegation are denied (sandbox-level restriction, not a uid problem). docker.io NOT installed; dockerd never started; no docker build / compose up / run attempted; no image unpacked. Needs a host with real namespace/cgroup privileges." },
 ];
 
