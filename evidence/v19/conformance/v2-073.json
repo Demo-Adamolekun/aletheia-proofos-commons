@@ -1,0 +1,1312 @@
+{
+  "format": "aletheia.evidence-package/v2",
+  "notice": "SYNTHETIC DEMONSTRATION DATA. Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
+  "manifest": {
+    "payload": {
+      "schema": "aletheia.verification-manifest/v2",
+      "manifestId": "man_d59379e9d28342e7b5662ea55788ee36",
+      "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+      "matterReference": "M-2026-096889",
+      "institution": "Test Legal Aid (synthetic)",
+      "exportMode": "full",
+      "isSyntheticData": true,
+      "generatedAt": "2026-11-20T15:00:00.000Z",
+      "generatedBy": "usr_626d52f9f5d843f5ae65b8da313d411e",
+      "chainHead": {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 10,
+        "eventHash": "0225c6af12334e1c2dbf3831bd23ac8bf56e2cfa8c7766f7242c29a40df740b8"
+      },
+      "entries": [
+        {
+          "collection": "matterCreation",
+          "id": "mat_d68ac34b16a34346ac6902c55469c941",
+          "sha256": "30decb1fd02be96792256bac021b84dc53b0fce5fb39a57be9b4dabc0b11cf6c"
+        },
+        {
+          "collection": "actionRevisions",
+          "id": "act_e4702713d0a0451885207415132e1c8e#1",
+          "sha256": "d33a4cc771d2dc7e96caaa3aef6abaf69b0605366cc26892a21e092c747728d7"
+        },
+        {
+          "collection": "approvals",
+          "id": "apr_176b876317014016bdb5ce421c0a0580",
+          "sha256": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2"
+        },
+        {
+          "collection": "redactionReviews",
+          "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+          "sha256": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0"
+        },
+        {
+          "collection": "policyVersions",
+          "id": "release-policy@1",
+          "sha256": "914e14403b80fbc32e688c359867318c4b936ea13931d1e2899f4da768165fa1"
+        },
+        {
+          "collection": "evaluations",
+          "id": "gev_f632093d18234c60b6d972bc2d1a85ca",
+          "sha256": "b4ea675875f0d8fcf3e4ab49501c0bee08bf89b168b7e446744b3a4e081703f9"
+        },
+        {
+          "collection": "evaluations",
+          "id": "gev_1dd3223da29a4f8a8ef7b561b21dfb72",
+          "sha256": "a5c8d8e1bad1722d993f994f0ad03372a823e25a3d6282319baa0c22d6bf0581"
+        },
+        {
+          "collection": "exportReceipts",
+          "id": "rcp_9662c8e694b6462c953b630773967635",
+          "sha256": "225163799f8213482d12b20dc872e428e7e59c1c87ca8d510b9d13485509ee58"
+        },
+        {
+          "collection": "events",
+          "id": "evt_624e5f5d382d423b832429e37317d766",
+          "sha256": "cb442d4ffeca980e34b4567cd97bd4692e53dc538c8dd0e053bedbba5be12798"
+        },
+        {
+          "collection": "events",
+          "id": "evt_62add7e853dc4984a55330edaaa91476",
+          "sha256": "9ba219672ea221bd7a317bf1b8c9fe0b790ea12d34a2781596a3c0abfd736564"
+        },
+        {
+          "collection": "events",
+          "id": "evt_1c9dcfcadd5e461c9766c0cfdccd2184",
+          "sha256": "8512e958d4d5efc86161594e0fb2ff7b15068835948bb9eb4d9bf974b84cafba"
+        },
+        {
+          "collection": "events",
+          "id": "evt_ae4eb2776074427d8c9eab27450d8979",
+          "sha256": "a759fad594a18eb5a1428b05e2259714413b245aac20f2977212df01cee52785"
+        },
+        {
+          "collection": "events",
+          "id": "evt_891a4bb8f9dc430d901eb7649bd9db69",
+          "sha256": "e84e99c4f9dfb659836298d60fc85297c844788cb481c39f1bccc0a5850b6a59"
+        },
+        {
+          "collection": "events",
+          "id": "evt_a78f435914f74a249639d36e37b49a61",
+          "sha256": "6df34e02998cd363906339e62209f3fe87da859e5a0d16f4f8d956ec5da45155"
+        },
+        {
+          "collection": "events",
+          "id": "evt_37c2b8d8a9dd4c3fa49f0ba74b0a8221",
+          "sha256": "9dc2b0806edec3167f2cf425ee82d505d31432d2c02b3c9fd98fde02d4e374ff"
+        },
+        {
+          "collection": "events",
+          "id": "evt_11dbb0e83f154396bbbac9c561965e94",
+          "sha256": "43d190c9c3c7b1b13bcccb26d1b4b6f803f9a62ef2a129dfce098266d3f36ce1"
+        },
+        {
+          "collection": "events",
+          "id": "evt_0ac6157b0fe148338971c5e2be3c17a8",
+          "sha256": "2d91efed21468fa7a86a85e8223678448d5bdc5775e6831f978383c704a1afa7"
+        },
+        {
+          "collection": "events",
+          "id": "evt_4a4d9cb710a2483b800e5d8931831864",
+          "sha256": "43ee562aa635244bcdbd847f93b6f52d467802549496305f391cca2943127161"
+        }
+      ],
+      "contentHashes": [
+        "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a"
+      ],
+      "formatVersion": 2
+    },
+    "signature": {
+      "alg": "Ed25519",
+      "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+      "signedAt": "2026-11-20T15:00:00.000Z",
+      "value": "axuM8bgWjk9FAO7RkaQT-zzLNpDFrV9Zhod1T-kV_CeVQwEfS_vdEsOQfHfjm5hJw-JtsMYuCSfJtK2yzLU0Bw"
+    }
+  },
+  "records": {
+    "matterCreation": [
+      {
+        "category": "housing",
+        "clientName": "Jordan Example",
+        "createdAt": "2026-11-20T15:00:00.000Z",
+        "createdBy": "usr_6e0719d02858400db1b2abd4b83cb215",
+        "description": "Synthetic test.",
+        "id": "mat_d68ac34b16a34346ac6902c55469c941",
+        "isSynthetic": true,
+        "reference": "M-2026-096889",
+        "schema": "aletheia.matter/v1",
+        "title": "SYNTHETIC test matter"
+      }
+    ],
+    "recommendations": [],
+    "actionRevisions": [
+      {
+        "actionId": "act_e4702713d0a0451885207415132e1c8e",
+        "actionType": "send_client_notice",
+        "authoredBy": "usr_6e0719d02858400db1b2abd4b83cb215",
+        "change": "created",
+        "createdAt": "2026-11-20T15:00:00.000Z",
+        "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+        "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+        "recipient": {
+          "address": "jordan@example.invalid",
+          "kind": "client",
+          "name": "Jordan Example"
+        },
+        "recommendationId": null,
+        "revision": 1,
+        "schema": "aletheia.action-revision/v1",
+        "title": "Advice letter"
+      }
+    ],
+    "approvals": [
+      {
+        "actionId": "act_e4702713d0a0451885207415132e1c8e",
+        "actionRevision": 1,
+        "createdAt": "2026-11-20T15:00:00.000Z",
+        "decision": "approve",
+        "expiresAt": "2026-11-23T15:00:00.000Z",
+        "id": "apr_176b876317014016bdb5ce421c0a0580",
+        "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+        "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+        "policyId": "release-policy",
+        "policyVersion": 1,
+        "rationale": "Accurate and appropriate.",
+        "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+        "reviewerName": "Riley Reviewer",
+        "reviewerRolesAtDecision": [
+          "reviewer"
+        ],
+        "schema": "aletheia.approval/v1"
+      }
+    ],
+    "approvalRevocations": [],
+    "consents": [],
+    "consentRevocations": [],
+    "redactionReviews": [
+      {
+        "acknowledgedFingerprints": [
+          "phone#1"
+        ],
+        "actionId": "act_e4702713d0a0451885207415132e1c8e",
+        "actionRevision": 1,
+        "createdAt": "2026-11-20T15:00:00.000Z",
+        "decision": "cleared",
+        "findingsAtReview": [
+          {
+            "category": "phone",
+            "fingerprint": "phone#1"
+          }
+        ],
+        "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+        "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+        "notes": "Office phone number is intended.",
+        "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+        "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+        "reviewerRolesAtDecision": [
+          "reviewer"
+        ],
+        "schema": "aletheia.redaction-review/v1"
+      }
+    ],
+    "evaluations": [
+      {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f632093d18234c60b6d972bc2d1a85ca",
+          "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "phase": "execute",
+          "origin": "api",
+          "requestIdentity": {
+            "userId": "usr_6e0719d02858400db1b2abd4b83cb215",
+            "requestId": "req_f6a3d59cdb954195ba6d3b487ce29add"
+          },
+          "approvalRefs": [
+            {
+              "id": "apr_176b876317014016bdb5ce421c0a0580",
+              "recordHash": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2"
+            }
+          ],
+          "consentRefs": [],
+          "redactionReviewRefs": [
+            {
+              "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+              "recordHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0"
+            }
+          ],
+          "policyRef": {
+            "policyId": "release-policy",
+            "version": 1,
+            "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289"
+          },
+          "inputSnapshot": {
+            "schema": "aletheia.gate-input/v1",
+            "phase": "execute",
+            "evaluatedAt": "2026-11-20T15:00:00.000Z",
+            "requester": {
+              "userId": "usr_6e0719d02858400db1b2abd4b83cb215",
+              "active": true,
+              "roles": [
+                "caseworker"
+              ]
+            },
+            "matter": {
+              "id": "mat_d68ac34b16a34346ac6902c55469c941",
+              "status": "open"
+            },
+            "action": {
+              "id": "act_e4702713d0a0451885207415132e1c8e",
+              "type": "send_client_notice",
+              "status": "submitted",
+              "revision": 1,
+              "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+              "payloadIntact": true,
+              "recipient": {
+                "kind": "client",
+                "name": "Jordan Example",
+                "address": "jordan@example.invalid"
+              },
+              "proposedBy": "usr_6e0719d02858400db1b2abd4b83cb215"
+            },
+            "policy": {
+              "policyId": "release-policy",
+              "version": 1,
+              "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289",
+              "active": true,
+              "integrityVerified": true,
+              "activatedAt": "2026-11-20T15:00:00.000Z"
+            },
+            "approvals": [
+              {
+                "id": "apr_176b876317014016bdb5ce421c0a0580",
+                "recordHash": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2",
+                "integrity": {
+                  "recordHashValid": true,
+                  "chainEventPresent": true
+                },
+                "actionId": "act_e4702713d0a0451885207415132e1c8e",
+                "actionRevision": 1,
+                "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+                "policyId": "release-policy",
+                "policyVersion": 1,
+                "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                "reviewerActive": true,
+                "reviewerRoles": [
+                  "reviewer"
+                ],
+                "decision": "approve",
+                "createdAt": "2026-11-20T15:00:00.000Z",
+                "expiresAt": "2026-11-23T15:00:00.000Z",
+                "revoked": false
+              }
+            ],
+            "consents": [],
+            "redaction": {
+              "findings": [
+                {
+                  "category": "phone",
+                  "fingerprint": "phone#1"
+                }
+              ],
+              "reviews": [
+                {
+                  "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+                  "recordHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0",
+                  "integrity": {
+                    "recordHashValid": true,
+                    "chainEventPresent": true
+                  },
+                  "actionId": "act_e4702713d0a0451885207415132e1c8e",
+                  "actionRevision": 1,
+                  "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+                  "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                  "reviewerActive": true,
+                  "reviewerRoles": [
+                    "reviewer"
+                  ],
+                  "decision": "cleared",
+                  "acknowledgedFingerprints": [
+                    "phone#1"
+                  ],
+                  "createdAt": "2026-11-20T15:00:00.000Z"
+                }
+              ]
+            },
+            "execution": {
+              "executionId": null,
+              "status": null
+            }
+          },
+          "inputSnapshotHash": "1c24665a4b00f6fb14381928e06639c32032dd2d5709a35e95f94ad2ec1fe1f2",
+          "decision": "PERMIT",
+          "checks": [
+            {
+              "id": "snapshot",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "phase": "execute"
+              }
+            },
+            {
+              "id": "policy.active",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "policyId": "release-policy",
+                "version": 1
+              }
+            },
+            {
+              "id": "policy.integrity",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289"
+              }
+            },
+            {
+              "id": "policy.rule",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "actionType": "send_client_notice"
+              }
+            },
+            {
+              "id": "matter.state",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "status": "open"
+              }
+            },
+            {
+              "id": "action.state",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "status": "submitted",
+                "revision": 1
+              }
+            },
+            {
+              "id": "requester.authority",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+              }
+            },
+            {
+              "id": "approvals",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "required": 1,
+                "valid": 1,
+                "approvals": [
+                  {
+                    "id": "apr_176b876317014016bdb5ce421c0a0580",
+                    "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                    "decision": "approve",
+                    "status": "VALID"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "consent",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "required": false
+              }
+            },
+            {
+              "id": "redaction",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "required": true,
+                "findings": 1,
+                "blocking": [],
+                "reviews": [
+                  {
+                    "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+                    "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                    "status": "VALID"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "recipient",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "kind": "client"
+              }
+            }
+          ],
+          "reasons": [],
+          "engine": {
+            "name": "aletheia-release-gate",
+            "version": "17.0.0"
+          },
+          "evaluatedAt": "2026-11-20T15:00:00.000Z"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+          "signedAt": "2026-11-20T15:00:00.000Z",
+          "value": "yAOKkGrCsac2QeRDN6gsm65YvU4SbTxsZrQFAAF1Tl9TI5PruFrpAUCIg-Mz0W4Ixo_Y299JV8h_9prBljzJBg"
+        }
+      },
+      {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_1dd3223da29a4f8a8ef7b561b21dfb72",
+          "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "phase": "dispatch",
+          "origin": "dispatcher",
+          "requestIdentity": {
+            "userId": "usr_6e0719d02858400db1b2abd4b83cb215",
+            "requestId": "outbox:obx_5a7eb3c167474a05b18d118b8030fc75:attempt:1"
+          },
+          "approvalRefs": [
+            {
+              "id": "apr_176b876317014016bdb5ce421c0a0580",
+              "recordHash": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2"
+            }
+          ],
+          "consentRefs": [],
+          "redactionReviewRefs": [
+            {
+              "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+              "recordHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0"
+            }
+          ],
+          "policyRef": {
+            "policyId": "release-policy",
+            "version": 1,
+            "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289"
+          },
+          "inputSnapshot": {
+            "schema": "aletheia.gate-input/v1",
+            "phase": "dispatch",
+            "evaluatedAt": "2026-11-20T15:00:00.000Z",
+            "requester": {
+              "userId": "usr_6e0719d02858400db1b2abd4b83cb215",
+              "active": true,
+              "roles": [
+                "caseworker"
+              ]
+            },
+            "matter": {
+              "id": "mat_d68ac34b16a34346ac6902c55469c941",
+              "status": "open"
+            },
+            "action": {
+              "id": "act_e4702713d0a0451885207415132e1c8e",
+              "type": "send_client_notice",
+              "status": "executed",
+              "revision": 1,
+              "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+              "payloadIntact": true,
+              "recipient": {
+                "kind": "client",
+                "name": "Jordan Example",
+                "address": "jordan@example.invalid"
+              },
+              "proposedBy": "usr_6e0719d02858400db1b2abd4b83cb215"
+            },
+            "policy": {
+              "policyId": "release-policy",
+              "version": 1,
+              "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289",
+              "active": true,
+              "integrityVerified": true,
+              "activatedAt": "2026-11-20T15:00:00.000Z"
+            },
+            "approvals": [
+              {
+                "id": "apr_176b876317014016bdb5ce421c0a0580",
+                "recordHash": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2",
+                "integrity": {
+                  "recordHashValid": true,
+                  "chainEventPresent": true
+                },
+                "actionId": "act_e4702713d0a0451885207415132e1c8e",
+                "actionRevision": 1,
+                "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+                "policyId": "release-policy",
+                "policyVersion": 1,
+                "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                "reviewerActive": true,
+                "reviewerRoles": [
+                  "reviewer"
+                ],
+                "decision": "approve",
+                "createdAt": "2026-11-20T15:00:00.000Z",
+                "expiresAt": "2026-11-23T15:00:00.000Z",
+                "revoked": false
+              }
+            ],
+            "consents": [],
+            "redaction": {
+              "findings": [
+                {
+                  "category": "phone",
+                  "fingerprint": "phone#1"
+                }
+              ],
+              "reviews": [
+                {
+                  "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+                  "recordHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0",
+                  "integrity": {
+                    "recordHashValid": true,
+                    "chainEventPresent": true
+                  },
+                  "actionId": "act_e4702713d0a0451885207415132e1c8e",
+                  "actionRevision": 1,
+                  "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+                  "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                  "reviewerActive": true,
+                  "reviewerRoles": [
+                    "reviewer"
+                  ],
+                  "decision": "cleared",
+                  "acknowledgedFingerprints": [
+                    "phone#1"
+                  ],
+                  "createdAt": "2026-11-20T15:00:00.000Z"
+                }
+              ]
+            },
+            "execution": {
+              "executionId": "exe_42d75e4343e24f97861e8e36f8b9e063",
+              "status": "pending_dispatch"
+            }
+          },
+          "inputSnapshotHash": "59ca4a60aab57785c3192abbef6b57288525b74eef108c24a1a22aa8e8a57ad0",
+          "decision": "PERMIT",
+          "checks": [
+            {
+              "id": "snapshot",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "phase": "dispatch"
+              }
+            },
+            {
+              "id": "policy.active",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "policyId": "release-policy",
+                "version": 1
+              }
+            },
+            {
+              "id": "policy.integrity",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289"
+              }
+            },
+            {
+              "id": "policy.rule",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "actionType": "send_client_notice"
+              }
+            },
+            {
+              "id": "matter.state",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "status": "open"
+              }
+            },
+            {
+              "id": "action.state",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "status": "executed",
+                "executionId": "exe_42d75e4343e24f97861e8e36f8b9e063"
+              }
+            },
+            {
+              "id": "requester.authority",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+              }
+            },
+            {
+              "id": "approvals",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "required": 1,
+                "valid": 1,
+                "approvals": [
+                  {
+                    "id": "apr_176b876317014016bdb5ce421c0a0580",
+                    "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                    "decision": "approve",
+                    "status": "VALID"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "consent",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "required": false
+              }
+            },
+            {
+              "id": "redaction",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "required": true,
+                "findings": 1,
+                "blocking": [],
+                "reviews": [
+                  {
+                    "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+                    "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+                    "status": "VALID"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "recipient",
+              "passed": true,
+              "code": "OK",
+              "detail": {
+                "kind": "client"
+              }
+            }
+          ],
+          "reasons": [],
+          "engine": {
+            "name": "aletheia-release-gate",
+            "version": "17.0.0"
+          },
+          "evaluatedAt": "2026-11-20T15:00:00.000Z"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+          "signedAt": "2026-11-20T15:00:00.000Z",
+          "value": "f5flejtKMQnokbZyjMvYNs6Zl3rUeIdGe9E2niOdcPt1xEwtYmiWX3SFrPLmnx1MSHBcEAdjGl7THLJ9iichBA"
+        }
+      }
+    ],
+    "exportReceipts": [
+      {
+        "payload": {
+          "schema": "aletheia.export-receipt/v1",
+          "receiptId": "rcp_9662c8e694b6462c953b630773967635",
+          "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "executionId": "exe_42d75e4343e24f97861e8e36f8b9e063",
+          "actionRevision": 1,
+          "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+          "recipient": {
+            "kind": "client",
+            "name": "Jordan Example",
+            "address": "jordan@example.invalid"
+          },
+          "authorization": {
+            "evaluationId": "gev_f632093d18234c60b6d972bc2d1a85ca",
+            "envelopeHash": "b4ea675875f0d8fcf3e4ab49501c0bee08bf89b168b7e446744b3a4e081703f9"
+          },
+          "transport": {
+            "kind": "file",
+            "target": "file:deliveries"
+          },
+          "idempotencyKey": "aletheia-exe_42d75e4343e24f97861e8e36f8b9e063",
+          "executedAt": "2026-11-20T15:00:00.000Z",
+          "dispatchAuthorization": {
+            "evaluationId": "gev_1dd3223da29a4f8a8ef7b561b21dfb72",
+            "envelopeHash": "a5c8d8e1bad1722d993f994f0ad03372a823e25a3d6282319baa0c22d6bf0581",
+            "decision": "PERMIT"
+          },
+          "outcome": "DELIVERED",
+          "outcomeDetail": {
+            "code": "DELIVERED",
+            "attempts": 1,
+            "reasons": [],
+            "httpStatus": null,
+            "responseSha256": "cb219f663bc12ce923db0f4cf42dafda20a56bbfd26a33585ad1600114655fd6"
+          },
+          "completedAt": "2026-11-20T15:00:00.000Z"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+          "signedAt": "2026-11-20T15:00:00.000Z",
+          "value": "_-jmvve7-pgzAyfeYFwqugK2Y-LhVP-B5gCOuoSn3j_rftd3zm0moxbOTsNLjM_s85wygUqHhUfMab2ACPRaAw"
+        }
+      }
+    ],
+    "replayVerifications": [],
+    "ledgerRecords": [],
+    "events": [
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 1,
+        "eventId": "evt_624e5f5d382d423b832429e37317d766",
+        "type": "matter.created",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+        },
+        "payload": {
+          "record": {
+            "category": "housing",
+            "clientName": "Jordan Example",
+            "createdAt": "2026-11-20T15:00:00.000Z",
+            "createdBy": "usr_6e0719d02858400db1b2abd4b83cb215",
+            "description": "Synthetic test.",
+            "id": "mat_d68ac34b16a34346ac6902c55469c941",
+            "isSynthetic": true,
+            "reference": "M-2026-096889",
+            "schema": "aletheia.matter/v1",
+            "title": "SYNTHETIC test matter"
+          }
+        },
+        "payloadHash": "9e356f02eafbf6f55608649d386d633277c56f3b7dbbf151d6072593c2a5e130",
+        "subjectHash": "30decb1fd02be96792256bac021b84dc53b0fce5fb39a57be9b4dabc0b11cf6c",
+        "prevHash": null,
+        "eventHash": "792fb0f8b5460231579892d3ce41a340476d9615830a4ea5bf5d1c70f2ab410e"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 2,
+        "eventId": "evt_62add7e853dc4984a55330edaaa91476",
+        "type": "action.created",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "actionType": "send_client_notice",
+          "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+          "recommendationId": null,
+          "revision": 1,
+          "revisionHash": "d33a4cc771d2dc7e96caaa3aef6abaf69b0605366cc26892a21e092c747728d7"
+        },
+        "payloadHash": "cd503d303ac20c7288f25156337b7c1ee3b78f16a22fb77bde304fae99cb7924",
+        "subjectHash": "d33a4cc771d2dc7e96caaa3aef6abaf69b0605366cc26892a21e092c747728d7",
+        "prevHash": "792fb0f8b5460231579892d3ce41a340476d9615830a4ea5bf5d1c70f2ab410e",
+        "eventHash": "1182d1eb20fdb69763334ffff980233bc5dc5b7f3154e818735ffd581e9ccbe5"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 3,
+        "eventId": "evt_1c9dcfcadd5e461c9766c0cfdccd2184",
+        "type": "action.submitted",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+          "revision": 1
+        },
+        "payloadHash": "70fe5bcb65893bd0cf2af15eeb556976bcc6e7f1a3890dad18d90aad5c35b922",
+        "subjectHash": null,
+        "prevHash": "1182d1eb20fdb69763334ffff980233bc5dc5b7f3154e818735ffd581e9ccbe5",
+        "eventHash": "3f1f660aa367026f00b40f182cd3f5e82fe1703b59bfcc9fead3820d5fa2891e"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 4,
+        "eventId": "evt_ae4eb2776074427d8c9eab27450d8979",
+        "type": "redaction_review.recorded",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_b84deccbb1874d0e8f849e3538f9468d"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "decision": "cleared",
+          "recordHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0",
+          "reviewId": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+          "revision": 1
+        },
+        "payloadHash": "662d1d51bba70884382cc99d424f2aaa30c6ef1f172d5ffa7c2da3e79c531903",
+        "subjectHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0",
+        "prevHash": "3f1f660aa367026f00b40f182cd3f5e82fe1703b59bfcc9fead3820d5fa2891e",
+        "eventHash": "bde8bd7659b91ffd689959a291c2ab777cf5cd4c559624cbe0300ac2b29b6123"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 5,
+        "eventId": "evt_891a4bb8f9dc430d901eb7649bd9db69",
+        "type": "approval.recorded",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_b84deccbb1874d0e8f849e3538f9468d"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "approvalId": "apr_176b876317014016bdb5ce421c0a0580",
+          "decision": "approve",
+          "recordHash": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2",
+          "revision": 1
+        },
+        "payloadHash": "a8354775b863254ac3f967a208c7994c33216d276aeeda93ce48108d051100b0",
+        "subjectHash": "102a1e82b5fcdd34b9e4e06203d8324e5df3ec73a0dd7ca82c2025c3f700aee2",
+        "prevHash": "bde8bd7659b91ffd689959a291c2ab777cf5cd4c559624cbe0300ac2b29b6123",
+        "eventHash": "8bedabe92897b603fae000d9aa0eb6e9d6b06cdd7d03165f1bda1f42a8e3934a"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 6,
+        "eventId": "evt_a78f435914f74a249639d36e37b49a61",
+        "type": "gate.evaluated",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "decision": "PERMIT",
+          "envelopeHash": "21a91c69d46e6816baf48fdc55322c138bb84f319f3bba199a1a17ccf6cee8fb",
+          "evaluationId": "gev_f632093d18234c60b6d972bc2d1a85ca",
+          "origin": "api",
+          "phase": "execute",
+          "reasons": []
+        },
+        "payloadHash": "fd9918bc312e0039ab912e588b0c15e2d2fa438149cb346b4206daea5cf13fab",
+        "subjectHash": "b4ea675875f0d8fcf3e4ab49501c0bee08bf89b168b7e446744b3a4e081703f9",
+        "prevHash": "8bedabe92897b603fae000d9aa0eb6e9d6b06cdd7d03165f1bda1f42a8e3934a",
+        "eventHash": "f976fe2efbb2379a8fab286c14325215872b5104759a1dab373fec5f1be87f4f"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 7,
+        "eventId": "evt_37c2b8d8a9dd4c3fa49f0ba74b0a8221",
+        "type": "action.executed",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "user",
+          "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "evaluationId": "gev_f632093d18234c60b6d972bc2d1a85ca",
+          "executionId": "exe_42d75e4343e24f97861e8e36f8b9e063",
+          "origin": "api"
+        },
+        "payloadHash": "1ddc300a1c1606fb743fd95491732813d464e590153fbeaaebdef22b50dd9c9a",
+        "subjectHash": null,
+        "prevHash": "f976fe2efbb2379a8fab286c14325215872b5104759a1dab373fec5f1be87f4f",
+        "eventHash": "41d85ec4e0398c96472eabd74380ea1120040f064f94cc6bb16eb197555e1157"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 8,
+        "eventId": "evt_11dbb0e83f154396bbbac9c561965e94",
+        "type": "gate.evaluated",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "system",
+          "userId": "usr_6e0719d02858400db1b2abd4b83cb215"
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "decision": "PERMIT",
+          "envelopeHash": "7a0d1a795c9c77685db2ef33dc3820f42975742146095ce726a169a31109378d",
+          "evaluationId": "gev_1dd3223da29a4f8a8ef7b561b21dfb72",
+          "origin": "dispatcher",
+          "phase": "dispatch",
+          "reasons": []
+        },
+        "payloadHash": "05d6706c50f98a96c3ad89861a706a169ac2908303a312a9b16013ad4e7d9b5e",
+        "subjectHash": "a5c8d8e1bad1722d993f994f0ad03372a823e25a3d6282319baa0c22d6bf0581",
+        "prevHash": "41d85ec4e0398c96472eabd74380ea1120040f064f94cc6bb16eb197555e1157",
+        "eventHash": "47f9b59f84ef633ebbc1ce2dc87d9e1208cd0b747792908c5637b3dac18f39ee"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 9,
+        "eventId": "evt_0ac6157b0fe148338971c5e2be3c17a8",
+        "type": "receipt.issued",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "system",
+          "userId": null
+        },
+        "payload": {
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "envelopeHash": "0942ad1526b7ecc29936f590c1622211c412eac4344a0c99982a0ef7fbea775f",
+          "executionId": "exe_42d75e4343e24f97861e8e36f8b9e063",
+          "outcome": "DELIVERED",
+          "receiptId": "rcp_9662c8e694b6462c953b630773967635"
+        },
+        "payloadHash": "6fed708ccacaa3f55912f5ccffcb21379cf4af5b3b375a1d0433a9fb96d7ae6b",
+        "subjectHash": "225163799f8213482d12b20dc872e428e7e59c1c87ca8d510b9d13485509ee58",
+        "prevHash": "47f9b59f84ef633ebbc1ce2dc87d9e1208cd0b747792908c5637b3dac18f39ee",
+        "eventHash": "3dd62d9f2f51d21e74bfe6872ee9e1ecafc817cc9dd679344cfb7d51034bf2c6"
+      },
+      {
+        "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+        "seq": 10,
+        "eventId": "evt_4a4d9cb710a2483b800e5d8931831864",
+        "type": "dispatch.delivered",
+        "occurredAt": "2026-11-20T15:00:00.000Z",
+        "actor": {
+          "kind": "system",
+          "userId": null
+        },
+        "payload": {
+          "attempts": 1,
+          "executionId": "exe_42d75e4343e24f97861e8e36f8b9e063",
+          "transport": "file"
+        },
+        "payloadHash": "a70a8c8110b28a6f3177179b029924ccedf2512dd2644ad3a00b849002091421",
+        "subjectHash": null,
+        "prevHash": "3dd62d9f2f51d21e74bfe6872ee9e1ecafc817cc9dd679344cfb7d51034bf2c6",
+        "eventHash": "0225c6af12334e1c2dbf3831bd23ac8bf56e2cfa8c7766f7242c29a40df740b8"
+      }
+    ],
+    "policyVersions": [
+      {
+        "createdAt": "2026-11-20T15:00:00.000Z",
+        "createdBy": null,
+        "definition": {
+          "actionRules": {
+            "release_records_to_third_party": {
+              "allowedRecipientKinds": [
+                "third_party"
+              ],
+              "approvalTtlSeconds": 86400,
+              "approverRoles": [
+                "reviewer"
+              ],
+              "consent": {
+                "mustCoverRecipient": true,
+                "required": true
+              },
+              "executorRoles": [
+                "reviewer"
+              ],
+              "redaction": {
+                "blockingCategories": [
+                  "ssn",
+                  "payment_card",
+                  "bank_account",
+                  "alien_number",
+                  "date_of_birth"
+                ],
+                "reviewRequired": true,
+                "reviewerRoles": [
+                  "reviewer"
+                ]
+              },
+              "requiredApprovals": 2
+            },
+            "send_client_notice": {
+              "allowedRecipientKinds": [
+                "client"
+              ],
+              "approvalTtlSeconds": 259200,
+              "approverRoles": [
+                "reviewer"
+              ],
+              "consent": {
+                "mustCoverRecipient": false,
+                "required": false
+              },
+              "executorRoles": [
+                "caseworker",
+                "reviewer"
+              ],
+              "redaction": {
+                "blockingCategories": [
+                  "ssn",
+                  "payment_card",
+                  "bank_account"
+                ],
+                "reviewRequired": true,
+                "reviewerRoles": [
+                  "reviewer"
+                ]
+              },
+              "requiredApprovals": 1
+            },
+            "submit_agency_filing": {
+              "allowedRecipientKinds": [
+                "agency"
+              ],
+              "approvalTtlSeconds": 172800,
+              "approverRoles": [
+                "reviewer"
+              ],
+              "consent": {
+                "mustCoverRecipient": false,
+                "required": true
+              },
+              "executorRoles": [
+                "caseworker",
+                "reviewer"
+              ],
+              "redaction": {
+                "blockingCategories": [
+                  "payment_card",
+                  "bank_account"
+                ],
+                "reviewRequired": true,
+                "reviewerRoles": [
+                  "reviewer"
+                ]
+              },
+              "requiredApprovals": 1
+            }
+          },
+          "description": "Default v17 policy. Client notices need one reviewer approval and a redaction review. Third-party record releases need two distinct reviewer approvals, recipient-specific client consent and a redaction review. Agency filings need one approval, client consent and a redaction review.",
+          "name": "Standard release policy",
+          "schema": "aletheia.policy/v1"
+        },
+        "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289",
+        "policyId": "release-policy",
+        "schema": "aletheia.policy-version/v1",
+        "version": 1
+      }
+    ]
+  },
+  "contents": {
+    "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a": "Dear Jordan Example,\n\nWe reviewed the notice you received. You can reach our office at 555-201-3344.\nPlease keep all documents. This is synthetic demonstration text."
+  },
+  "embeddedKeyset": {
+    "format": "aletheia.trusted-keys/v1",
+    "issuer": "Test Legal Aid (synthetic)",
+    "generatedAt": "2026-11-21T12:00:00.000Z",
+    "keys": [
+      {
+        "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+        "alg": "Ed25519",
+        "publicKey": "Fqru5ZoIzYCd8JH9hE1jWiSscz3vQoNbd7BtkJt9nuU",
+        "fingerprint": "ff1cea153766999791d8b3dff681eb76d4185e429c0c6c2ee05d5f2274eb015e",
+        "status": "active",
+        "validFrom": "2026-11-01T00:00:00.000Z",
+        "validUntil": null,
+        "revokedAt": null,
+        "revocationReason": null
+      }
+    ]
+  },
+  "transparencyLog": {
+    "leafIndex": 3,
+    "leafHash": "70b8d968e73a046c907792dce8aef246a4efedb91566c49f697c788594b72334",
+    "sth": {
+      "schema": "aletheia.transparency-sth/v1",
+      "treeSize": 4,
+      "rootHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "timestamp": "2026-11-21T12:00:00.000Z",
+      "signature": {
+        "alg": "Ed25519",
+        "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+        "signedAt": "2026-11-21T12:00:00.000Z",
+        "value": "TuQ-cxIUpd2kxLtvFCNAtVE9-5JzlMoMrRB8v-pWsS7jtk_NO8xpMoKnVm9_-fIPsamu9IKQIlZdLPwjfrsBBA"
+      }
+    },
+    "inclusionProof": [
+      "adaa32057368e95716720fd853db0ef6df2b4dfb4bb9b5d6f3667dbc87d51b82",
+      "e65abca6efe40c15044a4630d33ceaa676c5bc5d67ac876d2109a0f0cb37e2db"
+    ]
+  },
+  "timestamp": {
+    "cmsVerification": "not-supported",
+    "format": "aletheia.rfc3161-timestamp/v1",
+    "signatureB64u": "UJWeW7hnVqJRSt6zTEUkWa2UPRqza2splePPGPs5sACy8m6wqK7IazmEmsiS9n381vZW16nhN7sZo53IMMeeBg",
+    "tokenFormat": "aletheia-json-token/v1",
+    "tsaKeyId": "ed25519:7e0c8438412fd0e4e73bcab6119b7f93",
+    "tsaPublicKeyB64u": "XkCGTnAM1pflqkDNT6-ZRv5Q2s9FdSNUefjNAjwHdps",
+    "tstInfo": {
+      "genTime": "2026-11-21T23:12:35.731Z",
+      "messageImprint": {
+        "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+        "hashedMessage": "ad4f64af0878aeecf897a914adb12726c82566a8cc4560583e6c5768a117a7a7"
+      },
+      "nonce": "17900675385246206870",
+      "policy": "1.3.6.1.4.1.99999.1",
+      "serialNumber": "48",
+      "tsa": "aletheia-test-tsa",
+      "version": 1
+    }
+  },
+  "timestampUnavailableReason": null,
+  "revocationList": {
+    "format": "aletheia.key-revocation-list/v1",
+    "issuer": "Test Legal Aid (synthetic)",
+    "issuedAt": "2026-11-21T12:00:00.000Z",
+    "entries": [],
+    "signature": {
+      "alg": "Ed25519",
+      "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+      "signedAt": "2026-11-21T12:00:00.000Z",
+      "value": "-iHzgBbCH8mBUI-KYIESbup0xljXK9IG9lYpKXg-yEpIHD-Soy4ABu4NIyCRNdZFNMY1Sl2Jp3TYRA_1eXt7Ag"
+    }
+  },
+  "systemChain": {
+    "events": [
+      {
+        "scope": "system",
+        "seq": 1,
+        "eventId": "evt_sys_01",
+        "type": "system.test",
+        "occurredAt": "2026-11-21T12:00:00.000Z",
+        "actor": {
+          "kind": "system",
+          "userId": null
+        },
+        "payload": {
+          "op": "system-op-1"
+        },
+        "payloadHash": "51cbad9e1b46782dd0552d0f96e350119d4ac7ae966a90e0847a90aeff0d7d92",
+        "subjectHash": null,
+        "prevHash": null,
+        "eventHash": "edc09fea5e2236ca6e27dcddc766765e58ba57202dae7ccff194d5f7466b40b8"
+      },
+      {
+        "scope": "system",
+        "seq": 2,
+        "eventId": "evt_sys_02",
+        "type": "system.test",
+        "occurredAt": "2026-11-21T12:00:00.000Z",
+        "actor": {
+          "kind": "system",
+          "userId": null
+        },
+        "payload": {
+          "op": "system-op-2"
+        },
+        "payloadHash": "7362ea4b8a0284e78597f5acf60a9873f5246f7c4a68edb260bee9efcdc811e7",
+        "subjectHash": null,
+        "prevHash": "edc09fea5e2236ca6e27dcddc766765e58ba57202dae7ccff194d5f7466b40b8",
+        "eventHash": "a32f986040a89d48f7f4ba1f9906c1baa5407c895cbbc8f96ee5eef1e07690f2"
+      },
+      {
+        "scope": "system",
+        "seq": 3,
+        "eventId": "evt_sys_03",
+        "type": "system.test",
+        "occurredAt": "2026-11-21T12:00:00.000Z",
+        "actor": {
+          "kind": "system",
+          "userId": null
+        },
+        "payload": {
+          "op": "system-op-3"
+        },
+        "payloadHash": "ff5082cddccbb507900e24db061f2a339a21f000b818719cf686f6b008b518f3",
+        "subjectHash": null,
+        "prevHash": "a32f986040a89d48f7f4ba1f9906c1baa5407c895cbbc8f96ee5eef1e07690f2",
+        "eventHash": "e30f2ed4847cc25fe5bcf9e20b000eded263976abaf3b411da8d85c9816a95a7"
+      }
+    ],
+    "attestations": {
+      "1": {
+        "payload": {
+          "schema": "aletheia.system-event-attestation/v1",
+          "scope": "system",
+          "seq": 1,
+          "eventId": "evt_sys_01",
+          "eventHash": "edc09fea5e2236ca6e27dcddc766765e58ba57202dae7ccff194d5f7466b40b8"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+          "signedAt": "2026-11-21T12:00:00.000Z",
+          "value": "7GDcZSE7WqKgfANfESpw3jutY_KuUjchtKesgsqUSGjRT7BF9s5E7qoZTd7gS34zO9KizjcMZeNAp0tryaSXAA"
+        }
+      },
+      "2": {
+        "payload": {
+          "schema": "aletheia.system-event-attestation/v1",
+          "scope": "system",
+          "seq": 2,
+          "eventId": "evt_sys_02",
+          "eventHash": "a32f986040a89d48f7f4ba1f9906c1baa5407c895cbbc8f96ee5eef1e07690f2"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+          "signedAt": "2026-11-21T12:00:00.000Z",
+          "value": "4BKMS1pQBDRo6FnmSRMea-MYRNba15MXQCDU1ChvtIbuZs3S5h5oVtYHL-M11vE_mActNAqyeSWIDguYrhasDQ"
+        }
+      },
+      "3": {
+        "payload": {
+          "schema": "aletheia.system-event-attestation/v1",
+          "scope": "system",
+          "seq": 3,
+          "eventId": "evt_sys_03",
+          "eventHash": "e30f2ed4847cc25fe5bcf9e20b000eded263976abaf3b411da8d85c9816a95a7"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+          "signedAt": "2026-11-21T12:00:00.000Z",
+          "value": "hTTtuB_SYSgWT_GVxsqYe_6cEbWPgLjTKiirJltV6Whzu7JOEPJP6CBcMXQxRCeDsPb36RMVMRy6YKwORyc3Ag"
+        }
+      }
+    }
+  },
+  "migrationCheckpoint": {
+    "payload": {
+      "schema": "aletheia.migration-checkpoint/v1",
+      "scope": "matter:mat_d68ac34b16a34346ac6902c55469c941",
+      "legacyEventCount": 3,
+      "legacyHead": {
+        "seq": 3,
+        "eventHash": "3f1f660aa367026f00b40f182cd3f5e82fe1703b59bfcc9fead3820d5fa2891e"
+      },
+      "checkpointHash": "12fa070c73100e814ab9ed6f256d6ddb60533cfec0f4a08cf43c7f94b7db7706",
+      "note": "This checkpoint records the observed head of a legacy (pre-signature) event chain at migration time. It does NOT re-sign that history and does NOT attest individual legacy events.",
+      "createdAt": "2026-11-21T12:00:00.000Z",
+      "createdBy": "test-admin"
+    },
+    "signature": {
+      "alg": "Ed25519",
+      "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+      "signedAt": "2026-11-21T12:00:00.000Z",
+      "value": "fROZH_5vmUYlzIm2Vh6iEb95zXpyHGlUJD7CIh9gRmfipSeuMCXhHXkYQMbUwMAOwjudgnt-F_MjKM338SmzAg"
+    }
+  },
+  "saltedCommitments": [
+    {
+      "alg": "sha256-salted-v1",
+      "salt": "8XJskbjIRdqLv44iq8fuiTvkN9Xdrn7b3lr2X64955A",
+      "hash": "d32aac1aa6108c0df222cdfe850cdd1f7067b802fef35b7280ef646fe01aa3ab",
+      "length": 15
+    }
+  ]
+}
