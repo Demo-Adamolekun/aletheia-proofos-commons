@@ -2,7 +2,7 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No human screen-reader audit has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human auditor).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch.
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/Demo-Adamolekun/aletheia-proofos-commons`, main branch.
 **Predecessor:** `docs/ACCESSIBILITY_AUDIT_CHECKLIST.md` (v20, updated for v21; PREPARED ONLY — NOT RUN). This pack supersedes it for v22: it keeps the v20/v21 flows, adds the v22 UI changes (§2), and turns the checklist into per-item pass/fail criteria with a results table (§6).
 **Automated prerequisite (NOT a substitute):** axe WCAG 2.2 AA, 0 violations on every page at 1280px and 360px, keyboard-only walkthrough PASS, 50 axe runs, 0 violations (`evidence/v21/interface-a11y-v21.log` (v21 evidence, held back from the public repo — see `README.md`); walkthrough 14/14, `evidence/v21/walkthrough/interface-walkthrough-v21.log`). That is v21 evidence on the v21 build. The human audit itself is still NOT RUN — axe does not prove a screen-reader user can complete the workflow (`docs/LIMITATIONS.md` §5).
 

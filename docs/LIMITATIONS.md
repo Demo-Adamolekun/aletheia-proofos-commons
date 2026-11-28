@@ -87,7 +87,7 @@ verify-chains (D2), key rotation, revocation, and backup
   fail until the base image is updated or the exceptions are formally
   accepted.
 - **GitHub CI has run twice and failed; no green run yet.** The repo is
-  public at `github.com/ewhisktennesse/aletheia-proofos-commons`
+  public at `github.com/Demo-Adamolekun/aletheia-proofos-commons`
   (main branch); runs #1 and #6 both failed. The v22 workflow was
   validated by reading only before the first run; fixes for the run #6
   failures are in progress.

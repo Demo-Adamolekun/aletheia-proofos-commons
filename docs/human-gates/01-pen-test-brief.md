@@ -2,7 +2,7 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No independent penetration test has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human tester).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch (`package.json`: name `aletheia-proofos-commons`, version `22.0.0`, `private: true`, MPL-2.0).
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/Demo-Adamolekun/aletheia-proofos-commons`, main branch (`package.json`: name `aletheia-proofos-commons`, version `22.0.0`, `private: true`, MPL-2.0).
 **Overall verdict on the build:** NOT production-ready, NO-GO — see `docs/VERIFICATION.md` and `docs/LIMITATIONS.md` §1. This brief does not change that verdict. A clean pen test closes only this one Tier B gate; the open Tier A items (A4 client coverage, A6 Trivy **49** CRITICAL/HIGH + `docker compose up` never run, A11 20-repeat closed 2026-11-28 (20 clean data points)) remain open regardless. **A18 (ZAP baseline) closed 2026-11-27** (0 fail, 1 informational warn, 61 pass).
 **Predecessor:** `docs/SECURITY_REVIEW_PACK.md` (v21 handoff, also PREPARED ONLY, no human report filed). This brief supersedes it for v22 — read it as background, not as evidence.
 

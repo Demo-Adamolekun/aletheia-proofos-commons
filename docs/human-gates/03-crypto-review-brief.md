@@ -2,7 +2,7 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No separate human auth/crypto review has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human reviewer).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch.
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/Demo-Adamolekun/aletheia-proofos-commons`, main branch.
 **Overall verdict on the build:** NOT production-ready, NO-GO — see `docs/VERIFICATION.md` and `docs/LIMITATIONS.md` §1. A clean crypto review closes only this one Tier B gate; the three open Tier A items (A4, A6, A11) remain open regardless. (A18, ZAP baseline, closed 2026-11-27.)
 **Predecessor:** `docs/SECURITY_REVIEW_PACK.md` §B3 (v21, also NOT RUN, no reviewer assigned). This brief supersedes it for v22.
 **Scope of this brief:** cryptography only — algorithms, libraries, key lifecycle, verification paths, trust model. Authorization logic that is not cryptographic (gate checks, roles, ACLs, tenant binding) belongs to the pen-test brief (`docs/human-gates/01-pen-test-brief.md`); where the two overlap (e.g. revocation, attestation), this brief states the cryptographic question and the pen-test brief states the live-attack question.

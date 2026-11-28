@@ -1,7 +1,7 @@
 # Human gates — index (Aletheia ProofOS Commons v22)
 
 **Status: ALL THREE GATES PENDING — HUMAN. No human gate is closed. Nothing in this directory claims a human review happened.**
-**Date prepared:** 2026-11-27. **Build:** `aletheia-proofos-commons` v22.0.0 (public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch).
+**Date prepared:** 2026-11-27. **Build:** `aletheia-proofos-commons` v22.0.0 (public repo `github.com/Demo-Adamolekun/aletheia-proofos-commons`, main branch).
 **Overall verdict on the build:** NOT production-ready, NO-GO — see `docs/VERIFICATION.md` and `docs/LIMITATIONS.md` §1. Closing these three gates is necessary, not sufficient, for real client data: the open Tier A items (A4 client coverage, A6 Trivy **49** CRITICAL/HIGH + `docker compose up` never run, A11 20-repeat closed 2026-11-28 (20 clean data points)) remain open regardless, and are owned by other work. **A18 (ZAP baseline) closed 2026-11-27** (0 fail, 1 informational warn, 61 pass).
 
 ## The three gates
