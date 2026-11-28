@@ -13,8 +13,8 @@
 //     [evidence/v21/client-js-coverage-matter.json ...] \
 //     --out evidence/v21/client-coverage-branch-summary.json
 //
-// v8-to-istanbul lives at ~/workspace/work/v21-build/v8cov (installed there
-// because /tmp is ephemeral). The bundle must be the NON-minified coverage
+// v8-to-istanbul is a devDependency (resolved from this repo's
+// node_modules). The bundle must be the NON-minified coverage
 // build with its sourcemap at dist/web/assets/app.js(+.map) at run time.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -24,7 +24,7 @@ import { createRequire } from "node:module";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
-const V8ToIstanbul = require("/home/hatch/workspace/work/v21-build/v8cov/node_modules/v8-to-istanbul");
+const V8ToIstanbul = require("v8-to-istanbul");
 
 const args = process.argv.slice(2);
 const outIdx = args.indexOf("--out");

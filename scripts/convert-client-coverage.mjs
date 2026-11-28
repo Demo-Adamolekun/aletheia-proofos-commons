@@ -19,7 +19,7 @@
 //   node scripts/convert-client-coverage.mjs
 //
 // The script merges the /assets/app.js coverage entries from both inputs,
-// converts via the sourcemap (v8-to-istanbul 9.3.0 at /tmp/v8cov), and writes
+// converts via the sourcemap (v8-to-istanbul 9.3.0, a devDependency), and writes
 // a per-file summary to evidence/v21/client-coverage-summary.json.
 // Exit 0 only when the web/src line coverage is >= 80% (the client target);
 // the overall figure (including node_modules) is reported alongside it
@@ -32,9 +32,9 @@ import { createRequire } from "node:module";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
-// v8-to-istanbul 9.3.0 (installed at /tmp/v8cov): the package main is a
+// v8-to-istanbul 9.3.0 (devDependency): the package main is a
 // factory function; there is no lib/index.js.
-const V8ToIstanbul = require("/tmp/v8cov/node_modules/v8-to-istanbul");
+const V8ToIstanbul = require("v8-to-istanbul");
 
 const INPUTS = [
   join(root, "evidence", "v21", "client-js-coverage.json"),

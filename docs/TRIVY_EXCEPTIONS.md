@@ -2,6 +2,8 @@
 
 **Status: WRITTEN EXCEPTIONS, NOT A PASS.** The production-readiness gate ("no unresolved CRITICAL/HIGH", `docs/VERIFICATION.md` A6) still **FAILS**: 49 CRITICAL/HIGH findings remain on the built image. This document records, for each finding, why it is excepted for the pilot / synthetic-data-only prototype or what would close it. An exception is a written, reviewable decision — it does not make the finding go away, and it does not change the Classification C verdict (development-only / pilot with synthetic data only, NO-GO for production).
 
+**2026-11-28 addendum (CI fix, NOT a re-scan):** the 14 fixable findings are now addressed by a decided, reviewed in-image upgrade in the Dockerfile (runtime stage only: pinned libpam 1.5.2-6+deb12u3 via apt, per DLA-4941-1, and pinned `npm@12.2.3` replacing the bundled npm 10.9.9). This change is **applied but UNVERIFIED**: no build or Trivy rescan could run in this environment (Podman removed by the VM reset; Docker kernel-blocked), so the 49 findings above still describe the last scanned image, and the 14 rows in §3 still read FIXABLE-NOT-YET-APPLIED until a rebuilt image is rescanned. Verification is the next GitHub CI run's Trivy step (exit-code 1, `--ignore-unfixed`), plus the §5 re-validation (deployment test + ZAP against the new image). Do not mark any of the 14 closed on the strength of this addendum alone.
+
 ## 1. Scan provenance (executed evidence)
 
 - **Scanner:** Trivy v0.76.2, official release tarball from GitHub (`aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz`), SHA-256 verified against the official checksums file. Binary at `~/workspace/work/v22-build/_coord/tools/trivy`.

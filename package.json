@@ -49,7 +49,8 @@
     "esbuild": "0.28.2",
     "knip": "6.48.0",
     "playwright": "1.63.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "v8-to-istanbul": "9.3.0"
   },
   "optionalDependencies": {
     "pg": "8.16.3"

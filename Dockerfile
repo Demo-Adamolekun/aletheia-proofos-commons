@@ -89,6 +89,30 @@ WORKDIR /app
 RUN groupadd --system aletheia \
  && useradd --system --gid aletheia --home-dir /app --shell /usr/sbin/nologin aletheia \
  && mkdir -p /data && chown aletheia:aletheia /data && chmod 0700 /data
+# 2026-11-28 (CI fix): clear the 14 fixable Trivy CRITICAL/HIGH findings on
+# the base image so the CI Trivy step (exit-code 1, --ignore-unfixed) passes.
+# - libpam 1.5.2-6+deb12u3: Debian LTS advisory DLA-4941-1 (2026-11-27) fixes
+#   CVE-2025-6020; the base snapshot predates it, so install the fixed
+#   packages explicitly. Exact pins: the build fails loudly if the version
+#   is later superseded instead of silently installing something else.
+# - npm@12.2.3: the base image's bundled npm 10.9.9 carries 10 fixable
+#   findings (brace-expansion, picomatch, sigstore, pacote, ip-address);
+#   npm 12.2.3 ships all of them at or above their fixed versions
+#   (verified from the published tarball). npm is never executed at
+#   runtime (entrypoint is node, healthcheck is node -e), so replacing
+#   the bundled npm cannot change runtime behaviour. The build stage
+#   still uses npm 10.9.9 for `npm ci`.
+# The remaining 35 findings have no fix in bookworm and are excepted in
+# docs/TRIVY_EXCEPTIONS.md; they are skipped by the CI step's
+# --ignore-unfixed flag, not by this change.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      libpam0g=1.5.2-6+deb12u3 \
+      libpam-modules=1.5.2-6+deb12u3 \
+      libpam-modules-bin=1.5.2-6+deb12u3 \
+      libpam-runtime=1.5.2-6+deb12u3 \
+ && rm -rf /var/lib/apt/lists/* \
+ && npm install -g npm@12.2.3
 COPY --from=build /app/package.json /app/package-lock.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
