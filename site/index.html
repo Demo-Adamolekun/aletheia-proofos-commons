@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aletheia ProofOS Commons v22 — Verifiable, authorization-bound proof systems</title>
+<meta name="description" content="Open-source reference implementation for verifiable, authorization-bound proof systems, built by the Santa Barbara Legal Clinic. Development build, not production ready. Weighted score 8.39, Classification C.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY (NO-GO).</strong>
+    Classification C: pilot with synthetic data only.
+    <a href="#limits">Read the limits</a> before using this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Aletheia ProofOS Commons</h1>
+    <p class="version">Version 22.0.0 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by the Santa Barbara Legal Clinic</p>
+    <p class="lede">A reference implementation for verifiable, authorization-bound proof systems. A small organization approves a consequential action &mdash; releasing a document or a decision &mdash; and can later prove who approved what, on what evidence, and under which policy, without depending on the original system or a vendor to verify it.</p>
+    <p class="lede"><strong>AI may recommend; people decide; the Proof Spine enforces the authorization and preserves the evidence.</strong></p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#what-it-is">What it is</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#limits">Limits</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons">GitHub repository</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="what-it-is">
+    <h2>What it is</h2>
+    <p>Aletheia ProofOS Commons is an open-source reference implementation, not a product. It models the whole path from a request to a signed, checkable record:</p>
+    <ul>
+      <li><strong>Authorization first.</strong> Nothing consequential executes without an explicit, single-use authorization, bound to a tenant and a policy, with step-up authentication for protected changes such as finalizing a matter.</li>
+      <li><strong>People decide.</strong> An AI advisor can recommend, but it cannot approve, release, or sign. Two-person approval applies to account, role, policy, and key changes.</li>
+      <li><strong>Evidence that outlives the system.</strong> Evidence packages (format v2) carry signed matter and system event chains, a signed Merkle transparency log, and a signed key-revocation list, and can be checked by two independent verifiers &mdash; one in JavaScript, one in Python &mdash; with no server, database, or network.</li>
+      <li><strong>PostgreSQL 16 is the system of record.</strong> There is no SQLite runtime path. The release gate runs on PostgreSQL with row-level security as defence-in-depth.</li>
+    </ul>
+    <p>It is built for small organizations that need to show their work: legal clinics, nonprofits, and public-interest teams that make decisions other people must be able to trust and re-check.</p>
+    <p class="fineprint">What it is not: it is not a certified system, not a hosted service, and not a substitute for legal advice. A verifier can establish that recorded statements are internally consistent and properly signed; it cannot establish that recorded statements are factually true, or that every consequential event was captured.</p>
+  </section>
+
+  <section id="evidence">
+    <h2>The evidence</h2>
+    <p>Every number below was executed and recorded in <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (28 November 2026) and <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. Where a result comes from an earlier version, that is stated.</p>
+
+    <div class="score-grid" role="group" aria-label="Headline scores">
+      <div class="score-card">
+        <div class="big">8.39</div>
+        <div class="label">Weighted score (v22), up from 7.53 in v21. No category is 10/10.</div>
+      </div>
+      <div class="score-card">
+        <div class="big">C</div>
+        <div class="label">Classification: development-only / pilot with synthetic data only.</div>
+      </div>
+      <div class="score-card">
+        <div class="big">573 / 0</div>
+        <div class="label">Full test suite on Postgres: 573 pass, 0 fail, 1 skipped (574 tests).</div>
+      </div>
+    </div>
+
+    <table class="evidence">
+      <thead>
+        <tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Full test suite (Node, on Postgres)</td>
+          <td class="result">573 pass / 0 fail / 1 skipped</td>
+          <td>574 tests. The 1 skip is the Postgres-roles test, which passed 3/3 on a separate run.</td>
+        </tr>
+        <tr>
+          <td>Repeatability</td>
+          <td class="result">20 clean runs</td>
+          <td>20-repeat full-suite run closed 28 Nov 2026: 20 clean data points, 573 pass / 0 fail each.</td>
+        </tr>
+        <tr>
+          <td>Mutation testing</td>
+          <td class="result">55 / 55 killed</td>
+          <td>100% of injected faults caught; 0 survived, 0 not applied. Re-run in v22.</td>
+        </tr>
+        <tr>
+          <td>Server coverage</td>
+          <td class="result">95.15% line / 85.11% branch</td>
+          <td>Node built-in coverage; c8 measured 95.4% / 83.6%. Both pass the 90% / 80% targets.</td>
+        </tr>
+        <tr>
+          <td>Security tests</td>
+          <td class="result">188 / 188 pass</td>
+          <td>24 suites, 0 fail, 0 skipped.</td>
+        </tr>
+        <tr>
+          <td>Independent verifiers</td>
+          <td class="result">Agree exactly</td>
+          <td>JavaScript and Python verifiers agree on 100 conformance vectors (50 positive / 50 negative), verified 100/100 by both. A valid package verifies under both: 14 verified claims, 0 unverified.</td>
+        </tr>
+        <tr>
+          <td>Tamper check</td>
+          <td class="result">Rejected by both verifiers</td>
+          <td>Changing one recorded decision (PERMIT &rarr; DENY) makes both verifiers fail identically: valid=false, with the same 5 claims unverified.</td>
+        </tr>
+        <tr>
+          <td>Revocation</td>
+          <td class="result">Signed Ed25519 list</td>
+          <td>The v2 evidence manifest commits to its embedded revocation list; both verifiers reject a swapped list. Revoking a key invalidates every signature it ever made.</td>
+        </tr>
+        <tr>
+          <td>Security scan (ZAP baseline)</td>
+          <td class="result">0 fail / 1 warn / 61 pass</td>
+          <td>Run 27 Nov 2026 against the running v22 image. The 1 warning is informational (rule 10109, an SPA-coverage note), not a vulnerability. Unauthenticated baseline only.</td>
+        </tr>
+        <tr>
+          <td>Dependency audit</td>
+          <td class="result">0 vulnerabilities</td>
+          <td><code>npm audit --omit=dev</code>: 0 vulnerabilities. Trivy filesystem scan of the source: 0 vulnerabilities.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fineprint">The 100-vector conformance result is v19 evidence carried forward through v21 into v22; the tamper demonstration, suite, coverage, mutation, and ZAP results above were executed or re-executed for v22. Full commands and logs are recorded in <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>; the step-by-step checks are on the <a href="evidence.html">verify-it-yourself page</a>.</p>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-heading">
+    <div class="limits">
+      <h2 id="limits-heading">The limits, stated plainly</h2>
+      <p><strong>This is a development build. It is not production ready. Do not put real client data in it.</strong></p>
+      <ul>
+        <li><strong>Client coverage is short of target:</strong> 75.0% branch (973/1297) against an 80% target &mdash; 65 branches short. Server coverage passes; client coverage does not.</li>
+        <li><strong>Trivy gate fails:</strong> 49 CRITICAL/HIGH findings on the last scanned image (1 CRITICAL + 48 HIGH), all from the base image; the app layer adds zero. A fix for the 14 fixable findings was applied on 28 November 2026 but has not been rescanned yet, so the count is unverified until a rebuilt image is scanned.</li>
+        <li><strong><code>docker compose up</code> has never run anywhere.</strong> The image was built and smoke-tested via Podman in the validation environment; <code>docker build</code> itself is still unproven on a normal host.</li>
+        <li><strong>GitHub CI is not green.</strong> Latest verified run #14 (28 November 2026): 5 passed, 3 failed, 2 skipped. Unit and security tests pass; integration tests, browser end-to-end, and Docker still fail. No green run yet.</li>
+        <li><strong>Human gates are pending:</strong> no independent penetration test, no human screen-reader audit, no separate human auth/crypto code review. Packs are ready; none has been run.</li>
+        <li><strong>Playwright end-to-end tests have never run</strong> (no browsers in the validation environment). The demo runs on synthetic data only.</li>
+        <li><strong>Known limitations remain:</strong> file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends. TOTP secrets are stored unencrypted at rest. No real HSM, cloud KMS, or external TSA was used; production TSA tokens are reported as unsupported.</li>
+      </ul>
+      <p>What would move the classification up: <code>docker compose up</code> green on a normal host, the Trivy findings excepted in writing or fixed, and CI green on GitHub would move it to B. Passing the human gates and reaching 80% client coverage, plus all of B, would be needed for A. None of that has happened yet.</p>
+    </div>
+  </section>
+
+  <section id="verify">
+    <h2>Verify it yourself</h2>
+    <p>Nothing on this page asks for trust. The <a href="evidence.html">verification page</a> walks through the checks in order &mdash; the independent-verifier tamper demo first, then the test suite, coverage, mutation, Trivy, and ZAP &mdash; with the exact commands and expected results. The <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">reviewer fast path</a> in the repository does the same in about an hour, plus build and test time.</p>
+  </section>
+
+  <section id="links">
+    <h2>Links</h2>
+    <ul>
+      <li><a href="https://github.com/ewhisktennesse/aletheia-proofos-commons">GitHub repository: ewhisktennesse/aletheia-proofos-commons</a></li>
+      <li><a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the go / no-go record</li>
+      <li><a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this&rdquo; to &ldquo;I checked it myself&rdquo;</li>
+      <li><a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (not green yet)</li>
+      <li><a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/LICENSE">License: Mozilla Public License 2.0</a></li>
+    </ul>
+    <p class="fineprint">A live demo of the app is in progress and will run on synthetic data only. A link will appear here once it is live and verified.</p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by the Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Figures on this page are as of 28 November 2026 and are taken from <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, and <a href="https://github.com/ewhisktennesse/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> in the repository. If any number here disagrees with those files, the files win.</p>
+  </div>
+</footer>
+
+</body>
+</html>

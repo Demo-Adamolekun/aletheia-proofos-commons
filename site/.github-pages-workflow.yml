@@ -1,0 +1,64 @@
+# GitHub Pages workflow for the Aletheia ProofOS Commons landing site.
+#
+# PREPARED FILE — DO NOT COMMIT VIA THE GITHUB APP CONNECTION.
+# Workflow files (.github/workflows/*) cannot be pushed by the GitHub App
+# connection used for bulk file pushes. This file must be uploaded through
+# the repository owner's signed-in browser session, at:
+#   .github/workflows/pages.yml
+# in the ewhisktennesse/aletheia-proofos-commons repository.
+#
+# After it lands on the default branch (main), enable Pages once at:
+#   Settings > Pages > Build and deployment > Source: GitHub Actions
+# The workflow then deploys on every push to main that touches site/,
+# and can also be run by hand from the Actions tab (workflow_dispatch).
+#
+# It deploys ONLY the site/ directory (static HTML + CSS, no build step,
+# no JavaScript framework, no external CDN dependencies). It does not
+# touch the application, the CI workflow, or any other file.
+#
+# NOTE: keep the workflow file itself OUT of the deployed artifact.
+# The upload-pages-artifact path is "site/" and the workflow file lives
+# at .github/workflows/pages.yml, so it is never served as site content.
+
+name: Deploy landing site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# Allow only one concurrent deployment; cancel in-progress runs, but
+# never cancel a run that is already deploying.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site directory
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

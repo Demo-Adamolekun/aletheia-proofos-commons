@@ -1,0 +1,45 @@
+# Aletheia ProofOS Commons v22 — PUBLIC DEMO overlay for docker-compose.yml.
+#
+# Usage (on a normal Docker host; see docs/DEMO_DEPLOYMENT.md §3):
+#   cp deploy/demo.env.example .env   # fill in every MUST-SET value first
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.demo.yml config --quiet
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.demo.yml up -d --build
+#
+# Minimal changes only, and why each one exists:
+#   1. extra_hosts host.docker.internal — the key service is HOST-SIDE and
+#      binds 127.0.0.1 only, but the app container runs on the bridge
+#      network, where 127.0.0.1 is the container itself. Without this,
+#      KEY_SERVICE_URL=http://127.0.0.1:<port> can never reach the host
+#      key service and the app refuses to start in production. This is
+#      the smallest fix; the alternative is network_mode: host on the
+#      app container (loses the bridge port mapping and changes
+#      depends_on health-gating behaviour).
+#   2. KEY_SERVICE_URL is re-declared fail-closed: the base file's
+#      default (http://127.0.0.1:0) is a dead address inside the
+#      container. Set it in .env to
+#      http://host.docker.internal:<key-service-port>.
+#   3. ALETHEIA_ALLOW_DEMO_SEED=1 + required ALETHEIA_DEMO_PASSWORD —
+#      the only way `seed-demo` may run under NODE_ENV=production.
+#      DEMO ONLY: never apply this overlay to a deployment holding
+#      real data.
+#
+# NOT YET VERIFIED: `docker compose up` has never run anywhere (see
+# docs/DEMO_DEPLOYMENT.md §0). This overlay is reviewed, not tested —
+# the first green `up` on a normal Docker host is still the check that
+# proves it, including the host-gateway key-service reachability above.
+# The demo WAS verified end-to-end by two other routes on 2026-11-28:
+# the documented host route (npm ci / build / Postgres / seed-demo /
+# serve — health, login, and matters all green) and the Podman image
+# route in production mode with a host SoftHSM2 key service (init,
+# seed-demo, serve, health all green; login step lost to a VM reset).
+
+services:
+  aletheia:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ALETHEIA_INSTITUTION_NAME: "Example Legal Aid (public demo — synthetic data only)"
+      # Fail closed: compose errors if the operator has not set these.
+      KEY_SERVICE_URL: "${KEY_SERVICE_URL:?set KEY_SERVICE_URL to http://host.docker.internal:<key-service-port> (see docs/DEMO_DEPLOYMENT.md §3 step 4)}"
+      ALETHEIA_ALLOW_DEMO_SEED: "1"
+      ALETHEIA_DEMO_PASSWORD: "${ALETHEIA_DEMO_PASSWORD:?set ALETHEIA_DEMO_PASSWORD — the shared password for the four demo accounts}"

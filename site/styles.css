@@ -1,0 +1,211 @@
+/* Aletheia ProofOS Commons v22 — landing site stylesheet.
+   Static HTML + CSS only. No frameworks, no external requests. */
+
+:root {
+  --ink: #1a1d21;
+  --muted: #4c5560;
+  --faint: #6b7683;
+  --line: #d8dde3;
+  --bg: #ffffff;
+  --panel: #f4f6f8;
+  --panel-warn: #fdf3e7;
+  --warn-border: #c77e1f;
+  --warn-ink: #7a4a00;
+  --no-go-bg: #8f1d1d;
+  --no-go-ink: #ffffff;
+  --accent: #1d4e89;
+  --accent-ink: #ffffff;
+  --good: #1e6b34;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+a { color: var(--accent); }
+a:visited { color: #4a3a7a; }
+
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---- Status banner ---- */
+
+.status-banner {
+  background: var(--no-go-bg);
+  color: var(--no-go-ink);
+  padding: 14px 0;
+  font-size: 15px;
+}
+.status-banner strong { letter-spacing: 0.02em; }
+.status-banner p { margin: 0; }
+.status-banner a { color: #ffe1a8; }
+
+/* ---- Header ---- */
+
+header.site-head { padding: 40px 0 8px; }
+header.site-head h1 {
+  font-size: 2.1rem;
+  line-height: 1.2;
+  margin: 0 0 6px;
+}
+header.site-head .version {
+  color: var(--faint);
+  font-size: 15px;
+  margin: 0 0 16px;
+}
+.lede { font-size: 1.15rem; margin: 0 0 8px; }
+
+nav.main-nav {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  margin: 24px 0 0;
+  font-size: 15px;
+}
+nav.main-nav a { margin-right: 22px; }
+nav.main-nav a:last-child { margin-right: 0; }
+
+/* ---- Sections ---- */
+
+main section { padding: 28px 0 8px; }
+main section + section { border-top: 1px solid var(--line); }
+h2 {
+  font-size: 1.45rem;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+h3 { font-size: 1.1rem; margin: 20px 0 8px; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 14px; padding-left: 24px; }
+li { margin-bottom: 6px; }
+li > ul { margin-top: 6px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+pre code { background: none; border: none; padding: 0; }
+small, .fineprint { font-size: 0.88rem; color: var(--muted); }
+
+/* ---- Score + evidence table ---- */
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+.score-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.score-card .big {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.score-card .label { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+
+table.evidence {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 16px;
+  font-size: 0.95rem;
+}
+table.evidence th, table.evidence td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+table.evidence th { background: var(--panel); }
+table.evidence td.result { font-weight: 600; white-space: nowrap; }
+
+/* ---- Limits panel ---- */
+
+.limits {
+  background: var(--panel-warn);
+  border: 1px solid var(--warn-border);
+  border-left: 5px solid var(--warn-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 16px 0;
+}
+.limits h2, .limits h3 { color: var(--warn-ink); }
+.limits p, .limits li { margin-bottom: 8px; }
+
+/* ---- Steps ---- */
+
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps > li {
+  counter-increment: step;
+  margin-bottom: 20px;
+  padding-left: 44px;
+  position: relative;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0; top: 0;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 30px;
+  text-align: center;
+}
+.steps > li p { margin-bottom: 6px; }
+
+/* ---- Footer ---- */
+
+footer.site-foot {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding: 20px 0 40px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+footer.site-foot p { margin: 0 0 8px; }
+
+/* ---- Mobile ---- */
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  header.site-head h1 { font-size: 1.7rem; }
+  .score-grid { grid-template-columns: 1fr; }
+  table.evidence { font-size: 0.88rem; }
+  table.evidence td.result { white-space: normal; }
+  nav.main-nav a { display: inline-block; margin: 0 16px 4px 0; }
+  .steps > li { padding-left: 40px; }
+}
