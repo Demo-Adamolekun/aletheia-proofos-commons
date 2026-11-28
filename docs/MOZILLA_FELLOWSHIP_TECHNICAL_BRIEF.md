@@ -125,14 +125,17 @@ offline verifiers in JavaScript and Python (stdlib only).
 | ZAP baseline | Ran against the running image: **0 FAIL-NEW, 1 informational WARN, 61 PASS**, 6 URLs crawled (unauthenticated baseline only) |
 | npm audit (prod) | **0 vulnerabilities** |
 
+**Verified in v22 (executed 2026-11-27/28 — evidence in `BUILD_VALIDATION.json`):**
+| Mutation | **55/55 killed (100%)** — re-run in v22 (~29.5 min) |
+| Server coverage | Node **95.15% line / 85.11% branch**; c8 95.4% / 83.6% (targets 90%/80% met) — re-run in v22 |
+| Client coverage | **75.0% branch (973/1297)** (target 80% NOT met — 65 branches short) — re-measured in v22; line % not quotable from the 7-input converter merge |
+
 **Carried forward from v21 (v21 evidence only, not re-run in v22):**
 
 | Area | Result |
 |---|---|
 | Full suite (Postgres, v21 final tree) | **536 pass / 0 fail / 0 skipped** (`evidence/v21/full-suite-final-pg.log`) |
-| Mutation | **55/55 killed (100%)** (`evidence/v21/mutation-report.md`) — **not re-run in v22** |
-| Server coverage | Node **95.32% line / 85.45% branch**; c8 95.58% / 83.81% (targets 90%/80% met) — **not re-run in v22** |
-| Client coverage | **73.0% line / 65.8% branch** (target 80% NOT met) — **not re-run in v22** |
+| Full suite (Postgres, v21 final tree) | **536 pass / 0 fail / 0 skipped** (`evidence/v21/full-suite-final-pg.log` — held back from the public repo; see the evidence note in `README.md`) |
 | Gate invariant | **11,877 ops / 0 violations** (Postgres gate) |
 | Migration | **41 tables hash-verified** + idempotent re-run + dry-run |
 | Live TSA | **16/16** (JS + Python + `openssl ts -verify`, CRL OK, revoked-leaf control rejected) — local openssl TSA, TEST ONLY PKI |
@@ -236,11 +239,10 @@ The full list is `docs/LIMITATIONS.md`; the load-bearing items:
 
 - **Verdict: NOT production-ready, NO-GO (Classification C —
   development-only / pilot with synthetic data only).** Weighted score
-  **8.27** (v21: 7.53); no category is 10/10. Open Tier A items:
-  client coverage 65.8% branch vs 80% (A4); Trivy **49** CRITICAL/HIGH
-  on the built image + `docker compose up` never run (A6); 20-repeat
-  suite run in progress, runs 1–3 green, run 4 showing failures in
-  partial output (A11). **Closed since v21:**
+  **8.39** (v21: 7.53); no category is 10/10. Open Tier A items:
+  client coverage 75.0% branch vs 80% (A4 — 65 branches short); Trivy **49** CRITICAL/HIGH
+  on the built image + `docker compose up` never run (A6).
+  **Closed since v21:**
   ZAP baseline ran (0 fail, 1 informational warn, 61 pass — A18).
   Tier B human gates (pen test, screen-reader audit, auth/crypto
   review) all pending — packs ready under `docs/human-gates/`.
@@ -259,12 +261,14 @@ The full list is `docs/LIMITATIONS.md`; the load-bearing items:
 - **Deployment story is the weakest verified link:** main
   `Dockerfile` built via Podman in this VM (Docker itself is
   kernel-blocked here), `docker compose up` never run anywhere, GitHub
-  CI never run, systemd/Caddy validated by lint only.
-- **Not re-run in v22 — do not quote v21 numbers as v22 proof:**
-  mutation (v21: 55/55), server coverage (v21: 95.32%/85.45%), client
-  coverage (v21: 73.0%/65.8%), `npm run validate` as a single command
-  (its components were executed individually). Playwright e2e never
-  ran (no browsers).
+  CI run twice and failed (runs #1 and #6; no green run yet — fixes in
+  progress), systemd/Caddy validated by lint only.
+- **Not re-run in v22:** `npm run validate` as a single command (its
+  components were executed individually). Playwright e2e never ran
+  (no browsers). Mutation, server coverage, and client coverage
+  **were** re-run/measured in v22 (see §4) — do not quote the v21
+  numbers (55/55, 95.32%/85.45%, 73.0%/65.8%) as v22 proof; quote
+  the v22 numbers instead.
 - **Test/production divergence:** 5 tests in SQLite mode, most
   auth-adversarial tests in SQLite mode; a green SQLite-mode result
   does not prove the Postgres production path. (The full v22 suite did
@@ -288,16 +292,16 @@ main `Dockerfile` built via Podman, fresh Trivy scan, ZAP baseline
 run; see `docs/ROADMAP.md` status note):
 
 - **Months 1–3 — prove the deployment story:** `docker build` +
-  `docker compose up` on a normal host; adopt a newer base digest
-  when one actually reduces the Trivy count (or formally accept the
-  exceptions in `docs/TRIVY_EXCEPTIONS.md`); regenerate the evidence
-  matrix from the final v22 tree; first green GitHub CI run;
-  re-verification sweep started (real Keycloak, multibrowser,
-  knip/depcruise, password-reset, Mailpit/TLS-SMTP) or explicit
-  downgrades.
+  `docker compose up` on a normal host; verify the in-image Trivy fix
+  (pinned libpam + npm@12.2.3, applied 2026-11-28 but unverified until
+  a rebuilt image is rescanned — expected 35 findings, down from 49)
+  and fix the remaining GitHub CI failures (runs #1 and #6 both failed;
+  the fixes are in progress); regenerate the evidence matrix from the
+  final v22 tree; re-verification sweep started (real Keycloak,
+  multibrowser, knip/depcruise, password-reset, Mailpit/TLS-SMTP) or
+  explicit downgrades.
 - **Months 4–6 — proof, not prose:** client coverage to 80% branch;
-  admin e2e green; 20-repeat run closed (20/20 green); ZAP re-run
-  with authenticated/SPA coverage; Tier B human gates scheduled;
+  ZAP re-run with authenticated/SPA coverage; Tier B human gates scheduled;
   adversarial/e2e suites moved to Postgres mode.
 - **Months 7–9 — the simulated four:** production TSA token + OCSP
   decision; cloud-KMS build-or-decide; live Anthropic contract test

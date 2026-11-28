@@ -44,10 +44,10 @@ from the database at execution time.
 
 ## What is honestly not done
 
-Client coverage 65.8% branch vs 80%; Trivy **49 CRITICAL/HIGH** on
+Client coverage 75.0% branch vs 80% (65 branches short); Trivy **49 CRITICAL/HIGH** on
 the built v22 image (freshly scanned 2026-11-27; per-finding
 exceptions in `docs/TRIVY_EXCEPTIONS.md`); `docker compose up` never
-run; the 20-repeat suite run in progress (runs 1–3 green); no
+run; the 20-repeat suite run closed 2026-11-28 (20 clean data points); no
 independent pen test, screen-reader audit, or human auth/crypto
 review. **Closed in v22 since the v21 brief:** the three characterised
 crypto defects (revocation-list binding, `verify-chains` attestations,
@@ -70,15 +70,16 @@ the core open while letting institutions build on it.
 ## What the fellowship would fund
 
 Twelve months to (1) re-verify the v22 fixes live and close the
-remaining gaps (client coverage to 80% branch, admin e2e green, base
-image with fewer Trivy findings when one exists, `docker compose up`
+remaining gaps (client coverage to 80% branch, base image with fewer
+Trivy findings or formally accepted exceptions, `docker compose up`
 and first green GitHub CI on a normal host), (2) prove the deployment
 story on a normal host (compose-up, main Dockerfile under Docker,
-fresh Trivy scan, first green GitHub CI), (3) close the client-coverage
-gap and get the admin e2e green, (4) prove live what is currently
-simulated (production TSA, real Keycloak, live Anthropic contract,
-cloud-KMS decision), and (5) run the Tier B human gates. Guaranteed vs
-aspirational is distinguished item by item in `docs/ROADMAP.md`.
+fresh Trivy scan of the post-fix image, first green GitHub CI),
+(3) prove live what is currently simulated (production TSA, real
+Keycloak, live Anthropic contract, cloud-KMS decision), and (4) run
+the Tier B human gates. (Admin e2e is already green in the PG-mode
+harness; Playwright multibrowser e2e is the remaining e2e work.)
+Guaranteed vs aspirational is distinguished item by item in `docs/ROADMAP.md`.
 
 ## Full technical brief
 

@@ -15,9 +15,15 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodeTsaFixtures } from "./decode-tsa-fixtures.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+
+// The binary CMS TSA fixtures (.der/.tsr) are not committed (the push
+// path is text-only); their base64 text is. Regenerate + hash-verify
+// them first so every test run sees the real fixtures, never an ENOENT.
+decodeTsaFixtures();
 
 function mustExist(path, what) {
   if (!existsSync(path) || !statSync(path).isFile()) {

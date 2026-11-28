@@ -144,19 +144,22 @@ verifier (15 tests OK, 1 skipped), the independent verification demo
 `aletheia-proofos-commons:22.0.0`, 246 MB), health/smoke against the
 running image, Trivy scan of the built image (49 CRITICAL/HIGH — see
 `docs/TRIVY_EXCEPTIONS.md`), ZAP baseline (0 fail, 1 informational
-warn, 61 pass). The 20-repeat suite run is in progress (runs 1–3
-green; run 4 shows failures in partial output — test-track owned).
+warn, 61 pass). The 20-repeat suite run closed 2026-11-28 (20 clean
+data points, 573 pass / 0 fail each — see `BUILD_VALIDATION.json`).
 
 **NOT executed anywhere — do not treat this file as proof of them:**
 `docker build` (kernel-blocked in this VM: iptables NAT denied,
 overlay mount invalid argument, "network bridge not found", runc
 `setns: operation not permitted` — 4 attempts by the validator, 4
 reproduced by the Docker track), **`docker compose up`** (same block;
-compose plugin also absent), GitHub CI (no remote), Playwright e2e
-(no browsers), mutation re-run, server coverage re-run, human Tier B
+compose plugin also absent), Playwright e2e (no browsers), human Tier B
 gates (pen test, screen-reader audit, crypto review — packs ready
-under `docs/human-gates/`). `npm run validate` as a single command was
-not run; its components were executed individually.
+under `docs/human-gates/`). GitHub CI has run twice since this file
+was written (runs #1 and #6 on the public repo, both failed; no green
+run yet — fixes in progress). Mutation re-run, server coverage re-run,
+and the 20-repeat run have since closed — see `BUILD_VALIDATION.json`.
+`npm run validate` as a single command was not run; its components
+were executed individually.
 
 The phase-agent text below is preserved as a record of the environment
 at the time it was written; it is superseded by the executed record

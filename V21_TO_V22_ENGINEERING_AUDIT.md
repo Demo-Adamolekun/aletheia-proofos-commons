@@ -4,8 +4,11 @@
 **Scope:** the v22 working tree at `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`
 against the v21 baseline in `docs/V21_FINAL_REPORT.md` and the phase-agent notes in
 `~/workspace/work/v22-build/_coord/` (agent-a-baseline, agent-b-notes, agent-c-notes,
-agent-d-notes). The v21 source package and zip were not modified. Nothing was
-published, pushed, or submitted. Every result below was executed in this
+agent-d-notes). The v21 source package and zip were not modified. **Update
+2026-11-28:** this audit has since been validated (see `BUILD_VALIDATION.json`
+and `docs/VERIFICATION.md`), and the v22 build **was** published to GitHub
+2026-11-28 (public repo `github.com/ewhisktennesse/aletheia-proofos-commons`);
+nothing has been submitted to Mozilla. Every result below was executed in this
 environment unless explicitly marked NOT RUN / BLOCKED.
 
 ## 1. Original assessment (v21, as delivered 2026-11-24)
@@ -16,7 +19,7 @@ server coverage 95.32% line / 85.45% branch; client 73.0% line / 65.8% branch
 (80% target NOT met); Docker image `aletheia-proofos:21.0.0` (38e24bc61497,
 240 MB) built via `Dockerfile.cell` with deployment test 55/55. Verdict: **NOT
 production-ready, NO-GO** — Tier A open: client coverage, Trivy 48 CRITICAL/HIGH,
-`docker compose up` never ran, 20-repeat and ZAP never ran; Tier B human gates
+`docker compose up` never ran; ZAP ran 2026-11-27 and the 20-repeat run closed 2026-11-28 (see `BUILD_VALIDATION.json`); Tier B human gates
 (pen test, screen-reader audit, crypto review) pending. Pilot / synthetic-data
 only.
 
@@ -92,7 +95,7 @@ its own checks. The validator found and fixed the following (details in
 | D6 | Login revokes prior sessions | §9 / multiprocess tests now pass *because* the revocation is real (tests had to use a second user) |
 | D7 | OIDC `email_verified` honoured | Auth-adversarial suites pass (Agent B) |
 | D8 | Consent-revoke authorship enforced | Auth-adversarial suites pass (Agent B) |
-| D11 | Admin e2e TOTP root cause fixed | Code fix in tree; e2e NOT RUN (no browsers) |
+| D11 | Admin e2e TOTP root cause fixed | Code fix in tree; e2e green in the PG-mode harness (27 steps, 0 console errors); Playwright multibrowser e2e NOT RUN (no browsers) |
 | D15 | seed-demo production guard | `NODE_ENV=production` refuses unless `ALETHEIA_ALLOW_DEMO_SEED=1`; CLI test ok 100 exercises seed-demo |
 | Licensing | `licensing` matter category + seed matter + labels | CLI test ok 100; category in MATTER_CATEGORIES |
 | State machine | Authorization lifecycle + binding validation + PG persistence (migrations 011/009) | PG suite green incl. dispatcher, execution-pg, roles tests |
@@ -136,22 +139,24 @@ category has material unresolved deficiencies (see §7).
 | Authorization + security | 7.0 | 8.5 | D1/D2/D4–D8 fixed and executed on PG; residual: dispatcher TOCTOU narrowed not closed; RLS not FORCE; legacy unbound revocation lists; pre-v22 TOTP envelopes unbound until re-enrollment |
 | Crypto + verification | 7.0 | 8.5 | Verifier demo executed, both verifiers agree; chain-clock fix; residual: human crypto review pending; legacy unbound revocation lists warn |
 | Functional completeness | 8.0 | 8.5 | Licensing category + seed-demo guard; residual: template advisor has no licensing text; `released`/`verified` states not wired end-to-end |
-| Deployment | 7.0 | 7.5 | Dockerfile + compose + CI files delivered; main Dockerfile build BLOCKED by kernel (not a tree defect); compose up never ran; Trivy 48 carried forward unscanned |
-| Testing | 8.0 | 8.0 | Full suite 574/574 executed green on PG; residual: client coverage 65.8% branch (D9 open); server coverage NOT re-run; mutation NOT re-run; 20-repeat NOT RUN; e2e NOT RUN |
+| Deployment | 7.0 | 8.0 | Main Dockerfile built via Podman (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB); Trivy freshly scanned the built image (49 CRITICAL/HIGH, see `docs/TRIVY_EXCEPTIONS.md`); ZAP baseline ran; residual: `docker compose up` never ran; `docker build` kernel-blocked in this VM |
+| Testing | 8.0 | 8.5 | Full suite 574/574 executed green on PG; mutation re-run 55/55 killed; server coverage re-run (Node 95.15%/85.11%, c8 95.4%/83.6%); 20-repeat closed 20/20 clean; residual: client coverage 75.0% branch vs 80% (D9 open); Playwright e2e NOT RUN |
 | Database | 8.0 | 8.5 | Migrations 011/009 executed; roles test 3/3; residual: RLS not FORCE; SQLite has no RLS |
 | UX + accessibility | 7.0 | 7.5 | Demo page, ARIA tabs, i18n parity; residual: e2e NOT RUN; screen-reader audit pending |
 | Open-source governance | 7.0 | 8.5 | MPL-2.0 LICENSE, package renamed, `private: true`; residual: SBOM is an inventory only (no CycloneDX, no provenance); CI never ran |
 | Public interest | 8.0 | 8.5 | Licensing + public-benefits examples, demo page; residual: no real-world deployment evidence |
-| **Weighted overall** | **7.53** | **8.27** | **Δ +0.74** |
+| **Weighted overall** | **7.53** | **8.39** | **Δ +0.86** |
 
 ## 7. Residual limitations — what is NOT closed
 
 - **Classification: C — development-only / pilot with synthetic data only. NO-GO
-  for production.** The v21 NO-GO verdict stands: Trivy 48 CRITICAL/HIGH
-  unresolved and unscanned for v22; `docker compose up` never ran; ZAP never ran;
-  20-repeat never ran; human Tier B gates (pen test, screen-reader audit,
-  auth/crypto review) pending; CI never ran on GitHub. Nothing in v22 removes
-  any of those blockers.
+  for production.** The v21 NO-GO verdict stands: Trivy 49 CRITICAL/HIGH on the
+  last scanned image (Dockerfile fix applied 2026-11-28, unverified until the CI
+  rescan); `docker compose up` never ran; human Tier B gates (pen test,
+  screen-reader audit, auth/crypto review) pending; GitHub CI run twice and
+  failed (no green run yet). Closed since this audit was written: ZAP baseline
+  ran (0/1/61), the 20-repeat run closed 20/20 clean, mutation and server
+  coverage were re-run in v22 (see `BUILD_VALIDATION.json`).
 - **Docker build BLOCKED (environment):** daemon 29.1.3 runs; attempts —
   (1) default daemon: iptables NAT `Permission denied` (no NET_ADMIN);
   (2) `--iptables=false --bridge=none` + overlayfs: overlay mount `invalid argument`;
@@ -160,10 +165,12 @@ category has material unresolved deficiencies (see §7).
   process can start in this VM. Same class of block as v21's libnetwork setns.
   Procedure on a normal host: `docker build -t aletheia-proofos-commons:22.0.0 .`
   then `trivy image aletheia-proofos-commons:22.0.0` then `docker compose up -d --build`.
-- **Not executed:** Trivy (no binary), ZAP (no binary), Playwright e2e (no browsers),
-  20-repeat suite run, mutation re-run, server coverage re-run (`coverage:server`),
+- **Not executed:** Playwright e2e (no browsers),
   `npm run validate` as a single command (its components were executed individually),
-  GitHub CI run, human Tier B gates.
+  GitHub CI green run (runs #1 and #6 failed), human Tier B gates.
+  Executed since this audit was written: Trivy scan (49), ZAP baseline,
+  20-repeat run (closed 20/20), mutation re-run (55/55), server coverage
+  re-run (Node 95.15%/85.11%) — see `BUILD_VALIDATION.json`.
 - **Open items:** template advisor licensing text; `released`/`verified` states
   unwired; multi-tenancy foundation only (no membership provisioning UI/API, no
   per-request tenant selection); legacy v21 v2 exports carry unbound revocation

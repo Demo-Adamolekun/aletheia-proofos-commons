@@ -5,11 +5,14 @@ evidence: the build, the full test suite (536 pass / 0 fail / 0 skipped
 on Postgres), the browser workflow, the CLI, the Docker image build
 (via `Dockerfile.cell`, image 38e24bc61497) and the deployment test
 (55/55 via containerd). What was **never run anywhere**: `docker
-compose up`, the main `Dockerfile` on a normal host, the systemd unit,
-the Caddy example, GitHub CI, and — until the validator's 2026-11-27
-runs — any v22 command in this environment (the phase agents had no
-node, no Docker, no psql here; the validator installed them and ran
-`npm ci`, build, typecheck, lint, and the full suite — see
+compose up`, the main `Dockerfile` under Docker on a normal host, the
+systemd unit, and the Caddy example. GitHub CI **has** run since (runs
+#1 and #6 on the public repo, both failed; no green run yet — fixes in
+progress), and the main `Dockerfile` **has** built via Podman in this VM
+(see the update at §5 below). What was never run — until the validator's
+2026-11-27 runs — is any v22 command in this environment (the phase
+agents had no node, no Docker, no psql here; the validator installed
+them and ran `npm ci`, build, typecheck, lint, and the full suite — see
 `BUILD_VALIDATION.json`).
 Treat the systemd unit, the Caddy example, and the compose file as
 reviewed templates, not tested artifacts, until the §8 checklist is

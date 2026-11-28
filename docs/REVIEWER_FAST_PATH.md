@@ -5,21 +5,29 @@
 trusting the authors: every claim points at executed evidence or a
 command you can run. **Read the verdict first:** this is a
 **development build, NOT production-ready (NO-GO, Classification C —
-pilot with synthetic data only)**. Weighted score **8.27** (v21: 7.53);
+pilot with synthetic data only)**. Weighted score **8.39** (v21: 7.53);
 no category is 10/10. If any step below disagrees with what is written
 here, the step wins — report the drift.
 
 Working directory for all commands: the tree root
-`aletheia-proofos-commons-v22/` (paths below are relative to it unless
+`aletheia-proofos-commons/` (the directory a fresh `git clone` creates;
+paths below are relative to it unless
 marked `_coord`, which is `~/workspace/work/v22-build/_coord/`).
+
+> **What is not in this repo.** The `_coord/` logs, `evidence/v21/`,
+> and `evidence/v22/` are held back (see `README.md`). Steps below
+> that cite them tell you the recorded result; you cannot re-read
+> those files from the clone. The binary TSA fixtures are in the repo
+> as base64 text (`tests/fixtures/tsa/*.b64`) and decode at build time.
 
 ## 1. Read the verdict (5 minutes)
 
 Read `docs/VERIFICATION.md` (the go / no-go gate) and
 `docs/LIMITATIONS.md` §1. Expected: **NOT production-ready, NO-GO**;
-open Tier A items are A4 (client coverage 65.8% branch vs 80%), A6
-(Trivy 49 CRITICAL/HIGH + `docker compose up` never run), A11
-(20-repeat in progress). A18 (ZAP baseline) closed 2026-11-27. Tier B
+open Tier A items are A4 (client coverage 75.0% branch vs 80%), A6
+(Trivy 49 CRITICAL/HIGH on the last scanned image + `docker compose up`
+never run). A11 (20-repeat) closed 2026-11-28 (20 clean data points)
+and A18 (ZAP baseline) closed 2026-11-27. Tier B
 human gates (pen test, screen-reader audit, crypto review) pending —
 packs ready under `docs/human-gates/`.
 
@@ -28,7 +36,9 @@ packs ready under `docs/human-gates/`.
 Read `V21_TO_V22_ENGINEERING_AUDIT.md` (§§4–7: the defect table, the
 executed regression protections, the weighted-score table) and
 `BUILD_VALIDATION.json` (the executed command log). Expected: weighted
-**8.27 vs 7.53**; full suite **574 tests, 573 pass / 0 fail / 1
+**8.39 vs 7.53** (Δ +0.86; deployment 8.0 and testing 8.5 in the
+revised scoring — see `BUILD_VALIDATION.json` `weighted_scores_detail`);
+full suite **574 tests, 573 pass / 0 fail / 1
 skipped** on Postgres (the skipped roles test passed 3/3 separately);
 D1/D2/D4–D8 fixed in code and executed. Cross-check any number in the
 LOI against these two files — they are the source of truth, not the
@@ -70,6 +80,12 @@ npm run build               # strict type-check + React bundle + offline verifie
 npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposable DB
 ```
 
+> **Fresh-clone note:** `npm run build` regenerates the 14 binary TSA
+> fixtures from the committed base64 text in `tests/fixtures/tsa/*.b64`
+> (SHA-256-verified by `scripts/decode-tsa-fixtures.mjs`), so the full
+> suite runs from a fresh clone. The 573/0/1 result below is the
+> validator's result on the full working tree.
+
 Expected: **574 tests, 573 pass, 0 fail, 1 skipped, exit 0**. The 1
 skip is the postgres-roles test (needs `ALETHEIA_TEST_POSTGRES_APP_URL`);
 run it separately after `migrations/pg/roles.sql` pass 2 — expected
@@ -94,8 +110,10 @@ docker build -t aletheia-proofos-commons:22.0.0 .
 **In this VM, Docker is kernel-blocked** (iptables NAT denied, overlay
 mount invalid argument, "network bridge not found", runc `setns:
 operation not permitted` — 4 attempts, all reproduced; see
-`docs/VERIFICATION.md` §4). Use the Podman route that DID run
-(exact command from `_coord/podman-build-ca.log`, exit 0, ~5.5 min):
+`docs/VERIFICATION.md` §4). The Podman route below DID run in this VM
+(exact command from `_coord/podman-build-ca.log`, exit 0, ~5.5 min) —
+but its `--root`/`--runroot` paths and the CA mount are specific to
+this VM and cannot be re-run from the public repo.
 
 ```sh
 podman --root /home/hatch/workspace/work/v22-build/_coord/pvfs \
@@ -107,13 +125,18 @@ podman --root /home/hatch/workspace/work/v22-build/_coord/pvfs \
   -t aletheia-proofos-commons:22.0.0 .
 ```
 
-Expected: image `aletheia-proofos-commons:22.0.0`, ID
-`9eda739d80b8`, **246 MB**, all 21 build steps completed. The CA mount
-is VM-specific (TLS-intercepting egress proxy) and build-time only;
-`--unsetenv` keeps it out of the final image config. Podman builds OCI
-format, so the Dockerfile `HEALTHCHECK` is dropped (a `docker build`
-would preserve it). **Neither route proves `docker compose up` —
-that has never run anywhere.**
+Expected for the **pre-fix** Dockerfile: image
+`aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, **246 MB**, all 21
+build steps completed. **That image ID no longer applies:** the
+2026-11-28 Dockerfile Trivy fix added a `RUN` step to the runtime
+stage, so a fresh build of the current Dockerfile produces a different
+image ID — read the ID, size, and step count from your own build log
+(or from the next CI Docker run) instead of expecting `9eda739d80b8`.
+The CA mount is VM-specific (TLS-intercepting egress proxy) and
+build-time only; `--unsetenv` keeps it out of the final image config.
+Podman builds OCI format, so the Dockerfile `HEALTHCHECK` is dropped (a
+`docker build` would preserve it). **Neither route proves
+`docker compose up` — that has never run anywhere.**
 
 ## 6. Run the image and smoke-test it (5 minutes)
 
@@ -125,37 +148,50 @@ Minimum manual check against a running instance:
 ```sh
 curl -fsS http://127.0.0.1:8080/api/health
 # expected: 200 {"status":"ok","version":"17.0.0","database":"ok","signing":"ok","policy":"ok"}
+# ("version" here is the release-gate ENGINE version (core/gate-decision.js),
+# a pre-existing constant — not the package version (22.0.0).)
 
 curl -s http://127.0.0.1:8080/ -o /dev/null -w "%{http_code}\n"
 # expected: 200, with a strict CSP (default-src 'self'; ... frame-ancestors 'none'; no 'unsafe')
 
 curl -fsS http://127.0.0.1:8080/downloads/aletheia-verify.mjs -o /dev/null -w "%{http_code} %{size_download} bytes\n"
-# expected: 200, 119,122 bytes (the offline verifier, downloadable from the app itself)
+# expected: 200, 119,122 bytes (the bundle the running app serves at /downloads/,
+# not the 5 KB repo file verifier/aletheia-verify.mjs)
 ```
+
+(The scripted run (`_coord/run-v22-app.sh`, `_coord/smoke-v22.sh`) lives in the
+private `_coord/` directory, not in this repo — the `curl` checks above are the
+reproducible part.)
 
 ## 7. Re-run Trivy and compare with the exceptions document (5 minutes)
 
+Re-scan a freshly built image (Trivy 0.76.2 or later; the binary and
+the pre-fix image tar live in the private `_coord/` directory and are
+not in this repo, so use your own Trivy install):
+
 ```sh
-cd ~/workspace/work/v22-build/_coord
-./tools/trivy image --scanners vuln --severity CRITICAL,HIGH --format json \
-  --input aletheia-proofos-commons-22.0.0.tar > /tmp/trivy-recheck.json
+trivy image --scanners vuln --severity CRITICAL,HIGH --format json \
+  --input <your-built-image.tar> > /tmp/trivy-recheck.json
 ```
 
-Expected: **49 CRITICAL/HIGH (1 CRITICAL + 48 HIGH)**, identical in
-count and composition to `_coord/trivy-image-v22-built.json` — the app
-layer adds zero findings. Then read `docs/TRIVY_EXCEPTIONS.md`: one
-row per finding, with the exposure assessment and the close condition.
-The 14 fixable findings (4 libpam, 10 bundled npm) are fixable only
-via a newer base snapshot that does not exist yet — the newer bookworm
-digest was scanned and is identical (49), trixie is worse (61), node 24
-is a runtime-major change (45). **The gate still fails on findings:**
-an exception is a written decision, not a pass. If you find an
-app-reachable path through any finding, the exception is withdrawn —
-report it privately per `docs/SECURITY.md`.
+Recorded baseline (pre-fix image, 2026-11-27): **49 CRITICAL/HIGH
+(1 CRITICAL + 48 HIGH)**, app layer adds zero findings — see
+`_coord/trivy-image-v22-built.json` (private) and
+`docs/TRIVY_EXCEPTIONS.md` (one row per finding, with the exposure
+assessment and the close condition). **Do not expect 49 from a
+post-fix rebuild:** the 2026-11-28 Dockerfile fix (pinned libpam
+`1.5.2-6+deb12u3` + `npm@12.2.3`) is intended to clear the 14 fixable
+findings, which would leave 35 — but that is **applied but
+UNVERIFIED** until a rebuilt image is rescanned (the next CI Trivy
+step). Report the count you actually measure. **The gate still fails
+on findings:** an exception is a written decision, not a pass. If you
+find an app-reachable path through any finding, the exception is
+withdrawn — report it privately per `docs/SECURITY.md`.
 
 ## 8. Check the ZAP result — or re-run it (5 minutes to read, ~10 to re-run)
 
-Read `_coord/zap-baseline.json` (and `zap-baseline.html`).
+Read `_coord/zap-baseline.json` (and `zap-baseline.html`) — in the private
+`_coord/` directory, not in this repo; the recorded result is summarised here.
 Expected: **FAIL-NEW: 0, WARN-NEW: 1, PASS: 61, 6 URLs crawled**. The
 single warning is rule 10109 "Modern Web Application" (Informational)
 — an SPA-coverage note, not a vulnerability. Caveat, stated in the
@@ -181,10 +217,10 @@ podman run --rm --network=host --http-proxy=false -u 0 \
   Complete step-up (`POST /api/auth/step-up`), retry — expected:
   succeeds. Test: `tests/adversarial/auth-adversarial-v21.test.ts`
   ("FIXED-IN-v22 (D5)").
-- **D2 (verify-chains):** `aletheia verify-chains` on a tampered chain
-  (recomputed without attestations) — expected: rejected. The CLI test
-  (ok 51) and the step-3 tamper demo are the automated versions of
-  this check.
+- **D2 (verify-chains):** the reproducible versions are the CLI test (ok 51,
+  `tests/adversarial/crypto-adversarial-v21.test.ts:1131`) and the step-3
+  tamper demo; a hand-built tampered chain needs a live Postgres deployment
+  and is not scripted here.
 - **D6 (login revokes sessions):** log in twice as the same user —
   expected: the first session is revoked (401 on its next use). This
   is why the §9/multiprocess tests use a second user.
@@ -192,22 +228,22 @@ podman run --rm --network=host --http-proxy=false -u 0 \
 ## 10. Read what is still open, and judge the fellowship case on it (10 minutes)
 
 - `docs/LIMITATIONS.md` §§4–10 and `docs/VERIFICATION.md` §4: what
-  never ran (`docker compose up`, GitHub CI, Playwright e2e), what is
-  not re-run in v22 (mutation 55/55, server coverage 95.32%/85.45%,
-  client coverage 73.0%/65.8% — all v21 evidence), what is simulated
-  (Keycloak, cloud KMS, Anthropic advisor, production TSA).
+  never ran (`docker compose up`, Playwright e2e, first green GitHub CI),
+  what was re-run in v22 (mutation 55/55, server coverage 95.15%/85.11%,
+  client coverage 75.0% branch — see `BUILD_VALIDATION.json`), what is
+  simulated (Keycloak, cloud KMS, Anthropic advisor, production TSA).
 - `docs/human-gates/`: the three pending human gates and their packs.
   A clean pen test, screen-reader audit, or crypto review closes one
   gate each — none is closed, and closing all three is necessary, not
   sufficient, for real client data.
-- `docs/ROADMAP.md` (status note, 2026-11-27): the v22 rebuild already
-  closed the audit's first milestone (R1/R2/R6 done, R3/R8 partial).
-  Note the 20-repeat run is not near-closed: runs 1–3 are green but run
-  4 shows failures in its partial output (`_coord/repeat-run-4.out`).
+- `docs/ROADMAP.md` (status note, 2026-11-27, updated 2026-11-28): the
+  v22 rebuild already closed the audit's first milestone (R1/R2/R6
+  done, R3/R8 partial — the 20-repeat and ZAP parts of R8 have since
+  closed; only the deterministic double-build re-run remains).
   Judge the fellowship proposal on the remaining work — client
-  coverage to 80%, compose-up + CI on a normal host, the 20-repeat run
-  closed, the simulated four proven live, the human gates run — not on
-  work already done.
+  coverage to 80%, compose-up + first green CI on a normal host, the
+  simulated four proven live, the human gates run — not on work already
+  done.
 
 **Total: about 60–75 minutes of reviewer time, plus build/test run
 time. If you only do three steps, do 1, 3, and 7.**

@@ -9,7 +9,7 @@ public-keys file. No server, database, or network is needed.
 
 Executed by the v22 validator on 2026-11-27 (node 22.21.0, python3 3.12.3).
 All commands run from the tree root
-`aletheia-proofos-commons-v22/`.
+`aletheia-proofos-commons/` (the directory a fresh `git clone` creates).
 
 ## Inputs (all synthetic fixtures already in the tree)
 

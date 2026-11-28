@@ -2,8 +2,8 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No independent penetration test has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human tester).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, tree at `~/workspace/work/v22-build/aletheia-proofos-commons-v22/` (`package.json`: name `aletheia-proofos-commons`, version `22.0.0`, `private: true`, MPL-2.0).
-**Overall verdict on the build:** NOT production-ready, NO-GO — see `docs/VERIFICATION.md` and `docs/LIMITATIONS.md` §1. This brief does not change that verdict. A clean pen test closes only this one Tier B gate; the open Tier A items (A4 client coverage, A6 Trivy **49** CRITICAL/HIGH + `docker compose up` never run, A11 20-repeat in progress) remain open regardless. **A18 (ZAP baseline) closed 2026-11-27** (0 fail, 1 informational warn, 61 pass).
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch (the local working tree is `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`) (`package.json`: name `aletheia-proofos-commons`, version `22.0.0`, `private: true`, MPL-2.0).
+**Overall verdict on the build:** NOT production-ready, NO-GO — see `docs/VERIFICATION.md` and `docs/LIMITATIONS.md` §1. This brief does not change that verdict. A clean pen test closes only this one Tier B gate; the open Tier A items (A4 client coverage, A6 Trivy **49** CRITICAL/HIGH + `docker compose up` never run, A11 20-repeat closed 2026-11-28 (20 clean data points)) remain open regardless. **A18 (ZAP baseline) closed 2026-11-27** (0 fail, 1 informational warn, 61 pass).
 **Predecessor:** `docs/SECURITY_REVIEW_PACK.md` (v21 handoff, also PREPARED ONLY, no human report filed). This brief supersedes it for v22 — read it as background, not as evidence.
 
 ## 1. What this gate is — and is not
@@ -48,7 +48,7 @@ From `docs/THREAT_MODEL.md` ("Not defended"). A successful attack in one of thes
 
 ## 3. Demo environment — how to reach it
 
-**Important: Docker cannot run in this VM.** `docker build` was attempted four ways by the v22 validator and blocked every time by kernel permissions (iptables NAT denied, overlayfs mount invalid argument, "network bridge not found", runc `setns: operation not permitted` — see `BUILD_VALIDATION.json` and `docs/VERIFICATION.md` §4). `docker compose up` has **never run anywhere** (v21 or v22). **Update 2026-11-27:** the container route *did* work in this VM via **Podman** — the main `Dockerfile` built (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB) and the image ran with health/smoke passing; see `START_HERE.md` for the exact Podman route and `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md` §§2, 4, 7. A tester on a normal host should still prefer the Docker/compose route (Option A); a tester in this VM should use the Podman route, not report Docker's failure here as a product finding — it is an environment block, already recorded.
+**Important: Docker cannot run in this VM.** `docker build` was attempted four ways by the v22 validator and blocked every time by kernel permissions (iptables NAT denied, overlayfs mount invalid argument, "network bridge not found", runc `setns: operation not permitted` — see `BUILD_VALIDATION.json` and `docs/VERIFICATION.md` §4). `docker compose up` has **never run anywhere** (v21 or v22). **Update 2026-11-27:** the container route *did* work in this VM via **Podman** — the main `Dockerfile` built (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB) and the image ran with health/smoke passing; see `START_HERE.md` for the exact Podman route and `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md` §§2, 4, 7 (private working directory, not in this repo). A tester on a normal host should still prefer the Docker/compose route (Option A); a tester in this VM should use the Podman route, not report Docker's failure here as a product finding — it is an environment block, already recorded.
 
 ### 3.1 Option A — container route (preferred for fidelity; UNVERIFIED — first-ever run)
 
@@ -172,7 +172,7 @@ Numbered from `docs/SECURITY_REVIEW_PACK.md` ("Highest priority attacks"), updat
 ### 8.1 Where to file
 
 - **Vulnerability (security issue): do NOT open a public issue.** Email the maintainers through the project's published contact (see the repository "Security" tab when published; until publication, report through the Mozilla Fellowship contact for this project) — `docs/SECURITY.md`. Include: what you did step by step, against which version/commit (or image digest); what you expected vs what happened, with logs or output; whether you believe real data is at risk, and how.
-- **Full pen-test report:** file a dated report under `evidence/v22/` (suggested name `evidence/v22/pen-test-<tester>-<date>.md` — the exact filename is the tester's choice; do not overwrite v20/v21 placeholders). The report is the deliverable that closes this gate; until it is filed, the gate stays PENDING.
+- **Full pen-test report:** file a dated report under `evidence/v22/` (directory to be created in the repo when the first report lands) (suggested name `evidence/v22/pen-test-<tester>-<date>.md` — the exact filename is the tester's choice; do not overwrite v20/v21 placeholders). The report is the deliverable that closes this gate; until it is filed, the gate stays PENDING.
 - **Sign-off form (B1):** copy the form below into the report and fill every field. A form is only valid with a named human reviewer, dates, the exact code/image under review, and a finding list (or an explicit "no findings").
 
 ### 8.2 Report format

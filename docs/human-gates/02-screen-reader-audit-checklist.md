@@ -2,9 +2,9 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No human screen-reader audit has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human auditor).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, tree at `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`.
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch (the local working tree is `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`).
 **Predecessor:** `docs/ACCESSIBILITY_AUDIT_CHECKLIST.md` (v20, updated for v21; PREPARED ONLY — NOT RUN). This pack supersedes it for v22: it keeps the v20/v21 flows, adds the v22 UI changes (§2), and turns the checklist into per-item pass/fail criteria with a results table (§6).
-**Automated prerequisite (NOT a substitute):** axe WCAG 2.2 AA, 0 violations on every page at 1280px and 360px, keyboard-only walkthrough PASS, 50 axe runs, 0 violations (`evidence/v21/interface-a11y-v21.log`; walkthrough 14/14, `evidence/v21/walkthrough/interface-walkthrough-v21.log`). That is v21 evidence on the v21 build. The human audit itself is still NOT RUN — axe does not prove a screen-reader user can complete the workflow (`docs/LIMITATIONS.md` §5).
+**Automated prerequisite (NOT a substitute):** axe WCAG 2.2 AA, 0 violations on every page at 1280px and 360px, keyboard-only walkthrough PASS, 50 axe runs, 0 violations (`evidence/v21/interface-a11y-v21.log` (v21 evidence, held back from the public repo — see `README.md`); walkthrough 14/14, `evidence/v21/walkthrough/interface-walkthrough-v21.log`). That is v21 evidence on the v21 build. The human audit itself is still NOT RUN — axe does not prove a screen-reader user can complete the workflow (`docs/LIMITATIONS.md` §5).
 
 ## 1. Who audits, and how
 
@@ -219,7 +219,7 @@ Switch to ES (language switcher in the top bar / sign-in page) and repeat flows 
 
 ## 6. Results table (fill in — one row per flow)
 
-Copy this table into the audit report (`evidence/v22/`, see §8). One row per flow in §5; add rows for individual barriers as needed.
+Copy this table into the audit report (`evidence/v22/` — directory to be created in the repo when the first report lands; see §8). One row per flow in §5; add rows for individual barriers as needed.
 
 | Flow (§) | Screen reader + browser + OS | Result (Pass / Blocker / Major / Minor) | What was announced (verbatim, short) | Barrier (if any): severity + repro steps | Retest after fix |
 |---|---|---|---|---|---|
@@ -250,7 +250,7 @@ Copy this table into the audit report (`evidence/v22/`, see §8). One row per fl
 
 ## 8. Deliverable
 
-A dated, signed report filed under `evidence/v22/` (suggested name `evidence/v22/screen-reader-audit-<auditor>-<date>.md`), naming the auditor, the environment (§1), one row per flow from the table in §6 (pass / barrier with severity and reproduction steps), and a retest for every high/critical (Blocker/Major) finding after the fix. Until that report is filed, the Interface dimension cannot score 10/10 and `docs/LIMITATIONS.md` must keep the audit as NOT RUN.
+A dated, signed report filed under `evidence/v22/` (directory to be created in the repo when the first report lands) (suggested name `evidence/v22/screen-reader-audit-<auditor>-<date>.md`), naming the auditor, the environment (§1), one row per flow from the table in §6 (pass / barrier with severity and reproduction steps), and a retest for every high/critical (Blocker/Major) finding after the fix. Until that report is filed, the Interface dimension cannot score 10/10 and `docs/LIMITATIONS.md` must keep the audit as NOT RUN.
 
 ### B2 sign-off form
 

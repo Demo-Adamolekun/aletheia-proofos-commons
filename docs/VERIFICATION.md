@@ -33,8 +33,7 @@ app layer adds zero), `trivy fs` 0 vulnerabilities; see
 image: 0 FAIL-NEW, 1 informational WARN, 61 PASS
 (`_coord/zap-baseline.json`). `docker compose up` still has **never
 run anywhere**; `docker build` still needs a normal host. The 20-repeat
-run is in progress (runs 1–3 green; run 4 shows failures in partial
-output — test-track owned).
+run closed 2026-11-28 (20 clean data points — see `BUILD_VALIDATION.json`).
 The verdict is unchanged: **NOT production-ready, NO-GO.**
 
 **Added blockers from the v22 baseline audit
@@ -72,6 +71,15 @@ tests pass under bun, PG/CLI paths still unexecuted:**
   0 skipped** (`evidence/v21/full-suite-final-pg.log`).
 
 ## 1. Environment limits (recorded exactly, 2026-11-27)
+
+> **Superseded in part:** the table below describes the phase agents'
+> environment. The validator later installed node 22.21.0, npm 10.9.4,
+> psql + Postgres 16.15, Docker 29.1.3, and softhsm2 2.6.1, and DID run
+> `npm ci`, build, typecheck, lint, the full test suite, and the Python
+> verifier (see the validator addendum below and `BUILD_VALIDATION.json`).
+> Trivy and ZAP also ran later the same day (see the Docker/Trivy/ZAP
+> track addendum). Read the table as a record of the original blockers,
+> not as the current state.
 
 | Tool | Result in this environment |
 |---|---|
@@ -113,27 +121,31 @@ in this environment. Every v22 file was verified by reading only.
 > the 20-repeat run is in progress (runs 1–3 green; run 4 shows
 > failures in partial output). See
 > `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`.
+>
+> **Update 2026-11-28:** the 20-repeat run has since **closed** — 20
+> clean data points, 573 pass / 0 fail each (see `BUILD_VALIDATION.json`).
 
 ## 2. Tier A gate (carried forward from v21, 2026-11-24)
 
 Source: `docs/PRODUCTION_READINESS.md` (the v21 gate) and
-`docs/V21_FINAL_REPORT.md`. Statuses below are v21 statuses; v22
-changed none of them because v22 executed none of the re-verification
-commands.
+`docs/V21_FINAL_REPORT.md`. Statuses below are v21 statuses unless a
+row says "(v22)": v22 has since executed several re-verification
+commands (full suite, mutation, server coverage, client coverage,
+Trivy, ZAP, 20-repeat — see `BUILD_VALIDATION.json`).
 
 | # | Criterion | Status | v21 evidence | Re-verify (v22) |
 |---|---|---|---|---|
 | A1 | Postgres 16 is the system of record; no SQLite gate call sites | DONE (v21) | 536/536 suite on Postgres; 0 real `app.db` call sites in `src/server` | `grep -rn app.db src/server/ --include=*.ts`; `npm test` on Postgres |
 | A2 | Live RFC 3161 TSA token verified (CMS/X.509) | DONE (v21) | 16/16, local openssl TSA only; production TSA NOT RUN | `node scripts/tsa-live-verify.mjs` |
 | A3 | Separate key service; private keys never in app memory | DONE (v21) | Key service 5/5 on SoftHSM2; production guard refuses file keystore | `node --test tests/unit/key-service.test.ts` |
-| A4 | Coverage: server/shared >=90% line / >=80% branch; client >=80% branch | PARTIAL | Server 95.32%/85.45% (Node), 95.58%/83.81% (c8); **client 73.0% line / 65.8% branch — NOT met** | `node scripts/coverage-server.mjs`; client coverage scripts |
-| A5 | Valid mutation re-run >=85% | DONE (v21) | 55/55 killed (100%) | `node scripts/mutation-check.mjs` |
+| A4 | Coverage: server/shared >=90% line / >=80% branch; client >=80% branch | PARTIAL | Server re-run in v22: Node 95.15%/85.11%, c8 95.4%/83.6% (targets met); **client 75.0% branch (973/1297) — NOT met** (65 branches short; v22 line % not quotable) | `node scripts/coverage-server.mjs`; client coverage scripts |
+| A5 | Valid mutation re-run >=85% | DONE (v22) | 55/55 killed (100%) — re-run in v22, ~29.5 min (`BUILD_VALIDATION.json`); v21 evidence `evidence/v21/mutation-report.md` (held back from the public repo) | `node scripts/mutation-check.mjs` |
 | A6 | Docker image built; Trivy/Grype clean; compose deployment test passing | PARTIAL | v22 image built via Podman (not Docker): `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, all 21 build steps; health/smoke passed against the running image. **Trivy 49 CRITICAL/HIGH on the built image** (1 CRITICAL zlib CVE-2023-45853, no bookworm fix; 34 Debian HIGH no bookworm fix; 4 Debian HIGH fixable libpam; 10 Node HIGH bundled npm, not app-reachable) — see `docs/TRIVY_EXCEPTIONS.md`. `docker compose up` NOT RUN anywhere; `docker build` kernel-blocked in this VM | `docker build -t aletheia-proofos-commons:22.0.0 .`; `trivy image aletheia-proofos-commons:22.0.0`; `docker compose up -d` |
 | A7 | PITR + automated restore drill | DONE (v21) | Restore drill PASSED (run 13) | See `docs/runbooks/restore.md` |
 | A8 | DB failover test | DONE (v21) | Failover drill PASSED (run 3, 0 gate decisions lost) | See `docs/runbooks/failover.md` |
 | A9 | Load p95 targets | DONE (v21) | Postgres load, 3 runs, all pass | `node scripts/load-test.mjs --postgres-url <migrator URL>` |
 | A10 | Fault injection failing closed | DONE (v21) | Fail-closed 9/9; tamper rejected by both verifiers | `node --test dist/tests/integration/fail-closed.test.js` |
-| A11 | 20-repeat full-suite run | NOT RUN (in progress, run 4 failing) | Runs 1–3 green (573 pass / 0 fail each). Run 4's partial output shows failures (jobs-pg-gate assertion; proofspine-async timeout) and a repeat run is still executing — test-track owned (`~/workspace/work/v22-build/_coord/repeat-runs.log`, `repeat-run-4.out`). Not closed until 20/20 green. | `npm test` x20 |
+| A11 | 20-repeat full-suite run | DONE (v22) | Closed 2026-11-28: 20 clean data points (573 pass / 0 fail each). Runs 4, 5, 6, 16, 18, 19 needed clean re-runs after invalid runs were root-caused (SIGSTOP freeze artifacts; load flakes; missing opensc/pkcs11-tool env defect, fixed). Raw logs in the private `_coord/` working directory (`repeat-runs.log`, `repeat-run-*.out`), not in this repo. | `npm test` x20 |
 | A12 | Axe re-run on final build: 0 serious/critical; keyboard-only E2E | DONE (v21) | 50 axe runs, 0 violations; walkthrough 14/14 | `node scripts/a11y-check-v21.mjs` |
 | A13 | npm audit clean | DONE (v21) | 0 vulnerabilities (full and --omit=dev) | `npm audit` |
 | A14 | SBOM | DONE (v21, carried) | CycloneDX, 305 components; **not regenerated for the final image** | `trivy image --format cyclonedx` (see §7) |
@@ -142,10 +154,10 @@ commands.
 | A17 | Retention / legal-hold crypto-shredding tested | DONE (v21) | Retention drill PASSED (run 12) | See `docs/runbooks/retention-purge.md` |
 | A18 | OWASP ZAP baseline (or equivalent DAST) | DONE (v22, baseline only) | ZAP baseline ran 2026-11-27 against the running Podman-built v22 image: **0 FAIL-NEW, 1 informational WARN** (rule 10109 "Modern Web Application" — SPA-coverage note, not a vulnerability), **61 PASS**, 6 URLs crawled (`~/workspace/work/v22-build/_coord/zap-baseline.json`, `zap-baseline.html`). Caveat: unauthenticated baseline only; React SPA routes and authenticated flows were not crawled. | `docker run --rm -v $(pwd):/zap/wrk:rw -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8080 -r zap-baseline.html` |
 
-Open Tier A items: **A4** (client coverage), **A6** (Trivy 49 +
-`docker compose up` never run), **A11** (20-repeat in progress, not
-closed). **A18 (ZAP baseline) closed 2026-11-27** (0 fail, 1
-informational warn, 61 pass — unauthenticated baseline only). Tier B
+Open Tier A items: **A4** (client coverage) and **A6** (Trivy 49 on the
+last scanned image + `docker compose up` never run). **A11 (20-repeat)
+closed 2026-11-28** and **A18 (ZAP baseline) closed 2026-11-27**
+(0 fail, 1 informational warn, 61 pass — unauthenticated baseline only). Tier B
 human gates (independent pen test, human screen-reader audit, separate
 human auth/crypto review) are also still open; see
 `docs/PRODUCTION_READINESS.md` Tier B and `docs/SECURITY_REVIEW_PACK.md`.
@@ -187,7 +199,12 @@ Agent D run.
    unchanged by the rename (no dependency was added or removed in
    v22). The output was written to `/tmp`, not committed — see §7.
 
-## 4. What v22 did NOT execute (BLOCKED / NOT RUN)
+## 4. What v22 did NOT execute (BLOCKED / NOT RUN) — and what ran after this table was written
+
+> The Trivy-scan and ZAP-baseline rows below record runs that happened
+> after this section was written (2026-11-27, Docker/Trivy/ZAP track).
+> They are kept here so the before/after is visible; the live status
+> is in §2 and `BUILD_VALIDATION.json`.
 
 | Item | Exact reason |
 |---|---|
@@ -201,7 +218,7 @@ Agent D run.
 | actionlint / yamllint on `.github/workflows/production-ci.yml` | Neither binary exists here; the workflow was validated by reading only |
 | pnpm migration check | No pnpm, no corepack (`command not found`, exit 127 each); see §6 |
 | ZAP baseline | **RAN 2026-11-27** (Docker/Trivy/ZAP track): baseline scan against the running Podman-built image — 0 FAIL-NEW, 1 informational WARN (10109), 61 PASS. See A18. |
-| 20-repeat suite run | Runs 1–3 green; run 4 shows failures in partial output and a repeat run is still executing (test-track owned). Not closed. |
+| 20-repeat suite run | Closed 2026-11-28 (20 clean data points — see `BUILD_VALIDATION.json`). |
 
 ## 5. v22 changes that need execution on a normal host (in order)
 
@@ -212,7 +229,7 @@ Agent D run.
 5. `docker compose up -d --build` + `curl -fsS http://127.0.0.1:8080/api/health` — first ever compose-up of this repo on a normal host; record the log. **Still NOT RUN anywhere** (2026-11-27). Health/smoke ran instead against the Podman-built image by hand.
 6. `trivy image aletheia-proofos-commons:22.0.0` — fresh scan; the CI gate fails on any unresolved CRITICAL/HIGH, so expect failure until the base image is updated or findings are excepted with a written reason. **Update 2026-11-27: ran** — 49 CRITICAL/HIGH on the built image; exceptions written in `docs/TRIVY_EXCEPTIONS.md`; the gate still fails.
 7. `npm run db:migrate` against a scratch Postgres (roles from `migrations/pg/roles.sql`, two passes) — first execution of the new script.
-8. Push to GitHub and watch `.github/workflows/production-ci.yml` run green — it has never run anywhere.
+8. Push to GitHub and watch `.github/workflows/production-ci.yml` run green — pushed 2026-11-28; CI runs #1 and #6 both failed (no green run yet; fixes in progress).
 
 ## 6. Package-manager decision (npm kept; pnpm NOT adopted)
 
@@ -233,7 +250,7 @@ on npm + the committed `package-lock.json`; `npm ci
 - **CycloneDX SBOM: NOT RUN for v22.** It requires `npx
   @cyclonedx/cyclonedx-npm` (needs node + network); neither is
   available here. The v21 CycloneDX SBOM (305 components,
-  `evidence/v21/sbom.cyclonedx.json`) is carried forward, not
+  `evidence/v21/sbom.cyclonedx.json` (held back from the public repo — no `evidence/v21/` is in this repo; see the evidence note in `README.md`)) is carried forward, not
   regenerated. Procedure on a normal host:
   `npx -y @cyclonedx/cyclonedx-npm@7 --output-file sbom.cdx.json --output-reproducible`
   (also a step in `.github/workflows/production-ci.yml`).

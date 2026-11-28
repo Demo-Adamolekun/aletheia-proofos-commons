@@ -2,6 +2,22 @@
 
 **Status as of 27 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
 (NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
+
+**Evidence in this repo.** The public repo carries the text and the
+small evidence sets only: `evidence/v19/conformance/` (102 files),
+`evidence/v20/` (35 files), and `evidence/v18/` (the two JSONs the v19
+tests read). The v21 and v22 evidence dumps (`evidence/v21/`,
+`evidence/v22/`) and the `_coord/` run logs are held back from the
+public repo (size) and live in the private working tree. Any citation
+in these docs to `evidence/v21/`, `evidence/v22/`, or `_coord/`
+therefore cannot be checked from this repo alone — the executed
+results are recorded in
+[`BUILD_VALIDATION.json`](BUILD_VALIDATION.json), and the underlying
+logs are available on request. The 14 binary TSA fixtures
+(`tests/fixtures/tsa/*.der`, `*.tsr`) are likewise not committed as
+binaries, but they ARE in this repo as base64 text (`*.b64`) and are
+regenerated with SHA-256 verification on every build
+(`scripts/decode-tsa-fixtures.mjs`, called first by `scripts/build.mjs`).
 v22 is the security-hardening rebuild of the v21 codebase (see
 [docs/V21_BASELINE_AUDIT.md](docs/V21_BASELINE_AUDIT.md) for the v21
 baseline and [V21_TO_V22_ENGINEERING_AUDIT.md](V21_TO_V22_ENGINEERING_AUDIT.md)
@@ -44,8 +60,10 @@ by `seed-demo`, ARIA tabs / manifest preview / Verify status distinctions,
 and rewritten deployment/CI/governance docs (83-route API reference,
 41-table data model, `production-ci.yml`, `.devcontainer`).
 
-**What v22 did NOT close.** Client coverage is still 73.0% line /
-65.8% branch (target 80% NOT met); Trivy lists **49 CRITICAL/HIGH**
+**What v22 did NOT close.** Client coverage is **75.0% branch
+(973/1297)** in the v22 re-measurement (target 80% NOT met — 65
+branches short; the v22 line % is not quotable from the 7-input
+converter merge); Trivy lists **49 CRITICAL/HIGH**
 on the built v22 image (was 48 in v21; +1 libzstd HIGH), freshly
 scanned 2026-11-27 with Trivy 0.76.2 — see `docs/TRIVY_EXCEPTIONS.md`
 for the per-finding exceptions; `docker compose up` has still never
@@ -54,8 +72,8 @@ same Dockerfile **was** built via Podman (image
 `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB) and the
 image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
 that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
-suite run is in progress (runs 1–3 green; run 4 shows failures in
-partial output — test-track owned); no CI run exists. Typecheck, the build, the full suite, and
+suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
+each — see `BUILD_VALIDATION.json`). GitHub CI has run twice (runs #1 and #6, both failed; no green run yet — fixes in progress). Typecheck, the build, the full suite, and
 the Postgres tests DID run and pass on this host during validation
 (see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
 up` and CI must still pass on a normal host before any production

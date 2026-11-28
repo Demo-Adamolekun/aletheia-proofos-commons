@@ -87,20 +87,21 @@ verify-chains (D2), key rotation, revocation, and backup
   conditions. CI fails on any unresolved CRITICAL/HIGH — expect it to
   fail until the base image is updated or the exceptions are formally
   accepted.
-- **GitHub CI has never run.** No git remote exists in this tree. The
-  v22 workflow was validated by reading only.
+- **GitHub CI has run twice and failed; no green run yet.** The repo is
+  public at `github.com/ewhisktennesse/aletheia-proofos-commons`
+  (main branch); runs #1 and #6 both failed. The v22 workflow was
+  validated by reading only before the first run; fixes for the run #6
+  failures are in progress.
 - **Systemd unit and Caddy example: validated by lint/YAML parse
   only — never run.**
 - **No in-app Postgres backup path.** `aletheia backup` fails closed
   with `pg_dump` instructions by design; backup depends entirely on
   operator runbooks (which exist and were exercised in drills).
-- **20-repeat suite run: in progress, not closed — and run 4 is not
-  clean.** Runs 1–3 are green (573 pass / 0 fail each). Run 4's
-  partial output (`_coord/repeat-run-4.out`) shows failures — a
-  jobs-pg-gate assertion failure and a proofspine-async timeout — and
-  a repeat run is still executing (test-track owned — see
-  `~/workspace/work/v22-build/_coord/repeat-runs.log`). Do not treat
-  A11 as near-closed. **ZAP baseline:
+- **20-repeat suite run: CLOSED 2026-11-28 (A11 done).** 20 clean data
+  points (573 pass / 0 fail each; runs 4, 5, 6, 16, 18, 19 needed
+  clean re-runs after invalid runs were root-caused — see
+  `BUILD_VALIDATION.json`). Raw logs are in the private `_coord/`
+  working directory, not in this repo. **ZAP baseline:
   RAN 2026-11-27** against the running Podman-built v22 image: 0
   FAIL-NEW, 1 informational WARN (rule 10109 "Modern Web Application",
   an SPA-coverage note, not a vulnerability), 61 PASS, 6 URLs crawled —
@@ -114,14 +115,17 @@ verify-chains (D2), key rotation, revocation, and backup
 
 ## 5. Coverage and interface gaps
 
-- **Client coverage 73.0% line / 65.8% branch vs the 80% target**
-  (server/shared passes both tools). ~427 more covered branch paths
-  needed. Worst web files: `Audit.tsx` (~37.5% line), `Matter.tsx`
-  (53.4% line, up from 21.7%).
-- **Admin e2e NOT green.** `tests/e2e/v21-client-admin.e2e.mjs`
-  fails at the final voluntary-password-change sign-in; Verify and
-  Audit sections never reached. The 14/14 walkthrough does not cover
-  this path.
+- **Client coverage 75.0% branch (973/1297) vs the 80% target**
+  (server/shared passes both tools). 65 more covered branch paths
+  needed. (The 73.0% line / 65.8% branch figures are the v21
+  measurement; the v22 line % is not quotable from the 7-input
+  converter merge.) Worst web files: `Audit.tsx` (~37.5% line),
+  `Matter.tsx` (53.4% line, up from 21.7%).
+- **Admin e2e green in the PG-mode harness, not in a browser.** `tests/e2e/v21-client-admin.e2e.mjs`
+  runs 27 steps green with 0 console errors (six latent failures
+  root-caused and fixed — see `BUILD_VALIDATION.json`); the licensing
+  slice also passed. Playwright multibrowser e2e is still NOT RUN
+  (no browsers). The 14/14 walkthrough does not cover this path.
 - **Multibrowser not re-proven in v21.** Chromium/Firefox/WebKit
   14/14 is v20 evidence. The WebKit CSP console gate flaked once in
   v20 (2 clean re-runs); root cause undetermined.

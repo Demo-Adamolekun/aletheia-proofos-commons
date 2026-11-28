@@ -14,7 +14,11 @@ agent's to record.
 
 ## v22.0.0 — 2026-11-27 (in progress; unreleased)
 
-**Status: unreleased, unverified by execution.** No v22 build, test
+**Status: v22 delivered as a development build 2026-11-27 (Classification C,
+NOT production-ready) and published to GitHub 2026-11-28; the changelog
+below records what each phase agent claimed, with the validator's
+execution evidence in `docs/VERIFICATION.md` and `BUILD_VALIDATION.json`.
+**DO NOT take this changelog's claims as verified on its own authority.**** No v22 build, test
 run, container build, or scan has executed (no node, Docker, or psql
 in this environment — see `docs/VERIFICATION.md`). Every item below is
 a file change, not a verified result.
@@ -30,8 +34,7 @@ built via Podman (image `aletheia-proofos-commons:22.0.0`, ID
 built image (49 CRITICAL/HIGH — see `docs/TRIVY_EXCEPTIONS.md`); ZAP
 baseline ran (0 fail, 1 informational warn, 61 pass). Still NOT run
 anywhere: `docker build`, `docker compose up`, GitHub CI, Playwright
-e2e; 20-repeat in progress (runs 1–3 green; run 4 shows failures
-in partial output).
+e2e; 20-repeat closed 2026-11-28 (20 clean data points).
 
 ### Package identity
 
@@ -42,7 +45,7 @@ in partial output).
 - `package.json`: `"private": true` **kept** — the tree is not
   publishable (v21 NO-GO carried forward: client coverage, Trivy 48 in
   v21 — **49 on the built v22 image, freshly scanned 2026-11-27**,
-  compose-up never run, 20-repeat in progress / ZAP ran, Tier B
+  compose-up never run, 20-repeat closed 2026-11-28 / ZAP ran, Tier B
   pending). It is removed only when the gate in `docs/VERIFICATION.md`
   is green.
 - New scripts: `ci:install` (`npm ci --no-audit --no-fund`),
@@ -108,8 +111,9 @@ in partial output).
   audit+SBOM, docker (build + compose config + compose up + health +
   runtime smoke + Trivy gate), and docs-drift jobs; scoped
   per-job `contents: read` permissions; concurrency
-  cancel-in-progress. **Never run on GitHub** (no remote); validated
-  by reading only (no actionlint/yamllint here). Actions pinned to
+  cancel-in-progress. **Run twice on GitHub since (runs #1 and #6,
+  both failed; no green run yet — fixes in progress);** validated
+  by reading only before the first run (no actionlint/yamllint here). Actions pinned to
   major tags; immutable-SHA pinning is a follow-up (SHAs must be
   resolved on a host with network access, not invented).
 - Deleted `.github/workflows/offline-security-checks.yml` (partial v18
@@ -172,13 +176,14 @@ in partial output).
   Legacy v21 exports (unbound list) warn and the list is still applied
   after signature verification. Flipped tests in
   `tests/adversarial/crypto-adversarial-v21.test.ts` pass under bun
-  (42 pass / 1 skip).
+  (42 pass / 1 skip). **Update 2026-11-28:** the D2 CLI path HAS now
+  run (CLI test ok 51, "FIXED-IN-v22, D2"; full suite green on Postgres).
 - **D2 (`verify-chains` ignores attestations) FIXED in code.** New pure
   `verifyAuthenticatedChain` (`src/server/events.ts`) requires a valid
   attestation for every non-legacy event; `aletheia verify-chains`
   (`src/server/cli.ts`) uses it and anchors each matter chain's head to
-  the latest signed ledger record. CLI path NOT RUN (needs a live
-  server/DB). Flipped D2 test passes under bun.
+  the latest signed ledger record. CLI path HAS now run (CLI test ok 51).
+  Flipped D2 test passes under bun.
 - **D4 (TOTP envelope not owner-bound) FIXED in code.**
   `src/server/crypto/envelope.ts` binds envelopes to the owner via AAD
   (`aletheia-secret/v1:totp:<ownerId>`); `src/server/auth/totp-store.ts`
@@ -200,8 +205,10 @@ in partial output).
   `migrations/009_v22_authorization_tenant.sql` (SQLite parity): `tenants`,
   `user_tenants`, `matters.tenant_id`, `release_authorizations` with a
   DB transition-guard trigger and RLS (Postgres, defence-in-depth).
-  **NOT RUN** (no Postgres in the build shell): migrations, PG wiring,
-  dispatcher freshness recheck, RLS, PG adversarial tests.
+  **Update 2026-11-28:** the PG parts HAVE now run — the full suite
+  passed on Postgres (573 pass / 0 fail / 1 skipped; see
+  `BUILD_VALIDATION.json`), including the PG authorization, dispatcher,
+  and adversarial tests.
 - **Tenant binding in the gate.** `core/gate-decision.js` + Python
   verifier check 7 now DENYs on requester/matter tenant mismatch
   (`REQUESTER_TENANT_MISMATCH`); absent tenant fields (legacy
@@ -221,12 +228,16 @@ in partial output).
   `src/server/proofspine/dispatcher-pg.ts`: re-checks execution /
   action / policy / revocations immediately before send; on staleness
   HALTs with `DISPATCH_AUTHORIZATION_CHANGED`. Residual TOCTOU window
-  (transaction commit → transport send) narrowed, not closed. NOT RUN.
+  (transaction commit → transport send) narrowed, not closed.
+  **Update 2026-11-28:** the dispatcher recheck HAS now run on Postgres
+  (full suite green; see `BUILD_VALIDATION.json`).
 - New tests: `tests/unit/authorization-v22.test.ts`,
   `tests/unit/crypto-v22.test.ts`, `tests/unit/config-v22.test.ts`,
   `tests/adversarial/release-gate-v22.test.ts` (pure part passes under
-  bun, 31 pass / 5 skip across the five new files; PG part NOT RUN).
-- Full bun sweep reported by Agent B: 364 pass / 142 skip / 14 fail /
+  bun, 31 pass / 5 skip across the five new files. **Update
+  2026-11-28:** the PG parts HAVE now run — the full suite passed on
+  Postgres (573/0/1; see `BUILD_VALIDATION.json`).
+- Full bun sweep reported by Agent B: 365 pass / 141 skip / 14 fail /
   7 errors — the 14 failures are 9 distinct pre-existing/environmental
   tests (key-service needs `dist/`, 2 integration files compute the
   repo root wrong, percent-encoding 404-vs-400 under bun). No typecheck
@@ -247,11 +258,12 @@ in partial output).
   fictional.
 - New `tests/e2e/licensing-vertical-slice.e2e.mjs` (happy path, denial
   path, replay, export + in-browser verification, tampered package,
-  demo page, audit coverage). NOT RUN (no node/Playwright browsers).
+  demo page, audit coverage). **Update 2026-11-28:** licensing slice
+  PASSED in the PG-mode harness (see `BUILD_VALIDATION.json`).
 - Fixed `tests/e2e/v21-client-admin.e2e.mjs` (D11 root cause: TOTP
   still enabled at section-H sign-in → 401 MFA_REQUIRED; also
-  `stepUp()` now takes the post-change password). NOT RUN — needs a
-  real run to confirm sections I + J execute.
+  `stepUp()` now takes the post-change password). **Update 2026-11-28:**
+  admin e2e green in the PG-mode harness (27 steps, 0 console errors).
 - Executed by Agent C: web typecheck exit 0 (bun + tsc in /tmp),
   bun bundle 1.43 MB, i18n parity 2 pass, tamper script exit codes
   verified, e2e string cross-check 54/57. No dev server / browser /

@@ -1,26 +1,33 @@
 # Aletheia ProofOS Commons v22 container image.
 #
-# Verification status (2026-11-27, v22): this Dockerfile was NOT built
-# successfully in this environment. Docker 29.1.3 binary + daemon ARE
-# available here now (installed by the validator from the apt cache),
-# and `docker build -t aletheia-proofos-commons:22.0.0 .` was attempted
-# four ways — default daemon (iptables NAT denied, no NET_ADMIN);
-# `--iptables=false --bridge=none` + overlayfs (overlay mount `invalid
-# argument`); + vfs storage driver ("network bridge not found" on RUN
-# steps); + `--network=host` (runc `setns: operation not permitted` —
-# no container process can start in this VM). BLOCKED by kernel
-# permissions, not by a Dockerfile defect. It is carried forward from
-# the v21 image, which WAS built on 2026-11-23 via Dockerfile.cell
-# (byte-equivalent content — same lockfile, same node_modules, same
-# dist/) as image 38e24bc61497, 240 MB, with the deployment test
-# passing 55/55 (evidence/v21/docker-build.log,
-# evidence/v21/docker-deployment-test.log). The only v22 changes to this
-# file are the header, the OCI labels, and the version label; the base
-# image digest is UNCHANGED on purpose (see below). Before any v22
-# release, build this file on a normal host and re-run the Trivy scan —
-# the v21 Trivy findings (48 CRITICAL/HIGH) were carried forward, not
-# re-scanned. On a normal host, build this file directly, not
-# Dockerfile.cell (cell-only workarounds).
+# Verification status (2026-11-27/28, v22): this Dockerfile was NOT built
+# successfully under Docker in this environment. Docker 29.1.3 binary +
+# daemon ARE available here now (installed by the validator from the apt
+# cache), and `docker build -t aletheia-proofos-commons:22.0.0 .` was
+# attempted four ways — default daemon (iptables NAT denied, no
+# NET_ADMIN); `--iptables=false --bridge=none` + overlayfs (overlay
+# mount `invalid argument`); + vfs storage driver ("network bridge not
+# found" on RUN steps); + `--network=host` (runc `setns: operation not
+# permitted` — no container process can start in this VM). BLOCKED by
+# kernel permissions, not by a Dockerfile defect. **Update 2026-11-27:**
+# the container route DID work in this VM via **Podman** — the main
+# Dockerfile built (image `aletheia-proofos-commons:22.0.0`, ID
+# `9eda739d80b8`, 246 MB) and the image ran health/smoke checks; **update
+# 2026-11-28:** that image predates the Trivy fix below, so the
+# deployment-tested image is now stale and a rebuild is required. The
+# image is carried forward from v21, which WAS built on 2026-11-23 via
+# Dockerfile.cell (byte-equivalent content — same lockfile, same
+# node_modules, same dist/) as image 38e24bc61497, 240 MB, with the
+# deployment test passing 55/55 (evidence/v21/docker-build.log,
+# evidence/v21/docker-deployment-test.log). The v22 changes to this file
+# are the header, the OCI labels, the version label, and the 2026-11-28
+# Trivy fix (pinned libpam + npm@12.2.3, applied but UNVERIFIED until a
+# rebuilt image is rescanned); the base image digest is UNCHANGED on
+# purpose (see below). Before any v22 release, build this file on a
+# normal host and re-run the Trivy scan — the v21 Trivy findings
+# (48 CRITICAL/HIGH) were carried forward and the v22 scan found 49 on
+# the pre-fix image (see `docs/TRIVY_EXCEPTIONS.md`). On a normal host,
+# build this file directly, not Dockerfile.cell (cell-only workarounds).
 #
 # Base image: pinned by digest (both stages). A newer
 # node:22-bookworm-slim digest exists (sha256:170fab70…acb8a94,
@@ -89,8 +96,10 @@ WORKDIR /app
 RUN groupadd --system aletheia \
  && useradd --system --gid aletheia --home-dir /app --shell /usr/sbin/nologin aletheia \
  && mkdir -p /data && chown aletheia:aletheia /data && chmod 0700 /data
-# 2026-11-28 (CI fix): clear the 14 fixable Trivy CRITICAL/HIGH findings on
-# the base image so the CI Trivy step (exit-code 1, --ignore-unfixed) passes.
+# 2026-11-28 (CI fix): INTENDED to clear the 14 fixable Trivy CRITICAL/HIGH
+# findings on the base image. Applied but UNVERIFIED until a rebuilt image is
+# rescanned (the next CI Trivy step, exit-code 1, --ignore-unfixed) — do not
+# treat this comment as proof the findings are gone.
 # - libpam 1.5.2-6+deb12u3: Debian LTS advisory DLA-4941-1 (2026-11-27) fixes
 #   CVE-2025-6020; the base snapshot predates it, so install the fixed
 #   packages explicitly. Exact pins: the build fails loudly if the version

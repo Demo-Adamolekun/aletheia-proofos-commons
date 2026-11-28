@@ -11,6 +11,12 @@ data/
 # Test-fixture certificates are public test data, not secrets;
 # keep them so a fresh clone can run the TSA tests.
 !tests/fixtures/tsa/*.pem
+# Binary CMS TSA fixtures are generated at build time from the committed
+# base64 text in tests/fixtures/tsa/*.b64 (scripts/decode-tsa-fixtures.mjs,
+# called first by scripts/build.mjs). Never commit the decoded binaries:
+# the text-only push path cannot carry them, and the .b64 is authoritative.
+tests/fixtures/tsa/*.der
+tests/fixtures/tsa/*.tsr
 keys/
 deliveries/
 # Cell Docker build input (285 MB npm-cache tarball, not part of the product).

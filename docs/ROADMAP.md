@@ -25,7 +25,7 @@ closed, PG suite green), **R6** (`seed-demo` production guard) are
 **done**; **R3 is partial** (main `Dockerfile` built via Podman, fresh
 Trivy scan 49 findings with written exceptions; `docker compose up`
 still never ran); **R8 is partial** (ZAP baseline ran: 0 fail, 1
-informational warn, 61 pass; 20-repeat in progress, runs 1–3 green).
+informational warn, 61 pass; 20-repeat closed 2026-11-28, 20/20 clean).
 A fellowship plan built from this file should start from that state,
 not re-fund R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
 
@@ -37,15 +37,15 @@ not re-fund R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
 | R2 | Close auth scope gaps D5–D8: step-up on finalize/ACL/retention/legal-hold/TOTP disable; revoke prior sessions on login; reject OIDC tokens omitting `email_verified`; consent-revoke authorship | Guaranteed | Existing auth modules; pinning tests already exist |
 | R3 | Build the main `Dockerfile` + run `docker compose up` on a normal host; fresh Trivy scan; record the log as v22 evidence | Guaranteed | A normal Docker host (outside this VM) |
 | R4 | Regenerate the evidence matrix from the final v22 tree; fix the generator so slice-scoped NOT RUN rows cannot masquerade as project state (audit B7) | Guaranteed | `scripts/generate-evidence-matrix.mjs` |
-| R5 | First green GitHub CI run of `.github/workflows/production-ci.yml` (it has never run) | Guaranteed | A git remote + connected runner |
+| R5 | First green GitHub CI run of `.github/workflows/production-ci.yml` (it has run twice — runs #1 and #6 — and failed; the work is fixing those failures) | Guaranteed | The public repo + connected runner |
 | R6 | `seed-demo` production guard (audit D15): refuse to run when the target is not a demo database, or require an explicit flag | Guaranteed | CLI change + test |
 
 ## Months 4–6: proof, not prose
 
 | # | Item | Class | Depends on |
 |---|---|---|---|
-| R7 | Client coverage 65.8% → 80% branch (worst files: `Audit.tsx`, `Matter.tsx`); admin e2e green through the password-change sign-in | Guaranteed | Test-writing effort; no design change |
-| R8 | 20-repeat suite run green; ZAP baseline run; deterministic double build re-run in v22 scope | Guaranteed | Runner time (~70 min for 20-repeat); ZAP availability |
+| R7 | Client coverage 75.0% → 80% branch (worst files: `Audit.tsx`, `Matter.tsx`) | Guaranteed | Test-writing effort; no design change |
+| R8 | 20-repeat suite run green (closed 2026-11-28); ZAP baseline run (closed 2026-11-27); deterministic double build re-run in v22 scope | Guaranteed | Runner time; ZAP availability |
 | R9 | Re-verification sweep (audit B8): real Keycloak login, multibrowser e2e, knip/depcruise, password-reset, Mailpit/TLS-SMTP — or explicitly downgrade each claim to "v20 evidence, not re-verified" | Guaranteed | Live Keycloak + browsers on the host |
 | R10 | Tier B packs executed: independent pen test, human screen-reader audit, separate human auth/crypto review (or a dated plan with named reviewers) | Aspirational | Independent humans; outside our control |
 | R11 | Move the auth-adversarial and e2e suites to Postgres mode (or mark SQLite-mode results as non-production evidence) — audit D28 | Guaranteed | Test-harness work |
