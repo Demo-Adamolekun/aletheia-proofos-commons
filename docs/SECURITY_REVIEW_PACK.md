@@ -101,9 +101,9 @@ database/keys generated from the application's CLI. Record the exact
 environment (Node, Postgres, Keycloak if used, Docker, browsers, OS) with
 versions in the report — see `docs/ENVIRONMENT.md` for the format. The
 v21 interface slice ran on Node v22.13.0
-(`~/workspace/work/v21-build/tools/node-v22.13.0-linux-x64/bin/node`),
+(local toolchain installation),
 PostgreSQL 16.15, and the cached Playwright browsers
-(chromium-1243, firefox-1543, webkit-2359); Docker cannot run in this VM
+(chromium-1243, firefox-1543, webkit-2359); Docker cannot run in the validation environment
 at all (re-checked 2026-11-23, `evidence/v21/docker-status-v21.log`), so
 any container-based part of the assessment needs a host with real
 namespace/cgroup privileges. Never use production client data or

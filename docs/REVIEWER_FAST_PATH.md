@@ -11,13 +11,12 @@ here, the step wins — report the drift.
 
 Working directory for all commands: the tree root
 `aletheia-proofos-commons/` (the directory a fresh `git clone` creates;
-paths below are relative to it unless
-marked `_coord`, which is `~/workspace/work/v22-build/_coord/`).
+paths below are relative to it).
 
-> **What is not in this repo.** The `_coord/` logs, `evidence/v21/`,
+> **What is not in this repo.** The validation run logs, `evidence/v21/`,
 > and `evidence/v22/` are held back (see `README.md`). Steps below
-> that cite them tell you the recorded result; you cannot re-read
-> those files from the clone. The binary TSA fixtures are in the repo
+> that cite them state the recorded result; those files cannot be re-read
+> from the clone. The binary TSA fixtures are in the repo
 > as base64 text (`tests/fixtures/tsa/*.b64`) and decode at build time.
 
 ## 1. Read the verdict (5 minutes)
@@ -93,7 +92,7 @@ run it separately after `migrations/pg/roles.sql` pass 2 — expected
 `node --test dist/tests/adversarial/` — the D5 finalize step-up test
 ("FIXED-IN-v22 (D5)") and the D2 verify-chains CLI test (ok 51,
 "FIXED-IN-v22, D2") are the direct checks that the v21 audit defects
-are actually fixed. Do not run `npm run validate` as a single command
+are actually fixed. `npm run validate` was not run as a single command
 and call it a re-run of the validator: the validator ran its
 components individually, and that is what `BUILD_VALIDATION.json`
 records.
@@ -107,19 +106,18 @@ records.
 docker build -t aletheia-proofos-commons:22.0.0 .
 ```
 
-**In this VM, Docker is kernel-blocked** (iptables NAT denied, overlay
+**In the validation environment, Docker is kernel-blocked** (iptables NAT denied, overlay
 mount invalid argument, "network bridge not found", runc `setns:
 operation not permitted` — 4 attempts, all reproduced; see
-`docs/VERIFICATION.md` §4). The Podman route below DID run in this VM
-(exact command from `_coord/podman-build-ca.log`, exit 0, ~5.5 min) —
-but its `--root`/`--runroot` paths and the CA mount are specific to
-this VM and cannot be re-run from the public repo.
+`docs/VERIFICATION.md` §4). The Podman route below did run in that environment
+(exit 0, ~5.5 min) — but its `--root`/`--runroot` paths and the CA mount are specific to
+that environment and cannot be re-run from the public repo as written.
 
 ```sh
-podman --root /home/hatch/workspace/work/v22-build/_coord/pvfs \
-  --runroot /home/hatch/workspace/work/v22-build/_coord/pvfr \
+podman --root <podman-root> \
+  --runroot <podman-runroot> \
   --storage-driver=vfs --cgroup-manager=cgroupfs build --network=host \
-  -v /run/hatch/egress-tls/ca-bundle.pem:/etc/ssl/certs/egress-ca.pem:ro \
+  -v <ca-bundle.pem>:/etc/ssl/certs/egress-ca.pem:ro \
   --env NODE_EXTRA_CA_CERTS=/etc/ssl/certs/egress-ca.pem \
   --unsetenv NODE_EXTRA_CA_CERTS \
   -t aletheia-proofos-commons:22.0.0 .
@@ -132,7 +130,7 @@ build steps completed. **That image ID no longer applies:** the
 stage, so a fresh build of the current Dockerfile produces a different
 image ID — read the ID, size, and step count from your own build log
 (or from the next CI Docker run) instead of expecting `9eda739d80b8`.
-The CA mount is VM-specific (TLS-intercepting egress proxy) and
+The CA mount is specific to the validation environment (TLS-intercepting egress proxy) and
 build-time only; `--unsetenv` keeps it out of the final image config.
 Podman builds OCI format, so the Dockerfile `HEALTHCHECK` is dropped (a
 `docker build` would preserve it). **Neither route proves
@@ -140,9 +138,9 @@ Podman builds OCI format, so the Dockerfile `HEALTHCHECK` is dropped (a
 
 ## 6. Run the image and smoke-test it (5 minutes)
 
-The executed run is scripted at `_coord/run-v22-app.sh` /
-`_coord/smoke-v22.sh` (host network, host SoftHSM2 key service,
-scratch Postgres DB; secrets generated per run, not in the tree).
+The executed run used a host network, a host SoftHSM2 key service, and a
+scratch Postgres DB, with secrets generated per run (not in the tree).
+The run scripts are retained by the maintainer and are not in this repo.
 Minimum manual check against a running instance:
 
 ```sh
@@ -159,15 +157,13 @@ curl -fsS http://127.0.0.1:8080/downloads/aletheia-verify.mjs -o /dev/null -w "%
 # not the 5 KB repo file verifier/aletheia-verify.mjs)
 ```
 
-(The scripted run (`_coord/run-v22-app.sh`, `_coord/smoke-v22.sh`) lives in the
-private `_coord/` directory, not in this repo — the `curl` checks above are the
-reproducible part.)
+(The `curl` checks above are the reproducible part of that run.)
 
 ## 7. Re-run Trivy and compare with the exceptions document (5 minutes)
 
-Re-scan a freshly built image (Trivy 0.76.2 or later; the binary and
-the pre-fix image tar live in the private `_coord/` directory and are
-not in this repo, so use your own Trivy install):
+Re-scan a freshly built image (Trivy 0.76.2 or later; use your own Trivy install — the
+binary and the pre-fix image tar used for the recorded scan are retained by the maintainer
+and are not in this repo):
 
 ```sh
 trivy image --scanners vuln --severity CRITICAL,HIGH --format json \
@@ -176,10 +172,9 @@ trivy image --scanners vuln --severity CRITICAL,HIGH --format json \
 
 Recorded baseline (pre-fix image, 2026-11-27): **49 CRITICAL/HIGH
 (1 CRITICAL + 48 HIGH)**, app layer adds zero findings — see
-`_coord/trivy-image-v22-built.json` (private) and
 `docs/TRIVY_EXCEPTIONS.md` (one row per finding, with the exposure
-assessment and the close condition). **Do not expect 49 from a
-post-fix rebuild:** the 2026-11-28 Dockerfile fix (pinned libpam
+assessment and the close condition; the raw scan output is retained by the maintainer). A
+post-fix rebuild is not expected to report 49: the 2026-11-28 Dockerfile fix (pinned libpam
 `1.5.2-6+deb12u3` + `npm@12.2.3`) is intended to clear the 14 fixable
 findings, which would leave 35 — but that is **applied but
 UNVERIFIED** until a rebuilt image is rescanned (the next CI Trivy
@@ -190,16 +185,16 @@ withdrawn — report it privately per `docs/SECURITY.md`.
 
 ## 8. Check the ZAP result — or re-run it (5 minutes to read, ~10 to re-run)
 
-Read `_coord/zap-baseline.json` (and `zap-baseline.html`) — in the private
-`_coord/` directory, not in this repo; the recorded result is summarised here.
+The recorded result is summarised here; the full ZAP report is retained by the maintainer
+and is not in this repo.
 Expected: **FAIL-NEW: 0, WARN-NEW: 1, PASS: 61, 6 URLs crawled**. The
 single warning is rule 10109 "Modern Web Application" (Informational)
 — an SPA-coverage note, not a vulnerability. Caveat, stated in the
 report: unauthenticated baseline only; React SPA routes and
 authenticated flows were not crawled. To re-run (needs the app from
 step 6 running on :8080 and a ZAP JVM that prefers IPv4 — the
-`_coord/zap-home/.ZAP/.ZAP_JVM.properties` workaround is documented in
-`_coord/blocker-docker-trivy-zap-log.md` §8):
+a ZAP JVM property forces IPv4 (the validation run needed this because the ZAP JVM
+preferred IPv6 on that host):
 
 ```sh
 podman run --rm --network=host --http-proxy=false -u 0 \

@@ -60,7 +60,7 @@ verify-chains (D2), key rotation, revocation, and backup
   and run by hand via Podman instead (see next bullet), which proves
   the Dockerfile and the image, not compose.
 - **The main `Dockerfile` has now been built — via Podman, not Docker.**
-  `docker build` is kernel-blocked in this VM (4 attempts, all denied:
+  `docker build` is kernel-blocked in the validation environment (4 attempts, all denied:
   iptables NAT, overlay mount, "network bridge not found", runc
   `setns: operation not permitted`). The same Dockerfile built
   successfully under Podman 4.9.3 (crun + vfs + cgroupfs + host
@@ -68,8 +68,7 @@ verify-chains (D2), key rotation, revocation, and backup
   `9eda739d80b88a880e9df03ab9938d7c22337e063117578e8dc43327311dc402`,
   246 MB, all 21 build steps completed; the image was started, health /
   smoke checks passed, and a ZAP baseline ran against it
-  (`~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`
-  §§2, 4, 7–8). Caveat: Podman builds OCI format, so the Dockerfile
+  (see `docs/VERIFICATION.md` §4). Caveat: Podman builds OCI format, so the Dockerfile
   `HEALTHCHECK` is dropped from this image (a `docker build` would
   preserve it); the app still exposes `/api/health`. `docker build`
   and `docker compose up` themselves still need a normal host.
@@ -100,15 +99,13 @@ verify-chains (D2), key rotation, revocation, and backup
 - **20-repeat suite run: CLOSED 2026-11-28 (A11 done).** 20 clean data
   points (573 pass / 0 fail each; runs 4, 5, 6, 16, 18, 19 needed
   clean re-runs after invalid runs were root-caused — see
-  `BUILD_VALIDATION.json`). Raw logs are in the private `_coord/`
-  working directory, not in this repo. **ZAP baseline:
+  `BUILD_VALIDATION.json`). Raw logs are not in this repo. **ZAP baseline:
   RAN 2026-11-27** against the running Podman-built v22 image: 0
   FAIL-NEW, 1 informational WARN (rule 10109 "Modern Web Application",
   an SPA-coverage note, not a vulnerability), 61 PASS, 6 URLs crawled —
   unauthenticated baseline only; React SPA routes and authenticated
   flows were not crawled
-  (`~/workspace/work/v22-build/_coord/zap-baseline.json`,
-  `zap-baseline.html`). Soak test and Alertmanager paging: NOT RUN.
+  (see `docs/VERIFICATION.md`). Soak test and Alertmanager paging: NOT RUN.
 - **Rate limiting is per-process only.** No distributed limiter;
   multi-instance deployments do not share failure counts. No
   per-IP rate limiting; put a reverse proxy with rate limits in front.
@@ -220,12 +217,10 @@ SoftHSM2 token (9/9 + 5/5) and in the deployment test.
   "trustless" operation — correctly absent, enforced by an
   architecture test. Do not add such claims.
 - No independent penetration test, human screen-reader audit, or
-  separate human auth/crypto review. Do not present this as
-  independently reviewed.
+  separate human auth/crypto review. This has not been independently reviewed.
 - No claim that the advisor (template or AI) is authoritative. Its
   output is `advisoryOnly`; the gate decides only from DB records.
 - The v21 evidence-matrix headline ("16 DONE / 10 PARTIAL /
   41 NOT RUN") understates v21 (slice-scoped; full-suite section cites
-  the 325-test baseline, not the final 536-test run). **Do not quote
-  it.** The v22 baseline is the audit plus the final-run evidence
+  the 325-test baseline, not the final 536-test run). The v22 baseline is the audit plus the final-run evidence
   files.

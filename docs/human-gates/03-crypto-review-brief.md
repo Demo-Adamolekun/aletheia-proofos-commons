@@ -2,7 +2,7 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No separate human auth/crypto review has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human reviewer).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch (the local working tree is `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`).
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch.
 **Overall verdict on the build:** NOT production-ready, NO-GO — see `docs/VERIFICATION.md` and `docs/LIMITATIONS.md` §1. A clean crypto review closes only this one Tier B gate; the three open Tier A items (A4, A6, A11) remain open regardless. (A18, ZAP baseline, closed 2026-11-27.)
 **Predecessor:** `docs/SECURITY_REVIEW_PACK.md` §B3 (v21, also NOT RUN, no reviewer assigned). This brief supersedes it for v22.
 **Scope of this brief:** cryptography only — algorithms, libraries, key lifecycle, verification paths, trust model. Authorization logic that is not cryptographic (gate checks, roles, ACLs, tenant binding) belongs to the pen-test brief (`docs/human-gates/01-pen-test-brief.md`); where the two overlap (e.g. revocation, attestation), this brief states the cryptographic question and the pen-test brief states the live-attack question.
@@ -13,7 +13,7 @@
 - Read the code listed in §2 against the claims in `docs/CRYPTOGRAPHY.md` and `docs/EVIDENCE_FORMAT.md`. Do not take any claim in those documents on trust — each claim names its code and its test; verify both.
 - Run the independent verification demo yourself (`docs/VERIFICATION_DEMO.md` — exact commands and expected results in §5) and the verifier self-tests. Record the exact commands, versions, and outputs.
 - Answer every question in §7 with a **verdict per item** (Accept / Reject / Accept with condition — state the condition). A question left unanswered leaves this gate open.
-- **Synthetic data and test fixtures only.** The test PKI under `tests/fixtures/tsa/` is TEST ONLY and regenerable (`~/workspace/tools/tsa-test/generate-fixtures.mjs`, cited in `docs/CRYPTOGRAPHY.md` §8). Never use a production key, and never treat a test token as production evidence.
+- **Synthetic data and test fixtures only.** The test PKI under `tests/fixtures/tsa/` is TEST ONLY and regenerable (see `tests/fixtures/tsa/README.md` and `docs/CRYPTOGRAPHY.md` §8). Never use a production key, and never treat a test token as production evidence.
 
 ## 2. Code and documents under review
 
@@ -199,7 +199,7 @@ Do not accept any of the following on the basis of a document alone — each nee
 8. "Post-purge export verifies" — it does **not** verify by design (ADR 014).
 9. "The release keystore is HSM/KMS-backed in production" — it is **file-based by design** and outside the production guard.
 10. "The verifiers prove the facts are true / the decisions were right / the institution complied with the law" — they prove none of those (§6).
-11. "Docker image / compose deployment verified for v22" — **a v22 image exists** (Podman-built `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, 2026-11-27); `docker compose up` has still never run anywhere; `docker build` is blocked by kernel permissions in this VM (`BUILD_VALIDATION.json`). ZAP baseline ran against the running image (0 fail, 1 informational warn, 61 pass).
+11. "Docker image / compose deployment verified for v22" — **a v22 image exists** (Podman-built `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, 2026-11-27); `docker compose up` has still never run anywhere; `docker build` is blocked by kernel permissions in the validation environment (`BUILD_VALIDATION.json`). ZAP baseline ran against the running image (0 fail, 1 informational warn, 61 pass).
 12. "Client coverage / mutation / 20-repeat re-run for v22" — **all three have now run in v22** (updated 2026-11-28): client coverage re-measured at 75.0% branch (973/1297, target 80% NOT met); mutation re-run 55/55 killed; 20-repeat closed with 20 clean data points (573 pass / 0 fail each). v21 numbers (client 73.0%/65.8%, mutation 55/55, suite 536/536) are v21 evidence only. The v22 validator's full suite was 574 tests, 573 pass / 0 fail / 1 skipped (plus the skipped roles test 3/3 on re-run) — cite `BUILD_VALIDATION.json`, not the v21 numbers, and note the validator's run is not a release gate.
 
 ## 9. How to report results
@@ -222,9 +222,9 @@ Do not accept any of the following on the basis of a document alone — each nee
 ## 10. Gaps in this brief (information the tree did not contain)
 
 1. **No reviewer is assigned.** No named cryptographer, no review environment, and no SoftHSM/HSM token are provisioned in the tree for this gate.
-2. **The v22 crypto fixes have no live execution.** D1/D2/D4 pure-path tests pass under bun; the CLI `verify-chains` path has never been executed end to end and the PG-guarded paths have not run. Q3–Q5 therefore cannot be answered "Accept" from the tree alone.
-3. **No v22 image exists and no v22 TSA live run exists.** The 16/16 live-TSA result and the 5/5 key-service result are v21 evidence; the reviewer must re-run them (or record them as not re-run) against the v22 tree.
-4. **`docs/API.md` "Known gaps" box is stale** (still lists D5–D7 as open while `docs/LIMITATIONS.md` §§2–3 and `docs/CHANGELOG.md` record them fixed in v22 code). The reviewer should note the drift if it affects any crypto-adjacent claim (OIDC `email_verified`, step-up, session revocation).
+2. **The v22 crypto fixes have no live execution.** *(Update 2026-11-28: partly superseded — the CLI `verify-chains` path HAS now run (CLI test ok 51), and the PG-guarded paths HAVE run as part of the full suite on Postgres, 573 pass / 0 fail / 1 skipped — see `BUILD_VALIDATION.json`.)* D1/D2/D4 pure-path tests pass under bun. Q3–Q5 can now be assessed against executed tests, not the tree alone.
+3. **No v22 image exists and no v22 TSA live run exists.** *(Update 2026-11-28: partly superseded — a v22 image WAS built via Podman on 2026-11-27 (`9eda739d80b8`, 246 MB, pre-Trivy-fix), and the key-service 5/5 re-ran in the CI-fix verification (unit suite 206/206 under Node 22.16.0 with softhsm2 installed). The 16/16 live-TSA re-run status was not established here.)* The reviewer must re-run the live-TSA checks (or record them as not re-run) against the v22 tree.
+4. **`docs/API.md` "Known gaps" box is stale** *(Update 2026-11-28: resolved — `docs/API.md` now carries a "Fixed in v22 (audit D5–D7)" section; no stale "Known gaps" box exists in the current file.)* The reviewer should note any drift if it affects any crypto-adjacent claim (OIDC `email_verified`, step-up, session revocation).
 5. **The exact v22 export to test revocation binding against does not exist yet.** No v22 evidence package with a bound revocation list (`revocationListHash`) is present in the tree as a fixture; the §5.2 demo fixture is a v21-era export that only warns. The reviewer may need to generate a v22 export from a running server (see the pen-test brief for provisioning) or record this as a gap.
 6. **Key-service bearer-token handling in a real deployment is operator-defined.** The tree specifies per-instance generation, single return, and no logging, but no production secret-store procedure is documented. The reviewer should assess the documented mechanism only, and flag the missing operational procedure as a gap rather than assuming one.
 

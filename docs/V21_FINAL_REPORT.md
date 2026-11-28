@@ -57,7 +57,7 @@ Every dimension is 8. The criterion holding each one below 10 is named.
 
 | # | Dimension | Score | What holds it below 10 |
 |---|---|---|---|
-| 1 | Deployability | **8** | `docker compose up` NOT RUN in this VM (libnetwork setns blocked); Trivy 48 unresolved findings; no deterministic double build recorded |
+| 1 | Deployability | **8** | `docker compose up` NOT RUN in the validation environment (libnetwork setns blocked); Trivy 48 unresolved findings; no deterministic double build recorded |
 | 2 | Identity / release gate | **8** | Open auth gaps: step-up scope gap, login does not revoke prior sessions, consent-revoke authorship, OIDC token omitting `email_verified` accepted; gate attestations signed inside the SERIALIZABLE gate transaction (ADR 020 residual) |
 | 3 | Evidence / verification | **8** | Production TSA NOT RUN; OCSP NOT RUN; cloud KMS NOT BUILT; crypto-review open findings A (revocation-list downgrade, HIGH), B (`verify-chains` ignores attestations), C (TOTP envelope not bound to owner) |
 | 4 | Testing | **8** | Client coverage 65.8% branch vs 80%; 20-repeat run NOT RUN; admin e2e (`v21-client-admin.e2e.mjs`) NOT green |
@@ -142,7 +142,7 @@ script fixes, load-test PG mode).
 | Adversarial crypto review | subagent | 47 tests pass; 6 findings fixed; 3 open findings characterised with tests | `tests/adversarial/crypto-adversarial-v21.test.ts`, `key-service-adversarial-v21.test.ts` |
 | 20-repeat suite run | — | **NOT RUN** | — |
 | ZAP baseline | — | **NOT RUN** (tool unavailable; command in PRODUCTION_READINESS.md A18) | — |
-| `docker compose up` | — | **NOT RUN** in this VM (libnetwork setns blocked) | `evidence/v21/docker-compose-config.log` (config validates) |
+| `docker compose up` | — | **NOT RUN** in the validation environment (libnetwork setns blocked) | `evidence/v21/docker-compose-config.log` (config validates) |
 | Pen test / human screen-reader / human auth-crypto review | — | **NOT RUN** (Tier B, packs ready) | `docs/SECURITY_REVIEW_PACK.md` |
 
 ## 5. Production-readiness verdict
@@ -206,20 +206,20 @@ are fixed in the packaged tree (ADRs 021–022):
 - A newer `node:22-bookworm-slim` digest exists on Docker Hub
   (`sha256:170fab70…acb8a94`, 2026-11-24 ~05:45 UTC). It was NOT adopted:
   a base change would invalidate the deployment-tested image, and a fresh
-  Trivy scan of the rebuilt image cannot run in this VM, so its
+  Trivy scan of the rebuilt image cannot run in the validation environment, so its
   vulnerability state would be unverified. Follow-up for a production host
   is in `evidence/v21/trivy-analysis.md`.
 
 ## 8. Environment notes (for reproducing these runs)
 
-- Node 22.13.0 at `~/workspace/work/v21-build/tools/node-v22.13.0-linux-x64/bin/node`
+- Node 22.13.0 (local toolchain installation)
   (first on PATH). Postgres 16.15, SoftHSM2, OpenSSL 3.0.13, Python 3.12.
-- The VM restarted 5 times during v21 (2026-11-23 ~21:33 UTC; 2026-11-24
+- The validation environment restarted 5 times during v21 (2026-11-23 ~21:33 UTC; 2026-11-24
   ~01:24, ~03:21, ~05:23, ~07:19 UTC), wiping apt packages, daemons, the
   Postgres cluster and /tmp each time; the workspace survived. Postgres
   and Docker were re-provisioned from the documented procedures after each
   restart (roles via `migrations/pg/roles.sql` piped via stdin, passwords
-  from `~/workspace/tools/pg.env`, never printed; cluster 16 main on
+  from a local credentials file, never printed; cluster 16 main on
   127.0.0.1:5432; Docker 29.1.3 with the crun-cell wrapper, vfs storage
   driver, standalone containerd at `/var/lib/containerd-v21`).
 - Cell limits that shaped the evidence: `setns(2)` blocked by the seccomp
@@ -243,7 +243,7 @@ are fixed in the packaged tree (ADRs 021–022):
 ## 9. Deliverable
 
 Zip: `aletheia-proofos-v21.zip` at
-`~/workspace/goals/mozilla-fellowship-application-with-proofos-v20/files/aletheia-proofos-v21/`
+the fellowship submission files
 (41 MB, 3,910 files; `unzip -t` clean, no errors). Contents: source tree +
 docs + evidence. Excluded: `node_modules`, `dist`, `__pycache__`/`*.pyc`,
 `.docker-cache/npm-cache.tar` (285 MB build input),

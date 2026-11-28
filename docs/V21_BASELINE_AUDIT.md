@@ -1,7 +1,7 @@
 # Aletheia ProofOS — v21 Baseline Audit (for the v22 rebuild)
 
 **Auditor:** Agent A (baseline audit). **Date:** 2026-11-27.
-**Tree audited:** `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`
+**Tree audited:** this repository
 (a copy of cleaned GitHub-ready v21; 3,810 files; `package.json` 21.0.0, MPL-2.0).
 **Verdict carried forward from v21, confirmed by this audit: NOT production-ready, NO-GO.**
 The v21 prototype is strong on its tested core (gate, signed chains, verifiers, Postgres
@@ -539,5 +539,4 @@ distributed rate limiting (D17); post-purge export "purged" state (D22).
   reproduced); it is not a substitute for a secret scanner run (e.g.
   gitleaks/trufflehog) in v22 CI.
 - This audit modified **no** source file. The only files written are this
-  document and the progress log at
-  `~/workspace/work/v22-build/_coord/agent-a-baseline.md`.
+  document and the progress log (not in this repo).

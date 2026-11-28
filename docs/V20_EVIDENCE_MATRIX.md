@@ -29,11 +29,11 @@ NOT RUN (see `docs/KNOWN_LIMITATIONS.md`).
   Consequence: RESOLVED 2026-11-22: envelope-cutover migration renumbered to 007_v20_envelope_cutover.sql in both trees; duplicate secret_envelope ALTER fixed (evidence/v20/migration-005-fix.log). Startup verified. All re-runs now done on the final tree: full suite 325/314, mutation 47/47, PG gate invariant 11,877 ops 0 violations, axe PASS, walkthrough PASS, multibrowser e2e PASS. The quote below is the verbatim incident record from testing-notes.md.
 - **Host libc damaged by kaniko run on the host root (Workstream D incident, 2026-11-22 ~22:49 UTC)** — `evidence/v20/docker-status.txt`
   > - Kaniko unpacks the base image into the host root filesystem (/). It overwrote host system files with Debian bookworm (node:22-bookworm-slim) files: /lib/x86_64-linux-gnu/libc.so.6 (glibc 2.36, was Ubuntu 2.39),
-  Consequence: Toolchain restored 2026-11-22 (Node 24.22.1 via bun fetch + tar into ~/workspace/tools; python3/curl/Postgres via apt); glibc 2.39 confirmed; no further repair needed. Docker still cannot run in this VM (see the container blocker below).
+  Consequence: Toolchain restored 2026-11-22 (Node 24.22.1 via bun fetch + tar into a local tools directory; python3/curl/Postgres via apt); glibc 2.39 confirmed; no further repair needed. Docker still cannot run in the validation environment (see the container blocker below).
 - **WebKit e2e console-gate flake (1 of 3 runs, 2026-11-23)** — `evidence/v20/e2e-final-webkit.log`
   > riley@demo.invalid: /127.0.0.1:33247/api/auth/session due to access control checks.
   Consequence: A single console error in 1 of 3 identical WebKit runs: an in-flight /api/auth/session fetch cancelled by the sign-in navigation. 2 re-runs clean; the console gate was NOT weakened. Recorded as a flake, not a product defect.
-- **No container can execute in this VM** — `evidence/v20/docker-status-v20-continue2.log`
+- **No container can execute in the validation environment** — `evidence/v20/docker-status-v20-continue2.log`
   > unshare: mount /proc failed: Operation not permitted rc=1
   Consequence: Even as uid 0, mounting a fresh /proc inside a new pid namespace and writing cgroup delegation are denied (sandbox-level restriction, not a uid problem). docker.io NOT installed; dockerd never started; no docker build / compose up / run attempted; no image unpacked. Needs a host with real namespace/cgroup privileges.
 
@@ -42,7 +42,7 @@ NOT RUN (see `docs/KNOWN_LIMITATIONS.md`).
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | V18-DEP-001 | Pinned toolchain, committed lockfile, clean `npm ci` build | **DONE** | `evidence/v20/interface-npm-ci.log`: npm ci exit=0. Lockfile committed in v19; `npm ci` exit 0 in v20 (27 packages in the first-run log; re-verified exit 0 at the continuation baseline, 91 packages, evidence/v20/baseline-npm-ci.log). No new lockfile change in v20. |
-| V18-DEP-002 | Docker image built, compose stack run | **NOT RUN** | `NOT RUN`: No container can execute in this VM: namespace checks fail (unshare --user --mount --pid --fork --mount-proc: mount /proc failed: Operation not permitted; cgroup delegation denied even as uid 0). docker.io NOT installed; dockerd never started; no `docker build` / `compose up` / `run` attempted; no image unpacked. Needs a host with real namespace/cgroup privileges. Privilege checks re-run 2026-11-23 (evidence/v20/docker-status-v20-continue2.log). See also V19-OPS-019. |
+| V18-DEP-002 | Docker image built, compose stack run | **NOT RUN** | `NOT RUN`: No container can execute in the validation environment: namespace checks fail (unshare --user --mount --pid --fork --mount-proc: mount /proc failed: Operation not permitted; cgroup delegation denied even as uid 0). docker.io NOT installed; dockerd never started; no `docker build` / `compose up` / `run` attempted; no image unpacked. Needs a host with real namespace/cgroup privileges. Privilege checks re-run 2026-11-23 (evidence/v20/docker-status-v20-continue2.log). See also V19-OPS-019. |
 | V18-DEP-003 | Full per-push and nightly CI green | **NOT RUN** | `NOT RUN`: Full production CI workflow exists but has NEVER run on GitHub (no git remote in this checkout). Validated locally with actionlint + yamllint only. Zero-dependency partial workflow (offline-security-checks.yml) is not full CI. |
 | V18-DEP-004 | Recorded deterministic double build | **DONE** | `evidence/v20/deploy-build-1-hashes.txt`: two clean builds, 209 files, byte-identical hashes. Both builds exit 0 (deploy-build-1.log, deploy-build-2.log); hash lists identical, diff empty. |
 | V18-DEP-005 | CI image vulnerability scan + CycloneDX SBOM, zero unresolved critical/high | **PARTIAL** | `evidence/v20/deploy-npm-audit-yarnpkg-v2.json`: 0 high / 0 critical (info 0, low 0, moderate 0, total 0)<br>`evidence/v20/sbom.cdx.json`: file present (179948 bytes). Audit 0 high/critical via the yarnpkg mirror (default registry audit endpoint still returns 403 policy_denied). No container image scan: no image exists (see DEP-002). |
@@ -143,7 +143,7 @@ NOT RUN (see `docs/KNOWN_LIMITATIONS.md`).
 | V19-OPS-016 | Metrics endpoint as Prometheus text, auditor-only | **NOT RUN** | `NOT RUN`: Metrics tests NOT re-run in v20. v19 result stands (4/4 pass). No v20 evidence file. |
 | V19-OPS-017 | Alert rules file for the metrics the endpoint exports | **DONE** | `deploy/alerts.yml`: file present (3394 bytes). Rules written; not wired to any Alertmanager. |
 | V19-OPS-018 | Measured SLOs from a real load run, or 'not measured' | **NOT RUN** | `NOT RUN`: Load re-ran on SQLite in v20 (exit 0) but SLOs were not re-measured. v19 measurement stands. No v20 evidence file. |
-| V19-OPS-019 | Compose services for Postgres + Mailpit proposed | **NOT RUN** | `NOT RUN`: Compose file defines postgres/mailpit/keycloak profiles but was NOT run (no working container runtime in this VM). File reference only; never executed. |
+| V19-OPS-019 | Compose services for Postgres + Mailpit proposed | **NOT RUN** | `NOT RUN`: Compose file defines postgres/mailpit/keycloak profiles but was NOT run (no working container runtime in the validation environment). File reference only; never executed. |
 
 ## Documentation (v19)
 

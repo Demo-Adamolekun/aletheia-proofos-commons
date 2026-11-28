@@ -2,7 +2,7 @@
 
 **Status: PENDING — HUMAN GATE NOT RUN. No human screen-reader audit has been performed on v22 (or on any version).**
 **Date prepared:** 2026-11-27. **Prepared by:** agent (not a human auditor).
-**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch (the local working tree is `~/workspace/work/v22-build/aletheia-proofos-commons-v22/`).
+**Code under review:** `aletheia-proofos-commons` v22.0.0, public repo `github.com/ewhisktennesse/aletheia-proofos-commons`, main branch.
 **Predecessor:** `docs/ACCESSIBILITY_AUDIT_CHECKLIST.md` (v20, updated for v21; PREPARED ONLY — NOT RUN). This pack supersedes it for v22: it keeps the v20/v21 flows, adds the v22 UI changes (§2), and turns the checklist into per-item pass/fail criteria with a results table (§6).
 **Automated prerequisite (NOT a substitute):** axe WCAG 2.2 AA, 0 violations on every page at 1280px and 360px, keyboard-only walkthrough PASS, 50 axe runs, 0 violations (`evidence/v21/interface-a11y-v21.log` (v21 evidence, held back from the public repo — see `README.md`); walkthrough 14/14, `evidence/v21/walkthrough/interface-walkthrough-v21.log`). That is v21 evidence on the v21 build. The human audit itself is still NOT RUN — axe does not prove a screen-reader user can complete the workflow (`docs/LIMITATIONS.md` §5).
 
@@ -42,7 +42,7 @@ Known gaps carried from v20/v21 that the auditor must explicitly test (do not as
 
 ## 3. Demo environment and accounts
 
-Use the same provisioning as the pen-test brief (`docs/human-gates/01-pen-test-brief.md` §§3–4): a normal host (Docker cannot run in this VM; `docker compose up` has never run anywhere), `npm run db:seed` for synthetic demo data, app at `http://127.0.0.1:8080`.
+Use the same provisioning as the pen-test brief (`docs/human-gates/01-pen-test-brief.md` §§3–4): a normal host (Docker cannot run in the validation environment; `docker compose up` has never run anywhere), `npm run db:seed` for synthetic demo data, app at `http://127.0.0.1:8080`.
 
 Demo accounts (created by `aletheia seed-demo`, `src/server/cli.ts`): `caseworker@demo.invalid` (Casey Caseworker, caseworker), `reviewer1@demo.invalid` (Riley Reviewer, reviewer), `reviewer2@demo.invalid` (Robin Reviewer, reviewer), `auditor@demo.invalid` (Avery Auditor, auditor). **No fixed demo password exists in the tree** — set `ALETHEIA_DEMO_PASSWORD` before seeding, or read the generated password printed once by the seed command. The admin account comes from `aletheia init` (password printed once). Do not invent or publish a demo password in the audit report; record only the method used to obtain it.
 
@@ -243,8 +243,8 @@ Copy this table into the audit report (`evidence/v22/` — directory to be creat
 ## 7. Gaps in this pack (information the tree did not contain)
 
 1. **No auditor is assigned and no audit environment is provisioned.** No named auditor, screen-reader versions, or browser versions are recorded in the tree. The auditor must record them (§1).
-2. **The v22 UI changes have no live verification.** The skip link, ARIA tabs, Verify status distinctions, keyboard-operable findings, manifest preview, and Demo page are code changes recorded in `docs/CHANGELOG.md` with no executed check behind them in v22. A check that fails live is a finding even though the code exists.
-3. **Automated prerequisite script names are v21 names.** `docs/ACCESSIBILITY_AUDIT_CHECKLIST.md` cites `scripts/a11y-check-v21.mjs` and `scripts/walkthrough-v21.mjs`. The tree was not confirmed to still carry those exact filenames in v22 (the v22 validator ran `npm run validate`, not these scripts). The auditor must record the actual scripts run; if they were renamed, note the rename here rather than assuming.
+2. **The v22 UI changes have no live verification.** *(Update 2026-11-28: partly superseded — the admin e2e is now green in the PG-mode harness (27 steps, 0 console errors) and the licensing slice passed; those are executed checks on the running app, though not browser/Playwright runs. Playwright multibrowser e2e is still NOT RUN.)* The skip link, ARIA tabs, Verify status distinctions, keyboard-operable findings, manifest preview, and Demo page are code changes recorded in `docs/CHANGELOG.md`. A check that fails live is a finding even though the code exists.
+3. **Automated prerequisite script names are v21 names.** `docs/ACCESSIBILITY_AUDIT_CHECKLIST.md` cites `scripts/a11y-check-v21.mjs` and `scripts/walkthrough-v21.mjs`. *(Update 2026-11-28: confirmed — both files ARE in the tree under `scripts/`.)* The auditor must record the actual scripts run.
 4. **No Spanish screen-reader baseline exists.** The v21 axe run included 4 Spanish pages with 0 violations, but no human Spanish screen-reader pass has ever been recorded. The ES pass in §5.14 is therefore exploratory, not a retest.
 5. **The Verify page's exact announced strings are not recorded in the tree.** `web/src/pages/Verify.tsx` uses i18n keys (`verify.statusSignature`, `verify.signatureValid`, etc.); the rendered English/Spanish strings live in `web/src/i18n.tsx` and were not transcribed into this pack. The auditor must quote the actual announced strings in the results table rather than the key names.
 

@@ -30,8 +30,7 @@ and the `.invalid` domain).
 
 ## Warning: demo data is demo-only
 
-`seed-demo` has **no production guard** in v21/v22 (see `_coord/agent-c-notes.md`,
-D15): it creates accounts with printed passwords against whatever database is
+`seed-demo` has **no production guard** in v21/v22 (audit D15 — see `V21_TO_V22_ENGINEERING_AUDIT.md` §2): it creates accounts with printed passwords against whatever database is
 configured. Run it only on a demo deployment with synthetic data, never
 against a production database. A server-side guard is requested, not yet built.
 

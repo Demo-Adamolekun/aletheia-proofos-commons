@@ -111,8 +111,7 @@ dependencies — `node:http`, `pg` driver, `node:crypto`,
 offline verifiers in JavaScript and Python (stdlib only).
 
 **Verified in v22 (executed 2026-11-27 — evidence in
-`BUILD_VALIDATION.json`, `docs/VERIFICATION_DEMO.md`, and
-`~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`):**
+`BUILD_VALIDATION.json` and `docs/VERIFICATION_DEMO.md`):**
 
 | Area | Result |
 |---|---|
@@ -120,7 +119,7 @@ offline verifiers in JavaScript and Python (stdlib only).
 | Typecheck + build + lint | Server `tsc` exit 0, web `tsc` exit 0, `npm run build` exit 0; `lint:security` exit 0 (99 files); `lint:boundaries` exit 0 (0 errors, 11 warnings) |
 | Independent verification demo | Valid v2 package verifies exit 0 under **both** JS and Python verifiers (14 verified / 0 unverified claims, identical); tampered copy (PERMIT→DENY) fails exit 1 under both (identical unverified sets) |
 | Auth/crypto defects D1/D2/D4–D8 | **Fixed in code and executed on Postgres** — revocation-list binding, `verify-chains` attestations, TOTP owner binding, step-up on finalize/ACL/retention/legal-hold/TOTP, login revokes prior sessions, OIDC `email_verified` rejection, consent-revoke authorship |
-| Container image | Main `Dockerfile` built via **Podman** (Docker is kernel-blocked in this VM): `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, all 21 build steps; health/smoke passed against the running image |
+| Container image | Main `Dockerfile` built via **Podman** (Docker is kernel-blocked in the validation environment): `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, all 21 build steps; health/smoke passed against the running image |
 | Trivy | Fresh scan of the built image (Trivy 0.76.2, SHA-verified): **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH; app layer adds zero); `trivy fs` 0 vulnerabilities — see `docs/TRIVY_EXCEPTIONS.md` |
 | ZAP baseline | Ran against the running image: **0 FAIL-NEW, 1 informational WARN, 61 PASS**, 6 URLs crawled (unauthenticated baseline only) |
 | npm audit (prod) | **0 vulnerabilities** |
@@ -259,16 +258,16 @@ The full list is `docs/LIMITATIONS.md`; the load-bearing items:
   TSA (local test PKI only). Real Keycloak login is v20 evidence, not
   re-run in v21 or v22.
 - **Deployment story is the weakest verified link:** main
-  `Dockerfile` built via Podman in this VM (Docker itself is
+  `Dockerfile` built via Podman in the validation environment (Docker itself is
   kernel-blocked here), `docker compose up` never run anywhere, GitHub
   CI run twice and failed (runs #1 and #6; no green run yet — fixes in
   progress), systemd/Caddy validated by lint only.
 - **Not re-run in v22:** `npm run validate` as a single command (its
   components were executed individually). Playwright e2e never ran
   (no browsers). Mutation, server coverage, and client coverage
-  **were** re-run/measured in v22 (see §4) — do not quote the v21
-  numbers (55/55, 95.32%/85.45%, 73.0%/65.8%) as v22 proof; quote
-  the v22 numbers instead.
+  **were** re-run/measured in v22 (see §4) — the v21
+  numbers (55/55, 95.32%/85.45%, 73.0%/65.8%) are not v22 proof; the
+  v22 numbers apply instead.
 - **Test/production divergence:** 5 tests in SQLite mode, most
   auth-adversarial tests in SQLite mode; a green SQLite-mode result
   does not prove the Postgres production path. (The full v22 suite did

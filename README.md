@@ -1,5 +1,7 @@
 # Aletheia ProofOS Commons v22
 
+Aletheia ProofOS Commons is an open-source reference implementation for verifiable, authorization-bound proof systems, built by the Santa Barbara Legal Clinic. It lets a small organization approve a consequential action — such as releasing a document or a decision — and later prove who approved what, on what evidence, and under which policy, without depending on the original system or a vendor to verify it. AI may recommend; people decide; the Proof Spine enforces the authorization and preserves the evidence.
+
 **Status as of 28 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
 (NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
 
@@ -72,7 +74,7 @@ same Dockerfile **was** built via Podman (image
 image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
 that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
 suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
-each — see `BUILD_VALIDATION.json`). GitHub CI has run three times (runs #1, #6 and #7, all failed; no green run yet — fixes in progress). In the latest run (#7, 28 November 2026, commit `1badfb9`), security tests passed; unit tests, integration tests, browser end-to-end, and the Docker job still failed. Typecheck, the build, the full suite, and
+each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/ewhisktennesse/aletheia-proofos-commons/actions). The latest run checked here (#9, 28 November 2026, commit `f17e11a`) failed with 5 passed, 3 failed, 2 skipped — unit and security tests pass; integration tests, browser end-to-end, and Docker still fail. No green run yet. Typecheck, the build, the full suite, and
 the Postgres tests ran and passed during validation
 (see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
 up` and CI must still pass on a standard host before any production

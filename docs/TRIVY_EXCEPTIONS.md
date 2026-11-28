@@ -2,15 +2,15 @@
 
 **Status: WRITTEN EXCEPTIONS, NOT A PASS.** The production-readiness gate ("no unresolved CRITICAL/HIGH", `docs/VERIFICATION.md` A6) still **FAILS**: 49 CRITICAL/HIGH findings remain on the built image. This document records, for each finding, why it is excepted for the pilot / synthetic-data-only prototype or what would close it. An exception is a written, reviewable decision — it does not make the finding go away, and it does not change the Classification C verdict (development-only / pilot with synthetic data only, NO-GO for production).
 
-**2026-11-28 addendum (CI fix, NOT a re-scan):** the 14 fixable findings are now addressed by a decided, reviewed in-image upgrade in the Dockerfile (runtime stage only: pinned libpam 1.5.2-6+deb12u3 via apt, per DLA-4941-1, and pinned `npm@12.2.3` replacing the bundled npm 10.9.9). This change is **applied but UNVERIFIED**: no build or Trivy rescan could run in this environment (Podman removed by the VM reset; Docker kernel-blocked), so the 49 findings above still describe the last scanned image, and the 14 rows in §3 still read FIXABLE-NOT-YET-APPLIED until a rebuilt image is rescanned. Verification is the next GitHub CI run's Trivy step (exit-code 1, `--ignore-unfixed`), plus the §5 re-validation (deployment test + ZAP against the new image). Do not mark any of the 14 closed on the strength of this addendum alone.
+**2026-11-28 addendum (CI fix, NOT a re-scan):** the 14 fixable findings are now addressed by a decided, reviewed in-image upgrade in the Dockerfile (runtime stage only: pinned libpam 1.5.2-6+deb12u3 via apt, per DLA-4941-1, and pinned `npm@12.2.3` replacing the bundled npm 10.9.9). This change is **applied but UNVERIFIED**: no build or Trivy rescan could run in the validation environment (Podman was unavailable after the environment was reset; Docker kernel-blocked), so the 49 findings above still describe the last scanned image, and the 14 rows in §3 still read FIXABLE-NOT-YET-APPLIED until a rebuilt image is rescanned. Verification is the next GitHub CI run's Trivy step (exit-code 1, `--ignore-unfixed`), plus the §5 re-validation (deployment test + ZAP against the new image). None of the 14 rows is marked closed on the strength of this addendum alone.
 
 ## 1. Scan provenance (executed evidence)
 
-- **Scanner:** Trivy v0.76.2, official release tarball from GitHub (`aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz`), SHA-256 verified against the official checksums file. Binary at `~/workspace/work/v22-build/_coord/tools/trivy`.
-- **Scan:** `trivy image --scanners vuln --severity CRITICAL,HIGH --format json --input aletheia-proofos-commons-22.0.0.tar`, run 2026-11-27 ~21:03 UTC, exit 0. Output: `~/workspace/work/v22-build/_coord/trivy-image-v22-built.json` (CreatedAt 2026-11-27T21:03:16.235191273Z).
-- **Image scanned:** the actual built image `aletheia-proofos-commons:22.0.0`, image ID `sha256:9eda739d80b88a880e9df03ab9938d7c22337e063117578e8dc43327311dc402`, 246 MB, built via Podman (see `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md` §4). Saved tar: `_coord/aletheia-proofos-commons-22.0.0.tar` (246,456,832 bytes).
+- **Scanner:** Trivy v0.76.2, official release tarball from GitHub (`aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz`), SHA-256 verified against the official checksums file.
+- **Scan:** `trivy image --scanners vuln --severity CRITICAL,HIGH --format json --input aletheia-proofos-commons-22.0.0.tar`, run 2026-11-27 ~21:03 UTC, exit 0. Output retained by the maintainer (CreatedAt 2026-11-27T21:03:16.235191273Z); the per-finding table below is the complete record.
+- **Image scanned:** the actual built image `aletheia-proofos-commons:22.0.0`, image ID `sha256:9eda739d80b88a880e9df03ab9938d7c22337e063117578e8dc43327311dc402`, 246 MB, built via Podman. Image tar retained by the maintainer (246,456,832 bytes).
 - **Base image scanned separately:** pinned base `node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee` — identical 49 findings. **The app layer adds zero findings.**
-- **Application dependencies:** `trivy fs` on the v22 tree (prod deps, then again with `--include-dev-deps`): **0 vulnerabilities** in `package-lock.json`; 0 secrets; 0 misconfigurations in `Dockerfile` / `Dockerfile.cell`. Consistent with the validator's `npm audit --omit=dev` (0) and the v21 osv-scanner (0 in 156 packages). Outputs: `_coord/trivy-fs-v22.txt`, `_coord/trivy-fs-v22-devdeps.json`.
+- **Application dependencies:** `trivy fs` on the v22 tree (prod deps, then again with `--include-dev-deps`): **0 vulnerabilities** in `package-lock.json`; 0 secrets; 0 misconfigurations in `Dockerfile` / `Dockerfile.cell`. Consistent with the validator's `npm audit --omit=dev` (0) and the v21 osv-scanner (0 in 156 packages). Outputs retained by the maintainer; results recorded in `BUILD_VALIDATION.json`.
 
 ## 2. Aggregate counts
 
@@ -104,13 +104,13 @@ All 14 fixable findings (4× CVE-2025-6020 libpam → 1.5.2-6+deb12u3; 10× bund
 ## 6. How to regenerate this document
 
 ```sh
-# From the _coord directory (Trivy binary already there, SHA-verified):
-cd ~/workspace/work/v22-build/_coord
-./tools/trivy image --scanners vuln --severity CRITICAL,HIGH --format json \
+# With Trivy 0.76.2 or later on PATH (SHA-verified against the official
+# checksums file), against a freshly built image saved as a tar:
+trivy image --scanners vuln --severity CRITICAL,HIGH --format json \
   --input aletheia-proofos-commons-22.0.0.tar > trivy-image-v22-built.json
 # Then re-run the generator that produced this file (it aborts rather than inventing
-# an exposure note for any CVE it does not recognise):
-python3 /tmp/gen-trivy-exceptions.py   # script kept with the doc author; see note below
+# an exposure note for any CVE it does not recognise). The generator
+# script is retained by the maintainer; see note below.
 ```
 
 Note: the generator script itself was a one-off authoring aid run from `/tmp` and is not committed to the tree; the authoritative inputs are the Trivy JSON above and the exposure notes in this file. To regenerate, re-run the Trivy command, diff the CVE set against §3, and update the rows (and the counts in §2) by hand for any new CVE, writing a fresh exposure assessment for it — do not copy an old row onto a new CVE.

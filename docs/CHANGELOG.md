@@ -323,7 +323,7 @@ See `docs/V21_FINAL_REPORT.md` (536 tests pass / 0 fail / 0 skipped on
 Postgres; mutation 55/55; server coverage 95.32%/85.45%; client
 73.0%/65.8%; Postgres cutover complete; Docker image 38e24bc61497;
 deployment test 55/55 via containerd). Verdict: NOT production-ready,
-NO-GO. **Do not quote the v21 evidence-matrix headline** ("16 DONE /
-10 PARTIAL / 41 NOT RUN") — it is slice-scoped and its full-suite
+NO-GO. The v21 evidence-matrix headline ("16 DONE /
+10 PARTIAL / 41 NOT RUN") is slice-scoped and its full-suite
 section cites the 325-test baseline, not the final 536-test run
 (audit D12).

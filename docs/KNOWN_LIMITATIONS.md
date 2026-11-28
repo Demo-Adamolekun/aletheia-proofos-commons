@@ -20,7 +20,7 @@ The v21 evidence matrix is `docs/V21_EVIDENCE_MATRIX.md` (67 rows:
    PASS and walkthrough PASS runs are on the green post-refactor build.
    No file of another slice was edited by the interface/docs slice
    (`evidence/v21/interface-docs.log` entries 8–12).
-2. **No container can execute in this VM** (kernel namespace
+2. **No container can execute in the validation environment** (kernel namespace
    restrictions). Re-checked 2026-11-23T19:58:42Z: `unshare --user
    --map-root-user --mount --pid --fork --mount-proc` fails with `mount
    /proc failed: Operation not permitted`, and cgroup delegation is
@@ -30,6 +30,11 @@ The v21 evidence matrix is `docs/V21_EVIDENCE_MATRIX.md` (67 rows:
 3. **Full production CI has NEVER run on GitHub** — no git remote in
    this checkout. Validated locally in v21 with actionlint 1.7.7 exit 0
    and yamllint exit 0 (line-length warnings only).
+   *(Update 2026-11-28: superseded — the repo is now on GitHub and
+   production CI has run nine times. The latest run (#9, 2026-11-28,
+   commit `f17e11a`) failed with 5 passed / 3 failed / 2 skipped; unit
+   and security tests pass, integration, browser end-to-end, and Docker
+   still fail. No green run yet.)*
 
 ## What v21 re-verified (interface/docs slice, 2026-11-23)
 
@@ -60,7 +65,7 @@ in v21" keep their v20 result only as v20 evidence.
 |---|---|---|
 | Clean npm install / lockfile (V18-DEP-001) | NOT RUN in v21 — `npm ci` not re-run | On a clean checkout: `npm ci && npm run build && npm run typecheck` |
 | Full Docker image / compose stack (V18-DEP-002, V19-OPS-019) | NOT RUN — re-checked 2026-11-23T19:58:42Z, namespace checks fail; docker.io NOT installed; no `docker build` / `compose up` / `run` attempted (`evidence/v21/docker-status-v21.log`) | Run on a host with real namespace privileges: `docker build -t aletheia-proofos:21.0.0 .` then `docker compose --profile postgres --profile keycloak --profile mailpit up -d --build` |
-| Full production CI on GitHub (V18-DEP-003) | NOT RUN — never run; no git remote; local validation only (actionlint 1.7.7 exit 0, yamllint exit 0) | Push to a connected GitHub remote; inspect the run; do not treat the local lint as a CI run |
+| Full production CI on GitHub (V18-DEP-003) | NOT RUN in v21 — never run; no git remote; local validation only (actionlint 1.7.7 exit 0, yamllint exit 0). *(Update 2026-11-28: CI has run on GitHub since v21 — latest run #9, 2026-11-28, failed 5 passed / 3 failed / 2 skipped; no green run yet.)* | The repo is now on GitHub — inspect the run on the Actions page; the local lint is not a CI run |
 | Deterministic double build (V18-DEP-004, V20-DEP-007) | NOT RUN in v21 | `npm run build`, record hashes, rebuild clean, compare: the v20 procedure in `docs/V20_FINAL_REPORT.md` |
 | SBOM / audit (V18-DEP-005) | NOT RUN in v21 | `npm run sbom && npm audit --audit-level=high` where the audit endpoint is reachable; `trivy image ...` after the image exists |
 | Legacy migration checkpoint (V18-DEP-006) | NOT RUN in v21 | Re-run the survivor tests and the checkpoint test against a legacy v17 database; see `docs/V20_FINAL_REPORT.md` |
@@ -176,7 +181,7 @@ resolved; the container blocker is not. The generated matrix
 2. **Host libc damaged — REPAIRED 2026-11-22.** A kaniko executor run directly
    on the host root overwrote system files with Debian bookworm files (glibc
    2.36 over Ubuntu 2.39). Toolchain restored the same night via safe routes
-   only: Node 24.22.1 via bun fetch + tar into `~/workspace/tools/` (sha256
+   only: Node 24.22.1 via bun fetch + tar into a local tools directory (sha256
    verified against the official SHASUMS), python3/curl/postgresql via apt;
    glibc 2.39 confirmed; `/tmp/v20-tools` (playwright-core 1.49.1 + axe-core
    4.10.3) reinstalled (`evidence/v20/repair-toolchain.log`,
@@ -184,7 +189,7 @@ resolved; the container blocker is not. The generated matrix
    host root again — only inside a container. The Playwright browsers
    themselves are cached (`~/.cache/ms-playwright`: chromium-1243,
    firefox-1543, webkit-2359) and all three launch.
-3. **No container can execute in this VM** (kernel namespace restrictions).
+3. **No container can execute in the validation environment** (kernel namespace restrictions).
    Re-checked 2026-11-23: `unshare --user --map-root-user --mount --pid
    --fork --mount-proc` fails with `mount /proc failed: Operation not
    permitted`, and cgroup delegation is denied even as uid 0. docker.io was
@@ -203,7 +208,7 @@ resolved; the container blocker is not. The generated matrix
 | Full TypeScript + React build | DONE (v20): `npm run build` exit 0, strict tsc server + web client, esbuild web + verifier bundles (`evidence/v20/interface-build.log`); deterministic double build byte-identical (`evidence/v20/deploy-build-1-hashes.txt`, `deploy-build-2-hashes.txt`, `deploy-double-build-diff.txt` empty) | `npm ci && npm run build && npm run typecheck` |
 | Full Docker image / compose stack | NOT RUN: re-checked 2026-11-23 — namespace checks fail (unshare proc-mount: `Operation not permitted`; cgroup delegation denied even as uid 0); docker.io NOT installed; no `docker build` / `compose up` / `run` attempted; no image unpacked (`evidence/v20/docker-status-v20-continue2.log`) | Run on a host with real namespace privileges: `docker build -t aletheia-proofos:20.0.0 .` then `docker compose --profile postgres --profile keycloak --profile mailpit up -d --build` |
 | Whole stack and Postgres migration (gate cutover) | DONE in v21 (ADR 020) — full cutover: release gate, domain, auth, jobs, retention and Proof Spine all run on Postgres 16.15; `app.db` 0 real call sites in `src/server`; the only SQLite that remains is the test-only `SqliteStore` | Re-run the 10,000-op HTTP invariant and load phases A/C over HTTP against Postgres on the final tree |
-| CI branch checks | NOT RUN on GitHub: full production CI workflow exists (`.github/workflows/production-ci.yml`, incl. a v20 docs/matrix drift job) but has NEVER run — no git remote in this checkout; validated locally with actionlint + yamllint only (`evidence/v20/deploy-ci-actionlint.log`, `deploy-ci-yamllint.log`) | Push to a connected GitHub remote; inspect the run; do not treat the local lint as a CI run |
+| CI branch checks | NOT RUN on GitHub in v20: full production CI workflow exists (`.github/workflows/production-ci.yml`, incl. a v20 docs/matrix drift job) but had NEVER run — no git remote in this checkout; validated locally with actionlint + yamllint only (`evidence/v20/deploy-ci-actionlint.log`, `deploy-ci-yamllint.log`). *(Update 2026-11-28: CI has run on GitHub since then — latest run #9 failed, 5 passed / 3 failed / 2 skipped; no green run yet.)* | Inspect the latest run on the Actions page; the local lint is not a CI run |
 | Browser tests | DONE (v20): multibrowser e2e 14/14 on the final tree in Chromium, Firefox and WebKit, incl. the mobile-layout step (`evidence/v20/e2e-final-chromium.log`, `e2e-final-firefox.log`, `e2e-final-webkit-rerun1.log`). WebKit CSP root cause FOUND and FIXED: Playwright's own WebKit screenshot path injects a transient inline `<style>` to force a style recalc, which the app CSP correctly refuses — one console error per screenshot; fix no-ops screenshots under WebKit only (`tests/e2e/workflow.e2e.mjs` `shot()` helper), CSP untouched. One flake remains: 1 of 3 identical WebKit runs had a single console error (in-flight `/api/auth/session` fetch cancelled by the sign-in navigation); 2 re-runs clean; the gate was not weakened | Watch the WebKit console gate for repeats of the `/api/auth/session` flake; if it recurs, cancel the in-flight session fetch on navigation instead of working around the gate |
 | Accessibility (axe + keyboard) | DONE (v20, automated check): axe WCAG 2.2 AA **0 violations on EVERY page at 1280px and 360px**, keyboard walkthrough + 0px overflow clean (`evidence/v20/interface-a11y-v20-final2.log`); 7 issues found in the first run and fixed in-session (5 scrollable-region-focusable tables given tabIndex=0, 1 target-size link button given a 24px minimum) | Human screen-reader audit (see next row) is still required — axe is not a substitute |
 | Human accessibility checks | NOT RUN: no NVDA/VoiceOver audit commissioned; checklist + test script prepared (`docs/ACCESSIBILITY_AUDIT_CHECKLIST.md`); dated placeholder `evidence/v20/interface-screen-reader-audit-PLACEHOLDER.md` | Provision NVDA or VoiceOver; perform and sign the checklist; automated axe is NOT a substitute |

@@ -25,13 +25,12 @@ file transport; deployment test 55/55 via containerd on the v21 image
 phase-agent text above was written):** a v22 image **does** now exist —
 `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, built from
 the main `Dockerfile` via Podman (Docker itself is kernel-blocked in
-this VM; see `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`
-§§1–2, 4). Trivy **was** run: fresh scan of the built image with Trivy
+the validation environment; see §4 below). Trivy **was** run: fresh scan of the built image with Trivy
 0.76.2 (SHA-verified) — **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH;
 app layer adds zero), `trivy fs` 0 vulnerabilities; see
 `docs/TRIVY_EXCEPTIONS.md`. ZAP baseline **ran** against the running
-image: 0 FAIL-NEW, 1 informational WARN, 61 PASS
-(`_coord/zap-baseline.json`). `docker compose up` still has **never
+image: 0 FAIL-NEW, 1 informational WARN, 61 PASS.
+`docker compose up` still has **never
 run anywhere**; `docker build` still needs a normal host. The 20-repeat
 run closed 2026-11-28 (20 clean data points — see `BUILD_VALIDATION.json`).
 The verdict is unchanged: **NOT production-ready, NO-GO.**
@@ -65,8 +64,8 @@ tests pass under bun, PG/CLI paths still unexecuted:**
 - **Evidence-matrix headline (D12):** the v21 matrix headline
   ("16 DONE / 10 PARTIAL / 41 NOT RUN", 67 rows) is an artefact of
   slice-scoping and its full-suite section cites the 325-test baseline,
-  not the final 536-test run. **Do not quote that headline as the v21
-  baseline.** The v22 baseline is the audit plus the final-run evidence
+  not the final 536-test run. That headline is not the v21
+  baseline. The v22 baseline is the audit plus the final-run evidence
   files; the correct v21 suite number is **536 pass / 0 fail /
   0 skipped** (`evidence/v21/full-suite-final-pg.log`).
 
@@ -119,8 +118,7 @@ in this environment. Every v22 file was verified by reading only.
 > image (0 fail, 1 informational warn, 61 pass). `docker build` /
 > `docker compose up` remain NOT RUN; Playwright e2e remains NOT RUN;
 > the 20-repeat run is in progress (runs 1–3 green; run 4 shows
-> failures in partial output). See
-> `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`.
+> failures in partial output). Recorded in `BUILD_VALIDATION.json`.
 >
 > **Update 2026-11-28:** the 20-repeat run has since **closed** — 20
 > clean data points, 573 pass / 0 fail each (see `BUILD_VALIDATION.json`).
@@ -140,19 +138,19 @@ Trivy, ZAP, 20-repeat — see `BUILD_VALIDATION.json`).
 | A3 | Separate key service; private keys never in app memory | DONE (v21) | Key service 5/5 on SoftHSM2; production guard refuses file keystore | `node --test tests/unit/key-service.test.ts` |
 | A4 | Coverage: server/shared >=90% line / >=80% branch; client >=80% branch | PARTIAL | Server re-run in v22: Node 95.15%/85.11%, c8 95.4%/83.6% (targets met); **client 75.0% branch (973/1297) — NOT met** (65 branches short; v22 line % not quotable) | `node scripts/coverage-server.mjs`; client coverage scripts |
 | A5 | Valid mutation re-run >=85% | DONE (v22) | 55/55 killed (100%) — re-run in v22, ~29.5 min (`BUILD_VALIDATION.json`); v21 evidence `evidence/v21/mutation-report.md` (held back from the public repo) | `node scripts/mutation-check.mjs` |
-| A6 | Docker image built; Trivy/Grype clean; compose deployment test passing | PARTIAL | v22 image built via Podman (not Docker): `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, all 21 build steps; health/smoke passed against the running image. **Trivy 49 CRITICAL/HIGH on the built image** (1 CRITICAL zlib CVE-2023-45853, no bookworm fix; 34 Debian HIGH no bookworm fix; 4 Debian HIGH fixable libpam; 10 Node HIGH bundled npm, not app-reachable) — see `docs/TRIVY_EXCEPTIONS.md`. `docker compose up` NOT RUN anywhere; `docker build` kernel-blocked in this VM | `docker build -t aletheia-proofos-commons:22.0.0 .`; `trivy image aletheia-proofos-commons:22.0.0`; `docker compose up -d` |
+| A6 | Docker image built; Trivy/Grype clean; compose deployment test passing | PARTIAL | v22 image built via Podman (not Docker): `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB, all 21 build steps; health/smoke passed against the running image. **Trivy 49 CRITICAL/HIGH on the built image** (1 CRITICAL zlib CVE-2023-45853, no bookworm fix; 34 Debian HIGH no bookworm fix; 4 Debian HIGH fixable libpam; 10 Node HIGH bundled npm, not app-reachable) — see `docs/TRIVY_EXCEPTIONS.md`. `docker compose up` NOT RUN anywhere; `docker build` blocked by kernel permissions in the validation environment | `docker build -t aletheia-proofos-commons:22.0.0 .`; `trivy image aletheia-proofos-commons:22.0.0`; `docker compose up -d` |
 | A7 | PITR + automated restore drill | DONE (v21) | Restore drill PASSED (run 13) | See `docs/runbooks/restore.md` |
 | A8 | DB failover test | DONE (v21) | Failover drill PASSED (run 3, 0 gate decisions lost) | See `docs/runbooks/failover.md` |
 | A9 | Load p95 targets | DONE (v21) | Postgres load, 3 runs, all pass | `node scripts/load-test.mjs --postgres-url <migrator URL>` |
 | A10 | Fault injection failing closed | DONE (v21) | Fail-closed 9/9; tamper rejected by both verifiers | `node --test dist/tests/integration/fail-closed.test.js` |
-| A11 | 20-repeat full-suite run | DONE (v22) | Closed 2026-11-28: 20 clean data points (573 pass / 0 fail each). Runs 4, 5, 6, 16, 18, 19 needed clean re-runs after invalid runs were root-caused (SIGSTOP freeze artifacts; load flakes; missing opensc/pkcs11-tool env defect, fixed). Raw logs in the private `_coord/` working directory (`repeat-runs.log`, `repeat-run-*.out`), not in this repo. | `npm test` x20 |
+| A11 | 20-repeat full-suite run | DONE (v22) | Closed 2026-11-28: 20 clean data points (573 pass / 0 fail each). Runs 4, 5, 6, 16, 18, 19 needed clean re-runs after invalid runs were root-caused (SIGSTOP freeze artifacts; load flakes; missing opensc/pkcs11-tool env defect, fixed). Raw logs are retained by the maintainer, not in this repo. | `npm test` x20 |
 | A12 | Axe re-run on final build: 0 serious/critical; keyboard-only E2E | DONE (v21) | 50 axe runs, 0 violations; walkthrough 14/14 | `node scripts/a11y-check-v21.mjs` |
 | A13 | npm audit clean | DONE (v21) | 0 vulnerabilities (full and --omit=dev) | `npm audit` |
 | A14 | SBOM | DONE (v21, carried) | CycloneDX, 305 components; **not regenerated for the final image** | `trivy image --format cyclonedx` (see §7) |
 | A15 | Runbooks | DONE (v21) | 5 runbooks in `docs/runbooks/`, each exercised by its drill | See `docs/runbooks/` |
 | A16 | Observability / alerts | DONE (v21) | Observability check PASSED (run 2) | See `docs/runbooks/observability.md` |
 | A17 | Retention / legal-hold crypto-shredding tested | DONE (v21) | Retention drill PASSED (run 12) | See `docs/runbooks/retention-purge.md` |
-| A18 | OWASP ZAP baseline (or equivalent DAST) | DONE (v22, baseline only) | ZAP baseline ran 2026-11-27 against the running Podman-built v22 image: **0 FAIL-NEW, 1 informational WARN** (rule 10109 "Modern Web Application" — SPA-coverage note, not a vulnerability), **61 PASS**, 6 URLs crawled (`~/workspace/work/v22-build/_coord/zap-baseline.json`, `zap-baseline.html`). Caveat: unauthenticated baseline only; React SPA routes and authenticated flows were not crawled. | `docker run --rm -v $(pwd):/zap/wrk:rw -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8080 -r zap-baseline.html` |
+| A18 | OWASP ZAP baseline (or equivalent DAST) | DONE (v22, baseline only) | ZAP baseline ran 2026-11-27 against the running Podman-built v22 image: **0 FAIL-NEW, 1 informational WARN** (rule 10109 "Modern Web Application" — SPA-coverage note, not a vulnerability), **61 PASS**, 6 URLs crawled. Caveat: unauthenticated baseline only; React SPA routes and authenticated flows were not crawled. | `docker run --rm -v $(pwd):/zap/wrk:rw -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8080 -r zap-baseline.html` |
 
 Open Tier A items: **A4** (client coverage) and **A6** (Trivy 49 on the
 last scanned image + `docker compose up` never run). **A11 (20-repeat)
@@ -211,9 +209,9 @@ Agent D run.
 | `npm ci --no-audit --no-fund` | No node binary (`node: command not found`, exit 127); npm shim fails without node |
 | `npm run build` / `typecheck` / `lint` / `test` / `validate` | Same: no node |
 | `scripts/db-migrate.mjs` (new) | Requires `dist/` (build) + a live Postgres; neither exists here. Syntax was NOT executed; it follows the import pattern of `scripts/postgres-check.mjs` verbatim and was reviewed by reading. |
-| `docker build` (Dockerfile, v22) | BLOCKED — attempted 4 ways on 2026-11-27 (daemon 29.1.3 runs; see validator addendum in §1): default daemon fails on iptables NAT (no NET_ADMIN); `--iptables=false --bridge=none` + overlayfs fails on overlay mount (`invalid argument`); + vfs storage driver fails on "network bridge not found" for RUN steps; + `--network=host` fails on runc `setns: operation not permitted` — no container process can start in this VM. Environment block, not a Dockerfile defect. |
+| `docker build` (Dockerfile, v22) | BLOCKED — attempted 4 ways on 2026-11-27 (daemon 29.1.3 runs; see validator addendum in §1): default daemon fails on iptables NAT (no NET_ADMIN); `--iptables=false --bridge=none` + overlayfs fails on overlay mount (`invalid argument`); + vfs storage driver fails on "network bridge not found" for RUN steps; + `--network=host` fails on runc `setns: operation not permitted` — no container process can start in the validation environment. Environment block, not a Dockerfile defect. |
 | `docker compose up --build` / `docker compose config` | BLOCKED — same kernel block as `docker build` (`docker compose config` parses the file only; not run here — run it on a normal host). |
-| Fresh Trivy scan | **RAN 2026-11-27** (Docker/Trivy/ZAP track, after the phase-agent table above was written): Trivy 0.76.2 (SHA-verified) scanned the built image — **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH; app layer adds zero); `trivy fs` 0 vulnerabilities. See `docs/TRIVY_EXCEPTIONS.md` and `~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md` §§3, 5. The gate still fails on findings. |
+| Fresh Trivy scan | **RAN 2026-11-27** (Docker/Trivy/ZAP track, after the phase-agent table above was written): Trivy 0.76.2 (SHA-verified) scanned the built image — **49 CRITICAL/HIGH** (1 CRITICAL + 48 HIGH; app layer adds zero); `trivy fs` 0 vulnerabilities. See `docs/TRIVY_EXCEPTIONS.md`. The gate still fails on findings. |
 | `docker compose up` smoke / health check | BLOCKED — same kernel block as `docker build` (see above). Health/smoke instead ran against the Podman-built image by hand (see `docs/LIMITATIONS.md` §4). |
 | actionlint / yamllint on `.github/workflows/production-ci.yml` | Neither binary exists here; the workflow was validated by reading only |
 | pnpm migration check | No pnpm, no corepack (`command not found`, exit 127 each); see §6 |
@@ -225,7 +223,7 @@ Agent D run.
 1. `npm ci --no-audit --no-fund` — must succeed from the committed lockfile.
 2. `npm run validate` — lint + typecheck + build + full suite + Python verifier + security tests. This is the first proof the new scripts (`test:unit`, `test:integration`, `test:security`, `db:migrate`, `db:seed`, `dev`, `ci:install`, `validate`) resolve and pass.
 3. `docker compose config --quiet` — proves the v22 compose file (postgres now in the default stack) parses.
-4. `docker build -t aletheia-proofos-commons:22.0.0 .` on a normal host (NOT `Dockerfile.cell`). **Update 2026-11-27:** the same Dockerfile **did** build in this VM via Podman (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB); `docker build` itself still needs a normal host.
+4. `docker build -t aletheia-proofos-commons:22.0.0 .` on a normal host (NOT `Dockerfile.cell`). **Update 2026-11-27:** the same Dockerfile **did** build in the validation environment via Podman (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB); `docker build` itself still needs a normal host.
 5. `docker compose up -d --build` + `curl -fsS http://127.0.0.1:8080/api/health` — first ever compose-up of this repo on a normal host; record the log. **Still NOT RUN anywhere** (2026-11-27). Health/smoke ran instead against the Podman-built image by hand.
 6. `trivy image aletheia-proofos-commons:22.0.0` — fresh scan; the CI gate fails on any unresolved CRITICAL/HIGH, so expect failure until the base image is updated or findings are excepted with a written reason. **Update 2026-11-27: ran** — 49 CRITICAL/HIGH on the built image; exceptions written in `docs/TRIVY_EXCEPTIONS.md`; the gate still fails.
 7. `npm run db:migrate` against a scratch Postgres (roles from `migrations/pg/roles.sql`, two passes) — first execution of the new script.

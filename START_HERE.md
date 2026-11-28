@@ -59,14 +59,12 @@ docker compose up -d --build
 curl -fsS http://127.0.0.1:8080/api/health
 ```
 
-**B. This VM (Docker is kernel-blocked here) — the route that DID
-run, via Podman 4.9.3.** The exact build command (log:
-`~/workspace/work/v22-build/_coord/podman-build-ca.log`, exit 0,
-~5.5 min):
+**B. The validation environment (Docker is kernel-blocked here) — the route that DID
+run, via Podman 4.9.3.** The exact build command (exit 0, ~5.5 min):
 
 ```sh
-podman --root /home/hatch/workspace/work/v22-build/_coord/pvfs \
-  --runroot /home/hatch/workspace/work/v22-build/_coord/pvfr \
+podman --root <podman-root> \
+  --runroot <podman-runroot> \
   --storage-driver=vfs --cgroup-manager=cgroupfs build --network=host \
   -v /run/hatch/egress-tls/ca-bundle.pem:/etc/ssl/certs/egress-ca.pem:ro \
   --env NODE_EXTRA_CA_CERTS=/etc/ssl/certs/egress-ca.pem \
@@ -77,7 +75,7 @@ podman --root /home/hatch/workspace/work/v22-build/_coord/pvfs \
 Result: image `aletheia-proofos-commons:22.0.0`, ID
 `9eda739d80b8`, 246 MB, all 21 build steps completed. Notes:
 - The `-v` CA mount and `NODE_EXTRA_CA_CERTS` are **build-time only
-  and VM-specific**: this VM's egress goes through a TLS-intercepting
+  and specific to the validation environment**: the validation environment's egress goes through a TLS-intercepting
   proxy, and the container's Node must trust the proxy CA for `npm ci`
   to reach the registry. `--unsetenv` keeps the variable out of the
   final image config (verified: `podman inspect` shows no proxy vars,
@@ -91,8 +89,7 @@ Result: image `aletheia-proofos-commons:22.0.0`, ID
   add` for caseworker/reviewer/auditor, `serve` — health/smoke passed
   (`GET /api/health` → 200 `{"status":"ok",...}`, login → 200 with
   csrfToken). Scripts + logs:
-  `~/workspace/work/v22-build/_coord/run-v22-app.sh`,
-  `run-v22-app.log`, `smoke-v22.sh`, `smoke-v22.log`
+  the run and smoke scripts and their logs (not in this repo)
   (passwords/tokens are generated per run and are not in the tree).
   A ZAP baseline ran against that running image: 0 fail, 1
   informational warn, 61 pass. **This proves the Dockerfile and the
@@ -132,7 +129,7 @@ the v21 numbers is in [`docs/V21_FINAL_REPORT.md`](docs/V21_FINAL_REPORT.md).
 ## What has been executed here, and what has NOT (2026-11-27)
 
 **Executed in this environment (see `BUILD_VALIDATION.json` and
-`~/workspace/work/v22-build/_coord/blocker-docker-trivy-zap-log.md`):**
+`docs/VERIFICATION.md` §4):**
 `npm ci` (91 packages), typecheck server + web (exit 0), `npm run
 build` (exit 0), full test suite on Postgres (574 tests, 573 pass /
 0 fail / 1 skipped, plus the skipped roles test 3/3 on re-run), Python
@@ -147,8 +144,8 @@ running image, Trivy scan of the built image (49 CRITICAL/HIGH — see
 warn, 61 pass). The 20-repeat suite run closed 2026-11-28 (20 clean
 data points, 573 pass / 0 fail each — see `BUILD_VALIDATION.json`).
 
-**NOT executed anywhere — do not treat this file as proof of them:**
-`docker build` (kernel-blocked in this VM: iptables NAT denied,
+**NOT executed anywhere — this file is not proof of them:**
+`docker build` (kernel-blocked in the validation environment: iptables NAT denied,
 overlay mount invalid argument, "network bridge not found", runc
 `setns: operation not permitted` — 4 attempts by the validator, 4
 reproduced by the Docker track), **`docker compose up`** (same block;
@@ -176,5 +173,4 @@ above wherever they disagree.
 > (`scripts/sbom.mjs`, 156 packages — see `docs/VERIFICATION.md` §7).
 > Everything else in the v22 deployment story is carried forward from
 > v21 evidence or documented as a procedure to run on a normal host.
-> Do not treat this file as proof that the route works — treat it as the
-> route to prove.
+> This file is not proof that the route works — it is the route to prove.

@@ -20,7 +20,7 @@ The checks below were made in the execution environment available for this rebui
 
 An external global TypeScript 5.8.3 compiler and external Node typings were temporarily provided to compile the original TS server/test sources. `tsc -p tsconfig.json` returned 0. It did not compile a React application or create a reproducible npm lockfile or web bundle. The emitted `dist/` was used **only for local validation** and is omitted from the source archive. The mandatory `npm ci` was not possible: `npm install --package-lock-only --offline --ignore-scripts --no-audit --no-fund` returned `ENOTCACHED` for `@types/node`. The v17 repository's original code was preserved and modified in a new folder; this did not alter the original v17 zip.
 
-## v19 Workstream 5 environment record: 2026-11-21 (this VM)
+## v19 Workstream 5 environment record: 2026-11-21 (the validation environment)
 
 | Tool | Observed | Status |
 |---|---|---|
@@ -32,7 +32,7 @@ An external global TypeScript 5.8.3 compiler and external Node typings were temp
 | Docker | not installed | NOT AVAILABLE; compose file (with postgres/mailpit/keycloak profiles) NOT RUN |
 | Human pen test / screen-reader audit | not commissioned | NOT RUN — remains required before any production claim |
 
-## v20 Workstream D environment record: 2026-11-22 (this VM)
+## v20 Workstream D environment record: 2026-11-22 (the validation environment)
 
 Source: `evidence/v20/deploy-environment.txt` (Workstream D).
 
@@ -51,7 +51,7 @@ Source: `evidence/v20/deploy-environment.txt` (Workstream D).
 | crane | 0.20.7 (go-containerregistry) | AVAILABLE; base image node:22-bookworm-slim obtained via `crane pull` + `docker load` |
 | git | no git repository in this checkout (no remote) | NOT AVAILABLE; GitHub CI run impossible — recorded as blocker |
 
-## v20 Workstream E environment record: 2026-11-22 (this VM)
+## v20 Workstream E environment record: 2026-11-22 (the validation environment)
 
 Interface + documentation work. Versions observed at the start of this
 session, before the kaniko libc incident (see below).
@@ -83,16 +83,14 @@ packages), `/usr/local/bin/node`. Result: `python3`, `curl`, `free`, `pgrep`
 Toolchain restored via safe routes only: Node 24.22.1 downloaded with bun
 fetch from nodejs.org (official `.tar.gz`, sha256
 `eb6728e77c576a35162c122c45ccadf224d89ff00abc8dae46cc2897c6002d7c`, verified
-against the official SHASUMS) and extracted to
-`~/workspace/tools/node-v24.22.1-linux-x64/` — on PATH for all subsequent work
-(`export PATH="$HOME/workspace/tools/node-v24.22.1-linux-x64/bin:$PATH"`);
+against the official SHASUMS) and extracted to a local Node 24.22.1 directory — on PATH for all subsequent work (added to `PATH`);
 python3 3.12.3, curl 8.5.0, wget, unzip, xz-utils installed via apt after a
 clean `apt-get update` and a clean dpkg statoverride check. Verified:
 `node --version` v24.22.1, `npm --version` 11.19.1, `python3 --version`
 3.12.3; glibc 2.39 (`ldd`); `/etc/os-release` Ubuntu 24.04.5. PostgreSQL
 16.15 reinstalled via apt and the cluster recreated (`aletheia` /
 `aletheia_test`, roles `aletheia_app` / `aletheia_migrator` /
-`aletheia_auditor`; passwords only in `~/workspace/tools/pg.env`, 0600).
+`aletheia_auditor`; passwords only in a local credentials file (0600)).
 `/tmp/v20-tools` (playwright-core 1.49.1 + axe-core 4.10.3) reinstalled.
 `/tmp` is a 512M tmpfs wiped on reboot — never store anything needed later
 there. Full log: `evidence/v20/repair-toolchain.log`,
