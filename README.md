@@ -1,21 +1,19 @@
 # Aletheia ProofOS Commons v22
 
-**Status as of 27 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
+**Status as of 28 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
 (NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
 
-**Evidence in this repo.** The public repo carries the text and the
-small evidence sets only: `evidence/v19/conformance/` (102 files),
+**Evidence in this repo.** This repository contains the source, the
+documentation, and the small evidence sets: `evidence/v19/conformance/` (102 files),
 `evidence/v20/` (35 files), and `evidence/v18/` (the two JSONs the v19
-tests read). The v21 and v22 evidence dumps (`evidence/v21/`,
-`evidence/v22/`) and the `_coord/` run logs are held back from the
-public repo (size) and live in the private working tree. Any citation
-in these docs to `evidence/v21/`, `evidence/v22/`, or `_coord/`
-therefore cannot be checked from this repo alone — the executed
-results are recorded in
+tests read). The full v21 and v22 evidence archives are not included
+because of their size; the executed results are recorded in
 [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json), and the underlying
-logs are available on request. The 14 binary TSA fixtures
-(`tests/fixtures/tsa/*.der`, `*.tsr`) are likewise not committed as
-binaries, but they ARE in this repo as base64 text (`*.b64`) and are
+logs are retained by the maintainer. Some documents in this repository
+cite evidence files that are not included here; those citations refer
+to that retained validation archive. The 14 binary TSA fixtures
+(`tests/fixtures/tsa/*.der`, `*.tsr`) are not committed as
+binaries, but they are included as base64 text (`*.b64`) and are
 regenerated with SHA-256 verification on every build
 (`scripts/decode-tsa-fixtures.mjs`, called first by `scripts/build.mjs`).
 v22 is the security-hardening rebuild of the v21 codebase (see
@@ -42,7 +40,7 @@ revoke is restricted to the recording staff member. `seed-demo` refuses to
 run in production unless `ALETHEIA_ALLOW_DEMO_SEED=1`. The flipped
 adversarial tests pass under bun (crypto 42 pass / 1 skip, auth 26 pass /
 3 skip, Python verifier 15 tests OK / 1 skipped). **Validated 2026-11-27:**
-the Postgres and CLI execution paths for these fixes HAVE now run — the
+the Postgres and CLI execution paths for these fixes were exercised — the
 full node suite on Postgres is 574 tests, 573 pass / 0 fail / 1 skipped
 (the skipped roles test passed 3/3 on a separate run), and the CLI test
 exercises seed-demo, verify-chains (D2), key rotation, revocation, and
@@ -61,22 +59,23 @@ and rewritten deployment/CI/governance docs (83-route API reference,
 41-table data model, `production-ci.yml`, `.devcontainer`).
 
 **What v22 did NOT close.** Client coverage is **75.0% branch
-(973/1297)** in the v22 re-measurement (target 80% NOT met — 65
-branches short; the v22 line % is not quotable from the 7-input
+(973/1297)** in the v22 re-measurement (target 80% not met — 65
+branches short; the v22 line % is not reported from the 7-input
 converter merge); Trivy lists **49 CRITICAL/HIGH**
 on the built v22 image (was 48 in v21; +1 libzstd HIGH), freshly
 scanned 2026-11-27 with Trivy 0.76.2 — see `docs/TRIVY_EXCEPTIONS.md`
 for the per-finding exceptions; `docker compose up` has still never
-run anywhere; `docker build` is kernel-blocked in this VM, but the
+run anywhere; `docker build` could not run in the validation
+environment (kernel restrictions), but the
 same Dockerfile **was** built via Podman (image
 `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB) and the
 image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
 that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
 suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
-each — see `BUILD_VALIDATION.json`). GitHub CI has run twice (runs #1 and #6, both failed; no green run yet — fixes in progress). Typecheck, the build, the full suite, and
-the Postgres tests DID run and pass on this host during validation
+each — see `BUILD_VALIDATION.json`). GitHub CI has run three times (runs #1, #6 and #7, all failed; no green run yet — fixes in progress). In the latest run (#7, 28 November 2026, commit `1badfb9`), security tests passed; unit tests, integration tests, browser end-to-end, and the Docker job still failed. Typecheck, the build, the full suite, and
+the Postgres tests ran and passed during validation
 (see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
-up` and CI must still pass on a normal host before any production
+up` and CI must still pass on a standard host before any production
 claim. Multi-tenancy is a foundation, not a finished
 product (no membership provisioning UI/API, no per-request tenant
 selection). Legacy v21 v2 exports carry an unbound revocation list
@@ -93,9 +92,9 @@ targets); mutation **55/55 killed (100%)**; gate invariant 11,877 ops /
 0 violations on Postgres; live TSA 16/16; key service 5/5 on SoftHSM2;
 Docker image built and the deployment test passed **55/55** end to end.
 Scores, limitations and exact recorded commands are in
-[docs/V21_FINAL_REPORT.md](docs/V21_FINAL_REPORT.md). Do not quote the
-v21 evidence-matrix headline ("16 DONE / 10 PARTIAL / 41 NOT RUN") — it
-is slice-scoped and its full-suite section cites the 325-test baseline,
+[docs/V21_FINAL_REPORT.md](docs/V21_FINAL_REPORT.md). The v21
+evidence-matrix headline ("16 DONE / 10 PARTIAL / 41 NOT RUN") is
+slice-scoped, and its full-suite section cites the 325-test baseline,
 not the final 536-test run (audit D12).
 
 ## What v21 adds over v20
@@ -128,7 +127,7 @@ validated compose file (Postgres / Keycloak / Mailpit as opt-in profiles).
 ## Security limitations that block production
 
 * No independent penetration test, no human screen-reader audit, no separate human
-  auth/crypto code review. Do not present this as independently reviewed.
+  auth/crypto code review. This has not been independently reviewed.
 * File keystores remain the only production signing backend for the release
   key; HSM/KMS adapters are interfaces with test backends. An attacker who controls
   the application host or keys can still create apparently valid evidence.
@@ -136,13 +135,14 @@ validated compose file (Postgres / Keycloak / Mailpit as opt-in profiles).
   SQLite that remains is the test-only `SqliteStore`, built directly by the
   test harness and never by a production path.
 * Docker image built (aletheia-proofos:21.0.0, 38e24bc61497, 240 MB) and the
-  deployment test passed 55/55 via containerd; `docker compose up` still NOT
-  RUN (libnetwork setns blocked in v21; no Docker daemon in the v22 build
+  deployment test passed 55/55 via containerd; `docker compose up` has still never
+  run (blocked by libnetwork setns in v21; no Docker daemon in the v22 validation
   environment). Systemd unit and Caddy example were validated by lint / YAML
   parse only — never run.
-* `npm audit` could not run in v21 (registry returns 403 `policy_denied` on the audit
-  endpoint); no high/critical fixes were applied. Re-run where the audit endpoint
-  is reachable.
+* In v21, `npm audit` could not run (the registry returned 403 `policy_denied` on
+  the audit endpoint), so no high/critical fixes were applied on that basis. Run
+  `npm audit` in an environment where the endpoint is reachable before relying
+  on it.
 * TOTP secrets are stored unencrypted at rest (no KMS/envelope wrapping yet);
   envelope encryption still writes the plaintext `contents` row; no retention
   delete/purge path; rate limiting is per-process, not distributed.
@@ -172,7 +172,7 @@ dependencies; `npm ci` is the reproducible path. Postgres tests need
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) and
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-**Do not deploy this development increment for real client records.** No real
+**This development increment is not suitable for real client records.** No real
 client data is included. All bundled export fixtures are synthetic. The inherited
 v17/v18 source, design and original claims remain available in
 [docs/V17_README.md](docs/V17_README.md),
