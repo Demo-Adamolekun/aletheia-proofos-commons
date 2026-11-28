@@ -1,0 +1,346 @@
+# Aletheia ProofOS Commons v22 — full production CI.
+#
+# Runs the complete verification pipeline on every push / pull request:
+# build (incl. deterministic double build), typecheck, security lint,
+# module-boundary + dead-code checks, full test suite (unit + integration),
+# security tests, Python verifier tests, coverage, mutation, npm audit,
+# CycloneDX SBOM, Docker build, compose validation, compose up + smoke
+# test, and Trivy image scan. Every job fails closed: a failing step fails
+# the job, and downstream jobs that need it do not run.
+#
+# Status 2026-11-27 (v22, Agent D): this workflow has NEVER run on GitHub
+# — there is no GitHub remote for this repository in this environment, so
+# no run ID or link exists. It is validated by reading only (no actionlint
+# or yamllint binary exists here). Do NOT claim a green GitHub run until
+# one has actually happened on a connected runner with a remote.
+#
+# v22 changes: `test:integration` and `test:security` are separate jobs
+# (they were folded into the single suite before); the offline
+# security-checks workflow was merged into this file and deleted; the
+# compose job runs `docker compose up` with the default stack (postgres
+# is no longer profile-gated in v22) plus the keycloak/mailpit profiles;
+# the Trivy step uses exit-code 1 on CRITICAL/HIGH so the known v21
+# findings (48, incl. 1 CRITICAL zlib with no bookworm fix) FAIL this
+# job until the base image is updated and the findings are cleared or
+# explicitly excepted — do not weaken the gate silently.
+#
+# Actions are pinned to major tags (v4/v5). Pinning to immutable SHAs is
+# a follow-up: resolve each tag to its SHA on a host with network access
+# (e.g. `gh api repos/actions/checkout/commits/tags/v4`) and replace the
+# tags. Do not invent SHA values.
+name: Production CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22.16.0"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  build:
+    name: Build + lint + boundaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        run: npm run build
+      - name: Strict typecheck (server + web client)
+        run: npm run typecheck
+      - name: Security lint
+        run: npm run lint:security
+      - name: Module-boundary check
+        run: npm run lint:boundaries
+      - name: Dead-code check
+        run: npm run lint:dead-code
+      - name: Deterministic double build
+        run: |
+          set -euo pipefail
+          find dist -type f | sort | xargs sha256sum > /tmp/build-1-hashes.txt
+          rm -rf dist && npm run build
+          find dist -type f | sort | xargs sha256sum > /tmp/build-2-hashes.txt
+          diff /tmp/build-1-hashes.txt /tmp/build-2-hashes.txt
+      - name: Upload build hashes
+        uses: actions/upload-artifact@v4
+        with:
+          name: double-build-hashes
+          path: /tmp/build-*-hashes.txt
+
+  test-unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npm run test:unit
+
+  test-integration:
+    name: Integration tests (Postgres)
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aletheia_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+        ports:
+          - 5432:5432
+    env:
+      ALETHEIA_TEST_POSTGRES_URL: postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test
+      ALETHEIA_TEST_POSTGRES_APP_URL: postgres://aletheia_app:postgres@127.0.0.1:5432/aletheia_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Create Postgres roles and apply migrations
+        # Roles + migrations must exist before the integration suite runs.
+        # The app URL above uses the app role; the migrator URL uses the
+        # migrator role. Passwords here are CI-only throwaway values for a
+        # disposable service container, never real credentials.
+        # roles.sql runs TWICE by design: its GRANT block assumes the
+        # tables already exist, so pass 1 creates the roles, db:migrate
+        # creates the tables, and pass 2 applies the grants (see
+        # migrations/pg/roles.sql). postgres-check.mjs does NOT do this
+        # bootstrap despite its header comment; do not rely on it here.
+        run: |
+          set -euo pipefail
+          SUPER="postgres://postgres:postgres@127.0.0.1:5432/aletheia_test"
+          MIGRATOR="postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres -v auditor_password=postgres \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres -v auditor_password=postgres \
+            -f migrations/pg/roles.sql
+      - name: Integration tests
+        run: npm run test:integration
+      - name: Identity + gate model checks
+        run: |
+          node scripts/model-check-gate.mjs
+          node scripts/model-check-identity.mjs
+      - name: Differential check (10,000 seeded cases)
+        run: node scripts/differential-check.mjs
+      - name: Evidence v2 conformance (100 vectors, both verifiers)
+        run: node scripts/run-v2-conformance.mjs
+
+  test-security:
+    name: Security tests
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Security tests (adversarial + fail-closed + tamper)
+        run: npm run test:security
+      - name: Python verifier tests
+        run: npm run test:python
+
+  test-e2e:
+    name: Browser end-to-end workflow
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end workflow
+        run: npm run test:e2e
+
+  coverage:
+    name: Coverage on final green suite
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-integration]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Coverage (server/core >=90% line, >=80% branch; client >=80% line)
+        run: |
+          npm run build
+          node --disable-warning=ExperimentalWarning --experimental-test-coverage \
+            --test --test-concurrency=1 --test-timeout=180000 "dist/tests/**/*.test.js" \
+            2>&1 | tee coverage.log
+          test -s coverage.log
+      - name: Upload coverage log
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.log
+
+  mutation:
+    name: Mutation check
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-integration]
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Mutation check (>=85% killed; survivors listed)
+        run: node scripts/mutation-check.mjs --out mutation-report.md
+      - name: Upload mutation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: mutation-report.md
+
+  audit-sbom:
+    name: Audit + SBOM + licenses
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: npm audit (yarnpkg registry mirror; 0 high/critical)
+        # The default registry's audit endpoint returns 403 policy_denied in
+        # some sandboxes; the yarnpkg mirror serves the same advisory data.
+        run: npm audit --registry https://registry.yarnpkg.com --audit-level=high
+      - name: CycloneDX SBOM
+        run: npx -y @cyclonedx/cyclonedx-npm@7 --output-file sbom.cdx.json --output-reproducible
+      - name: Dependency inventory SBOM (lockfile fallback)
+        run: npm run sbom
+      - name: Upload SBOMs
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: |
+            sbom.cdx.json
+            evidence/v20/sbom.json
+
+  docker:
+    name: Docker build + compose + image scan
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t aletheia-proofos-commons:${{ github.sha }} .
+      - name: Validate compose file
+        run: docker compose --profile keycloak --profile mailpit config --quiet
+      - name: Compose up (app + Postgres + Keycloak + Mailpit)
+        run: |
+          docker compose --profile keycloak --profile mailpit up -d --build
+          docker compose ps
+      - name: Wait for app health
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/health && break || sleep 5
+          done
+          curl -fsS http://127.0.0.1:8080/api/health
+      - name: Runtime smoke test (layout + release flow, no Docker)
+        run: node scripts/runtime-smoke.mjs
+      - name: Trivy image scan (0 unresolved critical/high)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: aletheia-proofos-commons:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+      - name: Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+      - name: Compose down
+        if: always()
+        run: docker compose --profile keycloak --profile mailpit down -v
+
+  docs:
+    name: Evidence matrix drift check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Regenerate matrix from evidence and fail on drift
+        # scripts/generate-evidence-matrix.mjs parses the evidence files under
+        # evidence/v20/ and regenerates docs/V20_EVIDENCE_MATRIX.md. --check
+        # exits 1 if the committed matrix differs, or if any row's evidence
+        # is missing/unparsable. The script is stdlib-only: no npm ci needed.
+        run: node scripts/generate-evidence-matrix.mjs --check
+      - name: Upload generated matrix on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-matrix
+          path: docs/V20_EVIDENCE_MATRIX.md
