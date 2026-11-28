@@ -1,0 +1,706 @@
+{
+  "generatedAt": "2026-11-21T12:00:00.000Z",
+  "trustedKeys": "trusted-keys.json",
+  "vectors": [
+    {
+      "id": "v2-001",
+      "file": "v2-001.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 1"
+    },
+    {
+      "id": "v2-002",
+      "file": "v2-002.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 2"
+    },
+    {
+      "id": "v2-003",
+      "file": "v2-003.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 3"
+    },
+    {
+      "id": "v2-004",
+      "file": "v2-004.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 4"
+    },
+    {
+      "id": "v2-005",
+      "file": "v2-005.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 5"
+    },
+    {
+      "id": "v2-006",
+      "file": "v2-006.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 7"
+    },
+    {
+      "id": "v2-007",
+      "file": "v2-007.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 8"
+    },
+    {
+      "id": "v2-008",
+      "file": "v2-008.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 9"
+    },
+    {
+      "id": "v2-009",
+      "file": "v2-009.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, transparency log treeSize 13"
+    },
+    {
+      "id": "v2-010",
+      "file": "v2-010.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 0 system event(s)"
+    },
+    {
+      "id": "v2-011",
+      "file": "v2-011.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 1 system event(s)"
+    },
+    {
+      "id": "v2-012",
+      "file": "v2-012.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 2 system event(s)"
+    },
+    {
+      "id": "v2-013",
+      "file": "v2-013.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 3 system event(s)"
+    },
+    {
+      "id": "v2-014",
+      "file": "v2-014.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 5 system event(s)"
+    },
+    {
+      "id": "v2-015",
+      "file": "v2-015.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 0 salted commitment(s)"
+    },
+    {
+      "id": "v2-016",
+      "file": "v2-016.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 1 salted commitment(s)"
+    },
+    {
+      "id": "v2-017",
+      "file": "v2-017.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 2 salted commitment(s)"
+    },
+    {
+      "id": "v2-018",
+      "file": "v2-018.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, 3 salted commitment(s)"
+    },
+    {
+      "id": "v2-019",
+      "file": "v2-019.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, no TSA timestamp (explicit reason)"
+    },
+    {
+      "id": "v2-020",
+      "file": "v2-020.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, migration checkpoint over first 3 matter events"
+    },
+    {
+      "id": "v2-021",
+      "file": "v2-021.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, checkpoint, no timestamp"
+    },
+    {
+      "id": "v2-022",
+      "file": "v2-022.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, hashes-only export mode"
+    },
+    {
+      "id": "v2-023",
+      "file": "v2-023.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, hashes-only with checkpoint"
+    },
+    {
+      "id": "v2-024",
+      "file": "v2-024.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, minimal v2 sections"
+    },
+    {
+      "id": "v2-025",
+      "file": "v2-025.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, all v2 sections populated"
+    },
+    {
+      "id": "v2-026",
+      "file": "v2-026.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 26)"
+    },
+    {
+      "id": "v2-027",
+      "file": "v2-027.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 27)"
+    },
+    {
+      "id": "v2-028",
+      "file": "v2-028.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 28)"
+    },
+    {
+      "id": "v2-029",
+      "file": "v2-029.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 29)"
+    },
+    {
+      "id": "v2-030",
+      "file": "v2-030.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 30)"
+    },
+    {
+      "id": "v2-031",
+      "file": "v2-031.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 31)"
+    },
+    {
+      "id": "v2-032",
+      "file": "v2-032.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 32)"
+    },
+    {
+      "id": "v2-033",
+      "file": "v2-033.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 33)"
+    },
+    {
+      "id": "v2-034",
+      "file": "v2-034.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 34)"
+    },
+    {
+      "id": "v2-035",
+      "file": "v2-035.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 35)"
+    },
+    {
+      "id": "v2-036",
+      "file": "v2-036.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 36)"
+    },
+    {
+      "id": "v2-037",
+      "file": "v2-037.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 37)"
+    },
+    {
+      "id": "v2-038",
+      "file": "v2-038.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 38)"
+    },
+    {
+      "id": "v2-039",
+      "file": "v2-039.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 39)"
+    },
+    {
+      "id": "v2-040",
+      "file": "v2-040.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 40)"
+    },
+    {
+      "id": "v2-041",
+      "file": "v2-041.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 41)"
+    },
+    {
+      "id": "v2-042",
+      "file": "v2-042.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 42)"
+    },
+    {
+      "id": "v2-043",
+      "file": "v2-043.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 43)"
+    },
+    {
+      "id": "v2-044",
+      "file": "v2-044.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 44)"
+    },
+    {
+      "id": "v2-045",
+      "file": "v2-045.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 45)"
+    },
+    {
+      "id": "v2-046",
+      "file": "v2-046.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 46)"
+    },
+    {
+      "id": "v2-047",
+      "file": "v2-047.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 47)"
+    },
+    {
+      "id": "v2-048",
+      "file": "v2-048.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 48)"
+    },
+    {
+      "id": "v2-049",
+      "file": "v2-049.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 49)"
+    },
+    {
+      "id": "v2-050",
+      "file": "v2-050.json",
+      "expected": "valid",
+      "kind": "positive",
+      "description": "valid, standard v2 package (variant 50)"
+    },
+    {
+      "id": "v2-051",
+      "file": "v2-051.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "tampered action revision text"
+    },
+    {
+      "id": "v2-052",
+      "file": "v2-052.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "tampered event payload"
+    },
+    {
+      "id": "v2-053",
+      "file": "v2-053.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "broken chain link (prevHash)"
+    },
+    {
+      "id": "v2-054",
+      "file": "v2-054.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "broken chain sequence"
+    },
+    {
+      "id": "v2-055",
+      "file": "v2-055.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "bad manifest signature"
+    },
+    {
+      "id": "v2-056",
+      "file": "v2-056.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "bad evaluation signature"
+    },
+    {
+      "id": "v2-057",
+      "file": "v2-057.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "bad receipt signature"
+    },
+    {
+      "id": "v2-058",
+      "file": "v2-058.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "manifest signed by unknown key"
+    },
+    {
+      "id": "v2-059",
+      "file": "v2-059.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "manifest signedAt outside validity"
+    },
+    {
+      "id": "v2-060",
+      "file": "v2-060.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "notice text changed"
+    },
+    {
+      "id": "v2-061",
+      "file": "v2-061.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "extra top-level member"
+    },
+    {
+      "id": "v2-062",
+      "file": "v2-062.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "wrong format string"
+    },
+    {
+      "id": "v2-063",
+      "file": "v2-063.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "v1 manifest schema in v2 package"
+    },
+    {
+      "id": "v2-064",
+      "file": "v2-064.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "duplicate manifest entry"
+    },
+    {
+      "id": "v2-065",
+      "file": "v2-065.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "missing manifest entry"
+    },
+    {
+      "id": "v2-066",
+      "file": "v2-066.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "manifest entry hash wrong"
+    },
+    {
+      "id": "v2-067",
+      "file": "v2-067.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "content hash mismatch"
+    },
+    {
+      "id": "v2-068",
+      "file": "v2-068.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "extra unlisted content"
+    },
+    {
+      "id": "v2-069",
+      "file": "v2-069.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "revoked signing key (revocation list)"
+    },
+    {
+      "id": "v2-070",
+      "file": "v2-070.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "revocation list bad signature"
+    },
+    {
+      "id": "v2-071",
+      "file": "v2-071.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "revocation list malformed (no entries)"
+    },
+    {
+      "id": "v2-072",
+      "file": "v2-072.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "bad STH signature"
+    },
+    {
+      "id": "v2-073",
+      "file": "v2-073.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "STH rootHash wrong"
+    },
+    {
+      "id": "v2-074",
+      "file": "v2-074.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "inclusion proof sibling flipped"
+    },
+    {
+      "id": "v2-075",
+      "file": "v2-075.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "inclusion proof leaf index wrong"
+    },
+    {
+      "id": "v2-076",
+      "file": "v2-076.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "inclusion proof empty"
+    },
+    {
+      "id": "v2-077",
+      "file": "v2-077.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "transparency log treeSize wrong"
+    },
+    {
+      "id": "v2-078",
+      "file": "v2-078.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "timestamp imprint mismatch"
+    },
+    {
+      "id": "v2-079",
+      "file": "v2-079.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "timestamp bad signature"
+    },
+    {
+      "id": "v2-080",
+      "file": "v2-080.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "timestamp genTime garbage"
+    },
+    {
+      "id": "v2-081",
+      "file": "v2-081.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "timestamp wrong hash algorithm"
+    },
+    {
+      "id": "v2-082",
+      "file": "v2-082.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "timestamp missing with no reason"
+    },
+    {
+      "id": "v2-083",
+      "file": "v2-083.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "timestamp missing with empty reason"
+    },
+    {
+      "id": "v2-084",
+      "file": "v2-084.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "system event payload tampered"
+    },
+    {
+      "id": "v2-085",
+      "file": "v2-085.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "system event hash link broken"
+    },
+    {
+      "id": "v2-086",
+      "file": "v2-086.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "system attestation removed"
+    },
+    {
+      "id": "v2-087",
+      "file": "v2-087.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "system attestation bad signature"
+    },
+    {
+      "id": "v2-088",
+      "file": "v2-088.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "system attestation wrong schema"
+    },
+    {
+      "id": "v2-089",
+      "file": "v2-089.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "system event scope changed"
+    },
+    {
+      "id": "v2-090",
+      "file": "v2-090.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "checkpoint bad signature"
+    },
+    {
+      "id": "v2-091",
+      "file": "v2-091.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "checkpoint hash mismatch"
+    },
+    {
+      "id": "v2-092",
+      "file": "v2-092.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "checkpoint note changed"
+    },
+    {
+      "id": "v2-093",
+      "file": "v2-093.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "checkpoint head mismatch"
+    },
+    {
+      "id": "v2-094",
+      "file": "v2-094.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "checkpoint event count mismatch"
+    },
+    {
+      "id": "v2-095",
+      "file": "v2-095.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "salted commitment bad salt"
+    },
+    {
+      "id": "v2-096",
+      "file": "v2-096.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "salted commitment bad hash"
+    },
+    {
+      "id": "v2-097",
+      "file": "v2-097.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "saltedCommitments not an array"
+    },
+    {
+      "id": "v2-098",
+      "file": "v2-098.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "systemChain malformed"
+    },
+    {
+      "id": "v2-099",
+      "file": "v2-099.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "evaluation replay mismatch (decision changed)"
+    },
+    {
+      "id": "v2-100",
+      "file": "v2-100.json",
+      "expected": "invalid",
+      "kind": "negative",
+      "description": "matter binding broken (record for another matter)"
+    }
+  ]
+}
