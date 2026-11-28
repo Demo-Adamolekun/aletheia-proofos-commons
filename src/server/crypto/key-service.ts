@@ -22,9 +22,13 @@
 // crypto.randomBytes at startup when the operator does not supply one
 // (the operator-supplied value comes from the environment, never from a
 // file in the repo). The token is compared in constant time and is never
-// logged. The service binds 127.0.0.1 only; it must never be exposed on a
-// public interface — on a multi-host deployment it belongs on the same
+// logged. The service binds 127.0.0.1 by default; it must never be exposed
+// on a public interface — on a multi-host deployment it belongs on the same
 // host (or a private network) behind the same controls as the database.
+// KeyServiceOptions.host may widen the bind to 0.0.0.0 only where a
+// container on the same host must reach it via the bridge gateway (CI /
+// demo on a disposable host); the bearer token is still required for
+// every non-health endpoint.
 //
 // Rotation and revocation (see src/server/crypto/revocation.ts):
 //   * rotate() generates a fresh key pair ON THE TOKEN under a new label,
@@ -87,6 +91,18 @@ export interface KeyServiceOptions {
   authToken?: string;
   /** Issuer string recorded in the signed revocation list. */
   issuer?: string;
+  /**
+   * Local address to bind. Default "127.0.0.1" (loopback only). Pass
+   * "0.0.0.0" only when a container on the same host must reach the
+   * service through the bridge gateway (CI / demo): a socket bound to
+   * 127.0.0.1 refuses connections addressed to any other local address,
+   * so host.docker.internal (the gateway IP) can never reach it — the
+   * app container's key-service fetch is refused and event signing
+   * fails closed. The bearer token is still required for every
+   * non-health endpoint, and the port stays ephemeral; never bind
+   * 0.0.0.0 on a public or multi-tenant interface.
+   */
+  host?: string;
 }
 
 export interface KeyServiceHandle {
@@ -158,8 +174,9 @@ function readBody(req: IncomingMessage, limitBytes = 1024 * 1024): Promise<strin
  * Start the key service. The signing key lives on the PKCS#11 token and
  * never enters this process's memory beyond the public key: signing goes
  * through Pkcs11Signer (which shells out to pkcs11-tool per operation).
- * Binds 127.0.0.1 only. Throws when the token, slot, PIN or key label is
- * wrong — the service refuses to start without a live signing key.
+ * Binds 127.0.0.1 by default (opts.host overrides; see KeyServiceOptions.host).
+ * Throws when the token, slot, PIN or key label is wrong — the service
+ * refuses to start without a live signing key.
  */
 export async function startKeyService(opts: KeyServiceOptions): Promise<KeyServiceHandle> {
   const authToken = opts.authToken ?? randomBytes(32).toString("base64url");
@@ -306,7 +323,7 @@ export async function startKeyService(opts: KeyServiceOptions): Promise<KeyServi
       }
     })();
   });
-  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
+  await new Promise<void>((ok) => server.listen(0, opts.host ?? "127.0.0.1", () => ok()));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("key service failed to bind");
   return {

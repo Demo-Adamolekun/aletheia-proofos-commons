@@ -271,3 +271,40 @@ test("production guard refuses a file keystore; KEY_SERVICE_URL selects the key 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("bind host: loopback default refuses other local addresses; host 0.0.0.0 accepts them", async () => {
+  // Regression test for the CI docker failure (runs #19/#20): the key
+  // service binds 127.0.0.1 by default, and a socket bound to 127.0.0.1
+  // refuses connections addressed to any other local address — so a
+  // container reaching the host as host.docker.internal (the bridge
+  // gateway IP) can never connect, and `init` fails with
+  // EVENT_SIGNING_UNAVAILABLE. Binding 0.0.0.0 is the fix the CI
+  // launcher opts into. 127.0.0.2 is the loopback stand-in for "another
+  // local address": no container is needed to prove the socket semantics.
+  assert.ok(service);
+  const port = new URL(service.url).port;
+  const refused = await fetch(`http://127.0.0.2:${port}/health`, { signal: AbortSignal.timeout(5000) }).then(
+    () => "connected",
+    (e: unknown) => (e as Error).cause ?? e,
+  );
+  assert.ok(
+    refused instanceof Error && (refused as NodeJS.ErrnoException).code === "ECONNREFUSED",
+    `loopback-bound service must refuse 127.0.0.2, got: ${String(refused)}`,
+  );
+  const wide = await startKeyService({
+    libraryPath: LIBRARY,
+    slot,
+    pin: PIN,
+    keyLabel: "ks-key",
+    providerModulePath: PROVIDER,
+    authToken: AUTH_TOKEN,
+    host: "0.0.0.0",
+  });
+  try {
+    const widePort = new URL(wide.url).port;
+    const res = await fetch(`http://127.0.0.2:${widePort}/health`, { signal: AbortSignal.timeout(5000) });
+    assert.equal(res.status, 200);
+  } finally {
+    await wide.close();
+  }
+});
