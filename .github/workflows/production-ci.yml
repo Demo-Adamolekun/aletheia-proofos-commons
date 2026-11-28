@@ -386,6 +386,28 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
+    # Same Postgres service as test-integration. The mutation script runs
+    # the integration suites, including the PG mutation-survivor suite
+    # (tests/integration/v21-mutation-survivors-pg.test.js), which skips
+    # every test when ALETHEIA_TEST_POSTGRES_URL is unset — so without
+    # this service the 8 PG-path mutants survive and the job fails.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aletheia_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+        ports:
+          - 5432:5432
+    env:
+      ALETHEIA_TEST_POSTGRES_URL: postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test
+      ALETHEIA_TEST_POSTGRES_APP_URL: postgres://aletheia_app:postgres@127.0.0.1:5432/aletheia_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -394,6 +416,35 @@ jobs:
           cache: npm
       - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
+      - name: Build
+        # The mutation script plants defects in dist/ (compiled code) and
+        # runs dist/tests/**. A fresh checkout has no dist/ (gitignored),
+        # and jobs do not share the build job's workspace, so build here.
+        # Without this step the script crashes on the first mutant with
+        # ENOENT (CI runs #20/#21: the job failed in ~15 s).
+        run: npm run build
+      - name: Create Postgres roles and apply migrations
+        # Same bootstrap as test-integration. The PG mutation-survivor
+        # suite drops schema public and re-migrates as the migrator, and
+        # migration 008 references the aletheia_app role, so the roles
+        # must exist and the migrator must own schema public before it
+        # runs. Passwords here are CI-only throwaway values for a
+        # disposable service container, never real credentials.
+        # roles.sql runs TWICE by design: its GRANT block assumes the
+        # tables already exist, so pass 1 creates the roles, db:migrate
+        # creates the tables, and pass 2 applies the grants (see
+        # migrations/pg/roles.sql).
+        run: |
+          set -euo pipefail
+          SUPER="postgres://postgres:postgres@127.0.0.1:5432/aletheia_test"
+          MIGRATOR="postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres -v auditor_password=postgres \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres -v auditor_password=postgres \
+            -f migrations/pg/roles.sql
       - name: Mutation check (>=85% killed; survivors listed)
         run: node scripts/mutation-check.mjs --out mutation-report.md
       - name: Upload mutation report
@@ -541,7 +592,9 @@ jobs:
         # refused), and the compose file's KEY_SERVICE_URL default is
         # http://127.0.0.1:0 — no service. Start the repo's real key
         # service (src/server/crypto/key-service.ts) from dist/ in the
-        # background; it binds an ephemeral 127.0.0.1 port. The launcher
+        # background; it binds an ephemeral port on 0.0.0.0 (see the
+        # launcher comment: a 127.0.0.1-bound service is unreachable via
+        # host.docker.internal on Linux Docker). The launcher
         # records the URL (rewritten to host.docker.internal for the app
         # container), bearer token and key id for the later steps.
         run: |
@@ -561,6 +614,18 @@ jobs:
             pin: process.env.KEY_SERVICE_PIN,
             keyLabel: "ci-key",
             providerModulePath: `${workspace}/dist/src/server/crypto/pkcs11-cli-provider.js`,
+            // Bind 0.0.0.0, not the 127.0.0.1 default: a socket bound to
+            // 127.0.0.1 refuses connections addressed to any other local
+            // address (verified locally: ECONNREFUSED via 127.0.0.2), and
+            // host.docker.internal resolves to the bridge gateway IP on
+            // Linux Docker — so the app container's fetch to the key
+            // service was refused and `init` failed with
+            // EVENT_SIGNING_UNAVAILABLE even with the extra_hosts
+            // override (run #20 ran with the override and still failed).
+            // The runner is disposable, the port is ephemeral, and the
+            // bearer token is still required for every non-health
+            // endpoint, so this does not weaken the CI deployment.
+            host: "0.0.0.0",
           });
           const out = process.env.KEY_SERVICE_ENV_FILE;
           appendFileSync(out, `KEY_SERVICE_URL=${handle.url.replace("127.0.0.1", "host.docker.internal")}\n`);
