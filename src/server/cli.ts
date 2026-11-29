@@ -268,7 +268,14 @@ async function main(argv: string[]): Promise<number> {
       const app = await openCliApp(config);
       let bad = 0;
       try {
-        const eventKeys = app.context.store.eventKeys;
+        // Event keys live in the file keystore bound to the store — except
+        // in a key-service deployment (KEY_SERVICE_URL set), where by
+        // design no file matter-event key is loaded at all (buildApp) and
+        // the gate holds the async signer instead: attachPostgresGate
+        // populates its key list (listAsync) precisely so chain
+        // verification can trust it. Fall back to the gate's signer
+        // there; without either, fail closed as before.
+        const eventKeys = app.context.store.eventKeys ?? app.context.pgGate?.keys.eventKeys ?? null;
         if (!eventKeys) {
           console.error("verify-chains: no event signing keys configured — cannot authenticate chains");
           return 1;
@@ -339,9 +346,10 @@ async function main(argv: string[]): Promise<number> {
       // backup that silently misses every domain row.
       throw new Error(
         `Postgres is the system of record, so this command cannot back it up with VACUUM INTO. ` +
-          `Run pg_dump against the configured Postgres URL (ALETHEIA_POSTGRES_URL or DATABASE_URL), e.g. ` +
-          `pg_dump "$ALETHEIA_POSTGRES_URL" -Fc -f ${target} ` +
-          `(see docs/runbooks/restore.md for the PITR procedure). Back up ${config.keyDir} separately and store it encrypted.`,
+          `Run pg_dump as a privileged role — the migrator (ALETHEIA_POSTGRES_MIGRATOR_URL) or a superuser — e.g. ` +
+          `pg_dump "$ALETHEIA_POSTGRES_MIGRATOR_URL" -Fc -f ${target} ` +
+          `(see docs/runbooks/restore.md for the PITR procedure). pg_dump as the app role (ALETHEIA_POSTGRES_URL) ` +
+          `fails closed on the row-level security policies (migration 011), and the app role cannot disable them. Back up ${config.keyDir} separately and store it encrypted.`,
       );
     }
     case "routes": {
