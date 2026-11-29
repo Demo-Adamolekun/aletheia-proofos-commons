@@ -30,9 +30,11 @@ and the `.invalid` domain).
 
 ## Warning: demo data is demo-only
 
-`seed-demo` has **no production guard** in v21/v22 (audit D15 — see `V21_TO_V22_ENGINEERING_AUDIT.md` §2): it creates accounts with printed passwords against whatever database is
-configured. Run it only on a demo deployment with synthetic data, never
-against a production database. A server-side guard is requested, not yet built.
+`seed-demo` creates accounts with printed passwords against whatever database is
+configured. Since the audit D15 fix, the CLI refuses to run it in production
+(`NODE_ENV=production`) unless `ALETHEIA_ALLOW_DEMO_SEED=1` is set for a
+disposable demo deployment (`src/server/cli.ts`). Run it only on a demo
+deployment with synthetic data, never against a production database.
 
 ## What a scenario file contains
 

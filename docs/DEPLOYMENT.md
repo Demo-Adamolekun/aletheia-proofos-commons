@@ -7,8 +7,7 @@ on Postgres), the browser workflow, the CLI, the Docker image build
 (55/55 via containerd). What was **never run anywhere**: `docker
 compose up`, the main `Dockerfile` under Docker on a normal host, the
 systemd unit, and the Caddy example. GitHub CI **has** run since (runs
-#1 and #6 on the public repo, both failed; no green run yet — fixes in
-progress), and the main `Dockerfile` **has** built via Podman in the validation environment
+#1 and #6 on the public repo, both failed; no green run yet at that date — CI has since gone fully green twice, runs #31 and #37 on 2026-11-29, both 10/10 with the Trivy gate passed), and the main `Dockerfile` **has** built via Podman in the validation environment
 (see the update at §5 below). What was never run — until the validator's
 2026-11-27 runs — is any v22 command in this environment (the phase
 agents had no node, no Docker, no psql here; the validator installed

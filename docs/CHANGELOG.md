@@ -12,7 +12,7 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
-## v22.0.0 — 2026-11-27 (in progress; unreleased)
+## v22.0.0 — released 2026-11-29 (GitHub release v22.0.0, tag v22.0.0 on commit 617aaa94; first published to GitHub 2026-11-28)
 
 **Status: v22 delivered as a development build 2026-11-27 (Classification C,
 NOT production-ready) and published to GitHub 2026-11-28; the changelog

@@ -13,7 +13,7 @@ say so in the PR description and expect the strictest review.
 
 1. Read `START_HERE.md`, `docs/VERIFICATION.md`, and
    `docs/LIMITATIONS.md`. Know what is verified, what is blocked, and
-   what is a live defect (audit D1/D2/D4) before you touch it.
+   which defects were characterised and fixed in v22 (audit D1/D2/D4) and what remains open in `docs/LIMITATIONS.md`, before you touch it.
 2. Read `docs/ARCHITECTURE.md` — especially the module boundaries and
    the architecture tests that enforce them
    (`tests/integration/architecture.test.ts`). A change that breaks a
@@ -56,8 +56,10 @@ npm run validate              # lint + typecheck + build + full suite + Python v
 
 ## Fixing a characterised defect (audit D1/D2/D4 pattern)
 
-1. Read the characterisation test first — it currently asserts the
-   vulnerable outcome. Understand exactly what it proves.
+1. Read the characterisation test first. For an unfixed defect it
+   asserts the vulnerable outcome; for D1/D2/D4 (fixed in v22) it now
+   asserts the fixed outcome — use those as worked examples. Understand
+   exactly what it proves.
 2. Fix the code (both verifiers for D1; the CLI + verifiers for D2;
    the envelope AAD for D4).
 3. Flip the test to expect rejection. The test name should keep its
