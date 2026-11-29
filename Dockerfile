@@ -114,12 +114,19 @@ RUN groupadd --system aletheia \
 # The remaining 35 findings have no fix in bookworm and are excepted in
 # docs/TRIVY_EXCEPTIONS.md; they are skipped by the CI step's
 # --ignore-unfixed flag, not by this change.
+# 2026-11-28 (CI fix round 7): CI run #29's Trivy step (first CI run) reported
+# exactly one fixable finding — CVE-2026-124851, libzstd1 1.5.4+dfsg2-5
+# (HIGH, "zstd: Zstandard Information Disclosure via Uninitialized
+# Buffer"), fixed in 1.5.4+dfsg2-5+deb12u1. Pin it here, same exact-version
+# pattern as libpam. Applied but UNVERIFIED until a rebuilt image is
+# rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 2.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libpam0g=1.5.2-6+deb12u3 \
       libpam-modules=1.5.2-6+deb12u3 \
       libpam-modules-bin=1.5.2-6+deb12u3 \
       libpam-runtime=1.5.2-6+deb12u3 \
+      libzstd1=1.5.4+dfsg2-5+deb12u1 \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g npm@12.2.3
 COPY --from=build /app/package.json /app/package-lock.json ./
