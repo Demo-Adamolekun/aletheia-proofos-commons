@@ -28,6 +28,7 @@
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
       <a href="evidence.html">Verify it yourself</a>
+      <a href="partners.html"><strong>Founding partners — pilot invitation</strong></a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
     </nav>
   </div>
@@ -132,15 +133,15 @@
       <h2 id="limits-heading">The limits, stated plainly</h2>
       <p><strong>This is a development build. It is not production ready. Do not put real client data in it.</strong></p>
       <ul>
-        <li><strong>Client coverage is measured locally only:</strong> 87.0% branch (1,193/1,372) &mdash; above the 80% target locally, but the CI coverage job measures server/core only, so the figure is not CI-verified. Server coverage passes in CI; client coverage does not have a CI verdict yet.</li>
-        <li><strong>Trivy gate passed in CI:</strong> runs #31 and #37 (29 November 2026) passed with 0 fixable CRITICAL/HIGH in the freshly built image. The 49 CRITICAL/HIGH figure (1 CRITICAL + 48 HIGH) was the 27 November 2026 local scan of the pre-pin image; the libzstd1 pin cleared the single fixable finding from the first CI scan (run #29). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed.</li>
-        <li><strong><code>docker compose up</code> has never run anywhere.</strong> The image builds and passes its smoke test in CI (Docker job green in runs #31 and #37), but a full <code>docker compose up</code> of the stack has never run on a normal host.</li>
-        <li><strong>GitHub CI is green &mdash; twice.</strong> Run #31 (29 November 2026) was the first fully green run (10/10 jobs), and run #37 (29 November 2026, ~41m07s) was the second, on the same head as the v22.0.0 tag. Run #32 failed on a single multiprocess Integration test; the fix (commit 53d486d7, PG outbox post-claim throw stranding rows behind the 120s lease) was verified by run #37.</li>
+        <li><strong>Client coverage:</strong> 86.9% branch (1,191/1,371) locally; CI-gate-verified at &ge;80% in run #52 (coverage-client passed, 16m20s; exact CI % not read from the log).</li>
+        <li><strong>Trivy gate passed in CI:</strong> runs #31, #37, and #52 (29 November 2026) passed with 0 fixable CRITICAL/HIGH in the freshly built image. The 49 CRITICAL/HIGH figure (1 CRITICAL + 48 HIGH) was the 27 November 2026 local scan of the pre-pin image; the libzstd1 pin cleared the single fixable finding from the first CI scan (run #29). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed.</li>
+        <li><strong><code>docker compose up</code> has never run anywhere.</strong> The image builds and passes its smoke test in CI (Docker job green in runs #31, #37, and #52), but a full <code>docker compose up</code> of the stack has never run on a normal host.</li>
+        <li><strong>GitHub CI is green &mdash; three times.</strong> Run #31 (29 November 2026) was the first fully green run (10/10 jobs), run #37 (29 November 2026, ~41m07s) was the second, on the same head as the v22.0.0 tag, and run #52 (29 November 2026) was the third &mdash; the first fully green run of the 11-job workflow (11/11). Run #32 failed on a single multiprocess Integration test; the fix (commit 53d486d7, PG outbox post-claim throw stranding rows behind the 120s lease) was verified by run #37.</li>
         <li><strong>Human gates are pending:</strong> no independent penetration test, no human screen-reader audit, no separate human auth/crypto code review. Packs are ready; none has been run.</li>
         <li><strong>Playwright end-to-end tests have never run</strong> (no browsers in the validation environment). The demo runs on synthetic data only.</li>
         <li><strong>Known limitations remain:</strong> file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends. TOTP secrets are stored unencrypted at rest. No real HSM, cloud KMS, or external TSA was used; production TSA tokens are reported as unsupported.</li>
       </ul>
-      <p>What would move the classification up: <code>docker compose up</code> green on a normal host would move it to B &mdash; CI green is now met (twice), and the Trivy gate has passed in CI. Passing the human gates and getting client coverage CI-verified, plus all of B, would be needed for A. None of that has happened yet.</p>
+      <p>What would move the classification up: <code>docker compose up</code> green on a normal host would move it to B &mdash; CI green is now met (three times), and the Trivy gate has passed in CI. Passing the human gates, plus all of B, would be needed for A. None of that has happened yet.</p>
     </div>
   </section>
 
@@ -155,7 +156,7 @@
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository: Demo-Adamolekun/aletheia-proofos-commons</a></li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the go / no-go record</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this&rdquo; to &ldquo;I checked it myself&rdquo;</li>
-      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (green: runs #31 and #37, 10/10)</li>
+      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (green: runs #31 and #37, 10/10, and #52, 11/11)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">License: Mozilla Public License 2.0</a></li>
     </ul>
     <p class="fineprint">A live demo of the app is in progress and will run on synthetic data only. A link will appear here once it is live and verified.</p>

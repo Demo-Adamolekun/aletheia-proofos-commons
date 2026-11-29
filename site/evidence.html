@@ -35,7 +35,7 @@
 
   <section>
     <h2>The checks, in order</h2>
-    <p>Read the verdict first: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> is the go / no-go gate. Expected verdict: <strong>NOT production-ready, NO-GO</strong>. Open Tier A items are A4 (client coverage 87.0% branch measured locally only &mdash; not CI-verified) and A6 (<code>docker compose up</code> never run; the Trivy gate passed in CI runs #31 and #37). The 20-repeat run (A11) closed 28 November 2026 and the ZAP baseline (A18) closed 27 November 2026. The three human gates (pen test, screen-reader audit, crypto review) are pending. GitHub CI has gone fully green twice (runs #31 and #37, 10/10).</p>
+    <p>Read the verdict first: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> is the go / no-go gate. Expected verdict: <strong>NOT production-ready, NO-GO</strong>. Open Tier A items are A4 (client coverage 86.9% branch, CI-gate-verified at &ge;80% in run #52) and A6 (<code>docker compose up</code> never run; the Trivy gate passed in CI runs #31, #37, and #52). The 20-repeat run (A11) closed 28 November 2026 and the ZAP baseline (A18) closed 27 November 2026. The three human gates (pen test, screen-reader audit, crypto review) are pending. GitHub CI has gone fully green three times (runs #31 and #37, 10/10, and #52, 11/11).</p>
 
     <ol class="steps">
       <li>
@@ -88,7 +88,7 @@ npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposab
 
       <li>
         <h3>Re-run Trivy and compare with the exceptions document</h3>
-        <p>Recorded state: the Trivy image-scan gate <strong>PASSED in GitHub CI runs #31 and #37</strong> (0 fixable CRITICAL/HIGH in the freshly built image; the libzstd1 pin cleared CVE-2026-124851, the single fixable finding in run #29's scan). The <strong>49 CRITICAL/HIGH (1 CRITICAL + 48 HIGH)</strong> figure was the 27 November 2026 local scan of the pre-pin image (Trivy 0.76.2), app layer adds zero findings &mdash; see <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/TRIVY_EXCEPTIONS.md">docs/TRIVY_EXCEPTIONS.md</a>, one row per finding with the exposure assessment and close condition. No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed. Report the count you actually measure.</p>
+        <p>Recorded state: the Trivy image-scan gate <strong>PASSED in GitHub CI runs #31, #37, and #52</strong> (0 fixable CRITICAL/HIGH in the freshly built image; the libzstd1 pin cleared CVE-2026-124851, the single fixable finding in run #29's scan). The <strong>49 CRITICAL/HIGH (1 CRITICAL + 48 HIGH)</strong> figure was the 27 November 2026 local scan of the pre-pin image (Trivy 0.76.2), app layer adds zero findings &mdash; see <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/TRIVY_EXCEPTIONS.md">docs/TRIVY_EXCEPTIONS.md</a>, one row per finding with the exposure assessment and close condition. No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed. Report the count you actually measure.</p>
       </li>
 
       <li>
@@ -99,9 +99,9 @@ npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposab
       <li>
         <h3>Read what is still open</h3>
         <ul>
-          <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> &sect;&sect;4&ndash;10 and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> &sect;4: what never ran (<code>docker compose up</code>, Playwright e2e), what was re-run in v22, what is simulated (Keycloak, cloud KMS, Anthropic advisor, production TSA). GitHub CI has now gone fully green twice (runs #31 and #37, 10/10).</li>
+          <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> &sect;&sect;4&ndash;10 and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> &sect;4: what never ran (<code>docker compose up</code>, Playwright e2e), what was re-run in v22, what is simulated (Keycloak, cloud KMS, Anthropic advisor, production TSA). GitHub CI has now gone fully green three times (runs #31 and #37, 10/10, and #52, 11/11).</li>
           <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a>: the full ten-step reviewer path this page summarizes.</li>
-          <li>GitHub CI: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">Actions page</a>. Latest verified runs #31 and #37 (29 November 2026): 10/10 green both times. Run #32 failed on the multiprocess flake; the fix (commit 53d486d7) was verified by run #37.</li>
+          <li>GitHub CI: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">Actions page</a>. Latest verified runs #31 and #37 (29 November 2026): 10/10 green both times; run #52 (29 November 2026): 11/11 green. Run #32 failed on the multiprocess flake; the fix (commit 53d486d7) was verified by run #37.</li>
         </ul>
       </li>
     </ol>

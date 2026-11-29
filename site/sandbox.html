@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountability Sandbox — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="Four guided fictional scenarios for trying out authorization-bound proof: legal aid, nonprofit administration, university research, and public-interest technology. Synthetic data only.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY (NO-GO).</strong>
+    Classification C: pilot with synthetic data only.
+    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Accountability Sandbox</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; <a href="index.html">&larr; Back to the landing page</a></p>
+    <p class="lede">Four guided scenarios for trying out the central idea — <strong>the brain may improve; the Proof Spine must authorize</strong> — without any real data, any production system, or any risk to a real person. Every person, organization, policy, and piece of evidence here is fictional and synthetic.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Landing page</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="explorer.html">Proof Explorer</a>
+      <a href="partners.html">Founding partners</a>
+      <a href="dashboard.html">Evidence dashboard</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>Ground rules</h2>
+    <ul>
+      <li><strong>Fictional only.</strong> Do not substitute real client details. Anything you create in the demo must be marked synthetic.</li>
+      <li><strong>The verifiers check the record, not the truth.</strong> A verifier establishes that recorded statements are internally consistent and properly signed. It cannot establish that a recorded decision was right, or that every consequential event was captured.</li>
+      <li><strong>Try to break it.</strong> Tamper with a record, revoke a key, attempt an action without authorization, and write down what happened. That record is the point.</li>
+    </ul>
+    <p>The full scenarios, with commands and with an honest statement of what is runnable today and what is still needed, are in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/sandbox/SANDBOX.md">docs/sandbox/SANDBOX.md</a>. What follows is the short version of each.</p>
+  </section>
+
+  <section>
+    <h2>Scenario 1 — Legal aid: an AI-assisted draft communication</h2>
+    <p><strong>The problem.</strong> A fictional legal aid clinic uses an AI assistant to draft a letter to a landlord disputing a notice to quit. Weeks later the landlord's lawyer asks: who approved the final text, which version was sent, and what evidence supported it? The caseworker remembers approving "something like that draft", the AI tool keeps no versioned record of approvals, and the sent letter exists only as a PDF in an outbox.</p>
+    <p><strong>The mechanism.</strong> Before the letter can be sent, the system requires an explicit, single-use authorization from the responsible caseworker, bound to the specific draft (by hash), the matter, and the policy in force — with the evidence relied on (inspection report, tenancy agreement) identified by hash. The AI recommendation is recorded as a recommendation only; it cannot approve, release, or sign.</p>
+    <p><strong>The evidence.</strong> A signed evidence package in which a checker can establish that the sent letter is the approved draft, that the authorization covered it, and that altering the letter afterwards breaks the receipt — exactly as the tampered case in the <a href="explorer.html">Proof Explorer</a> demonstrates.</p>
+    <p><strong>Run it:</strong> the local demo's licensing-decision walkthrough follows the same shape — see <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. A habitability-letter scenario does not yet exist as a runnable demo path; building it is pilot work.</p>
+  </section>
+
+  <section>
+    <h2>Scenario 2 — Nonprofit administration: an AI recommendation vs internal authorization</h2>
+    <p><strong>The problem.</strong> A fictional community fund uses an AI triage tool to recommend emergency grant amounts. A $2,500 grant is paid. Months later the board asks: who decided the amount, what did the tool recommend versus what was approved, and was the two-approver rule for grants above $2,000 followed? The recommendation is in a chat log, the decision in a spreadsheet, and neither is signed.</p>
+    <p><strong>The mechanism.</strong> The AI recommendation is recorded as a signed evaluation. The authorization is bound to the exact amount and the exact recommendation it responds to — any difference and its reason are part of the authorization. Two-person approval is enforced by the system above the threshold; a single approver cannot release the payment. The authorization is single-use.</p>
+    <p><strong>The evidence.</strong> A package in which a checker can establish that the recommendation and the decision are the ones recorded at the time, that the decision replays from its inputs, and that two distinct approvers authorized the payment. It cannot establish whether $2,500 was the right amount — that remains a human judgment the record preserves.</p>
+    <p><strong>Run it:</strong> the authorization gate, two-person approval, and receipt checks are the mechanisms the demo exercises; work the tamper and revocation cases in <a href="explorer.html">the Proof Explorer</a> to see the checks fail. A grants-specific workflow does not exist in the demo — the policy and thresholds are configuration a pilot partner would define.</p>
+  </section>
+
+  <section>
+    <h2>Scenario 3 — University research: an automated process with inspectable evidence</h2>
+    <p><strong>The problem.</strong> A fictional research group runs an automated pipeline that screens benefits data (synthetic) and produces a dataset for a published analysis. A reviewer asks: which version of the screening rules produced this dataset, which records were excluded and why, and can the result be reproduced from the recorded inputs? The pipeline ran, but nothing ties this dataset to that code version, those rules, and those inputs.</p>
+    <p><strong>The mechanism.</strong> Before the dataset can be released, the system requires an explicit authorization bound to the exact dataset (by hash), the exact rules version, and the exact input set. Exclusion decisions are recorded as signed, replayable evaluations. The release is a single identified act by a named researcher, and the evidence package is verifiable by anyone with the verifiers, without access to the university's systems.</p>
+    <p><strong>The evidence.</strong> Manifest coverage proves the dataset, rules, and evaluations are the ones the release authorized. The evaluations check proves each screening decision replays. The signed transparency log proves the order of events. It cannot prove the rules were good science.</p>
+    <p><strong>Run it:</strong></p>
+<pre><code>node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+# exit 0; valid=true; 14 verified claims, 0 unverified</code></pre>
+    <p>Then tamper with a copy using <code>examples/licensing-decision/tamper-evidence.py</code> and watch both verifiers reject it. There is no research-pipeline integration in the repository; connecting a pipeline's outputs to the evidence format is pilot work.</p>
+  </section>
+
+  <section>
+    <h2>Scenario 4 — Public-interest tech: a consequential automated action vs release conditions</h2>
+    <p><strong>The problem.</strong> A fictional public-interest team operates a service that automatically flags benefits cases for human review when a model predicts a likely error. One evening it flags 400 cases at once. The team lead asks: was this run authorized, under which model version and threshold, and who approved releasing flags at this volume? The run was automatic; the release conditions exist in a design document, not in anything the system enforces.</p>
+    <p><strong>The mechanism.</strong> Before a consequential automated run can execute, the system requires an explicit, expiring authorization bound to the model version, threshold, batch limit, and time window. The Proof Spine enforces the release conditions: a run that exceeds the authorized limit is refused, not merely logged. If the model version is withdrawn or its signing key revoked, the run's outputs fail verification.</p>
+    <p><strong>The evidence.</strong> A package per run showing the run was authorized for that model version, threshold, and batch size, by a named person, within the authorization's validity window — and that the authorization has not since been revoked. It cannot prove the model's predictions were correct.</p>
+    <p><strong>Run it:</strong></p>
+<pre><code>node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/revoked-trusted-keys.json --json
+# exit 1; valid=false; unverified: revocation, manifest.signature,
+# signatures, transparency, system-chain</code></pre>
+    <p>A batch-run authorization workflow with expiring authorizations and batch limits does not exist as a runnable scenario; the gate, the revocation list, and the verifiers are implemented, and the run-authorization policy is pilot work.</p>
+  </section>
+
+  <section>
+    <h2>After working a scenario</h2>
+    <p>Write down: what you tried and the exact commands; what happened, including anything that failed or confused you; what the evidence proved and what it did not prove; and what would have to change before your organization could use this for real work. That record is the input to phase 3 of the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/pilot/PILOT_FRAMEWORK.md">pilot framework</a> — and it is valuable even if the answer to the last question is "a great deal".</p>
+    <p><a href="index.html">&larr; Back to the landing page</a></p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Figures on this page are as of 29 November 2026. If any number here disagrees with the repository's <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, the file wins.</p>
+  </div>
+</footer>
+
+</body>
+</html>

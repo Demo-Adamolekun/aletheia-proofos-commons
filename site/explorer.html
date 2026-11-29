@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof Explorer — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="Three real evidence records — one valid, one tampered, one revoked — checked by the project's two independent verifiers. Pre-computed evidence from real runs, with commands to reproduce them. No live verification happens in this browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY (NO-GO).</strong>
+    Classification C: pilot with synthetic data only.
+    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Proof Explorer</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; <a href="index.html">&larr; Back to the landing page</a></p>
+    <p class="lede">Three real evidence records, checked by the project's two independent verifiers — one in JavaScript, one in Python. The results below are <strong>pre-computed evidence from real verifier runs executed on 29 November 2026</strong>. Nothing on this page verifies anything in your browser: this site is static pages with no JavaScript, and there is no hosted demo app. Every record, command, and full output is published so you can re-run the checks yourself.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Landing page</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="partners.html">Founding partners</a>
+      <a href="dashboard.html">Evidence dashboard</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>What you are looking at</h2>
+    <p>All three cases use the same synthetic evidence package — fictional test data from "Test Legal Aid (synthetic)", matter reference M-2026-096889, with 10 events, 2 evaluations, 1 export receipt, and 1 document. No real client information is involved. The package is a v2 evidence package copied from the repository test fixture <code>tests/fixtures/tsa/v2-package-cms.json</code>.</p>
+    <p>The two verifiers are <code>verifier/aletheia-verify.mjs</code> (JavaScript) and <code>verifier/python/aletheia_verify.py</code> (Python). They need no server, database, or network. In all three cases they agreed exactly — same verdict, same verified claims, same unverified claims, same warnings.</p>
+    <p>The full record files and the complete verifier outputs are in the repository under <code>site/explorer-records/</code>. The step-by-step reproduction guide is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EXPLORER.md">docs/EXPLORER.md</a>.</p>
+  </section>
+
+  <section>
+    <h2>Case 1 — Valid record: verifies</h2>
+    <p><strong>Files:</strong> <code>explorer-records/valid-package.json</code> with <code>explorer-records/valid-trusted-keys.json</code>. <strong>Full outputs:</strong> <code>explorer-records/valid-js-output.json</code>, <code>explorer-records/valid-python-output.json</code>.</p>
+<pre><code>node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+# exit 0
+
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+# exit 0</code></pre>
+    <p><strong>Verbatim outcome, both verifiers:</strong> <code>valid: true</code>, 14 verified claims, 0 unverified, 3 warnings. Verified: format, trust.keys, revocation, manifest.signature, manifest.coverage, contents, signatures, chain, attestation, evaluations, receipts, transparency, system-chain, commitments.</p>
+    <p class="fineprint">The three warnings are part of the result: revocation (this v21-era fixture's embedded revocation list is unbound — the manifest does not commit to it by hash, so a swapped list cannot be detected for this fixture), synthetic (the package contains synthetic demonstration data), and timestamp (the CMS timestamp token's root is unpinned in this run). Warnings do not make the package invalid, and they are not presented here as passing checks.</p>
+  </section>
+
+  <section>
+    <h2>Case 2 — Tampered record: rejected</h2>
+    <p><strong>Files:</strong> <code>explorer-records/tampered-package.json</code> with <code>explorer-records/valid-trusted-keys.json</code>. <strong>Full outputs:</strong> <code>explorer-records/tampered-js-output.json</code>, <code>explorer-records/tampered-python-output.json</code>.</p>
+    <p>One signed fact was changed with the repository's own tool (<code>examples/licensing-decision/tamper-evidence.py</code>): evaluation <code>gev_f632093d18234c60b6d972bc2d1a85ca</code>, decision <code>PERMIT</code> &rarr; <code>DENY</code>. The file is still valid JSON; only signed content changed. The original was not touched.</p>
+<pre><code>node verifier/aletheia-verify.mjs site/explorer-records/tampered-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+# exit 1
+
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+# exit 1</code></pre>
+    <p><strong>Verbatim outcome, both verifiers:</strong> <code>valid: false</code>, 6 errors. Unverified claims: manifest.coverage, signatures, attestation, evaluations, receipts.</p>
+    <p><strong>Verbatim failing checks:</strong></p>
+    <ul>
+      <li><code>manifest.coverage: evaluations/gev_f632093d18234c60b6d972bc2d1a85ca does not match its manifest hash (modified)</code></li>
+      <li><code>signatures: evaluations/gev_f632093d18234c60b6d972bc2d1a85ca: BAD_SIGNATURE</code></li>
+      <li><code>attestation: evaluations/gev_f632093d18234c60b6d972bc2d1a85ca has no attesting event in the matter's hash chain</code></li>
+      <li><code>evaluations: gev_f632093d18234c60b6d972bc2d1a85ca: replay produced PERMIT [] but the record says DENY []</code></li>
+      <li><code>receipts: rcp_9662c8e694b6462c953b630773967635: authorizing evaluation hash mismatch</code></li>
+      <li><code>receipts: rcp_9662c8e694b6462c953b630773967635: execution was not authorized by an execute-phase PERMIT</code></li>
+    </ul>
+    <p>The tamper is caught five different ways, and the receipt check adds the consequence: because the recorded decision no longer matches the signed evaluation, the execution that relied on it is no longer authorized.</p>
+  </section>
+
+  <section>
+    <h2>Case 3 — Revoked authorization: rejected</h2>
+    <p><strong>Files:</strong> <code>explorer-records/valid-package.json</code> with <code>explorer-records/revoked-trusted-keys.json</code>. <strong>Full outputs:</strong> <code>explorer-records/revoked-js-output.json</code>, <code>explorer-records/revoked-python-output.json</code>.</p>
+    <p>The package bytes are unchanged. The only change is the trusted-keys file: the signing key <code>ed25519:ff1cea153766999791d8b3dff681eb76</code> is now marked <code>revoked</code>. Revocation applies to every signature the key ever made, including ones made before the revocation.</p>
+<pre><code>node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/revoked-trusted-keys.json --json
+# exit 1
+
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/revoked-trusted-keys.json --json
+# exit 1</code></pre>
+    <p><strong>Verbatim outcome, both verifiers:</strong> <code>valid: false</code>, 9 errors. Unverified claims: revocation, manifest.signature, signatures, transparency, system-chain.</p>
+    <p><strong>Verbatim failing checks:</strong></p>
+    <ul>
+      <li><code>revocation: embedded revocation list signature invalid: KEY_REVOKED</code></li>
+      <li><code>manifest.signature: manifest signature invalid: KEY_REVOKED</code></li>
+      <li><code>signatures: evaluations/gev_f632093d18234c60b6d972bc2d1a85ca: KEY_REVOKED</code></li>
+      <li><code>signatures: evaluations/gev_1dd3223da29a4f8a8ef7b561b21dfb72: KEY_REVOKED</code></li>
+      <li><code>signatures: exportReceipts/rcp_9662c8e694b6462c953b630773967635: KEY_REVOKED</code></li>
+      <li><code>transparency: signed tree head signature invalid: KEY_REVOKED</code></li>
+      <li><code>system-chain: system event 1: attestation signature invalid (KEY_REVOKED)</code></li>
+      <li><code>system-chain: system event 2: attestation signature invalid (KEY_REVOKED)</code></li>
+      <li><code>system-chain: system event 3: attestation signature invalid (KEY_REVOKED)</code></li>
+    </ul>
+    <p>The package itself was not altered — its hashes and content still check out. What fails is trust in the key. One honest caveat: the embedded revocation list in this fixture was itself signed by the same key, so it also fails with <code>KEY_REVOKED</code>. In a production-shaped deployment the revocation list would be signed by a separate revocation authority key, so the list itself would still verify while the revoked key's signatures fail. Setting that separation up is part of what a pilot is expected to test.</p>
+  </section>
+
+  <section>
+    <h2>What this proves — and what it does not</h2>
+    <p><strong>Proves:</strong> the same package, checked by two independently written verifiers, produces the same verdict and the same claim lists in all three cases. A single implementation bug is less likely to hide a bad package when a second implementation must agree.</p>
+    <p><strong>Does not prove:</strong> that the recorded statements are factually true. A verifier establishes that recorded statements are internally consistent and properly signed. It cannot establish that a recorded decision was the right decision, or that every consequential event was captured in the first place.</p>
+    <p><strong>Reproduce it:</strong> clone <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">the repository</a>, install Node.js 22.13+ and Python 3.11+, and run the six commands above from the repository root. Compare your output with the files in <code>site/explorer-records/</code>. If any run disagrees with what is written here, the run wins — please report it through the channel in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>. Runs recorded 29 November 2026, Node v22.23.5, Python 3.12.3.</p>
+    <p><a href="index.html">&larr; Back to the landing page</a></p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Figures on this page are as of 29 November 2026. The verifier outputs quoted here are the files in <code>site/explorer-records/</code> in the repository. If any number here disagrees with those files, the files win.</p>
+  </div>
+</footer>
+
+</body>
+</html>
