@@ -290,6 +290,13 @@ try {
   const pAcl = await session("dana@demo.invalid");
   await nav(pAcl, matterUrl);
   await pAcl.getByRole("tab", { name: "Access" }).click();
+  // AclTab renders the grant <select> only once BOTH its loads resolve:
+  // while /api/admin/users is still in flight candidates is empty and
+  // #acl-user is a fallback <input> with no <option>s at all, so reading
+  // allTextContents() immediately after the tab click races that fetch.
+  // Wait for the expected option to be attached first (same pattern as
+  // the #m-category waits in G4 above); the assertion below is unchanged.
+  await pAcl.locator("#acl-user option", { hasText: "Dana Admin" }).waitFor({ state: "attached" });
   const aclOptions = await pAcl.locator("#acl-user option").allTextContents();
   assert.ok(aclOptions.some((t) => t.includes("Dana Admin")), `grant select lists admins as candidates: ${aclOptions.join(" | ")}`);
   step("admin opening the Access tab loads the user list for grants (page ends on Access)");

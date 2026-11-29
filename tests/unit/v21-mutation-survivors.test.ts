@@ -18,6 +18,12 @@
 //   #16 dispatcher skips its pre-send re-check
 //   #23 database trigger requiring PERMIT removed (SQLite migration)
 //   #29 halted receipt always claims nothing was sent
+//
+// Plus, from the v22 run #53 survivors list:
+//   scan pattern with competing quantifiers (the pre-review date-of-birth
+//   pattern in core/redaction-scan.js) — killed by the relative-timing test
+//   at the end of this file; see its comment for why the kill is a timing
+//   comparison and not a correctness assertion.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -27,6 +33,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { decide } from "../../core/gate-decision.js";
+import { scanText } from "../../core/redaction-scan.js";
 import { loadConfig, type AppConfig } from "../../src/server/config.js";
 import type { AppContext } from "../../src/server/context.js";
 import { jsonLogger } from "../../src/server/context.js";
@@ -462,4 +469,62 @@ test("mutation survivor (sqlite trigger): an execution without a PERMIT evaluati
   } finally {
     await made.cleanup();
   }
+});
+
+// -------------------------------------------------------------------------------------------
+// Scan pattern with competing quantifiers (the pre-review date-of-birth pattern)
+// -------------------------------------------------------------------------------------------
+
+test("mutation survivor (scan): the date-of-birth separator pattern has no competing quantifiers", () => {
+  // WHY THIS KILL IS A TIMING COMPARISON, NOT A CORRECTNESS ASSERTION: the
+  // mutant pattern "[ \t]*[:\-]?[ \t]*\d{1,2}[/.\-]" accepts exactly the same
+  // strings, with exactly the same match spans, as the shipped pattern
+  // "(?:[ \t]*[:\-])?[ \t]*\d{1,2}[/.\-]" — both are "spaces, optionally one
+  // ':'/'-' separator, spaces, digits". That equivalence was checked by
+  // brute force (532 structured separator/date combinations plus 200,000
+  // fuzzed inputs: zero differing results), so NO input can distinguish the
+  // two patterns by scan result. The mutant's only defect is algorithmic:
+  // its two adjacent [ \t]* quantifiers compete for the same space run, so
+  // a long run with no separator and no following date backtracks
+  // quadratically (~2,200 ms at 50,000 spaces locally) where the shipped
+  // pattern is linear (~1 ms).
+  //
+  // WHY RELATIVE, NOT THE OLD ABSOLUTE BUDGET: the pre-existing kill in
+  // redaction-performance.test.ts asserts an absolute worst-case of
+  // 1,000 ms. That is hardware-calibrated: on this (throttled) machine the
+  // mutant's worst crafted input takes ~4,200 ms and is caught, but a CI
+  // runner only a few times faster puts the same mutant under 1,000 ms —
+  // which is how it survived CI run #53 while baseline stayed green.
+  // Comparing the adversarial scan against a same-length benign control
+  // measured in the same process and run removes the hardware/load factor:
+  // both timings scale together, while the mutant's quadratic cost stays
+  // orders of magnitude above its control. Minimum-of-3 discards transient
+  // load spikes. Margins measured locally: shipped pattern ~0.7 ms vs
+  // ~0.3 ms control (bound ~62 ms); mutant ~2,217 ms vs ~0.4 ms control
+  // (bound ~66 ms) — the mutant would need a >30x faster machine than this
+  // one to slip under the bound.
+  const adversarial = `DOB${" ".repeat(49_996)}x`;
+  const control = "a".repeat(adversarial.length);
+  assert.equal(adversarial.length, 50_000);
+  // Correctness anchors: neither text contains a date (the mutant agrees —
+  // it must, per the equivalence above), and the detector still fires on a
+  // real date of birth, so a "kill" cannot be faked by a broken detector.
+  assert.deepEqual(scanText(adversarial), []);
+  assert.deepEqual(scanText(control), []);
+  assert.ok(scanText("DOB: 1/2/1990").some((f) => f.category === "date_of_birth"), "the DOB detector must still flag a real date");
+  const minMs = (text: string): number => {
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < 3; i += 1) {
+      const t0 = performance.now();
+      scanText(text);
+      best = Math.min(best, performance.now() - t0);
+    }
+    return best;
+  };
+  const adversarialMs = minMs(adversarial);
+  const controlMs = minMs(control);
+  assert.ok(
+    adversarialMs <= 40 * controlMs + 50,
+    `scanning a DOB label followed by a 50,000-character space run took ${adversarialMs.toFixed(1)} ms vs ${controlMs.toFixed(1)} ms for a same-length benign control; the date-of-birth separator pattern must not backtrack quadratically (competing quantifiers)`,
+  );
 });
