@@ -1,4 +1,4 @@
-# Aletheia ProofOS Commons — ChessmanOS-Derived RFCs 001–030
+# Aletheia ProofOS Commons — ChessmanOS-Derived RFCs 001–031
 
 Built by Santa Barbara Legal Clinic
 
@@ -8,12 +8,13 @@ Built by Santa Barbara Legal Clinic
 - **Baseline score:** 8.39 (unchanged by this document)
 - **Baseline verification state:** GitHub CI runs #54 and #56 green, 11/11 jobs
 - **Governing principle:** *Brain may improve; Proof Spine must authorize.*
+- **Governing standard (seventh ChessmanOS review):** *Abstract rigorously. Formalize precisely. Implement faithfully. Validate empirically. Verify independently.* — the closing line of the seventh review's Final Directive, adopted as this series' standard alongside the governing principle and operationalised by RFC-031.
 
 ## Introduction
 
 ### Purpose
 
-This document proposes thirty additions to Aletheia ProofOS Commons, numbered RFC-001 through RFC-030. RFC-001 through RFC-008 came from the first review of the ChessmanOS material; RFC-009 through RFC-013, and the amendments recorded below, came from a second review of further ChessmanOS material (the global metrics stack, the validation playbook, and the Cathedral Key pilot plan); RFC-014 through RFC-018, and the amendments and resolutions recorded below, came from a third review (the Agent Counselor architecture for the clinic, the Phoenix Kernel and AI tech stack, and the Integrity Graph node specification); RFC-019 through RFC-022, and the amendments and resolutions recorded below, came from a fourth review (the SBLC Co-Pilot Deployment document: a thirteen-phase institutional pilot program covering baselining, telemetry, controlled deployment, bounded autonomy, and multi-institution federation); RFC-023 through RFC-026, and the amendments and resolutions recorded below, came from a fifth review (the "Self Driving Psyche" slide deck, the layered technical architecture with its five layers and per-layer event lists, the Parliamentary Cognitive Agents matrix, and the Chessman Behavioral Health Services material); RFC-027 through RFC-030, and the amendments and resolutions recorded below, came from a sixth review (largely the fourth and fifth bodies of material repeated, with new material in the psyche-to-stack mapping and its named Aletheia chamber services, the core data objects — the Cognitive Pattern Unit, the Constitution Entry, and the metric definitions — two complete worked flows, the integrity rails, the completed agents matrix, the Cathedral Mirror synthesis, and a final systems blueprint naming specific vendor technologies). Each RFC specifies a problem, a proposal, a concrete data model, its integration with the existing Proof Spine, an API sketch, security considerations, tests, a rollout path, non-goals, and open questions. The RFCs are written so that an implementer can build from them and a reviewer can reject them on technical grounds; they are design documents, not announcements.
+This document proposes thirty-one additions to Aletheia ProofOS Commons, numbered RFC-001 through RFC-031. RFC-001 through RFC-008 came from the first review of the ChessmanOS material; RFC-009 through RFC-013, and the amendments recorded below, came from a second review of further ChessmanOS material (the global metrics stack, the validation playbook, and the Cathedral Key pilot plan); RFC-014 through RFC-018, and the amendments and resolutions recorded below, came from a third review (the Agent Counselor architecture for the clinic, the Phoenix Kernel and AI tech stack, and the Integrity Graph node specification); RFC-019 through RFC-022, and the amendments and resolutions recorded below, came from a fourth review (the SBLC Co-Pilot Deployment document: a thirteen-phase institutional pilot program covering baselining, telemetry, controlled deployment, bounded autonomy, and multi-institution federation); RFC-023 through RFC-026, and the amendments and resolutions recorded below, came from a fifth review (the "Self Driving Psyche" slide deck, the layered technical architecture with its five layers and per-layer event lists, the Parliamentary Cognitive Agents matrix, and the Chessman Behavioral Health Services material); RFC-027 through RFC-030, and the amendments and resolutions recorded below, came from a sixth review (largely the fourth and fifth bodies of material repeated, with new material in the psyche-to-stack mapping and its named Aletheia chamber services, the core data objects — the Cognitive Pattern Unit, the Constitution Entry, and the metric definitions — two complete worked flows, the integrity rails, the completed agents matrix, the Cathedral Mirror synthesis, and a final systems blueprint naming specific vendor technologies); RFC-031, and the amendments and resolutions recorded below, came from a seventh review (whose document body duplicates the sixth review's material, with one new element: an appended Final Directive on rigour in abstraction, which RFC-031 operationalises as the series' maturity system). Each RFC specifies a problem, a proposal, a concrete data model, its integration with the existing Proof Spine, an API sketch, security considerations, tests, a rollout path, non-goals, and open questions. The RFCs are written so that an implementer can build from them and a reviewer can reject them on technical grounds; they are design documents, not announcements.
 
 ### Source of these proposals
 
@@ -28,13 +29,13 @@ Psychological constructs in the source material (personality typings, archetypes
 
 ### Tiering
 
-- **Tier 1 — Build next (RFC-001 to RFC-004; RFC-009 to RFC-011; RFC-014, RFC-015, RFC-017; RFC-019, RFC-021; RFC-023, RFC-024, RFC-026; RFC-027, RFC-028).** Each maps directly onto an existing Proof Spine primitive, needs no new external dependency, and strengthens authorisation, audit, or least-privilege properties the system already claims.
+- **Tier 1 — Build next (RFC-001 to RFC-004; RFC-009 to RFC-011; RFC-014, RFC-015, RFC-017; RFC-019, RFC-021; RFC-023, RFC-024, RFC-026; RFC-027, RFC-028; RFC-031).** Each maps directly onto an existing Proof Spine primitive, needs no new external dependency, and strengthens authorisation, audit, or least-privilege properties the system already claims.
 - **Tier 2 — Prototype behind a feature flag (RFC-005 to RFC-007; RFC-012, RFC-013; RFC-016, RFC-018; RFC-020, RFC-022; RFC-025; RFC-029, RFC-030).** Each is implementable on current primitives but introduces new metrics, surfaces, or graph behaviour whose semantics need pilot evidence before they become defaults.
 - **Tier 3 — Specification only, do not build in core (RFC-008).** The useful part is specified; the remainder is placed outside the core repository by design.
 
 ### Status of this document — read first
 
-**All thirty RFCs are proposals. None of them is implemented in v22.** No code, schema, API, test, or metric described here exists in the baseline unless a section explicitly says it already exists (for example, the two offline verifiers referenced by RFC-003, or the key-service separation extended by RFC-004).
+**All thirty-one RFCs are proposals. None of them is implemented in v22.** No code, schema, API, test, or metric described here exists in the baseline unless a section explicitly says it already exists (for example, the two offline verifiers referenced by RFC-003, or the key-service separation extended by RFC-004).
 
 This document does **not** change:
 
@@ -46,7 +47,7 @@ Implementation of any RFC changes the classification or score only through the n
 
 ### The authorisation rule that binds every RFC
 
-Every feature proposed here is part of the "Brain" side of the governing principle. Accordingly, for all thirty RFCs:
+Every feature proposed here is part of the "Brain" side of the governing principle. Accordingly, for all thirty-one RFCs:
 
 - The **server-side gate decides** release, export, and closure. A client, an agent, a score, a forecast, or a model output never authorises anything.
 - Decisions and state changes are recorded as **Ed25519-signed events in the signed chain**, with canonical JSON serialisation, so the existing offline verifiers can check them without trusting the server.
@@ -89,40 +90,42 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 - [RFC-028 — Constitution Amendment Lifecycle](028-constitution-amendment-lifecycle.md)
 - [RFC-029 — Reference Scenarios & Conformance Walkthroughs](029-reference-scenarios.md)
 - [RFC-030 — Graph-Level Aggregation & Pattern Integrity Score](030-graph-aggregation-pattern-integrity.md)
+- [RFC-031 — Abstraction Maturity Levels & Promotion Gates](031-abstraction-maturity-levels.md)
 ## Summary
 
-| RFC | Title | Tier | Depends on |
-|---|---|---|---|
-| RFC-001 | ResolutionPath Ledger | Tier 1 — build next | Baseline ProofPacket, signed chain |
-| RFC-002 | Release Mint Guard | Tier 1 — build next | Baseline gate; 20-repeat validation discipline |
-| RFC-003 | Dual-Verifier Divergence Gate | Tier 1 — build next | Existing offline JS and Python verifiers |
-| RFC-004 | Stage-Scoped Agents (SCLF) | Tier 1 — build next | Baseline key-service separation |
-| RFC-005 | Forecast-vs-Realized Matrix | Tier 2 — prototype behind a feature flag | RFC-001, RFC-004 |
-| RFC-006 | Risk Flag Half-Life | Tier 2 — prototype behind a feature flag | RFC-001 (resolution by closure) |
-| RFC-007 | Contradiction Propagation | Tier 2 — prototype behind a feature flag | RFC-006; baseline Merkle log and TSA verification |
-| RFC-008 | Integrity Score Snapshot | Tier 3 — specification only, do not build in core | Inputs from RFC-002, RFC-003, RFC-005, RFC-006 where enabled |
-| RFC-009 | Pre-Analysis Plan Registry | Tier 1 — build next | RFC-005, RFC-006 (metric definitions); baseline Merkle log and TSA anchoring |
-| RFC-010 | Proof Pack Export Profile | Tier 1 — build next | Baseline ProofPacket; RFC-002 (EADR certificate) |
-| RFC-011 | Model & Prompt Provenance | Tier 1 — build next | RFC-004 (stage identities); baseline signed chain |
-| RFC-012 | Advisory Council Protocol | Tier 2 — prototype behind a feature flag | RFC-001, RFC-003, RFC-004, RFC-011 |
-| RFC-013 | Counterfactual Replay & Compliance Drift | Tier 2 — prototype behind a feature flag | Baseline signed chain and gate decision function; RFC-001 (drift resolution) |
-| RFC-014 | Integrity Graph Schema | Tier 1 — build next | Baseline signed chain and Proof Packets; data-model foundation under RFC-007 |
-| RFC-015 | Determinism Boundary & Model/Tool Policy | Tier 1 — build next | Baseline gate; RFC-002, RFC-005, RFC-006, RFC-011, RFC-012 |
-| RFC-016 | Pre-Execution Shadow Review | Tier 2 — prototype behind a feature flag | RFC-001, RFC-003, RFC-004, RFC-012 |
-| RFC-017 | Legal Draft Profile: Citation & Source-Map Binding | Tier 1 — build next | RFC-011 (provenance); RFC-015 (deterministic verification); baseline gate and RFC-002 |
-| RFC-018 | Replayable Read Models & Verify-Before-Dependence | Tier 2 — prototype behind a feature flag | RFC-014 (graph schema); baseline Proof Packets and offline verifiers |
-| RFC-019 | Pilot Deployment & Phase-Gate Protocol | Tier 1 — build next | RFC-001, RFC-005, RFC-009, RFC-012, RFC-014, RFC-020, RFC-021 |
-| RFC-020 | Telemetry Ingestion & Risk Entropy Scoring | Tier 2 — prototype behind a feature flag | RFC-004, RFC-006, RFC-007, RFC-011, RFC-014, RFC-015 |
-| RFC-021 | Bounded Autonomy & Escalation Ladder | Tier 1 — build next | RFC-003, RFC-012, RFC-015, RFC-016, RFC-020; baseline gate |
-| RFC-022 | Cross-Institution Federation & Intervention Propagation | Tier 2 — prototype behind a feature flag | RFC-001, RFC-005, RFC-009, RFC-012, RFC-014, RFC-016, RFC-018 |
-| RFC-023 | Kernel Loop State Machine & Event Contract | Tier 1 — build next | RFC-001, RFC-005, RFC-012, RFC-014, RFC-016, RFC-021 |
-| RFC-024 | Behavioral Health Profile: PHI & Clinical Safety Boundaries | Tier 1 — build next | RFC-011, RFC-014, RFC-020, RFC-021, RFC-023, RFC-026 |
-| RFC-025 | External Verification & Score-Sharing Interface | Tier 2 — prototype behind a feature flag | RFC-008, RFC-009, RFC-010, RFC-015, RFC-018, RFC-023, RFC-024, RFC-026 |
-| RFC-026 | Measurement Validity & Claims Register | Tier 1 — build next | RFC-002, RFC-004, RFC-005, RFC-008, RFC-009, RFC-010, RFC-015, RFC-025 |
-| RFC-027 | Canonical Event Unit Schema & Confidence Bands | Tier 1 — build next | RFC-004, RFC-011, RFC-014, RFC-015, RFC-020, RFC-023, RFC-026 |
-| RFC-028 | Constitution Amendment Lifecycle | Tier 1 — build next | RFC-001, RFC-005, RFC-010, RFC-012, RFC-014, RFC-016, RFC-023 |
-| RFC-029 | Reference Scenarios & Conformance Walkthroughs | Tier 2 — prototype behind a feature flag | RFC-005, RFC-009, RFC-012, RFC-016, RFC-021, RFC-023, RFC-024, RFC-026, RFC-027, RFC-028 |
-| RFC-030 | Graph-Level Aggregation & Pattern Integrity Score | Tier 2 — prototype behind a feature flag | RFC-005, RFC-006, RFC-009, RFC-010, RFC-014, RFC-015, RFC-018, RFC-022, RFC-025, RFC-026 |
+| RFC | Title | Tier | Depends on | Maturity |
+|---|---|---|---|---|
+| RFC-001 | ResolutionPath Ledger | Tier 1 — build next | Baseline ProofPacket, signed chain | M1 |
+| RFC-002 | Release Mint Guard | Tier 1 — build next | Baseline gate; 20-repeat validation discipline | M1 |
+| RFC-003 | Dual-Verifier Divergence Gate | Tier 1 — build next | Existing offline JS and Python verifiers | M1 |
+| RFC-004 | Stage-Scoped Agents (SCLF) | Tier 1 — build next | Baseline key-service separation | M1 |
+| RFC-005 | Forecast-vs-Realized Matrix | Tier 2 — prototype behind a feature flag | RFC-001, RFC-004 | M1 |
+| RFC-006 | Risk Flag Half-Life | Tier 2 — prototype behind a feature flag | RFC-001 (resolution by closure) | M1 |
+| RFC-007 | Contradiction Propagation | Tier 2 — prototype behind a feature flag | RFC-006; baseline Merkle log and TSA verification | M1 |
+| RFC-008 | Integrity Score Snapshot | Tier 3 — specification only, do not build in core | Inputs from RFC-002, RFC-003, RFC-005, RFC-006 where enabled | M1 |
+| RFC-009 | Pre-Analysis Plan Registry | Tier 1 — build next | RFC-005, RFC-006 (metric definitions); baseline Merkle log and TSA anchoring | M1 |
+| RFC-010 | Proof Pack Export Profile | Tier 1 — build next | Baseline ProofPacket; RFC-002 (EADR certificate) | M1 |
+| RFC-011 | Model & Prompt Provenance | Tier 1 — build next | RFC-004 (stage identities); baseline signed chain | M1 |
+| RFC-012 | Advisory Council Protocol | Tier 2 — prototype behind a feature flag | RFC-001, RFC-003, RFC-004, RFC-011 | M1 |
+| RFC-013 | Counterfactual Replay & Compliance Drift | Tier 2 — prototype behind a feature flag | Baseline signed chain and gate decision function; RFC-001 (drift resolution) | M1 |
+| RFC-014 | Integrity Graph Schema | Tier 1 — build next | Baseline signed chain and Proof Packets; data-model foundation under RFC-007 | M1 |
+| RFC-015 | Determinism Boundary & Model/Tool Policy | Tier 1 — build next | Baseline gate; RFC-002, RFC-005, RFC-006, RFC-011, RFC-012 | M1 |
+| RFC-016 | Pre-Execution Shadow Review | Tier 2 — prototype behind a feature flag | RFC-001, RFC-003, RFC-004, RFC-012 | M1 |
+| RFC-017 | Legal Draft Profile: Citation & Source-Map Binding | Tier 1 — build next | RFC-011 (provenance); RFC-015 (deterministic verification); baseline gate and RFC-002 | M1 |
+| RFC-018 | Replayable Read Models & Verify-Before-Dependence | Tier 2 — prototype behind a feature flag | RFC-014 (graph schema); baseline Proof Packets and offline verifiers | M1 |
+| RFC-019 | Pilot Deployment & Phase-Gate Protocol | Tier 1 — build next | RFC-001, RFC-005, RFC-009, RFC-012, RFC-014, RFC-020, RFC-021 | M1 |
+| RFC-020 | Telemetry Ingestion & Risk Entropy Scoring | Tier 2 — prototype behind a feature flag | RFC-004, RFC-006, RFC-007, RFC-011, RFC-014, RFC-015 | M1 |
+| RFC-021 | Bounded Autonomy & Escalation Ladder | Tier 1 — build next | RFC-003, RFC-012, RFC-015, RFC-016, RFC-020; baseline gate | M1 |
+| RFC-022 | Cross-Institution Federation & Intervention Propagation | Tier 2 — prototype behind a feature flag | RFC-001, RFC-005, RFC-009, RFC-012, RFC-014, RFC-016, RFC-018 | M1 |
+| RFC-023 | Kernel Loop State Machine & Event Contract | Tier 1 — build next | RFC-001, RFC-005, RFC-012, RFC-014, RFC-016, RFC-021 | M1 |
+| RFC-024 | Behavioral Health Profile: PHI & Clinical Safety Boundaries | Tier 1 — build next | RFC-011, RFC-014, RFC-020, RFC-021, RFC-023, RFC-026 | M1 |
+| RFC-025 | External Verification & Score-Sharing Interface | Tier 2 — prototype behind a feature flag | RFC-008, RFC-009, RFC-010, RFC-015, RFC-018, RFC-023, RFC-024, RFC-026 | M1 |
+| RFC-026 | Measurement Validity & Claims Register | Tier 1 — build next | RFC-002, RFC-004, RFC-005, RFC-008, RFC-009, RFC-010, RFC-015, RFC-025 | M1 |
+| RFC-027 | Canonical Event Unit Schema & Confidence Bands | Tier 1 — build next | RFC-004, RFC-011, RFC-014, RFC-015, RFC-020, RFC-023, RFC-026 | M1 |
+| RFC-028 | Constitution Amendment Lifecycle | Tier 1 — build next | RFC-001, RFC-005, RFC-010, RFC-012, RFC-014, RFC-016, RFC-023 | M1 |
+| RFC-029 | Reference Scenarios & Conformance Walkthroughs | Tier 2 — prototype behind a feature flag | RFC-005, RFC-009, RFC-012, RFC-016, RFC-021, RFC-023, RFC-024, RFC-026, RFC-027, RFC-028 | M1 |
+| RFC-030 | Graph-Level Aggregation & Pattern Integrity Score | Tier 2 — prototype behind a feature flag | RFC-005, RFC-006, RFC-009, RFC-010, RFC-014, RFC-015, RFC-018, RFC-022, RFC-025, RFC-026 | M1 |
+| RFC-031 | Abstraction Maturity Levels & Promotion Gates | Tier 1 — build next | RFC-009, RFC-015, RFC-019, RFC-025, RFC-026, RFC-030 | M1 |
 
 ## Amendments from the second ChessmanOS review
 
@@ -176,6 +179,14 @@ The sixth review produced RFC-027 through RFC-030 above, and the following amend
 6. **The completed copilot grid creates no new agents and no new authority.** The grid entries that arrived complete only in this review — Bamba Protocol (ritual and consent orchestration), Strategic Shadow Duel (conflict governance at Decide), Paragon Arena (performance lab), Anastasis Protocol (meaning/narrative engine), EdenBabel Protocol (value trace) — map onto existing RFC-004 stage roles (consent artefacts are RFC-024/RFC-012 material; the Shadow Duel is an RFC-016 shadow pass with a name) and grant no agent any power the series has not already allocated. **"Shadow Contracts,"** which recur in the grid's Decide-layer outputs, remain a non-goal, as resolved in RFC-021.
 7. **Token fields and minting rules remain excluded.** The source's §5.1 gives the Proof Packet a `mintedTokens` relation and an Integrity Token object, its §2.3 layer writes "token mint and burn records," and its §7 states minting rules keyed to EADR and metric thresholds. All of it remains excluded under RFC-002 and RFC-008: packet schemas in this series carry **no token fields**, no layer writes mint or burn records, and no metric threshold mints anything. RFC-028's canonization — the event §7's minting rules attach to — confers a rule change and nothing else.
 
+## Amendments and resolutions from the seventh ChessmanOS review
+
+The seventh review produced RFC-031 above, and the following amendments and resolutions, recorded here rather than by editing the earlier RFCs' text:
+
+1. **The seventh document's body duplicates the sixth review's material; no new architecture was abstracted from it, and this is recorded deliberately.** The document repeats the sixth review's slides, layered architecture, agents matrix, worked flows, integrity rails, Cathedral Mirror synthesis, Grand OODA Merge, deployment phases, and systems blueprint. The only new content is the appended Final Directive on rigour in abstraction. Manufacturing additional RFCs from repeated material would violate RFC-031's novelty test — complexity without a named target — so this review yields exactly one RFC, and the duplication is stated here rather than smoothed over.
+2. **The module anchors' evaluation designs are adopted as the named evaluation catalogue under RFC-009.** The source's module anchors pair each module with an evaluation design; those designs are adopted as the catalogue a pre-registered plan under RFC-009 chooses from: **randomised encouragement, difference-in-differences, within-subject crossover (A/B), stepped-wedge rollout, cluster randomised trials, interrupted time series / segmented regression, matched-control pre/post, backtesting with prospective tracking, observer-blind audit.** A pre-registered plan must name one design from the catalogue or state why none fits; results claimed without a named design cannot support an M3 promotion under RFC-031.
+3. **The Final Directive is adopted as a series-level standard and is operationalised by RFC-031.** Its closing line — "Abstract rigorously. Formalize precisely. Implement faithfully. Validate empirically. Verify independently." — is recorded in this index's preamble as the series' governing standard, alongside "Brain may improve; Proof Spine must authorize." Its distinction between concept, specification, implementation, and empirically validated performance is the same distinction the series footers have carried since RFC-001 ("Proposal — not implemented in v22"); RFC-031 makes that distinction named, levelled, evidence-gated, and checkable rather than a courtesy line.
+
 ## Recommended implementation order
 
 1. **RFC-001 — ResolutionPath Ledger.** It creates the decision record that RFC-005 forecasts attach to and that RFC-006 flags resolve through. Building it first gives every later RFC its anchor object.
@@ -194,16 +205,17 @@ The sixth review produced RFC-027 through RFC-030 above, and the following amend
 14. **RFC-025** (Tier 2, fifth review) is prototyped behind its feature flag after RFC-023's event contract and RFC-026's register exist (its disclosures cite both), starting with the verification function only; the first Sharing Policy is granted only when a named external party has a stated purpose that aggregate snapshots actually serve.
 15. **RFC-027, RFC-028** (Tier 1, sixth review) follow: RFC-027 before RFC-020's connectors produce pilot data at volume, because retrofitting a canonical unit — and confidence bands — under recorded inputs is the same trap RFC-023 avoided for loop state; RFC-028 before any pilot's first real clause change reaches canonization, because a rule change that canonizes outside the lifecycle cannot be repaired by recording it better afterwards.
 16. **RFC-029, RFC-030** (Tier 2, sixth review) are prototyped behind their feature flags: RFC-029's scenarios become the standard pre-pilot exercise once RFC-023, RFC-027, and RFC-028 exist to be walked through (Scenario B additionally waits on RFC-024's masking and consent machinery), and RFC-030's aggregates after RFC-005/006 metrics are running at INSTITUTION scope — with cross-tenant CAPITAL aggregation last, on RFC-022's sequencing, and the Pattern Integrity Score having no implementation step at any point unless a future amendment adopts it.
+17. **RFC-031** (Tier 1, seventh review) requires no implementation step: it takes effect as an editorial and labelling standard for the series immediately upon adoption — the Maturity column in this index and the maturity fields in each RFC's Status section are its first application. Its corpus language scan is a proposed check, not a running one, and is recorded as such wherever the discipline is described.
 
 ## What this does not change
 
 - **v22 status.** Aletheia ProofOS Commons v22 remains exactly as validated: Classification C, development-only / pilot, score 8.39, CI runs #54 and #56 green at 11/11. This document adds no code, no tests, and no evidence to the baseline.
 - **No production claim.** Nothing here makes the system production-ready, and no RFC may be cited as evidence of production readiness. Several RFCs (notably RFC-002) exist precisely to make unearned confidence harder, not to license it.
-- **No implementation is implied.** All thirty RFCs are proposals. Tier 1 means "build next, if accepted" — it does not mean built, started, or scheduled.
+- **No implementation is implied.** All thirty-one RFCs are proposals. Tier 1 means "build next, if accepted" — it does not mean built, started, or scheduled.
 - **No institution has been contacted.** The references to three founding institutional pilot partners describe the intended primary use of RFC-005 and the pilot context for the Tier 2 RFCs. No partner has been approached, committed, or promised anything by this document, and no pilot exists by virtue of being described here.
 - **No external commitment.** This document creates no obligation to Mozilla, to any fellowship or grant programme, to any challenge or competition, or to any third party. Deadlines, submissions, and partner outreach are separate decisions made elsewhere.
 - **Attribution and licence unchanged.** The project remains an MPL-2.0 work built by Santa Barbara Legal Clinic. If any RFC is implemented, its code and documentation carry the same licence and attribution.
 
 ---
 
-*End of RFCs 001–030. Comments and dissent are welcome — and, per RFC-001, will be recorded rather than deleted.*
+*End of RFCs 001–031. Comments and dissent are welcome — and, per RFC-001, will be recorded rather than deleted.*
