@@ -130,8 +130,15 @@ v22 compose notes:
   `evidence/v21/deploy-key-service.mjs` for a fresh token per run — for
   a real deployment provision a persistent token once and start the
   service from `src/server/crypto/key-service.ts` `startKeyService`
-  against it). The service binds 127.0.0.1 only, so it must share the
-  app's network namespace (host process, or a container with
+  against it; the demo's launcher is `deploy/demo-key-service.mjs`).
+  The service binds 127.0.0.1 by default, and a socket bound there
+  refuses connections addressed to any other local address — so a
+  container reaching the host as `host.docker.internal` (the bridge
+  gateway IP) can never connect unless the service is started with
+  host `0.0.0.0` (`startKeyService` takes an optional host; the CI
+  launcher and the demo launcher do this, bearer token still
+  required). With the 127.0.0.1 default it must share the app's
+  network namespace (host process, or a container with
   `network_mode: "service:aletheia"` — see the commented service in
   the compose file; its image is not built in this repo).
 - **First run (on a host where compose works):**

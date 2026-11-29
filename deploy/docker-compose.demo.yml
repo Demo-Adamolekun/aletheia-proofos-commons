@@ -6,14 +6,21 @@
 #   docker compose -f docker-compose.yml -f deploy/docker-compose.demo.yml up -d --build
 #
 # Minimal changes only, and why each one exists:
-#   1. extra_hosts host.docker.internal — the key service is HOST-SIDE and
-#      binds 127.0.0.1 only, but the app container runs on the bridge
-#      network, where 127.0.0.1 is the container itself. Without this,
+#   1. extra_hosts host.docker.internal — the key service is HOST-SIDE
+#      and the app container runs on the bridge network, where
+#      127.0.0.1 is the container itself. Without this,
 #      KEY_SERVICE_URL=http://127.0.0.1:<port> can never reach the host
-#      key service and the app refuses to start in production. This is
-#      the smallest fix; the alternative is network_mode: host on the
-#      app container (loses the bridge port mapping and changes
-#      depends_on health-gating behaviour).
+#      key service and the app refuses to start in production.
+#      NOTE (round 5 fix): the name alone was never enough. A socket
+#      bound to 127.0.0.1 refuses connections addressed to any other
+#      local address, and host.docker.internal resolves to the bridge
+#      gateway IP — so the host service MUST be started with the
+#      0.0.0.0 bind (deploy/demo-key-service.mjs does this; the
+#      127.0.0.1 default in startKeyService is preserved for host-side
+#      production use). With the overlay's extra_hosts but a
+#      127.0.0.1-bound service, the app container's fetch was refused
+#      (ECONNREFUSED) — the same failure as CI runs #19/#20. The
+#      bearer token is still required for every non-health endpoint.
 #   2. KEY_SERVICE_URL is re-declared fail-closed: the base file's
 #      default (http://127.0.0.1:0) is a dead address inside the
 #      container. Set it in .env to
@@ -26,7 +33,13 @@
 # NOT YET VERIFIED: `docker compose up` has never run anywhere (see
 # docs/DEMO_DEPLOYMENT.md §0). This overlay is reviewed, not tested —
 # the first green `up` on a normal Docker host is still the check that
-# proves it, including the host-gateway key-service reachability above.
+# proves it. What changed in round 5: the bind-host flaw is fixed at
+# the source — deploy/demo-key-service.mjs starts the host service on
+# 0.0.0.0 so the bridge gateway can reach it (verified locally: health
+# 200 via a second loopback address, bearer still enforced; see
+# docs/DEMO_DEPLOYMENT.md §0) — but the container-network leg itself
+# (app container → host.docker.internal → key service) is still
+# unproven until that first compose run.
 # The demo WAS verified end-to-end by two other routes on 2026-11-28:
 # the documented host route (npm ci / build / Postgres / seed-demo /
 # serve — health, login, and matters all green) and the Podman image

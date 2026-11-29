@@ -4,7 +4,7 @@
 // This module is the seam that makes that true for matter-event signing:
 //
 //   * The SERVICE (startKeyService) is a small HTTP server bound to
-//     127.0.0.1 only. It holds a Pkcs11Signer over a real PKCS#11 token
+//     127.0.0.1 by default. It holds a Pkcs11Signer over a real PKCS#11 token
 //     (SoftHSM2 via src/server/crypto/pkcs11-cli-provider.ts) and performs
 //     sign/verify/rotate/revoke operations on the operator's behalf. The
 //     private key lives on the token — it is generated on the token, it is

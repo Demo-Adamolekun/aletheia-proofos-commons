@@ -35,16 +35,24 @@
 #   keyservice Host-side key service (NOT a compose service — see below).
 #              In production the app refuses a file matter-event keystore
 #              (NODE_ENV=production), so a key service backed by a PKCS#11
-#              token (SoftHSM2 or an HSM) must be running and reachable on
-#              127.0.0.1 before the app starts. The proven launcher is
+#              token (SoftHSM2 or an HSM) must be running and reachable
+#              before the app starts. The proven launcher is
 #              evidence/v21/deploy-key-service.mjs (fresh SoftHSM token per
 #              run, for the deployment test); for a real deployment provision
 #              a persistent token once and start the service from
 #              src/server/crypto/key-service.ts startKeyService against it.
-#              The service binds 127.0.0.1 only, so it must share the app's
-#              network namespace (host process, or a container with
-#              network_mode: "service:aletheia" — see the commented service
-#              below; its image is not built in this repo).
+#              The service binds 127.0.0.1 by default; a socket bound
+#              there refuses connections addressed to any other local
+#              address, so a container reaching the host as
+#              host.docker.internal (the bridge gateway IP) can never
+#              connect unless the service is started with host "0.0.0.0"
+#              (startKeyService takes an optional host; the CI launcher
+#              and deploy/demo-key-service.mjs do this, bearer token
+#              still required). With the 127.0.0.1 default the service
+#              must share the app's network namespace (host process, or
+#              a container with network_mode: "service:aletheia" — see
+#              the commented service below; its image is not built in
+#              this repo).
 #
 # Optional profiles (off by default; nothing in the default stack needs them):
 #   keycloak   Keycloak 26 (generic OIDC issuer, ALETHEIA_OIDC_*) for
