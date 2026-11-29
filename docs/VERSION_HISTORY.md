@@ -50,7 +50,7 @@ versions.
 | V8.3 | EnBanc Selective Integration | Consolidation of compatible engineering modules |
 | V8.4 | EnBanc Supervision Quality Apex | Verifiable quality of human supervision |
 | V9.0 | EnBanc Apex Synthesis | Security hardening and architectural consolidation |
-| V10.0 | Original artifact not recovered | Historical gap — unverified |
+| V10.0 | EnBanc V10.0 — Regulated Decision Integrity Canon (reconstructed, Nov 29, 2026) | Unified regulated-decision architecture; eight constitutional release gates |
 | V11.9 | ProofOS 11.9 | Integrated regulated decision infrastructure |
 | V12.0 | Apex Integrated Architecture Canon | Constitutional and architectural unification |
 | V12.9 | ProofOS v12.9 | Cryptographic proof and security architecture |
@@ -289,15 +289,66 @@ software provenance.
 Canonical document:
 `Aletheia_ProofOS_EnBanc_v9.0.0_Apex_Synthesis_Codeseed.md`.
 
-### V10.0 — Unrecovered historical version
+### V10.0 — EnBanc V10.0, Regulated Decision Integrity Canon (reconstruction)
 
-Historical gap. No original standalone Version 10 document was
-located in the available archive. The surrounding engineering records
-establish continuity between EnBanc Version 9 and the later integrated
-architecture, but they do not establish the precise identity, release
-date or technical contributions of Version 10. **Historical status:
-Unverified.** It would be inappropriate to assign an invented release
-name or attribute specific architectural improvements to this version.
+**This entry is a retrospective reconstruction, not a recovered
+original.** The original V10 source artifact has not been recovered.
+The canon — "Aletheia ProofOS EnBanc V10.0 — Regulated Decision
+Integrity Canon" (Santa Barbara Legal Clinic, InfraR&D, version
+10.0.0, predecessor EnBanc V9.0 Apex Synthesis, successor ProofOS
+V11.9) — was prepared on November 29, 2026 from the documented
+engineering continuity between the recovered V9 codeseed and the
+V11.9 documentation. Its title, module organization, interface
+definitions, gate taxonomy and repository structure are proposed
+historical reconstructions rather than authenticated original release
+contents. No implementation, test result, source file count,
+historical release date or cryptographic digest is claimed for V10.
+
+What the reconstruction describes: a unified architecture for
+turning consequential institutional decisions into attributable,
+reviewable, cryptographically committed and replayable proof
+records. The operational container is the RegulatedDecisionMatter —
+covering platform deactivation, administrative denial, licensing
+determinations, insurance claim review, public benefits
+determinations, employment adverse actions, compliance
+investigations, legal correspondence, account closure and
+institutional appeals — carried through a lifecycle from intake and
+evidence capture through policy mapping, advisory analysis and human
+review to release request, Proof Spine evaluation, release, replay
+validation and finalization.
+
+Ten canonical modules: the Aletheia Proof Spine (the sole
+deterministic release authority); the ChessmanOS Brain Spine
+(governed cognition, no release authority); SolomonAI MIRROR
+(bounded advisory intelligence); AgentCounselor (human supervision
+interface); Kanon Atlas Grid (policy mapping); Module AI Auditor
+(risk and contradiction assessment); LiquidIT (operational
+readiness); Krypt Vault (evidence custody and disclosure control);
+EdenBabel (source and decision lineage); and the Public Verifier
+(external proof examination).
+
+Release is governed by eight constitutional gates, all mandatory,
+with the release predicate R = G1 ∧ G2 ∧ … ∧ G8: G1 verified
+identity and tenant authority; G2 valid consent and disclosure
+scope; G3 evidence integrity and dependency closure; G4 policy and
+constraint satisfaction; G5 human approval and supervision
+requirements; G6 dissent and verifier finding clearance; G7 exact
+payload and redaction binding; G8 capability validity and current
+proof state. No weighted average, confidence score or advisory
+recommendation may compensate for a failed gate.
+
+The canonical proof objects run from evidence and policy records
+through the ReleaseRequest, human approval and ReleaseCapability to
+the ReleaseGateEvaluation, VerificationManifest, HMAC-signed
+ExportReceipt and ReplayResult, ending in the MatterLedgerRecord —
+the canonical final institutional trust object. Evidence integrity
+rests on SHA-256 canonical hashing, hash-chained events and an
+evidence dependency graph; persistence is PostgreSQL with forced
+row-level security and append-only proof records. The institutional
+proof equation is F = E ∧ P ∧ H ∧ C ∧ G ∧ V — evidence integrity,
+policy satisfaction, verified human approval, valid capability,
+deterministic gate satisfaction and valid replay; no cognitive
+intelligence term independently confers institutional authority.
 
 ### V11.9 — ProofOS 11.9
 
