@@ -5,9 +5,13 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine an AI tool drafts a summary for a client's case, and weeks later someone says the summary is wrong. Without a record of how it was made, staff cannot tell whether the problem came from a new version of the AI model, a changed instruction template, or different source material. This document proposes a signed record for every AI-made item that enters a case: which model and version made it, which instruction template was used, and what it was given, shown by fingerprints rather than private content, which stays hidden. That way, a disputed item can be traced, repeated, or blamed on the right change. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, clinic staff using AI help, reviewers checking their work, and clients whose cases include AI-made material would be affected.
+
 ### Summary
 
-Requires a signed provenance record for every AI-generated artefact that enters a matter, stating the model and its version, the prompt template, and the inputs it was given, with private input content redacted. A disputed output can then be reproduced or attributed to a model, prompt, or input change; improvement without provenance is unauditable change.
+For every item made by AI that enters a case file, this plan requires a signed record saying which model and version made it, which prompt template was used, and what inputs it was given, with private input content hidden. If an output is later disputed, staff can work out whether a model, prompt, or input change caused it, or reproduce the result. Change without such a record cannot be checked.
 
 ### Source concept
 
@@ -19,7 +23,7 @@ AI-generated text already enters matters in the baseline world — drafts, summa
 
 ### Proposal
 
-Require a **signed provenance record** for every AI-generated artefact that enters a matter. The record states:
+Require a **signed provenance record** (provenance means a record of where something came from and how it was made) for every AI-generated artefact that enters a matter. The record states:
 
 - the **model provider, model ID, and model version** that produced the output,
 - the **prompt template hash** — the hash of the template used, not the raw prompt by default,
@@ -28,7 +32,7 @@ Require a **signed provenance record** for every AI-generated artefact that ente
 - the **timestamp**, anchored as other chain events are,
 - the **requesting stage identity** under RFC-004, so provenance attributes generation to the stage that requested it, within that stage's scope.
 
-The provenance record is an Ed25519-signed chain event linked to the artefact's own chain entry. **Raw prompts and raw inputs are never written to the chain** — hashes and redacted references only. Where a deployment keeps raw prompts in a separate, access-controlled store, the record may carry a reference to that store entry; the chain itself holds only the hash.
+The provenance record is an Ed25519-signed (Ed25519 is a widely used digital-signature method) chain event linked to the artefact's own chain entry. **Raw prompts and raw inputs are never written to the chain** — hashes and redacted references only. Where a deployment keeps raw prompts in a separate, access-controlled store, the record may carry a reference to that store entry; the chain itself holds only the hash.
 
 ### Data model / schema
 
@@ -73,7 +77,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - Provenance is a **precondition the gate may enforce**, never a source of authority: the gate may require a valid provenance record for AI-derived inputs to a decision or release, and must **reject AI artefacts with missing or unverifiable provenance where policy demands it**. The provenance record itself authorises nothing; it makes an input admissible for the gate to consider.
-- Records are Ed25519-signed chain events in canonical JSON, timestamped via the RFC 3161 CMS/X.509 path where timing matters, and committed to the RFC 9162 Merkle log with the matter's other events, so the offline JavaScript and Python verifiers can check provenance from an export without trusting the server.
+- Records are Ed25519-signed chain events in canonical JSON, timestamped via the RFC 3161 CMS/X.509 path where timing matters, and committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show) with the matter's other events, so the offline JavaScript and Python verifiers can check provenance from an export without trusting the server.
 - Both verifiers gain a provenance check: for each AI-derived artefact in a packet, confirm a provenance record exists, its hashes match the artefact and the named template, and its stage identity was in scope (RFC-004) at generation time.
 - RFC-012 advisory opinions and RFC-003 AI-summariser outputs are AI-generated artefacts for the purposes of this RFC and carry provenance records like any other.
 

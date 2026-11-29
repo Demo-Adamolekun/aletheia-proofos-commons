@@ -5,17 +5,21 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Suppose a reviewer doubts a document in a case file: its source looks unclear, or another record disagrees with it. Today that worry may sit in a comment and be forgotten. This document proposes a signed risk flag attached to the case, document, or claim. The flag states its type, how serious it is, and whether the evidence is still unchecked, has been checked, or has been damaged or contradicted. A flag ends only in two ways: someone signs a reason for dismissing it, or a decision record that names it closes. It never quietly expires. The main measure is simple: how long it takes for half of all raised flags to clear. Flags describe evidence, never a person's character. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. Reviewers and case staff would use it if built.
+
 ### Summary
 
-Introduces the risk flag: a signed object raised against a matter, document, or claim, carrying category, severity, and an evidence confidence state (unassessed, assessed, impaired). A flag ends only when dismissed with a signed reason or resolved by a closing ResolutionPath; it never expires silently. Its headline metric is flag half-life: the time by which half of raised flags have cleared.
+This adds a risk flag: a signed note attached to a case, document, or claim, with a type, a seriousness level, and a state showing whether the evidence has been checked. A flag ends only when someone signs a reason for dismissing it, or a decision record that names it closes. It never fades away on its own. Its main measure is how long it takes for half of raised flags to clear.
 
 ### Source concept
 
-ChessmanOS **Shadow Flags** — unresolved risk markers raised during the decision loop, tracked until they clear — combined with **FigState** (Unripe / Ripe / Bruised), a confidence state attached to observations in the source material's Cognitive Pattern Unit schema. The source material also specifies a "Shadow Flag half-life" metric: the time by which half of raised flags have cleared, with a target reduction after the first Resolution Path.
+ChessmanOS **Shadow Flags** — unresolved risk markers raised during the decision loop, tracked until they clear — combined with **FigState** (labels for how ready a piece of evidence looks: Unripe / Ripe / Bruised), a confidence state attached to observations in the source material's Cognitive Pattern Unit schema. The source material also specifies a "Shadow Flag half-life" metric: the time by which half of raised flags have cleared, with a target reduction after the first Resolution Path.
 
 ### Problem
 
-ProofOS records evidence and decisions, but has no first-class representation of an *unresolved concern*: a document whose provenance is doubtful, a claim awaiting corroboration, a reviewer note that something looks wrong. Such concerns currently live in comments and memory. They are not counted, not aged, and not visibly connected to the decision that eventually resolved them — so an institution cannot answer "how long do our doubts stay open, and are we getting faster at resolving them?"
+ProofOS records evidence and decisions, but has no first-class representation of an *unresolved concern*: a document whose provenance (where it came from and how it has been handled) is doubtful, a claim awaiting corroboration, a reviewer note that something looks wrong. Such concerns currently live in comments and memory. They are not counted, not aged, and not visibly connected to the decision that eventually resolved them — so an institution cannot answer "how long do our doubts stay open, and are we getting faster at resolving them?"
 
 ### Proposal
 
@@ -27,7 +31,7 @@ Introduce a **risk flag**: a signed object raised against a matter, document, or
 
 A flag's lifecycle ends in one of two ways: **dismissed** (assessed, with a signed reason) or **resolved**, which happens only when a ResolutionPath (RFC-001) that references the flag closes. Flags do not expire silently.
 
-The headline metric is **flag half-life**: using the Kaplan–Meier estimator over flag lifetimes (raised → dismissed/resolved, with still-open flags treated as censored observations), the time by which 50% of flags have cleared. The dashboard shows half-life per scope and per period, alongside open-flag counts by age band. This is an **operational metric only**. A flag describes the state of evidence about a matter; it is not, and must never be presented as, a psychological assessment of any person.
+The headline metric is **flag half-life**: using the Kaplan–Meier estimator (a standard statistical method that estimates timing while counting still-open cases fairly) over flag lifetimes (raised → dismissed/resolved, with still-open flags treated as censored observations), the time by which 50% of flags have cleared. The dashboard shows half-life per scope and per period, alongside open-flag counts by age band. This is an **operational metric only**. A flag describes the state of evidence about a matter; it is not, and must never be presented as, a psychological assessment of any person.
 
 ### Data model / schema
 
@@ -75,7 +79,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - **Flags authorise nothing and block nothing by themselves in this RFC.** Whether an open critical flag should block release is deliberately left to policy (see Open questions); the Mint Guard (RFC-002) can be configured to include open critical flags in its evidence-adequacy computation, but that is a configuration choice, not a default claimed here.
-- Flag events are Ed25519-signed chain events in the Merkle log; exports include open and historical flags for the matter, and the offline verifiers check flag lifecycle consistency (no resolution without a corresponding closure event; no dismissal without a reason event).
+- Flag events are Ed25519-signed (signed using Ed25519, a digital signature method) chain events in the Merkle log (a sealed list where later changes show); exports include open and historical flags for the matter, and the offline verifiers check flag lifecycle consistency (no resolution without a corresponding closure event; no dismissal without a reason event).
 - Half-life reports are computed from the signed event history, so a verifier — or any reviewer with an export — can recompute them.
 
 ### API sketch
@@ -101,14 +105,14 @@ Feature flag: `risk_flags_enabled`, default off outside pilot matters.
 
 - Lifecycle tests: raise → assess → dismiss with reason; raise → resolve via RFC-001 closure; attempt direct resolution via API (must refuse); dismissal without reason (must refuse).
 - Metric tests: Kaplan–Meier half-life computed over synthetic cohorts with known clearance times, including censored (still-open) flags and the fewer-than-half-cleared case (must return null, not an estimate presented as fact).
-- Evidence v2 conformance vectors: export containing flags in each state, verified by both offline verifiers; an export with a flag marked resolved but no closure event (both verifiers must reject).
+- Evidence v2 conformance vectors (standard test cases that check the rules are followed): export containing flags in each state, verified by both offline verifiers; an export with a flag marked resolved but no closure event (both verifiers must reject).
 - Adversarial tests: backdated raise; severity edited in store (signature failure); flag deleted from store (chain/Merkle inconsistency).
 
 ### Rollout
 
 1. Flag schema and lifecycle API behind the flag, pilot matters only.
 2. Dashboard metrics for one scope; half-life figures reviewed manually against the event log for one cycle before being relied on.
-3. Optional Mint Guard configuration to count open critical flags in EADR, decided after step 2 evidence.
+3. Optional Mint Guard configuration to count open critical flags in EADR (the share of claims checked and confirmed), decided after step 2 evidence.
 
 ### Non-goals
 

@@ -5,9 +5,13 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine a clinic wants to change its rule for how quickly new cases are accepted. Today someone might edit the rule document, and later nobody could say who agreed, who disagreed, or what should happen if the change caused harm. This document proposes that every rule change follow set steps: it is proposed with the old and new wording side by side, checked before use, and chosen by a named person. Any disagreement, and the conditions for undoing the change, must be written down at that moment. The rule itself changes only after a trial period, once the results have been checked. If the undoing conditions are met, the change is reversed, and the full history stays readable. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, the institution's staff, its decision-makers, and the people its rules affect would use it or be affected by it.
+
 ### Summary
 
-Adopts a Constitution Amendment Lifecycle for changes to the institution's own rules, mapped onto RFC-023 loop states so an amendment is a loop with a clause diff attached. A successful path is canonized as a new clause version — supersession with lineage, never an in-place edit; a failed one rolls back under a condition stored on the path itself, with dissent recorded at decision time.
+This proposes a step-by-step process for changing an institution's own rules. A change would be proposed, checked, and chosen by a named person, with any disagreement and any conditions for undoing it written down. The rule would change only after the results were checked. A change that failed would be undone, and the old wording would never be edited in place.
 
 ### Source concept
 
@@ -31,7 +35,7 @@ Adopt a **Constitution Amendment Lifecycle** for every clause or policy change, 
 Hard rules:
 
 - **No clause takes effect from a path that has not canonized.** Execution of a path (new scripts, new routing, new reminders) is a pilot of the change inside its window; the *rule* changes only at canonization. Systems that treat the underlying policy documents must read the effective clause version from Constitution Entries, not from path records.
-- **Emergency changes follow the same lifecycle.** The only permitted variation is a shortened observation window before Verify, and only where governance policy — signed, versioned configuration in the manner of RFC-015/RFC-021 envelopes — pre-authorises the shorter window for that clause class. The shortening, the authorising policy version, and the reason are recorded on the path; an unrecorded shortening is a conformance failure, and "emergency" asserted in prose changes nothing.
+- **Emergency changes follow the same lifecycle.** The only permitted variation is a shortened observation window before Verify, and only where governance policy — signed, versioned configuration in the manner of RFC-015/RFC-021 envelopes — pre-authorises the shorter window for that clause class. The shortening, the authorising policy version, and the reason are recorded on the path; an unrecorded shortening is a conformance failure (a failure to follow the rules in this document), and "emergency" asserted in prose changes nothing.
 - **Every Constitution Entry is exportable in a Proof Pack (RFC-010)** together with its full lineage — proposal, shadow review, Commit with dissent and rollback conditions, verification comparison, canonization packet — so an external reviewer can replay *why the institution's rules changed*, not merely *that* they changed.
 - **This lifecycle never authorises anything itself.** It sequences and records amendment; commitment remains a human act under RFC-012 and canonization remains the server-decides gate's decision on verified evidence.
 
@@ -79,7 +83,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Every lifecycle transition is an RFC-023 transition: a signed chain event citing its Proof Packet, anchored in the RFC 9162 Merkle log, with RFC 3161 CMS/X.509 timestamps on Commit, canonization, and rollback.
+- Every lifecycle transition is an RFC-023 transition: a signed chain event citing its Proof Packet, anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show), with RFC 3161 CMS/X.509 timestamps on Commit, canonization, and rollback.
 - The gate enforces the canonization precondition mechanically: a request to write a Constitution Entry is refused unless the loop's chain shows SHADOW_REVIEWED → COMMITTED (valid RFC-012 Commit, rollback conditions present) → VERIFYING → a passing RFC-005 comparison for the amendment's window.
 - The offline JavaScript and Python verifiers replay a clause's entry chain and agree on the effective version at any historical moment, on whether each canonization was preceded by a valid Commit and verification, and on whether any rolled-back interval is correctly marked.
 - Constitution Entry and amendment-transition types are added to the evidence v2 conformance suite.
@@ -104,7 +108,7 @@ POST   /api/v1/amendments/{pathId}/rollback      -> 201 Rollback packet (records
 ### Security & threat considerations
 
 - **Effect-before-canonization:** an operational system starts enforcing a proposed clause during its pilot window and never stops, making canonization a formality. Mitigation: consumers of policy must read effective versions from entries; a discrepancy between enforced behaviour and the effective entry is exactly what RFC-007 contradiction propagation and Verify exist to surface, and the pilot window's scope is bounded by the path record.
-- **Retroactive dissent removal:** pressure to clean up the record after a controversial change. Mitigation: dissent is copied onto the entry at Commit and hash-bound to the path record; the chain is append-only, so removal is detectable as a mismatch, not merely discouraged.
+- **Retroactive dissent removal:** pressure to clean up the record after a controversial change. Mitigation: dissent is copied onto the entry at Commit and hash-bound (tied to a short code made from the contents, so any change shows) to the path record; the chain is append-only, so removal is detectable as a mismatch, not merely discouraged.
 - **Rollback-condition vagueness:** conditions written so loosely ("if problems arise") that rollback never objectively fires. Mitigation: shadow review (RFC-016) checks rollback conditions for evaluability — a condition that names no metric, indicator, or bound fails review, in the same way an unmeasurable acceptance test fails RFC-009.
 - **Emergency-window abuse:** routine changes routed through the shortened window. Mitigation: the shortening requires a pre-authorising signed policy for the clause class, is recorded per amendment, and is itself a metric the register (RFC-026) can report on; a scope whose amendments are mostly "emergencies" is visible in its own record.
 - **History rewriting by re-canonization:** rolling back and quietly re-canonizing the same text to erase the failure. Mitigation: the re-canonization is a new path and a new entry with lineage through the rolled-back one; the failure remains in the chain and in the forecast-vs-realized record.

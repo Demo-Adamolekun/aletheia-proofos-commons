@@ -5,13 +5,17 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Think of a clinic whose appointment system, case notes, and staff reports all send in signals at different times, sometimes with the wrong clock time. Without care, staff might think nothing is wrong when a feed has simply stopped, or trust a time that was never correct. This document sets rules for taking in that data. Each source must say what it may send. Each signal is stored in a standard form showing where it came from, which clock gave its time, and how sure it is. A score then shows how far the recent pattern differs from the pattern recorded at the start. If that difference passes a set limit, it raises a flag for a person to look at. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would affect clinic staff who review flags, and people whose reports are handled under its privacy rules.
+
 ### Summary
 
-Adopts a Telemetry Ingestion layer and a Risk Entropy score. Every source is a connector with a declared scope and minimisation rule; signals are normalised into an envelope carrying clock source, per-event confidence, and provenance, with skewed clocks flagged, never silently corrected. A Risk Entropy threshold crossing raises a flag: telemetry produces evidence and flags, and authorises nothing.
+This sets how data is collected and a warning score is worked out. Each source must state what it may send, and send only what is needed. Each signal is put in a standard form recording which clock gave its time, how sure it is, and where it came from. A clock that looks wrong is flagged, not quietly fixed. Passing a set limit raises a flag. Data and flags are evidence only and allow no action.
 
 ### Source concept
 
-The telemetry material running through the ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): real-time data collection from digital signals, human reports, and environmental sensors; normalisation into a shared indexing schema for cross-comparison; multi-agent signal fusion that continuously detects contradictions and emergent behaviour; and **Risk Entropy Measurement** — quantifying divergence from predicted integrity baselines to flag areas for preemptive intervention. In the source this telemetry feeds dashboards and, in the later phases, autonomous action. This RFC adopts the ingestion and measurement layer and rejects the direct line from measurement to action: here, telemetry produces evidence and flags, and nothing else.
+The telemetry (recorded signals sent in from systems, people, and sensors) material running through the ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): real-time data collection from digital signals, human reports, and environmental sensors; normalisation into a shared indexing schema for cross-comparison; multi-agent signal fusion that continuously detects contradictions and emergent behaviour; and **Risk Entropy Measurement** (a score showing how far recent activity differs from what was expected) — quantifying divergence from predicted integrity baselines to flag areas for preemptive intervention. In the source this telemetry feeds dashboards and, in the later phases, autonomous action. This RFC adopts the ingestion and measurement layer and rejects the direct line from measurement to action: here, telemetry produces evidence and flags, and nothing else.
 
 ### Problem
 
@@ -21,7 +25,7 @@ RFC-019's Phase B requires telemetry connectors to be registered and health-base
 
 Adopt a **Telemetry Ingestion** layer and a deterministic **Risk Entropy** score:
 
-- **Connector registration.** Every telemetry source is a System Connector node (RFC-014) with a declared mode (read-only in this RFC), a declared scope, and a data-minimisation rule naming the fields it may emit. A connector emitting outside its declared scope is a conformance failure, not a configuration drift.
+- **Connector registration.** Every telemetry source is a System Connector node (RFC-014) with a declared mode (read-only in this RFC), a declared scope, and a data-minimisation rule naming the fields it may emit. A connector emitting outside its declared scope is a conformance failure (meaning it does not follow the rules in this document), not a configuration drift.
 - **Normalisation envelope.** Every ingested signal becomes a Behavior Event node carrying: source connector ID, `occurred_at` **and the clock source it came from**, ingestion timestamp, a per-event `confidence`, and provenance (the connector's attestation of origin). Events whose clock source is unknown or whose skew against the ingestion clock exceeds a configured bound are stored flagged, never silently corrected.
 - **Integration Health.** Each connector reports latency and error-rate windows as Integration Health nodes, written by packet. A silent connector is itself a health event: absence of signal is recorded, not mistaken for absence of problems.
 - **Risk Entropy.** A **deterministic** score (on RFC-015's deterministic list, alongside metric calculation and flag trigger/decay) computed over a defined window: the divergence between the window's observed Behavior Event distribution and the institution's recorded baseline distribution (RFC-019 Phase A) or the distribution predicted by the governing RFC-009 plan. The formula, windowing, and baseline reference are versioned configuration under RFC-015's policy rule; the score is written as a Risk Entropy Bucket node **by packet**, citing the event set it was computed over.
@@ -85,7 +89,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Ingestion events enter the signed chain as signed records from the connector's stage identity (RFC-004); the Merkle log (RFC 9162) makes a window's event set tamper-evident as a whole, which is what makes an entropy score over that set checkable.
+- Ingestion events enter the signed chain as signed records from the connector's stage identity (RFC-004); the Merkle log (RFC 9162; a public list where each entry is sealed so later changes show) makes a window's event set tamper-evident as a whole, which is what makes an entropy score over that set checkable.
 - Entropy computation sits on RFC-015's deterministic side of the boundary: same inputs, same score, in the service and in an independent reimplementation. Models may summarise a bucket for humans; they may not compute, adjust, or smooth one.
 - Threshold crossings raise Shadow Flags via RFC-006 (half-life/decay) and propagate via RFC-007; flags are signed chain events like any other state claim.
 - Timestamps that matter (window boundaries, Phase C duration checks under RFC-019) are anchored via RFC 3161 CMS/X.509; an event's self-reported `occurred_at` is a claim with a named clock source, not an anchor.

@@ -5,13 +5,17 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Imagine an auditor asks a regulator to show, step by step, how a complaint was handled — and the records exist, but in the wrong order, with the approval missing. This document proposes two made-up worked examples that show exactly which records must exist at each step. One follows a fictional regulator handling complaints, from receiving them to changing a triage rule. The other follows a fictional health service trying to cut missed appointments, using reminders and easier rebooking only, never medical judgements. A step passes only if its records exist, in order, and can be checked; a good story cannot make up for a missing record. All the organisations, people and numbers in the examples are invented. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If the examples were ever used, builders testing a system, auditors checking it, and pilot teams preparing to start would use them.
+
 ### Summary
 
-Adopts 2 Reference Scenarios as conformance fixtures: worked loops — legal-draft/complaint-handling and behavioural-health — restated as synthetic walkthroughs. Each stage lists, with RFC references, the artefacts that must exist for conformance; missing, out-of-order, or unverifiable artefacts fail the stage regardless of narration. All institutions and metric values are illustrative fiction.
+This proposes two made-up worked examples to test whether a system keeps the right records. One follows a regulator handling complaints. The other follows a health service trying to cut missed appointments. At each step, the example lists the records that must exist, in order. If a record is missing or cannot be checked, that step fails. Nothing in either example really happened.
 
 ### Source concept
 
-The sixth body of ChessmanOS source material: §6's two **complete worked flows** — §6.1, a legal-draft / complaint-handling loop for a regulator client (ingest complaints and rules, map clauses, debate paths, run a fourteen-day pilot, verify, canonize or roll back), and §6.2, a Behavioral Health loop (reduce missed appointments while protecting clinician judgment: ingest appointment logs and notes, detect a pattern, propose reminder and rescheduling changes, run a one-month test, verify, roll back on harm indicators). The flows are narrated in the source as sequences of things that happened, with metric improvements stated as outcomes. This RFC keeps the flows' structure and discards their epistemic status: they become **hypothetical conformance scenarios** — labelled, synthetic walkthroughs that define what artefacts must exist at each stage if a system is conformant.
+The sixth body of ChessmanOS source material: §6's two **complete worked flows** — §6.1, a legal-draft / complaint-handling loop for a regulator client (ingest complaints and rules, map clauses, debate paths, run a fourteen-day pilot, verify, canonize or roll back), and §6.2, a Behavioral Health loop (reduce missed appointments while protecting clinician judgment: ingest appointment logs and notes, detect a pattern, propose reminder and rescheduling changes, run a one-month test, verify, roll back on harm indicators). The flows are narrated in the source as sequences of things that happened, with metric improvements stated as outcomes. This RFC keeps the flows' structure and discards their epistemic status: they become **hypothetical conformance scenarios** (conformance means following the rules set out in the other documents in this series) — labelled, synthetic walkthroughs that define what artefacts must exist at each stage if a system is conformant.
 
 ### Problem
 
@@ -28,7 +32,7 @@ Adopt two **Reference Scenarios** as conformance fixtures. Both are **illustrati
 | Observe | CPU units (RFC-027) for ingested complaints, emails, and rules, each with confidence band and recorded basis; RFC-023 loop created (OBSERVED) with a transition packet |
 | Orient | Clause/case mapping recorded in the RFC-014 graph; Shadow Flags raised for the divergence patterns found; loop in ORIENTED |
 | Decide | ResolutionPath drafts (RFC-001) with forecast bands (RFC-005) under a pre-registered plan (RFC-009); RFC-016 shadow review records for the selected path; RFC-012 signed human Commit **with dissent and a rollback condition stored on the path** (RFC-028); loop in COMMITTED via SHADOW_REVIEWED only |
-| Act | Execution records inside the path's RFC-021 envelope; kernel events (RFC-023) emitted in order — ResolutionPathCommitted before any execution event; witness attestations attached |
+| Act | Execution records inside the path's RFC-021 envelope; kernel events (RFC-023) emitted in order — ResolutionPathCommitted before any execution event; witness attestations (short signed statements from people who saw what happened) attached |
 | Verify | Metric Snapshots for the window computed under registered definitions (RFC-026), with intervals (RFC-009); RFC-005 forecast-vs-realized comparison packet; loop in VERIFYING, then CANONIZED with a Constitution Entry (RFC-028) for the triage-rule change |
 | Rollback branch | The scenario is run a second time with the comparison failing: the rollback condition fires, the loop takes the ROLLED_BACK transition as a first-class recorded transition, the entry (if any) is marked rolled back by packet, and the clause's effective version replays correctly at every point in the timeline |
 
@@ -77,12 +81,12 @@ Adopt two **Reference Scenarios** as conformance fixtures. Both are **illustrati
 Invariants:
 
 - Every scenario and every stage carries the illustrative marker; tooling that renders scenario output must carry the marker into the rendering.
-- Required-artefact checks are mechanical (existence, order, signature, hash, definition version) — a check that requires judging whether a narrative is convincing is not a conformance check.
+- Required-artefact checks are mechanical (existence, order, signature, hash (a short code made from the contents, so any change shows), definition version) — a check that requires judging whether a narrative is convincing is not a conformance check.
 - Scenario versions are immutable once published; a correction is a new version, and results are always reported against a version.
 
 ### Gate & Proof Spine integration
 
-- Scenarios exercise the Proof Spine but are not part of it: they run against test tenants and synthetic data, and their runs produce ordinary packets in those tenants — signed, Merkle-anchored, timestamped like any others, and verifiable by the offline JavaScript and Python verifiers, which is precisely what makes them useful as fixtures.
+- Scenarios exercise the Proof Spine but are not part of it: they run against test tenants and synthetic data, and their runs produce ordinary packets in those tenants — signed, Merkle-anchored (a Merkle log is a public list where each entry is sealed so later changes show), timestamped like any others, and verifiable by the offline JavaScript and Python verifiers, which is precisely what makes them useful as fixtures.
 - The rollback branches specifically exercise the gate's RFC-028 canonization preconditions and RFC-023 rollback semantics; a scenario run in which the gate permits canonization on a failing comparison is a defect in the gate, surfaced by the fixture.
 - Scenario definitions and their expected-artefact lists are added to the evidence v2 conformance suite as fixtures; they do not change any production gate rule.
 
@@ -105,7 +109,7 @@ GET    /api/v1/scenarios/{id}/runs/{runId}       -> 200 Per-stage artefact check
 - **Fiction leakage:** scenario values are quoted elsewhere as results — the single most likely failure of this RFC, and the one the source material itself commits. Mitigation: the illustrative marker is structural (schema-required, rendered by tooling), example values live only inside stage objects flagged illustrative, and RFC-026's register lists unlabelled reuse of scenario values as a prohibited claim form.
 - **Synthetic-data realism:** a BH scenario built from realistic-looking patient data trains staff to treat synthetic records as real, or leaks real patterns. Mitigation: scenario data is generated synthetically, contains no real person's information, and is labelled at the record level, not only the document level.
 - **Teaching to the test:** implementers optimise for the two scenarios and neglect the space between them. Mitigation: scenarios are floors, not ceilings — conformance also requires the per-RFC vectors; scenario B's stage checks are parameterised (window lengths, thresholds) so memorised values do not pass.
-- **Scenario as certification:** a passed run is marketed as an audit. Mitigation: run records state who ran them and against which scenario version; RFC-025 disclosures may cite run records only with that provenance attached.
+- **Scenario as certification:** a passed run is marketed as an audit. Mitigation: run records state who ran them and against which scenario version; RFC-025 disclosures may cite run records only with that provenance (the record of where it came from and who produced it) attached.
 
 ### Tests & conformance
 

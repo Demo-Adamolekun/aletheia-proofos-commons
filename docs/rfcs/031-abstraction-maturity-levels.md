@@ -7,9 +7,13 @@ Proposal. Tier 1 — build next.
 
 Maturity: **M1 — Specified** (under the system this RFC defines: a complete specification exists; nothing in it is implemented in v22).
 
+## In plain words
+
+Imagine a slide deck says the system already spots a problem automatically, when in fact that feature exists only as a written plan. This document proposes four stages that say honestly how far each idea has got. The first stage means an idea is named only. The second means it is written down in full, not built. The third means it is built and passing its tests. The fourth means it has been tested in real use, with recorded results. Moving up a stage would require signed evidence, and moving down would also be recorded, with the reason. Reports would have to use words that match the stage, so a written plan could not be described as a working feature. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever used, the project team, funders, auditors and anyone reading claims about the system would be affected by it.
+
 ### Summary
 
-Defines the series' maturity system: four levels — M0 Concept, M1 Specified, M2 Implemented, M3 Validated — for every concept the series names. Promotion is evidence-gated, recorded as a signed amendment citing the evidence; demotion is equally possible and recorded. Its language discipline makes each level mechanically checkable, so a specified feature is never described as a running one.
+This proposes four stages for how far an idea has got. M0 means named only. M1 means written down in full, not built. M2 means built and passing its tests. M3 means tested in real use with recorded results. Moving up or down a stage would need signed evidence, so a written idea could never be described as a working feature.
 
 ### Source concept
 
@@ -25,7 +29,7 @@ Establish four **maturity levels**, applicable to every concept, metric, interfa
 
 - **M0 — CONCEPT.** Named and described in prose; no complete specification exists. Current examples: the **Pattern Integrity Score** (RFC-030 admits it as a proposed register entry only; it has no operational definition and may not be computed, displayed, or exported); **"fractal indexing"** (undefined; fourth review); **Compliance Load Index** (named in the third review's terminology resolution; undefined).
 - **M1 — SPECIFIED.** A complete RFC exists: data model / schema, invariants, gate and Proof Spine integration, and conformance tests are defined. **All of RFCs 001–030 are M1**, and so is this RFC: specified, not implemented in v22.
-- **M2 — IMPLEMENTED.** Working code exists in a stated repository and version, and passes the RFC's conformance vectors. The implementation reference — repository, version or commit, and the test evidence relied on — is recorded in the concept's maturity record. An implementation in an unstated or unversioned codebase confers nothing.
+- **M2 — IMPLEMENTED.** Working code exists in a stated repository and version, and passes the RFC's conformance vectors (standard test cases that check whether the rules in the RFC are followed). The implementation reference — repository, version or commit, and the test evidence relied on — is recorded in the concept's maturity record. An implementation in an unstated or unversioned codebase confers nothing.
 - **M3 — VALIDATED.** Empirical performance evidence exists from a **pre-registered evaluation under RFC-009** naming a design from the evaluation catalogue (seventh review, amendment (ii): randomised encouragement, difference-in-differences, within-subject crossover, stepped-wedge rollout, cluster randomised trial, interrupted time series, matched-control pre/post, backtesting with prospective tracking, observer-blind audit — or a recorded statement of why none fits). Results must be independently verifiable from Proof Packets or published evidence, and the RFC-026 register entry for any metric involved must be updated with the measured validity limits.
 
 **Rule 1 — Labelling.** Every RFC carries a maturity field in its Status section. The index summary table carries a **Maturity** column. RFC-026 register entries and RFC-025 disclosed snapshots carry the maturity of the metric or definition version they use, alongside the definition version they already carry. A concept with no maturity record stands at the lowest level its evidence supports — M0 if it is only named, M1 if a complete RFC specifies it — never higher by default.
@@ -34,7 +38,7 @@ Establish four **maturity levels**, applicable to every concept, metric, interfa
 
 **Rule 3 — Language discipline.** Extending RFC-026's claims discipline from numbers to capabilities: no document, deck, interface, export, or conversation about the system may describe an M0 or M1 concept using implemented or validated language ("the system detects…", "the loop improves X by…"). The permitted forms name the level: "is proposed to…", "is specified to…". Describing an M1 proposal as running functionality is a **conformance failure of the describing artefact**, treated like RFC-026's unlabelled outcome claim: the artefact does not ship until corrected.
 
-**Rule 4 — The substrate distinction.** The Proof Spine primitives these RFCs build *on* — the server-decides Ed25519 release gate, signed chains, the RFC 9162 Merkle log, RFC 3161 CMS/X.509 timestamp verification, the offline JavaScript and Python verifiers, the evidence v2 conformance suite — have their own maturity, evidenced in the v22 validation record (CI runs, conformance results). That maturity is **not inherited**: an RFC's maturity is about the RFC's feature, and referencing an implemented primitive promotes nothing. Conversely, nothing in this RFC changes v22 itself, which remains Classification C, development-only, score 8.39.
+**Rule 4 — The substrate (what already exists in the software today) distinction.** The Proof Spine primitives these RFCs build *on* — the server-decides Ed25519 (a type of digital signature) release gate, signed chains, the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show), RFC 3161 CMS/X.509 timestamp verification, the offline JavaScript and Python verifiers, the evidence v2 conformance suite — have their own maturity, evidenced in the v22 validation record (CI runs, conformance results). That maturity is **not inherited**: an RFC's maturity is about the RFC's feature, and referencing an implemented primitive promotes nothing. Conversely, nothing in this RFC changes v22 itself, which remains Classification C, development-only, score 8.39.
 
 **Rule 5 — Novelty test.** A new RFC or major amendment states, in its Problem section, the measurable improvement it targets — capability, coherence, security, scalability, reliability, or efficiency — or explicitly declares itself a coherence/terminology measure, as this RFC does. Complexity without a named target is grounds for rejection at review. This rule is the directive's "no complexity for its own sake" made into a reviewable criterion, and it applies retroactively as the recorded reason the seventh review produced one RFC rather than several (index, seventh-review amendments, item (i)).
 
@@ -127,7 +131,7 @@ The checks below are **proposed** — described here as conformance criteria, no
 
 ### Open questions
 
-- Who signs promotions — the same human quorum as RFC-002 releases, or a named series maintainer with a witness, given that most promotions are editorial events rather than releases?
+- Who signs promotions — the same human quorum (the required number of people who must agree) as RFC-002 releases, or a named series maintainer with a witness, given that most promotions are editorial events rather than releases?
 - Must an M2 implementation live in this repository, or is any stated, versioned repository acceptable provided its conformance evidence is reproducible from the recorded reference?
 - What cadence should a maturity audit run on — at each pilot's Phase E (RFC-019) alongside register revalidation, or on a calendar cycle independent of pilots?
 

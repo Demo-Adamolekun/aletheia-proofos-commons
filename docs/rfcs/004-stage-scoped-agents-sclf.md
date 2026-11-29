@@ -5,19 +5,23 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+In many offices, one shared computer account can read files, change them, and send them out. If something goes wrong, no one can tell which step caused it. This document proposes splitting the work into five separate job identities: Observe, Orient, Decide, Act, and Verify. Each gets only the keys and permissions its step needs. For example, the part that only watches and sorts incoming records cannot write or export them. Each step is judged only on measures it can affect, and results are shown step by step. No step can approve a release; that stays with the server, under human approval. The document also rules out grading people by personality type. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. The service teams running the system, and staff who rely on its reports, would use it if built.
+
 ### Summary
 
-Decomposes service work into five stage identities aligned to the OODA/PDSA loop — Observe, Orient, Decide, Act, Verify — each holding only its own keys and scopes, so a component that only needs to observe cannot write or export. Each stage is scored only on the KPIs it can move, with console reporting by stage; no stage holds release authority, which stays server-side under human authorisation.
+This splits service work into five separate job identities — Observe, Orient, Decide, Act, and Verify — each with only the keys and permissions it needs. A part that only needs to watch cannot write or export files. Each part is judged only on measures it can affect, shown by stage on screen. No part can approve a release. That stays with the server, under human approval.
 
 ### Source concept
 
-ChessmanOS **Stage Critical Lead Function (SCLF) CoPilots**: each phase of the OODA loop is guarded by a purpose-built co-pilot scored only on the KPIs it can actually move, with console reporting broken out by SCLF.
+ChessmanOS **Stage Critical Lead Function (SCLF) CoPilots** (stage helpers, one focused on each stage of work): each phase of the OODA loop (a repeating Observe, Orient, Decide, Act cycle for handling work) is guarded by a purpose-built co-pilot scored only on the KPIs (key performance indicators — the measures used to judge results) it can actually move, with console reporting broken out by SCLF.
 
 ### Problem
 
 Automated and semi-automated work in the baseline — ingestion, verification, summarisation, export preparation — runs under broad service identities. A component that only needs to *observe* (read and classify) may hold credentials that let it *act* (write or export). When something goes wrong, logs show a service acted, but not which stage's responsibility it was, and stage-level performance (where do matters stall? which stage introduces errors?) cannot be measured because stages are not identities.
 
-**Explicit exclusion:** the source material pairs its co-pilots with personality typings (MBTI). This RFC adopts none of that. There is no personality, psychological, or behavioural profiling of clients, users, or staff anywhere in this proposal — stages are software identities with scopes, nothing more.
+**Explicit exclusion:** the source material pairs its co-pilots with personality typings (MBTI, a well-known personality questionnaire). This RFC adopts none of that. There is no personality, psychological, or behavioural profiling of clients, users, or staff anywhere in this proposal — stages are software identities with scopes, nothing more.
 
 ### Proposal
 
@@ -68,7 +72,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - The gate is unchanged in authority and remains the only authoriser. Stage identities feed it (observations, packages, verdicts) and execute its outcomes (Act carries out an authorised export's mechanics) — the execution of an authorised action is not the authorisation of it, and Act-stage execution events reference the gate's signed decision event.
-- Stage events join the same Ed25519 signed chain and Merkle log as all other events, so stage behaviour is auditable by the offline verifiers, which gain a stage-attribution check (event's stage matches its signing key's registration at that time).
+- Stage events join the same Ed25519 (a digital signature method) signed chain and Merkle log (a sealed list where later changes show) as all other events, so stage behaviour is auditable by the offline verifiers, which gain a stage-attribution check (event's stage matches its signing key's registration at that time).
 - Key custody follows the baseline pattern: stage private keys live in the key service / HSM-backed store, never in the application process.
 
 ### API sketch
@@ -83,15 +87,15 @@ POST   /api/v1/admin/stage-identities             -> 201 StageIdentity (admin, s
 ### Security & threat considerations
 
 - **Scope creep at registration:** registrations are signed admin events, versioned, and exportable; a quiet scope grant is therefore a visible chain event. The schema-level ban on authorising scopes is the hard backstop.
-- **Key compromise blast radius:** compromise of one stage key permits forging that stage's events only; it does not permit writing matter state (unless that stage holds write scope — only Act does, and Act writes are constrained to executing referenced gate decisions, which are checked at write time).
+- **Key compromise blast radius (how much harm one compromised key can do):** compromise of one stage key permits forging that stage's events only; it does not permit writing matter state (unless that stage holds write scope — only Act does, and Act writes are constrained to executing referenced gate decisions, which are checked at write time).
 - **Confused-deputy:** Act must validate that the gate decision it executes is signed, current, and names the artefact it is producing; a stale or mismatched decision ref is refused and logged.
 - **KPI gaming:** stage KPIs are computed from signed stage events, not self-reported summaries; a stage cannot improve its latency figures by omitting slow events, because event absence is itself visible against input refs.
 
 ### Tests & conformance
 
 - Authorisation matrix tests: for each stage identity, every API operation is tested as allowed/denied against its registered scopes (full 5-stage × endpoint matrix in CI).
-- Adversarial tests: event signed by the wrong stage key; Act executing without a gate decision ref; Act executing against a revoked decision; registration attempting to grant `release:execute` to a stage (must be rejected); stage header spoofing without key possession.
-- Evidence v2 conformance vectors: a matter export containing stage events, verified by both offline verifiers including stage-attribution checks; an export with one misattributed stage event (both verifiers must reject).
+- Adversarial tests: event signed by the wrong stage key; Act executing without a gate decision ref; Act executing against a revoked (cancelled) decision; registration attempting to grant `release:execute` to a stage (must be rejected); stage header spoofing without key possession.
+- Evidence v2 conformance vectors (standard test cases that check the rules are followed): a matter export containing stage events, verified by both offline verifiers including stage-attribution checks; an export with one misattributed stage event (both verifiers must reject).
 - KPI correctness tests: by-stage console figures recomputed independently from the event log must match the API response.
 
 ### Rollout

@@ -5,13 +5,17 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine two checking programs examine the same clinic file and reach different answers, or an AI summary says a check passed when it did not. Today there is no set rule for stopping work or settling the difference. This document proposes one. Both checkers must run on exactly the same file and give structured answers. Any AI summary must also list claims that can be checked, not just flowing text. If the checkers disagree on a pass or fail point, or the summary strays beyond the set limit, the release, export, or decision closing stops. A human reviewer then looks at the file and the conflicting answers and signs a decision saying whether to proceed, refuse, or check again. The checkers and the summary approve nothing by themselves. This is a proposal on paper, not something the software does today. Reviewers, moderators, and staff waiting on a release would be affected if it were built.
+
 ### Summary
 
-Formalises divergence handling as a gate. For any packet submitted for release, export, or ResolutionPath closure, both offline verifiers run on identical bytes and any AI summariser must emit structured, checkable claims. If the verifiers disagree on a pass/fail claim, or the summariser diverges beyond threshold ε, the action halts until a human moderator records a signed tiebreak decision.
+This sets a clear rule when two independent checking programs disagree. For any packet sent for release, export, or closing a decision record, both checkers run on exactly the same file, and any AI summary must list checkable claims. If the checkers disagree on a pass or fail point, or a summary strays beyond the set limit, work stops until a person reviews it and signs a deciding vote.
 
 ### Source concept
 
-ChessmanOS **Phoenix Kernel Driver/Shadow dual AI**: two independent reasoners process the same input; when their outputs diverge beyond a threshold, or a risk threshold is crossed, a human **First-Principles Moderator** tiebreaks. (Source material also frames this as "Dual-Brain Safety": disagreement > ε escalates to a human.)
+ChessmanOS **Phoenix Kernel Driver/Shadow dual AI**: two independent reasoners process the same input; when their outputs diverge beyond a threshold, or a risk threshold is crossed, a human **First-Principles Moderator** tiebreaks. (Source material also frames this as "Dual-Brain Safety": disagreement > ε (a small set limit on how much difference is allowed) escalates to a human.)
 
 ### Problem
 
@@ -69,12 +73,12 @@ Invariants:
 
 - A `divergence_record` with `thresholdExceeded: true` blocks the named action at the gate until a tiebreak event referencing its `divergenceId` exists.
 - A tiebreak can order re-verification, refuse the action, or allow it to proceed with reasons; it cannot retroactively edit either verdict.
-- Verdicts bind `packetHash`: a verdict for different bytes is a verdict about a different packet and cannot clear a halt.
+- Verdicts bind `packetHash` (a short fingerprint of the exact packet contents): a verdict for different bytes is a verdict about a different packet and cannot clear a halt.
 
 ### Gate & Proof Spine integration
 
 - The gate checks for unresolved divergence records as part of its existing release/export/closure decision path. **The verifiers and the summariser authorise nothing** — they produce evidence; the gate decides; the moderator's tiebreak is a human decision recorded through the same signed-event mechanism as approvals in RFC-001.
-- Verdicts and divergence records are Ed25519-signed chain events (verdicts signed by the service identity that ran the verifier; see RFC-004 for stage identities). Tiebreaks are signed by the moderator's human key and timestamped via RFC 3161 CMS/X.509.
+- Verdicts and divergence records are Ed25519-signed (signed using Ed25519, a digital signature method) chain events (verdicts signed by the service identity that ran the verifier; see RFC-004 for stage identities). Tiebreaks are signed by the moderator's human key and timestamped via RFC 3161 CMS/X.509.
 - Exports include any divergence records and tiebreaks for the packet, so an external reviewer sees that a disagreement occurred and how it was resolved — the record is part of the proof, not an internal note.
 
 ### API sketch
@@ -95,7 +99,7 @@ GET    /api/v1/divergences?state=halted               -> 200 [DivergenceRecord] 
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: identical verdicts (no halt); verifiers disagreeing on one claim (must halt; tiebreak proceed and refuse variants); summariser claim contradicting both verifiers (must halt); tiebreak referencing the wrong `packetHash` (must not clear the halt).
+- Evidence v2 conformance vectors (standard test cases that check the rules are followed): identical verdicts (no halt); verifiers disagreeing on one claim (must halt; tiebreak proceed and refuse variants); summariser claim contradicting both verifiers (must halt); tiebreak referencing the wrong `packetHash` (must not clear the halt).
 - Adversarial tests: replay a verdict from packet A onto packet B; delete a divergence record from the store (chain verification must fail); attempt the halted action via API before tiebreak (gate must refuse); forge a moderator signature.
 - Regression: the existing conformance suites for both verifiers must pass unchanged — this RFC adds vectors, it does not alter existing verdict semantics.
 

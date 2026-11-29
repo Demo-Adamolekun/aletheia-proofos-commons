@@ -5,9 +5,13 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Suppose a clinic is ready to send out a file. One quick check passing does not prove the evidence inside is strong, that the file has passed again and again, or that enough people agreed to release it. This document proposes a guard that checks all three before any release or export is created and sealed. At least four fifths of the claims must be checked and confirmed. The file must pass 20 clean checks in a row, with no change in between. The required number of people must also agree, each tied to that exact file. If any test fails, the guard refuses and signs a record saying why. The guard creates no coin or tradable token. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. Staff who prepare, check, and agree to releases would use it if it were built.
+
 ### Summary
 
-Puts a Release Mint Guard in front of every release or export action: the artefact is minted — signed, timestamped, Merkle-committed — only when three conditions coincide at mint time: an Evidence Adequacy Ratio of at least 0.8, 20 consecutive clean verification repeats, and a human consent quorum. If any condition fails, the guard refuses and the refusal is recorded as a signed chain event.
+This puts a guard in front of every release or export. The file is created and sealed — signed, time-stamped, and added to a sealed public list — only when three things hold at once: at least 0.8 — at least four fifths of the claims checked and confirmed, 20 clean checks in a row, and the required number of people agreeing. If any one fails, the guard refuses and signs a record of why.
 
 ### Source concept
 
@@ -19,11 +23,11 @@ In the baseline, a release or export is produced when the gate's existing checks
 
 ### Proposal
 
-Add a Release Mint Guard in front of every release/export action. A release is "minted" — created as a signed, timestamped, Merkle-committed artefact — only when **all three** conditions hold at mint time:
+Add a Release Mint Guard in front of every release/export action. A release is "minted" — created as a signed, timestamped, Merkle-committed (added to a sealed list where later changes show) artefact — only when **all three** conditions hold at mint time:
 
 1. **Evidence Adequacy Ratio (EADR) ≥ 0.8** for the release's evidence set: verified claims divided by total claims, where "verified" means verified by the server-side verification path at evaluation time, not asserted by a client.
-2. **Full observation period:** a recorded run of **20 consecutive clean verification repeats** of the release candidate (the 20-repeat discipline already used in v22 validation), with no intervening change to the candidate's content hash.
-3. **Human consent quorum:** signed consent events from at least the configured quorum of authorised human approvers, each consent bound to the candidate's content hash.
+2. **Full observation period:** a recorded run of **20 consecutive clean verification repeats** of the release candidate (the 20-repeat discipline already used in v22 validation), with no intervening change to the candidate's content hash (a short fingerprint of the exact contents).
+3. **Human consent quorum (the required number of people agreeing):** signed consent events from at least the configured quorum of authorised human approvers, each consent bound to the candidate's content hash.
 
 If any condition fails, the guard refuses, and the refusal — with the failing conditions itemised — is recorded as a signed chain event.
 
@@ -87,7 +91,7 @@ Invariants:
 
 - The guard is a **precondition inside the existing server-decides gate**, not a parallel authority: the gate consults the latest `mint_evaluation` and mints only on `decision: "minted"` for the exact content hash being released.
 - EADR is computed by the server's verification path over the same claim verification the offline verifiers perform; the per-claim results are committed to the RFC 9162 Merkle log so a third party can recompute the ratio from an export.
-- Consent events are Ed25519-signed chain events. The mint event itself is signed, timestamped with an RFC 3161 CMS/X.509 token, and Merkle-committed.
+- Consent events are Ed25519-signed (signed using Ed25519, a digital signature method) chain events. The mint event itself is signed, timestamped with an RFC 3161 CMS/X.509 token, and Merkle-committed.
 - Offline verifiers gain a mint check: an exported release artefact is accompanied by its `mint_evaluation`; both verifiers recompute EADR from the included per-claim results, check the observation run refs and hash continuity, and verify quorum signatures.
 
 ### API sketch
@@ -109,7 +113,7 @@ POST   /api/v1/release-candidates/{id}/mint             -> 200 minted artefact r
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: mint at EADR exactly 0.8 with quorum and 20 clean repeats (must mint); EADR 0.79 (must refuse); 19 clean repeats (must refuse); consent for a previous hash (must not count); artefact modified after mint evaluation (mint must refuse on hash mismatch).
+- Evidence v2 conformance vectors (standard test cases that check the rules are followed): mint at EADR exactly 0.8 with quorum and 20 clean repeats (must mint); EADR 0.79 (must refuse); 19 clean repeats (must refuse); consent for a previous hash (must not count); artefact modified after mint evaluation (mint must refuse on hash mismatch).
 - Adversarial tests: forged consent signature; duplicate consent from one actor counted twice (must count once); observation run ref pointing at a run for a different hash (must reset/invalidate); direct artefact creation bypassing the guard (no valid mint event → verifiers reject the artefact as unminted).
 - Property test: for randomised claim sets, server-computed EADR equals verifier-recomputed EADR.
 

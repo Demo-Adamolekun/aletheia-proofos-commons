@@ -39,7 +39,7 @@
 
   <section>
     <h2>The registry</h2>
-    <p>Every RFC in this registry is a specification at maturity M1 — Specified, not implemented in v22 (RFC-031). A substrate note records related v22 behaviour that exists today; substrate is not implementation, and maturity is never inherited from it (RFC-031 rule 4).</p>
+    <p>Every RFC in this registry is a specification at maturity M1 — written down in full, not implemented in v22 (RFC-031). A note on what exists today records related behaviour that v22 already has; having something related in place today does not make the RFC itself built, and an RFC's maturity never rises because of it (RFC-031 rule 4).</p>
     <nav class="rfc-index" aria-label="RFC index">
       <p class="rfc-index-label">Index — jump to an RFC</p>
       <ul>
@@ -86,7 +86,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adds the ResolutionPath as a signed chain object: a decision record opened against a matter and its ProofPackets, stating the decision, its predicted effects, an explicit risk budget, and machine-checkable acceptance tests. It records approvers and dissenters — dissent can be answered but never edited or deleted — and closes only when the acceptance tests verify against a later signed snapshot.</p>
+          <p class="rfc-summary">This adds a signed decision record for a case, tied to its evidence packets. It states what was decided, what effect was expected, how much risk was accepted, and tests a computer can check. It lists who approved and who disagreed. Disagreement can be answered but never edited or deleted. The record closes only when those tests pass against a later signed snapshot of the case.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-002">
@@ -98,10 +98,10 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Puts a Release Mint Guard in front of every release or export action: the artefact is minted — signed, timestamped, Merkle-committed — only when three conditions coincide at mint time: an Evidence Adequacy Ratio of at least 0.8, 20 consecutive clean verification repeats, and a human consent quorum. If any condition fails, the guard refuses and the refusal is recorded as a signed chain event.</p>
+          <p class="rfc-summary">This puts a guard in front of every release or export. The file is created and sealed — signed, time-stamped, and added to a sealed public list — only when three things hold at once: at least 0.8 — at least four fifths of the claims checked and confirmed, 20 clean checks in a row, and the required number of people agreeing. If any one fails, the guard refuses and signs a record of why.</p>
           <div class="rfc-substrate">
             <p class="rfc-substrate-label">What exists in v22 today</p>
-            <p>Partial substrate in v22: The baseline authorization gate exists and fails closed: a pure decision function evaluates a snapshot against policy and returns PERMIT only when every check passes (approvals, consent, redaction). v22 validation also runs the 20-consecutive-clean-repeats discipline this RFC's observation period builds on. The Mint Guard itself is not implemented: no Evidence Adequacy Ratio is computed, no release candidate is bound to an observation period, and no human consent quorum is required before a release/export is minted. (core/gate-decision.js, src/server/proofspine/authorization.ts, tests/unit/gate-decision.test.ts)</p>
+            <p>The basic approval gate exists today, and it refuses if anything is wrong or missing: one decision step checks a fixed snapshot of the record against the rules and returns PERMIT only when every check passes (approvals, consent, redaction — removing private details before release). v22 testing also already follows the discipline of 20 clean verification runs in a row, which this RFC's observation period builds on. The Release Mint Guard itself is not built: nobody works out the Evidence Adequacy Ratio (the share of claims in the evidence that have actually been checked, as this RFC defines it), nothing ties a proposed release to an observation period, and there is no requirement for a set number of people to agree before a release or export is created. (core/gate-decision.js, src/server/proofspine/authorization.ts, tests/unit/gate-decision.test.ts)</p>
           </div>
         </article>
         <hr class="rfc-divider">
@@ -114,10 +114,10 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Formalises divergence handling as a gate. For any packet submitted for release, export, or ResolutionPath closure, both offline verifiers run on identical bytes and any AI summariser must emit structured, checkable claims. If the verifiers disagree on a pass/fail claim, or the summariser diverges beyond threshold ε, the action halts until a human moderator records a signed tiebreak decision.</p>
+          <p class="rfc-summary">This sets a clear rule when two independent checking programs disagree. For any packet sent for release, export, or closing a decision record, both checkers run on exactly the same file, and any AI summary must list checkable claims. If the checkers disagree on a pass or fail point, or a summary strays beyond the set limit, work stops until a person reviews it and signs a deciding vote.</p>
           <div class="rfc-substrate">
             <p class="rfc-substrate-label">What exists in v22 today</p>
-            <p>Partial substrate in v22: Both offline verifiers exist and are independent implementations (JavaScript and Python). Tampered evidence packages are rejected by both, and a cross-implementation test runs the same packages through each. No divergence gate exists: the two verifiers' verdicts are not compared as a release condition, and a disagreement between them does not block a release or raise a divergence event. (verifier/aletheia-verify.mjs, verifier/python/aletheia_verify.py, tests/integration/cross-implementation.test.ts, tests/integration/evidence-tamper.test.ts)</p>
+            <p>Both offline checking tools exist today, and they were built independently (one in JavaScript, one in Python). Evidence packages that have been tampered with are rejected by both, and a test runs the same packages through each tool to compare them. There is no disagreement gate today: nobody compares the two tools' verdicts as a condition of release, and if the tools ever disagreed, that would not stop a release or raise an alert. (verifier/aletheia-verify.mjs, verifier/python/aletheia_verify.py, tests/integration/cross-implementation.test.ts, tests/integration/evidence-tamper.test.ts)</p>
           </div>
         </article>
         <hr class="rfc-divider">
@@ -130,7 +130,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Decomposes service work into five stage identities aligned to the OODA/PDSA loop — Observe, Orient, Decide, Act, Verify — each holding only its own keys and scopes, so a component that only needs to observe cannot write or export. Each stage is scored only on the KPIs it can move, with console reporting by stage; no stage holds release authority, which stays server-side under human authorisation.</p>
+          <p class="rfc-summary">This splits service work into five separate job identities — Observe, Orient, Decide, Act, and Verify — each with only the keys and permissions it needs. A part that only needs to watch cannot write or export files. Each part is judged only on measures it can affect, shown by stage on screen. No part can approve a release. That stays with the server, under human approval.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-005">
@@ -142,7 +142,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Requires every KPI claim to be registered in advance as a signed forecast bound to a ResolutionPath — metric, baseline and its source snapshot, predicted value, measurement method, horizon, and the stages expected to move it. At the horizon, a realized measurement is recorded from a later signed snapshot and the server computes the verdict: supported, missed, or indeterminate — never the claimant.</p>
+          <p class="rfc-summary">Every claim about results must be written down in advance as a signed forecast tied to a decision record. It states the measure, the starting value and where it came from, the predicted value, how it will be measured, the deadline, and which stages should move it. Later, the server compares it with a measurement and marks it supported, missed, or unclear — never the person who made the claim.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-006">
@@ -154,7 +154,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Introduces the risk flag: a signed object raised against a matter, document, or claim, carrying category, severity, and an evidence confidence state (unassessed, assessed, impaired). A flag ends only when dismissed with a signed reason or resolved by a closing ResolutionPath; it never expires silently. Its headline metric is flag half-life: the time by which half of raised flags have cleared.</p>
+          <p class="rfc-summary">This adds a risk flag: a signed note attached to a case, document, or claim, with a type, a seriousness level, and a state showing whether the evidence has been checked. A flag ends only when someone signs a reason for dismissing it, or a decision record that names it closes. It never fades away on its own. Its main measure is how long it takes for half of raised flags to clear.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-007">
@@ -166,7 +166,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Maintains a dependency graph over Matter, Role, Document, and Decision nodes, with signed edges recording what each decision relied on; the graph is a materialised view, never a source of truth. When evidence later fails — mismatched hash, invalid timestamp, revoked key — the graph identifies every decision that depended on it, so bad evidence's blast radius is computed, not discovered manually.</p>
+          <p class="rfc-summary">When a document or other piece of evidence is later found to be faulty, this plan keeps a signed map of which decisions relied on which documents. The map is built from signed records and is never the main record itself. The system then works through the map to list every affected decision, so staff can see how far the damage spreads instead of hunting for it by hand.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-008">
@@ -178,7 +178,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Defines the Integrity Score Snapshot: a periodic, server-computed, signed snapshot of a rolling integrity score for an institution or partner scope, derived only from verifiable ProofOS artefacts, giving trust decisions a consistent, reviewable input. The source's token mechanisms — ICM, IBL, ChessmanDEX — are hard non-goals, excluded rather than deferred.</p>
+          <p class="rfc-summary">This plan creates a signed score snapshot for an organisation, worked out regularly from records that can be checked, showing recent trustworthy behaviour. The score can help people decide checks and review order, but it decides nothing alone. The source's token schemes (a kind of digital coin), called ICM, IBL and ChessmanDEX, are ruled out completely, not just delayed.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-009">
@@ -190,7 +190,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adds a Pre-Analysis Plan Registry: before any pilot intervention begins, the team registers its plan as a signed, hash-locked chain event — cohorts, sample sizes, go/no-go thresholds, measurement methods — committed to the Merkle log and timestamped. Success criteria are fixed before results exist, so a reviewer can tell a confirmed prediction from a narrative fitted afterwards.</p>
+          <p class="rfc-summary">Before a pilot project starts, the team must write down and sign its plan, and lock it with a fingerprint that is time-stamped and entered in a public sealed list. The plan sets the groups studied, sample sizes, pass or fail limits, and how results will be measured. Because success is fixed before results exist, a reviewer can tell a real prediction from a story fitted afterwards.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-010">
@@ -202,10 +202,10 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Defines a Proof Pack Export Profile: a standardised, deterministic rendering of an already-verified ProofPacket into a one-page, human-readable export — summary, before/after KPI charts, clause snapshot, constitution timeline, EADR certificate. Every figure must trace back to the packet it renders, so the summary inherits the packet's verifiability rather than borrowing its credibility.</p>
+          <p class="rfc-summary">This plan sets a one-page summary of a proof packet that has been checked. It shows a summary, before-and-after charts for key measures, a snapshot of the clauses, a timeline, and an EADR certificate (a certificate showing whether the evidence was enough). Every figure must be traceable to the packet, so the summary earns trust the same way the packet does, instead of sounding trustworthy.</p>
           <div class="rfc-substrate">
             <p class="rfc-substrate-label">What exists in v22 today</p>
-            <p>Partial substrate in v22: Evidence export exists: the server builds a v2 evidence package for a matter (optionally bound to the current signed revocation list), and both offline verifiers verify the exported package end to end through the real HTTP route. The Proof Pack Export Profile is not implemented: no named export profile, no EADR certificate (RFC-002), and no profile conformance labelling on exports. (src/server/proofspine/export-v2.ts, src/server/routes.ts, tests/integration/evidence-export-v2.test.ts)</p>
+            <p>Evidence export exists today: the server builds a version 2 evidence package for a matter (it can be tied to the current signed list of cancelled keys), and both offline checking tools check the exported package from start to finish through the real export route. The Proof Pack Export Profile is not built: there is no named export profile, no adequacy certificate (the Evidence Adequacy Ratio certificate from RFC-002), and exports carry no label saying which profile they follow. (src/server/proofspine/export-v2.ts, src/server/routes.ts, tests/integration/evidence-export-v2.test.ts)</p>
           </div>
         </article>
         <hr class="rfc-divider">
@@ -218,7 +218,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Requires a signed provenance record for every AI-generated artefact that enters a matter, stating the model and its version, the prompt template, and the inputs it was given, with private input content redacted. A disputed output can then be reproduced or attributed to a model, prompt, or input change; improvement without provenance is unauditable change.</p>
+          <p class="rfc-summary">For every item made by AI that enters a case file, this plan requires a signed record saying which model and version made it, which prompt template was used, and what inputs it was given, with private input content hidden. If an output is later disputed, staff can work out whether a model, prompt, or input change caused it, or reproduce the result. Change without such a record cannot be checked.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-012">
@@ -230,7 +230,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Defines an Advisory Council Protocol over ResolutionPaths: specialist agents in configured roles such as Risk, Legal, and Ops — stage-scoped identities under RFC-004 — emit signed advisory opinions, and dissent between advisors is preserved in full, never summarised away. Nothing proceeds until a human records an explicit Commit/Execute with an assigned owner, witnesses, and dates.</p>
+          <p class="rfc-summary">This plan sets up a group of specialist computer advisers, in roles such as Risk, Legal, and Ops, each working only within its own area. They give signed opinions on a proposed course of action, and any disagreement between them is kept in full, never smoothed away in a summary. Nothing moves forward until a human records a Commit or Execute decision, with a named owner, witnesses, and dates.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-013">
@@ -242,7 +242,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adds two advisory capabilities. Counterfactual replay re-runs the gate's decision function over recorded inputs under an alternate policy version, producing a decision diff — a signed report that changes no recorded decision. A compliance-error integral accumulates divergence between prescribed and recorded actions and raises a drift alert at a threshold; it measures, reports, and acts on nothing.</p>
+          <p class="rfc-summary">Adds two advice-only tools. The first re-runs past decisions from the recorded facts under a different version of the rules, and produces a signed report of what would have changed, changing no past decision. The second adds up the gap over time between what the rules prescribe and what records show happened, and alerts when that gap passes a set limit; it only measures and reports.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-014">
@@ -254,7 +254,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts the canonical Integrity Graph Schema: nineteen node types with shared fields, first-class edges carrying Proof Packet ID evidence lists, versioning by supersession rather than in-place edit, and field-level sensitivity with redaction before any model call. Its packet-binding rule makes a state change with no packet behind it unrepresentable. RFC-007's propagation rules operate over it.</p>
+          <p class="rfc-summary">Sets one shared map for cases, people, rules and proof: nineteen item kinds, all sharing basic fields, and links between items are records listing the proof packets behind them. Changes make a new version, never edit the old one. Fields carry a privacy label and are blacked out before any model sees them. No change can be recorded without a proof packet behind it. RFC-007 rules operate over it.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-015">
@@ -266,7 +266,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Publishes a Determinism Boundary Policy: a versioned, signed chain-event document classifying every computation as deterministic or model-generated. Threshold checks and gating, hit-or-miss legal/policy evaluation, metric calculations, and flag trigger and decay logic must remain deterministic and auditable — so no authorisation decision silently depends on a non-deterministic component.</p>
+          <p class="rfc-summary">Publishes a signed, versioned list sorting every system task into two groups: ones that must always give the same result from the same facts, and ones a model may only help with as advice. Limit checks, the gate itself, pass-or-fail legal and policy checks, calculations, and flag raising and clearing must stay in the first group, so no approval quietly rests on a model's changing output.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-016">
@@ -278,7 +278,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adds a Pre-Execution Shadow Review stage to the ResolutionPath lifecycle: after a path is drafted and before it can receive a human Commit, three structured adversarial passes — unlawfulness and inconsistency, extreme scenarios, data drift and model failure — each produce a signed advisory record. Only paths that survive go to human witnesses for signature.</p>
+          <p class="rfc-summary">Adds a checking stage for a drafted plan, before a person can approve it. Three reviewers each try to break the plan: one looks for anything unlawful or at odds with earlier promises, one tests extreme cases, and one checks whether the data behind it has shifted over time or a model may fail. Each writes a signed advice note. Plans that pass then go to people to sign.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-017">
@@ -290,7 +290,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Defines the Legal Draft Profile, the series' first domain profile: a drafting co-pilot generates first-draft documents from structured intake and institutional policy, with a paragraph-to-authority source map, a citation bundle, and governance preflight. Nothing exits without redaction, alignment, human approval, and a cryptographic audit record binding prompt, context, draft, and approval hashes.</p>
+          <p class="rfc-summary">Defines the first rules for one kind of work: legal drafting. A helper writes first drafts from a structured intake form and clinic rules. Each paragraph is linked to its sources and rules, sources are bundled, and checks run first. Nothing leaves unless private details are removed, the draft matches policy, a person approves, and a signed record ties request, background, draft and approval.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-018">
@@ -302,7 +302,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts two coupled rules. Every console view is a replayable read model: a projection over verified Proof Packets, rebuildable from the ledger alone, whose Console Card cites its packet trail — a view that disagrees with the ledger is defective by definition. And verify-before-dependence: outsiders must verify a packet before depending on the state it asserts; failure blocks the dependent action.</p>
+          <p class="rfc-summary">Adopts two linked rules. First, every console view is built only from checked proof packets, can be rebuilt from the record alone, and lists, on each card, the packets it came from; if a view disagrees with the record, the view is wrong by definition. Second, outsiders must check a packet before relying on what it says; if the check fails, the action depending on it is blocked.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-019">
@@ -314,7 +314,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts a five-phase Pilot Deployment &amp; Phase-Gate Protocol, compressing the source's thirteen phases into gated stages: baselining before anything is switched on, capabilities in a defined order, and packet-backed evidence for every phase transition, so 'the pilot is going well' is a checkable claim. The source arrived truncated, Phases 3–6 largely missing; the gap is recorded, not reconstructed.</p>
+          <p class="rfc-summary">This sets a five-step plan for running a pilot, shortened from thirteen steps in the source. Nothing is switched on until a starting record is made. New abilities are added in a set order. Each move to the next stage needs signed written evidence, so claims that a pilot is going well can be checked. Parts of the source were missing, mainly steps three to six. That gap is noted, not filled in.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-020">
@@ -326,7 +326,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts a Telemetry Ingestion layer and a Risk Entropy score. Every source is a connector with a declared scope and minimisation rule; signals are normalised into an envelope carrying clock source, per-event confidence, and provenance, with skewed clocks flagged, never silently corrected. A Risk Entropy threshold crossing raises a flag: telemetry produces evidence and flags, and authorises nothing.</p>
+          <p class="rfc-summary">This sets how data is collected and a warning score is worked out. Each source must state what it may send, and send only what is needed. Each signal is put in a standard form recording which clock gave its time, how sure it is, and where it came from. A clock that looks wrong is flagged, not quietly fixed. Passing a set limit raises a flag. Data and flags are evidence only and allow no action.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-021">
@@ -338,7 +338,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts an Autonomy Ladder, per action class: L0 Observe, L1 Recommend (the default ceiling), L2 Act Within Envelope — only classes in a signed envelope, still packet-backed and gate-checked — and L3 Never Autonomous, a non-grantable list covering clause adoption, client-facing sends, funds, and filings. Defined triggers escalate to a human; any authorised signer may revoke an envelope at once.</p>
+          <p class="rfc-summary">This sets four levels for how much the system may do, set per kind of action. Level 0 is watch only. Level 1 is suggest only, the usual limit. Level 2 may act only for kinds in a signed permission, recorded and checked. Level 3 may never act alone: adopting rules, sending to clients, money, and filings. Warning signs hand control to a person. Any authorised signer can cancel a permission at once.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-022">
@@ -350,7 +350,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts a Federation model where tenants exchange 3 artefact classes — verified Proof Packets, metric snapshots with intervals, and intervention proposals — and nothing else; raw telemetry and restricted content never cross a tenant boundary. Propagation transfers evidence, never authority: a received proposal enters as an uncommitted draft requiring local shadow review and a signed human Commit.</p>
+          <p class="rfc-summary">This sets how separate organisations may share. They may share only three things: checked signed records, summary figures shown with a range, and proposals for action. Raw data and private content never cross to another organisation. Sharing passes on evidence, not permission to act. A proposal that arrives becomes an unapproved draft. It still needs a local check and a signed local decision.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-023">
@@ -362,7 +362,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts a Kernel Loop State Machine: each OODA loop instance moves through Observed, Oriented, Path Proposed, Shadow Reviewed, Committed, Executing, Verifying, Canonized, or Rolled Back. Committed is reachable only from Shadow Reviewed, via a signed human Commit; rollback is a recorded transition with its own signed packet, never a silent undo — so ordering guarantees are checkable from the record.</p>
+          <p class="rfc-summary">This sets a fixed order of steps for each piece of work, through stages named Observed, Oriented, Path Proposed, Shadow Reviewed, Committed, Executing, Verifying, Canonized, or Rolled Back. Committed can be reached only after Shadow Reviewed, and only by a signed human decision. Going back is a recorded step with its own signed record, never a quiet undo, so order can be checked from records.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-024">
@@ -374,7 +374,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts the Behavioral Health Profile: the Proof Spine configured for behavioural health, administrative loops only. PHI is classified restricted by default at ingestion; masking and redaction run before any model call, under a redaction receipt; only de-identified aggregates may leave the profile. Diagnosis, treatment, person-risk assessment, and crisis counselling are prohibited functions.</p>
+          <p class="rfc-summary">This sets how the Proof Spine would be set up for behavioural health, for admin work only. Protected health information is treated as most private by default on arrival. Private details are hidden before any model sees data, and that hiding is recorded. Only grouped figures with names removed may leave. The system must never diagnose, treat, score a person's risk, or counsel a person in crisis.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-025">
@@ -386,7 +386,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts an External Verification &amp; Score-Sharing Interface. Anyone may verify Proof Packets — hashes, signatures, Merkle inclusion, timestamps — through the offline verifiers, disclosing nothing. Snapshots may be shared only under a disclosure that is authorised, minimised, logged, and revocable. The source's market framing is rejected: sharing must never become a feed.</p>
+          <p class="rfc-summary">This proposes a way for outsiders to check proof records themselves, without seeing anything private. Anyone could check the codes, signatures, sealed list entries and times on a record they already hold. Summaries could be shared only under a signed, limited agreement that says who receives what, why, and when it ends. Sharing must never become a market feed.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-026">
@@ -398,7 +398,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Establishes the Claims &amp; Validity Register: a signed, versioned artefact with an entry per metric used across the series — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, the integrity score — fixing each metric's definition, computation, validity limits, and prohibited claim forms. Every document, export, and interface in the project is checked against the register.</p>
+          <p class="rfc-summary">This proposes one signed list with an entry for every number the project reports. Each entry would say what the number means, how it is worked out, what it cannot show, and which claims about it are banned. Every document, export and screen in the project would be checked against this list, so a number could not be presented as saying more than it does.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-027">
@@ -410,7 +410,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts the Canonical Event Unit as the series' input object: one unit fixing the fields each loop starts from — source, timestamps, severity, witnesses, evidence link — reconciling the RFC-020 envelope, RFC-014 Behavior Event node, and RFC-023 loop inputs. The Fig State label becomes an input-confidence band with an assignment rule. The source's dyadVector, a typology-derived vector, is rejected.</p>
+          <p class="rfc-summary">This proposes one standard form for every item that starts a piece of work. The form would record where the item came from, when it happened, how serious it is, who saw it, and a link to the evidence. It would also carry a simple label — low, medium or high — for how strong the item itself is. A field based on personality types would not be allowed.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-028">
@@ -422,7 +422,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts a Constitution Amendment Lifecycle for changes to the institution's own rules, mapped onto RFC-023 loop states so an amendment is a loop with a clause diff attached. A successful path is canonized as a new clause version — supersession with lineage, never an in-place edit; a failed one rolls back under a condition stored on the path itself, with dissent recorded at decision time.</p>
+          <p class="rfc-summary">This proposes a step-by-step process for changing an institution's own rules. A change would be proposed, checked, and chosen by a named person, with any disagreement and any conditions for undoing it written down. The rule would change only after the results were checked. A change that failed would be undone, and the old wording would never be edited in place.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-029">
@@ -434,7 +434,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Adopts 2 Reference Scenarios as conformance fixtures: worked loops — legal-draft/complaint-handling and behavioural-health — restated as synthetic walkthroughs. Each stage lists, with RFC references, the artefacts that must exist for conformance; missing, out-of-order, or unverifiable artefacts fail the stage regardless of narration. All institutions and metric values are illustrative fiction.</p>
+          <p class="rfc-summary">This proposes two made-up worked examples to test whether a system keeps the right records. One follows a regulator handling complaints. The other follows a health service trying to cut missed appointments. At each step, the example lists the records that must exist, in order. If a record is missing or cannot be checked, that step fails. Nothing in either example really happened.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-030">
@@ -446,7 +446,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Defines aggregation over the RFC-014 Integrity Graph: four scopes with fixed meanings and rollup rules, so measurements aggregate across cases, pattern families, and tenants by stated methods, not ad-hoc queries. The source's global score is admitted only as a proposed register entry under the non-colliding name Pattern Integrity Score — not as a metric — and composites never score people.</p>
+          <p class="rfc-summary">This proposes fixed ways to combine numbers across cases, groups of similar patterns, and whole institutions, so totals are worked out the same way every time. It also records a proposed Pattern Integrity Score, about patterns across an institution over time — not about individual people. That score is not adopted, and combined scores must never score a person.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-031">
@@ -458,7 +458,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">Defines the series' maturity system: four levels — M0 Concept, M1 Specified, M2 Implemented, M3 Validated — for every concept the series names. Promotion is evidence-gated, recorded as a signed amendment citing the evidence; demotion is equally possible and recorded. Its language discipline makes each level mechanically checkable, so a specified feature is never described as a running one.</p>
+          <p class="rfc-summary">This proposes four stages for how far an idea has got. M0 means named only. M1 means written down in full, not built. M2 means built and passing its tests. M3 means tested in real use with recorded results. Moving up or down a stage would need signed evidence, so a written idea could never be described as a working feature.</p>
         </article>
     </div>
   </section>

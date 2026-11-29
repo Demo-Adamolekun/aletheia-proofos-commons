@@ -5,9 +5,13 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Suppose one legal clinic tests a new way to handle intake, and the signed records show it worked. Another clinic might want to learn from that, but it should not receive the first clinic's private case files, and it should not copy the change without its own review. This document sets what may be shared between separate organisations: only checked signed records, summary figures shown with a range, and proposals for action. Raw data and private content stay inside each organisation. A proposal that arrives starts as an unapproved draft. Local staff must check it in advance, plan how they would judge it, and a local person must sign the decision before anything happens. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would be used by organisations that agree to share, and would affect their staff and the people whose grouped figures are included.
+
 ### Summary
 
-Adopts a Federation model where tenants exchange 3 artefact classes — verified Proof Packets, metric snapshots with intervals, and intervention proposals — and nothing else; raw telemetry and restricted content never cross a tenant boundary. Propagation transfers evidence, never authority: a received proposal enters as an uncommitted draft requiring local shadow review and a signed human Commit.
+This sets how separate organisations may share. They may share only three things: checked signed records, summary figures shown with a range, and proposals for action. Raw data and private content never cross to another organisation. Sharing passes on evidence, not permission to act. A proposal that arrives becomes an unapproved draft. It still needs a local check and a signed local decision.
 
 ### Source concept
 
@@ -19,15 +23,15 @@ RFC-014 makes tenant isolation a structural property: primary identity includes 
 
 ### Proposal
 
-Adopt a **Federation** model in which tenants exchange exactly three classes of artefact, and nothing else:
+Adopt a **Federation** (separate organisations sharing set items under an agreement while keeping their own data and decisions separate) model in which tenants exchange exactly three classes of artefact, and nothing else:
 
-- **(a) Verified Proof Packets, or references to them** — packets in the existing format, verifiable offline, carrying their own signatures, Merkle anchoring, and RFC 3161 timestamps.
+- **(a) Verified Proof Packets, or references to them** — packets in the existing format, verifiable offline, carrying their own signatures, Merkle anchoring (recording in a public list where each entry is sealed so later changes show), and RFC 3161 timestamps.
 - **(b) Aggregate Metric Snapshots** — RFC-014 Metric Snapshot content aggregated across a scope, reported **with confidence intervals** under the RFC-009 portfolio rule; point claims without intervals are not a permitted federation artefact.
 - **(c) Intervention proposals** — a description of an intervention derived from the sender's own ResolutionPaths (RFC-001), its pre-registered plan reference (RFC-009), and its forecast-vs-realized record (RFC-005), offered as evidence for local consideration.
 
 Hard boundaries:
 
-- **Raw telemetry, graph internals, and any confidential or restricted node content never cross a tenant boundary** — not encrypted-in-transit, not "anonymised" by assertion, not via a shared mesh store. RFC-020 event data and RFC-014 graph state are tenant-local, full stop.
+- **Raw telemetry (recorded signals sent in from systems and people), graph internals, and any confidential or restricted node content never cross a tenant boundary** — not encrypted-in-transit, not "anonymised" by assertion, not via a shared mesh store. RFC-020 event data and RFC-014 graph state are tenant-local, full stop.
 - **Propagation transfers evidence, never authority.** A received intervention proposal enters the receiving tenant as an **uncommitted ResolutionPath draft**. Before anything executes locally it requires: local RFC-016 shadow review; a local RFC-009 pre-registered plan if its effects will be evaluated; and a local signed human Commit under RFC-012, released by the local gate. There is no federation path — technical or procedural — by which a foreign artefact executes, auto-commits, or inherits the sender's approvals.
 - **Verify-before-dependence (RFC-018) applies to every inbound artefact.** Verification failure does not merely reject the artefact: it is **quarantined** and an incident record is raised in the receiving tenant, signed and packet-backed, so a pattern of bad inbound artefacts is itself visible evidence about the sending side.
 - **Federation agreements are signed configuration.** Each pair of tenants records, as signed versioned configuration under RFC-015's rule, exactly which of the three artefact classes they exchange, for which scopes, and since when. An artefact class not named in a live agreement is not receivable; the receiving service rejects it before verification, and the rejection is logged.
@@ -82,7 +86,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - Inbound packets are verified with the existing offline JavaScript and Python verifiers (RFC-018) against their own signatures, RFC 9162 Merkle anchoring, and RFC 3161 CMS/X.509 timestamps — the receiving tenant trusts the cryptography, not the sender's infrastructure or reputation.
-- Agreements, receipts, quarantines, and incident records are Ed25519-signed chain events in the receiving tenant (and the agreement in both), so "what did we accept, from whom, under which agreement, and what did verification say" is answerable from the chain alone.
+- Agreements, receipts, quarantines, and incident records are Ed25519-signed (Ed25519 is a digital signature method that lets others check who signed) chain events in the receiving tenant (and the agreement in both), so "what did we accept, from whom, under which agreement, and what did verification say" is answerable from the chain alone.
 - The local decision chain a proposal must climb — shadow review, plan, Commit, gate release — is the ordinary one. Federation adds an *origin* for ResolutionPath drafts; it adds no new decision rights anywhere in the Proof Spine.
 - Aggregate snapshots exchanged under (b) are computed deterministically (RFC-015) from the sender's packets, so a receiver with packet access under (a) can spot-check an aggregate against its cited evidence set.
 
@@ -114,8 +118,8 @@ There is no endpoint by which an inbound artefact can be committed, executed, or
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: an artefact of a class not named in the pair's agreement (rejected pre-verification, rejection logged); a packet failing verification inbound (quarantined, incident packet raised, excluded from read models); a metric snapshot without intervals (quarantined as malformed); a proposal whose local adoption is attempted with any step skipped — no shadow review, no plan, no Commit (execution must be impossible at the gate).
-- Round-trip test: a fixture proposal adopted in the receiving tenant produces a draft whose subsequent lifecycle cites only receiving-tenant packets; sender packet IDs appear solely as evidence references in the draft's provenance.
+- Evidence v2 conformance vectors (test cases that check a system follows the rules in this document): an artefact of a class not named in the pair's agreement (rejected pre-verification, rejection logged); a packet failing verification inbound (quarantined, incident packet raised, excluded from read models); a metric snapshot without intervals (quarantined as malformed); a proposal whose local adoption is attempted with any step skipped — no shadow review, no plan, no Commit (execution must be impossible at the gate).
+- Round-trip test: a fixture proposal adopted in the receiving tenant produces a draft whose subsequent lifecycle cites only receiving-tenant packets; sender packet IDs appear solely as evidence references in the draft's provenance (the record of where something came from and what it is based on).
 - Isolation test: no federation API path, including error responses and outbound listings, returns raw telemetry, graph internals, or confidential/restricted node content from either tenant.
 - Agreement expiry test: artefacts received after an agreement's expiry are rejected even if identical artefacts were accepted while it was live.
 

@@ -5,13 +5,17 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine a complaint email arrives at a regulator's office, a phone note is taken at a clinic, and an appointment log is updated. Each arrives in a different shape, so later nobody can tell what came from where, or how reliable it was. This document proposes one standard form for every incoming item. The form would record where the item came from, when it happened, how serious it is, who saw it, and a link to the evidence, rather than the sensitive content itself. It would also carry a simple label — low, medium or high — for how strong the item itself is, worked out by fixed rules, never as a judgement of a person. A weak item alone could not support an important decision. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, staff sending in reports, people whose cases the items concern, and decision-makers relying on them would be affected.
+
 ### Summary
 
-Adopts the Canonical Event Unit as the series' input object: one unit fixing the fields each loop starts from — source, timestamps, severity, witnesses, evidence link — reconciling the RFC-020 envelope, RFC-014 Behavior Event node, and RFC-023 loop inputs. The Fig State label becomes an input-confidence band with an assignment rule. The source's dyadVector, a typology-derived vector, is rejected.
+This proposes one standard form for every item that starts a piece of work. The form would record where the item came from, when it happened, how serious it is, who saw it, and a link to the evidence. It would also carry a simple label — low, medium or high — for how strong the item itself is. A field based on personality types would not be allowed.
 
 ### Source concept
 
-The sixth body of ChessmanOS source material: §5.1's core data objects, which define a **Cognitive Pattern Unit (CPU)** — the atomic object every loop begins from — with fields including eventId, scopeId, actorId, timestamps for the OODA stages, inputType, a text pointer, a dyadVector, a Fig State label (Unripe / Bruised / Ripe), Shadow Flags, severity, and witnesses. This RFC adopts the CPU as the canonical input unit of the whole series, fixes its schema against the RFCs that already touch input (RFC-020 ingestion, RFC-014 graph storage, RFC-023 loop progression), operationalises the Fig State label as an input-confidence band, and rejects the dyadVector field.
+The sixth body of ChessmanOS source material: §5.1's core data objects, which define a **Cognitive Pattern Unit (CPU)** — the atomic object every loop begins from — with fields including eventId, scopeId, actorId, timestamps for the OODA stages, inputType, a text pointer, a dyadVector, a Fig State label (Unripe / Bruised / Ripe), Shadow Flags, severity, and witnesses. This RFC adopts the CPU as the canonical (the one standard form everyone must use) input unit of the whole series, fixes its schema against the RFCs that already touch input (RFC-020 ingestion, RFC-014 graph storage, RFC-023 loop progression), operationalises the Fig State label as an input-confidence band, and rejects the dyadVector field.
 
 ### Problem
 
@@ -23,7 +27,7 @@ Adopt the **Canonical Event Unit (CPU)** as the single input object of the serie
 
 - **One unit, one pipeline.** Every input to a loop — connector telemetry (RFC-020), human reports, document arrivals, system events — is normalised into exactly one CPU at ingestion. RFC-020's envelope fields are the CPU's ingestion fields; there is no second envelope format.
 - **Graph identity.** A CPU is stored in the RFC-014 graph as a Behavior Event node (or contributes its payload to one, where a connector batches raw signals into a single event), and every edge from that node cites packets under RFC-014's packet-binding rule. A CPU that cannot be placed in the graph is not an input the loop may use.
-- **Evidence by reference.** The CPU carries a hash and a reference to its content, not the content itself. Sensitive payloads stay in their store under their RFC-014 sensitivity level; the unit that travels through queues, read models, and exports is the reference plus metadata. Inline sensitive content in a CPU is a conformance failure.
+- **Evidence by reference.** The CPU carries a hash (a short code made from the contents, so any change shows) and a reference to its content, not the content itself. Sensitive payloads stay in their store under their RFC-014 sensitivity level; the unit that travels through queues, read models, and exports is the reference plus metadata. Inline sensitive content in a CPU is a conformance failure (a failure to follow the rules in this document).
 - **Pseudonymous actors.** `actor_ref` is a pseudonymous reference resolvable only inside the tenant and only at the sensitivity level the unit carries. Raw identity appears in a CPU only where the source system and the unit's sensitivity jointly permit it — and never in exported or cross-tenant forms (RFC-022).
 - **Stage timestamps accumulate.** The unit is created at Observe with `occurred_at` and its clock source recorded; as its loop progresses under RFC-023, the oriented / decided / acted / verified timestamps are appended by the transitions that cause them. Timestamps are never back-filled or rewritten; a stage that has not happened has a null timestamp.
 
@@ -88,7 +92,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- CPU creation is an Ed25519-signed chain event with canonical JSON serialisation, anchored in the RFC 9162 Merkle log; ingestion times are timestamped via RFC 3161 CMS/X.509 where they matter to a path's window.
+- CPU creation is an Ed25519-signed (Ed25519 is a type of digital signature) chain event with canonical JSON serialisation, anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show); ingestion times are timestamped via RFC 3161 CMS/X.509 where they matter to a path's window.
 - The offline JavaScript and Python verifiers recompute confidence bands from `band_basis` under the cited signed configuration version and reject units whose stated band disagrees — band inflation is therefore detectable offline, not a server assertion.
 - At release, the gate checks the band composition of the committed path's evidence set: a path whose material facts rest solely on LOW-band units is refused, citing the units and the rule.
 - CPU and band types are added to the evidence v2 conformance suite, including a negative vector for a schema containing a dyadVector field.

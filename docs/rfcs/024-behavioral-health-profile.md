@@ -5,13 +5,17 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+A behavioural health service handles very private information while doing ordinary office work, such as booking appointments and following up when someone misses one. This document sets how the Proof Spine would be limited for that setting. Health information is treated as most private from the moment it arrives. Private details are hidden, and that hiding is recorded, before any computer model can see the data. Only grouped figures with names removed may be shared outside. If a message suggests a person is in crisis, it goes straight to a named clinician or on-call person, not into a normal queue. The system would help only with admin and coordination. It must never diagnose, suggest treatment, score a person's risk, or counsel someone in crisis. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would affect service staff, clinicians on call, and patients whose records and consent are handled under these rules.
+
 ### Summary
 
-Adopts the Behavioral Health Profile: the Proof Spine configured for behavioural health, administrative loops only. PHI is classified restricted by default at ingestion; masking and redaction run before any model call, under a redaction receipt; only de-identified aggregates may leave the profile. Diagnosis, treatment, person-risk assessment, and crisis counselling are prohibited functions.
+This sets how the Proof Spine would be set up for behavioural health, for admin work only. Protected health information is treated as most private by default on arrival. Private details are hidden before any model sees data, and that hiding is recorded. Only grouped figures with names removed may leave. The system must never diagnose, treat, score a person's risk, or counsel a person in crisis.
 
 ### Source concept
 
-The fifth body of ChessmanOS source material presents **Chessman Behavioral Health Services** as a second operating domain on the same stack as the legal clinic: a behavioural-health console, EHR and case-system adapters, crisis and missed-appointment loops, and outcome measures (crisis rates, missed visits, CSS) feeding institutional integrity views. This RFC is the second **domain profile** in the series, after RFC-017 (Legal Draft Profile). It adopts the operational premise — the same Proof Spine can run administrative loops for a behavioural-health service — and specifies the boundaries that make that premise safe to build: what the data is, what the system may do, and what it may never do.
+The fifth body of ChessmanOS source material presents **Chessman Behavioral Health Services** as a second operating domain on the same stack as the legal clinic: a behavioural-health console, EHR (electronic health records) and case-system adapters, crisis and missed-appointment loops, and outcome measures (crisis rates, missed visits, CSS) feeding institutional integrity views. This RFC is the second **domain profile** in the series, after RFC-017 (Legal Draft Profile). It adopts the operational premise — the same Proof Spine can run administrative loops for a behavioural-health service — and specifies the boundaries that make that premise safe to build: what the data is, what the system may do, and what it may never do.
 
 ### Problem
 
@@ -24,7 +28,7 @@ Adopt the **Behavioral Health Profile** as a constrained configuration of the ex
 **Data classification and handling.**
 
 - PHI is classified at the **highest RFC-014 sensitivity level (restricted)** by default, at ingestion, before any processing. Downgrading a record's classification is a signed, packet-recorded decision by an authorised human, never a connector default.
-- Masking and redaction run **before any model call**, under RFC-011's redaction-receipt rule: the receipt (fields masked, rule-set version, payload hashes before and after) is written first, and each masking action emits a `PHIMaskApplied` event (RFC-023). A model call with no preceding receipt for its payload is a conformance failure.
+- Masking and redaction run **before any model call**, under RFC-011's redaction-receipt rule: the receipt (fields masked, rule-set version, payload hashes before and after) is written first, and each masking action emits a `PHIMaskApplied` event (RFC-023). A model call with no preceding receipt for its payload is a conformance failure (meaning it does not follow the rules in this document).
 - **De-identified aggregates are the only form** in which behavioural-health data may appear in Metric Snapshots, in RFC-025 disclosures, or in any RFC-022 federation artefact class. Record-level data does not cross those boundaries in any form, de-identified or not; aggregates cross only where the receiving artefact class already permits aggregates.
 - EHR and case-system access runs through RFC-020 connectors with per-connector scopes recorded as System Connector nodes; a connector whose scope includes record-level PHI carries the profile's strictest minimisation rules.
 
@@ -94,7 +98,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Classification, masking receipts, consent artefacts, escalations, and acknowledgements are Ed25519-signed chain events, anchored in the RFC 9162 Merkle log; escalation and acknowledgement times are timestamped via RFC 3161 CMS/X.509, because acknowledgement latency is a safety metric and must not rest on a local clock assertion.
+- Classification, masking receipts, consent artefacts, escalations, and acknowledgements are Ed25519-signed (Ed25519 is a digital signature method that lets others check who signed) chain events, anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show); escalation and acknowledgement times are timestamped via RFC 3161 CMS/X.509, because acknowledgement latency is a safety metric and must not rest on a local clock assertion.
 - The gate enforces the profile mechanically: model-call releases require a preceding redaction receipt for the payload hash; releases for out-of-scope function classes do not exist as gate operations at all.
 - `PHIMaskApplied` and escalation events flow through the RFC-023 contract, so the loop state machine and read models (RFC-018) can show masking and escalation state without exposing record content.
 - De-identified aggregates entering Metric Snapshots are written by packet like any snapshot (RFC-014), with the aggregation job's inputs recorded as record references and consent-status evidence, so an aggregate can be audited without re-exposing the records.

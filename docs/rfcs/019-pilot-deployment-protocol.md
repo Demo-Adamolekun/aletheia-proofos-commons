@@ -5,13 +5,17 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine a clinic starts a trial of new software and, a month later, says it is working well. Without a record of how things were before, no one can check that claim. This document sets a five-stage way to run such a trial. First, record how the clinic works now. Next, connect the data sources and check they work. Then watch and suggest only, for a set period. Only after that may small, planned tests be tried. Finally, review what was expected against what happened and record a clear yes or no to growing the trial. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself; people must still sign each important decision. If it were built, clinic staff, trial managers, and reviewers checking the evidence would use it, and the clinics taking part would be affected.
+
 ### Summary
 
-Adopts a five-phase Pilot Deployment & Phase-Gate Protocol, compressing the source's thirteen phases into gated stages: baselining before anything is switched on, capabilities in a defined order, and packet-backed evidence for every phase transition, so 'the pilot is going well' is a checkable claim. The source arrived truncated, Phases 3–6 largely missing; the gap is recorded, not reconstructed.
+This sets a five-step plan for running a pilot, shortened from thirteen steps in the source. Nothing is switched on until a starting record is made. New abilities are added in a set order. Each move to the next stage needs signed written evidence, so claims that a pilot is going well can be checked. Parts of the source were missing, mainly steps three to six. That gap is noted, not filled in.
 
 ### Source concept
 
-The ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): a thirteen-phase program for operationalising the co-pilot framework in real institutional pilots — institutional mapping and baselining, telemetry and sensor integration, dynamic observation, output consolidation, a live telemetry dashboard, a controlled pilot deployment protocol, continuous adaptation, a dynamic execution framework, live pilot deployment, and finally multi-institutional synthesis. **Note on the source as received:** the document arrived truncated — Phases 3 through 6 are largely missing, and only fragments of the transition into Phase 7 survive. This RFC is drafted from the phases that are present (1, 2, and 7–13, plus the fragments); the gap is recorded here and in the series README rather than reconstructed.
+The ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): a thirteen-phase program for operationalising the co-pilot framework in real institutional pilots — institutional mapping and baselining, telemetry (recorded signals sent in from systems and people) and sensor integration, dynamic observation, output consolidation, a live telemetry dashboard, a controlled pilot deployment protocol, continuous adaptation, a dynamic execution framework, live pilot deployment, and finally multi-institutional synthesis. **Note on the source as received:** the document arrived truncated — Phases 3 through 6 are largely missing, and only fragments of the transition into Phase 7 survive. This RFC is drafted from the phases that are present (1, 2, and 7–13, plus the fragments); the gap is recorded here and in the series README rather than reconstructed.
 
 ### Problem
 
@@ -69,7 +73,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Phase transitions are Ed25519-signed chain events; entry and exit packets are ordinary Proof Packets, anchored in the RFC 9162 Merkle log and timestamped via RFC 3161 CMS/X.509 where the transition time matters (Phase C window checks depend on it).
+- Phase transitions are Ed25519-signed (Ed25519 is a digital signature method that lets others check who signed) chain events; entry and exit packets are ordinary Proof Packets, anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show) and timestamped via RFC 3161 CMS/X.509 where the transition time matters (Phase C window checks depend on it).
 - Baseline nodes are RFC-014 graph objects whose creating packets are the Phase A baseline set; RFC-005's forecast-vs-realized comparisons in Phase E read baselines only from that set, never from later edits (supersessions are visible, per RFC-014 lineage).
 - Phase D interventions are not a new execution path: they are RFC-001 ResolutionPaths committed under RFC-012 and released by the existing server-decides gate. The protocol sequences them; the gate still decides each one.
 - The Phase E decision packet is a decision-type packet under the existing packet format, so the offline JavaScript and Python verifiers can confirm that a claimed "go" was actually signed and what review it cites.
@@ -96,7 +100,7 @@ POST   /api/v1/pilots/{pilotId}/decision         -> 201 Phase E decision packet
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: a transition attempted without a pre-registered `plan_ref` (must be rejected); a Phase C → D transition inside the minimum window (must be rejected); a Phase E "go" citing a non-existent RFC-005 review (must be rejected); a scaling attempt opening a new scope with no Phase E decision packet (must be rejected).
+- Evidence v2 conformance vectors (test cases that check a system follows the rules in this document): a transition attempted without a pre-registered `plan_ref` (must be rejected); a Phase C → D transition inside the minimum window (must be rejected); a Phase E "go" citing a non-existent RFC-005 review (must be rejected); a scaling attempt opening a new scope with no Phase E decision packet (must be rejected).
 - Replay test: given a fixture pilot's packet chain, both offline verifiers independently reconstruct the phase chain and agree on current phase and on whether each transition was valid at the time it occurred.
 - Baseline integrity test: a baseline node superseded after Phase D begins does not change the baseline set a Phase E review reads; the supersession appears in lineage instead.
 

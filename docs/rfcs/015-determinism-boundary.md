@@ -5,17 +5,27 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Suppose a member of staff asks a model to summarise a case file, and the summary's wording slowly creeps into a figure the office relies on. Or a small wording change to a prompt quietly alters what a checking step outputs. Step by step, a decision that must be exact starts to depend on a tool whose answers vary, and nobody wrote down where that line was crossed.
+
+This document proposes a signed, numbered list that sorts every task in the system into two groups. Sums, limit checks, pass-or-fail rule checks and flag rules must always give the same result from the same facts. Models may still help with summaries, drafts and conversation, as advice only. Moving a task between groups needs a new signed version with reasons recorded.
+
+This is a proposal on paper, not something the software does today. The list itself approves and authorises nothing; people approve any change to it.
+
+If built, it would bind the people who build and run the system, and protect anyone whose case depends on a decision being repeatable and checkable.
+
 ### Summary
 
-Publishes a Determinism Boundary Policy: a versioned, signed chain-event document classifying every computation as deterministic or model-generated. Threshold checks and gating, hit-or-miss legal/policy evaluation, metric calculations, and flag trigger and decay logic must remain deterministic and auditable — so no authorisation decision silently depends on a non-deterministic component.
+Publishes a signed, versioned list sorting every system task into two groups: ones that must always give the same result from the same facts, and ones a model may only help with as advice. Limit checks, the gate itself, pass-or-fail legal and policy checks, calculations, and flag raising and clearing must stay in the first group, so no approval quietly rests on a model's changing output.
 
 ### Source concept
 
-The Phoenix Kernel **model and tool policy** (§5.3 of the ChessmanOS Integrity Engine specification): large language models are used where flexible semantic reasoning is needed, retrieval and graph reasoning where determinism and structural guarantees are essential — and a named set of functions "must remain deterministic, auditable, and explainable": risk threshold checks and gating, hit-or-miss evaluation against explicit legal or policy requirements, basic metric calculations, and flag triggering and decay logic.
+The Phoenix Kernel **model and tool policy** (§5.3 of the ChessmanOS Integrity Engine specification): large language models are used where flexible semantic reasoning is needed, retrieval and graph reasoning where determinism (always getting the same result from the same facts) and structural guarantees are essential — and a named set of functions "must remain deterministic, auditable, and explainable": risk threshold checks and gating, hit-or-miss evaluation against explicit legal or policy requirements, basic metric calculations, and flag triggering and decay logic.
 
 ### Problem
 
-The governing principle — *Brain may improve; Proof Spine must authorize* — is currently a discipline, not a mechanism. Nothing in the system records which computations are allowed to be model-generated and which must be deterministic, so the boundary can drift silently: a summariser's phrasing creeps into a metric, a model is asked to "check" a threshold, a prompt tweak changes what a gate-path component outputs. Each individual step looks harmless; the cumulative effect is that an authorisation decision becomes partly a function of a non-deterministic component that cannot be replayed, audited, or conformance-tested. For a system whose verifiers promise bit-for-bit reproducibility of decisions, an unrecorded determinism boundary is an unkept promise waiting to be discovered by someone else.
+The governing principle — *Brain may improve; Proof Spine must authorize* — is currently a discipline, not a mechanism. Nothing in the system records which computations are allowed to be model-generated and which must be deterministic, so the boundary can drift silently: a summariser's phrasing creeps into a metric, a model is asked to "check" a threshold, a prompt tweak changes what a gate-path component outputs. Each individual step looks harmless; the cumulative effect is that an authorisation decision becomes partly a function of a non-deterministic component that cannot be replayed, audited, or conformance-tested (checked against the agreed test examples). For a system whose verifiers promise bit-for-bit reproducibility of decisions, an unrecorded determinism boundary is an unkept promise waiting to be discovered by someone else.
 
 ### Proposal
 
@@ -24,7 +34,7 @@ Publish a **Determinism Boundary Policy**: a versioned, signed configuration doc
 **(a) MUST be deterministic, auditable, and explainable:**
 
 - release-gate checks and the gate's decision function itself,
-- EADR evaluation (RFC-002) and the Release Mint Guard's threshold, observation-period, and quorum checks,
+- EADR evaluation (the check defined in RFC-002) and the Release Mint Guard's threshold, observation-period, and quorum (the required number of people agreeing) checks,
 - metric calculations under the shared definitions (RFC-005/RFC-006 metric set, RFC-009 threshold comparisons, RFC-006 flag half-life computation),
 - Shadow Flag triggering and decay (RFC-006),
 - hit-or-miss compliance evaluation against explicit rules (policy-as-code checks with a definite pass/fail),
@@ -37,7 +47,7 @@ Publish a **Determinism Boundary Policy**: a versioned, signed configuration doc
 - Resolution Path synthesis (candidate generation for RFC-001),
 - conversational assistance to operators and reviewers.
 
-Model-generated output enters the record only under RFC-011 provenance and takes effect only through RFC-012 human commit; it is never an input to a list-(a) computation except as data whose hashes and bindings the deterministic computation checks.
+Model-generated output enters the record only under RFC-011 provenance (a record of which model produced the output and what it was given) and takes effect only through RFC-012 human commit; it is never an input to a list-(a) computation except as data whose hashes and bindings the deterministic computation checks.
 
 **Boundary changes are spec changes.** Moving any computation between lists, or adding a computation to either list, requires a new signed policy version with a recorded rationale. It can never be effected by a prompt change, a model swap, or a configuration tweak outside the policy document. The policy version in force is cited in every gate decision record, so any historical decision can be checked against the boundary that governed it.
 
@@ -87,9 +97,9 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- The policy is itself a Proof Spine object: an Ed25519-signed chain event in canonical JSON, hash-committed to the RFC 9162 Merkle log, so the boundary's own history is as auditable as the decisions it governs.
+- The policy is itself a Proof Spine object: an Ed25519-signed (signed with a digital signature method that makes later changes detectable) chain event in canonical JSON, hash-committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show), so the boundary's own history is as auditable as the decisions it governs.
 - The gate refuses to decide under a policy version it cannot load and verify; there is no fallback boundary.
-- The offline JavaScript and Python verifiers check, for any decision record, that the cited policy version exists, that its hash matches, and that every computation the decision claims was performed deterministically appears on that version's deterministic list.
+- The offline JavaScript and Python verifiers check, for any decision record, that the cited policy version exists, that its hash (the short code identifying that exact version) matches, and that every computation the decision claims was performed deterministically appears on that version's deterministic list.
 - The policy authorises nothing and computes nothing: it is a classification record the gate and the verifiers enforce. Changing it changes what the system is *allowed* to do, through the normal human approval recorded in the policy event — never through the Brain.
 
 ### API sketch

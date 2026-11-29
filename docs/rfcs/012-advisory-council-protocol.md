@@ -5,9 +5,13 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Imagine a team proposes a course of action for a difficult case, such as settling or closing it. Specialist computer advisers, acting as Risk, Legal, and Ops reviewers, each give an opinion. The risk adviser urges caution, but that warning is dropped from a short summary, and the plan moves ahead as if everyone agreed. This document proposes keeping every signed opinion in full, including disagreement, so nothing is smoothed away. It also sets a hard rule: an adviser's opinion can never move the plan forward. Only a human can do that, by recording a clear commitment with a named owner, witnesses, a due date, and whether the step can be undone. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, the human decision-makers, the staff carrying out the plan, and the people whose cases it concerns would be affected.
+
 ### Summary
 
-Defines an Advisory Council Protocol over ResolutionPaths: specialist agents in configured roles such as Risk, Legal, and Ops — stage-scoped identities under RFC-004 — emit signed advisory opinions, and dissent between advisors is preserved in full, never summarised away. Nothing proceeds until a human records an explicit Commit/Execute with an assigned owner, witnesses, and dates.
+This plan sets up a group of specialist computer advisers, in roles such as Risk, Legal, and Ops, each working only within its own area. They give signed opinions on a proposed course of action, and any disagreement between them is kept in full, never smoothed away in a summary. Nothing moves forward until a human records a Commit or Execute decision, with a named owner, witnesses, and dates.
 
 ### Source concept
 
@@ -28,7 +32,7 @@ The protocol's hard rule: **an advisory opinion never moves a path forward.** Th
 - **due date** — the date by which the committed step is to be executed or reviewed,
 - **rollback flag** — whether and how the committed step can be rolled back, set at commit time, not improvised later.
 
-Where advisors diverge beyond the configured threshold, the divergence is routed to **RFC-003's divergence handling**: the path halts for human resolution, and the resolution is recorded as RFC-003 prescribes. Advisory opinions are AI-generated artefacts for the purposes of RFC-011 and carry model/prompt provenance records.
+Where advisors diverge beyond the configured threshold, the divergence is routed to **RFC-003's divergence handling**: the path halts for human resolution, and the resolution is recorded as RFC-003 prescribes. Advisory opinions are AI-generated artefacts for the purposes of RFC-011 and carry model/prompt provenance records (records of which model and prompt produced the opinion).
 
 ### Data model / schema
 
@@ -73,7 +77,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - The protocol is **advisory infrastructure around the existing gate**, and the gate enforces its one rule mechanically: path transitions check for a valid `human_commit`; opinions are inputs the gate records but never acts on. As with every RFC in this series, **the council authorises nothing — the server-decides gate and the committing human do.**
-- Opinions and commits are Ed25519-signed chain events in canonical JSON, committed to the RFC 9162 Merkle log with the path's other events, so the offline JavaScript and Python verifiers can reconstruct, for any path, exactly what was advised, what was dissented, and which human committed.
+- Opinions and commits are Ed25519-signed (Ed25519 is a widely used digital-signature method) chain events in canonical JSON, committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show) with the path's other events, so the offline JavaScript and Python verifiers can reconstruct, for any path, exactly what was advised, what was dissented, and which human committed.
 - Verifiers gain a council check: for each path transition, confirm a preceding valid `human_commit`; confirm `consideredOpinions` completeness against the opinions in the chain at that point; confirm any inter-advisor divergence beyond threshold has a corresponding RFC-003 resolution event before the commit.
 - Advisor identities are RFC-004 stage identities with keys held as the baseline key-service separation prescribes; an opinion signed outside its role's scope is invalid.
 

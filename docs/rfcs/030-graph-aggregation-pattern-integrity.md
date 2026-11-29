@@ -5,13 +5,17 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Imagine a legal clinic wants one total showing how its cases are going this quarter, and another organisation works out the same total a different way, so the two numbers disagree. This document proposes fixed ways to combine numbers: for a single case, for one whole institution, for groups of similar patterns inside it, and across institutions. Every combined number would state its time period, its scope, which definition was used, and a range showing how uncertain it is. Combined numbers could never be turned back into a score for an individual person, and very small groups would be hidden. The document also records a proposed Pattern Integrity Score, about patterns across an institution over time — not about individual people — and says it is not adopted, because its terms are not defined well enough to measure. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, staff and auditors reading combined figures, and institutions sharing totals, would be affected.
+
 ### Summary
 
-Defines aggregation over the RFC-014 Integrity Graph: four scopes with fixed meanings and rollup rules, so measurements aggregate across cases, pattern families, and tenants by stated methods, not ad-hoc queries. The source's global score is admitted only as a proposed register entry under the non-colliding name Pattern Integrity Score — not as a metric — and composites never score people.
+This proposes fixed ways to combine numbers across cases, groups of similar patterns, and whole institutions, so totals are worked out the same way every time. It also records a proposed Pattern Integrity Score, about patterns across an institution over time — not about individual people. That score is not adopted, and combined scores must never score a person.
 
 ### Source concept
 
-The sixth body of ChessmanOS source material: the **Integrity Graph** material (a multi-scale memory topology whose nodes fall into four mirrors — Self, Institution, Narrative, Capital — with metrics computed "at the graph level, not per module"), the global metric stack (§5.2 and the Cathedral Mirror synthesis), and a proposed global score, the **Pattern Integrity Index**, defined in the source only as "coherence over time minus contradiction inflation," asserted to be computable over users, teams, companies, cities, and nations. This RFC adopts the multi-scale aggregation the graph makes possible, fixes its scopes and rollup rules against the existing series, and admits the Pattern Integrity metric only as a *proposed* register entry under a non-colliding name — not as a metric.
+The sixth body of ChessmanOS source material: the **Integrity Graph** material (a multi-scale memory topology whose nodes fall into four mirrors — Self, Institution, Narrative, Capital — with metrics computed "at the graph level, not per module"), the global metric stack (§5.2 and the Cathedral Mirror synthesis), and a proposed global score, the **Pattern Integrity Index**, defined in the source only as "coherence over time minus contradiction inflation," asserted to be computable over users, teams, companies, cities, and nations. This RFC adopts the multi-scale aggregation (combining numbers from many cases into one larger number) the graph makes possible, fixes its scopes and rollup rules against the existing series, and admits the Pattern Integrity metric only as a *proposed* register entry under a non-colliding name — not as a metric.
 
 ### Problem
 
@@ -38,7 +42,7 @@ RFC-014 gives the graph a schema and RFC-005/006 give metrics at loop and scope 
 
 **Pattern Integrity Score — proposed, not adopted.** The source's Pattern Integrity Index is admitted to the RFC-026 register **only** as a proposed entry, under the name **Pattern Integrity Score**, with status **NOT ADOPTED**:
 
-- The abbreviation **"PII" is prohibited anywhere in this series** — in schemas, events, interfaces, documents, and speech — because it denotes personally identifiable information, including in this system's own sensitivity handling. Any artefact using it for the metric is non-conformant.
+- The abbreviation **"PII" is prohibited anywhere in this series** — in schemas, events, interfaces, documents, and speech — because it denotes personally identifiable information, including in this system's own sensitivity handling. Any artefact using it for the metric is non-conformant (not following the rules in this document).
 - The score **may not be computed for claims, displayed in any interface, exported, or disclosed** while its status is NOT ADOPTED. It appears in exactly one place: its register entry, as a proposal under review.
 - The reason is definitional, and the register entry states it plainly: "coherence over time minus contradiction inflation" names no measurable quantities. Neither coherence nor contradiction inflation has an operational definition, a unit, a window semantics, or a computation. A number produced under this definition would be unconstrained — two honest implementations could produce unrelated values — and RFC-026 exists to prevent exactly that.
 - **What a future definition must contain to be considered:** (1) operational definitions of both terms over RFC-014 graph objects and RFC-027 units, with units and window semantics; (2) a deterministic computation on the RFC-015 list, recomputable by both offline verifiers from packets alone; (3) stated validity limits in the register's form — what the score is a proxy for, what it cannot distinguish, and over which scopes it is meaningful; (4) a demonstration that the computation cannot be decomposed into person-level values at any scope; (5) interval behaviour — how uncertainty in the inputs propagates to the score. A proposal missing any element is returned without review of the rest.
@@ -92,7 +96,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Aggregates are written as Ed25519-signed chain events anchored in the RFC 9162 Merkle log; the computation packet cites every input snapshot, so the offline JavaScript and Python verifiers can recompute any aggregate from its cited inputs under its cited definition version and confirm the value and interval.
+- Aggregates are written as Ed25519-signed (Ed25519 is a type of digital signature) chain events anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show); the computation packet cites every input snapshot, so the offline JavaScript and Python verifiers can recompute any aggregate from its cited inputs under its cited definition version and confirm the value and interval.
 - The gate treats aggregates as evidence, never as authority: no release, canonization (RFC-028), or escalation decision may cite an aggregate as its *basis* — bases are packets, comparisons (RFC-005), and Commits (RFC-012). An aggregate may be attached as context, labelled with its definition version.
 - Cross-tenant aggregates additionally verify under RFC-018/RFC-022: an aggregate computed over another tenant's snapshots without the federation artefacts to support it is unverifiable and void.
 - Aggregate types and the register entry's schema are added to the evidence v2 conformance suite, including a negative vector for any artefact carrying the prohibited abbreviation in a metric field.
@@ -125,7 +129,7 @@ GET    /api/v1/register/metrics                  -> 200 RFC-026 register entries
 - Evidence v2 vectors: an aggregate with window, scope, definition version, and interval accepted and recomputed identically by both verifiers; an aggregate missing any of the four rejected; an aggregate citing raw graph state instead of snapshots rejected.
 - Roll-down vectors: a query whose population is a single identified person is refused; a small-cell aggregate below the configured threshold is suppressed or promoted a scope, per configuration, and the suppression is recorded in the output.
 - Prohibition vectors: a schema, event, or document artefact using the prohibited abbreviation in a metric context fails linting/conformance; an attempted export or disclosure of the NOT ADOPTED score is refused with its register status cited.
-- Cross-tenant vector: a CAPITAL aggregate over two tenants verifies when built from RFC-022 artefacts, and fails verification when any input snapshot lacks a federation provenance chain.
+- Cross-tenant vector: a CAPITAL aggregate over two tenants verifies when built from RFC-022 artefacts, and fails verification when any input snapshot lacks a federation provenance (the record of where it came from) chain.
 
 ### Rollout
 

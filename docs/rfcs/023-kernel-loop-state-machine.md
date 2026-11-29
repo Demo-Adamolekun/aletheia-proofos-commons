@@ -5,13 +5,17 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Take one case moving through a clinic. Staff gather facts, work out what the issues are, suggest a course of action, have it checked before anything is done, and only then act. Without a fixed order, someone could act before the check, or quietly undo work and leave no trace. This document gives each piece of work a set list of stages, in order, from first being seen through to being finished or being undone. A piece of work can move to the agreed stage only after the checking stage, and only when a person signs that decision. Undoing work is itself a recorded stage that says what was and was not undone. If a warning sign appears, the work freezes until a person decides what to do. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would affect caseworkers, reviewers, and anyone checking later that work followed the right order.
+
 ### Summary
 
-Adopts a Kernel Loop State Machine: each OODA loop instance moves through Observed, Oriented, Path Proposed, Shadow Reviewed, Committed, Executing, Verifying, Canonized, or Rolled Back. Committed is reachable only from Shadow Reviewed, via a signed human Commit; rollback is a recorded transition with its own signed packet, never a silent undo — so ordering guarantees are checkable from the record.
+This sets a fixed order of steps for each piece of work, through stages named Observed, Oriented, Path Proposed, Shadow Reviewed, Committed, Executing, Verifying, Canonized, or Rolled Back. Committed can be reached only after Shadow Reviewed, and only by a signed human decision. Going back is a recorded step with its own signed record, never a quiet undo, so order can be checked from records.
 
 ### Source concept
 
-The fifth body of ChessmanOS source material: the **"Self Driving Psyche" slide deck**, the **layered technical architecture (§2)**, and the **Parliamentary Cognitive Agents matrix (§3)**. Section 2.2 describes a "Phoenix Kernel" orchestration layer — a state machine that drives each unit of work from Observe through Verify, with queues, timestamps, rollback rules, and per-loop state — and each of §2's five layers lists the events it emits (UserDecision, LoopStateChanged, ResolutionPathProposed, ProofPacketReady, PHIMaskApplied, TokenMinted, and others). This RFC formalises the loop lifecycle and the event contract, adopts the event names that fit the Proof Spine, and rejects the ones that do not. **Note on the source as received:** the paste truncated mid-§3.1, inside the Bamba Protocol entry of the agents matrix. Material after that point was not reviewed; the gap is recorded here and in the series README rather than reconstructed. The layering and event material in §2 arrived complete and is what this RFC is drafted from.
+The fifth body of ChessmanOS source material: the **"Self Driving Psyche" slide deck**, the **layered technical architecture (§2)**, and the **Parliamentary Cognitive Agents matrix (§3)**. Section 2.2 describes a "Phoenix Kernel" (the central part that moves each piece of work through its stages) orchestration layer — a state machine (a set list of stages with rules for moving between them) that drives each unit of work from Observe through Verify, with queues, timestamps, rollback rules, and per-loop state — and each of §2's five layers lists the events it emits (UserDecision, LoopStateChanged, ResolutionPathProposed, ProofPacketReady, PHIMaskApplied, TokenMinted, and others). This RFC formalises the loop lifecycle and the event contract, adopts the event names that fit the Proof Spine, and rejects the ones that do not. **Note on the source as received:** the paste truncated mid-§3.1, inside the Bamba Protocol entry of the agents matrix. Material after that point was not reviewed; the gap is recorded here and in the series README rather than reconstructed. The layering and event material in §2 arrived complete and is what this RFC is drafted from.
 
 ### Problem
 
@@ -19,7 +23,7 @@ Several RFCs assume a loop exists and moves in an orderly way: RFC-019's phases 
 
 ### Proposal
 
-Adopt a **Kernel Loop State Machine**: every OODA loop instance (per Case, per the RFC-014 loop object) is a state machine with the following states:
+Adopt a **Kernel Loop State Machine**: every OODA loop instance (a loop that observes, orients, decides, and acts — per Case, per the RFC-014 loop object) is a state machine with the following states:
 
 - **OBSERVED** — inputs ingested and recorded; nothing proposed yet.
 - **ORIENTED** — events mapped to clauses, claims, and failure modes; contradiction and flag state current.
@@ -44,7 +48,7 @@ Hard rules:
 | Event | Emitted when |
 |---|---|
 | `UserDecision` | A human records a decision on a loop (accept, edit, reject a path; escalation resolution; closing decision) |
-| `WitnessRegistered` | A witness attestation is attached to a loop or packet |
+| `WitnessRegistered` | A witness attestation (a signed statement by a witness confirming something) is attached to a loop or packet |
 | `LoopStateChanged` | A state transition occurs; carries from-state, to-state, and the transition packet reference |
 | `ResolutionPathProposed` | A path enters the loop's path set (RFC-001) |
 | `ResolutionPathCommitted` | The RFC-012 Commit selects a path |
@@ -56,7 +60,7 @@ Hard rules:
 | `ExternalSystemOutage` | A system-of-record adapter reports its source unavailable |
 | `ScoreSharedWithPartner` | An aggregate snapshot is disclosed externally under RFC-025 |
 
-**Explicitly rejected event types:** `TokenCandidate`, `TokenMinted`, and `TokenEligibility` appear in the source's §2.3 and §2.5 event lists. They are **not** part of this contract, consistent with RFC-008's non-goals. An event stream containing them is non-conformant, and a conformance suite that encounters one must fail, not ignore it.
+**Explicitly rejected event types:** `TokenCandidate`, `TokenMinted`, and `TokenEligibility` appear in the source's §2.3 and §2.5 event lists. They are **not** part of this contract, consistent with RFC-008's non-goals. An event stream containing them is non-conformant (does not follow the rules in this document), and a conformance suite that encounters one must fail, not ignore it.
 
 **Reference layering.** The source's five-layer model is recorded as the reference layering for implementations of this series: (1) Console / presentation, (2) Kernel & PCA orchestration, (3) Data & proof, (4) Integration, (5) Integrity rails. The binding constraint is not the layer names but the communication rule: **layers communicate through these events and through packets, not through shared mutable state.** A layer that reaches into another layer's store to change loop state has bypassed the state machine, and the resulting state is invalid by definition.
 
@@ -104,7 +108,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Transition records are Ed25519-signed chain events with canonical JSON serialisation, anchored in the RFC 9162 Merkle log; transition times that matter (escalation freezes, rollback windows) are timestamped via RFC 3161 CMS/X.509.
+- Transition records are Ed25519-signed (Ed25519 is a digital signature method that lets others check who signed) chain events with canonical JSON serialisation, anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show); transition times that matter (escalation freezes, rollback windows) are timestamped via RFC 3161 CMS/X.509.
 - The COMMITTED transition validates against the RFC-012 Commit packet it cites: the offline JavaScript and Python verifiers check that the commit exists, is signed by an authorised human, and selects the path the loop then executes. A COMMITTED record citing a missing or advisory-only record is invalid.
 - The CANONIZED transition cites the RFC-005 comparison it rests on; verifiers recompute or check the comparison's packet references rather than trusting the transition's assertion.
 - The ESCALATED freeze interacts with RFC-021 mechanically: while a loop's latest state is ESCALATED, the gate refuses L2 execution releases for that loop. The freeze is a gate rule over recorded state, not a kernel flag.

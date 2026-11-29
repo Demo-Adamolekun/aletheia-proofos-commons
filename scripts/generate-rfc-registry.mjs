@@ -53,23 +53,23 @@ const TS_OUT = join(ROOT, "src", "server", "rfc-registry.ts");
 const SUBSTRATE = {
   "RFC-002": {
     exists:
-      "The baseline authorization gate exists and fails closed: a pure decision function evaluates a snapshot against policy and returns PERMIT only when every check passes (approvals, consent, redaction). v22 validation also runs the 20-consecutive-clean-repeats discipline this RFC's observation period builds on.",
+      "The basic approval gate exists today, and it refuses if anything is wrong or missing: one decision step checks a fixed snapshot of the record against the rules and returns PERMIT only when every check passes (approvals, consent, redaction — removing private details before release). v22 testing also already follows the discipline of 20 clean verification runs in a row, which this RFC's observation period builds on.",
     notImplemented:
-      "The Mint Guard itself is not implemented: no Evidence Adequacy Ratio is computed, no release candidate is bound to an observation period, and no human consent quorum is required before a release/export is minted.",
+      "The Release Mint Guard itself is not built: nobody works out the Evidence Adequacy Ratio (the share of claims in the evidence that have actually been checked, as this RFC defines it), nothing ties a proposed release to an observation period, and there is no requirement for a set number of people to agree before a release or export is created.",
     citations: ["core/gate-decision.js", "src/server/proofspine/authorization.ts", "tests/unit/gate-decision.test.ts"],
   },
   "RFC-003": {
     exists:
-      "Both offline verifiers exist and are independent implementations (JavaScript and Python). Tampered evidence packages are rejected by both, and a cross-implementation test runs the same packages through each.",
+      "Both offline checking tools exist today, and they were built independently (one in JavaScript, one in Python). Evidence packages that have been tampered with are rejected by both, and a test runs the same packages through each tool to compare them.",
     notImplemented:
-      "No divergence gate exists: the two verifiers' verdicts are not compared as a release condition, and a disagreement between them does not block a release or raise a divergence event.",
+      "There is no disagreement gate today: nobody compares the two tools' verdicts as a condition of release, and if the tools ever disagreed, that would not stop a release or raise an alert.",
     citations: ["verifier/aletheia-verify.mjs", "verifier/python/aletheia_verify.py", "tests/integration/cross-implementation.test.ts", "tests/integration/evidence-tamper.test.ts"],
   },
   "RFC-010": {
     exists:
-      "Evidence export exists: the server builds a v2 evidence package for a matter (optionally bound to the current signed revocation list), and both offline verifiers verify the exported package end to end through the real HTTP route.",
+      "Evidence export exists today: the server builds a version 2 evidence package for a matter (it can be tied to the current signed list of cancelled keys), and both offline checking tools check the exported package from start to finish through the real export route.",
     notImplemented:
-      "The Proof Pack Export Profile is not implemented: no named export profile, no EADR certificate (RFC-002), and no profile conformance labelling on exports.",
+      "The Proof Pack Export Profile is not built: there is no named export profile, no adequacy certificate (the Evidence Adequacy Ratio certificate from RFC-002), and exports carry no label saying which profile they follow.",
     citations: ["src/server/proofspine/export-v2.ts", "src/server/routes.ts", "tests/integration/evidence-export-v2.test.ts"],
   },
 };
@@ -200,7 +200,7 @@ export function buildRegistry() {
     generatedBy: "scripts/generate-rfc-registry.mjs",
     source: "docs/rfcs/",
     governingNote:
-      "Every RFC in this registry is a specification at maturity M1 — Specified, not implemented in v22 (RFC-031). A substrate note records related v22 behaviour that exists today; substrate is not implementation, and maturity is never inherited from it (RFC-031 rule 4).",
+      "Every RFC in this registry is a specification at maturity M1 — written down in full, not implemented in v22 (RFC-031). A note on what exists today records related behaviour that v22 already has; having something related in place today does not make the RFC itself built, and an RFC's maturity never rises because of it (RFC-031 rule 4).",
     rfcs,
     concepts: parseM0Concepts(rfc031Text),
   };

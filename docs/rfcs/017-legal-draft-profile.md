@@ -5,13 +5,23 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+A legal clinic's drafting work carries a particular risk: a draft cites a case that does not say what the draft claims, or uses a rule from the wrong place, and when a court or client asks where a paragraph came from, nobody can show its source. Records show a model wrote the text, but not what each paragraph rests on.
+
+This document sets rules for that work. A helper drafts from a structured intake form and the clinic's rules, starting from an outline. Every paragraph is linked to its sources and rules, and a check re-tests those links before the draft is shown. A draft is blocked if a source is from the wrong jurisdiction, if a key fact is unclear (the helper must ask questions), or if it clashes with a rule in force. A lawyer must sign off, and nothing can be sent or filed without that.
+
+This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself, and it gives no legal advice.
+
+If built, the clinic's lawyers and staff would use it, and it would affect clients whose documents are prepared.
+
 ### Summary
 
-Defines the Legal Draft Profile, the series' first domain profile: a drafting co-pilot generates first-draft documents from structured intake and institutional policy, with a paragraph-to-authority source map, a citation bundle, and governance preflight. Nothing exits without redaction, alignment, human approval, and a cryptographic audit record binding prompt, context, draft, and approval hashes.
+Defines the first rules for one kind of work: legal drafting. A helper writes first drafts from a structured intake form and clinic rules. Each paragraph is linked to its sources and rules, sources are bundled, and checks run first. Nothing leaves unless private details are removed, the draft matches policy, a person approves, and a signed record ties request, background, draft and approval.
 
 ### Source concept
 
-The Santa Barbara Legal Clinic **Legal Draft Agent** from the ChessmanOS Agent Counselor material: a narrow co-pilot that generates first-draft legal documents from structured intake and institutional policy, with a source map from paragraph to authority and policy clause, a citation bundle, strict human-in-the-loop, governance preflight (policy contradiction scan, shadow-flag checks, redaction), and an audit record binding hashes for prompt, context, draft, and approvals. The source is explicit about the boundary: nothing exits without redaction, alignment, human approval, and a cryptographic trail.
+The Santa Barbara Legal Clinic **Legal Draft Agent** from the ChessmanOS Agent Counselor material: a narrow co-pilot that generates first-draft legal documents from structured intake and institutional policy, with a source map from paragraph to authority and policy clause, a citation bundle, strict human-in-the-loop, governance preflight (policy contradiction scan, shadow-flag checks, redaction), and an audit record binding hashes (short codes that change if the text changes) for prompt, context, draft, and approvals. The source is explicit about the boundary: nothing exits without redaction, alignment, human approval, and a cryptographic trail.
 
 ### Problem
 
@@ -22,9 +32,9 @@ ProofOS Commons is, by design, domain-neutral proof infrastructure. Its first re
 Define the **Legal Draft Profile**: a domain profile layered on the existing primitives, specifying how drafting work is performed and proven inside ProofOS. The profile changes no gate semantics; it constrains what may be presented for signoff, and how.
 
 - **Source map binding.** Every generated draft paragraph is bound to the hashes of its authority sources and policy clauses: `paragraph → authority → clause`. The binding is recorded at generation time, per paragraph, in canonical form.
-- **Citation verification before presentation.** Before a draft may be presented for signoff, a deterministic check (RFC-015 list (a)) recomputes every paragraph binding: each cited authority must resolve to the recorded hash, each policy clause must be the version in force, and each paragraph must carry at least one binding or be explicitly marked as containing no authority-dependent assertion. A draft that fails verification cannot be presented — it returns to generation with the failures listed.
+- **Citation verification before presentation.** Before a draft may be presented for signoff, a deterministic check (one that always gives the same result from the same records; RFC-015 list (a)) recomputes every paragraph binding: each cited authority must resolve to the recorded hash, each policy clause must be the version in force, and each paragraph must carry at least one binding or be explicitly marked as containing no authority-dependent assertion. A draft that fails verification cannot be presented — it returns to generation with the failures listed.
 - **Structure-first generation.** Generation proceeds in two recorded steps: a schema-conforming outline (sections, issues, authorities to be relied on) is produced and stored first; prose is then generated against the approved outline. Free-form generation without a preceding outline is not a permitted flow under this profile.
-- **Measurable quality gates.** Two criteria are stated as testable thresholds, evaluated on defined test sets: a **citation spot-check hallucination ceiling** — the proportion of sampled citations whose source does not support the proposition cited for, as judged by the recorded human spot-check protocol, must not exceed the profile's configured ceiling; and **zero redaction escapes** on the synthetic PII test sets — no synthetic personal identifier may survive redaction into a presented draft.
+- **Measurable quality gates.** Two criteria are stated as testable thresholds, evaluated on defined test sets: a **citation spot-check hallucination ceiling** — the proportion of sampled citations whose source does not support the proposition cited for, as judged by the recorded human spot-check protocol, must not exceed the profile's configured ceiling; and **zero redaction escapes** on the synthetic PII test sets (test sets using made-up personal details) — no synthetic personal identifier may survive redaction into a presented draft.
 - **Hard blocks.** Three conditions block presentation outright: **jurisdiction mismatch** (an authority's jurisdiction differs from the matter's, and no binding records it as intentionally persuasive); **ambiguous material facts** (the draft is not completed around the ambiguity — the flow returns a question list to the requesting human instead); and an **adverse policy-contradiction pre-scan** (the draft as generated contradicts a policy clause in force, per the deterministic pre-scan).
 - **Mandatory human attorney signoff.** The profile prepares drafts for the existing gate. It cannot send, file, serve, or otherwise release anything. Presentation for signoff, signoff itself, and any subsequent export all pass through the server-decides gate and RFC-002 conditions unchanged.
 
@@ -82,7 +92,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- The profile is a **profile, not a parallel system**: drafts are signed chain events in canonical JSON; bindings and verification results are committed to the RFC 9162 Merkle log; exports go through the existing gate and RFC-002's mint conditions.
+- The profile is a **profile, not a parallel system**: drafts are signed chain events in canonical JSON; bindings and verification results are committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show); exports go through the existing gate and RFC-002's mint conditions (the release conditions set in RFC-002).
 - Citation verification is a deterministic computation under RFC-015 and is reproduced by the offline JavaScript and Python verifiers from the recorded bindings — a reviewer can re-verify a draft's source map without the drafting service, the model, or the server.
 - All draft inputs and outputs carry RFC-011 provenance (model, prompt template hash, input references with redaction state); the redaction step writes its receipt before generation (see the series README amendments).
 - Where a draft informs a ResolutionPath, RFC-016 shadow review and RFC-012 human commit apply unchanged.
@@ -108,7 +118,7 @@ POST   /api/v1/drafts/{draftId}/signoff               -> 200 DraftRecord (attorn
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: a fully bound draft (verification passes in both verifiers); a paragraph whose authority hash has changed since generation (verification fails); a paragraph with no binding and no `noAuthorityAssertion` mark (record invalid); a draft with a jurisdiction-mismatched binding and no persuasive notation (hard block present; presentation refused).
+- Evidence v2 conformance vectors (standard test examples the result must match): a fully bound draft (verification passes in both verifiers); a paragraph whose authority hash has changed since generation (verification fails); a paragraph with no binding and no `noAuthorityAssertion` mark (record invalid); a draft with a jurisdiction-mismatched binding and no persuasive notation (hard block present; presentation refused).
 - Quality-gate evaluation sets: synthetic PII corpus run through the full flow (required: zero escapes); a citation spot-check sample evaluated under the recorded human protocol (required: at or under the configured hallucination ceiling) — results recorded as evaluation events, not marketing figures.
 - Flow tests: prose submitted without a preceding outline hash (rejected); signoff attempted by a non-attorney role (rejected); export attempted on an unsigned draft (rejected by the gate).
 

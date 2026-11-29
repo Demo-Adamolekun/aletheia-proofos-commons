@@ -5,9 +5,13 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Imagine a funder asks a legal clinic to prove that a decision record is genuine. Today that proof might only be checkable by the clinic itself. This document proposes two things. First, anyone holding a proof record could check it themselves, using free checking tools, without seeing anything private. Second, summary numbers could be shared with a named outside organisation only under a signed agreement that says exactly what is shared, why, and when it stops. Every sharing would be recorded, personal details would never be included, and the agreement could be cancelled at any time. This document does not build that sharing tool, and it does not let anyone sell or price the numbers. It is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, clinic staff, funders, regulators and partner organisations would use it or be affected by it.
+
 ### Summary
 
-Adopts an External Verification & Score-Sharing Interface. Anyone may verify Proof Packets — hashes, signatures, Merkle inclusion, timestamps — through the offline verifiers, disclosing nothing. Snapshots may be shared only under a disclosure that is authorised, minimised, logged, and revocable. The source's market framing is rejected: sharing must never become a feed.
+This proposes a way for outsiders to check proof records themselves, without seeing anything private. Anyone could check the codes, signatures, sealed list entries and times on a record they already hold. Summaries could be shared only under a signed, limited agreement that says who receives what, why, and when it ends. Sharing must never become a market feed.
 
 ### Source concept
 
@@ -21,7 +25,7 @@ Proof that only the operator can check is a claim, not a proof. The system's reg
 
 Adopt a **read-only External Verification & Score-Sharing Interface** with two functions and one governing artefact.
 
-**Function 1 — Verification.** Any external party may verify Proof Packets through the RFC-018 verify-before-dependence flow: packet resolution, hash and signature recomputation, Merkle inclusion, and timestamp validation, using the offline JavaScript and Python verifiers or an equivalent independent implementation. Verification requires no Sharing Policy and discloses nothing: the verifier already holds the packet, and the interface confirms or refutes it. Verification failure blocks the dependent action on the verifier's side and is their incident to raise; this interface's duty is that verification be *possible* without operator cooperation or permission.
+**Function 1 — Verification.** Any external party may verify Proof Packets through the RFC-018 verify-before-dependence flow: packet resolution, hash (a short code made from the contents, so any change shows) and signature recomputation, Merkle inclusion (a public list where each entry is sealed so later changes show), and timestamp validation, using the offline JavaScript and Python verifiers or an equivalent independent implementation. Verification requires no Sharing Policy and discloses nothing: the verifier already holds the packet, and the interface confirms or refutes it. Verification failure blocks the dependent action on the verifier's side and is their incident to raise; this interface's duty is that verification be *possible* without operator cooperation or permission.
 
 **Function 2 — Disclosure of aggregates.** The interface may disclose **aggregate Integrity Score Snapshots (RFC-008)** and **aggregate Metric Snapshots** — and nothing else — **only under a Sharing Policy**:
 
@@ -37,8 +41,8 @@ Rules binding on every disclosure:
 
 - **Every query and every disclosure is written as a packet** — who asked, what was disclosed, under which policy version, when — and emits a `ScoreSharedWithPartner` event (RFC-023). A disclosure with no packet did not happen; a disclosure discovered with no packet is an incident.
 - **Data minimisation is structural:** raw telemetry, graph internals, restricted or confidential node content, and anything identifying individuals are **never** disclosed through this interface — they are not fields the interface can return, under any policy. A policy purporting to authorise them is invalid on its face.
-- **Scores travel with their context or not at all:** a disclosed score carries its RFC-026 validity statement and its confidence interval. A score disclosed without its validity statement is a **conformance failure**, on the same footing as a bad signature.
-- **Revocation is immediate and recorded:** revoking or expiring a Sharing Policy stops disclosure at once; the revocation is itself a packet. Revocation cannot un-disclose what was already shown — which is precisely why minimisation is structural rather than promissory.
+- **Scores travel with their context or not at all:** a disclosed score carries its RFC-026 validity statement and its confidence interval. A score disclosed without its validity statement is a **conformance failure** (a failure to follow the rules in this document), on the same footing as a bad signature.
+- **Revocation (ending the permission to share) is immediate and recorded:** revoking or expiring a Sharing Policy stops disclosure at once; the revocation is itself a packet. Revocation cannot un-disclose what was already shown — which is precisely why minimisation is structural rather than promissory.
 - **This interface authorises nothing itself.** It discloses evidence about decisions the gate and humans already made; it grants no rights, triggers no actions, and its outputs carry no authority in the receiving system beyond what that system independently verifies.
 
 ### Data model / schema
@@ -83,7 +87,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Sharing Policies are signed configuration under RFC-015's versioning rule: granting, amending, and revoking are Ed25519-signed events in the chain, anchored in the RFC 9162 Merkle log, with policy effective times timestamped via RFC 3161 CMS/X.509.
+- Sharing Policies are signed configuration under RFC-015's versioning rule: granting, amending, and revoking are Ed25519-signed events (Ed25519 is a type of digital signature) in the chain, anchored in the RFC 9162 Merkle log, with policy effective times timestamped via RFC 3161 CMS/X.509.
 - Disclosure packets are ordinary Proof Packets: the disclosure record is itself verifiable by the party who received the disclosure, so a receiver can later prove what it was shown and under what authority.
 - The interface is read-only against the proof store and read models (RFC-018): it holds no write path into loops, graph, or gate, and its compromise cannot manufacture state — at worst it could over-disclose, which the structural minimisation and per-disclosure packets are designed to bound and expose.
 - Verification (Function 1) uses the same offline verifiers as RFC-003/RFC-018; divergence between verifiers on an externally presented packet follows RFC-003 handling.

@@ -5,9 +5,19 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Before a clinic acts on a plan — say, a new way of handling a client's matter — people may praise it and suggest improvements, but nobody's job is to try to break it. Yet the worst failures are the ones nobody looked for: the plan clashes with a promise already on record, a bad actor could use it as a weapon while the cost falls on the person least able to object, or it rests on data the model has never seen.
+
+This document adds a rehearsal stage after a plan is drafted and before a person can approve it. Three separate passes try to find those faults, and each writes a signed note. A pass can clear the plan, record concerns, or raise a block that only a person can lift, with reasons recorded.
+
+This is a proposal on paper, not something the software does today. The passes cannot reject, approve or authorise anything by themselves; the final decision stays with a person.
+
+If built, it would be used by reviewers and the people who approve plans, and would affect anyone a plan touches.
+
 ### Summary
 
-Adds a Pre-Execution Shadow Review stage to the ResolutionPath lifecycle: after a path is drafted and before it can receive a human Commit, three structured adversarial passes — unlawfulness and inconsistency, extreme scenarios, data drift and model failure — each produce a signed advisory record. Only paths that survive go to human witnesses for signature.
+Adds a checking stage for a drafted plan, before a person can approve it. Three reviewers each try to break the plan: one looks for anything unlawful or at odds with earlier promises, one tests extreme cases, and one checks whether the data behind it has shifted over time or a model may fail. Each writes a signed advice note. Plans that pass then go to people to sign.
 
 ### Source concept
 
@@ -19,7 +29,7 @@ RFC-012's Advisory Council gives a ResolutionPath specialist opinions, and RFC-0
 
 ### Proposal
 
-Add a **Pre-Execution Shadow Review** stage to the ResolutionPath lifecycle. After a path is drafted (RFC-001) and before it can receive a human Commit (RFC-012), three structured adversarial passes run, each producing a signed advisory record:
+Add a **Pre-Execution Shadow Review** (a rehearsal stage that tries to break a plan before it can go ahead) stage to the ResolutionPath lifecycle. After a path is drafted (RFC-001) and before it can receive a human Commit (RFC-012), three structured adversarial passes run, each producing a signed advisory record:
 
 1. **Legality & consistency pass.** Search the clause set, prior Proof Packets, and recorded commitments for unlawfulness, contradiction with governing clauses, or inconsistency with promises the institution has already made on record. Findings cite the specific clause, packet, or commitment in conflict.
 2. **Adversarial impact pass.** Two forced perspectives: the *worst-actor* analysis (how the most motivated bad actor in the system could use this path as a weapon) and the *least-powerful-party* analysis (who bears the cost if the path is wrong, and whether that party had any route to object). Findings are stated as concrete misuse or burden scenarios, not general cautions.
@@ -75,10 +85,10 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- Shadow passes are **advisory records inside the existing authorisation flow**: Ed25519-signed chain events in canonical JSON, committed to the RFC 9162 Merkle log, verifiable offline by the JavaScript and Python verifiers like every other series record.
+- Shadow passes are **advisory records inside the existing authorisation flow**: Ed25519-signed (signed with a digital signature method that makes later changes detectable) chain events in canonical JSON, committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show), verifiable offline by the JavaScript and Python verifiers like every other series record.
 - The gate — not any reviewer — enforces the progression rule: no Commit (RFC-012) on a path version with an open escalation, and no release (RFC-002) on a path whose shadow record is incomplete for its current version.
 - Escalation resolutions are human-signed events; the verifiers check that the resolver is a human actor, that the resolution names the escalation it lifts, and that it post-dates the escalation.
-- Pass classification under RFC-015: the *checks* a pass performs against explicit rules are deterministic where they are rule-based; the scenario generation in the impact and drift passes is model-generated advisory input under RFC-011 provenance. Either way, a pass output is advice to the gate's human process — it authorises nothing itself.
+- Pass classification under RFC-015: the *checks* a pass performs against explicit rules are deterministic (they always give the same result from the same records) where they are rule-based; the scenario generation in the impact and drift passes is model-generated advisory input under RFC-011 provenance (a record of which model produced the output and what it was given). Either way, a pass output is advice to the gate's human process — it authorises nothing itself.
 
 ### API sketch
 
@@ -98,7 +108,7 @@ GET    /api/v1/shadow-review/{reviewId}                    -> 200 ShadowReviewPa
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: path with all passes `clear` (Commit permitted); path with an open escalation (Commit must be refused by the gate, reproduced by both verifiers' gate simulations); escalation lifted by a valid human resolution (Commit permitted); escalation "lifted" by a stage identity (invalid — rejected); path amended after review (prior passes invalid for the new version).
+- Evidence v2 conformance vectors (standard test examples the result must match): path with all passes `clear` (Commit permitted); path with an open escalation (Commit must be refused by the gate, reproduced by both verifiers' gate simulations); escalation lifted by a valid human resolution (Commit permitted); escalation "lifted" by a stage identity (invalid — rejected); path amended after review (prior passes invalid for the new version).
 - Adversarial tests: legality finding with no citation (record rejected); drift finding with no confidence effect (record rejected); a Commit attempted against a superseded path version's clean review (rejected — review binds to version).
 - Divergence test: passes returning `clear` and `escalate` on the same version produce an RFC-003 divergence record, not a merged outcome.
 

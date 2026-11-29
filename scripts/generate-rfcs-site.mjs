@@ -39,7 +39,7 @@ function render(registry) {
           <p class="rfc-summary">${esc(r.description)}</p>${r.substrate ? `
           <div class="rfc-substrate">
             <p class="rfc-substrate-label">What exists in v22 today</p>
-            <p>Partial substrate in v22: ${esc(r.substrate.exists)} ${esc(r.substrate.notImplemented)} (${r.substrate.citations.map(esc).join(", ")})</p>
+            <p>${esc(r.substrate.exists)} ${esc(r.substrate.notImplemented)} (${r.substrate.citations.map(esc).join(", ")})</p>
           </div>` : ""}
         </article>`,
     )

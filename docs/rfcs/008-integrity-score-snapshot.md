@@ -5,13 +5,17 @@
 
 Proposal. Tier 3 — specification only. **Do not build in the core repository.** This RFC specifies the permissible core-adjacent behaviour (a computed, decaying score snapshot) and places everything beyond it outside the core, in a separate perimeter-adapter specification that does not yet exist and is not authorised by this document.
 
+## In plain words
+
+Imagine two partner organisations use the system. One has a long recent record of packets that check out, questions answered quickly, and disagreements settled openly. The other does not. Today, staff judging how much extra checking each partner needs must rely on memory, so similar cases may be treated differently. This document proposes a regular signed snapshot: a score for an organisation, worked out only from records that can be checked, with older results fading over time. People could use it to help set how often extra identity checks are needed, which reviews come first, or whether a partner may be ready for wider work. It is never a score for a private person. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, partner organisations and the staff who review them would use it and be affected by it.
+
 ### Summary
 
-Defines the Integrity Score Snapshot: a periodic, server-computed, signed snapshot of a rolling integrity score for an institution or partner scope, derived only from verifiable ProofOS artefacts, giving trust decisions a consistent, reviewable input. The source's token mechanisms — ICM, IBL, ChessmanDEX — are hard non-goals, excluded rather than deferred.
+This plan creates a signed score snapshot for an organisation, worked out regularly from records that can be checked, showing recent trustworthy behaviour. The score can help people decide checks and review order, but it decides nothing alone. The source's token schemes (a kind of digital coin), called ICM, IBL and ChessmanDEX, are ruled out completely, not just delayed.
 
 ### Source concept
 
-ChessmanOS **Integrity-weighted Autonomous Org template** (voting weight from a rolling, proof-backed integrity score, with decay and a human board/regulator backstop), together with the **Integrity-Collateral Multiplier (ICM)**, **Integrity-Backed Liquidity (IBL)**, and the integrity-weighted exchange concept **ChessmanDEX**, in which fees and priority are shaped by an integrity oracle score.
+ChessmanOS **Integrity-weighted Autonomous Org template** (voting weight from a rolling, proof-backed integrity score, with decay and a human board/regulator backstop), together with the **Integrity-Collateral Multiplier (ICM)**, **Integrity-Backed Liquidity (IBL)**, and the integrity-weighted exchange concept **ChessmanDEX** (these three are token schemes — ways of turning a trust score into tradable digital coins or credit), in which fees and priority are shaped by an integrity oracle score.
 
 ### Problem
 
@@ -23,7 +27,7 @@ The same idea, extended carelessly, becomes a token economy. That extension is t
 
 Define an **Integrity Score Snapshot**: a periodic, server-computed, signed snapshot of a rolling score for an institution or partner scope, derived **only** from verifiable ProofOS artefacts:
 
-- verification outcomes (share of claims verified, as in RFC-002's EADR inputs),
+- verification outcomes (share of claims verified, as in RFC-002's EADR (Evidence Adequacy Ratio — the share of claims that have been checked and passed) inputs),
 - forecast accuracy where RFC-005 is enabled (supported vs. missed, with indeterminate excluded),
 - risk-flag behaviour where RFC-006 is enabled (clearance times relative to cohort),
 - divergence conduct where RFC-003 applies (halts resolved with tiebreaks vs. unresolved).
@@ -86,7 +90,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - **The score authorises nothing.** It is not an input to the release gate's pass/fail logic, the Mint Guard's conditions (RFC-002), or ResolutionPath closure (RFC-001). Those remain artefact- and human-based. The score's permitted effects (step-up frequency within policy bounds, review ordering, eligibility *input*) are operational conveniences, each exercised through a human `score_effect_decision`.
-- Snapshots are Ed25519-signed chain events, timestamped via RFC 3161 CMS/X.509, with inputs committed to the RFC 9162 Merkle log — precisely so that the score itself is provable and contestable.
+- Snapshots are Ed25519-signed (Ed25519 is a widely used digital-signature method) chain events, timestamped via RFC 3161 CMS/X.509, with inputs committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show) — precisely so that the score itself is provable and contestable.
 - The offline verifiers gain a recomputation check: given the referenced inputs, both verifiers recompute the score under the stated `computationVersion` and confirm the snapshot. A score that cannot be recomputed from proof artefacts must not be displayed or used.
 
 ### API sketch

@@ -5,17 +5,21 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine a clinic reports that a number measuring how well cases are handled has gone up, and a funder reads that as proof that clients are happier. The number may not measure happiness at all. This document proposes a single signed list with one entry for every number the project uses. Each entry would say what the number means, how it is worked out, what it cannot show, and which claims about it are banned. Any report using a number would have to point to the records behind it, or clearly label the number as a target or a forecast. This document does not make any number more accurate, and it does not invent new numbers. It is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, staff writing reports, funders and regulators reading them, and anyone described by the numbers would be affected by it.
+
 ### Summary
 
-Establishes the Claims & Validity Register: a signed, versioned artefact with an entry per metric used across the series — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, the integrity score — fixing each metric's definition, computation, validity limits, and prohibited claim forms. Every document, export, and interface in the project is checked against the register.
+This proposes one signed list with an entry for every number the project reports. Each entry would say what the number means, how it is worked out, what it cannot show, and which claims about it are banned. Every document, export and screen in the project would be checked against this list, so a number could not be presented as saying more than it does.
 
 ### Source concept
 
-Across all five bodies of ChessmanOS source material, the same metrics recur — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, and the integrity score — accompanied by outcome ranges in decks, target bands in pilot plans, and formulas in appendices, with no single place that says what each metric actually measures, what it does not measure, or which forms of claim its numbers may legitimately support. Successive reviews of this series have had to re-litigate the same ground each time: EADR's three colliding meanings (resolved in the third review), CSS's boundary (loop quality, never a person), outcome ranges presented as results (rejected in the second, fourth, and fifth reviews). This RFC ends the re-litigation by giving the series a **Claims & Validity Register**: one signed, versioned artefact that fixes each metric's operational definition, its computation, its known validity limits, and the claim forms prohibited for it — and a claims discipline that every document, export, and interface in the project is checked against.
+Across all five bodies of ChessmanOS source material, the same metrics recur — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, and the integrity score — accompanied by outcome ranges in decks, target bands in pilot plans, and formulas in appendices, with no single place that says what each metric actually measures, what it does not measure, or which forms of claim its numbers may legitimately support. Successive reviews of this series have had to re-litigate the same ground each time: EADR's three colliding meanings (resolved in the third review), CSS's boundary (loop quality, never a person), outcome ranges presented as results (rejected in the second, fourth, and fifth reviews). This RFC ends the re-litigation by giving the series a **Claims & Validity Register** (a signed list that fixes what each number may be said to mean; validity means whether a number really measures what its name suggests): one signed, versioned artefact that fixes each metric's operational definition, its computation, its known validity limits, and the claim forms prohibited for it — and a claims discipline that every document, export, and interface in the project is checked against.
 
 ### Problem
 
-A metric whose limits are unstated will be overclaimed — not necessarily dishonestly, but inevitably, because a number travels further than its caveats. This series already contains the raw materials for overclaiming: PCI is computed partly from embedding similarity, which measures how unlike two texts are, and could easily be quoted as if it measured how contradictory an institution's behaviour is; CSS has a name that invites psychological readings its formula cannot support; EADR is a ratio over *evaluated* paths and says nothing about the paths never evaluated; the RFC-008 score is a weighted composite whose weights are configuration, yet a single number invites treatment as a measurement of a thing called "integrity". The decks in the source material demonstrate the failure mode concretely, presenting target ranges in the grammar of achieved results. Without a register, every new document author re-derives (or forgets) the caveats; with one, the caveats are versioned, citable, and mechanically checkable, and a claim that exceeds them is a conformance failure rather than a matter of taste.
+A metric whose limits are unstated will be overclaimed — not necessarily dishonestly, but inevitably, because a number travels further than its caveats. This series already contains the raw materials for overclaiming: PCI is computed partly from embedding similarity, which measures how unlike two texts are, and could easily be quoted as if it measured how contradictory an institution's behaviour is; CSS has a name that invites psychological readings its formula cannot support; EADR is a ratio over *evaluated* paths and says nothing about the paths never evaluated; the RFC-008 score is a weighted composite whose weights are configuration, yet a single number invites treatment as a measurement of a thing called "integrity". The decks in the source material demonstrate the failure mode concretely, presenting target ranges in the grammar of achieved results. Without a register, every new document author re-derives (or forgets) the caveats; with one, the caveats are versioned, citable, and mechanically checkable, and a claim that exceeds them is a conformance failure (a failure to follow the rules in this document) rather than a matter of taste.
 
 ### Proposal
 
@@ -84,7 +88,7 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- The register lives in this repository as a signed artefact; changes are Ed25519-signed, Merkle-anchored (RFC 9162) configuration events under RFC-015's spec-change rule, timestamped via RFC 3161 CMS/X.509 where a claim's timing is disputed.
+- The register lives in this repository as a signed artefact; changes are Ed25519-signed (Ed25519 is a type of digital signature), Merkle-anchored (a Merkle log is a public list where each entry is sealed so later changes show) (RFC 9162) configuration events under RFC-015's spec-change rule, timestamped via RFC 3161 CMS/X.509 where a claim's timing is disputed.
 - RFC-010 exports and RFC-025 disclosures embed the register version and per-metric definition versions they rely on, so a receiver can verify not only the packets but the *definitions* the numbers were computed under, using the offline verifiers' handling of signed configuration.
 - Conformance checking is mechanical where possible: export and disclosure pipelines check for packet citations or TARGET/FORECAST labels on outcome numbers and for the prohibited forms list; the check is part of the evidence v2 suite, not an editorial step.
 
@@ -133,7 +137,7 @@ POST   /api/v1/register/check                -> 200 Claims check result for a do
 
 ### Open questions
 
-- Who signs register changes — the same human quorum as RFC-002 releases, or a named measurement owner with a witness?
+- Who signs register changes — the same human quorum (the required number of people who must agree) as RFC-002 releases, or a named measurement owner with a witness?
 - Should the claims check block (fail the export) or warn for internal-only documents, reserving hard failure for external artefacts?
 - What cadence is right for revalidation in a pilot-phase project: calendar-based, or strictly event-based (definition changes and Phase E reviews)?
 

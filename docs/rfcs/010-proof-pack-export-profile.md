@@ -5,13 +5,17 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine a senior lawyer or a funder is given a proof packet: a large bundle of signed records that a computer can check, but that few people can read. Staff then copy figures into a one-page summary by hand, and a number can be copied wrongly, or a chart can be drawn from figures that were never in the packet. This document proposes a standard one-page export, made only from a packet that has already passed its checks. It would show a short summary, before-and-after charts with the figures behind them included, the relevant clauses and access rights as they stood at the time, and the evidence certificate. Every figure must be traceable back to the packet. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, decision-makers, auditors, and clinic staff preparing reports would use it.
+
 ### Summary
 
-Defines a Proof Pack Export Profile: a standardised, deterministic rendering of an already-verified ProofPacket into a one-page, human-readable export — summary, before/after KPI charts, clause snapshot, constitution timeline, EADR certificate. Every figure must trace back to the packet it renders, so the summary inherits the packet's verifiability rather than borrowing its credibility.
+This plan sets a one-page summary of a proof packet that has been checked. It shows a summary, before-and-after charts for key measures, a snapshot of the clauses, a timeline, and an EADR certificate (a certificate showing whether the evidence was enough). Every figure must be traceable to the packet, so the summary earns trust the same way the packet does, instead of sounding trustworthy.
 
 ### Source concept
 
-The ChessmanOS **Proof Pack**: the one-page, procurement-grade deliverable of a pilot — executive summary, before/after KPI charts, canonical clause snapshot, constitution timeline, and an EADR certificate — packaged so a decision-maker can act on it and an auditor can trace every figure in it.
+The ChessmanOS **Proof Pack**: the one-page, procurement-grade deliverable of a pilot — executive summary, before/after KPI (key performance indicator — a headline measure of results) charts, canonical clause snapshot, constitution timeline, and an EADR (Evidence Adequacy Ratio — the share of claims that have been checked and passed) certificate — packaged so a decision-maker can act on it and an auditor can trace every figure in it.
 
 ### Problem
 
@@ -71,8 +75,8 @@ Invariants:
 
 ### Gate & Proof Spine integration
 
-- The profile sits **downstream of the gate**: a packet exists only because the server-decides Ed25519 gate authorised the underlying release or closure, and the export renders that outcome. Rendering requires no gate decision and grants none.
-- The export is not signed as evidence and is not committed to the RFC 9162 Merkle log as a record. Its `exportHash` exists so a recipient can confirm two copies of an export are identical, nothing more.
+- The profile sits **downstream of the gate**: a packet exists only because the server-decides Ed25519 (a widely used digital-signature method) gate authorised the underlying release or closure, and the export renders that outcome. Rendering requires no gate decision and grants none.
+- The export is not signed as evidence and is not committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show) as a record. Its `exportHash` exists so a recipient can confirm two copies of an export are identical, nothing more.
 - The offline JavaScript and Python verifiers gain an export check: given a packet and an export manifest, recompute every figure, re-derive each chart series, confirm snapshot refs resolve to the packet's committed snapshots, and confirm the RFC-002 EADR certificate, where present, matches the packet's mint evaluation.
 - Where RFC-009 applies, the export displays the plan status of any pilot result it presents, including post-hoc amendment flags, using the gate-computed evaluation link — the renderer does not compute plan status itself.
 

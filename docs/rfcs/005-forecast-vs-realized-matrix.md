@@ -5,13 +5,17 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+A clinic pilot might promise that cases will move ten percent faster in fourteen days. Without a record made in advance, staff could later pick a kinder starting point or measure and claim success anyway. This document proposes that every such promise be signed and written down before work starts. It must state the measure, the starting value and where it came from, the predicted value, how it will be measured, the deadline, and which work stages should move it. When the deadline passes, a real measurement is taken in the same way. The server, not the person who made the promise, marks it supported, missed, or unclear. There is no league table and no automatic reward or penalty. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. Pilot partners and clinic staff running pilots would use it if built.
+
 ### Summary
 
-Requires every KPI claim to be registered in advance as a signed forecast bound to a ResolutionPath — metric, baseline and its source snapshot, predicted value, measurement method, horizon, and the stages expected to move it. At the horizon, a realized measurement is recorded from a later signed snapshot and the server computes the verdict: supported, missed, or indeterminate — never the claimant.
+Every claim about results must be written down in advance as a signed forecast tied to a decision record. It states the measure, the starting value and where it came from, the predicted value, how it will be measured, the deadline, and which stages should move it. Later, the server compares it with a measurement and marks it supported, missed, or unclear — never the person who made the claim.
 
 ### Source concept
 
-ChessmanOS **Predictive KPI × SCLF matrix** in the Resolution Path Studio: outcomes are forecast per stage/function before action, then compared with realised results, so predicted and actual performance sit in one matrix.
+ChessmanOS **Predictive KPI (a key performance measure) × SCLF (stage helpers, one for each stage of work) matrix** in the Resolution Path Studio: outcomes are forecast per stage/function before action, then compared with realised results, so predicted and actual performance sit in one matrix.
 
 ### Problem
 
@@ -84,7 +88,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - **Forecasts authorise nothing and certify nothing.** A `supported` outcome is a computed comparison of two signed measurements; it is not a gate decision and confers no status on a partner, a release, or the system.
-- Forecasts, measurements, and outcomes are Ed25519-signed chain events; registration and measurement times are anchored with RFC 3161 CMS/X.509 tokens so "registered in advance" is provable, not asserted. The baseline and realized snapshots are Merkle-committed as usual.
+- Forecasts, measurements, and outcomes are Ed25519-signed (signed using Ed25519, a digital signature method) chain events; registration and measurement times are anchored with RFC 3161 CMS/X.509 tokens so "registered in advance" is provable, not asserted. The baseline and realized snapshots are Merkle-committed (added to a sealed list where later changes show) as usual.
 - The offline verifiers gain a forecast check: from an export they can confirm the forecast predates its horizon, the baseline snapshot predates registration, the realized snapshot post-dates the horizon, the methods match, and the arithmetic of the outcome is correct.
 
 ### API sketch
@@ -108,7 +112,7 @@ Feature flag: `forecast_matrix_enabled`, default off outside pilot matters.
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: forecast registered, horizon elapsed, matching method, prediction met (supported); prediction unmet (missed); method mismatch (indeterminate); realized snapshot predating horizon end (outcome computation must refuse); baseline snapshot created after registration (registration must refuse).
+- Evidence v2 conformance vectors (standard test cases that check the rules are followed): forecast registered, horizon elapsed, matching method, prediction met (supported); prediction unmet (missed); method mismatch (indeterminate); realized snapshot predating horizon end (outcome computation must refuse); baseline snapshot created after registration (registration must refuse).
 - Adversarial tests: edit a registered forecast's prediction in the store (signature verification must fail); backdate a forecast without a TSA token (verifiers must flag registration time as unanchored); submit a realized measurement from an unsigned snapshot (must refuse).
 - Arithmetic property tests: outcome computation over randomised predicted/realized pairs matches an independent implementation.
 

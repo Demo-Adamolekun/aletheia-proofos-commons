@@ -5,9 +5,13 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Some tasks are low risk, like sending a document to a review queue. Others, like sending a letter to a client or moving money, should always need a person. This document sets four levels to keep that difference clear. At the lowest levels the system only watches, or suggests and a person decides. At the next level it may act alone, but only for tasks listed in a signed permission, with limits and an expiry date, and each act is still recorded and checked. Some tasks are on a never-alone list and no permission can cover them. If warning signs appear, work at that level stops and a person takes over. Any authorised signer can cancel a permission at once. This is a proposal on paper, not something the software does today, and it cannot approve or authorise anything by itself. If built, it would affect staff who grant permissions, staff who respond when work is handed to them, and clients whose cases involve the tasks covered.
+
 ### Summary
 
-Adopts an Autonomy Ladder, per action class: L0 Observe, L1 Recommend (the default ceiling), L2 Act Within Envelope — only classes in a signed envelope, still packet-backed and gate-checked — and L3 Never Autonomous, a non-grantable list covering clause adoption, client-facing sends, funds, and filings. Defined triggers escalate to a human; any authorised signer may revoke an envelope at once.
+This sets four levels for how much the system may do, set per kind of action. Level 0 is watch only. Level 1 is suggest only, the usual limit. Level 2 may act only for kinds in a signed permission, recorded and checked. Level 3 may never act alone: adopting rules, sending to clients, money, and filings. Warning signs hand control to a person. Any authorised signer can cancel a permission at once.
 
 ### Source concept
 
@@ -15,7 +19,7 @@ The later phases of the ChessmanOS **SBLC Co-Pilot Deployment** document (the fo
 
 ### Problem
 
-Left unaddressed, the source's autonomy language contradicts the foundations this series is built on. RFC-012 says only a signed human Commit advances a path; RFC-015 fixes which computations may be model-driven; the governing principle says the Proof Spine authorises. "Automatic corrective intervention" and "preemptive Shadow Contracts" describe a system that acts first and records later — the exact inversion of the packet-binding rule (RFC-014), under which an action with no packet and no authorisation behind it is not supposed to be representable at all. Yet a flat "no autonomy ever" is also wrong: pilots generate high volumes of low-risk, reversible, well-understood actions (routing a document to a review queue, opening a flag-review card) where requiring a human signature per instance adds latency without adding judgement. What is missing is a ladder: named levels of permitted autonomy, a signed instrument that grants each level per action class, hard classes that no grant can cover, and escalation that fires on defined triggers rather than on the system's confidence.
+Left unaddressed, the source's autonomy language contradicts the foundations this series is built on. RFC-012 says only a signed human Commit advances a path; RFC-015 fixes which computations may be model-driven; the governing principle says the Proof Spine authorises. "Automatic corrective intervention" and "preemptive Shadow Contracts" describe a system that acts first and records later — the exact inversion of the packet-binding rule (RFC-014), under which an action with no packet and no authorisation behind it is not supposed to be representable at all. Yet a flat "no autonomy ever" is also wrong: pilots generate high volumes of low-risk, reversible, well-understood actions (routing a document to a review queue, opening a flag-review card) where requiring a human signature per instance adds latency without adding judgement. What is missing is a ladder: named levels of permitted autonomy, a signed instrument that grants each level per action class, hard classes that no grant can cover, and escalation (handing control to a named person) that fires on defined triggers rather than on the system's confidence.
 
 ### Proposal
 
@@ -29,7 +33,7 @@ Adopt a four-level **Autonomy Ladder**, applied per action class, per scope:
 Escalation and revocation:
 
 - **Escalation triggers** halt L2 execution in the affected scope and route to a named human: a Risk Entropy threshold crossing (RFC-020); an RFC-016 shadow-review escalation; a dual-verifier divergence (RFC-003); an envelope precondition failure at execution time; or an Integration Health failure on a connector the action depends on. Escalation is itself recorded as a packet; L2 resumes only on a recorded human decision.
-- **Kill switch.** Any authorised signer may revoke an envelope, in whole or per entry, with immediate effect. The revocation is a signed packet; executions after the revocation timestamp fail at the gate even if already queued.
+- **Kill switch.** Any authorised signer may revoke an envelope, in whole or per entry, with immediate effect. The revocation (cancelling a signed permission, so it no longer allows action) is a signed packet; executions after the revocation timestamp fail at the gate even if already queued.
 - **Envelope lifecycle.** Grants and revocations are signed configuration under RFC-015's policy-versioning rule: versioned, timestamped, attributable to a named human, and never edited in place.
 
 Two statements this RFC makes without qualification:
@@ -89,7 +93,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - The gate remains the decision point for every execution, L2 included: the envelope is an input the **server-decides** gate checks, alongside preconditions and blast radius — it is not a client- or agent-held capability.
-- Grants, revocations, escalations, and resumptions are Ed25519-signed chain events, anchored in the RFC 9162 Merkle log; envelope versions are configuration under RFC-015's signed policy-versioning rule, so "what autonomy existed at time T" is answerable from the chain alone.
+- Grants, revocations, escalations, and resumptions are Ed25519-signed (Ed25519 is a digital signature method that lets others check who signed) chain events, anchored in the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show); envelope versions are configuration under RFC-015's signed policy-versioning rule, so "what autonomy existed at time T" is answerable from the chain alone.
 - Execution packets are ordinary packets: the offline JavaScript and Python verifiers can check, for any L2 action, which envelope version authorised it, who granted that envelope, and whether it was live at the time — without trusting the executing service.
 - Escalation triggers consume existing machinery rather than inventing new signals: RFC-020 entropy crossings, RFC-016 escalations, RFC-003 divergences. This RFC defines what those signals *do* to autonomy, not the signals themselves.
 - Nothing in this RFC moves any computation across RFC-015's determinism boundary: envelope checks, precondition evaluation, and blast-radius comparison are deterministic gate-path computations.
@@ -118,7 +122,7 @@ There is deliberately no API for executing an action: execution flows through th
 
 ### Tests & conformance
 
-- Evidence v2 conformance vectors: an execution citing an expired envelope (must fail); an execution citing a revoked envelope version (must fail); an envelope grant containing an L3 class (grant must be rejected in full); an execution whose observed blast radius exceeds its entry maximum (must fail and escalate); an L2 execution attempted in an escalated scope (must fail until a resumption packet exists).
+- Evidence v2 conformance vectors (test cases that check a system follows the rules in this document): an execution citing an expired envelope (must fail); an execution citing a revoked envelope version (must fail); an envelope grant containing an L3 class (grant must be rejected in full); an execution whose observed blast radius exceeds its entry maximum (must fail and escalate); an L2 execution attempted in an escalated scope (must fail until a resumption packet exists).
 - Verifier test: given a fixture chain, both offline verifiers reconstruct the autonomy state of a scope at an arbitrary past timestamp — ceiling, live envelope version, escalation status — and agree exactly.
 - Fallback test: an action whose class is absent from the live envelope produces an L1 advisory output and no execution, across all fixture action classes.
 - Kill-switch test: revocation issued while executions are queued results in zero post-revocation executions in the fixture run.

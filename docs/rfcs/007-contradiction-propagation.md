@@ -5,9 +5,13 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+## In plain words
+
+Imagine a clinic makes three decisions, each relying on the same intake document. Months later, staff learn that the document's fingerprint does not match, or its time stamp is invalid, or the signing key behind it was cancelled. Today, someone would have to search by hand to find every decision that used it, and some might never be found. This document proposes a signed map that records, for each case, which decisions relied on which documents and roles. When a check fails, the system follows the map and flags every affected decision and case for human review. It does not change, cancel, or remake any decision itself. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, clinic staff, reviewers, and the people whose cases were decided using the faulty evidence would be the ones affected.
+
 ### Summary
 
-Maintains a dependency graph over Matter, Role, Document, and Decision nodes, with signed edges recording what each decision relied on; the graph is a materialised view, never a source of truth. When evidence later fails — mismatched hash, invalid timestamp, revoked key — the graph identifies every decision that depended on it, so bad evidence's blast radius is computed, not discovered manually.
+When a document or other piece of evidence is later found to be faulty, this plan keeps a signed map of which decisions relied on which documents. The map is built from signed records and is never the main record itself. The system then works through the map to list every affected decision, so staff can see how far the damage spreads instead of hunting for it by hand.
 
 ### Source concept
 
@@ -15,13 +19,13 @@ ChessmanOS **Integrity Graph**: a graph of claims and entities (in the source ma
 
 ### Problem
 
-Verification in the baseline is point-in-time and point-in-object: a document hash verifies, or a timestamp token verifies, when it is checked. But decisions depend on documents. If a document that supported three decisions is later found to have a mismatched hash, an invalid timestamp, or a revoked signing key, nothing in the baseline automatically identifies those three decisions as affected. The blast radius of bad evidence is discovered manually, late, or never.
+Verification in the baseline is point-in-time and point-in-object: a document hash verifies, or a timestamp token verifies, when it is checked. But decisions depend on documents. If a document that supported three decisions is later found to have a mismatched hash, an invalid timestamp, or a revoked signing key (a signing key that has been cancelled), nothing in the baseline automatically identifies those three decisions as affected. The blast radius of bad evidence is discovered manually, late, or never.
 
 ### Proposal
 
 Maintain a **dependency graph** over four node types — **Matter, Role, Document, Decision** — with signed edges recording dependency ("this decision relied on this document", "this document was submitted under this role for this matter"). Edges are derived from, and reference, signed chain events; the graph is a materialised view, never a source of truth.
 
-When a verification failure occurs for a node — a document hash mismatch, an RFC 3161 CMS/X.509 timestamp that fails verification, a signature that no longer verifies — a **propagation pass** walks dependent edges and raises a risk flag (RFC-006, confidence state `bruised`) on every dependent Decision and Matter, with the failing node and the path recorded. This is the source material's reaction–diffusion idea **simplified to what the existing RFC 9162 Merkle log and signed chain actually support**: deterministic breadth-first propagation over recorded dependencies, one hop per dependency layer, no continuous dynamics, no tuned coefficients. If the graph cannot justify a flag from signed edges, it does not raise one.
+When a verification failure occurs for a node — a document hash mismatch, an RFC 3161 CMS/X.509 timestamp that fails verification, a signature that no longer verifies — a **propagation pass** walks dependent edges and raises a risk flag (RFC-006, confidence state `bruised`) on every dependent Decision and Matter, with the failing node and the path recorded. This is the source material's reaction–diffusion idea **simplified to what the existing RFC 9162 Merkle log (a public list where each entry is sealed so later changes show) and signed chain actually support**: deterministic breadth-first propagation over recorded dependencies, one hop per dependency layer, no continuous dynamics, no tuned coefficients. If the graph cannot justify a flag from signed edges, it does not raise one.
 
 ### Data model / schema
 
@@ -100,7 +104,7 @@ Feature flag: `contradiction_propagation_enabled`, default off; graph constructi
 
 - Graph construction tests: edges derived from fixture event sets, including cycle cases and an edge with an unverifiable source event (must be excluded and logged).
 - Propagation tests: linear chain (failure at depth 3 flags exactly the dependents above it); fan-out (one document, many decisions); diamond dependency (shared sub-dependency visited once); failure of a node with no dependents (empty affected set, run still recorded).
-- Evidence v2 conformance vectors: export containing a propagation run, re-derived identically by both offline verifiers; an export whose recorded `affected` set omits a dependent (both verifiers must reject); a forged edge inserted in the store (verifiers must reject the run that used it).
+- Evidence v2 conformance vectors (checks that an export follows the shared Evidence v2 format): export containing a propagation run, re-derived identically by both offline verifiers; an export whose recorded `affected` set omits a dependent (both verifiers must reject); a forged edge inserted in the store (verifiers must reject the run that used it).
 - Adversarial tests: trigger a propagation run citing a verification failure event that does not exist; attempt to use propagation to modify a decision record (no such code path — test asserts decisions are byte-identical after a run).
 
 ### Rollout

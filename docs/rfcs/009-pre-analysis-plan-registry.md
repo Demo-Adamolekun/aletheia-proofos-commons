@@ -5,9 +5,13 @@
 
 Proposal. Tier 1 — build next.
 
+## In plain words
+
+Imagine a clinic tests a new way of handling cases and, at the end, the results look mixed. Without a plan written in advance, the team might, quite honestly, pick the measure, group, or time period that makes the test look best. Afterwards, no reviewer could tell whether the team predicted success or simply found a flattering story. This document proposes a register where, before any test begins, the team signs and locks in its plan: the groups studied, how many cases, what counts as success or failure, and how results will be measured. Later changes are kept as new versions, and any change made after the test starts is clearly marked. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, pilot teams, reviewers, and anyone asked to trust a pilot's results would use it or be affected by it.
+
 ### Summary
 
-Adds a Pre-Analysis Plan Registry: before any pilot intervention begins, the team registers its plan as a signed, hash-locked chain event — cohorts, sample sizes, go/no-go thresholds, measurement methods — committed to the Merkle log and timestamped. Success criteria are fixed before results exist, so a reviewer can tell a confirmed prediction from a narrative fitted afterwards.
+Before a pilot project starts, the team must write down and sign its plan, and lock it with a fingerprint that is time-stamped and entered in a public sealed list. The plan sets the groups studied, sample sizes, pass or fail limits, and how results will be measured. Because success is fixed before results exist, a reviewer can tell a real prediction from a story fitted afterwards.
 
 ### Source concept
 
@@ -19,7 +23,7 @@ RFC-005 lets a pilot register a forecast and later score it against realised res
 
 ### Proposal
 
-Add a **Pre-Analysis Plan Registry**. Before any pilot intervention begins, the team registers a plan as a signed chain event. The plan is **hash-locked**: its canonical form is hashed, the hash is committed to the RFC 9162 Merkle log, and the registration event is timestamped with an RFC 3161 CMS/X.509 token. The plan states, in advance:
+Add a **Pre-Analysis Plan Registry**. Before any pilot intervention begins, the team registers a plan as a signed chain event. The plan is **hash-locked**: its canonical form is hashed, the hash is committed to the RFC 9162 Merkle log (a public list where each entry is sealed so later changes show), and the registration event is timestamped with an RFC 3161 CMS/X.509 token. The plan states, in advance:
 
 - the **cohorts** in scope and how membership is determined,
 - the **sample sizes and power assumptions** the evaluation is designed around,
@@ -93,7 +97,7 @@ Invariants:
 ### Gate & Proof Spine integration
 
 - The registry is a **record and precondition layer inside the existing server-decides gate**, not a parallel authority: the gate computes `plan_evaluation_link` verdicts; authors register plans and submit results but cannot set verdicts.
-- Registration events are Ed25519-signed chain events in canonical JSON; the plan hash is committed to the RFC 9162 Merkle log and the registration is anchored with an RFC 3161 timestamp token verified as a CMS/X.509 object, so the registration time does not rest on the server's clock alone.
+- Registration events are Ed25519-signed (Ed25519 is a widely used digital-signature method) chain events in canonical JSON; the plan hash is committed to the RFC 9162 Merkle log and the registration is anchored with an RFC 3161 timestamp token verified as a CMS/X.509 object, so the registration time does not rest on the server's clock alone.
 - RFC-005 forecast evaluations and pilot result exports gain a plan check: the offline JavaScript and Python verifiers recompute the plan hash, verify the Merkle inclusion and TSA token, compare the anchored registration time against the intervention window, and reproduce the `verified` / `unverifiable` verdict and the post-hoc amendment flag.
 - The registry itself authorises nothing: it neither approves an intervention nor releases a result. It only determines whether a result may carry the "verified against a pre-registered plan" mark, and the gate makes that determination.
 
