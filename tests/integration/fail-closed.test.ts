@@ -140,10 +140,15 @@ test("dispatcher with signing unavailable leaves the message undelivered and ret
     assert.equal((await cw.execute(actionId)).body.decision, "PERMIT");
     const ks = env.app.context.keystore;
     ks.revoke(ks.activeKeyId, "simulated outage", env.clock.now().toISOString());
-    await assert.rejects(() => env.app.tick());
+    // The dispatch recheck cannot sign without a key, so the attempt fails —
+    // but the failure is re-queued with backoff, not stranded behind the
+    // 120s lease: no throw escapes runPgOutbox (the worker loop logs the
+    // re-queue instead). The old `assert.rejects` here asserted the
+    // stranding behaviour this fix removes.
+    await env.app.tick();
     assert.equal(env.deliveries().length, 0, "nothing is sent without a signed dispatch-time evaluation");
     ks.rotate(env.clock.now().toISOString());
-    env.clock.advanceSeconds(121); // lease expiry
+    env.clock.advanceSeconds(5); // past the 2s re-queue backoff, well inside the 120s lease the old code stranded the row behind — delivering here proves the re-queue, not just lease expiry
     await env.app.tick();
     assert.equal(env.deliveries().length, 1);
   } finally {

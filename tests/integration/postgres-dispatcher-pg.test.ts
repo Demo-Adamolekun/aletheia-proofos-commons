@@ -14,6 +14,8 @@
 //   * an expired claimed lease is reclaimed and the message still delivers;
 //   * an already-receipted execution is settled without a second send/receipt;
 //   * recheckDispatchPg fails closed on a missing execution / evaluation;
+//   * a post-claim throw re-queues the message instead of stranding it
+//     behind its 120s lease (regression: run #32 multiprocess flake);
 //   * runPgOutbox is a no-op (0) with no gate attached.
 // The transport is a stub (no network): failures are returned, not raised,
 // except for one case where send() itself throws (TRANSPORT_EXCEPTION).
@@ -96,6 +98,9 @@ function fakeApp(ctx: Ctx, transport: Transport) {
   return {
     pgGate: depsFor(ctx),
     transport,
+    // runPgOutbox logs re-queued attempts via app.log; the fake app needs
+    // the stub so that path does not throw on a missing logger.
+    log: { info: () => {}, warn: () => {}, error: () => {} },
     config: { webhookTimeoutMs: 5000, dispatchMaxAttempts: 3, institutionName: "Test Legal Aid (synthetic)" },
   } as unknown as Parameters<typeof runPgOutbox>[0];
 }
@@ -332,4 +337,55 @@ test("pg dispatcher: runPgOutbox with no gate attached processes nothing", async
     typeof runPgOutbox
   >[0];
   assert.equal(await runPgOutbox(noGate, "worker-test-1"), 0);
+});
+
+test("pg dispatcher: a post-claim throw re-queues instead of stranding the row behind its lease", async (t) => {
+  const ctx = await setup(t);
+  if (!ctx) return;
+  const { res } = await executeOnce(ctx);
+  const executionId = res.executionId as string;
+  const { transport, sent } = stubTransport(() => ({ ok: true, code: "DELIVERED", httpStatus: 200, responseSha256: "f".repeat(64), message: "" }));
+  // Hermeticity: earlier tests in this shared fixture leave due outbox
+  // rows behind — the "recheck fails closed" test never dispatches its
+  // execution, and the throwing-transport test's row becomes due once the
+  // pinned clock advances past its 2s backoff. runPgOutbox drains the
+  // whole due queue, so without this the processed count below would
+  // include other tests' messages. Those tests already asserted their
+  // outcomes; only their unprocessed outbox rows are removed, and this
+  // test runs last in the file.
+  await ctx.pg.run("DELETE FROM outbox WHERE execution_id <> $1 AND status IN ('pending', 'claimed')", [executionId]);
+  // Delete the execution AFTER executeOnce so the dispatch recheck throws
+  // after the claim: the exact run #32 shape (recheck exhausting its
+  // SERIALIZABLE retries under contention throws the same way). The outbox
+  // FK blocks the delete, so drop it first — same pattern this file already
+  // uses for the gate_evaluations FKs — and restore it after cleaning up
+  // the orphan outbox row, so the shared fixture is left exactly as found.
+  // Placed last in this file so a failure here cannot pollute other tests.
+  try {
+    await ctx.pg.exec("ALTER TABLE outbox DROP CONSTRAINT outbox_execution_id_fkey");
+    await ctx.pg.run("DELETE FROM executions WHERE id = $1", [executionId]);
+    const processed = await runPgOutbox(fakeApp(ctx, transport), "worker-test-1");
+    assert.equal(processed, 1);
+    assert.equal(sent.length, 0, "nothing is sent when the recheck throws");
+    const row = await ctx.pg.get<{ status: string; lease_owner: string | null; next_attempt_at: string; last_error: string | null }>(
+      "SELECT status, lease_owner, next_attempt_at, last_error FROM outbox WHERE execution_id = $1",
+      [executionId],
+    );
+    assert.equal(row?.status, "pending", "the message is re-queued, not left claimed");
+    assert.equal(row?.lease_owner, null, "no lease is held after the re-queue");
+    assert.match(row?.last_error ?? "", /not found in Postgres/);
+    // Backoff is 2 ** attempts (2s for attempt 1): due in the near future,
+    // not at the 120s lease expiry the old code stranded it behind.
+    const nextAt = new Date(row?.next_attempt_at ?? "").getTime();
+    assert.ok(nextAt > Date.now() - 5000, `next_attempt_at ${row?.next_attempt_at} is not in the near future`);
+    assert.ok(nextAt <= Date.now() + 300_000, `next_attempt_at ${row?.next_attempt_at} is further out than the 300s backoff cap`);
+    const receipts = await ctx.pg.query("SELECT id FROM export_receipts WHERE execution_id = $1", [executionId]);
+    assert.equal(receipts.length, 0, "no receipt is issued for a re-queued message");
+    // And the message is NOT immediately due again: the next run finds
+    // nothing before the backoff elapses.
+    assert.equal(await runPgOutbox(fakeApp(ctx, transport), "worker-test-1"), 0);
+  } finally {
+    await ctx.pg.run("DELETE FROM outbox WHERE execution_id = $1", [executionId]);
+    await ctx.pg.exec("ALTER TABLE outbox ADD CONSTRAINT outbox_execution_id_fkey FOREIGN KEY (execution_id) REFERENCES executions(id)");
+  }
 });

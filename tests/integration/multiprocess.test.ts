@@ -24,7 +24,7 @@ import { Client, PASSWORD, NOTICE_TEXT } from "../helpers/harness.js";
 
 const url = process.env["ALETHEIA_TEST_POSTGRES_URL"] ?? "";
 
-function startServer(dataDir: string): Promise<{ proc: ChildProcess; url: string }> {
+function startServer(dataDir: string): Promise<{ proc: ChildProcess; url: string; logs: () => string }> {
   return new Promise((ok, fail) => {
     const proc = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", join(packageRoot(), "dist", "src", "server", "cli.js"), "serve"], {
       // The children boot on openAppAsync (Postgres store + production gate)
@@ -34,20 +34,27 @@ function startServer(dataDir: string): Promise<{ proc: ChildProcess; url: string
       stdio: ["ignore", "pipe", "pipe"],
     });
     let out = "";
+    let err = "";
     const timer = setTimeout(() => fail(new Error(`server did not start: ${out}`)), 10000);
     proc.stdout?.on("data", (chunk: Buffer) => {
       out += chunk.toString();
       const m = /listening on (http:\/\/\S+)/.exec(out);
       if (m) {
         clearTimeout(timer);
-        ok({ proc, url: m[1] as string });
+        ok({ proc, url: m[1] as string, logs: () => `${out}\n--- stderr ---\n${err}` });
       }
+    });
+    // Buffer stderr too (previously piped but discarded): on an assertion
+    // failure the test dumps both children's logs, so a dispatcher error
+    // is visible instead of only the polled status.
+    proc.stderr?.on("data", (chunk: Buffer) => {
+      err += chunk.toString();
     });
     proc.on("exit", (code) => fail(new Error(`server exited ${code}: ${out}`)));
   });
 }
 
-test("two processes, one database: 20 concurrent executions → one execution, one delivery", { timeout: 60000 }, async (t) => {
+test("two processes, one database: 20 concurrent executions → one execution, one delivery", { timeout: 120000 }, async (t) => {
   if (!url) {
     t.skip("ALETHEIA_TEST_POSTGRES_URL is not set; no real PostgreSQL was run in this environment.");
     return;
@@ -109,13 +116,16 @@ test("two processes, one database: 20 concurrent executions → one execution, o
     assert.equal(permits.length, 1, `statuses: ${statuses.join(",")}`);
     assert.ok(results.every((r) => r.body.decision === "PERMIT" || r.body.reasons?.includes("ALREADY_EXECUTED") || r.status === 503));
 
-    // Both dispatchers are running; wait for delivery.
+    // Both dispatchers are running; wait for delivery. 30s, not 10s: a
+    // post-claim dispatcher throw re-queues with backoff (2s for attempt
+    // 1) instead of stranding the row behind its 120s lease, and the poll
+    // must outlast that retry, not the lease.
     let final = "";
-    for (let i = 0; i < 100 && final !== "delivered"; i += 1) {
+    for (let i = 0; i < 300 && final !== "delivered"; i += 1) {
       await new Promise((ok) => setTimeout(ok, 100));
       final = (await cwA.get(`/api/actions/${actionId}`)).body.action.status;
     }
-    assert.equal(final, "delivered");
+    assert.equal(final, "delivered", `final status after 30s poll: ${final}\n--- server A logs (tail) ---\n${a.logs().slice(-4000)}\n--- server B logs (tail) ---\n${b.logs().slice(-4000)}`);
     await new Promise((ok) => setTimeout(ok, 500)); // give the other worker time to (not) send a duplicate
     assert.equal(readdirSync(join(dir, "deliveries")).length, 1, "exactly one delivery across two workers");
   } finally {

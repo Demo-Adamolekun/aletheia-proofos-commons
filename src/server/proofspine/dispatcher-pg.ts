@@ -456,7 +456,48 @@ export async function runPgOutbox(
     const nowIso = (deps.now ?? (() => new Date()))().toISOString();
     const claimed = await claimNextPg(deps, workerId, nowIso, app.config.webhookTimeoutMs);
     if (!claimed) return processed;
-    await processPgOutbox(app, deps, claimed, hooks);
+    // A throw after the claim (recheck / freshness / receipt transaction
+    // exhausting its SERIALIZABLE retries, or a send-side failure outside
+    // the transport try/catch) must NOT strand the row behind its 120s
+    // lease: re-queue it with the same bounded backoff as a failed send
+    // and restore the execution to pending_dispatch, so the next attempt's
+    // freshness check can run. A re-send after an unconfirmed send cannot
+    // double-deliver: FileTransport dedupes by idempotency key
+    // (ALREADY_DELIVERED on the same payload). Only the processPgOutbox
+    // call is wrapped — a claim-transaction throw rolls back with no lease
+    // held, so there is nothing to release. The claim transaction keeps
+    // its SERIALIZABLE isolation: it is load-bearing.
+    try {
+      await processPgOutbox(app, deps, claimed, hooks);
+    } catch (error) {
+      const failedAt = (deps.now ?? (() => new Date()))().toISOString();
+      const message = error instanceof Error ? error.message : String(error);
+      const backoffSeconds = Math.min(300, 2 ** claimed.attempts);
+      const next = new Date(new Date(failedAt).getTime() + backoffSeconds * 1000).toISOString();
+      try {
+        await deps.pg.transaction(async (client) => {
+          await client.query(
+            "UPDATE executions SET status = 'pending_dispatch', updated_at = $1 WHERE id = $2 AND status = 'dispatching'",
+            [failedAt, claimed.execution_id],
+          );
+          await client.query(
+            "UPDATE outbox SET status = 'pending', lease_owner = NULL, next_attempt_at = $1, last_error = $2, updated_at = $3 WHERE id = $4",
+            [next, message, failedAt, claimed.id],
+          );
+        });
+      } catch (releaseError) {
+        app.log.error("pg outbox release failed; message stuck until lease expiry", {
+          outboxId: claimed.id,
+          error: releaseError instanceof Error ? releaseError.message : String(releaseError),
+        });
+      }
+      app.log.error("pg outbox attempt failed; message re-queued", {
+        outboxId: claimed.id,
+        executionId: claimed.execution_id,
+        attempt: claimed.attempts,
+        error: message,
+      });
+    }
     processed += 1;
   }
 }
