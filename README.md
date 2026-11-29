@@ -7,6 +7,10 @@ Aletheia ProofOS Commons is an open-source reference implementation for verifiab
 
 **Website and live demo.** A public landing site for this project and a live demo of the app are in progress (November 2026). The demo will run on synthetic data only. Links will appear here once they are live.
 
+## How we got here
+
+v22 is the seventh version in a month of iteration, not a first attempt: a Codespaces demo pilot (v16), first working software (v17), an in-progress rebuild (v18), evidence format v2 (v19), an 8.0/10 build (v20), and the full Postgres cutover (v21) came before it. The full lineage, with the verified numbers and the limits each version's own report stated, is in [docs/VERSION_HISTORY.md](docs/VERSION_HISTORY.md). v22 is the current version and the one to run; the earlier versions are the history, not the submission.
+
 ## Quickstart
 
 Prerequisites: Node.js >= 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). No other runtime dependency.
