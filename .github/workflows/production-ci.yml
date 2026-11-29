@@ -860,6 +860,66 @@ jobs:
           export ALETHEIA_PG_AUTO_MIGRATE="0"
           export KEY_SERVICE_URL="$KEY_SERVICE_HEALTH_URL"
           node scripts/runtime-smoke.mjs
+      - name: Demo stack teardown of the production-profile stack
+        # The demo sequence below starts from clean volumes: the stack
+        # above holds the initialised `aletheia` database and data
+        # volume, and the demo must prove its own first run (bootstrap,
+        # init, seed) rather than inherit that state.
+        env:
+          COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
+        run: docker compose --profile keycloak --profile mailpit down -v
+      - name: Demo stack (compose demo overlay — config, bootstrap, seed, up, health, login)
+        # Proves the documented public-demo path in docs/DEMO_DEPLOYMENT.md
+        # §3 with the shipped overlay deploy/docker-compose.demo.yml:
+        # merged-config validation, Postgres bootstrap (roles two-pass +
+        # migrations, host-side via the overlay's localhost Postgres
+        # port), `init`, `seed-demo`, `up -d`, health, and a real login
+        # as a seeded demo account. The host-side key service started
+        # earlier in this job is still running; KEY_SERVICE_URL /
+        # KEY_SERVICE_TOKEN / KEY_SERVICE_KEY_ID are already in the job
+        # environment (KEY_SERVICE_URL in its host.docker.internal form,
+        # which is exactly what the demo overlay requires). No --build:
+        # the prebuilt :22.0.0 image is used, the same image ID Trivy
+        # scans below. CI-only throwaway demo password, printed in the
+        # repo's demo docs pattern: demo accounts are public by design.
+        env:
+          COMPOSE_FILE: docker-compose.yml:deploy/docker-compose.demo.yml
+          ALETHEIA_DEMO_PASSWORD: ci-demo-password
+        run: |
+          set -euo pipefail
+          docker compose config --quiet
+          docker compose up -d postgres
+          for i in $(seq 1 30); do
+            docker compose exec -T postgres pg_isready -U postgres -d aletheia && break || sleep 2
+          done
+          docker compose exec -T postgres pg_isready -U postgres -d aletheia
+          SUPER="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432/aletheia"
+          MIGRATOR="postgres://aletheia_migrator:${ALETHEIA_PG_MIGRATOR_PASSWORD}@127.0.0.1:5432/aletheia"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password="${ALETHEIA_PG_APP_PASSWORD}" \
+            -v auditor_password="${ALETHEIA_PG_AUDITOR_PASSWORD}" \
+            -v migrator_password="${ALETHEIA_PG_MIGRATOR_PASSWORD}" \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password="${ALETHEIA_PG_APP_PASSWORD}" \
+            -v auditor_password="${ALETHEIA_PG_AUDITOR_PASSWORD}" \
+            -v migrator_password="${ALETHEIA_PG_MIGRATOR_PASSWORD}" \
+            -f migrations/pg/roles.sql
+          docker compose run --rm aletheia init --admin-email admin@ci.invalid
+          docker compose run --rm aletheia seed-demo
+          docker compose up -d
+          docker compose ps
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/health && break || sleep 5
+          done
+          curl -fsS http://127.0.0.1:8080/api/health
+          LOGIN_OUT="$(curl -fsS -c /tmp/demo-cookies.txt -H 'content-type: application/json' \
+            -d '{"email":"caseworker@demo.invalid","password":"ci-demo-password"}' \
+            http://127.0.0.1:8080/api/auth/login)"
+          echo "$LOGIN_OUT" | grep -q '"csrfToken"'
+          curl -fsS -b /tmp/demo-cookies.txt http://127.0.0.1:8080/api/matters | grep -q 'isSynthetic'
+          docker compose down -v
       - name: Trivy image scan (0 unresolved critical/high)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
