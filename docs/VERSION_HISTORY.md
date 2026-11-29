@@ -50,7 +50,7 @@ versions.
 | V8.3 | EnBanc Selective Integration | Consolidation of compatible engineering modules |
 | V8.4 | EnBanc Supervision Quality Apex | Verifiable quality of human supervision |
 | V9.0 | EnBanc Apex Synthesis | Security hardening and architectural consolidation |
-| V10.0 | EnBanc V10.0 — Regulated Decision Integrity Canon (reconstructed, Nov 29, 2026) | Unified regulated-decision architecture; eight constitutional release gates |
+| v10 | Aletheia ProofOS v10 — Runtime Mechanics and Engineering Constitution | Runtime mechanics: system of record, deterministic release gates, replay from EventLog |
 | V11.9 | ProofOS 11.9 | Integrated regulated decision infrastructure |
 | V12.0 | Apex Integrated Architecture Canon | Constitutional and architectural unification |
 | V12.9 | ProofOS v12.9 | Cryptographic proof and security architecture |
@@ -289,66 +289,30 @@ software provenance.
 Canonical document:
 `Aletheia_ProofOS_EnBanc_v9.0.0_Apex_Synthesis_Codeseed.md`.
 
-### V10.0 — EnBanc V10.0, Regulated Decision Integrity Canon (reconstruction)
+### v10 — Aletheia ProofOS v10, Runtime Mechanics and Engineering Constitution
 
-**This entry is a retrospective reconstruction, not a recovered
-original.** The original V10 source artifact has not been recovered.
-The canon — "Aletheia ProofOS EnBanc V10.0 — Regulated Decision
-Integrity Canon" (Santa Barbara Legal Clinic, InfraR&D, version
-10.0.0, predecessor EnBanc V9.0 Apex Synthesis, successor ProofOS
-V11.9) — was prepared on November 29, 2026 from the documented
-engineering continuity between the recovered V9 codeseed and the
-V11.9 documentation. Its title, module organization, interface
-definitions, gate taxonomy and repository structure are proposed
-historical reconstructions rather than authenticated original release
-contents. No implementation, test result, source file count,
-historical release date or cryptographic digest is claimed for V10.
+**Source: author-supplied v10.7 text, attested by the author on November 29, 2026 as the original v10, and called v10 here at the author's direction.** No independent file, historical date, or cryptographic digest is on file for v10, and no implementation, test result, or source file count is claimed for it.
 
-What the reconstruction describes: a unified architecture for
-turning consequential institutional decisions into attributable,
-reviewable, cryptographically committed and replayable proof
-records. The operational container is the RegulatedDecisionMatter —
-covering platform deactivation, administrative denial, licensing
-determinations, insurance claim review, public benefits
-determinations, employment adverse actions, compliance
-investigations, legal correspondence, account closure and
-institutional appeals — carried through a lifecycle from intake and
-evidence capture through policy mapping, advisory analysis and human
-review to release request, Proof Spine evaluation, release, replay
-validation and finalization.
+Runtime mechanics, not just doctrine. The system of record has four authoritative persistence layers: PostgreSQL for transactional matter state, approvals, manifests, receipts, retention rules, and policy configuration; object storage for raw artifacts, redacted derivatives, and export and replay bundles; an append-only EventLog for every material workflow action in sequence order per matter; and ChessmanOS for internal retrieval pages, entity pages, pattern pages, and retrieval snapshots — never the release authority. No release-relevant state is authoritative unless it is represented in PostgreSQL and linked to EventLog.
 
-Ten canonical modules: the Aletheia Proof Spine (the sole
-deterministic release authority); the ChessmanOS Brain Spine
-(governed cognition, no release authority); SolomonAI MIRROR
-(bounded advisory intelligence); AgentCounselor (human supervision
-interface); Kanon Atlas Grid (policy mapping); Module AI Auditor
-(risk and contradiction assessment); LiquidIT (operational
-readiness); Krypt Vault (evidence custody and disclosure control);
-EdenBabel (source and decision lineage); and the Public Verifier
-(external proof examination).
+Matter creation is a single transaction: create the Matter, create a ConsentScope or placeholder consent record, append a matterCreated event, and return the matterId with status open. If consent is incomplete, the matter may exist as open, but export eligibility is false and the ConsoleCard must report missingConsent=true.
 
-Release is governed by eight constitutional gates, all mandatory,
-with the release predicate R = G1 ∧ G2 ∧ … ∧ G8: G1 verified
-identity and tenant authority; G2 valid consent and disclosure
-scope; G3 evidence integrity and dependency closure; G4 policy and
-constraint satisfaction; G5 human approval and supervision
-requirements; G6 dissent and verifier finding clearance; G7 exact
-payload and redaction binding; G8 capability validity and current
-proof state. No weighted average, confidence score or advisory
-recommendation may compensate for a failed gate.
+Artifact ingest streams the raw file to object storage first, computes SHA-256 over the exact uploaded bytes, persists the Artifact, ArtifactVersion, and ArtifactHash, and appends artifactIngested and artifactHashComputed. The request fails if the storage write, hash computation, database write, or EventLog append fails — there is no successful ingest without both database persistence and EventLog append.
 
-The canonical proof objects run from evidence and policy records
-through the ReleaseRequest, human approval and ReleaseCapability to
-the ReleaseGateEvaluation, VerificationManifest, HMAC-signed
-ExportReceipt and ReplayResult, ending in the MatterLedgerRecord —
-the canonical final institutional trust object. Evidence integrity
-rests on SHA-256 canonical hashing, hash-chained events and an
-evidence dependency graph; persistence is PostgreSQL with forced
-row-level security and append-only proof records. The institutional
-proof equation is F = E ∧ P ∧ H ∧ C ∧ G ∧ V — evidence integrity,
-policy satisfaction, verified human approval, valid capability,
-deterministic gate satisfaction and valid replay; no cognitive
-intelligence term independently confers institutional authority.
+Orientation is a bounded job, not open-ended AI action: it reads only current artifact versions, produces TimelineEvent, EvidenceNode, and Contradiction rows where detected, and appends the corresponding events. Moving from open to inOrientation requires artifact hashes present; moving from inOrientation to inDecision requires at least one TimelineEvent and one EvidenceNode.
+
+The planner is hard-blocked unless a RetrievalSnapshot exists, in the order: POST /internal/chessman/query, store the retrievalSnapshotId, then POST /matters/{matterId}/plan with that id. Planner input is limited to matterId, retrievalSnapshotId, timelineSnapshotId if present, evidenceNodeIds, contradictionIds, and planningGoal; output is limited to candidatePaths, smallestLawfulTest, predictedDeltas, safetyFlags, requiredApprovalClass, and plannerAdvisory=true. The planner service may write only PlannerOutput and EventLog — it has no permission to mutate Matter status, Approval status, Manifest status, ExportReceipt, or MatterLedgerRecord.
+
+A DraftRevision is invalid unless it carries provenance pointers: at least one evidenceNodeId or timelineEventId, plus contentHash, authorId, and createdAt. Approval requests against a DraftRevision with empty provenancePointers fail with missingProvenance.
+
+Export is a deterministic reduction, not a discretionary action. Before export the server must verify required approvals exist, consent scope permits the destination and release class, no open contradictions above threshold exist unless a valid override exists, the latest manifest is validated, recomputed artifact hashes match the manifest entries, the event sequence for the matter contains no gaps, required provenance exists, and retention and residency rules do not block export. Only after all checks pass may the system create the ExportReceipt and MatterLedgerRecord, append exportReceiptCreated and matterLedgerRecordFinalized, and set the matter status to closed. Any failure returns a hard error and commits no partial export state.
+
+The MatterLedgerRecord is assembled from references, not by trusting one generated narrative: matterId, manifestId, exportReceiptId, approvalRefs, consentScopeRef, artifactHashRefs, timelineSnapshotRef, evidenceNodeRefs, contradictionStateSummary, configurationRef, eventChainAnchorHash, and finalizedAt. It is valid only if replay can reconstruct the release state from EventLog and the linked canonical artifacts.
+
+Independent verification loads the EventLog in sequence order, validates that no sequence numbers are missing, validates payload hashes, loads the manifest, recomputes artifact hashes, loads the receipt, recomputes the export package hash, rebuilds the derived release state, and compares it to the MatterLedgerRecord snapshot. If the reconstructed state does not match the persisted release state, verification fails.
+
+The strongest patent framing in the v10 text is this machine sequence, not "AI for legal work": a supervised workflow system receives digital artifacts, computes content hashes, builds structured chronology and evidence relations, detects contradictions and blocks progression based on severity, requires retrieval-grounded advisory planning before candidate path generation, requires human approval before a release-relevant transition, generates a manifest and receipt bound to canonical release artifacts, assembles a cryptographically verifiable resolution record, and supports independent reconstruction from append-only events and canonical artifacts.
+
 
 ### V11.9 — ProofOS 11.9
 
