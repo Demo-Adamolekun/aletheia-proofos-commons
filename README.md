@@ -116,7 +116,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
 The results above were executed and recorded on 27 November 2026 (see [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) and [`docs/VERIFICATION_DEMO.md`](docs/VERIFICATION_DEMO.md)). The tamper demonstration establishes that a one-field change to signed content is caught by both verifiers. It does **not** establish that the recorded statements are factually true — no verifier can do that — or that every consequential event was captured.
 
-The fastest route from "what is this" to "I checked it myself" is [`docs/REVIEWER_FAST_PATH.md`](docs/REVIEWER_FAST_PATH.md) (about an hour, plus build and test time). The project website — written for non-technical readers — is at <https://demo-adamolekun.github.io/aletheia-proofos-commons/>. Start there for a plain-language overview of what this does and who it is for, the narrated demo video of Santa Barbara Legal Clinic's AgentCounselor Console, an honest list of what is verified and what is not, and a step-by-step page for checking the evidence yourself.
+The fastest route from "what is this" to "I checked it myself" is [`docs/REVIEWER_FAST_PATH.md`](docs/REVIEWER_FAST_PATH.md) (about an hour, plus build and test time). The project website — written for non-technical readers — is at <https://demo-adamolekun.github.io/aletheia-proofos-commons/>. Start there for a plain-language overview of what this does and who it is for, the demo video of Santa Barbara Legal Clinic's AgentCounselor Console, an honest list of what is verified and what is not, and a step-by-step page for checking the evidence yourself.
 
 ## Validation results — what was actually measured
 
