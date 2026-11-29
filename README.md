@@ -10,7 +10,7 @@ It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/a
 >
 > **Development build. Classification C: development-only / pilot with synthetic data only. NOT production-ready (NO-GO).**
 >
-> Weighted assessment score **8.39 / 10** (the project's own weighted framework in [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) — not an independent certification). GitHub CI has gone fully green twice (runs #31 and #37, both 10/10, 29 November 2026). But `docker compose up` has **never run anywhere**, no independent penetration test, screen-reader audit, or auth/crypto review has been done, and client coverage is verified locally only, not in CI. Do not put real client data in this software. The full gate is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the honest limits are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+> Weighted assessment score **8.39 / 10** (the project's own weighted framework in [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) — not an independent certification). GitHub CI has gone fully green four times (runs #31 and #37, both 10/10, and runs #52 and #54, both 11/11, 29 November 2026); run #54 is fully green on the current head, which includes the transformation-audit P1 fixes and the fixes for run #53's two failures. Client coverage is CI-verified at or above its 80% branch gate (runs #52 and #54; the exact CI percentage was not read from the logs — the locally measured figure is 86.9% branch). But `docker compose up` has **never run anywhere**, and no independent penetration test, screen-reader audit, or auth/crypto review has been done. Do not put real client data in this software. The full gate is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the honest limits are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## The problem
 
@@ -112,12 +112,12 @@ All figures below are from [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) (29 
 | --- | --- | --- |
 | Weighted assessment (11 dimensions) | **8.39 / 10** (v21: 7.53) | Project's own framework; no dimension scored 10/10 |
 | Classification | **C — development-only / pilot, synthetic data only** | **NO-GO for production** |
-| GitHub CI ([Actions](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions)) | Runs **#31 and #37, both 10/10 green** (29 Nov 2026) | First and second fully green runs |
-| Full test suite (PostgreSQL) | **573 pass / 0 fail / 1 skipped** of 574 | Executed 27 Nov 2026; 20-repeat run closed 28 Nov 2026, 20/20 clean |
-| Mutation testing | **55/55 mutants killed (100%)** | CI run #24 |
+| GitHub CI ([Actions](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions)) | Runs **#31/#37 10/10 and #52/#54 11/11 green** (29 Nov 2026); #54 on the current head | Four fully green runs; the #47 (10/11) and #53 (9/11) failures and their fixes are recorded in [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
+| Full test suite (PostgreSQL) | **583 pass / 0 fail / 2 skipped** of 585 | Post-P1-fix local suite, 29 Nov 2026; the 27 Nov 2026 baseline was 573 pass / 0 fail / 1 skipped of 574, with the 20-repeat run closed 28 Nov 2026, 20/20 clean |
+| Mutation testing | **55/55 mutants killed (100%)** | CI run #24; run #53 killed 54/55 (one survivor — an absolute-timing-budget artifact, fixed in commit `c68c7652`); run #54's Mutation job passed, and the script exits non-zero unless every applied mutant is killed |
 | Server coverage | **95.15% line / 85.11% branch** | Passes the 90% / 80% targets |
-| Client coverage (web/src) | **86.9% branch (1,191/1,371)** | **Local measurement only — not yet CI-verified**; the CI coverage job measures server/core only |
-| Trivy image scan | **Gate passed in CI runs #31 and #37** (0 fixable CRITICAL/HIGH in the freshly built image) | Local scan of the pre-pin image (27 Nov 2026) listed 49 CRITICAL/HIGH; per-finding exceptions in [`docs/TRIVY_EXCEPTIONS.md`](docs/TRIVY_EXCEPTIONS.md). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed |
+| Client coverage (web/src) | **86.9% branch (1,191/1,371)** | **CI-verified: the ≥80% branch gate passed in runs #52 and #54**; the exact CI percentage was not read from the logs, so 86.9% remains the locally measured figure |
+| Trivy image scan | **Gate passed in CI runs #31, #37, #52, #53 and #54** (0 fixable CRITICAL/HIGH in the freshly built image) | Local scan of the pre-pin image (27 Nov 2026) listed 49 CRITICAL/HIGH; per-finding exceptions in [`docs/TRIVY_EXCEPTIONS.md`](docs/TRIVY_EXCEPTIONS.md). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed |
 | ZAP baseline | **0 fail, 1 informational warning, 61 pass** | Run 27 Nov 2026 against the running image |
 | Evidence conformance | **100/100 vectors** verified by both verifiers | v19 evidence carried forward through v21 into v22 |
 | Independent Python verifier | 15 tests OK, 1 skipped | Standard library only |
@@ -130,7 +130,7 @@ Release **v22.0.0** is published at <https://github.com/Demo-Adamolekun/aletheia
 - **Not production-ready.** Classification C. No real client data, ever, in this build.
 - **`docker compose up` has never run anywhere.** The Dockerfile builds and runs; the compose route is unproven.
 - **No independent human gates yet.** No independent penetration test, no human screen-reader audit, no separate human auth/crypto review. The review packs are ready in [`docs/human-gates/`](docs/human-gates/) and all three gates are pending.
-- **Client coverage is not CI-verified.** 86.9% branch was measured locally; a CI job for it exists in the workflow but has not yet gone green in CI.
+- **The client coverage percentage is a local measurement.** The ≥80% branch gate passed in CI (runs #52 and #54), but the exact CI percentage was not read from the logs; 86.9% branch (1,191/1,371) is the locally measured figure.
 - **Playwright end-to-end tests have never run** (no browsers in the validation environment); the licensing demo page and its end-to-end test are written but unexecuted.
 - **No pilot partners yet.** Nobody is using this in production or in a live pilot. Any pilot would run on synthetic data only.
 - **No hosted live demo of the application exists.** The project website is a static site; the application itself runs only from a local checkout as described above.

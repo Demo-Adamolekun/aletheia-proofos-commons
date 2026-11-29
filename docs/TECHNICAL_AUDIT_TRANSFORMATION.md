@@ -225,6 +225,55 @@ classes this audit only read.
   attempt does — whichever behavior the project decides is correct, the
   test should pin it and the comment should match it.
 
+### Post-audit resolution of the P1 defects (2026-11-29)
+
+The audit above is a dated record at commit `2bd15c6` and is not rewritten.
+The four P1 defects were fixed later the same day in commit `5466b5c6`
+("Fix P1 defects: RLS tenant context ordering, v2 evidence export wiring,
+SQLite dispatcher re-queue, webhook idempotency", 18 files). Local
+verification on the fixed code: full node suite on PostgreSQL, 585 tests,
+583 pass / 0 fail / 2 skipped (baseline 574: 573 pass / 1 skipped). CI
+confirmation: run #53 (head `5466b5c6`) finished 9/11 with Integration and
+Docker green; run #54 (head `c68c7652`, which adds the fixes for run #53's
+two unrelated failures) finished 11/11 — the first fully green run on code
+containing the P1 fixes.
+
+- **P1-1 — FIXED.** Tenant context is now resolved before any RLS-filtered
+  read: a resolver probes the action under each candidate tenant from the
+  non-RLS membership tables and sets the matter's tenant context,
+  fail-closed to not-found. The new regression test
+  `tests/integration/postgres-tenant-rls.test.ts` fails on the unpatched
+  code and passes on the fix; it passed in run #53's Integration job and
+  again in run #54.
+- **P1-2 — FIXED.** The HTTP export route now serves the v2 evidence
+  package with the signed revocation list bound into the manifest
+  (`buildEvidencePackageV2` wired into the export route;
+  `currentRevocationList` helper). Two completion gaps found during the
+  fix were also closed: trusted-keys publishing now includes the event
+  keystore, including the key-service signer in key-service deployments.
+  The new test `tests/integration/evidence-export-v2.test.ts` verifies the
+  v2 format, the manifest binding, and dual-verifier acceptance/rejection
+  through the real route; run #53's and #54's Docker jobs exercised the
+  export end-to-end in a key-service deployment.
+- **P1-3 — FIXED.** The SQLite dispatcher's `runOnce` now mirrors the
+  Postgres re-queue protection: on a post-claim throw the execution is
+  restored to `pending_dispatch` and the outbox row is re-queued with the
+  same bounded backoff. Regression coverage in
+  `tests/integration/v21-proofspine-async.test.ts` fails on the unpatched
+  code and passes on the fix.
+- **P1-4 — CLAIM CORRECTED (no transport change needed).** Investigation
+  showed retries already reuse a stable `Idempotency-Key`, minted once per
+  execution and transmitted verbatim; the overstated comments were
+  corrected to state the guarantee precisely: exactly-once for the file
+  transport; at-least-once with a stable key for webhooks, so a receiver
+  that honors the header can deduplicate and a receiver that ignores it
+  may process a retry twice. The new `tests/unit/webhook-transport.test.ts`
+  pins the key's stability.
+
+None of this changes the audit's verdict for its own snapshot, and it does
+not change the project's classification: Classification C, weighted score
+8.39, stands.
+
 ---
 
 ## 4. P2 defects — quality and robustness
