@@ -4,12 +4,12 @@
   "Trivy gate FAILS: 49 CRITICAL/HIGH on the built image (1 CRITICAL + 48 HIGH), all from the base image, app layer adds zero; 14 have fixes, 35 have no bookworm fix \u2014 written exceptions in docs/TRIVY_EXCEPTIONS.md; newer bookworm digest scans identical (49), trixie worse (61)",
   "Playwright e2e never ran (no browsers in this environment)",
   "Human Tier B gates pending (pen test, screen-reader audit, auth/crypto review) \u2014 packs ready in docs/human-gates/, all pending-human",
-  "CI (production-ci.yml) never ran on GitHub \u2014 local CI-equivalent executed instead (install/lint/typecheck/build/test/test:python all exit 0; test:security 188/188 pass)",
+  "CI (production-ci.yml) on GitHub: latest run #24 (28 Nov 2026, head a37ae0b, 31m44s) finished 9 passed / 1 failed \u2014 mutation PASSED in CI (55/55 killed, 100%) and coverage PASSED (548 tests, 408 pass / 0 fail / 140 skipped; 83.37% line / 80.29% branch / 85.42% funcs, server/core only); Docker failed only at the runtime smoke test (in-Docker init passed, 0.0.0.0 fix works in CI; root cause found, fix staged, pending verification). No green run yet.",
   "docker compose up procedure (VERIFICATION.md \u00a75) never executed anywhere",
-  "Client coverage 75.0% branch vs 80% target (was 65.8% in v21, 70.6% after the first v22 pass; +9.2pp total) \u2014 65 branches short on the 7-input denominator (973/1297). Remaining uncovered paths are, by execution evidence, almost entirely V8 artifacts (catch blocks, ternary/??/||/&& arms, whole-function blind spots) or unreachable by construction; every flippable statement-level if and all 16 LoadErrors were flipped. Genuine attempt; target not met."
+  "Client coverage 87.0% branch on web/src (1,193/1,372; line 87.2%, 4,497/5,158) \u2014 target MET locally only, via the 10-input V8 merge including the gap5 e2e (evidence/v22/coverage/gap10-summary.json, 2026-11-28). NOT CI-verified: the CI Coverage job measures server/core only. (The gap5 e2e file landed on main 2026-11-28, commit 6d75f78.)"
  ],
  "classification": "C",
- "classification_meaning": "Development-only / pilot with synthetic data only. NO-GO for production. Closed since the first v22 validation: Trivy scan (49 findings, gate fails), ZAP baseline (0 fail-new, 1 informational warn, 61 pass), 20-repeat fully resolved (20 clean data points), mutation 55/55 killed, server coverage PASS on both tools, test:security 188/188, local CI-equivalent green, image built and run via Podman. Still blocking A/B: docker compose up never ran, Trivy gate fails, human Tier B gates pending, GitHub CI never ran, client coverage 70.6% vs 80%.",
+ "classification_meaning": "Development-only / pilot with synthetic data only. NO-GO for production. Closed since the first v22 validation: Trivy scan (49 findings, gate fails), ZAP baseline (0 fail-new, 1 informational warn, 61 pass), 20-repeat fully resolved (20 clean data points), mutation 55/55 killed, server coverage PASS on both tools, test:security 188/188, local CI-equivalent green, image built and run via Podman. Still blocking A/B: docker compose up never ran, Trivy gate fails (CI Trivy step never run; Dockerfile libpam/npm pins present but unverified until a rebuilt image is rescanned), human Tier B gates pending, GitHub CI run #24 finished 9 passed / 1 failed (Docker smoke-test failure only, fix staged), client coverage 87.0% branch on web/src measured locally only, not CI-verified.",
  "commands_executed": [
   {
    "command": "python3 -I verifier/python/test_aletheia_verify.py",
@@ -377,7 +377,8 @@
    "node_full_suite_postgres": "574 tests, 573 pass, 0 fail, 1 skipped, exit 0 (final run); skipped roles test executed separately 3/3 pass",
    "python_verifier": "15 tests OK (skipped=1); --self-test passed",
    "verifier_demo": "valid package verifies under both verifiers; tampered package fails under both, identically"
-  }
+  },
+  "github_ci_run_24": "Run #24, 28 Nov 2026, head a37ae0b, 31m44s: 9 passed / 1 failed. Mutation PASSED in CI (55/55 killed, 100%; baseline 12 unit + 7 integration green; report artifact exists). Coverage PASSED (548 tests, 408 pass / 0 fail / 140 skipped; 83.37% line / 80.29% branch / 85.42% funcs; server/core only \u2014 client coverage is not measured by the CI job). Docker FAILED only at the runtime smoke test (in-Docker init passed; 0.0.0.0 bind-host fix works in CI; root cause: sanitised env dropped ALETHEIA_POSTGRES_URL + KEY_SERVICE_URL, and the backup-step expectation was wrong \u2014 the CLI refuses backup on Postgres by design; fix staged, pending verification). Trivy step never ran (sits in the docker job immediately after the smoke-test step, no if: always())."
  },
  "validator": "validation + packaging agent (final step)",
  "version": "22.0.0",
@@ -475,5 +476,5 @@
    "contribution": 0.255
   }
  },
- "classification_note": "Classification stays C: docker compose up never ran, Trivy gate fails (49 findings with written exceptions), human Tier B gates pending, GitHub CI never ran, client coverage 75.0% vs 80%. What would move it to B: docker compose up green on a normal host, Trivy exceptions accepted or base fixed, CI green on GitHub. What would move it to A: human gates passed + client coverage 80% + all of B."
+ "classification_note": "Classification stays C: docker compose up never ran, Trivy gate fails (49 findings with written exceptions; CI Trivy step has still never run), human Tier B gates pending, GitHub CI run #24 (28 Nov 2026, head a37ae0b) finished 9 passed / 1 failed \u2014 mutation 55/55 killed in CI and coverage passed, Docker failed only at the runtime smoke test (root cause found, fix staged, not yet verified). Client coverage 87.0% branch on web/src, measured locally only, not CI-verified. What would move it to B: docker compose up green on a normal host, Trivy exceptions accepted or base fixed, CI green on GitHub. What would move it to A: human gates passed + client coverage 80% CI-verified + all of B."
 }

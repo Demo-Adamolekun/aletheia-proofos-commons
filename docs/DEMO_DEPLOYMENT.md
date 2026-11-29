@@ -25,8 +25,9 @@ report that accompanies this guide; the summary is:
 | `aletheia serve` (host route, Node, port 8080) | `GET /api/health` → 200 `{"status":"ok","version":"17.0.0","database":"ok","signing":"ok","policy":"ok"}`; `GET /` → 200 (537-byte SPA shell); `GET /assets/app.js` → 200, 452,027 bytes. |
 | Login as `caseworker@demo.invalid` + `GET /api/matters` (host route) | Login 200 with `csrfToken`; matters 200, listing the 3 seeded matters with `isSynthetic: true`. |
 | Podman image route (`localhost/aletheia-proofos-commons:22.0.0`, image ID `9eda739d80b8`, 246 MB — built 2026-11-27, reused from the existing store) in `NODE_ENV=production` with a host-side SoftHSM2 key service | `init` exit 0, `seed-demo` exit 0 (same 4 users + 3 matters, new references), `serve` exit 0; health 200 with the same `ok` body; `/` 200; `/assets/app.js` 200, 452,027 bytes. One non-fatal warning: conmon `Failed to add conmon to cgroupfs sandbox cgroup … invalid argument`. |
-| `docker compose up` | **NOT RUN anywhere, ever.** `docker compose` is not installed in the validation VM (`docker: unknown command: docker compose`, exit 1) and no Docker daemon is running (`dial unix /var/run/docker.sock: connect: no such file or directory`). Docker itself is kernel-blocked here (iptables NAT denied / no NET_ADMIN; overlay mount invalid argument) — see `START_HERE.md`. The compose procedure in §3 is therefore **reviewed, not tested**. Run it on a normal Docker host before relying on it. |
+| `docker compose up` | **NOT RUN anywhere, ever.** `docker compose` is not installed in the validation VM (`docker: unknown command: docker compose`, exit 1) and no Docker daemon is running (`dial unix /var/run/docker.sock: connect: no such file or directory`). Docker itself is kernel-blocked here (iptables NAT denied / no NET_ADMIN; overlay mount invalid argument) — see `START_HERE.md`. The compose procedure in §3 is therefore **reviewed, not tested**. Run it on a normal Docker host before relying on it. Round-5 change: the bind-host flaw that would have broken it is fixed at the source (`deploy/demo-key-service.mjs` binds `0.0.0.0`; verified below) — but the container-network leg itself (app container → `host.docker.internal` → key service) is still unproven until that first compose run. |
 | Podman login + matters check | **Not completed.** The podman-served app answered health/`/`/`app.js` (above), but a VM reset wiped the scratch databases, key service, and `/tmp` logs before the login call ran. The login + matters path is proven only on the host route, against the same code and the same `seed-demo` data. Re-run the §4 smoke checks after the first compose/hosting deployment. |
+| Round-5 demo launcher verification (2026-11-28, in the validation VM) | `deploy/demo-key-service.mjs` against a scratch SoftHSM token dir: first run provisions the token and prints `KEY_SERVICE_URL=http://host.docker.internal:<port>` + token + key id; restart (PIN only, no SO PIN) reuses the same token, same key id (`ed25519:94d8cf…`), same bearer token (`auth-token` file mode 0600). Health 200 via `127.0.0.1` **and** via `127.0.0.2` (the loopback stand-in for the bridge gateway IP — the `127.0.0.1` default refuses it, `0.0.0.0` accepts it; same check as the key-service unit test). `/keys` without a token → 401, wrong token → 401, right token → 200; `/export` → 403. `KeyServiceSigner` sign + verify through the launcher → verified. `tests/unit/key-service.test.ts` 6/6 pass (including the bind-host regression test). Full host-route demo against the launcher (production mode, Postgres 16.15 scratch DB, `init` / `seed-demo` / `serve`): health 200 `{"status":"ok","version":"17.0.0","database":"ok","signing":"ok","policy":"ok"}`, login 200 as `caseworker@demo.invalid`, `/api/matters` 200 listing the 3 seeded `SYNTHETIC:` matters with `isSynthetic: true`. One discrepancy to check on the deployment host: the freshly built `dist/web/assets/app.js` is 979,815 bytes, not the 452,027 bytes recorded from the 2026-11-27 image build — §4's size expectation needs re-checking, not a code change. |
 
 ## 1. What the demo is
 
@@ -78,23 +79,30 @@ verified Podman run:
 
 1. **The key service is unreachable from the app container.**
    The `aletheia` service runs on the default bridge network, but the
-   key service is host-side and binds `127.0.0.1` only
-   (`docs/DEPLOYMENT.md` §4 says it "must share the app's network
-   namespace"). Inside the container, `127.0.0.1:<port>` is the
-   container's own loopback, not the host — so the default
+   key service is host-side. Inside the container, `127.0.0.1:<port>`
+   is the container's own loopback, not the host — so the default
    `KEY_SERVICE_URL=http://127.0.0.1:0` can never reach a host key
    service, and the app refuses to start in production without one.
-   **Minimal fix (in `deploy/docker-compose.demo.yml`):**
-   `extra_hosts: ["host.docker.internal:host-gateway"]` on the
-   `aletheia` service, and set
-   `KEY_SERVICE_URL=http://host.docker.internal:<key-service-port>`
-   in the env file. Alternative: run the app container with
-   `network_mode: host` (then `127.0.0.1` works, but you lose the
-   bridge port mapping and `depends_on` health gating behaves
-   differently). The `host-gateway` fix is the smaller change.
-   The commented-out `keyservice` container in the compose file is
-   **not** a fix: its image is not built in this repo and it was never
-   verified.
+   The overlay's `extra_hosts: ["host.docker.internal:host-gateway"]`
+   gives the container a name for the host, but **the name alone was
+   never enough — this was the round-5 root cause.** A socket bound to
+   `127.0.0.1` refuses connections addressed to any other local
+   address, and `host.docker.internal` resolves to the bridge gateway
+   IP on Linux Docker: the app container's fetch to a
+   `127.0.0.1`-bound host service is refused (`ECONNREFUSED`), and
+   `init` fails with `EVENT_SIGNING_UNAVAILABLE` — the same failure
+   as CI runs #19/#20, which ran with the `extra_hosts` override and
+   still failed. **Fix (in `deploy/demo-key-service.mjs`):** start the
+   host key service with the `0.0.0.0` bind (`startKeyService` takes
+   an optional `host`; the library default stays `127.0.0.1` for
+   host-side production use, and the bearer token is still required
+   for every non-health endpoint). The launcher prints
+   `KEY_SERVICE_URL=http://host.docker.internal:<port>` for `.env`.
+   Alternative: run the app container with `network_mode: host`
+   (then `127.0.0.1` works, but you lose the bridge port mapping and
+   `depends_on` health gating behaves differently). The commented-out
+   `keyservice` container in the compose file is **not** a fix: its
+   image is not built in this repo and it was never verified.
 2. **Demo seeding is off by default (correctly).** `seed-demo`
    refuses to run when `NODE_ENV=production` unless
    `ALETHEIA_ALLOW_DEMO_SEED=1`. The demo overlay sets it to `1` and
@@ -165,13 +173,20 @@ psql "postgres://postgres@127.0.0.1:5432/aletheia" -v ON_ERROR_STOP=1 \
 > `ALTER DATABASE … OWNER TO aletheia_migrator`.
 
 ```sh
-# 4. Start the key service on the host BEFORE the app (persistent
-#    SoftHSM token for a real deployment; the per-run launcher
+# 4. Start the key service on the host BEFORE the app, with the demo
+#    launcher (persistent SoftHSM token; the per-run launcher
 #    evidence/v21/deploy-key-service.mjs is for tests only — it wipes
-#    its token dir on every start). Note its URL, bearer token, and key id;
-#    they go in .env as KEY_SERVICE_URL / KEY_SERVICE_TOKEN / KEY_SERVICE_KEY_ID.
-#    The service binds 127.0.0.1 only; the demo overlay reaches it as
-#    host.docker.internal (see §2, gap 1).
+#    its token dir on every start). The launcher provisions the token
+#    once and reuses it on later starts, binds 0.0.0.0 so the app
+#    container can reach it as host.docker.internal (see §2, gap 1),
+#    and prints the three KEY_SERVICE_* lines to copy into .env:
+KEY_SERVICE_PIN=<pin> KEY_SERVICE_SO_PIN=<so-pin> \
+  node deploy/demo-key-service.mjs /var/lib/aletheia-demo-keyservice
+#    (KEY_SERVICE_SO_PIN is only needed on the first run, to provision
+#    the token. The work dir holds private key material and the bearer
+#    token — keep it outside the repo and never commit it. Note the
+#    URL, bearer token, and key id the launcher prints; they go in
+#    .env as KEY_SERVICE_URL / KEY_SERVICE_TOKEN / KEY_SERVICE_KEY_ID.)
 
 # 5. Initialise (creates the signing key + admin account) and seed the demo:
 docker compose -f docker-compose.yml -f deploy/docker-compose.demo.yml run --rm aletheia init --admin-email you@your-org.example
@@ -193,7 +208,10 @@ curl -fsS http://127.0.0.1:8080/api/health
 curl -fsS http://127.0.0.1:8080/ | head -c 200
 # expect: the SPA shell (<!doctype html> … <script type="module" src="/assets/app.js">)
 curl -fsS -o /dev/null -w "%{http_code} %{size_download}\n" http://127.0.0.1:8080/assets/app.js
-# expect: 200, ~452,027 bytes
+# expect: 200. Size is UNVERIFIED on the deployment host: the 2026-11-27
+# image build served 452,027 bytes, but a fresh local build on 2026-11-28
+# produced 979,815 bytes — re-check the size on the deployment host
+# before treating any figure as current (see §1).
 ```
 
 Then in a browser (or with `curl` + the session cookie and
@@ -276,8 +294,12 @@ Pages is for a landing page, never the app.
 
 1. **`docker compose up` has never run anywhere.** The procedure in
    §3 is reviewed, not tested. First green `up` on a normal Docker
-   host is the single most important remaining check, including the
-   `host.docker.internal` key-service reachability fix (§2, gap 1).
+   host is the single most important remaining check. Round 5 fixed
+   the bind-host flaw that would have broken it (the host key service
+   now binds `0.0.0.0` via `deploy/demo-key-service.mjs`, verified
+   locally in §0) — but the container-network leg (app container →
+   `host.docker.internal` → key service) is still unproven until
+   that first compose run.
 2. **Podman login + matters re-check** lost to the 2026-11-28 VM
    reset (§0). Re-run the §4 smoke checks, including login, on the
    first real deployment.

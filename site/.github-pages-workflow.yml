@@ -5,7 +5,7 @@
 # connection used for bulk file pushes. This file must be uploaded through
 # the repository owner's signed-in browser session, at:
 #   .github/workflows/pages.yml
-# in the ewhisktennesse/aletheia-proofos-commons repository.
+# in the Demo-Adamolekun/aletheia-proofos-commons repository.
 #
 # After it lands on the default branch (main), enable Pages once at:
 #   Settings > Pages > Build and deployment > Source: GitHub Actions
