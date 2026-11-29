@@ -11,7 +11,7 @@
 //                                                 page differs (drift gate)
 //
 // Maturity discipline (RFC-031): every RFC is M1 — Specified, not
-// implemented. The page says so in the banner, the lede, and every row.
+// implemented. The page says so in the banner, the lede, and every card.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -25,15 +25,28 @@ const esc = (s) =>
   String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 function render(registry) {
-  const rows = registry.rfcs
+  const cards = registry.rfcs
     .map(
-      (r) => `        <tr>
-          <th scope="row">${esc(r.id)}</th>
-          <td>${esc(r.title)}<div>${esc(r.description)}</div>${r.substrate ? `<div class="fineprint">Partial substrate in v22: ${esc(r.substrate.exists)} ${esc(r.substrate.notImplemented)} (${r.substrate.citations.map(esc).join(", ")})</div>` : ""}</td>
-          <td>${esc(r.tierLabel)}</td>
-          <td>${esc(r.maturityLabel)}</td>
-          <td>${esc(r.status)}</td>
-        </tr>`,
+      (r) => `        <article class="rfc-card" id="${esc(r.id.toLowerCase())}">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">${esc(r.id)}</span> — ${esc(r.title)}</h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> ${esc(r.tierLabel)}</li>
+            <li><span class="rfc-meta-label">Maturity</span> ${esc(r.maturityLabel)}</li>
+            <li><span class="rfc-meta-label">Status</span> ${esc(r.status)}</li>
+          </ul>
+          <p class="rfc-summary">${esc(r.description)}</p>${r.substrate ? `
+          <div class="rfc-substrate">
+            <p class="rfc-substrate-label">What exists in v22 today</p>
+            <p>Partial substrate in v22: ${esc(r.substrate.exists)} ${esc(r.substrate.notImplemented)} (${r.substrate.citations.map(esc).join(", ")})</p>
+          </div>` : ""}
+        </article>`,
+    )
+    .join('\n        <hr class="rfc-divider">\n');
+  const index = registry.rfcs
+    .map(
+      (r) => `          <li><a href="#${esc(r.id.toLowerCase())}">${esc(r.id)} — ${esc(r.title)}</a></li>`,
     )
     .join("\n");
   const concepts = registry.concepts
@@ -87,14 +100,15 @@ function render(registry) {
   <section>
     <h2>The registry</h2>
     <p>${esc(registry.governingNote)}</p>
-    <table class="table" >
-      <thead>
-        <tr><th>RFC</th><th>Title</th><th>Tier</th><th>Maturity</th><th>Status</th></tr>
-      </thead>
-      <tbody>
-${rows}
-      </tbody>
-    </table>
+    <nav class="rfc-index" aria-label="RFC index">
+      <p class="rfc-index-label">Index — jump to an RFC</p>
+      <ul>
+${index}
+      </ul>
+    </nav>
+    <div class="rfc-list">
+${cards}
+    </div>
   </section>
 
   <section>

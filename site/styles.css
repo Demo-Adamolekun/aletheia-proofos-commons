@@ -187,6 +187,103 @@ table.evidence td.result { font-weight: 600; white-space: nowrap; }
 }
 .steps > li p { margin-bottom: 6px; }
 
+/* ---- RFC registry (rfcs.html) ----
+   Spacing does the separating work: generous white space between cards,
+   comfortable padding inside them, relaxed line-height for body text.
+   Borders and divider rules only reinforce the gaps. */
+
+.rfc-index {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 16px 20px 10px;
+  margin: 20px 0 4px;
+}
+.rfc-index-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.rfc-index ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+}
+.rfc-index li { margin: 0 0 7px; font-size: 0.95rem; line-height: 1.45; }
+
+.rfc-list { margin: 16px 0 0; }
+
+.rfc-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 26px 28px 24px;
+  overflow: hidden;
+  scroll-margin-top: 20px;
+}
+.rfc-card-head {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  margin: -26px -28px 20px;
+  padding: 16px 28px;
+}
+.rfc-card-head h3 { margin: 0; font-size: 1.2rem; line-height: 1.35; }
+.rfc-num {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.rfc-meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.rfc-meta li {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.rfc-meta-label { font-weight: 700; color: var(--ink); margin-right: 5px; }
+
+.rfc-summary { margin: 0; line-height: 1.75; }
+
+.rfc-substrate {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 16px;
+}
+.rfc-substrate p { margin: 0; font-size: 0.95rem; line-height: 1.7; color: var(--muted); }
+.rfc-substrate .rfc-substrate-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+
+.rfc-divider {
+  border: none;
+  border-top: 2px solid var(--line);
+  margin: 34px 0;
+}
+
 /* ---- Footer ---- */
 
 footer.site-foot {
@@ -208,4 +305,9 @@ footer.site-foot p { margin: 0 0 8px; }
   table.evidence td.result { white-space: normal; }
   nav.main-nav a { display: inline-block; margin: 0 16px 4px 0; }
   .steps > li { padding-left: 40px; }
+  .rfc-index ul { grid-template-columns: 1fr; }
+  .rfc-card { padding: 20px 18px 18px; }
+  .rfc-card-head { margin: -20px -18px 16px; padding: 14px 18px; }
+  .rfc-num { font-size: 1.3rem; }
+  .rfc-divider { margin: 26px 0; }
 }
