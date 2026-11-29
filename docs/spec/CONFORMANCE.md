@@ -33,8 +33,13 @@ were verified with the Python verifier only. The JavaScript verifier was not
 re-run here. The underlying v2 corpus files were verified by both verifiers
 when generated in v19 (see the corpus results above); the Python re-run below
 confirms the Python side again on the copies in this directory. Do not read
-this as a claim that the JavaScript verifier was re-run on 2026-11-29 — it was
-not, because Node.js was not available.
+this as a claim that the JavaScript verifier was re-run on 2026-11-29 — it
+was not, because Node.js was not available.
+
+**Update (2026-11-29, later the same day):** the JavaScript verifier has now
+been re-run on all seven vectors below, on Node.js v22.16.0, and its results
+agree with the Python verifier on every vector — see §3. The follow-up this
+paragraph originally recorded is closed.
 
 ## 2. Vectors in this directory
 
@@ -56,7 +61,7 @@ generation commands are in §4.
 | `spec-authorization-denied.json` | Generated from `spec-positive-01.json` snapshot + policy definition, via `decide()` | Authorization: release denied (approvals removed) | Decision DENY, reason `APPROVAL_MISSING` |
 | `spec-trusted-keys.json` | `evidence/v19/conformance/trusted-keys.json` | Trust anchor for the package vectors above | — |
 
-## 3. Verified results (2026-11-29, Python verifier)
+## 3. Verified results (2026-11-29, Python verifier; JavaScript verifier added later the same day)
 
 Run from the repository root:
 
@@ -87,12 +92,31 @@ binding. The list was still verified by signature, but a swapped list cannot be
 detected for these legacy packages; re-export binds it. Warnings do not make a
 package invalid. See `docs/DATA_MODEL.md` ("Fixed in v22").
 
-**JavaScript verifier:** not re-run on 2026-11-29 (no Node.js in this
-environment). The source corpus files were verified by both verifiers when
-generated; see `evidence/v19/crypto-conformance-js.json` and
-`crypto-conformance-py.json`. Re-running the JavaScript verifier on these
-vectors is an open follow-up, not a blocker for the Python-verified results
-above.
+**JavaScript verifier (re-run 2026-11-29, Node.js v22.16.0):** the five
+package vectors were run with the same commands as above, substituting
+`node verifier/aletheia-verify.mjs` for the Python command. The JavaScript
+verifier agreed with the Python verifier on every vector — same exit code,
+same valid flag, same error count, same warning count (3 per vector, the
+same three warnings), and the same failed checks:
+
+| Vector | Exit | Valid | Errors | Warnings | Failed checks observed |
+|---|---|---|---|---|---|
+| `spec-positive-01.json` | 0 | true | 0 | 3 | — |
+| `spec-positive-02.json` | 0 | true | 0 | 3 | — |
+| `spec-negative-tampered.json` | 1 | false | 2 | 3 | `manifest.coverage`: action revision does not match its manifest hash (modified); `attestation`: the revision has no attesting event in the hash chain |
+| `spec-negative-revoked-key.json` | 1 | false | 9 | 3 | `manifest.signature`, both evaluations, the export receipt, the transparency tree head, three system-chain attestations, and the migration checkpoint all rejected as `KEY_REVOKED_BY_LIST` |
+| `spec-revocation-bad-list.json` | 1 | false | 1 | 3 | `revocation`: embedded revocation list signature invalid: `BAD_SIGNATURE` |
+
+The two derived vectors were also checked with the JavaScript
+implementation's own code (`canonicalize` in `core/canonical.js` and
+`decide` in `core/gate-decision.js` — the modules the JavaScript verifier is
+built on): all four canonicalization cases reproduce byte-identically with
+matching SHA-256 hashes, and `decide()` on the authorization vector returns
+DENY with reason `APPROVAL_MISSING`, with the full check list matching the
+vector's `expected` field exactly; the unmodified baseline snapshot from
+`spec-positive-01.json` decides PERMIT under the JavaScript `decide()` as
+well. Both reference verifiers have therefore now been run on all seven
+vectors in this directory, with identical outcomes.
 
 ## 4. Generation commands (so the derived vectors can be reproduced)
 
@@ -180,8 +204,9 @@ is an execution without a matching PERMIT evaluation.
 
 None at present: every vector listed in §2 was either copied from the existing
 corpus or generated and verified by a real run on 2026-11-29, as recorded above.
-The open follow-up is re-running the JavaScript verifier on the five package
-vectors (needs Node.js 22+); see §3.
+The earlier open follow-up — re-running the JavaScript verifier on the five
+package vectors — was completed on 2026-11-29 (Node.js v22.16.0); see §3. Both
+verifiers have now been run on all seven vectors, with identical outcomes.
 
 ## 7. What a valid result means — and does not mean
 

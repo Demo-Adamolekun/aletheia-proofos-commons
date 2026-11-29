@@ -17,7 +17,7 @@ Complete the questionnaire below — as briefly or as fully as you like — and 
 > enquiries for Aletheia ProofOS Commons, Santa Barbara Legal Clinic.
 > Send the completed questionnaire to this address.
 
-Suggested subject line (once the address is confirmed):
+Suggested subject line:
 
 > Founding pilot partner — Expression of interest — [Organization name]
 

@@ -29,6 +29,13 @@
 #      the only way `seed-demo` may run under NODE_ENV=production.
 #      DEMO ONLY: never apply this overlay to a deployment holding
 #      real data.
+#   4. Postgres published on 127.0.0.1:5432 (localhost only) — the
+#      documented first-run procedure (docs/DEMO_DEPLOYMENT.md §3
+#      step 3) runs psql and `npm run db:migrate` from the host to
+#      create the roles and apply migrations before the app starts,
+#      and the base file publishes no Postgres port, so those steps
+#      could not reach the database. Localhost-only, and demo-only:
+#      a real deployment must not publish its database port.
 #
 # NOT YET VERIFIED: `docker compose up` has never run anywhere (see
 # docs/DEMO_DEPLOYMENT.md §0). This overlay is reviewed, not tested —
@@ -56,3 +63,6 @@ services:
       KEY_SERVICE_URL: "${KEY_SERVICE_URL:?set KEY_SERVICE_URL to http://host.docker.internal:<key-service-port> (see docs/DEMO_DEPLOYMENT.md §3 step 4)}"
       ALETHEIA_ALLOW_DEMO_SEED: "1"
       ALETHEIA_DEMO_PASSWORD: "${ALETHEIA_DEMO_PASSWORD:?set ALETHEIA_DEMO_PASSWORD — the shared password for the four demo accounts}"
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
