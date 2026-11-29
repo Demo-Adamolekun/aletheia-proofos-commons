@@ -366,7 +366,35 @@ jobs:
         # tests/unit/key-service.test.ts, which provisions a real SoftHSM2
         # token (see the same step in the test-unit job).
         run: sudo apt-get update && sudo apt-get install -y softhsm2 opensc
-      - name: Coverage (server/core >=90% line, >=80% branch; client >=80% line)
+      # Client coverage is NOT measured by this job (corrected 2026-11-28,
+      # fix round 6): the step below runs only dist/tests/**/*.test.js
+      # under Node's --experimental-test-coverage, which instruments
+      # server/core code. No Playwright run, no V8 JS-coverage collection,
+      # and no v8-to-istanbul conversion happen here, so the log has no
+      # client section — the old step name ("client >=80% line") overstated
+      # what the job checks and has been removed. Client coverage is
+      # measured LOCALLY ONLY: 87.0% branch on web/src (1,193/1,372;
+      # line 87.2%, 4,497/5,158) from the 10-input V8 merge including
+      # tests/e2e/v22-client-gap5.e2e.mjs
+      # (evidence/v22/coverage/gap10-summary.json, 2026-11-28) — NOT
+      # CI-verified. Do not cite it as a CI result.
+      #
+      # To instrument it in CI (pending, not yet attempted): a dedicated
+      # job (or a second phase of this job) would need (1) the gap5 file
+      # on main (landed 2026-11-28 as commit 6d75f78, after run #24);
+      # (2) a non-minified coverage build of the web bundle WITH its
+      # sourcemap — scripts/build.mjs currently minifies with
+      # sourcemap: false and has no coverage-build mode, so that mode
+      # must be added first; (3) a Postgres service + Playwright
+      # Chromium install; (4) the ten coverage e2e scripts run with
+      # ALETHEIA_E2E_JS_COVERAGE=1 (workflow, client-coverage,
+      # client-matter, client-admin, licensing slice, gap, gap2, gap3,
+      # gap4, gap5); (5) scripts/convert-client-coverage-branch.mjs over
+      # the ten JSON outputs with a >=80% web/src branch gate. None of
+      # that is staged here: it is untested YAML + an unbuilt build mode,
+      # and it must land and go green before any client-coverage claim
+      # is called CI-verified.
+      - name: Coverage (server/core >=90% line, >=80% branch; server only)
         run: |
           npm run build
           node --disable-warning=ExperimentalWarning --experimental-test-coverage \
@@ -695,8 +723,63 @@ jobs:
             curl -fsS http://127.0.0.1:8080/api/health && break || sleep 5
           done
           curl -fsS http://127.0.0.1:8080/api/health
+      - name: Prepare scratch database for the runtime smoke test
+        # The smoke test runs `aletheia init` + `serve` on the runner host
+        # against its own database — NOT the `aletheia` database the
+        # in-Docker deployment already initialised. init is idempotent, so
+        # against `aletheia` it would print "(existing)" and the smoke
+        # test's "(created)" check would fail; and the smoke server's
+        # in-process dispatcher would race the container's dispatcher over
+        # the same rows. Same two-pass roles.sql + db:migrate pattern as
+        # "Bootstrap Postgres roles and migrations" above, but connected
+        # to the scratch database (roles.sql is database-scoped: it uses
+        # current_database()). The smoke step then points
+        # ALETHEIA_POSTGRES_URL at this database with
+        # ALETHEIA_PG_AUTO_MIGRATE=0, so init/serve use the migrated
+        # schema as-is instead of migrating as the app role (no DDL).
+        run: |
+          set -euo pipefail
+          # DROP DATABASE cannot run inside a transaction block, and psql
+          # runs a single -c string as one implicit transaction, so the
+          # drop and the create must be separate invocations (a combined
+          # "-c 'DROP ...; CREATE ...;'" fails with "DROP DATABASE cannot
+          # run inside a transaction block" — verified locally 2026-11-28).
+          psql "postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS aletheia_smoke;"
+          psql "postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432/postgres" -v ON_ERROR_STOP=1 -c "CREATE DATABASE aletheia_smoke;"
+          SUPER="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432/aletheia_smoke"
+          MIGRATOR="postgres://aletheia_migrator:${ALETHEIA_PG_MIGRATOR_PASSWORD}@127.0.0.1:5432/aletheia_smoke"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password="$ALETHEIA_PG_APP_PASSWORD" -v migrator_password="$ALETHEIA_PG_MIGRATOR_PASSWORD" -v auditor_password="$ALETHEIA_PG_AUDITOR_PASSWORD" \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password="$ALETHEIA_PG_APP_PASSWORD" -v migrator_password="$ALETHEIA_PG_MIGRATOR_PASSWORD" -v auditor_password="$ALETHEIA_PG_AUDITOR_PASSWORD" \
+            -f migrations/pg/roles.sql
       - name: Runtime smoke test (layout + release flow, no Docker)
-        run: node scripts/runtime-smoke.mjs
+        # The script builds a sanitised env and passes deployment wiring
+        # through only when it is set (scripts/runtime-smoke.mjs header):
+        # without ALETHEIA_POSTGRES_URL + KEY_SERVICE_URL, `aletheia init`
+        # fails closed at the production gate (run #24: exit 1, and the
+        # script printed no output, so the log showed only the FAIL line).
+        # KEY_SERVICE_URL in $GITHUB_ENV is the host.docker.internal form
+        # for containers; the smoke test runs on the runner host, so use
+        # the 127.0.0.1 form the key-service step recorded as
+        # KEY_SERVICE_HEALTH_URL. KEY_SERVICE_TOKEN / KEY_SERVICE_KEY_ID
+        # are already in the job env from that step. ALETHEIA_PG_AUTO_
+        # MIGRATE=0: the scratch database is pre-migrated above.
+        # ALETHEIA_POSTGRES_BACKUP_URL (migrator role): the script's
+        # step-5 pg_dump must run privileged — pg_dump as the app role
+        # fails closed on the migration-011 RLS policies ("query would
+        # be affected by row-level security policy"), and the app role
+        # cannot turn row_security off. The migrator has permissive
+        # USING (true) policies on those tables.
+        run: |
+          set -euo pipefail
+          export ALETHEIA_POSTGRES_URL="postgres://aletheia_app:${ALETHEIA_PG_APP_PASSWORD}@127.0.0.1:5432/aletheia_smoke"
+          export ALETHEIA_POSTGRES_BACKUP_URL="postgres://aletheia_migrator:${ALETHEIA_PG_MIGRATOR_PASSWORD}@127.0.0.1:5432/aletheia_smoke"
+          export ALETHEIA_PG_AUTO_MIGRATE="0"
+          export KEY_SERVICE_URL="$KEY_SERVICE_HEALTH_URL"
+          node scripts/runtime-smoke.mjs
       - name: Trivy image scan (0 unresolved critical/high)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
