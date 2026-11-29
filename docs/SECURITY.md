@@ -5,25 +5,32 @@
 This is a **development build, NOT production-ready (NO-GO)**. Do not
 deploy it for real client records. Known live defects are listed in
 `docs/LIMITATIONS.md` §2–§3 (audit D1/D2/D4/D5–D8) and in
-`docs/VERIFICATION.md`. Treat this file as the reporting route, not as
-a claim that the software is secure.
+`docs/VERIFICATION.md`. The reporting route is the repository-root
+`SECURITY.md`; this file is the detailed policy, not a claim that the
+software is secure. (Wording aligned with the root `SECURITY.md` on
+2026-11-29: the earlier text here predated publication and pointed
+reporters at a fellowship contact.)
 
 ## Reporting a vulnerability
 
-**Do not open a public issue for a vulnerability.** Email the
-maintainers through the project's published contact (see the repository
-"Security" tab when published; until publication, report through the
-Mozilla Fellowship contact for this project). Include:
+**Do not open a public issue for a vulnerability.** Use the paths in
+the repository-root `SECURITY.md`, in order: (1) GitHub private
+vulnerability reporting (repository **Security** tab → **Report a
+vulnerability**); (2) email demo.adamolekun@gmail.com; (3) fallback —
+a public issue to GitHub user @Demo-Adamolekun asking for a private
+security channel, with no vulnerability details in public. Reports
+are acknowledged within 5 business days. Include:
 
 1. What you did, step by step, against which version/commit (or image
    digest).
 2. What you expected vs what happened, with logs or output.
 3. Whether you believe real data is at risk, and how.
 
-What happens next: the report is acknowledged, reproduced against the
-current tree, triaged against `docs/THREAT_MODEL.md`, fixed (with a
-regression test that fails before the fix and passes after), and
-disclosed with credit once the fix is available. While this project is
+What happens next: the report is acknowledged within 5 business
+days, reproduced against the current tree, triaged against
+`docs/THREAT_MODEL.md`, fixed (with a regression test that fails
+before the fix and passes after), and disclosed with credit once the
+fix is available. While this project is
 pre-release, fixes land as normal commits with a `docs/CHANGELOG.md`
 entry; there is no separate embargo process yet. Do not assume a fix is
 silent — check the changelog.

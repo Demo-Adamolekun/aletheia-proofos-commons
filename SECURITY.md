@@ -3,7 +3,7 @@
 ## Status
 
 This is a **development build, NOT production-ready (NO-GO)**.
-Classification C: development-only / pilot with synthetic data only.
+Classification C (= development-only: pilot use with synthetic data only, not production-ready).
 Do not deploy it for real client records. Known live defects and limits
 are listed in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and
 [`docs/VERIFICATION.md`](docs/VERIFICATION.md). This file is the
@@ -24,12 +24,17 @@ still present in v22.0.0 and report it against v22.0.0.
 **Do not open a public issue, pull request, or discussion for a
 vulnerability.**
 
-Use GitHub's private vulnerability reporting for this repository
-(the repository's **Security** tab → **Report a vulnerability**). If
-private vulnerability reporting is not available on the repository,
-contact the maintainer through the repository's published contact and
-ask for a private channel before sharing details. A dedicated security
-contact email is not yet published; do not guess one.
+Report through one of these paths, in this order:
+
+1. **GitHub private vulnerability reporting** for this repository
+   (the repository's **Security** tab → **Report a vulnerability**).
+2. **Email** demo.adamolekun@gmail.com, if private vulnerability
+   reporting is unavailable or not working.
+3. **Fallback:** if neither path works, contact the maintainer,
+   GitHub user **@Demo-Adamolekun**, by opening a public issue that
+   asks for a private security channel — title it as a security
+   contact request and include **no vulnerability details** in
+   public. Wait for the private channel before sharing details.
 
 Include in your report:
 
@@ -39,10 +44,15 @@ Include in your report:
    no real data anywhere in this project — if you find a deployment
    holding real client data, say so; it is not an authorised deployment.)
 
-What happens next: the report is acknowledged, reproduced against the
-current tree, triaged against [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md),
-fixed (with a regression test that fails before the fix and passes
-after), and disclosed with credit once the fix is available. While this
+What happens next: the report is **acknowledged within 5 business
+days** (acknowledgment, not a fix — this project is maintained by a
+one-person clinic). If you have not received an acknowledgment within
+5 business days, escalate via the fallback contact (path 3 above) —
+again, with no vulnerability details in public. After acknowledgment
+the report is reproduced against the current tree, triaged against
+[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), fixed (with a
+regression test that fails before the fix and passes after), and
+disclosed with credit once the fix is available. While this
 project is pre-release, fixes land as normal commits with a
 [`docs/CHANGELOG.md`](docs/CHANGELOG.md) entry; there is no separate
 embargo process yet. Do not assume a fix is silent — check the changelog.

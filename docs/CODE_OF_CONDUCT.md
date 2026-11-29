@@ -25,7 +25,9 @@ This code of conduct protects both.
   disability, religion, or veteran status.
 - **Disagree in the open.** If a design decision is contested, the
   discussion happens where the record is (the PR or the ADR), not in
-  a side channel.
+  a side channel — except where confidentiality is required by the
+  subject matter (for example personnel matters or accommodation
+  requests).
 
 ## Unacceptable behaviour
 
@@ -39,14 +41,25 @@ verification story being true.
 
 ## Enforcement
 
-Violations can be reported to the maintainers through the project's
-published contact (see the repository "Security" tab when published;
-until then, the Mozilla Fellowship contact for this project). Reports
-are handled confidentially. Consequences range from a warning to a
-temporary or permanent ban from the project, depending on severity and
-history. Maintainers who violate this code are held to the same
-standard; if the report concerns a maintainer, it goes to the other
-maintainers or the fellowship contact.
+Violations can be reported to the project's maintainer: Damon /
+Ademola Adamolekun, GitHub **@Demo-Adamolekun**, email
+demo.adamolekun@gmail.com (the same published contacts as in
+`SECURITY.md`). Reports are acknowledged within 7 days; if you have
+not received an acknowledgment within 7 days, re-send via the other
+published route (email if you used GitHub, GitHub if you used email).
+Reports are handled confidentially. Consequences range from a warning
+to a temporary or permanent ban from the project, depending on
+severity and history.
+
+This project currently has **one maintainer**. The maintainer is held
+to the same standard as every other participant — but a report
+concerning the maintainer himself cannot be reviewed by another
+maintainer, because there is not one yet, and no independent conduct
+contact exists for this project today. Such a report goes to the same
+published contact above and is acknowledged on the same 7-day SLA.
+An independent conduct contact will be named publicly in this file
+when the project takes on its first pilot partner or an additional
+maintainer, whichever comes first.
 
 ## Scope
 

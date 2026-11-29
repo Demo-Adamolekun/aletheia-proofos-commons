@@ -8,9 +8,9 @@ It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/a
 
 > **Status — read this first.**
 >
-> **Development build. Classification C: development-only / pilot with synthetic data only. NOT production-ready (NO-GO).**
+> **Development build. Classification C (= development-only: pilot use with synthetic data only, not production-ready — NO-GO for production).**
 >
-> Weighted assessment score **8.39 / 10** (the project's own weighted framework in [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) — not an independent certification). GitHub CI has gone fully green four times (runs #31 and #37, both 10/10, and runs #52 and #54, both 11/11, 29 November 2026); run #54 is fully green on the current head, which includes the transformation-audit P1 fixes and the fixes for run #53's two failures. Client coverage is CI-verified at or above its 80% branch gate (runs #52 and #54; the exact CI percentage was not read from the logs — the locally measured figure is 86.9% branch). But `docker compose up` has **never run anywhere**, and no independent penetration test, screen-reader audit, or auth/crypto review has been done. Do not put real client data in this software. The full gate is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the honest limits are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+> Weighted assessment score **8.39 / 10** (the project's own weighted framework in [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) — not an independent certification). GitHub CI has gone fully green seven times (runs #31 and #37, both 10/10, and runs #52, #54, #56, #64 and #65, all 11/11, 29 November 2026); run #65 is fully green on a head that includes the transformation-audit P1 fixes, the fixes for run #53's two failures, the JS-verifier conformance record, the RFC series (RFC-001 to RFC-031), and the generated RFC registry served by the app and the site. Client coverage is CI-verified at or above its 80% branch gate (runs #52 and #54; the exact CI percentage was not read from the logs — the locally measured figure is 86.9% branch). The base compose stack runs in the CI Docker job on every run; the demo overlay (`deploy/docker-compose.demo.yml`) and `docker compose up` on a normal host have still **never run**, and no independent penetration test, screen-reader audit, or auth/crypto review has been done. Do not put real client data in this software. The full gate is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the honest limits are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## The problem
 
@@ -26,16 +26,30 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[Advisor<br/>template or AI] -- "recommends only<br/>(advisoryOnly)" --> G
-    G[Release gate<br/>Proof Spine] -- "checks approvals,<br/>evidence, policy<br/>in one transaction" --> D{Authorized?}
-    D -- "yes" --> S[Signed matter-event chain<br/>+ evidence package]
-    D -- "no" --> R[Denial recorded<br/>with reasons]
-    S --> V[Independent verifiers<br/>JavaScript + Python, offline]
-    V -- "valid / invalid" --> O[Anyone, anywhere<br/>no server needed]
+flowchart TD
+    ADV[Advisor — template or AI<br/>recommends only, advisoryOnly] --> ACT[Protected action]
+    ACT --> DRAFT[draft]
+    DRAFT --> EP[evidence_pending]
+    EP --> EV[evaluation_pending]
+    EV --> GATE[Release gate — Proof Spine<br/>checks approvals, consent,<br/>redaction, policy]
+    GATE -- PERMIT --> AUTH[authorized]
+    GATE -- DENY --> DEN[denied — terminal]
+    AUTH --> EXG[executing]
+    EXG --> EXD[executed]
+    EXD --> REL[released]
+    REL --> VER[verified — terminal]
+    EV -.-> REV[revoked — terminal]
+    AUTH -.-> REV
+    EXG -.-> FAI[failed — terminal]
+    REL --> PKG[Signed evidence package<br/>bound to the signed revocation list]
+    REC[Five signed Proof Spine records<br/>ReleaseGateEvaluation · ExportReceipt<br/>ReplayVerification · MatterLedgerRecord<br/>VerificationManifest] -.-> PKG
+    PKG --> VJS[JavaScript verifier — offline]
+    PKG --> VPY[Python verifier — offline, independent]
+    VJS --> ANY[Anyone can verify<br/>no server needed]
+    VPY --> ANY
 ```
 
-The five Proof Spine records — matters, events, approvals, evidence references, and receipts — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
+The diagram shows the implemented 11-state authorization state machine (`src/server/proofspine/authorization.ts`): the happy path runs draft → evidence_pending → evaluation_pending → authorized → executing → executed → released → verified, with denied, failed, revoked, and verified as terminal states and no edge from any unauthorized state to executing or beyond. The five signed Proof Spine records — **ReleaseGateEvaluation, ExportReceipt, ReplayVerification, MatterLedgerRecord, and VerificationManifest** — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); supporting records (approvals, consents, revocations, redaction reviews) are canonical JSON bound into the signed records by hash. The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
 
 ## What v22 can do
 
@@ -43,7 +57,7 @@ The five Proof Spine records — matters, events, approvals, evidence references
 - **Signed evidence, verifiable offline.** Evidence format v2 with signed manifests, revocation-list binding, signed matter and system event chains, an RFC 9162-style transparency log, and two independent verifiers (JavaScript and Python) that agree exactly on what passes and what fails.
 - **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
 - **A working demo, on synthetic data only.** A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
-- **83 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
+- **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
 
 ## Try it yourself — reproducible demo
 
@@ -110,9 +124,9 @@ All figures below are from [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) (29 
 
 | Check | Result | Status |
 | --- | --- | --- |
-| Weighted assessment (11 dimensions) | **8.39 / 10** (v21: 7.53) | Project's own framework; no dimension scored 10/10 |
 | Classification | **C — development-only / pilot, synthetic data only** | **NO-GO for production** |
-| GitHub CI ([Actions](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions)) | Runs **#31/#37 10/10 and #52/#54 11/11 green** (29 Nov 2026); #54 on the current head | Four fully green runs; the #47 (10/11) and #53 (9/11) failures and their fixes are recorded in [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
+| GitHub CI ([Actions](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions)) | Runs **#31/#37 10/10 and #52/#54/#56/#64/#65 11/11 green** (29 Nov 2026) | Seven fully green runs; the #47 (10/11) and #53 (9/11) failures and their fixes are recorded in [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
+| Weighted assessment (11 dimensions) | **8.39 / 10** (v21: 7.53) | Project's own framework; no dimension scored 10/10 |
 | Full test suite (PostgreSQL) | **583 pass / 0 fail / 2 skipped** of 585 | Post-P1-fix local suite, 29 Nov 2026; the 27 Nov 2026 baseline was 573 pass / 0 fail / 1 skipped of 574, with the 20-repeat run closed 28 Nov 2026, 20/20 clean |
 | Mutation testing | **55/55 mutants killed (100%)** | CI run #24; run #53 killed 54/55 (one survivor — an absolute-timing-budget artifact, fixed in commit `c68c7652`); run #54's Mutation job passed, and the script exits non-zero unless every applied mutant is killed |
 | Server coverage | **95.15% line / 85.11% branch** | Passes the 90% / 80% targets |
@@ -141,7 +155,7 @@ Release **v22.0.0** is published at <https://github.com/Demo-Adamolekun/aletheia
 
 We are looking for **three founding pilot partners** — small legal-aid, nonprofit, or public-interest organisations that make consequential decisions and want to be able to prove them.
 
-A pilot means: evaluating the software on **synthetic data only**, with your own staff walking the demo scenarios, and telling us honestly where the model breaks. It does not mean putting real client records in the system, and it does not mean a production deployment. What you get is early access to the evaluation, direct input into what gets built next, and public acknowledgement only if you want it.
+A pilot means: evaluating the software on **synthetic data only**, with your own staff walking the demo scenarios, and telling us honestly where the model breaks. In practice, that looks like this: your staff run the demo on a machine you control, work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail. It does not mean putting real client records in the system, and it does not mean a production deployment. What you get is early access to the evaluation, direct input into what gets built next, and public acknowledgement only if you want it.
 
 If that sounds like your organisation, start with the [pilot partners page](https://demo-adamolekun.github.io/aletheia-proofos-commons/partners.html) — or go straight to the [reviewer fast path](docs/REVIEWER_FAST_PATH.md) and check the software yourself first. There are no pilot partners yet; the first three organisations to complete an evaluation become the founding partners.
 
@@ -162,6 +176,7 @@ PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database 
 - **Researchers:** [`docs/ROADMAP.md`](docs/ROADMAP.md) (12-month research plan, every item labelled Guaranteed or Aspirational — nothing here promises production-readiness by a date), [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md), and the baseline audit [`docs/V21_BASELINE_AUDIT.md`](docs/V21_BASELINE_AUDIT.md).
 - **Security reviewers:** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), [`docs/SECURITY_REVIEW_PACK.md`](docs/SECURITY_REVIEW_PACK.md), and the human-gate packs in [`docs/human-gates/`](docs/human-gates/).
 - **Version history:** [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md) — the lineage from V1 to v22, with the verified numbers and the limits each version's own report stated.
+- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 31 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html).
 
 Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal verification of critical flows, and "trustless" operation. Propose them as research, not as shipped claims.
 
