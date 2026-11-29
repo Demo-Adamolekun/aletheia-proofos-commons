@@ -232,12 +232,13 @@
    "causes": [
     "D6: \u00a79 idempotency / cross-action tests and multiprocess test logged the same caseworker in twice; second login revokes the first session -> 401 on execute",
     "v22 migration 011 FK blocks the dispatcher recheck test's DELETE (23503), masked by a 23505 duplicate-key error in finally",
-    "SIGNED_IN_FUTURE: PG chain checker verified attestations against the wall clock; harness manual clock +3600s made a legitimate approval attestation 'in the future' -> 503 MATTER_EVENT_BAD_SIGNATURE"
+    "D31 (SIGNED_IN_FUTURE / chain-clock, HIGH): PG chain checker verified attestations against the wall clock; harness manual clock +3600s made a legitimate approval attestation 'in the future' -> 503 MATTER_EVENT_BAD_SIGNATURE"
    ],
    "fix": "test-side fixes (caseworker2 / cw2@test.invalid; drop/re-add FK around DELETE); source fix in BOTH chain checkers (events.ts verifyAuthenticatedChain and events-pg.ts requireAuthenticatedChainPg): verify each attestation as of its event's own occurredAt; corrected signing.ts doc comment (the future check applies by default; there is no opt-out, only { nowIso })",
    "id": "V-3",
    "status": "fixed; final full suite 574/574 executed green",
-   "title": "Full suite: 5 failures on Postgres"
+   "title": "Full suite: 5 failures on Postgres",
+   "defect_id": "D31"
   }
  ],
  "document": "BUILD_VALIDATION.json",

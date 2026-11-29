@@ -34,6 +34,9 @@ omission; **D8** consent-revoke authorship; **D9** client coverage 65.8%
 branch vs 80%; **D10** compose never ran / main Dockerfile never built.
 Agent C added **D11** (admin e2e: TOTP still enabled at sign-in → 401
 MFA_REQUIRED) and **D15** (seed-demo had no production guard).
+The validator added **D31** (see §3.3) — the next free ID in the baseline
+series D1–D30 — for the SIGNED_IN_FUTURE / chain-clock defect found in the
+v22 tree as delivered.
 
 ## 3. Defects found by the validator in the v22 tree as delivered
 
@@ -65,8 +68,9 @@ its own checks. The validator found and fixed the following (details in
      test's DELETE (23503); the test's `finally` re-INSERT then threw 23505
      duplicate key, masking the real error. Test-side fix (drop/re-add the FK
      around the DELETE).
-   - Review-findings §3 "a rejection stands until withdrawn" (1): **a real v22
-     source defect.** `verifyEnvelope` rejects signatures >5 min in the future
+   - Review-findings §3 "a rejection stands until withdrawn" (1): **D31 —
+     SIGNED_IN_FUTURE / chain-clock (HIGH, a real v22 source defect).**
+     `verifyEnvelope` rejects signatures >5 min in the future
      against the wall clock by default — contrary to Agent B's notes ("without
      a clock the check is skipped"). The PG release path
      (`requireAuthenticatedChainPg`, events-pg.ts — a duplicate of the events.ts
@@ -90,6 +94,7 @@ its own checks. The validator found and fixed the following (details in
 |---|---|---|
 | D1 | Revocation-list staleness now fails closed (stale list rejects, not downgrades) | PG suite green; verifier demo (see §5) |
 | D2 | verify-chains now checks attestations (fully recomputed tampered chain fails) | CLI test ok 51, "FIXED-IN-v22, D2" |
+| D31 | Chain-clock: each attestation now verified as of its event's own `occurredAt`, in both chain checkers (events.ts and events-pg.ts); signing.ts doc comment corrected | Full suite on Postgres green (574/574, §5); the §3.3 review-findings test that failed with 503 MATTER_EVENT_BAD_SIGNATURE now passes |
 | D4 | TOTP envelopes owner-bound | Auth-adversarial suites pass (Agent B); PG suite green |
 | D5 | Step-up gaps closed | Auth-adversarial suites pass (Agent B); PG suite green |
 | D6 | Login revokes prior sessions | §9 / multiprocess tests now pass *because* the revocation is real (tests had to use a second user) |
@@ -137,7 +142,7 @@ category has material unresolved deficiencies (see §7).
 | Architecture | 8.0 | 8.5 | State machine + PG persistence + tenant foundation; residual: two duplicated chain checkers (events.ts / events-pg.ts) can diverge again |
 | Code quality | 8.0 | 8.5 | Typecheck + lint green after validator fixes; residual: the 30-error typecheck failure and the missing cli.ts import shipped in the delivered tree |
 | Authorization + security | 7.0 | 8.5 | D1/D2/D4–D8 fixed and executed on PG; residual: dispatcher TOCTOU narrowed not closed; RLS not FORCE; legacy unbound revocation lists; pre-v22 TOTP envelopes unbound until re-enrollment |
-| Crypto + verification | 7.0 | 8.5 | Verifier demo executed, both verifiers agree; chain-clock fix; residual: human crypto review pending; legacy unbound revocation lists warn |
+| Crypto + verification | 7.0 | 8.5 | Verifier demo executed, both verifiers agree; D31 chain-clock fix; residual: human crypto review pending; legacy unbound revocation lists warn |
 | Functional completeness | 8.0 | 8.5 | Licensing category + seed-demo guard; residual: template advisor has no licensing text; `released`/`verified` states not wired end-to-end |
 | Deployment | 7.0 | 8.0 | Main Dockerfile built via Podman (image `aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB); Trivy freshly scanned the built image (49 CRITICAL/HIGH, see `docs/TRIVY_EXCEPTIONS.md`); ZAP baseline ran; residual: `docker compose up` never ran; `docker build` kernel-blocked in this VM |
 | Testing | 8.0 | 8.5 | Full suite 574/574 executed green on PG; mutation re-run 55/55 killed; server coverage re-run (Node 95.15%/85.11%, c8 95.4%/83.6%); 20-repeat closed 20/20 clean; residual: client coverage 75.0% branch vs 80% (D9 open); Playwright e2e NOT RUN |
@@ -187,6 +192,6 @@ category has material unresolved deficiencies (see §7).
 
 A, B, C, D, E, F, G, I, J enforced — now with the PG paths executed (full suite
 green on Postgres, including the dispatcher, execution-pg, and roles tests).
-H partial (unchanged). The SIGNED_IN_FUTURE / chain-clock issue (§3.3) was a
-validator-found defect in the v22 tree, not an invariant violation in the
-final tree.
+H partial (unchanged). **D31** — the SIGNED_IN_FUTURE / chain-clock issue
+(§3.3) — was a validator-found defect in the v22 tree, not an invariant
+violation in the final tree. It is fixed in v22 (see §4, D31).
