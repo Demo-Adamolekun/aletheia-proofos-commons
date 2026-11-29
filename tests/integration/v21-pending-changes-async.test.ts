@@ -332,3 +332,47 @@ test("HTTP: request and approve a policy version and an account through the rout
     await env.close();
   }
 });
+
+// Empty-reason decide, pinned strictly (added 2026-11-29, run-#47 gap4
+// investigation). There are exactly three empty-reason behaviours, and no
+// other message exists anywhere in the repo for this path:
+//   * UI (web/src/pages/Admin.tsx decide guard): an empty/blank
+//     window.prompt result returns early — no request is sent, no error
+//     is shown, the change simply stays pending. That is the behaviour
+//     the client e2e scripts assert (gap G5 / gap4 G5 / admin key
+//     rotation dismiss).
+//   * HTTP with reason present but empty/blank: the route schema
+//     (v.string({ min: 1 }) in src/server/http/validate.ts, applied by
+//     src/server/routes.ts) trims and rejects it — 400 VALIDATION_FAILED
+//     with the exact message asserted below.
+//   * HTTP with reason omitted: the schema marks reason optional, so
+//     the decide proceeds (decisionReason is stored as null). Existing
+//     suites already rely on this (e.g. identity-v19 approves with {}).
+// Neither 'Please enter a prompt before approving.' nor 'Missing prompt
+// for this step' is produced by any code path in this repo.
+test("HTTP: an empty-string reason on decide is a strict 400; an omitted reason is allowed", async () => {
+  const env = await startTestEnv();
+  try {
+    const admin = await env.as("admin");
+    const admin2 = await env.as("admin2");
+    const def = { ...defaultPolicyDefinition(), name: "Standard release policy v2" };
+    const create = await admin.post("/api/admin/policies/release-policy/versions", { definition: def });
+    assert.equal(create.status, 202, create.text);
+    const pendingId = String(create.body.pendingChange.id);
+    const empty = await admin2.post(`/api/admin/pending-changes/${pendingId}/approve`, { reason: "" });
+    assert.equal(empty.status, 400, empty.text);
+    assert.equal(empty.body.error.code, "VALIDATION_FAILED");
+    assert.equal(empty.body.error.message, "body.reason: must be at least 1 characters");
+    const blankReject = await admin2.post(`/api/admin/pending-changes/${pendingId}/reject`, { reason: "   " });
+    assert.equal(blankReject.status, 400, blankReject.text);
+    assert.equal(blankReject.body.error.code, "VALIDATION_FAILED");
+    assert.equal(blankReject.body.error.message, "body.reason: must be at least 1 characters");
+    const still = await admin.get(`/api/admin/pending-changes/${pendingId}`);
+    assert.equal(still.body.pendingChange.status, "pending", "a 400 decide must leave the change pending");
+    const omitted = await admin2.post(`/api/admin/pending-changes/${pendingId}/approve`, {});
+    assert.equal(omitted.status, 200, omitted.text);
+    assert.equal(omitted.body.pendingChange.status, "applied");
+  } finally {
+    await env.close();
+  }
+});

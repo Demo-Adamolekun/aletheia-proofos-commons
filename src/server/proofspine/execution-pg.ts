@@ -30,7 +30,7 @@ import type { KeyStore } from "../crypto/keystore.js";
 import type { ContentKek } from "../crypto/envelope.js";
 import { recordHash } from "../crypto/hash.js";
 import { appendEventPg } from "./events-pg.js";
-import { buildSnapshotPg } from "./snapshot-pg.js";
+import { buildSnapshotPg, resolveActionTenantContextPg } from "./snapshot-pg.js";
 import { deriveAuthorizationFromGateEvaluation } from "./authorization.js";
 import { insertAuthorizationPg, transitionAuthorizationRowPg } from "./authorization-pg.js";
 import { persistEvaluationPg, type PgPersistDeps } from "./records-pg.js";
@@ -90,6 +90,12 @@ export async function executeProtectedActionPg(deps: PgGateDeps, req: PgExecuteR
       }
       return { ...(JSON.parse(prior.response_json) as PgExecuteResponse), idempotentReplay: true };
     }
+
+    // P1-1: resolve the action's tenant from the requester's memberships
+    // and set the RLS context BEFORE this lock query — actions/matters
+    // are RLS-filtered, so under the app role a non-default tenant's row
+    // is invisible (and this 404s) until the context names its tenant.
+    await resolveActionTenantContextPg(client, req.requesterId, req.actionId);
 
     // Serialize contenders on the action row first. Under SERIALIZABLE a
     // contender that loses the race gets 40001 here and retries through

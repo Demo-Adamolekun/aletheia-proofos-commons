@@ -45,7 +45,9 @@ import { executeProtectedActionAsync, previewGateAsync } from "./proofspine/exec
 import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync } from "./proofspine/jobs.js";
 import { replayEvaluationAsync } from "./proofspine/replay.js";
 import { finalizeMatterAsync } from "./proofspine/ledger.js";
-import { buildEvidencePackageAsync } from "./proofspine/export.js";
+import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
+import { currentRevocationList } from "./crypto/revocation.js";
+import { publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
 import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { canonicalize } from "../../core/canonical.js";
@@ -982,7 +984,14 @@ export function buildRouter(): Router {
       const mode = ctx.url.searchParams.get("mode") ?? "full";
       if (mode !== "full" && mode !== "hashes-only") throw badRequest("INVALID_MODE", "mode must be full or hashes-only.");
       const matterId = String(ctx.params["matterId"]);
-      const pkg = await buildEvidencePackageAsync(ctx.app, matterId, mode, ctx.user.id);
+      // v2 export (P1-2): the endpoint serves the v2 format — the v1 builder
+      // runs only as the internal first stage inside buildEvidencePackageV2.
+      // The institution's current signed revocation list (built from the
+      // signing keystore's revoked keys, signed by the active key) is passed
+      // explicitly so the v2 manifest binds it via revocationListHash (D1):
+      // a swapped or stale list is then rejected by both verifiers.
+      const revocationList = currentRevocationList(ctx.app.keystore, ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
+      const pkg = await buildEvidencePackageV2(ctx.app, matterId, mode, ctx.user.id, { revocationList });
       const reference = String((pkg.manifest.payload as { matterReference: string }).matterReference);
       return {
         raw: {
@@ -1239,7 +1248,14 @@ export function buildRouter(): Router {
     path: "/api/keys/trusted",
     access: "session",
     handler: (ctx: Ctx) => {
-      const keyset = ctx.app.keystore.trustedKeys(ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
+      // Published set must cover the EVENT keystore too (v2 packages carry
+      // the event-signed system chain) — see publishedTrustedKeys in
+      // crypto/keystore.ts; the CLI publisher in cli.ts does the same.
+      // Event keys: the file keystore bound to the store, else the Postgres
+      // gate's signer (key-service deployments, where store.eventKeys is
+      // null and the gate holds the keys), else release keys only.
+      const eventKeys = ctx.app.store.eventKeys ?? ctx.app.pgGate?.keys.eventKeys ?? null;
+      const keyset = publishedTrustedKeys(ctx.app.keystore, eventKeys, ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
       if (ctx.url.searchParams.get("download") === "1") {
         return { raw: { contentType: "application/json; charset=utf-8", data: `${JSON.stringify(keyset, null, 2)}\n`, filename: "aletheia-trusted-keys.json" } };
       }

@@ -71,6 +71,31 @@ export function signRevocationList(
   return { format: REVOCATION_LIST_FORMAT, issuer: input.issuer, issuedAt: input.issuedAt, entries: input.entries, signature: envelope.signature };
 }
 
+/**
+ * The institution's CURRENT signed revocation list, built from the keystore
+ * that signs evidence: every key whose metadata status is "revoked" (the
+ * state the CLI and the two-person key/revoke flow write via
+ * KeyStore.revoke) becomes an entry, and the list is signed by the current
+ * active key — the same construction the key service uses for its list
+ * (key-service.ts signList) and the tests use via signRevocationList.
+ * An empty list is a valid signed statement that nothing is revoked.
+ * This is the list the v2 evidence export embeds and binds into its
+ * manifest (export-v2.ts, revocationListHash): building it at export time
+ * means a revocation recorded after startup is reflected in the next
+ * export, not a stale snapshot.
+ */
+export function currentRevocationList(
+  keystore: Pick<KeyStore, "sign" | "activeKeyId" | "list">,
+  issuer: string,
+  issuedAt: string,
+): RevocationList {
+  const entries: RevocationEntry[] = keystore
+    .list()
+    .filter((k) => k.status === "revoked")
+    .map((k) => ({ keyId: k.keyId, revokedAt: k.revokedAt ?? k.validUntil ?? issuedAt, reason: k.revocationReason ?? "revoked" }));
+  return signRevocationList(keystore, { issuer, issuedAt, entries });
+}
+
 /** Verify a revocation list's own signature against trusted keys. */
 export function verifyRevocationListSignature(
   list: RevocationList,

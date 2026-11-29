@@ -262,3 +262,31 @@ export class KeyStore {
     return { format: "aletheia.trusted-keys/v1", issuer, generatedAt: nowIso, keys: this.list() };
   }
 }
+
+/**
+ * The PUBLISHED trusted-keys set: the release keystore's keys plus the
+ * matter-event keystore's keys, deduped by keyId (release keys first,
+ * event keys appended if absent — the convention of
+ * tests/integration/system-events.test.ts). V2 evidence packages carry the
+ * system/matter-event chain, whose attestations are signed by the separate
+ * EVENT keystore; a published set without those keys makes every v2 export
+ * fail downstream verification with UNTRUSTED_OR_UNKNOWN_KEY. Both
+ * publishers (GET /api/keys/trusted in routes.ts and `aletheia keys
+ * export-trusted` in cli.ts) must use this helper — see each call site.
+ * `eventKeys` is anything with list() (a KeyStore, or a key-service
+ * AsyncSigner whose list() returns its cached keys — callers must
+ * populate that cache with listAsync() first, as pg-gate.ts and the CLI
+ * export do); null/undefined (no separate event keys reachable) exports
+ * the release keys only, as before.
+ */
+export function publishedTrustedKeys(
+  release: KeyStore,
+  eventKeys: { list(): KeyMetadata[] } | null | undefined,
+  issuer: string,
+  nowIso: string,
+): TrustedKeySet {
+  const set = release.trustedKeys(issuer, nowIso);
+  if (!eventKeys) return set;
+  for (const k of eventKeys.list()) if (!set.keys.some((x) => x.keyId === k.keyId)) set.keys.push(k);
+  return set;
+}

@@ -43,6 +43,12 @@ export class FileTransport implements Transport {
  * POSTs each delivery as JSON. Headers: Idempotency-Key, and X-Aletheia-Signature (HMAC-SHA256 of
  * the body, hex) when a webhook secret is configured.
  *
+ * This transport has no deduplication of its own, so webhook delivery is at-least-once: a retry
+ * POSTs the same delivery again. The Idempotency-Key is the delivery's stable key — the same
+ * value on every attempt for that delivery — so a receiver that honours the header can discard
+ * the duplicate. A receiver that ignores the header will process a retry twice. (FileTransport
+ * above is the transport that guarantees exactly-once, by deduping on the key itself.)
+ *
  * HMAC is used here because it is the right tool for this job: authenticating Aletheia to one
  * receiver that shares the secret. It is not used for evidence that third parties must verify;
  * that is what Ed25519 is for (docs/CRYPTOGRAPHY.md §2).

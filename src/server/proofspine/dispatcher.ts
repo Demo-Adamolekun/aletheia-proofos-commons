@@ -94,7 +94,9 @@ export class Dispatcher {
       );
       if (!row) return null;
       if (row.status === "claimed") {
-        // The previous worker may have crashed mid-send. Deliveries are idempotent, so retry.
+        // The previous worker may have crashed mid-send. Retry is safe for the file transport
+        // (it dedupes by idempotency key) and for webhook receivers that honour the stable
+        // Idempotency-Key; a webhook receiver that ignores the header can process a retry twice.
         await tx.run("UPDATE executions SET status = 'pending_dispatch', updated_at = ? WHERE id = ? AND status = 'dispatching'", nowIso, row.execution_id);
       }
       const lease = new Date(now.getTime() + leaseSeconds(app.config.webhookTimeoutMs) * 1000).toISOString();
@@ -135,7 +137,53 @@ export class Dispatcher {
     for (;;) {
       const claimed = await this.claimNext();
       if (!claimed) break;
-      await this.process(claimed);
+      // A throw after the claim (the dispatch recheck, the payload
+      // integrity check, or the receipt transaction failing — e.g. the
+      // signing key becoming unavailable mid-attempt) must NOT strand the
+      // row behind its lease: re-queue it with the same bounded backoff as
+      // a failed send and restore the execution to pending_dispatch, so
+      // the next attempt's dispatch recheck can run. This mirrors the
+      // Postgres dispatcher's post-claim handling (runPgOutbox in
+      // dispatcher-pg.ts, the run #32 fix); only the process call is
+      // wrapped — a claim-transaction throw rolls back with no lease
+      // held, so there is nothing to release. A retry after an
+      // unconfirmed send carries the same idempotency key, which is what
+      // the file transport dedupes on.
+      try {
+        await this.process(claimed);
+      } catch (error) {
+        const failedAt = this.app.clock.now().toISOString();
+        const message = error instanceof Error ? error.message : String(error);
+        const backoffSeconds = Math.min(300, 2 ** claimed.attempts);
+        const next = new Date(new Date(failedAt).getTime() + backoffSeconds * 1000).toISOString();
+        try {
+          await this.app.store.transaction(async (tx) => {
+            await tx.run(
+              "UPDATE executions SET status = 'pending_dispatch', updated_at = ? WHERE id = ? AND status = 'dispatching'",
+              failedAt,
+              claimed.execution_id,
+            );
+            await tx.run(
+              "UPDATE outbox SET status = 'pending', lease_owner = NULL, next_attempt_at = ?, last_error = ?, updated_at = ? WHERE id = ?",
+              next,
+              message,
+              failedAt,
+              claimed.id,
+            );
+          });
+        } catch (releaseError) {
+          this.app.log.error("sqlite outbox release failed; message stuck until lease expiry", {
+            outboxId: claimed.id,
+            error: releaseError instanceof Error ? releaseError.message : String(releaseError),
+          });
+        }
+        this.app.log.error("sqlite outbox attempt failed; message re-queued", {
+          outboxId: claimed.id,
+          executionId: claimed.execution_id,
+          attempt: claimed.attempts,
+          error: message,
+        });
+      }
       processed += 1;
     }
     return processed;

@@ -20,14 +20,14 @@
 // process listings). Supply them through ALETHEIA_ADMIN_PASSWORD / ALETHEIA_NEW_USER_PASSWORD /
 // ALETHEIA_DEMO_PASSWORD, or let the CLI generate one and print it once.
 
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { loadConfig, type AppConfig } from "./config.js";
 import { join } from "node:path";
 import { initializeDeploymentAsync, openAppAsync, packageRoot } from "./app.js";
 import { appendEventStore, openStore, PostgresStore } from "./db/store.js";
 import { migratePostgres } from "./db/postgres.js";
-import { KeyStore } from "./crypto/keystore.js";
+import { KeyStore, publishedTrustedKeys, type KeyMetadata } from "./crypto/keystore.js";
 import { jsonLogger } from "./context.js";
 import { listEventsAsync, listScopesAsync, resolveAsyncEventSigner, SYSTEM_SCOPE, verifyAuthenticatedChain, type EventAttestation } from "./events.js";
 import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
@@ -123,7 +123,39 @@ async function main(argv: string[]): Promise<number> {
       }
       if (sub === "export-trusted") {
         const out = arg(rest, "--out");
-        const data = `${JSON.stringify(ks.trustedKeys(config.institutionName, now), null, 2)}\n`;
+        // Published set must cover the EVENT keystore too (v2 packages
+        // carry the event-signed system chain) — see publishedTrustedKeys
+        // in crypto/keystore.ts; GET /api/keys/trusted in routes.ts does
+        // the same. The file event keystore sits beside the release one
+        // (keyDir/matter-events, as in rotate/revoke below); open it for
+        // administration only when it exists — never initialize it here
+        // (export is read-only).
+        const eventDir = join(config.keyDir, "matter-events");
+        const eventKs = existsSync(join(eventDir, "keyset.json")) ? KeyStore.openForAdministration(eventDir, config.keyPassphrase) : null;
+        // Key-service deployment (KEY_SERVICE_URL set): there is NO file
+        // matter-events keystore — the SYSTEM chain is signed by the key
+        // service (app.ts hands its signer to the gate), so a trusted set
+        // built from the file keystores alone leaves every v2 package's
+        // system-chain attestations UNTRUSTED_OR_UNKNOWN_KEY downstream.
+        // Resolve the signer exactly as rotate/revoke below do
+        // (resolveAsyncEventSigner fails closed when the service is
+        // configured but does not answer, and signerFromEnv fails closed
+        // when its token/keyId are missing) and merge its PUBLIC keys,
+        // read-only: listAsync() is GET /keys only — no private material
+        // is ever requested. listAsync() is required, not list():
+        // KeyServiceSigner.list() returns a cache that initialize() does
+        // not populate, so it would silently contribute zero keys. A
+        // listAsync() failure propagates and the export fails loudly
+        // rather than publishing an incomplete trusted set. With no key
+        // service configured, resolveAsyncEventSigner returns null and
+        // the export is exactly the file keystores, as before.
+        const asyncSigner = await resolveAsyncEventSigner();
+        const serviceKeys = asyncSigner ? await asyncSigner.listAsync() : null;
+        const eventLists: KeyMetadata[][] = [];
+        if (eventKs) eventLists.push(eventKs.list());
+        if (serviceKeys) eventLists.push(serviceKeys);
+        const eventKeys = eventLists.length > 0 ? { list: (): KeyMetadata[] => eventLists.flat() } : null;
+        const data = `${JSON.stringify(publishedTrustedKeys(ks, eventKeys, config.institutionName, now), null, 2)}\n`;
         if (out) {
           writeFileSync(out, data);
           console.log(`Wrote ${out}`);

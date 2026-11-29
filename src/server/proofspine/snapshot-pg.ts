@@ -124,12 +124,60 @@ export interface BuiltSnapshotPg {
   policy: PgActivePolicy;
 }
 
+/** Set the transaction-local RLS tenant context (migration 011/012). Best effort. */
+export async function setTenantContextPg(client: PgTxClient, tenantId: string): Promise<void> {
+  try {
+    await client.query("SELECT set_config('aletheia.tenant_id', $1, true)", [tenantId]);
+  } catch {
+    // RLS context unavailable; tenant binding in decide() still applies.
+  }
+}
+
+/**
+ * P1-1: resolve an action's tenant and set the RLS context BEFORE the
+ * first RLS-filtered read of that action/matter. The requester's
+ * memberships come from user_tenants (not RLS-filtered); 'default' is
+ * always a candidate (users with no memberships act in the default
+ * tenant). Each candidate is set as context in turn and the action is
+ * probed: under RLS only the matter's own tenant makes the row visible.
+ * Where RLS is not enforced (migrator/superuser), the first probe finds
+ * the row and the context is corrected to the matter's actual tenant.
+ * Returns the matter's tenant, or null when no candidate can see the
+ * action (fail closed: the caller reports not-found).
+ */
+export async function resolveActionTenantContextPg(client: PgTxClient, requesterId: string, actionId: string): Promise<string | null> {
+  let tenantIds: string[] = [];
+  try {
+    tenantIds = (await client.query<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = $1 ORDER BY tenant_id", [requesterId])).rows.map(
+      (r) => r.tenant_id,
+    );
+  } catch {
+    tenantIds = [];
+  }
+  const candidates = [...new Set([...tenantIds, "default"])];
+  for (const candidate of candidates) {
+    await setTenantContextPg(client, candidate);
+    const probe = (await client.query<{ matter_id: string }>("SELECT matter_id FROM actions WHERE id = $1", [actionId])).rows[0];
+    if (!probe) continue;
+    const matter = (await client.query<{ tenant_id?: string }>("SELECT * FROM matters WHERE id = $1", [probe.matter_id])).rows[0];
+    if (!matter) continue;
+    const matterTenantId = matter.tenant_id ?? "default";
+    if (matterTenantId !== candidate) await setTenantContextPg(client, matterTenantId);
+    return matterTenantId;
+  }
+  return null;
+}
+
 export async function buildSnapshotPg(
   client: PgTxClient,
   deps: PgGateDeps,
   input: { actionId: string; phase: "execute" | "dispatch"; requesterId: string },
 ): Promise<BuiltSnapshotPg> {
   const evaluatedAt = deps.evaluatedAt;
+  // P1-1: set the RLS context from the requester's memberships before
+  // the first RLS-filtered read; without this a non-default tenant's
+  // action is invisible to the app role and the read 404s.
+  await resolveActionTenantContextPg(client, input.requesterId, input.actionId);
   const action = (await client.query<{
     id: string; matter_id: string; action_type: string; status: string; revision: number;
     payload_hash: string; recipient_json: string; proposed_by: string;
@@ -153,15 +201,15 @@ export async function buildSnapshotPg(
     ? matterTenantId
     : (requester.tenantIds[0] ?? "default");
   // RLS context for this transaction (migration 011, defence-in-depth):
-  // the app role then sees only the requester's tenant (+ the default
-  // tenant when the context is unset, which cannot happen here because we
-  // always set it). Best effort — the gate check below is the enforcement
-  // that must hold even where RLS is not enabled.
-  try {
-    await client.query("SELECT set_config('aletheia.tenant_id', $1, true)", [requesterTenantId]);
-  } catch {
-    // RLS context unavailable; tenant binding in decide() still applies.
-  }
+  // it must name the MATTER's tenant — the tenant whose rows this
+  // transaction reads and (in execution-pg) writes authorization rows
+  // for — not the requester's tenant. The two coincide for a member; on
+  // a mismatch the requester binding above still DENYs in decide(), but
+  // resetting the context to the requester's (different) tenant would
+  // make the matter's rows vanish mid-transaction and the DENY's
+  // authorization insert fail its WITH CHECK. Best effort — the gate
+  // check is the enforcement that must hold even where RLS is off.
+  await setTenantContextPg(client, matterTenantId);
 
   const approvals = await Promise.all(
     (await client.query<{

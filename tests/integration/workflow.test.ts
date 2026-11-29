@@ -82,7 +82,9 @@ test("complete institutional workflow over HTTP", async (t) => {
     // Export, then finalize, then export again.
     const pkg = await auditor.get(`/api/matters/${matterId}/evidence-package?mode=full`);
     assert.equal(pkg.status, 200);
-    assert.equal(pkg.body.format, "aletheia.evidence-package/v1");
+    // P1-2 contract change: the HTTP export endpoint now serves v2 (the v1
+    // builder is only the internal first stage of buildEvidencePackageV2).
+    assert.equal(pkg.body.format, "aletheia.evidence-package/v2");
     assert.ok(pkg.headers.get("content-disposition")?.includes("attachment"));
 
     const fin = await rv.post(`/api/matters/${matterId}/finalize`, { closingNote: "Client notified." });

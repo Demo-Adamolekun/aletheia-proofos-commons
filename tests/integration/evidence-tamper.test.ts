@@ -80,6 +80,14 @@ before(async () => {
   pkg = (await auditor.get(`/api/matters/${notice.matterId}/evidence-package?mode=full`)).body;
   hashesOnly = (await auditor.get(`/api/matters/${notice.matterId}/evidence-package?mode=hashes-only`)).body;
   trusted = (await auditor.get("/api/keys/trusted")).body;
+  // P1-2 contract change: HTTP exports are now v2 and carry the system
+  // chain, whose attestations are signed by the separate matter-event key.
+  // Following tests/integration/system-events.test.ts, the verifier's
+  // trusted-keys set must contain that key too (the /api/keys/trusted
+  // endpoint publishes only the release keyset).
+  for (const k of env.app.context.store.eventKeys?.list() ?? []) {
+    if (!trusted.keys.some((x: { keyId: string }) => x.keyId === k.keyId)) trusted.keys.push(k);
+  }
 });
 
 after(async () => {
@@ -110,8 +118,10 @@ describe("authentic packages", { skip: !PG_URL }, () => {
     assert.equal(pyVerify(pkg, null).valid, false);
   });
   test("verification by fingerprint pinning works and rejects a wrong fingerprint", () => {
-    const fp = trusted.keys[0].fingerprint;
-    assert.equal(pyVerify(pkg, null, ["--fingerprint", fp]).valid, true);
+    // P1-2: a v2 package is signed by two keys (release + matter-event), so
+    // pinning must name both fingerprints; a single wrong pin still fails.
+    const pinArgs = trusted.keys.flatMap((k: { fingerprint: string }) => ["--fingerprint", k.fingerprint]);
+    assert.equal(pyVerify(pkg, null, pinArgs).valid, true);
     assert.equal(pyVerify(pkg, null, ["--fingerprint", "0".repeat(64)]).valid, false);
   });
 });
@@ -140,7 +150,9 @@ const MUTATIONS: [string, (p: any) => void][] = [
   }],
   ["8. signing key identifier", (p) => (p.manifest.signature.keyId = `ed25519:${"0".repeat(32)}`)],
   ["signature algorithm label", (p) => (p.manifest.signature.alg = "HMAC-SHA256")],
-  ["evidence format version", (p) => (p.format = "aletheia.evidence-package/v2")],
+  // P1-2: v2 is now the format the server legitimately exports, so the
+  // tamper target is an unsupported format string (was: v1 -> v2).
+  ["evidence format version", (p) => (p.format = "aletheia.evidence-package/v3")],
   ["remove an event from the chain", (p) => p.records.events.splice(3, 1)],
   ["reorder events", (p) => {
     const [a, b] = [p.records.events[2], p.records.events[3]];
@@ -253,6 +265,11 @@ describe("key trust", { skip: !PG_URL }, () => {
       const auditor = await env2.as("auditor");
       const p = (await auditor.get(`/api/matters/${n.matterId}/evidence-package?mode=full`)).body;
       const keysAfter = (await auditor.get("/api/keys/trusted")).body;
+      // P1-2: v2 packages carry the system chain (matter-event key) — see
+      // the note in the shared fixture above.
+      for (const k of env2.app.context.store.eventKeys?.list() ?? []) {
+        if (!keysAfter.keys.some((x: { keyId: string }) => x.keyId === k.keyId)) keysAfter.keys.push(k);
+      }
       const usedKeys = new Set([...p.records.evaluations, ...p.records.exportReceipts].map((e: any) => e.signature.keyId));
       assert.equal(usedKeys.size, 2, "two keys appear: before and after rotation");
       assert.equal((await nodeVerify(p, keysAfter)).valid, true);
@@ -263,6 +280,9 @@ describe("key trust", { skip: !PG_URL }, () => {
       // After the old key is declared compromised, nothing it signed is accepted.
       ks.revoke(rotation.retiredKeyId as string, "test compromise", env2.clock.now().toISOString());
       const keysRevoked = (await auditor.get("/api/keys/trusted")).body;
+      for (const k of env2.app.context.store.eventKeys?.list() ?? []) {
+        if (!keysRevoked.keys.some((x: { keyId: string }) => x.keyId === k.keyId)) keysRevoked.keys.push(k);
+      }
       const nr = await nodeVerify(p, keysRevoked);
       assert.equal(nr.valid, false);
       assert.ok(nr.errors.some((e) => e.includes("KEY_REVOKED")));

@@ -504,6 +504,85 @@ test("dispatcher (sqlite): transport failure retries, then fails at max attempts
   }
 });
 
+test("dispatcher (sqlite): a post-claim throw re-queues instead of stranding the row behind its lease", async () => {
+  // Regression mirror of the Postgres dispatcher's run #32 test
+  // (postgres-dispatcher-pg.test.ts): a throw after the claim must re-queue
+  // the message with bounded backoff and restore the execution to
+  // pending_dispatch, not leave the row `claimed` until its lease expires.
+  // The throw is staged after the execution is marked `dispatching`: the
+  // wrapped transport first completes the send, then revokes the signing
+  // key, so the receipt transaction in process() throws at signing time —
+  // outside the transport try/catch, the exact unhandled post-claim path.
+  const deliveriesDir = mkdtempSync(join(tmpdir(), "aletheia-requeue-deliveries-"));
+  const fileTransport = new FileTransport(deliveriesDir);
+  let sabotage: (() => void) | null = null;
+  const transport: Transport = {
+    kind: "file",
+    target: fileTransport.target,
+    send: async (delivery) => {
+      const result = await fileTransport.send(delivery);
+      if (sabotage) {
+        const run = sabotage;
+        sabotage = null;
+        run();
+      }
+      return result;
+    },
+  };
+  const made = await makeSqliteApp(transport);
+  try {
+    const { app } = made;
+    const fx = await seedPrepared(app, `disp-requeue-${Date.now()}`);
+    const evaluationId = await persistPermitEvaluation(app, fx.actionId, fx.caseworker);
+    const { executionId, outboxId } = await seedExecution(app, fx.actionId, fx.matterId, evaluationId, fx.caseworker);
+    sabotage = () => {
+      made.keystore.revoke(made.keystore.activeKeyId, "simulated signing outage after the send", NOW);
+    };
+    // No throw escapes runOnce: the failure is logged and re-queued.
+    const processed = await new Dispatcher(app, "worker-test").runOnce();
+    assert.equal(processed, 1);
+    assert.equal(readdirSync(deliveriesDir).length, 1, "the first send did reach the transport (an unconfirmed attempt)");
+    const row = await app.store.get<{ status: string; lease_owner: string | null; next_attempt_at: string; last_error: string | null }>(
+      "SELECT status, lease_owner, next_attempt_at, last_error FROM outbox WHERE id = ?",
+      outboxId,
+    );
+    assert.equal(row?.status, "pending", "the message is re-queued, not left claimed");
+    assert.equal(row?.lease_owner, null, "no lease is held after the re-queue");
+    assert.match(row?.last_error ?? "", /No usable signing key is available/);
+    // Backoff is 2 ** attempts (2s for attempt 1) from the frozen clock:
+    // due in the near future, not at the lease expiry (leaseSeconds >= 120s)
+    // the old code stranded the row behind.
+    assert.equal(row?.next_attempt_at, "2026-11-20T15:00:02.000Z");
+    const exe = await app.store.get<{ status: string }>("SELECT status FROM executions WHERE id = ?", executionId);
+    assert.equal(exe?.status, "pending_dispatch", "the execution is restored from dispatching to pending_dispatch");
+    assert.equal(
+      (await app.store.get<{ n: number }>("SELECT COUNT(*) AS n FROM export_receipts WHERE execution_id = ?", executionId))?.n,
+      0,
+      "no receipt is issued for a re-queued message",
+    );
+    // And the message is NOT immediately due again: the next run finds
+    // nothing before the backoff elapses.
+    assert.equal(await new Dispatcher(app, "worker-test").runOnce(), 0);
+    // Recovery: rotate to a fresh signing key, advance past the 2s backoff
+    // (well inside the lease the old code stranded the row behind —
+    // delivering here proves the re-queue, not just lease expiry), and the
+    // next tick delivers. The file transport dedupes the re-send by
+    // idempotency key, so the recipient still holds exactly one copy.
+    made.keystore.rotate(app.clock.now().toISOString());
+    (app.clock as ManualClock).advanceSeconds(5);
+    assert.equal(await new Dispatcher(app, "worker-test").runOnce(), 1);
+    assert.equal(readdirSync(deliveriesDir).length, 1, "the re-send is deduplicated: exactly one delivery file");
+    const receipt = await app.store.get<{ outcome: string; envelope_json: string }>("SELECT outcome, envelope_json FROM export_receipts WHERE execution_id = ?", executionId);
+    assert.equal(receipt?.outcome, "DELIVERED");
+    assert.equal((JSON.parse(receipt!.envelope_json).payload.outcomeDetail as { code: string }).code, "ALREADY_DELIVERED");
+    assert.equal((await app.store.get<{ status: string }>("SELECT status FROM executions WHERE id = ?", executionId))?.status, "delivered");
+    assert.equal((await app.store.get<{ status: string }>("SELECT status FROM outbox WHERE id = ?", outboxId))?.status, "done");
+  } finally {
+    await made.cleanup();
+    rmSync(deliveriesDir, { recursive: true, force: true });
+  }
+});
+
 // -------------------------------------------------------------------------------------------
 // events.appendEventAsync: file path + key-service path
 // -------------------------------------------------------------------------------------------

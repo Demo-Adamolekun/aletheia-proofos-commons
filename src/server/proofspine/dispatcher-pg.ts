@@ -25,7 +25,7 @@ import type { AppContext } from "../context.js";
 import type { PgTxClient } from "../db/postgres.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { appendEventPg } from "./events-pg.js";
-import { buildSnapshotPg, getContentPg } from "./snapshot-pg.js";
+import { buildSnapshotPg, getContentPg, setTenantContextPg } from "./snapshot-pg.js";
 import { persistEvaluationPg, issueReceiptPg } from "./records-pg.js";
 import type { PgGateDeps } from "./execution-pg.js";
 import { leaseSeconds, HALT_CODES } from "./dispatcher.js";
@@ -235,7 +235,16 @@ async function processPgOutbox(
   const recheck = await recheckDispatchPg(deps, outbox.execution_id, `outbox:${outbox.id}:attempt:${outbox.attempts}`);
   const exe = recheck.execution;
   const action = recheck.action;
-  const matter = (await deps.pg.get<{ reference: string }>("SELECT reference FROM matters WHERE id = $1", [exe.matter_id])) ?? null;
+  // P1-1: the recheck transaction's tenant context was transaction-local
+  // and is gone; every later transaction/pooled read that touches
+  // matters/actions/release_authorizations must re-set it from the
+  // recheck snapshot's matter tenant, or a non-default tenant's rows are
+  // invisible to the app role here too.
+  const tenantId = recheck.snapshot.matter.tenantId ?? "default";
+  const matter = await deps.pg.transaction(async (client) => {
+    await setTenantContextPg(client, tenantId);
+    return (await client.query<{ reference: string }>("SELECT reference FROM matters WHERE id = $1", [exe.matter_id])).rows[0] ?? null;
+  });
   if (!matter) throw new Error(`execution ${exe.id} references a missing matter`);
   const base = {
     matterId: exe.matter_id,
@@ -252,6 +261,7 @@ async function processPgOutbox(
 
   if (recheck.decision === "DENY") {
     await deps.pg.transaction(async (client) => {
+      await setTenantContextPg(client, tenantId);
       if (await settleIfAlreadyReceiptedPg(client, outbox.id, exe.id, recheck.snapshot.evaluatedAt)) return;
       await issueReceiptPg(client, deps.keys, {
         ...base,
@@ -290,6 +300,7 @@ async function processPgOutbox(
   // authorization HALTs with a signed receipt citing
   // DISPATCH_AUTHORIZATION_CHANGED and nothing is sent.
   const contentOrStale = await deps.pg.transaction(async (client) => {
+    await setTenantContextPg(client, tenantId);
     if (await settleIfAlreadyReceiptedPg(client, outbox.id, exe.id, recheck.snapshot.evaluatedAt)) return null;
     const freshness = await verifyDispatchFreshnessPg(client, {
       executionId: exe.id,
@@ -314,6 +325,7 @@ async function processPgOutbox(
   if (!contentOrStale) return; // another worker already receipted this execution
   if ("stale" in contentOrStale) {
     await deps.pg.transaction(async (client) => {
+      await setTenantContextPg(client, tenantId);
       if (await settleIfAlreadyReceiptedPg(client, outbox.id, exe.id, recheck.snapshot.evaluatedAt)) return;
       await issueReceiptPg(client, deps.keys, {
         ...base,
@@ -369,6 +381,7 @@ async function processPgOutbox(
   }
 
   await deps.pg.transaction(async (client) => {
+    await setTenantContextPg(client, tenantId);
     const completedAt = (deps.now ?? (() => new Date()))().toISOString();
     if (await settleIfAlreadyReceiptedPg(client, outbox.id, exe.id, completedAt)) return;
     const dispatchAuthorization = {
@@ -461,9 +474,15 @@ export async function runPgOutbox(
     // the transport try/catch) must NOT strand the row behind its 120s
     // lease: re-queue it with the same bounded backoff as a failed send
     // and restore the execution to pending_dispatch, so the next attempt's
-    // freshness check can run. A re-send after an unconfirmed send cannot
-    // double-deliver: FileTransport dedupes by idempotency key
-    // (ALREADY_DELIVERED on the same payload). Only the processPgOutbox
+    // freshness check can run. What a re-send after an unconfirmed send
+    // guarantees depends on the transport. FileTransport guarantees
+    // exactly-once: it dedupes by idempotency key and reports
+    // ALREADY_DELIVERED for the same payload under the same key.
+    // Webhook delivery is at-least-once: every attempt carries the same
+    // stable Idempotency-Key (the execution's stored key, reused across
+    // retries), so a receiver that honours the header can dedupe — but a
+    // receiver that ignores the header will process a retry twice.
+    // Only the processPgOutbox
     // call is wrapped — a claim-transaction throw rolls back with no lease
     // held, so there is nothing to release. The claim transaction keeps
     // its SERIALIZABLE isolation: it is load-bearing.

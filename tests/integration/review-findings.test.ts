@@ -80,6 +80,14 @@ async function exportPackage(env: TestEnv, matterId: string) {
   const res = await auditor.get(`/api/matters/${matterId}/evidence-package?mode=full`);
   assert.equal(res.status, 200);
   const trusted = (await auditor.get("/api/keys/trusted")).body;
+  // P1-2 contract change: HTTP exports are now v2 and carry the system
+  // chain, whose attestations are signed by the separate matter-event key.
+  // Following tests/integration/system-events.test.ts, the verifier's
+  // trusted-keys set must contain that key too (the /api/keys/trusted
+  // endpoint publishes only the release keyset).
+  for (const k of env.app.context.store.eventKeys?.list() ?? []) {
+    if (!trusted.keys.some((x: { keyId: string }) => x.keyId === k.keyId)) trusted.keys.push(k);
+  }
   return { text: res.text, pkg: res.body as any, trusted };
 }
 
@@ -411,7 +419,10 @@ describe("5, 9, 10. medium/low: evidence packages must be unambiguous JSON with 
       const fp = trusted.keys[0].fingerprint;
       const both = verifyText(text, trusted, ["--fingerprint", fp]);
       assert.deepEqual([both.node, both.python], [2, 2]);
-      const pinned = await verifyPackage(pkg, { fingerprints: [fp] });
+      // P1-2: a v2 package is signed by two keys (release + matter-event),
+      // so fingerprint pinning must name both (trusted.keys now carries
+      // both — see exportPackage above).
+      const pinned = await verifyPackage(pkg, { fingerprints: trusted.keys.map((k: { fingerprint: string }) => k.fingerprint) });
       assert.equal(pinned.valid, true);
       assert.ok(pinned.checks.some((c) => c.severity === "warning" && /revoked/.test(c.message)));
     } finally {

@@ -9,13 +9,18 @@
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { generateKeyPairSync } from "node:crypto";
+import { createServer, type Server } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { AddressInfo } from "node:net";
 import { packageRoot } from "../../src/server/app.js";
 import { PostgresDatabase } from "../../src/server/db/postgres.js";
+import { KeyStore, keyIdFor, type KeyMetadata } from "../../src/server/crypto/keystore.js";
+import { sha256Hex } from "../../src/server/crypto/hash.js";
 
 const CLI = join(packageRoot(), "dist", "src", "server", "cli.js");
 const PG_DB = "aletheia_cli_test";
@@ -101,11 +106,15 @@ test("init, demo seeding, key rotation and revocation, chain verification and ba
     assert.match(seed.out, /flagged as synthetic/);
 
     const before = JSON.parse(cli(dir, ["keys", "export-trusted"]).out);
-    assert.equal(before.keys.length, 1);
+    // P1-2 completion: the published set now also covers the matter-event
+    // keystore, so a fresh deployment exports 2 keys (release + event),
+    // not 1. Release keys come first, so before.keys[0] is still the
+    // release key used below.
+    assert.equal(before.keys.length, 2);
     const rotate = cli(dir, ["keys", "rotate"]);
     assert.equal(rotate.code, 0, rotate.err);
     const after = JSON.parse(cli(dir, ["keys", "export-trusted"]).out);
-    assert.deepEqual(after.keys.map((k: { status: string }) => k.status).sort(), ["active", "retired"]);
+    assert.deepEqual(after.keys.map((k: { status: string }) => k.status).sort(), ["active", "active", "retired"]);
     assert.equal(existsSync(join(dir, "keys", "private", `${before.keys[0].keyId.replace(":", "_")}.pem`)), false, "retired private key destroyed");
 
     const active = after.keys.find((k: { status: string }) => k.status === "active");
@@ -151,6 +160,103 @@ test("init, demo seeding, key rotation and revocation, chain verification and ba
     assert.match(routes.out, /POST\s+\/api\/actions\/:actionId\/execute\s+actions\.execute/);
     assert.ok(!readFileSync(join(dir, "keys", "keyset.json"), "utf8").includes("PRIVATE KEY"));
   } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("export-trusted includes the key-service signer key, and fails closed when it is unreachable", { timeout: 60000 }, async () => {
+  // export-trusted is a read-only keystore operation (no database), so
+  // this test is NOT PG-gated. The key service is a stub HTTP server
+  // implementing exactly the two read-only endpoints the CLI uses —
+  // GET /keys/:keyId (KeyServiceSigner.initialize, via
+  // resolveAsyncEventSigner) and GET /keys (listAsync) — with a real
+  // generated Ed25519 key whose keyId derives from its public key, as
+  // the real service's does. No signing is requested and no private
+  // material exists on the stub beyond the test keypair in this process.
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-cli-ks-"));
+  const token = "cli-export-trusted-stub-token";
+  const pair = generateKeyPairSync("ed25519");
+  const jwk = pair.publicKey.export({ format: "jwk" }) as { x?: string };
+  assert.ok(jwk.x);
+  const raw = Buffer.from(jwk.x, "base64url");
+  const serviceMeta: KeyMetadata = {
+    keyId: keyIdFor(raw),
+    alg: "Ed25519",
+    publicKey: raw.toString("base64url"),
+    fingerprint: sha256Hex(raw),
+    status: "active",
+    validFrom: new Date().toISOString(),
+    validUntil: null,
+    revokedAt: null,
+    revocationReason: null,
+  };
+  let server: Server | null = null;
+  try {
+    // Release keystore only — deliberately NO file matter-events
+    // keystore, exactly as in a key-service deployment.
+    KeyStore.initialize(join(dir, "keys"), null, new Date().toISOString());
+
+    // Without a key service configured: exactly the file keys (the
+    // single release key), and NOT the service key.
+    const plain = cli(dir, ["keys", "export-trusted"]);
+    assert.equal(plain.code, 0, plain.err);
+    const plainKeys = (JSON.parse(plain.out) as { keys: KeyMetadata[] }).keys;
+    assert.equal(plainKeys.length, 1);
+    assert.ok(!plainKeys.some((k) => k.keyId === serviceMeta.keyId));
+
+    server = createServer((req, res) => {
+      if (req.headers.authorization !== `Bearer ${token}`) {
+        res.writeHead(401, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "UNAUTHORIZED" }));
+        return;
+      }
+      if (req.url === "/keys") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ keys: [serviceMeta] }));
+      } else if (req.url === `/keys/${encodeURIComponent(serviceMeta.keyId)}`) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify(serviceMeta));
+      } else {
+        res.writeHead(404, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "UNKNOWN_KEY" }));
+      }
+    });
+    await new Promise<void>((ok) => server?.listen(0, "127.0.0.1", () => ok()));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const svcEnv = { KEY_SERVICE_URL: url, KEY_SERVICE_TOKEN: token, KEY_SERVICE_KEY_ID: serviceMeta.keyId };
+
+    // Async spawn for the key-service invocations: the stub server
+    // lives in THIS process, and the sync cli() helper (spawnSync)
+    // would block its event loop so the stub could never answer.
+    const cliAsync = (args: string[], env: Record<string, string>) =>
+      new Promise<{ code: number | null; out: string; err: string }>((resolvePromise, rejectPromise) => {
+        const child = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", CLI, ...args], {
+          env: { PATH: process.env["PATH"] ?? "", ALETHEIA_DATA_DIR: dir, ALETHEIA_POSTGRES_URL: pgUrl ?? "", ...env },
+        });
+        let out = "";
+        let err = "";
+        child.stdout.on("data", (c: Buffer) => (out += c.toString("utf8")));
+        child.stderr.on("data", (c: Buffer) => (err += c.toString("utf8")));
+        child.on("error", rejectPromise);
+        child.on("close", (code) => resolvePromise({ code, out, err }));
+      });
+
+    // With the key service configured: its public key is in the
+    // published set alongside the release key, deduped by keyId.
+    const withSvc = await cliAsync(["keys", "export-trusted"], svcEnv);
+    assert.equal(withSvc.code, 0, withSvc.err);
+    const svcKeys = (JSON.parse(withSvc.out) as { keys: KeyMetadata[] }).keys;
+    assert.equal(svcKeys.length, 2);
+    assert.equal(svcKeys.filter((k) => k.keyId === serviceMeta.keyId).length, 1, "service key present exactly once");
+    assert.deepEqual(svcKeys.find((k) => k.keyId === serviceMeta.keyId), serviceMeta);
+
+    // Configured but unreachable: fail loudly (non-zero exit, no
+    // trusted set on stdout) rather than publish an incomplete set.
+    const down = await cliAsync(["keys", "export-trusted"], { ...svcEnv, KEY_SERVICE_URL: "http://127.0.0.1:1" });
+    assert.notEqual(down.code, 0);
+    assert.equal(down.out, "");
+  } finally {
+    if (server) await new Promise<void>((ok) => server?.close(() => ok()));
     rmSync(dir, { recursive: true, force: true });
   }
 });
