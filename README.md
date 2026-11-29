@@ -88,13 +88,13 @@ by `seed-demo`, ARIA tabs / manifest preview / Verify status distinctions,
 and rewritten deployment/CI/governance docs (83-route API reference,
 41-table data model, `production-ci.yml`, `.devcontainer`).
 
-**What v22 did NOT close.** Client coverage is **75.0% branch
+**What v22 did NOT close.** Client coverage was **75.0% branch
 (973/1297)** in the v22 re-measurement (target 80% not met — 65
 branches short; the v22 line % is not reported from the 7-input
-converter merge); Trivy lists **49 CRITICAL/HIGH**
+converter merge); the gap5 e2e test has since closed it locally to **87.0% branch (1,193/1,372)**, not yet CI-verified; Trivy lists **49 CRITICAL/HIGH**
 on the built v22 image (was 48 in v21; +1 libzstd HIGH), freshly
 scanned 2026-11-27 with Trivy 0.76.2 — see `docs/TRIVY_EXCEPTIONS.md`
-for the per-finding exceptions; `docker compose up` has still never
+for the per-finding exceptions; the CI rescan in run #29 failed the gate, so fixable findings remain in the rebuilt image (exact count pending a log read); `docker compose up` has still never
 run anywhere; `docker build` could not run in the validation
 environment (kernel restrictions), but the
 same Dockerfile **was** built via Podman (image
@@ -102,7 +102,7 @@ same Dockerfile **was** built via Podman (image
 image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
 that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
 suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
-each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions). The latest run checked here (#24, 28 November 2026, commit `a37ae0b`, 31m44s) finished 9 passed / 1 failed: mutation passed in CI (55/55 killed, 100%) and coverage passed (548 tests, 408 pass / 0 fail / 140 skipped; 83.37% line / 80.29% branch / 85.42% funcs — server/core only). The Docker job failed only at the runtime smoke test: the `0.0.0.0` bind-host fix was exercised in CI and works (in-Docker `init` passed), but the smoke-test script's sanitised environment dropped the Postgres/key-service wiring, so `aletheia init` failed at the production gate; the root cause is found and the fix is staged, not yet verified. The CI Trivy scan sits behind that step and has still never run. Client coverage is measured locally only — 87.0% branch on web/src (1,193/1,372), not CI-verified. No green run yet. Typecheck, the build, the full suite, and
+each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions). The latest run checked here (#29, 28 November 2026, commit `e8835a2`, 41m) finished 9 passed / 1 failed: the runtime smoke test passed in CI for the first time (scratch-database + env-wiring fix verified end to end), mutation passed in CI and coverage passed (server/core only). The Docker job failed only at the Trivy image scan — the first time that step has ever run in CI — with fixable CRITICAL/HIGH findings remaining in the rebuilt image (exact count and CVE list pending a log read; the step fails on fixable CRITICAL/HIGH only, `ignore-unfixed: true`). Client coverage is measured locally only — 87.0% branch on web/src (1,193/1,372), not CI-verified. No green run yet. Typecheck, the build, the full suite, and
 the Postgres tests ran and passed during validation
 (see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
 up` and CI must still pass on a standard host before any production
