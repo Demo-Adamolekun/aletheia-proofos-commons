@@ -94,7 +94,7 @@ branches short; the v22 line % is not reported from the 7-input
 converter merge); the gap5 e2e test has since closed it locally to **87.0% branch (1,193/1,372)**, not yet CI-verified; Trivy lists **49 CRITICAL/HIGH**
 on the built v22 image (was 48 in v21; +1 libzstd HIGH), freshly
 scanned 2026-11-27 with Trivy 0.76.2 — see `docs/TRIVY_EXCEPTIONS.md`
-for the per-finding exceptions; the CI rescan in run #29 failed the gate, so fixable findings remain in the rebuilt image (exact count pending a log read); `docker compose up` has still never
+for the per-finding exceptions; that scan predates the libzstd pin, and the CI Trivy gate **passed** in run #31 (see below) — 0 fixable CRITICAL/HIGH in the freshly built image; `docker compose up` has still never
 run anywhere; `docker build` could not run in the validation
 environment (kernel restrictions), but the
 same Dockerfile **was** built via Podman (image
@@ -102,10 +102,10 @@ same Dockerfile **was** built via Podman (image
 image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
 that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
 suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
-each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions). The latest run checked here (#29, 28 November 2026, commit `e8835a2`, 41m) finished 9 passed / 1 failed: the runtime smoke test passed in CI for the first time (scratch-database + env-wiring fix verified end to end), mutation passed in CI and coverage passed (server/core only). The Docker job failed only at the Trivy image scan — the first time that step has ever run in CI — with fixable CRITICAL/HIGH findings remaining in the rebuilt image (exact count and CVE list pending a log read; the step fails on fixable CRITICAL/HIGH only, `ignore-unfixed: true`). Client coverage is measured locally only — 87.0% branch on web/src (1,193/1,372), not CI-verified. No green run yet. Typecheck, the build, the full suite, and
+each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions). The latest run checked here (#31, 29 November 2026, commit `3a71ee45`, ~41m) finished 10 passed / 0 failed — the first fully green CI run. The Trivy image scan gate passed (0 fixable CRITICAL/HIGH in the freshly built image; the step fails on fixable CRITICAL/HIGH only, `ignore-unfixed: true`), the runtime smoke test passed in CI for the second time, and mutation and coverage passed (server/core only; exact mutation/coverage counts were not read from the run's logs). Note: no full Trivy scan table was read from the CI log, so unfixed findings, if any, are unconfirmed — run #29's scan had shown exactly 1 finding total (the fixable CVE-2026-124851, now pinned), which is the basis for expecting 0 total. Client coverage is measured locally only — 87.0% branch on web/src (1,193/1,372), not CI-verified. Typecheck, the build, the full suite, and
 the Postgres tests ran and passed during validation
 (see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
-up` and CI must still pass on a standard host before any production
+up` must still run on a standard host before any production
 claim. Multi-tenancy is a foundation, not a finished
 product (no membership provisioning UI/API, no per-request tenant
 selection). Legacy v21 v2 exports carry an unbound revocation list
