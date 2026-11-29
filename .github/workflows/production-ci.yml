@@ -373,27 +373,21 @@ jobs:
       # and no v8-to-istanbul conversion happen here, so the log has no
       # client section — the old step name ("client >=80% line") overstated
       # what the job checks and has been removed. Client coverage is
-      # measured LOCALLY ONLY: 87.0% branch on web/src (1,193/1,372;
-      # line 87.2%, 4,497/5,158) from the 10-input V8 merge including
+      # measured by the coverage-client job below (added 2026-11-29):
+      # ten Playwright e2e scripts under ALETHEIA_E2E_JS_COVERAGE=1 over
+      # a non-minified coverage build, converted by
+      # scripts/convert-client-coverage-branch.mjs with a >=80% web/src
+      # branch gate. Until that job goes green, the local figure stands:
+      # 87.0% branch on web/src (1,193/1,372; line 87.2%, 4,497/5,158)
+      # from the 10-input V8 merge including
       # tests/e2e/v22-client-gap5.e2e.mjs
       # (evidence/v22/coverage/gap10-summary.json, 2026-11-28) — NOT
-      # CI-verified. Do not cite it as a CI result.
-      #
-      # To instrument it in CI (pending, not yet attempted): a dedicated
-      # job (or a second phase of this job) would need (1) the gap5 file
-      # on main (landed 2026-11-28 as commit 6d75f78, after run #24);
-      # (2) a non-minified coverage build of the web bundle WITH its
-      # sourcemap — scripts/build.mjs currently minifies with
-      # sourcemap: false and has no coverage-build mode, so that mode
-      # must be added first; (3) a Postgres service + Playwright
-      # Chromium install; (4) the ten coverage e2e scripts run with
-      # ALETHEIA_E2E_JS_COVERAGE=1 (workflow, client-coverage,
-      # client-matter, client-admin, licensing slice, gap, gap2, gap3,
-      # gap4, gap5); (5) scripts/convert-client-coverage-branch.mjs over
-      # the ten JSON outputs with a >=80% web/src branch gate. None of
-      # that is staged here: it is untested YAML + an unbuilt build mode,
-      # and it must land and go green before any client-coverage claim
-      # is called CI-verified.
+      # CI-verified. Do not cite it as a CI result. Note: that summary's
+      # own webSrc* fields read 0/0 — the converter's web/src match only
+      # accepted absolute paths, so no relative web/src file counted
+      # (fixed 2026-11-29 in scripts/convert-client-coverage-branch.mjs);
+      # the 87.0% was summed from the summary's per-file rows and is
+      # re-confirmed by the fixed converter over the same ten inputs.
       - name: Coverage (server/core >=90% line, >=80% branch; server only)
         run: |
           npm run build
@@ -406,6 +400,92 @@ jobs:
         with:
           name: coverage
           path: coverage.log
+
+  coverage-client:
+    name: Client coverage (web/src branch >=80%)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    # Measures the web/src branch coverage that the server-only coverage
+    # job does not: the ten Playwright e2e scripts run against a
+    # non-minified coverage build (npm run build:coverage) with
+    # ALETHEIA_E2E_JS_COVERAGE=1, and
+    # scripts/convert-client-coverage-branch.mjs merges the ten V8 JSON
+    # outputs and exits 1 unless web/src branch is >=80%. The gate is
+    # the converter's own exit code — no threshold is re-stated here, so
+    # the job cannot drift from the script it runs. Locally measured
+    # 87.0% branch (1,193/1,372) on 2026-11-28; that figure is NOT
+    # CI-verified until this job goes green. This job needs only the
+    # build job (lint + typecheck): it measures the client bundle
+    # independently of the server test suites, and it must not be gated
+    # on test-integration (a flaky integration run must not hide a
+    # client-coverage regression, or vice versa).
+    # Same Postgres service + roles bootstrap as test-e2e: the e2e
+    # server drops schema public (needs the superuser URL) and migration
+    # 008 references the aletheia_app role, so roles.sql runs TWICE
+    # (pass 1 creates roles, db:migrate creates tables, pass 2 applies
+    # grants). Passwords here are CI-only throwaway values for a
+    # disposable service container, never real credentials.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aletheia_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+        ports:
+          - 5432:5432
+    env:
+      ALETHEIA_E2E_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/aletheia_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+      - name: Coverage build (non-minified bundle + sourcemap)
+        # The converter maps V8 ranges back to web/src through the
+        # bundle's sourcemap; the production build has none (minified,
+        # sourcemap: false), so a plain `npm run build` here would make
+        # the converter fail with ENOENT on dist/web/assets/app.js.map.
+        run: npm run build:coverage
+      - name: Create Postgres roles and apply migrations
+        run: |
+          set -euo pipefail
+          SUPER="postgres://postgres:postgres@127.0.0.1:5432/aletheia_test"
+          MIGRATOR="postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test"
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres \
+            -f migrations/pg/roles.sql
+          ALETHEIA_POSTGRES_MIGRATOR_URL="$MIGRATOR" npm run db:migrate
+          psql "$SUPER" -v ON_ERROR_STOP=1 \
+            -v app_password=postgres -v migrator_password=postgres \
+            -f migrations/pg/roles.sql
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run client-coverage e2e scripts and convert (gate >=80%)
+        # scripts/run-client-coverage.mjs runs the ten scripts
+        # (workflow, client-coverage, client-matter, client-admin,
+        # licensing slice, gap, gap2, gap3, gap4, gap5), each with its
+        # own ALETHEIA_E2E_JS_COVERAGE_OUT under coverage-client/, then
+        # the branch converter. It fails fast if any script fails and
+        # exits 1 if web/src branch is below 80%.
+        run: npm run coverage:client
+      - name: Upload client-coverage outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-coverage
+          path: coverage-client/
 
   mutation:
     name: Mutation check
