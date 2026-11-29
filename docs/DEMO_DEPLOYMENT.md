@@ -28,6 +28,7 @@ report that accompanies this guide; the summary is:
 | `docker compose up` | **NOT RUN anywhere, ever.** `docker compose` is not installed in the validation VM (`docker: unknown command: docker compose`, exit 1) and no Docker daemon is running (`dial unix /var/run/docker.sock: connect: no such file or directory`). Docker itself is kernel-blocked here (iptables NAT denied / no NET_ADMIN; overlay mount invalid argument) — see `START_HERE.md`. The compose procedure in §3 is therefore **reviewed, not tested**. Run it on a normal Docker host before relying on it. Round-5 change: the bind-host flaw that would have broken it is fixed at the source (`deploy/demo-key-service.mjs` binds `0.0.0.0`; verified below) — but the container-network leg itself (app container → `host.docker.internal` → key service) is still unproven until that first compose run. |
 | Podman login + matters check | **Not completed.** The podman-served app answered health/`/`/`app.js` (above), but a VM reset wiped the scratch databases, key service, and `/tmp` logs before the login call ran. The login + matters path is proven only on the host route, against the same code and the same `seed-demo` data. Re-run the §4 smoke checks after the first compose/hosting deployment. |
 | Round-5 demo launcher verification (2026-11-28, in the validation VM) | `deploy/demo-key-service.mjs` against a scratch SoftHSM token dir: first run provisions the token and prints `KEY_SERVICE_URL=http://host.docker.internal:<port>` + token + key id; restart (PIN only, no SO PIN) reuses the same token, same key id (`ed25519:94d8cf…`), same bearer token (`auth-token` file mode 0600). Health 200 via `127.0.0.1` **and** via `127.0.0.2` (the loopback stand-in for the bridge gateway IP — the `127.0.0.1` default refuses it, `0.0.0.0` accepts it; same check as the key-service unit test). `/keys` without a token → 401, wrong token → 401, right token → 200; `/export` → 403. `KeyServiceSigner` sign + verify through the launcher → verified. `tests/unit/key-service.test.ts` 6/6 pass (including the bind-host regression test). Full host-route demo against the launcher (production mode, Postgres 16.15 scratch DB, `init` / `seed-demo` / `serve`): health 200 `{"status":"ok","version":"17.0.0","database":"ok","signing":"ok","policy":"ok"}`, login 200 as `caseworker@demo.invalid`, `/api/matters` 200 listing the 3 seeded `SYNTHETIC:` matters with `isSynthetic: true`. One discrepancy to check on the deployment host: the freshly built `dist/web/assets/app.js` is 979,815 bytes, not the 452,027 bytes recorded from the 2026-11-27 image build — §4's size expectation needs re-checking, not a code change. |
+| Local host-route re-verification (2026-11-29, validation environment) | Full demo re-run on the current tree (head `b3be831b`): `npm run build` exit 0 (Node v24.22.1); PostgreSQL 16 fresh database, roles two passes, `db:migrate` → **11 migrations applied**; `init` exit 0 (signing key `ed25519:cde04b26…` created); `seed-demo` exit 0 (4 demo users + 3 synthetic matters `M-2026-072562`, `M-2026-428010`, `M-2026-879465`); `serve` on `127.0.0.1:8080`: health 200 with the same `ok` body, **login 200** as `caseworker@demo.invalid`, `/api/matters` 200 listing the 3 seeded matters with `isSynthetic: true` — the login + matters check lost to the 2026-11-28 reset (§8 gap 2) is now re-verified on the host route. `/assets/app.js` → 200, **455,606 bytes** on this build: a third distinct size, confirming the §4 warning that the bundle size is build-dependent and must be re-measured per build. Full record: `evidence/v22/automated-checks-2026-11-29.md`. `docker compose up` remains **NOT RUN** (see §8 gap 1 and the new gap 7). |
 
 ## 1. What the demo is
 
@@ -301,8 +302,12 @@ Pages is for a landing page, never the app.
    `host.docker.internal` → key service) is still unproven until
    that first compose run.
 2. **Podman login + matters re-check** lost to the 2026-11-28 VM
-   reset (§0). Re-run the §4 smoke checks, including login, on the
-   first real deployment.
+   reset (§0). **Closed on the host route 2026-11-29:** login +
+   matters re-verified against the current tree (see the §0
+   2026-11-29 row and `evidence/v22/automated-checks-2026-11-29.md`).
+   Still re-run the §4 smoke checks, including login, on the first
+   real (compose) deployment — the container route itself remains
+   unverified (gap 1).
 3. **Image freshness:** the verified image (`9eda739d80b8`) was built
    2026-11-27 from the pre-verification tree. The verification run
    rebuilt `dist/` locally (`npm run build`, exit 0) but did not
@@ -314,6 +319,14 @@ Pages is for a landing page, never the app.
    Tier B human gates (pen test, screen-reader audit, crypto review)
    are pending. None of that blocks a synthetic-only demo, but it is
    why the NO-GO status stands.
+   **Correction (2026-11-29):** the CI sentence above is superseded.
+   Production CI has since gone green — runs #54 and #56 each passed
+   11/11 jobs on the full head (fix round 10). The human gates remain
+   pending: on 2026-11-29 an agent executed their automatable
+   portions against a locally running demo (axe 0 violations on 12
+   screens, `npm audit` 0 vulnerabilities, crypto self-review filed;
+   `evidence/v22/automated-checks-2026-11-29.md`), which prepares but
+   does not close any of B1/B2/B3.
 5. **Trivy:** 49 CRITICAL/HIGH findings on the base image (all
    base-image; app dependency graph clean). A public demo should sit
    behind the proxy with no extra ports exposed; the findings
@@ -322,3 +335,17 @@ Pages is for a landing page, never the app.
    (no compose plugin in the validation VM). Run it as §3 step 2 on
    the deployment host; it is the cheapest early catch for a bad
    merge of the base file and the demo overlay.
+7. **No hosting account exists (added 2026-11-29).** Gaps 1–3 and 6
+   all close on the first real host, but no host has been
+   provisioned: no Hetzner (or other) account, API token or saved
+   login is on record, and account creation + payment (~€4.50/mo
+   for the recommended Hetzner CX22, §7) is the user's step — it
+   cannot be done on the user's behalf. Until then there is also
+   **no public demo URL**, and no demo link has been added to the
+   README or the landing site, because no URL exists to link to.
+   The moment a host exists, the remaining work is mechanical:
+   §3 steps 1–6 on the host (including the first `docker compose
+   up` and the §3 step 2 config validation), the §4 smoke checks,
+   TLS via the Caddyfile example (§6), an independent logged-out
+   fetch of the public URL, and only then linking the URL from the
+   README, the landing site and this guide.
