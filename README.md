@@ -1,6 +1,6 @@
 # Aletheia ProofOS Commons v22
 
-Aletheia ProofOS Commons is an open-source reference implementation for verifiable, authorization-bound proof systems, built by the Santa Barbara Legal Clinic. It lets a small organization approve a consequential action — such as releasing a document or a decision — and later prove who approved what, on what evidence, and under which policy, without depending on the original system or a vendor to verify it. AI may recommend; people decide; the Proof Spine enforces the authorization and preserves the evidence.
+Aletheia ProofOS Commons is an open-source reference implementation for verifiable, authorization-bound proof systems, built by Santa Barbara Legal Clinic. It lets a small organization approve a consequential action — such as releasing a document or a decision — and later prove who approved what, on what evidence, and under which policy, without depending on the original system or a vendor to verify it. AI may recommend; people decide; the Proof Spine enforces the authorization and preserves the evidence.
 
 **Status as of 28 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
 (NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
