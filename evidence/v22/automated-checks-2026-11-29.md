@@ -76,6 +76,19 @@ portions were executed against the locally running demo of §1:
     **not** a complete green run and must not be cited as one; every
     test that completed passed. A clean re-run of the interrupted
     file is owed when the environment is stable.
+  - Completion of Run B, later the same day (2026-11-29): after the
+    environment was restored, the interrupted file was re-run in
+    full on its own against a freshly prepared `aletheia_test`
+    database — `v19-fault-injection`: **6 tests, 6 pass, 0 fail,
+    exit 0**. Combined with Run B: every security-suite test that
+    was executed to completion in this round passed. No single
+    invocation of the entire suite ran to completion in this
+    environment (Run B was cut short by the restart), and the round
+    should be cited as exactly that — not as one green suite run.
+    The demo of §1 was also re-verified after the restart on a
+    fresh database: `init` (new signing key), `seed-demo` (4 users,
+    3 new synthetic matters), health 200, login 200, matters 200
+    with all 3 `isSynthetic: true`.
 - **OWASP ZAP: NOT RUN in this round.** The validation environment
   has no Java runtime and no ZAP binary, and external downloads are
   refused from it, so ZAP could not be executed here. The existing
@@ -189,7 +202,11 @@ sign-off.
    landing site. No demo link has been added anywhere, because no
    URL exists to link to.
 3. **Human gates B1/B2/B3** — pending named humans, as above.
-4. **Security-suite re-run** — the interrupted fault-injection file
-   is owed a clean run (Run B, §2).
+4. **Security-suite re-run** — ~~the interrupted fault-injection
+   file is owed a clean run (Run B, §2)~~ **Closed later on
+   2026-11-29:** the file was re-run in full, 6/6 pass, exit 0
+   (see the Run B completion note in §2). A single uninterrupted
+   invocation of the whole suite in this environment remains
+   unachieved, for the environmental reason recorded there.
 5. **ZAP against a hosted demo** — pending item 1; ZAP also needs a
    Java-capable environment to run in.
