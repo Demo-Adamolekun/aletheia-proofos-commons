@@ -1,0 +1,74 @@
+# Release provenance — Aletheia ProofOS Commons.
+#
+# Runs when a release is published (or manually for an existing tag):
+# builds a source distribution archive from the tagged tree, generates
+# SHA-256 checksums, creates a GitHub build-provenance attestation for
+# the archive (Sigstore-backed, via actions/attest-build-provenance),
+# and uploads the archive + checksums to the release.
+#
+# Verify a downloaded archive with:
+#   sha256sum -c SHA256SUMS
+#   gh attestation verify <archive> --repo Demo-Adamolekun/aletheia-proofos-commons
+#
+# The attestation proves the archive was built by this workflow from
+# this repository at the tagged commit. It does NOT certify the
+# software: v22 remains Classification C, development-only.
+
+name: Release provenance
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to (re)generate provenance for"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  provenance:
+    name: Archive + checksums + attestation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "tag=${{ github.event.release.tag_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+      - name: Build source archive from the tagged tree
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.tag.outputs.tag }}"
+          mkdir -p release-assets
+          git archive --format=tar.gz --prefix="aletheia-proofos-commons-${TAG}/" \
+            -o "release-assets/aletheia-proofos-commons-${TAG}.tar.gz" "${TAG}"
+          ls -l release-assets/
+      - name: Generate SHA-256 checksums
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum ./*.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-assets/*.tar.gz
+      - name: Upload archive and checksums to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ steps.tag.outputs.tag }}" \
+            release-assets/*.tar.gz release-assets/SHA256SUMS --clobber
