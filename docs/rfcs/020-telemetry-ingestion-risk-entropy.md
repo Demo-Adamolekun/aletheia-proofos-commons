@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Think of a clinic whose appointment system, case notes, and staff reports all send in signals at different times, sometimes with the wrong clock time. Without care, staff might think nothing is wrong when a feed has simply stopped, or trust a time that was never correct. This document sets rules for taking in that data. Each source must say what it may send. Each signal is stored in a standard form showing where it came from, which clock gave its time, and how sure it is. A score then shows how far the recent pattern differs from the pattern recorded at the start. If that difference passes a set limit, it raises a flag for a person to look at. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would affect clinic staff who review flags, and people whose reports are handled under its privacy rules.
 

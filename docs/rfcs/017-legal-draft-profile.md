@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 A legal clinic's drafting work carries a particular risk: a draft cites a case that does not say what the draft claims, or uses a rule from the wrong place, and when a court or client asks where a paragraph came from, nobody can show its source. Records show a model wrote the text, but not what each paragraph rests on.
 

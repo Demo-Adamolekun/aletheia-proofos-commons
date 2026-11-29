@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Imagine an auditor asks a regulator to show, step by step, how a complaint was handled — and the records exist, but in the wrong order, with the approval missing. This document proposes two made-up worked examples that show exactly which records must exist at each step. One follows a fictional regulator handling complaints, from receiving them to changing a triage rule. The other follows a fictional health service trying to cut missed appointments, using reminders and easier rebooking only, never medical judgements. A step passes only if its records exist, in order, and can be checked; a good story cannot make up for a missing record. All the organisations, people and numbers in the examples are invented. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If the examples were ever used, builders testing a system, auditors checking it, and pilot teams preparing to start would use them.
 

@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a senior lawyer or a funder is given a proof packet: a large bundle of signed records that a computer can check, but that few people can read. Staff then copy figures into a one-page summary by hand, and a number can be copied wrongly, or a chart can be drawn from figures that were never in the packet. This document proposes a standard one-page export, made only from a packet that has already passed its checks. It would show a short summary, before-and-after charts with the figures behind them included, the relevant clauses and access rights as they stood at the time, and the evidence certificate. Every figure must be traceable back to the packet. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, decision-makers, auditors, and clinic staff preparing reports would use it.
 

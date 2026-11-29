@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a clinic tests a new way of handling cases and, at the end, the results look mixed. Without a plan written in advance, the team might, quite honestly, pick the measure, group, or time period that makes the test look best. Afterwards, no reviewer could tell whether the team predicted success or simply found a flattering story. This document proposes a register where, before any test begins, the team signs and locks in its plan: the groups studied, how many cases, what counts as success or failure, and how results will be measured. Later changes are kept as new versions, and any change made after the test starts is clearly marked. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, pilot teams, reviewers, and anyone asked to trust a pilot's results would use it or be affected by it.
 

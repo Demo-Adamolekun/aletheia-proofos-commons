@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Imagine a legal clinic wants one total showing how its cases are going this quarter, and another organisation works out the same total a different way, so the two numbers disagree. This document proposes fixed ways to combine numbers: for a single case, for one whole institution, for groups of similar patterns inside it, and across institutions. Every combined number would state its time period, its scope, which definition was used, and a range showing how uncertain it is. Combined numbers could never be turned back into a score for an individual person, and very small groups would be hidden. The document also records a proposed Pattern Integrity Score, about patterns across an institution over time — not about individual people — and says it is not adopted, because its terms are not defined well enough to measure. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, staff and auditors reading combined figures, and institutions sharing totals, would be affected.
 

@@ -29,7 +29,7 @@ function render(registry) {
     .map(
       (r) => `        <article class="rfc-card" id="${esc(r.id.toLowerCase())}">
           <div class="rfc-card-head">
-            <h3><span class="rfc-num">${esc(r.id)}</span> — ${esc(r.title)}</h3>
+            <h3><span class="rfc-num">${esc(r.id)}</span> — <span class="rfc-title">${esc(r.title)}</span></h3>
           </div>
           <ul class="rfc-meta">
             <li><span class="rfc-meta-label">Tier</span> ${esc(r.tierLabel)}</li>
@@ -46,7 +46,7 @@ function render(registry) {
     .join('\n        <hr class="rfc-divider">\n');
   const index = registry.rfcs
     .map(
-      (r) => `          <li><a href="#${esc(r.id.toLowerCase())}">${esc(r.id)} — ${esc(r.title)}</a></li>`,
+      (r) => `          <li><a href="#${esc(r.id.toLowerCase())}"><strong>${esc(r.id)}</strong> — ${esc(r.title)}</a></li>`,
     )
     .join("\n");
   const concepts = registry.concepts

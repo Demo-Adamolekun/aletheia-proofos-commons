@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Imagine a clinic changes its intake rules. A year later someone asks: would last year's cases have come out the same under the new rules? Today that is guesswork, because nobody can rebuild exactly what was decided or why. Practice can also drift: each small step away from the written rules looks harmless, until an audit finds a large gap.
 

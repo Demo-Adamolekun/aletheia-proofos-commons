@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Suppose a reviewer doubts a document in a case file: its source looks unclear, or another record disagrees with it. Today that worry may sit in a comment and be forgotten. This document proposes a signed risk flag attached to the case, document, or claim. The flag states its type, how serious it is, and whether the evidence is still unchecked, has been checked, or has been damaged or contradicted. A flag ends only in two ways: someone signs a reason for dismissing it, or a decision record that names it closes. It never quietly expires. The main measure is simple: how long it takes for half of all raised flags to clear. Flags describe evidence, never a person's character. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. Reviewers and case staff would use it if built.
 

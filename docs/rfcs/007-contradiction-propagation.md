@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Imagine a clinic makes three decisions, each relying on the same intake document. Months later, staff learn that the document's fingerprint does not match, or its time stamp is invalid, or the signing key behind it was cancelled. Today, someone would have to search by hand to find every decision that used it, and some might never be found. This document proposes a signed map that records, for each case, which decisions relied on which documents and roles. When a check fails, the system follows the map and flags every affected decision and case for human review. It does not change, cancel, or remake any decision itself. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, clinic staff, reviewers, and the people whose cases were decided using the faulty evidence would be the ones affected.
 

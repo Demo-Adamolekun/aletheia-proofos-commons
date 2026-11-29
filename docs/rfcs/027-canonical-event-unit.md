@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a complaint email arrives at a regulator's office, a phone note is taken at a clinic, and an appointment log is updated. Each arrives in a different shape, so later nobody can tell what came from where, or how reliable it was. This document proposes one standard form for every incoming item. The form would record where the item came from, when it happened, how serious it is, who saw it, and a link to the evidence, rather than the sensitive content itself. It would also carry a simple label — low, medium or high — for how strong the item itself is, worked out by fixed rules, never as a judgement of a person. A weak item alone could not support an important decision. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, staff sending in reports, people whose cases the items concern, and decision-makers relying on them would be affected.
 

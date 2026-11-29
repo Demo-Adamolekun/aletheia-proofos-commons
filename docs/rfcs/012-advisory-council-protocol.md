@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Imagine a team proposes a course of action for a difficult case, such as settling or closing it. Specialist computer advisers, acting as Risk, Legal, and Ops reviewers, each give an opinion. The risk adviser urges caution, but that warning is dropped from a short summary, and the plan moves ahead as if everyone agreed. This document proposes keeping every signed opinion in full, including disagreement, so nothing is smoothed away. It also sets a hard rule: an adviser's opinion can never move the plan forward. Only a human can do that, by recording a clear commitment with a named owner, witnesses, a due date, and whether the step can be undone. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, the human decision-makers, the staff carrying out the plan, and the people whose cases it concerns would be affected.
 

@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine two checking programs examine the same clinic file and reach different answers, or an AI summary says a check passed when it did not. Today there is no set rule for stopping work or settling the difference. This document proposes one. Both checkers must run on exactly the same file and give structured answers. Any AI summary must also list claims that can be checked, not just flowing text. If the checkers disagree on a pass or fail point, or the summary strays beyond the set limit, the release, export, or decision closing stops. A human reviewer then looks at the file and the conflicting answers and signs a decision saying whether to proceed, refuse, or check again. The checkers and the summary approve nothing by themselves. This is a proposal on paper, not something the software does today. Reviewers, moderators, and staff waiting on a release would be affected if it were built.
 

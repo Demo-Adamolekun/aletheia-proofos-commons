@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Suppose a clinic is ready to send out a file. One quick check passing does not prove the evidence inside is strong, that the file has passed again and again, or that enough people agreed to release it. This document proposes a guard that checks all three before any release or export is created and sealed. At least four fifths of the claims must be checked and confirmed. The file must pass 20 clean checks in a row, with no change in between. The required number of people must also agree, each tied to that exact file. If any test fails, the guard refuses and signs a record saying why. The guard creates no coin or tradable token. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. Staff who prepare, check, and agree to releases would use it if it were built.
 

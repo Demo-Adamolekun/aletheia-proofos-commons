@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 A clinic pilot might promise that cases will move ten percent faster in fourteen days. Without a record made in advance, staff could later pick a kinder starting point or measure and claim success anyway. This document proposes that every such promise be signed and written down before work starts. It must state the measure, the starting value and where it came from, the predicted value, how it will be measured, the deadline, and which work stages should move it. When the deadline passes, a real measurement is taken in the same way. The server, not the person who made the promise, marks it supported, missed, or unclear. There is no league table and no automatic reward or penalty. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. Pilot partners and clinic staff running pilots would use it if built.
 

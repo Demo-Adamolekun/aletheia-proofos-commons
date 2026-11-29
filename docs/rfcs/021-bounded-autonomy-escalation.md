@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Some tasks are low risk, like sending a document to a review queue. Others, like sending a letter to a client or moving money, should always need a person. This document sets four levels to keep that difference clear. At the lowest levels the system only watches, or suggests and a person decides. At the next level it may act alone, but only for tasks listed in a signed permission, with limits and an expiry date, and each act is still recorded and checked. Some tasks are on a never-alone list and no permission can cover them. If warning signs appear, work at that level stops and a person takes over. Any authorised signer can cancel a permission at once. This is a proposal on paper, not something the software does today, and it cannot approve or authorise anything by itself. If built, it would affect staff who grant permissions, staff who respond when work is handed to them, and clients whose cases involve the tasks covered.
 

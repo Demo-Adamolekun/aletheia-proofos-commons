@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a clinic decides to change how a case is handled. Today that decision may live in email or memory, so later no one can show who agreed, who objected, or whether it worked. This document proposes a signed decision record for each case. The record states the decision, the result expected, the risk accepted, and clear tests for success. It names who approved and who disagreed. Disagreement stays in the record forever; it can be answered, but not edited or deleted. The record can close only when the tests pass against a later signed snapshot of the case. This does not make decisions, predict results, or approve anything by itself. It is a proposal on paper, not something the software does today. If it were ever built, staff who make and review case decisions, and anyone later checking that work, would use it.
 

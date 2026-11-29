@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a clinic starts a trial of new software and, a month later, says it is working well. Without a record of how things were before, no one can check that claim. This document sets a five-stage way to run such a trial. First, record how the clinic works now. Next, connect the data sources and check they work. Then watch and suggest only, for a set period. Only after that may small, planned tests be tried. Finally, review what was expected against what happened and record a clear yes or no to growing the trial. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself; people must still sign each important decision. If it were built, clinic staff, trial managers, and reviewers checking the evidence would use it, and the clinics taking part would be affected.
 

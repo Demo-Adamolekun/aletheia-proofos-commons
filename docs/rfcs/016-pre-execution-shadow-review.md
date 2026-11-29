@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Before a clinic acts on a plan — say, a new way of handling a client's matter — people may praise it and suggest improvements, but nobody's job is to try to break it. Yet the worst failures are the ones nobody looked for: the plan clashes with a promise already on record, a bad actor could use it as a weapon while the cost falls on the person least able to object, or it rests on data the model has never seen.
 

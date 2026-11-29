@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Think of a clinic's files as a web of connected facts: a case links to a rule, a rule links to a person who approved a step, and each link should point to the proof behind it. Today those facts live in separate places with no shared format, so a simple question — every decision that changed this clause, and what actually happened — cannot be answered from one place.
 

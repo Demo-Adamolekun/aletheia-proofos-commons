@@ -7,7 +7,7 @@ Proposal. Tier 1 — build next.
 
 Maturity: **M1 — Specified** (under the system this RFC defines: a complete specification exists; nothing in it is implemented in v22).
 
-## In plain words
+### In plain words
 
 Imagine a slide deck says the system already spots a problem automatically, when in fact that feature exists only as a written plan. This document proposes four stages that say honestly how far each idea has got. The first stage means an idea is named only. The second means it is written down in full, not built. The third means it is built and passing its tests. The fourth means it has been tested in real use, with recorded results. Moving up a stage would require signed evidence, and moving down would also be recorded, with the reason. Reports would have to use words that match the stage, so a written plan could not be described as a working feature. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever used, the project team, funders, auditors and anyone reading claims about the system would be affected by it.
 

@@ -233,7 +233,8 @@ table.evidence td.result { font-weight: 600; white-space: nowrap; }
   margin: -26px -28px 20px;
   padding: 16px 28px;
 }
-.rfc-card-head h3 { margin: 0; font-size: 1.2rem; line-height: 1.35; }
+.rfc-card-head h3 { margin: 0; font-size: 1.2rem; line-height: 1.35; font-weight: 800; }
+.rfc-title { font-weight: 800; }
 .rfc-num {
   font-size: 1.45rem;
   font-weight: 800;

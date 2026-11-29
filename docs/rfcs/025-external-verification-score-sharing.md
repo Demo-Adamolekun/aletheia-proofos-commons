@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Imagine a funder asks a legal clinic to prove that a decision record is genuine. Today that proof might only be checkable by the clinic itself. This document proposes two things. First, anyone holding a proof record could check it themselves, using free checking tools, without seeing anything private. Second, summary numbers could be shared with a named outside organisation only under a signed agreement that says exactly what is shared, why, and when it stops. Every sharing would be recorded, personal details would never be included, and the agreement could be cancelled at any time. This document does not build that sharing tool, and it does not let anyone sell or price the numbers. It is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, clinic staff, funders, regulators and partner organisations would use it or be affected by it.
 

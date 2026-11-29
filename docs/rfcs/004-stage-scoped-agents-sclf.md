@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 In many offices, one shared computer account can read files, change them, and send them out. If something goes wrong, no one can tell which step caused it. This document proposes splitting the work into five separate job identities: Observe, Orient, Decide, Act, and Verify. Each gets only the keys and permissions its step needs. For example, the part that only watches and sorts incoming records cannot write or export them. Each step is judged only on measures it can affect, and results are shown step by step. No step can approve a release; that stays with the server, under human approval. The document also rules out grading people by personality type. This is a proposal on paper, not something the software does today, and nothing in it can approve anything by itself. The service teams running the system, and staff who rely on its reports, would use it if built.
 

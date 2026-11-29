@@ -5,7 +5,7 @@
 
 Proposal. Tier 3 — specification only. **Do not build in the core repository.** This RFC specifies the permissible core-adjacent behaviour (a computed, decaying score snapshot) and places everything beyond it outside the core, in a separate perimeter-adapter specification that does not yet exist and is not authorised by this document.
 
-## In plain words
+### In plain words
 
 Imagine two partner organisations use the system. One has a long recent record of packets that check out, questions answered quickly, and disagreements settled openly. The other does not. Today, staff judging how much extra checking each partner needs must rely on memory, so similar cases may be treated differently. This document proposes a regular signed snapshot: a score for an organisation, worked out only from records that can be checked, with older results fading over time. People could use it to help set how often extra identity checks are needed, which reviews come first, or whether a partner may be ready for wider work. It is never a score for a private person. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, partner organisations and the staff who review them would use it and be affected by it.
 

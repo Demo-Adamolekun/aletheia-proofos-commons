@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a clinic wants to change its rule for how quickly new cases are accepted. Today someone might edit the rule document, and later nobody could say who agreed, who disagreed, or what should happen if the change caused harm. This document proposes that every rule change follow set steps: it is proposed with the old and new wording side by side, checked before use, and chosen by a named person. Any disagreement, and the conditions for undoing the change, must be written down at that moment. The rule itself changes only after a trial period, once the results have been checked. If the undoing conditions are met, the change is reversed, and the full history stays readable. This document is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, the institution's staff, its decision-makers, and the people its rules affect would use it or be affected by it.
 

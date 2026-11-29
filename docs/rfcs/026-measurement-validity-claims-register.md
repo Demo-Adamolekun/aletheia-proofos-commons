@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine a clinic reports that a number measuring how well cases are handled has gone up, and a funder reads that as proof that clients are happier. The number may not measure happiness at all. This document proposes a single signed list with one entry for every number the project uses. Each entry would say what the number means, how it is worked out, what it cannot show, and which claims about it are banned. Any report using a number would have to point to the records behind it, or clearly label the number as a target or a forecast. This document does not make any number more accurate, and it does not invent new numbers. It is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were ever built, staff writing reports, funders and regulators reading them, and anyone described by the numbers would be affected by it.
 

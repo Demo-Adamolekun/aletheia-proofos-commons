@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 Suppose one legal clinic tests a new way to handle intake, and the signed records show it worked. Another clinic might want to learn from that, but it should not receive the first clinic's private case files, and it should not copy the change without its own review. This document sets what may be shared between separate organisations: only checked signed records, summary figures shown with a range, and proposals for action. Raw data and private content stay inside each organisation. A proposal that arrives starts as an unapproved draft. Local staff must check it in advance, plan how they would judge it, and a local person must sign the decision before anything happens. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would be used by organisations that agree to share, and would affect their staff and the people whose grouped figures are included.
 

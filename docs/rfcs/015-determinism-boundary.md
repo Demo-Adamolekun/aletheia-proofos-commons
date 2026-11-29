@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Suppose a member of staff asks a model to summarise a case file, and the summary's wording slowly creeps into a figure the office relies on. Or a small wording change to a prompt quietly alters what a checking step outputs. Step by step, a decision that must be exact starts to depend on a tool whose answers vary, and nobody wrote down where that line was crossed.
 

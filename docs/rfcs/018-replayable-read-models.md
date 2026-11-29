@@ -5,7 +5,7 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
-## In plain words
+### In plain words
 
 A record can be perfect and still mislead everyone reading it on a screen. Imagine a clinic dashboard showing a case as resolved when the proof packets do not support that, or stale figures staff act on. The same risk is bigger outside: a partner organisation reads a result and acts on it without checking the proof behind it.
 

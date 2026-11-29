@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Imagine an AI tool drafts a summary for a client's case, and weeks later someone says the summary is wrong. Without a record of how it was made, staff cannot tell whether the problem came from a new version of the AI model, a changed instruction template, or different source material. This document proposes a signed record for every AI-made item that enters a case: which model and version made it, which instruction template was used, and what it was given, shown by fingerprints rather than private content, which stays hidden. That way, a disputed item can be traced, repeated, or blamed on the right change. This is a proposal on paper, not something the software does today, and nothing in it can approve or authorise anything by itself. If it were built, clinic staff using AI help, reviewers checking their work, and clients whose cases include AI-made material would be affected.
 

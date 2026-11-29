@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 Take one case moving through a clinic. Staff gather facts, work out what the issues are, suggest a course of action, have it checked before anything is done, and only then act. Without a fixed order, someone could act before the check, or quietly undo work and leave no trace. This document gives each piece of work a set list of stages, in order, from first being seen through to being finished or being undone. A piece of work can move to the agreed stage only after the checking stage, and only when a person signs that decision. Undoing work is itself a recorded stage that says what was and was not undone. If a warning sign appears, the work freezes until a person decides what to do. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would affect caseworkers, reviewers, and anyone checking later that work followed the right order.
 

@@ -5,7 +5,7 @@
 
 Proposal. Tier 1 — build next.
 
-## In plain words
+### In plain words
 
 A behavioural health service handles very private information while doing ordinary office work, such as booking appointments and following up when someone misses one. This document sets how the Proof Spine would be limited for that setting. Health information is treated as most private from the moment it arrives. Private details are hidden, and that hiding is recorded, before any computer model can see the data. Only grouped figures with names removed may be shared outside. If a message suggests a person is in crisis, it goes straight to a named clinician or on-call person, not into a normal queue. The system would help only with admin and coordination. It must never diagnose, suggest treatment, score a person's risk, or counsel someone in crisis. This is a proposal on paper, not something the software does today. It cannot approve or authorise anything by itself. If built, it would affect service staff, clinicians on call, and patients whose records and consent are handled under these rules.
 
