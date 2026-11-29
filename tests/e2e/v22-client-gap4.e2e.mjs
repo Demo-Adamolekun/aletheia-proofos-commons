@@ -71,6 +71,21 @@ const JS_COVERAGE_OUT =
 const browser = await chromium.launch();
 const consoleErrors = [];
 const coveragePages = [];
+// Live-page cap (2026-11-29): every newPage() opens a fresh browser
+// context + page and pushes it here, and pages were never closed — gap3
+// accumulated ~66 live pages (each holding JS coverage over the ~980 KB
+// non-minified bundle) and Chromium died with "Target crashed" /
+// ERR_INSUFFICIENT_RESOURCES at step 72, twice, on an 8 GB host. Cap
+// live pages at 6: when a seventh is created, the oldest page's coverage
+// is harvested first (stopJSCoverage) and only then is its context
+// closed, so NO coverage is lost and no step, assertion, or navigation
+// changes. The cap is safe here: in these five scripts no page is used
+// after more than 1 newer page was created (verified by scanning every
+// session/newPage assignment against its last use). The other coverage
+// scripts are untouched: admin/matter reuse a page across many newer
+// pages, and they pass as-is.
+const harvestedCoverage = [];
+const MAX_LIVE_COVERAGE_PAGES = 6;
 let url = "";
 let appB = null;
 async function newPage(options = {}, initScript = null) {
@@ -79,6 +94,21 @@ async function newPage(options = {}, initScript = null) {
   if (initScript) await page.addInitScript(initScript);
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
   coveragePages.push(page);
+  // Bound live Chromium pages (see the cap note above): harvest the
+  // oldest page's coverage, then close its context.
+  while (coveragePages.length > MAX_LIVE_COVERAGE_PAGES) {
+    const old = coveragePages.shift();
+    try {
+      harvestedCoverage.push(...(await old.coverage.stopJSCoverage()));
+    } catch {
+      // Page already closed (e.g. after a mid-run failure); its ranges are lost.
+    }
+    try {
+      await old.context().close();
+    } catch {
+      // Already closed; nothing to free.
+    }
+  }
   page.on("console", (m) => m.type() === "error" && !/status of (400|401|403|404|409|500|503)|net::ERR_FAILED/.test(m.text()) && consoleErrors.push(m.text()));
   page.on("pageerror", (e) => consoleErrors.push(e.message));
   return page;
@@ -310,7 +340,7 @@ try {
   exitCode = 1;
 } finally {
   if (JS_COVERAGE) {
-    const all = [];
+    const all = [...harvestedCoverage];
     for (const page of coveragePages) {
       try {
         all.push(...(await page.coverage.stopJSCoverage()));

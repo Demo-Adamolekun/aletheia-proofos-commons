@@ -25,6 +25,9 @@ deliveries/
 sbom.cdx.json
 trusted-keys.json
 coverage.log
+# Client-coverage runner output (ten raw V8 JSONs + branch summary);
+# scratch, not evidence — CI uploads it as an artifact.
+coverage-client/
 
 __pycache__/
 *.pyc

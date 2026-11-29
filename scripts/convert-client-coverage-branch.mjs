@@ -100,7 +100,13 @@ for (const [file, data] of Object.entries(istanbul)) {
   totalBranches += bTotal; coveredBranches += bCovered;
   totalFuncs += fTotal; coveredFuncs += fCovered;
   const rel = file.replace(`${root}/`, "");
-  const isWeb = rel.includes("/web/src/");
+  // A web/src file is one whose path starts with web/src/ (relative, as
+  // v8-to-istanbul reports it here) or contains /web/src/ (absolute
+  // sourcemap paths). The old check tested only the absolute form, so on
+  // relative paths NO file counted as web/src: the summary's webSrc*
+  // fields were always 0/0 and the >=80% gate could never pass, even
+  // though the per-file rows summed to 87.0% branch (1,193/1,372).
+  const isWeb = rel.startsWith("web/src/") || rel.includes("/web/src/");
   if (isWeb) {
     webTotal += sTotal; webCovered += sCovered;
     webBranchTotal += bTotal; webBranchCovered += bCovered;
@@ -135,7 +141,7 @@ console.log(`client line:   ${webCovered}/${webTotal} = ${summary.webSrcLinePct}
 console.log(`client branch: ${coveredBranches}/${totalBranches} = ${summary.branchPct}% (overall)`);
 console.log(`client branch: ${webBranchCovered}/${webBranchTotal} = ${summary.webSrcBranchPct}% (web/src only)`);
 console.log(`client funcs:  ${webFuncCovered}/${webFuncTotal} = ${summary.webSrcFuncPct}% (web/src only)`);
-for (const f of files.filter((x) => x.file.includes("/web/src/"))) {
+for (const f of files.filter((x) => x.file.startsWith("web/src/") || x.file.includes("/web/src/"))) {
   console.log(`  line ${f.pct}% branch ${f.branchPct}% ${f.file} (lines ${f.covered}/${f.statements}, branches ${f.branchesCovered}/${f.branches})`);
 }
 process.exit(summary.webSrcBranchPct >= 80 ? 0 : 1);

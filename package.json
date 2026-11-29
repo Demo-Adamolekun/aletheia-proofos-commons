@@ -13,10 +13,12 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",
     "check:model": "node scripts/model-check-gate.mjs",
     "ci:install": "npm ci --no-audit --no-fund",
     "cli": "node --disable-warning=ExperimentalWarning dist/src/server/cli.js",
+    "coverage:client": "node scripts/run-client-coverage.mjs",
     "coverage:server": "node scripts/coverage-server.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:seed": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js seed-demo",

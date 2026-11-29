@@ -1,7 +1,17 @@
 // Build: type-check and compile the server (tsc), type-check the React web
 // client (tsconfig.web.json), bundle the React app and the downloadable
 // verifier (esbuild), and verify the servable artifacts exist.
-// Usage: node scripts/build.mjs
+// Usage: node scripts/build.mjs [--coverage]
+//   or: ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs
+//        (npm run build:coverage)
+//
+// Coverage mode (--coverage / ALETHEIA_BUILD_COVERAGE=1) builds the web
+// bundle NON-minified WITH its sourcemap (dist/web/assets/app.js.map), so
+// scripts/convert-client-coverage-branch.mjs (v8-to-istanbul) can map V8 JS
+// coverage back to web/src. The production build is unchanged and remains
+// the default: minified, no sourcemap. Nothing else differs between the
+// modes — same entry, same target, same NODE_ENV=production define — so the
+// coverage measurement is of the production-shaped bundle, not a dev build.
 //
 // The web bundle is load-bearing for correctness, not cosmetic: the server
 // only serves static files (and only returns 400 for a malformed static
@@ -45,6 +55,11 @@ const web = join(root, "dist", "web");
 mkdirSync(join(web, "assets"), { recursive: true });
 mkdirSync(join(web, "downloads"), { recursive: true });
 
+// Coverage mode: non-minified bundle + sourcemap, for V8 JS-coverage
+// conversion. Default (production) is unchanged: minified, no sourcemap.
+const COVERAGE_BUILD = process.argv.includes("--coverage") || process.env.ALETHEIA_BUILD_COVERAGE === "1";
+if (COVERAGE_BUILD) console.log("[build] coverage mode: non-minified web bundle with sourcemap");
+
 // Web entry is TypeScript now (web/src/main.tsx); accept the legacy .jsx
 // entry only as a fallback so a missing entry can never silently skip the
 // bundle — if neither exists, the build fails below instead of producing a
@@ -56,8 +71,8 @@ console.log(`[build] esbuild web app (${entry})`);
 await esbuild.build({
   entryPoints: [entry],
   bundle: true,
-  minify: true,
-  sourcemap: false,
+  minify: !COVERAGE_BUILD,
+  sourcemap: COVERAGE_BUILD,
   format: "esm",
   target: ["es2022"],
   outfile: join(web, "assets", "app.js"),
@@ -74,6 +89,7 @@ copyFileSync(join(root, "web", "src", "styles.css"), join(web, "assets", "styles
 mustExist(join(web, "index.html"), "web app shell (dist/web/index.html)");
 mustExist(join(web, "assets", "app.js"), "bundled web app (dist/web/assets/app.js)");
 mustExist(join(web, "assets", "styles.css"), "web stylesheet (dist/web/assets/styles.css)");
+if (COVERAGE_BUILD) mustExist(join(web, "assets", "app.js.map"), "coverage sourcemap (dist/web/assets/app.js.map)");
 
 if (existsSync(join(root, "verifier", "aletheia-verify.mjs"))) {
   console.log("[build] esbuild single-file verifier for download");

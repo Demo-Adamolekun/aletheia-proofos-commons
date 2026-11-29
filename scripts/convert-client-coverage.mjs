@@ -92,8 +92,12 @@ for (const [file, data] of Object.entries(istanbul)) {
   coveredLines += covered;
   const rel = file.replace(`${root}/`, "");
   // Sourcemap paths are absolute (dist/home/.../web/src/...), so match the
-  // web/src segment rather than a relative prefix.
-  if (rel.includes("/web/src/")) {
+  // web/src segment rather than a relative prefix — and also match paths
+  // that start with web/src/ (relative, as v8-to-istanbul reports them
+  // here). The old check tested only the absolute form, so on relative
+  // paths NO file counted as web/src and the summary's webSrc* fields
+  // were always 0/0 even though the per-file rows summed to 87.2% line.
+  if (rel.startsWith("web/src/") || rel.includes("/web/src/")) {
     webTotal += total;
     webCovered += covered;
   }
