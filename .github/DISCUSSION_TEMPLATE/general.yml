@@ -1,0 +1,24 @@
+---
+name: General discussion
+about: Ask a question, discuss the design, or share an evaluation experience
+title: "[discussion] "
+labels: ["discussion"]
+body:
+  - type: textarea
+    id: topic
+    attributes:
+      label: Topic
+      description: What would you like to discuss? A question about the design, the verification story, a pilot evaluation, or something you tried?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What have you already read or tried? (For example, the README, the reviewer fast path, the demo scenarios.) Links to the relevant document help.
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        A reminder, not a rule: this is a development build, Classification C, NOT production-ready. Discussions are not a support channel for real client data — there is no deployment holding real data, and none should be created. Vulnerabilities must not be posted here; report them privately as described in `SECURITY.md`.

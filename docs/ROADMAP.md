@@ -29,6 +29,15 @@ informational warn, 61 pass; 20-repeat closed 2026-11-28, 20/20 clean).
 A fellowship plan built from this file should start from that state,
 not re-fund R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
 
+**Update 2026-11-29:** GitHub CI has now gone fully green twice —
+runs #31 and #37, both 10/10 (29 November 2026) — so **R5 is done**.
+Client coverage has reached **86.9% branch (1,191/1,371) measured
+locally** on 29 November 2026, so **R7 is done locally but NOT
+CI-verified** — the CI coverage job measures server/core only, and the
+new client-coverage job has not yet gone green in CI. **R3 is still
+partial**: the main `Dockerfile` builds and runs, but `docker compose
+up` has still never run anywhere.
+
 ## Months 1–3: correctness first (the audit's first milestone)
 
 | # | Item | Class | Depends on |
@@ -37,14 +46,14 @@ not re-fund R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
 | R2 | Close auth scope gaps D5–D8: step-up on finalize/ACL/retention/legal-hold/TOTP disable; revoke prior sessions on login; reject OIDC tokens omitting `email_verified`; consent-revoke authorship | Guaranteed | Existing auth modules; pinning tests already exist |
 | R3 | Build the main `Dockerfile` + run `docker compose up` on a normal host; fresh Trivy scan; record the log as v22 evidence | Guaranteed | A normal Docker host (outside the validation environment) |
 | R4 | Regenerate the evidence matrix from the final v22 tree; fix the generator so slice-scoped NOT RUN rows cannot masquerade as project state (audit B7) | Guaranteed | `scripts/generate-evidence-matrix.mjs` |
-| R5 | First green GitHub CI run of `.github/workflows/production-ci.yml` (it has run twice — runs #1 and #6 — and failed; the work is fixing those failures) | Guaranteed | The public repo + connected runner |
+| R5 | First green GitHub CI run of `.github/workflows/production-ci.yml` — **done 2026-11-29**: run #31 (10/10) was the first fully green run, repeated by run #37 (10/10) | Guaranteed | The public repo + connected runner |
 | R6 | `seed-demo` production guard (audit D15): refuse to run when the target is not a demo database, or require an explicit flag | Guaranteed | CLI change + test |
 
 ## Months 4–6: proof, not prose
 
 | # | Item | Class | Depends on |
 |---|---|---|---|
-| R7 | Client coverage 75.0% → 80% branch (worst files: `Audit.tsx`, `Matter.tsx`) | Guaranteed | Test-writing effort; no design change |
+| R7 | Client coverage 75.0% → 80% branch — **target met locally 2026-11-29: 86.9% branch (1,191/1,371)**; still open: CI verification of client coverage (the coverage-client job exists in the workflow but has not yet gone green in CI) | Guaranteed | Test-writing effort; no design change |
 | R8 | 20-repeat suite run green (closed 2026-11-28); ZAP baseline run (closed 2026-11-27); deterministic double build re-run in v22 scope | Guaranteed | Runner time; ZAP availability |
 | R9 | Re-verification sweep (audit B8): real Keycloak login, multibrowser e2e, knip/depcruise, password-reset, Mailpit/TLS-SMTP — or explicitly downgrade each claim to "v20 evidence, not re-verified" | Guaranteed | Live Keycloak + browsers on the host |
 | R10 | Tier B packs executed: independent pen test, human screen-reader audit, separate human auth/crypto review (or a dated plan with named reviewers) | Aspirational | Independent humans; outside our control |

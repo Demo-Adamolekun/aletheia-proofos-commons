@@ -1,19 +1,53 @@
-# Aletheia ProofOS Commons v22
+# Aletheia ProofOS Commons
 
-Aletheia ProofOS Commons is an open-source reference implementation for verifiable, authorization-bound proof systems, built by Santa Barbara Legal Clinic. It lets a small organization approve a consequential action — such as releasing a document or a decision — and later prove who approved what, on what evidence, and under which policy, without depending on the original system or a vendor to verify it. AI may recommend; people decide; the Proof Spine enforces the authorization and preserves the evidence.
+**An open-source reference implementation for decisions you can prove — after the fact, without trusting the system that made them.**
 
-**Status as of 28 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
-(NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
+A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-**Website and live demo.** Landing site live: https://demo-adamolekun.github.io/aletheia-proofos-commons/ — a live demo of the app is still in progress (November 2026) and will run on synthetic data only.
+It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/aletheia-proofos-commons) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
-## How we got here
+> **Status — read this first.**
+>
+> **Development build. Classification C: development-only / pilot with synthetic data only. NOT production-ready (NO-GO).**
+>
+> Weighted assessment score **8.39 / 10** (the project's own weighted framework in [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) — not an independent certification). GitHub CI has gone fully green twice (runs #31 and #37, both 10/10, 29 November 2026). But `docker compose up` has **never run anywhere**, no independent penetration test, screen-reader audit, or auth/crypto review has been done, and client coverage is verified locally only, not in CI. Do not put real client data in this software. The full gate is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the honest limits are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-v22 is the latest in a lineage that runs from the first proof-architecture designs (V1, 2026) through the working software of v17–v22: a Codespaces demo pilot (v16), first working software (v17), an in-progress rebuild (v18), evidence format v2 (v19), an 8.0/10 build (v20), and the full Postgres cutover (v21) came before it. The full lineage, with the verified numbers and the limits each version's own report stated, is in [docs/VERSION_HISTORY.md](docs/VERSION_HISTORY.md). v22 is the current version and the one to run; the earlier versions are the history, not the submission.
+## The problem
 
-## Quickstart
+Consequential decisions are usually recorded in the same system that made them — a database row, a log line, an email thread. That record is only as trustworthy as the system and the people running it. When the decision is challenged, the organisation can show *a* record, but it cannot show that the record is complete, that the approval was real, or that the evidence behind it has not changed since.
 
-Prerequisites: Node.js >= 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). No other runtime dependency.
+Aletheia ProofOS Commons separates the decision from the proof of the decision:
+
+- **Approval is explicit and gated.** A release happens only when the gate finds the required approvals, the required evidence, and the applicable policy — all as database records, inside a single serializable transaction.
+- **Advice cannot authorize.** An advisor — a template, or an AI model — may recommend. It cannot approve, authorize, or release anything. The governing principle is: **"Brain may improve; Proof Spine must authorize."**
+- **Evidence is portable.** A release produces a signed evidence package that can be checked offline, by two independent verifiers, with no server, database, or network — and no private key.
+- **Tampering is detectable.** Change one field in a signed package and both verifiers reject it. Revoking a key invalidates everything it ever signed.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Advisor<br/>template or AI] -- "recommends only<br/>(advisoryOnly)" --> G
+    G[Release gate<br/>Proof Spine] -- "checks approvals,<br/>evidence, policy<br/>in one transaction" --> D{Authorized?}
+    D -- "yes" --> S[Signed matter-event chain<br/>+ evidence package]
+    D -- "no" --> R[Denial recorded<br/>with reasons]
+    S --> V[Independent verifiers<br/>JavaScript + Python, offline]
+    V -- "valid / invalid" --> O[Anyone, anywhere<br/>no server needed]
+```
+
+The five Proof Spine records — matters, events, approvals, evidence references, and receipts — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
+
+## What v22 can do
+
+- **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
+- **Signed evidence, verifiable offline.** Evidence format v2 with signed manifests, revocation-list binding, signed matter and system event chains, an RFC 9162-style transparency log, and two independent verifiers (JavaScript and Python) that agree exactly on what passes and what fails.
+- **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
+- **A working demo, on synthetic data only.** A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
+- **83 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
+
+## Try it yourself — reproducible demo
+
+Prerequisites: Node.js ≥ 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). These are the exact steps from [`START_HERE.md`](START_HERE.md) — follow that file if anything here differs.
 
 ```sh
 cp .env.example .env        # then edit it: set the Postgres URLs and secrets
@@ -21,210 +55,124 @@ npm ci --no-audit --no-fund # frozen lockfile; never `npm install` for a release
 npm run build               # strict type-check + React bundle + offline verifiers
 ```
 
-PostgreSQL setup (roles first, then migrations — the app never migrates as the app role): create the three roles with `migrations/pg/roles.sql` as a superuser (exact command in [`START_HERE.md`](START_HERE.md)), then apply migrations:
+Set up PostgreSQL (roles first, then migrations — the app never migrates as the app role):
 
 ```sh
+# 1. Create the three roles as a superuser (passwords from your secret store):
+psql "$ALETHEIA_POSTGRES_SUPER_URL" -v ON_ERROR_STOP=1 \
+  -v app_password='...' -v migrator_password='...' -v auditor_password='...' \
+  -f migrations/pg/roles.sql
+# 2. Apply migrations as the migrator:
 npm run db:migrate
-```
-
-Start the demo:
-
-```sh
+# 3. Re-apply roles.sql (pass 2 applies the grants), then start the key service
+#    (required in production; see docs/DEPLOYMENT.md, section 4).
+# 4. Initialise and start:
 npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js init --admin-email you@your-org.example
 npm run dev                 # serves on http://127.0.0.1:8080
 npm run db:seed             # synthetic demo users + matters, labelled synthetic
 ```
 
-Check it is alive: `curl -fsS http://127.0.0.1:8080/api/health`. For the full verification commands (`npm run validate`, the Python verifier, the offline verifiers), see [`START_HERE.md`](START_HERE.md). The container route (`docker compose up`) has never run anywhere yet — do not treat it as verified.
+Check it is alive: `curl -fsS http://127.0.0.1:8080/api/health`.
 
-**Evidence in this repo.** This repository contains the source, the
-documentation, and the small evidence sets: `evidence/v19/conformance/` (102 files),
-`evidence/v20/` (35 files), and `evidence/v18/` (the two JSONs the v19
-tests read). The full v21 and v22 evidence archives are not included
-because of their size; the executed results are recorded in
-[`BUILD_VALIDATION.json`](BUILD_VALIDATION.json), and the underlying
-logs are retained by the maintainer. Some documents in this repository
-cite evidence files that are not included here; those citations refer
-to that retained validation archive. The 14 binary TSA fixtures
-(`tests/fixtures/tsa/*.der`, `*.tsr`) are not committed as
-binaries, but they are included as base64 text (`*.b64`) and are
-regenerated with SHA-256 verification on every build
-(`scripts/decode-tsa-fixtures.mjs`, called first by `scripts/build.mjs`).
-v22 is the security-hardening rebuild of the v21 codebase (see
-[docs/V21_BASELINE_AUDIT.md](docs/V21_BASELINE_AUDIT.md) for the v21
-baseline and [V21_TO_V22_ENGINEERING_AUDIT.md](V21_TO_V22_ENGINEERING_AUDIT.md)
-for what v22 changed and what it did not verify). The v21 verdict carries
-forward: safe only for pilot / synthetic data, in the configuration actually
-tested (single container, local auth + TOTP, Postgres gate, host key service,
-file transport). No real client data until Tier A is green and Tier B human
-sign-off exists (independent pen test, human screen-reader audit, separate
-human auth/crypto review).
+**Container route — honest status.** The intended route is `docker compose up` on a normal host, but it has **never run anywhere** — that is the first thing still to prove, and it is tracked as an open item in [`docs/VERIFICATION.md`](docs/VERIFICATION.md). The Dockerfile itself *has* been built and run (via Podman: image `aletheia-proofos-commons:22.0.0`, 246 MB, health and smoke checks passed). Do not treat the container route as verified until `docker compose up` has run on a standard host.
 
-## What v22 changed (verified where stated, not assumed)
+## Verify it independently — no server needed
 
-**Fixed in code (audit D1/D2/D4–D8, D15).** The v2 evidence manifest now
-commits to its embedded revocation list (`revocationListHash`); both
-verifiers reject a swapped list and union an external list instead of
-letting it replace the embedded one. `aletheia verify-chains` now requires
-a valid attestation for every non-legacy event and anchors chain heads to
-signed ledger records. TOTP envelopes are owner-bound. Step-up is required
-on finalize, ACL, retention/legal-hold, and TOTP changes; login revokes
-prior sessions; OIDC tokens omitting `email_verified` are rejected; consent
-revoke is restricted to the recording staff member. `seed-demo` refuses to
-run in production unless `ALETHEIA_ALLOW_DEMO_SEED=1`. The flipped
-adversarial tests pass under bun (crypto 42 pass / 1 skip, auth 26 pass /
-3 skip, Python verifier 15 tests OK / 1 skipped). **Validated 2026-11-27:**
-the Postgres and CLI execution paths for these fixes were exercised — the
-full node suite on Postgres is 574 tests, 573 pass / 0 fail / 1 skipped
-(the skipped roles test passed 3/3 on a separate run), and the CLI test
-exercises seed-demo, verify-chains (D2), key rotation, revocation, and
-backup. See [BUILD_VALIDATION.json](BUILD_VALIDATION.json) and the audit.
-
-**New in v22.** Explicit authorization state machine with single-use
-consumption persisted in Postgres (`release_authorizations`, migrations
-`pg/011` + SQLite `009`), tenant binding (`tenants`, `user_tenants`,
-`matters.tenant_id`) with RLS defence-in-depth, dispatcher freshness
-recheck, production startup security gate, verifier claim reporting
-(`verifiedClaims` / `unverifiedClaims` / `warningClaims`), a public
-`#/demo` page with a licensing vertical slice (`examples/licensing-decision`,
-`examples/public-benefits-review`), a `licensing` matter category seeded
-by `seed-demo`, ARIA tabs / manifest preview / Verify status distinctions,
-and rewritten deployment/CI/governance docs (83-route API reference,
-41-table data model, `production-ci.yml`, `.devcontainer`).
-
-**What v22 did NOT close.** Client coverage was **75.0% branch
-(973/1297)** in the v22 re-measurement (target 80% not met — 65
-branches short; the v22 line % is not reported from the 7-input
-converter merge); the gap5 e2e test has since closed it locally to **87.0% branch (1,193/1,372)**, not yet CI-verified; Trivy lists **49 CRITICAL/HIGH**
-on the built v22 image (was 48 in v21; +1 libzstd HIGH), freshly
-scanned 2026-11-27 with Trivy 0.76.2 — see `docs/TRIVY_EXCEPTIONS.md`
-for the per-finding exceptions; that scan predates the libzstd pin, and the CI Trivy gate **passed** in run #31 (see below) and again in run #37 — 0 fixable CRITICAL/HIGH in the freshly built image; `docker compose up` has still never
-run anywhere; `docker build` could not run in the validation
-environment (kernel restrictions), but the
-same Dockerfile **was** built via Podman (image
-`aletheia-proofos-commons:22.0.0`, ID `9eda739d80b8`, 246 MB) and the
-image ran health/smoke checks; **ZAP baseline ran 2026-11-27** against
-that image (0 fail, 1 informational warn, 61 pass); the 20-repeat
-suite run closed 2026-11-28 (20 clean data points, 573 pass / 0 fail
-each — see `BUILD_VALIDATION.json`). GitHub CI status is tracked on the [Actions page](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions). The latest run checked here (#37, 29 November 2026, commit `617aaa94`, ~41m) finished 10 passed / 0 failed — the second fully green CI run (the first was #31). Run #37 tested the fix for the run #32 multiprocess flake (commit `53d486d7`: a post-claim dispatcher throw now re-queues the message with backoff instead of stranding it behind its 120s lease); its Integration job passed, so the multiprocess test is green in CI. The Trivy image scan gate passed (0 fixable CRITICAL/HIGH in the freshly built image; the step fails on fixable CRITICAL/HIGH only, `ignore-unfixed: true`), the runtime smoke test passed in CI again (Docker job green in runs #31, #32, #33, #36 and #37), and mutation and coverage passed (server/core only; exact mutation/coverage counts were not read from the run's logs). Note: no full Trivy scan table was read from the CI log, so unfixed findings, if any, are unconfirmed — run #29's scan had shown exactly 1 finding total (the fixable CVE-2026-124851, now pinned), which is the basis for expecting 0 total. Client coverage is measured locally only — 87.0% branch on web/src (1,193/1,372), not CI-verified. Typecheck, the build, the full suite, and
-the Postgres tests ran and passed during validation
-(see [BUILD_VALIDATION.json](BUILD_VALIDATION.json)); `docker compose
-up` must still run on a standard host before any production
-claim. Multi-tenancy is a foundation, not a finished
-product (no membership provisioning UI/API, no per-request tenant
-selection). Legacy v21 v2 exports carry an unbound revocation list
-(verifiers warn); pre-v22 TOTP envelopes stay unbound until
-re-enrollment.
-
-## v21 baseline (carried forward)
-
-PostgreSQL 16 is the system of record (ADR 020 full cutover; no SQLite
-runtime path). Final v21 verification on the final tree: full suite
-**536 tests, 536 pass / 0 fail / 0 skipped** on Postgres; server/shared
-coverage Node 95.32% line / 85.45% branch (both pass the 90%/80%
-targets); mutation **55/55 killed (100%)**; gate invariant 11,877 ops /
-0 violations on Postgres; live TSA 16/16; key service 5/5 on SoftHSM2;
-Docker image built and the deployment test passed **55/55** end to end.
-Scores, limitations and exact recorded commands are in
-[docs/V21_FINAL_REPORT.md](docs/V21_FINAL_REPORT.md). The v21
-evidence-matrix headline ("16 DONE / 10 PARTIAL / 41 NOT RUN") is
-slice-scoped, and its full-suite section cites the 325-test baseline,
-not the final 536-test run (audit D12).
-
-## What v21 adds over v20
-
-**Identity and release gate.** Generic OIDC (Keycloak-compatible discovery + JWKS,
-RS256, tested against a local mock issuer — no real Keycloak was run), TOTP MFA
-(RFC 6238) and a WebAuthn skeleton (software P-256 only, no hardware), step-up
-authentication (< 5 min, server-enforced) for protected changes, two-person approval
-for account/role/policy/key changes, and per-matter ethical walls / ACLs.
-13,440-state / 116,152-edge bounded identity model check and a 10,000-operation
-live-API invariant check (0 violations) against the real HTTP server.
-
-**Evidence and verification.** Evidence format v2 (schema in
-`evidence/v19/evidence-package-v2.schema.json`) with 100 signed conformance vectors
-(50 positive / 50 negative) verified 100/100 by **both** the JavaScript and Python
-verifiers; RFC 9162-style signed Merkle transparency log with inclusion and
-consistency proofs; signed key revocation; salted commitments; signed matter **and**
-system event chains; a trusted migration checkpoint for legacy v17 matters that
-records the observed head and explicitly does **not** re-sign history. HSM/KMS is an
-interface with a software test backend and a mock KMS server — **no real HSM,
-SoftHSM2, cloud KMS or external TSA was used**; the TSA client handles the local
-test token format and reports production CMS tokens as unsupported.
-
-**Build and reproducibility.** `npm install` works from the registry and
-`package-lock.json` is committed; `npm run build` type-checks server + React web
-client (all 13 web files migrated to TS/TSX) and fails loudly if any bundle artifact
-is missing. Security lint, CycloneDX SBOM, hadolint-clean Dockerfile and a
-validated compose file (Postgres / Keycloak / Mailpit as opt-in profiles).
-
-## Security limitations that block production
-
-* No independent penetration test, no human screen-reader audit, no separate human
-  auth/crypto code review. This has not been independently reviewed.
-* File keystores remain the only production signing backend for the release
-  key; HSM/KMS adapters are interfaces with test backends. An attacker who controls
-  the application host or keys can still create apparently valid evidence.
-* The production gate runs on PostgreSQL 16 (v21 full cutover); the only
-  SQLite that remains is the test-only `SqliteStore`, built directly by the
-  test harness and never by a production path.
-* Docker image built (aletheia-proofos:21.0.0, 38e24bc61497, 240 MB) and the
-  deployment test passed 55/55 via containerd; `docker compose up` has still never
-  run (blocked by libnetwork setns in v21; no Docker daemon in the v22 validation
-  environment). Systemd unit and Caddy example were validated by lint / YAML
-  parse only — never run.
-* In v21, `npm audit` could not run (the registry returned 403 `policy_denied` on
-  the audit endpoint), so no high/critical fixes were applied on that basis. Run
-  `npm audit` in an environment where the endpoint is reachable before relying
-  on it.
-* TOTP secrets are stored unencrypted at rest (no KMS/envelope wrapping yet);
-  envelope encryption still writes the plaintext `contents` row; no retention
-  delete/purge path; rate limiting is per-process, not distributed.
-* The TSA client does not verify production CMS SignedData/X.509 tokens; the
-  external timestamp in a v2 package comes from the token itself and verifiers
-  warn about it — pin TSA keys out of band.
-* A verifier cannot establish that recorded statements are factually true or that
-  every consequential event was captured.
-
-## Run what is verifiable
+This is the point of the project: you do not have to trust our claims. The full walkthrough is in [`docs/VERIFICATION_DEMO.md`](docs/VERIFICATION_DEMO.md); it uses only files already in the repository and needs no server, database, or network. In short:
 
 ```sh
-npm ci
-npm run build
-npm run typecheck
-npm test
-npm run test:python
-node scripts/model-check-gate.mjs
-node scripts/differential-check.mjs
-node scripts/fuzz-gate.mjs
+# A valid signed package verifies under BOTH verifiers:
+node verifier/aletheia-verify.mjs tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true; trust=trusted-keys-file
+# 14 verifiedClaims, 0 unverified, warnings: revocation, synthetic, timestamp
+
+python3 -I verifier/python/aletheia_verify.py tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true; identical claims to the JavaScript verifier
+
+# Flip one recorded decision (PERMIT -> DENY) and both verifiers reject the copy:
+python3 examples/licensing-decision/tamper-evidence.py \
+  tests/fixtures/tsa/v2-package-cms.json /tmp/v2-package-cms-tampered.json
+node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 1; valid=false
+# unverifiedClaims: manifest.coverage, signatures, attestation, evaluations, receipts
 ```
 
-The TypeScript integration tests additionally require the committed lockfile's
-dependencies; `npm ci` is the reproducible path. Postgres tests need
-`ALETHEIA_TEST_POSTGRES_URL` set to a disposable database (see
-`docs/VERIFICATION.md`). See
-[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) and
-[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+The results above were executed and recorded on 27 November 2026 (see [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) and [`docs/VERIFICATION_DEMO.md`](docs/VERIFICATION_DEMO.md)). The tamper demonstration establishes that a one-field change to signed content is caught by both verifiers. It does **not** establish that the recorded statements are factually true — no verifier can do that — or that every consequential event was captured.
 
-**Key revocation and tampered evidence.** Revocation is a signed, dated
-Ed25519 list (`src/server/crypto/revocation.ts`); revoking a key invalidates
-every signature it ever made, because `signedAt` can be backdated by a
-compromised key. That is covered by
-`tests/integration/evidence-tamper.test.ts:244` (records signed before a
-rotation still verify; a revoked key fails everything it signed — both
-verifiers reject with `KEY_REVOKED`) and by
-`tests/integration/fail-closed.test.ts:87` (revoke the active key as a
-simulated compromise, recover by rotating); the admin UI rotation flow,
-which needs a second administrator's approval, is exercised in
-`tests/e2e/v21-client-admin.e2e.mjs`. Tampered packages are rejected by
-both the Node and Python verifiers — see
-`tests/integration/evidence-tamper.test.ts:166` and `docs/VERIFICATION.md`
-(A10); `docs/REVIEWER_FAST_PATH.md` has the tamper demo steps.
+The fastest route from "what is this" to "I checked it myself" is [`docs/REVIEWER_FAST_PATH.md`](docs/REVIEWER_FAST_PATH.md) (about an hour, plus build and test time). The project website — including a step-by-step verification page — is at <https://demo-adamolekun.github.io/aletheia-proofos-commons/>.
 
-**This development increment is not suitable for real client records.** No real
-client data is included. All bundled export fixtures are synthetic. The inherited
-v17/v18 source, design and original claims remain available in
-[docs/V17_README.md](docs/V17_README.md),
-[docs/V17_CLAIMS_AND_EVIDENCE.md](docs/V17_CLAIMS_AND_EVIDENCE.md),
-[docs/V17_KNOWN_LIMITATIONS.md](docs/V17_KNOWN_LIMITATIONS.md) and
-[docs/V18_FINAL_REPORT.md](docs/V18_FINAL_REPORT.md).
+## Validation results — what was actually measured
+
+All figures below are from [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) (29 November 2026) and [`docs/VERIFICATION.md`](docs/VERIFICATION.md). Where a result comes from an earlier version, that is stated.
+
+| Check | Result | Status |
+| --- | --- | --- |
+| Weighted assessment (11 dimensions) | **8.39 / 10** (v21: 7.53) | Project's own framework; no dimension scored 10/10 |
+| Classification | **C — development-only / pilot, synthetic data only** | **NO-GO for production** |
+| GitHub CI ([Actions](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions)) | Runs **#31 and #37, both 10/10 green** (29 Nov 2026) | First and second fully green runs |
+| Full test suite (PostgreSQL) | **573 pass / 0 fail / 1 skipped** of 574 | Executed 27 Nov 2026; 20-repeat run closed 28 Nov 2026, 20/20 clean |
+| Mutation testing | **55/55 mutants killed (100%)** | CI run #24 |
+| Server coverage | **95.15% line / 85.11% branch** | Passes the 90% / 80% targets |
+| Client coverage (web/src) | **86.9% branch (1,191/1,371)** | **Local measurement only — not yet CI-verified**; the CI coverage job measures server/core only |
+| Trivy image scan | **Gate passed in CI runs #31 and #37** (0 fixable CRITICAL/HIGH in the freshly built image) | Local scan of the pre-pin image (27 Nov 2026) listed 49 CRITICAL/HIGH; per-finding exceptions in [`docs/TRIVY_EXCEPTIONS.md`](docs/TRIVY_EXCEPTIONS.md). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed |
+| ZAP baseline | **0 fail, 1 informational warning, 61 pass** | Run 27 Nov 2026 against the running image |
+| Evidence conformance | **100/100 vectors** verified by both verifiers | v19 evidence carried forward through v21 into v22 |
+| Independent Python verifier | 15 tests OK, 1 skipped | Standard library only |
+| Security lint | 99 files, no violations; `npm audit --omit=dev`: 0 vulnerabilities | Executed 27 Nov 2026 |
+
+Release **v22.0.0** is published at <https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.0>.
+
+## Limitations — stated plainly
+
+- **Not production-ready.** Classification C. No real client data, ever, in this build.
+- **`docker compose up` has never run anywhere.** The Dockerfile builds and runs; the compose route is unproven.
+- **No independent human gates yet.** No independent penetration test, no human screen-reader audit, no separate human auth/crypto review. The review packs are ready in [`docs/human-gates/`](docs/human-gates/) and all three gates are pending.
+- **Client coverage is not CI-verified.** 86.9% branch was measured locally; a CI job for it exists in the workflow but has not yet gone green in CI.
+- **Playwright end-to-end tests have never run** (no browsers in the validation environment); the licensing demo page and its end-to-end test are written but unexecuted.
+- **No pilot partners yet.** Nobody is using this in production or in a live pilot. Any pilot would run on synthetic data only.
+- **No hosted live demo of the application exists.** The project website is a static site; the application itself runs only from a local checkout as described above.
+- **Trust boundaries are explicit.** A verifier cannot prove recorded statements are factually true, or that every consequential event was captured. A compromised server operator, a dishonest administrator, or anyone with database write access is explicitly **not defended** against — see [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
+- **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+
+## Founding pilot partners — an invitation
+
+We are looking for **three founding pilot partners** — small legal-aid, nonprofit, or public-interest organisations that make consequential decisions and want to be able to prove them.
+
+A pilot means: evaluating the software on **synthetic data only**, with your own staff walking the demo scenarios, and telling us honestly where the model breaks. It does not mean putting real client records in the system, and it does not mean a production deployment. What you get is early access to the evaluation, direct input into what gets built next, and public acknowledgement only if you want it.
+
+If that sounds like your organisation, start with the [pilot partners page](https://demo-adamolekun.github.io/aletheia-proofos-commons/partners.html) — or go straight to the [reviewer fast path](docs/REVIEWER_FAST_PATH.md) and check the software yourself first. There are no pilot partners yet; the first three organisations to complete an evaluation become the founding partners.
+
+## Developer quick start
+
+```sh
+npm ci --no-audit --no-fund   # frozen lockfile; never commit a lockfile change you did not execute
+npm run validate              # lint + typecheck + build + full suite + Python verifier + security tests
+npm run test:python           # independent Python verifier, standard library only
+node verifier/aletheia-verify.mjs   # offline Node verifier (verify-package)
+```
+
+PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database (see [`docs/VERIFICATION.md`](docs/VERIFICATION.md)). The full contributor guide — including the one rule ("Brain may improve; Proof Spine must authorize"), the test and migration rules, and what not to contribute — is in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Documentation is organised by audience in [`docs/README.md`](docs/README.md).
+
+## Research and contribution pathways
+
+- **Reviewers:** [`docs/REVIEWER_FAST_PATH.md`](docs/REVIEWER_FAST_PATH.md) — verify the claims yourself in about an hour.
+- **Researchers:** [`docs/ROADMAP.md`](docs/ROADMAP.md) (12-month research plan, every item labelled Guaranteed or Aspirational — nothing here promises production-readiness by a date), [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md), and the baseline audit [`docs/V21_BASELINE_AUDIT.md`](docs/V21_BASELINE_AUDIT.md).
+- **Security reviewers:** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), [`docs/SECURITY_REVIEW_PACK.md`](docs/SECURITY_REVIEW_PACK.md), and the human-gate packs in [`docs/human-gates/`](docs/human-gates/).
+- **Version history:** [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md) — the lineage from V1 to v22, with the verified numbers and the limits each version's own report stated.
+
+Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal verification of critical flows, and "trustless" operation. Propose them as research, not as shipped claims.
+
+## Governance and stewardship
+
+Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
+
+## License
+
+Mozilla Public License 2.0 — see [`LICENSE`](LICENSE). In short: use it, modify it, and ship it, including in larger works; changes to the licensed files themselves must be shared under the same license.
+
+## Security
+
+**Do not open a public issue for a vulnerability.** See [`SECURITY.md`](SECURITY.md) for how to report one privately, what is in scope, and what this software explicitly does not claim to defend against.
