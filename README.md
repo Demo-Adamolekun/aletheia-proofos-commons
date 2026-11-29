@@ -9,7 +9,7 @@ Aletheia ProofOS Commons is an open-source reference implementation for verifiab
 
 ## How we got here
 
-v22 is the seventh version in a month of iteration, not a first attempt: a Codespaces demo pilot (v16), first working software (v17), an in-progress rebuild (v18), evidence format v2 (v19), an 8.0/10 build (v20), and the full Postgres cutover (v21) came before it. The full lineage, with the verified numbers and the limits each version's own report stated, is in [docs/VERSION_HISTORY.md](docs/VERSION_HISTORY.md). v22 is the current version and the one to run; the earlier versions are the history, not the submission.
+v22 is the latest in a lineage that runs from the first proof-architecture designs (V1, 2026) through the working software of v17–v22: a Codespaces demo pilot (v16), first working software (v17), an in-progress rebuild (v18), evidence format v2 (v19), an 8.0/10 build (v20), and the full Postgres cutover (v21) came before it. The full lineage, with the verified numbers and the limits each version's own report stated, is in [docs/VERSION_HISTORY.md](docs/VERSION_HISTORY.md). v22 is the current version and the one to run; the earlier versions are the history, not the submission.
 
 ## Quickstart
 

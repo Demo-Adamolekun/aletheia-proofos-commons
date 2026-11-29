@@ -1,31 +1,459 @@
-# Version history — Aletheia ProofOS v16 to v22
+# Version history — Aletheia ProofOS V1 to v22
 
-This page records how Aletheia ProofOS got here. **v22 is the current
+Founding institution: **Santa Barbara Legal Clinic**.
+Historical development period: **2026**.
+Product category: Supervised Proof Infrastructure for Regulated
+Institutional Work.
+
+Foundational architectural doctrine:
+
+> The Brain may improve the work.
+> Humans may approve the work.
+> Only the Proof Spine may authorize release.
+> Everything released must be replayable.
+
+This page records how Aletheia ProofOS got here, from the first proof
+architecture (V1) to the current submission (v22). **v22 is the current
 version and the one evaluators should run.** The earlier versions are the
-history of the work, not the submission: each one was a development
-increment, and none of them was production-ready. Every figure below comes
-from that version's own final report or README, cited per row. Where a
-figure comes from a later document rather than the version's own report,
-that is stated.
+history of the work, not the submission.
 
-A note on scores: the versions were not all scored on the same scale.
-v16–v20 were judged on an eight-dimension scale (each dimension 0–10).
-v21's own report gives 8.5 on that same scale; the 7.53 figure for v21 is
-a retrospective rescoring on v22's weighted framework, done when v22 was
-built. v22 scores 8.39 on that framework. The scores are useful for
-showing direction, not for precise comparison across versions.
+Two eras, kept distinct. **V1–V15 is documented design and architecture
+lineage** — recovered records, specifications and codeseeds. Those versions
+have no test scores, coverage figures or mutation numbers, and none are
+invented here: each is presented by its documented contribution and its
+source document. **v16 is a demo pilot; v17–v22 is working software with
+measured verification** — every figure for those versions comes from that
+version's own final report or README, cited per row. Where a figure comes
+from a later document rather than the version's own report, that is stated.
+
+A note on scores: the working-software versions were not all scored on
+the same scale. v16–v20 were judged on an eight-dimension scale (each
+dimension 0–10). v21's own report gives 8.5 on that same scale; the 7.53
+figure for v21 is a retrospective rescoring on v22's weighted framework,
+done when v22 was built. v22 scores 8.39 on that framework. The scores
+are useful for showing direction, not for precise comparison across
+versions.
 
 ## At a glance
 
-| Version | Date | Headline | Status |
-|---|---|---|---|
-| v16 — Unified AgentCounselor | 2026-11-10/11 | Codespaces demo pilot; nine release gates; synthetic data only | Development pilot, not a production release |
-| v17 | 2026-11-20 | First working software; 187 tests green; mutation 34/34 | Pilot-grade, single institution per deployment |
-| v18 | 2026-11-21 | In-progress rebuild; 189/190 tests; dimensions 1–4/10 | Development increment only, not production software |
-| v19 | 2026-11-22 | Evidence format v2; 100/100 conformance; mutation 45/47 | Development increment only, not production software |
-| v20 | 2026-11-22/23 | 8.0/10; 314 tests green; mutation 47/47 | Development increment only, not production software |
-| v21 | 2026-11-24 | 536 tests green; mutation 55/55; full Postgres cutover | Not production-ready (NO-GO); now the fallback |
-| v22 | 2026-11-27/28 | 8.39/10; first fully green CI run (#31, 10/10) | Classification C — development-only / pilot (NO-GO) |
+| Version | Historical identity | Principal contribution |
+|---|---|---|
+| V1.0 | Aletheia ProofOS by SolomonAI | Foundational proof architecture |
+| V2.0 | Cognitive Engine and Proof Primitives | Separation of advisory intelligence from authority |
+| V3.0 | Aletheia ProofOS Enterprise | Deterministic production proof infrastructure |
+| V4.0 | Infrastructure Strength | Enterprise infrastructure and cryptographic hardening |
+| V5.0 | Supervision and Institutional Learning | Governed human supervision, learning and evidence custody |
+| V6.0 | InfraR&D Operational Kernel | Mathematical and operational intelligence |
+| V7.1 | InfraR&D LiquidIT L7 | Operational state intelligence and readiness assessment |
+| V8.1 | EnBanc Integrated Codeseed | Constitutional integration |
+| V8.2 | EnBanc AgentCounselor API | Human authority and legal category governance |
+| V8.3 | EnBanc Selective Integration | Consolidation of compatible engineering modules |
+| V8.4 | EnBanc Supervision Quality Apex | Verifiable quality of human supervision |
+| V9.0 | EnBanc Apex Synthesis | Security hardening and architectural consolidation |
+| V10.0 | Original artifact not recovered | Historical gap — unverified |
+| V11.9 | ProofOS 11.9 | Integrated regulated decision infrastructure |
+| V12.0 | Apex Integrated Architecture Canon | Constitutional and architectural unification |
+| V12.9 | ProofOS v12.9 | Cryptographic proof and security architecture |
+| V13.1 | ChessmanOS Grand Unified | Governed cognitive infrastructure |
+| V13.2 | Grand Unified Codeseed | Comprehensive system integration |
+| V13.3 | Grand Unified Full Codeseed | Reproducible source integrity and verification |
+| V14.0 | Enterprise Authority Fabric | Enterprise security and deterministic authority baseline |
+| V15.0 | Commercial Nexus | Commercial orchestration of five principal kernels |
+| v16 | Unified AgentCounselor | Codespaces demo pilot; nine release gates; synthetic data only |
+| v17 | — | First working software; 187 tests green; mutation 34/34 |
+| v18 | — | In-progress rebuild; 189/190 tests; dimensions 1–4/10 |
+| v19 | — | Evidence format v2; 100/100 conformance; mutation 45/47 |
+| v20 | — | 8.0/10; 314 tests green; mutation 47/47 |
+| v21 | — | 536 tests green; mutation 55/55; full Postgres cutover |
+| v22 | — | 8.39/10; first fully green CI run (#31, 10/10) — current |
+
+The descriptive names for some earlier releases are reconstructed from
+their documented functions rather than confirmed official release
+titles. LiquidIT L7 was an integrated development branch, not
+necessarily a standalone ProofOS V7 release.
+
+## V1–V15: documented design and architecture lineage
+
+The recovered records establish several distinct development
+generations, although some internal development branches used
+independent version numbers. This section distinguishes documented
+releases from partially recovered historical versions rather than
+inventing missing milestones. No test counts, coverage figures or
+scores exist for these versions, and none are claimed.
+
+### V1.0 — Aletheia ProofOS by SolomonAI
+
+Foundational architecture. The first recovered full-stack reference
+implementation established the central proposition that institutional
+decisions should produce reviewable and reproducible proof records
+rather than merely AI-generated answers. Components: AgentCounselor
+Console, ProofOS API, dual Spine architecture, structured matter
+intake, evidence mapping, human approval workflow,
+ReleaseGateEvaluation, VerificationManifest, ExportReceipt,
+MatterLedgerRecord, ReplayResult, AuditPacket. The reference
+implementation included shared TypeScript contracts, an in-memory
+proof store, API scaffolding, a Prisma database schema scaffold and
+demonstration workflows. Historical significance: proof infrastructure
+as the product, rather than AI intelligence itself.
+
+Source documents: `Aletheia ProofOS by SolomonAI.docx`;
+`Aletheia ProofOS by SolomonAI AgentCounselor.docx`. The recovered
+document identifies the reference implementation as version 1.0.0,
+although it is itself a reconstruction of earlier work.
+
+### V2.0 — Cognitive Engine and Proof Primitives
+
+Separation of cognition and authority. An isolated Python cognitive
+engine for evidence mapping, candidate drafting, analytical reasoning
+and recommendations. The Version 3 architecture preserved selected
+Version 2 primitives while restricting cognitive services to advisory
+functions. Contributions: advisory cognitive engine, structured
+recommendation contracts, evidence classification, candidate drafting,
+decision support, separation of cognitive processing from proof
+authority. Historical significance: the distinction between a system
+capable of reasoning and a system authorized to produce institutional
+consequences.
+
+Recovered source: `Aletheia Repository 3.0 3(1).docx`. The Version 3
+documentation identifies Version 2 as an isolated cognitive worker
+rather than a competing institutional authority system.
+
+### V3.0 — Aletheia ProofOS Enterprise
+
+Production Proof Spine. A major architectural transition from
+conceptual infrastructure to an enterprise-oriented software monorepo,
+whose purpose was to make the proof process executable rather than
+merely descriptive. Contributions: deterministic release gates,
+canonical hashing, event chain validation, advisory boundary
+enforcement, signed export receipts, replay validation, shared proof
+contracts, AgentCounselor Console, ProofOS Binder, Public Verifier,
+Prisma persistence architecture, institutional audit workflows.
+Version 3 preserved compatible Version 2 primitives while establishing
+the Proof Spine as the canonical institutional authority.
+
+V3.1 through V3.5 added repository deployment preparation,
+cryptographic refactoring, advisory mirror integration and stronger
+monorepo organization. The V3.2 records explored Merkle structures,
+WebAuthn and cryptographic anchoring as additional trust
+infrastructure. Historical significance: the production authority
+architecture inherited by later generations.
+
+Source documents: `$aletheia-proofos-v3-enterprise.docx`;
+`Aletheia Repository 3.0 3(1).docx`; `sblc-aletheia-proofos-cloud.pdf`.
+
+### V4.0 — Infrastructure Strength
+
+Enterprise infrastructure expansion around the existing Proof Spine.
+It also developed the SolomonAI Enterprise Mirror, which reflected
+institutional work without acquiring institutional authority.
+Contributions: SolomonAI advisory mirror, Binder shadow architecture,
+claim mapping, mathematical verification research, infrastructure
+boundary enforcement, cryptographic architecture refinement,
+enterprise API development, integration of advisory computation.
+Version 4.1 proof corrections were subsequently identified as
+mandatory hardening rules in the EnBanc integrated architecture.
+Historical significance: expanded enterprise infrastructure while
+preserving the authority established by Version 3.
+
+Source document: `3.4 v4 infrastructure.docx`. Historical thread
+title: Version 4 Infrastructure Strength.
+
+### V5.0 — Supervision and Institutional Learning
+
+Governed institutional operations beyond basic release verification.
+Its recovered package manifest identifies the repository as
+`aletheia-proofos-v5` and explicitly identifies version 5.0.0.
+Contributions: advisory-only Brain, supervision quality backend,
+institutional learning, tenant-scoped database package, evidence
+vault, human release capabilities, API and web console, authority
+verification audits, capability authentication tests, cryptographic
+token validation. The architecture sought to ensure that institutional
+learning could improve future work without modifying the authority
+rules governing release. Historical significance: expanded ProofOS
+from proof generation toward supervised institutional operations.
+
+Recovered source document: `Document (1) (110).docx`.
+
+### V6.0 — InfraR&D Operational Kernel
+
+Mathematical and operational intelligence. Several parallel
+repository concepts appeared during this generation
+(`aletheia-proofos-operational-moat`,
+`aletheia-proofos-infrard-math-enterprise`,
+`aletheia-proofos-infrard-kernelliquidit`,
+`aletheia-proofos-infrard-operational-kernel`). Contributions: an
+Observe–Orient–Decide–Act–Verify operating loop, matter state
+machines, mathematical evidence certificates, operational
+intelligence, advisory readiness projections, appeal workflows,
+hash-bound event records, proof capability architecture,
+deterministic authority audits, simulation and decision support.
+Historical significance: introduced operational intelligence without
+granting operational intelligence permission to release institutional
+work. The later EnBanc architecture explicitly recognizes InfraR&D
+Kernel 6.0 as one of its five integrated engineering lines.
+
+### V7.1 — InfraR&D LiquidIT L7
+
+Operational state intelligence. LiquidIT L7 evaluated the operational
+condition of institutional matters — how close a matter was to
+satisfying the prerequisites for independent Proof Spine evaluation.
+Contributions: operational readiness measurement, runtime
+certificates, validation reports, export envelopes, engineering
+reports, operational state projections, readiness blockers,
+mathematical and supervisory evidence. The fundamental distinction was
+that readiness did not constitute release authorization. Historical
+significance: measurable operational readiness as an advisory
+capability.
+
+Source documents: `7.1.docx`; `7.1(1).docx`, which include runtime
+certificate generation, validation reporting and export envelope
+construction.
+
+### V8.1 — EnBanc Integrated Codeseed (recovered document date: July 20, 2026)
+
+Constitutional integration. EnBanc 8.1 consolidated five historical
+engineering lines: (1) Aletheia ProofOS V3 Enterprise, (2) ChessmanOS
+Governed Brain Spine, (3) InfraR&D Kernel 6.0, (4) LiquidIT L7,
+(5) InfraR&D EnBanc Governed ML Runtime. It established a
+comprehensive constitutional architecture governing cognition, human
+review, release and replay. Contributions included governed retrieval,
+append-only event records, signed constraint evidence, deterministic
+authorization, regulated machine learning boundaries and public
+verification. Historical significance: unified previously independent
+engineering systems under a single constitutional authority model.
+
+Canonical document:
+`Aletheia_ProofOS_EnBanc_8_1_Integrated_Codeseed.md`.
+
+### V8.2 — EnBanc AgentCounselor API
+
+Human authority infrastructure. Version 8.2 integrated
+AgentCounselor with the Santa Barbara Legal Clinic Legal Draft Agent.
+Contributions: Human Authority API, legal category governance,
+verified reviewer identity, review queue claims, human decision
+attribution, citation validation, risk evaluation, dissent
+preservation, redaction disposition, EdenBabel lineage. AgentCounselor
+could facilitate human review and submit governed requests to the
+Proof Spine, but could not independently authorize release.
+Historical significance: converted human supervision from a general
+architectural requirement into a structured governance interface.
+
+Canonical document:
+`Aletheia_ProofOS_EnBanc_v8.2.0_AgentCounselor_API_Apex_Codeseed.md`.
+
+### V8.3 — EnBanc Selective Integration
+
+Architectural consolidation. Version 8.3 selectively integrated
+compatible historical engineering components rather than merging every
+previous development branch. Contributions: governed outbox, shared
+workspace packages, tenant-isolated append-only records, OpenAPI
+contracts, operational runbooks, continuous integration authority
+audits, consolidated Proof Spine extension. Historical significance:
+established selective integration as the governing engineering
+methodology — the objective was not maximum architectural complexity,
+but maximum compatible functionality under one authority architecture.
+
+Canonical document:
+`Aletheia_ProofOS_EnBanc_v8.3.0_Apex_Selective_Integration_Codeseed.md`.
+
+### V8.4 — EnBanc Supervision Quality Apex (recovered document date: July 21, 2026)
+
+Supervision integrity. Version 8.4 addressed whether human
+supervision was substantive rather than ceremonial. Contributions:
+review quality evaluation, reviewer engagement, human edit tracking,
+supervision integrity replay, normalized package boundaries, shared
+canonical contracts, consolidated deliberation architecture,
+supervision quality event records. The version retained one Proof
+Spine while adding a dedicated supervision quality subsystem.
+Historical significance: recognized that human approval alone does
+not necessarily establish meaningful oversight.
+
+Canonical document:
+`Aletheia_ProofOS_EnBanc_v8.4.0_Supervision_Quality_Apex_Codeseed.md`.
+
+### V9.0 — EnBanc Apex Synthesis (recovered document date: July 21, 2026)
+
+Security and engineering synthesis. Version 9 consolidated the
+strongest non-duplicative components of EnBanc 8.3, EnBanc 8.4,
+SolomonAI, RGIS and Repository 3.0. Contributions: stronger HMAC
+verification, minimum signing secret requirements, removal of
+insecure demonstration fallbacks, stronger capability restrictions,
+PostgreSQL row-level security, append-only evidence enforcement,
+improved replay integrity, idempotency controls, isolated Python
+cognitive services, deterministic source integrity verification. The
+codeseed introduced exact source commitments using file paths, byte
+counts and SHA-256 digests. Historical significance: shifted the
+architecture toward stronger security enforcement and reproducible
+software provenance.
+
+Canonical document:
+`Aletheia_ProofOS_EnBanc_v9.0.0_Apex_Synthesis_Codeseed.md`.
+
+### V10.0 — Unrecovered historical version
+
+Historical gap. No original standalone Version 10 document was
+located in the available archive. The surrounding engineering records
+establish continuity between EnBanc Version 9 and the later integrated
+architecture, but they do not establish the precise identity, release
+date or technical contributions of Version 10. **Historical status:
+Unverified.** It would be inappropriate to assign an invented release
+name or attribute specific architectural improvements to this version.
+
+### V11.9 — ProofOS 11.9
+
+Integrated regulated decision infrastructure. Version 11.9 expanded
+the architecture surrounding regulated institutional decision
+workflows; the recovered documentation identifies platform deactivation
+and adverse action review as an initial product application.
+Contributions: Merkle DAG construction and validation, canonical
+graph commitments, simulation reports, Kanon Atlas Grid, SolomonAI
+Mirror, Legal Draft Agent Suite, AI auditing architecture, engineering
+review checklists, platform deactivation resolution workflows.
+Historical significance: connected the general proof infrastructure
+to a specific institutional problem involving consequential decisions
+and adverse actions.
+
+Source document: `ProofOS 11.9.docx`.
+
+### V12.0 — Apex Integrated Architecture Canon
+
+Constitutional master architecture. Version 12 established an
+integrated master specification consolidating the historical
+mathematical, architectural, product, security and operational
+research. Contributions: constitutional laws, canonical eight-module
+architecture, Proof Spine authority kernel, Brain Spine advisory
+airlock, Brain-to-Proof promotion ladder, Smallest Lawful Test,
+Clause Scene Graph, Kanon Atlas, Krypt Vault, Babel Syntax,
+EdenBabel, OuroborOS. The governing architectural rule prohibited
+integrated subsystems from creating additional release authority
+stages. Historical significance: a comprehensive architectural canon
+governing how historical research could be integrated without
+compromising institutional authority.
+
+Canonical document:
+`Aletheia_ProofOS_v12_Apex_Integrated_Canon.docx`.
+
+### V12.9 — ProofOS v12.9
+
+Cryptographic and security integration. Version 12.9 contained a
+more detailed engineering representation of the institutional proof
+architecture. Contributions: canonical hashing tests, Merkle DAG
+tests, identity and capability tests, release request validation,
+redaction scope enforcement, export receipt verification, replay
+binding, MatterLedgerRecord validation, source integration ledger,
+public language boundary enforcement, threat modeling, zero-trust
+architecture. Historical significance: translated the integrated
+architectural canon into more explicit software security contracts
+and verification requirements.
+
+Source document: `ProofOS v12.9.docx`.
+
+### V13.1 — ChessmanOS Grand Unified (recovered document date: July 21, 2026)
+
+Governed cognition. Version 13.1 established a deeper integration
+between the ChessmanOS Brain Spine and the Aletheia Proof Spine.
+Contributions: governed institutional memory, tenant-scoped
+retrieval, RetrievalSnapshot, SkillContract governance, source-anchored
+reasoning, Brain-to-Proof promotion ladder, formal proof models,
+deterministic release equilibrium, integrity overlays, governed
+cognitive state. The formal specification described the combined
+architecture as Verified Resolution Infrastructure. Historical
+significance: a unified relationship between advanced cognition and
+deterministic institutional proof.
+
+Canonical documents:
+`Aletheia_ProofOS_v13.1.0_ChessmanOS_Grand_Unified_Codeseed.md`;
+`Aletheia_ProofOS_v13_1_Grand_Unified_Specification.pdf`.
+
+### V13.2 — Grand Unified Codeseed (recovered document date: July 24, 2026)
+
+Comprehensive system integration. Version 13.2 continued the
+ChessmanOS Grand Unified architecture and selectively incorporated
+eight historical engineering lines: (1) ChessmanOS Grand Unified
+V13.1, (2) EnBanc V9.0 Apex Synthesis, (3) EnBanc V8.2 AgentCounselor
+API, (4) SBLC Legal Category Governance, (5) SBLC Co-Pilot
+engineering, (6) platform deactivation architecture, (7) Version 4
+Infrastructure Strength, (8) InfraR&D and LiquidIT. Additional
+development included SBLC drafting outboxes, model invocation records,
+retrieval integration, authorization boundaries, routing and advisory
+delivery mechanisms. Historical significance: consolidated the
+strongest compatible historical engineering systems without
+duplicating the Proof Spine.
+
+Canonical document:
+`Aletheia_ProofOS_v13.2.0_Grand_Unified_Codeseed.md`.
+
+### V13.3 — Grand Unified Full Codeseed
+
+Reproducible engineering provenance. Version 13.3 strengthened the
+relationship between architectural specifications and reconstructable
+source code. Contributions listed in the recovered record: canonical
+source materialization, deterministic file ordering, exact byte count
+commitments, SHA-256 file commitments, source integrity manifests,
+repository verification commands, codeseed generation, codeseed
+verification, production environment requirements. Note: the supplied
+historical record ends mid-sentence during the V13.3 section, so the
+remainder of V13.3 is not in the record; nothing further is claimed
+for it here. The codeseed form itself — every file committed by exact
+relative path, byte count and SHA-256 digest — is what the v14, v15
+and v16 codeseeds below carry forward.
+
+### V14.0 — Enterprise Authority Fabric (14.0.0)
+
+Enterprise security and deterministic authority baseline. The v14
+codeseed (`Aletheia_ProofOS_v14.0.0_Enterprise_Authority_Fabric_Codeseed.md`,
+603 files, each committed by exact relative path, byte count and
+SHA-256 digest) preserves the validated Enterprise Authority Fabric
+lineage that v16 later unified. Its validation report
+(`docs/VALIDATION_REPORT_V14.md`) records an offline source-tree
+validation of `npm run verify:v14` as **PASSED**: "The repository is
+runnable code, not a prose specification." Observed results: behavioral
+tests 85 passed, 0 failed, 0 skipped; advisory authority boundary
+violations 0; 53 advisory boundary call sites verified; Proof Spine
+package count 1; Brain import graph violations 0 across 17 scanned
+source files; source-integration ledger version 14.0.0 with 15
+selective-integration entries; migration controls verified through
+`034_enterprise_authority_fabric.sql`; ChessmanOS boundary audit 12
+source files, 18 advisory-boundary assertions, 0 authority imports;
+smoke release gate passed; export receipt public verification true;
+replay valid; MatterLedgerRecord valid; supervision-quality verdict
+`quality_passed`. The report states the boundary plainly: "This
+validation is intentionally not equivalent to a production
+certification. Enterprise promotion remains fail-closed until
+target-environment evidence exists" — including PostgreSQL forced-RLS
+integration tests, cross-tenant negative tests, live OIDC/JWKS
+integration, KMS/HSM signing and rotation, WORM-equivalent retention,
+dependency/SBOM review, penetration testing, signed build provenance
+and production observability evidence.
+
+### V15.0 — Commercial Nexus (15.0.0)
+
+Commercial orchestration of five principal kernels. Commercial Nexus
+integrates five protectable kernels into one Draft-to-Release Proof
+Loop while preserving exactly one institutional authority plane
+(source: `docs/COMMERCIAL_NEXUS.md`; codeseed
+`Aletheia_ProofOS_Commercial_Nexus_v15.0.0_Codeseed.md`, 611 files).
+The five kernels: (1) Clause Scene Graph — a consequence-aware
+document graph; (2) Parliamentary Planner — a structured advisory
+parliament with proposer, critic, witness, compliance and red-team
+roles, dissent preserved; (3) LiquidIT — a supervisory readiness
+engine (READY means ready to request independent Proof Spine
+evaluation, never authorized to release); (4) EdenBabel — a lineage
+packet hash-binding prompt, reasoning trace commitment, source
+commitments, candidate output, policy version and attributable human
+decision; (5) Aletheia Proof Spine — the sole authority kernel. The
+integrated sequence runs from source capture through drafting,
+simulation, planning, human review, lineage packet and readiness
+snapshot to the Proof Spine's release gates, VerificationManifest,
+ExportReceipt, replay and MatterLedgerRecord. The first sellable
+workflow is the Draft-to-Release Proof Loop for regulated documents
+and decisions. The non-negotiable invariant: the integration package
+may assemble evidence and prepare a request candidate; it may not
+import the Proof Spine, mint release capability, evaluate a release
+gate, create a manifest, issue a receipt, finalize
+MatterLedgerRecord, or claim institutional authorization.
+
+## v16–v22: demo pilot and working software
 
 ## v16 — Unified AgentCounselor (16.0.0, 2026-11-10/11)
 
