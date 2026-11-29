@@ -5,7 +5,7 @@ Aletheia ProofOS Commons is an open-source reference implementation for verifiab
 **Status as of 28 November 2026: DEVELOPMENT BUILD, NOT PRODUCTION READY
 (NO-GO — see [docs/VERIFICATION.md](docs/VERIFICATION.md)).**
 
-**Website and live demo.** A public landing site for this project and a live demo of the app are in progress (November 2026). The demo will run on synthetic data only. Links will appear here once they are live.
+**Website and live demo.** Landing site live: https://demo-adamolekun.github.io/aletheia-proofos-commons/ — a live demo of the app is still in progress (November 2026) and will run on synthetic data only.
 
 ## How we got here
 
