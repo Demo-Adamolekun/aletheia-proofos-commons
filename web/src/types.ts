@@ -312,6 +312,46 @@ export interface PoliciesResponse {
   versions: PolicyVersionInfo[];
 }
 
+export interface RfcSubstrate {
+  exists: string;
+  notImplemented: string;
+  citations: string[];
+}
+
+export interface RfcEntry {
+  id: string;
+  title: string;
+  tier: number;
+  tierLabel: string;
+  status: string;
+  maturity: string;
+  maturityLabel: string;
+  dependsOn: string;
+  file: string;
+  substrate?: RfcSubstrate;
+}
+
+export interface RfcConcept {
+  name: string;
+  maturity: string;
+  maturityLabel: string;
+  note: string;
+  source: string;
+}
+
+export interface RfcRegistry {
+  registryVersion: number;
+  generatedBy: string;
+  source: string;
+  governingNote: string;
+  rfcs: RfcEntry[];
+  concepts: RfcConcept[];
+}
+
+export interface RfcRegistryResponse {
+  registry: RfcRegistry;
+}
+
 export interface AdminUser {
   id: string;
   displayName: string;

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 31 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY (NO-GO).</strong>
+    Classification C: pilot with synthetic data only.
+    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Specifications (RFCs)</h1>
+    <p class="version">Aletheia ProofOS Commons v22 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the landing page</a></p>
+    <p class="lede">The RFC series specifies proposed extensions to the Proof Spine. <strong>Every RFC below is a specification at maturity M1 — Specified, not implemented in v22</strong> (the maturity system is itself <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/rfcs/031-abstraction-maturity-levels.md">RFC-031</a>). Nothing on this page is running functionality, and a specification's presence here is not a feature claim. This page is generated from the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/docs/rfcs">RFC documents in the repository</a>; the same registry is served by the application itself at <code>GET /api/rfcs</code> and shown in the app's Specifications view.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Landing page</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="explorer.html">Proof Explorer</a>
+      <a href="dashboard.html">Evidence dashboard</a>
+      <a href="sandbox.html">Accountability Sandbox</a>
+      <a href="partners.html">Founding partners</a>
+      <a href="rfcs.html">Specifications (RFCs)</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>The registry</h2>
+    <p>Every RFC in this registry is a specification at maturity M1 — Specified, not implemented in v22 (RFC-031). A substrate note records related v22 behaviour that exists today; substrate is not implementation, and maturity is never inherited from it (RFC-031 rule 4).</p>
+    <table class="table" >
+      <thead>
+        <tr><th>RFC</th><th>Title</th><th>Tier</th><th>Maturity</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">RFC-001</th>
+          <td>ResolutionPath Ledger</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-002</th>
+          <td>Release Mint Guard<div class="fineprint">Partial substrate in v22: The baseline authorization gate exists and fails closed: a pure decision function evaluates a snapshot against policy and returns PERMIT only when every check passes (approvals, consent, redaction). v22 validation also runs the 20-consecutive-clean-repeats discipline this RFC's observation period builds on. The Mint Guard itself is not implemented: no Evidence Adequacy Ratio is computed, no release candidate is bound to an observation period, and no human consent quorum is required before a release/export is minted. (core/gate-decision.js, src/server/proofspine/authorization.ts, tests/unit/gate-decision.test.ts)</div></td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-003</th>
+          <td>Dual-Verifier Divergence Gate<div class="fineprint">Partial substrate in v22: Both offline verifiers exist and are independent implementations (JavaScript and Python). Tampered evidence packages are rejected by both, and a cross-implementation test runs the same packages through each. No divergence gate exists: the two verifiers' verdicts are not compared as a release condition, and a disagreement between them does not block a release or raise a divergence event. (verifier/aletheia-verify.mjs, verifier/python/aletheia_verify.py, tests/integration/cross-implementation.test.ts, tests/integration/evidence-tamper.test.ts)</div></td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-004</th>
+          <td>Stage-Scoped Agents (SCLF)</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-005</th>
+          <td>Forecast-vs-Realized Matrix</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-006</th>
+          <td>Risk Flag Half-Life</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-007</th>
+          <td>Contradiction Propagation</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-008</th>
+          <td>Integrity Score Snapshot</td>
+          <td>Tier 3 — specification only, do not build in core</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-009</th>
+          <td>Pre-Analysis Plan Registry</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-010</th>
+          <td>Proof Pack Export Profile<div class="fineprint">Partial substrate in v22: Evidence export exists: the server builds a v2 evidence package for a matter (optionally bound to the current signed revocation list), and both offline verifiers verify the exported package end to end through the real HTTP route. The Proof Pack Export Profile is not implemented: no named export profile, no EADR certificate (RFC-002), and no profile conformance labelling on exports. (src/server/proofspine/export-v2.ts, src/server/routes.ts, tests/integration/evidence-export-v2.test.ts)</div></td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-011</th>
+          <td>Model &amp; Prompt Provenance</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-012</th>
+          <td>Advisory Council Protocol</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-013</th>
+          <td>Counterfactual Replay &amp; Compliance Drift</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-014</th>
+          <td>Integrity Graph Schema</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-015</th>
+          <td>Determinism Boundary &amp; Model/Tool Policy</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-016</th>
+          <td>Pre-Execution Shadow Review</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-017</th>
+          <td>Legal Draft Profile: Citation &amp; Source-Map Binding</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-018</th>
+          <td>Replayable Read Models &amp; Verify-Before-Dependence</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-019</th>
+          <td>Pilot Deployment &amp; Phase-Gate Protocol</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-020</th>
+          <td>Telemetry Ingestion &amp; Risk Entropy Scoring</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-021</th>
+          <td>Bounded Autonomy &amp; Escalation Ladder</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-022</th>
+          <td>Cross-Institution Federation &amp; Intervention Propagation</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-023</th>
+          <td>Kernel Loop State Machine &amp; Event Contract</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-024</th>
+          <td>Behavioral Health Profile: PHI &amp; Clinical Safety Boundaries</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-025</th>
+          <td>External Verification &amp; Score-Sharing Interface</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-026</th>
+          <td>Measurement Validity &amp; Claims Register</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-027</th>
+          <td>Canonical Event Unit Schema &amp; Confidence Bands</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-028</th>
+          <td>Constitution Amendment Lifecycle</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-029</th>
+          <td>Reference Scenarios &amp; Conformance Walkthroughs</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-030</th>
+          <td>Graph-Level Aggregation &amp; Pattern Integrity Score</td>
+          <td>Tier 2 — prototype behind a feature flag</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+        <tr>
+          <th scope="row">RFC-031</th>
+          <td>Abstraction Maturity Levels &amp; Promotion Gates</td>
+          <td>Tier 1 — build next</td>
+          <td>M1 — Specified</td>
+          <td>Proposal</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Named concepts (M0)</h2>
+    <p>These concepts are named in RFC-031 but have no complete specification. They are recorded at M0 so the lowest tier is on record; they may not be computed, displayed as values, or exported.</p>
+    <table class="table" >
+      <thead>
+        <tr><th>Concept</th><th>Maturity</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Pattern Integrity Score</th>
+          <td>M0 — Concept</td>
+          <td>Named in RFC-031 as a concept only: no complete specification exists. It may not be computed, displayed as a value, or exported (RFC-031).</td>
+        </tr>
+        <tr>
+          <th scope="row">&quot;fractal indexing&quot;</th>
+          <td>M0 — Concept</td>
+          <td>Named in RFC-031 as a concept only: no complete specification exists. It may not be computed, displayed as a value, or exported (RFC-031).</td>
+        </tr>
+        <tr>
+          <th scope="row">Compliance Load Index</th>
+          <td>M0 — Concept</td>
+          <td>Named in RFC-031 as a concept only: no complete specification exists. It may not be computed, displayed as a value, or exported (RFC-031).</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="fineprint">Generated by scripts/generate-rfcs-site.mjs from docs/rfcs/registry.json, which is generated from the RFC documents by scripts/generate-rfc-registry.mjs. If this page and the documents ever disagree, the documents govern and the page is stale.</p>
+  </section>
+
+</main>
+
+</body>
+</html>

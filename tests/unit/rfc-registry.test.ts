@@ -1,0 +1,90 @@
+// RFC registry tests.
+//
+// The registry served at GET /api/rfcs is GENERATED from docs/rfcs/ by
+// scripts/generate-rfc-registry.mjs — never hand-maintained. These tests
+// prove (1) the committed registry artifacts match a fresh regeneration from
+// the files on disk (drift gate), and (2) the registry's content honours the
+// RFC-031 maturity discipline: every RFC at M1 (Specified, not implemented),
+// the three M0 concepts recorded as concepts, substrate notes only where a
+// citation backs them.
+
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { RFC_REGISTRY } from "../../src/server/rfc-registry.js";
+
+/** Repo root, found by walking up to package.json (works from src/ and dist/). */
+function findRoot(): string {
+  let dir = import.meta.dirname;
+  for (let i = 0; i < 6; i += 1) {
+    if (existsSync(join(dir, "package.json"))) return dir;
+    dir = dirname(dir);
+  }
+  throw new Error("repo root not found");
+}
+
+describe("rfc registry", () => {
+  test("committed registry matches the RFC files on disk (generator --check)", () => {
+    const out = execFileSync(process.execPath, [join(findRoot(), "scripts", "generate-rfc-registry.mjs"), "--check"], { cwd: findRoot(), encoding: "utf8" });
+    assert.match(out, /OK: registry matches/);
+  });
+
+  test("every RFC file in docs/rfcs/ appears exactly once, in order", () => {
+    assert.equal(RFC_REGISTRY.rfcs.length, 31);
+    RFC_REGISTRY.rfcs.forEach((rfc, i) => {
+      assert.equal(rfc.id, `RFC-${String(i + 1).padStart(3, "0")}`);
+      assert.ok(rfc.title.length > 0, `${rfc.id} title`);
+      assert.ok(rfc.file.startsWith("docs/rfcs/"), `${rfc.id} file`);
+      assert.equal(rfc.status, "Proposal");
+    });
+  });
+
+  test("maturity discipline: all RFCs are M1 — Specified, not implemented", () => {
+    for (const rfc of RFC_REGISTRY.rfcs) {
+      assert.equal(rfc.maturity, "M1", `${rfc.id} maturity`);
+      assert.equal(rfc.maturityLabel, "M1 — Specified", `${rfc.id} maturity label`);
+    }
+    assert.match(RFC_REGISTRY.governingNote, /not implemented in v22/);
+  });
+
+  test("tiers match the corpus: 18 Tier 1, 12 Tier 2, RFC-008 the only Tier 3", () => {
+    const byTier = (t: number) => RFC_REGISTRY.rfcs.filter((r) => r.tier === t);
+    assert.equal(byTier(1).length, 18);
+    assert.equal(byTier(2).length, 12);
+    assert.deepEqual(
+      byTier(3).map((r) => r.id),
+      ["RFC-008"],
+    );
+  });
+
+  test("the three M0 concepts from RFC-031 are recorded as concepts, not RFCs", () => {
+    assert.deepEqual(
+      RFC_REGISTRY.concepts.map((c) => c.name),
+      ["Pattern Integrity Score", '"fractal indexing"', "Compliance Load Index"],
+    );
+    for (const concept of RFC_REGISTRY.concepts) {
+      assert.equal(concept.maturity, "M0");
+      assert.equal(concept.source, "docs/rfcs/031-abstraction-maturity-levels.md");
+    }
+  });
+
+  test("substrate notes exist only for RFC-002, RFC-003, RFC-010, each with citations that resolve", () => {
+    const withSubstrate = RFC_REGISTRY.rfcs.filter((r) => r.substrate);
+    assert.deepEqual(
+      withSubstrate.map((r) => r.id),
+      ["RFC-002", "RFC-003", "RFC-010"],
+    );
+    const root = findRoot();
+    for (const rfc of withSubstrate) {
+      assert.ok(rfc.substrate!.citations.length >= 2, `${rfc.id} citations`);
+      for (const citation of rfc.substrate!.citations) {
+        assert.ok(existsSync(join(root, citation)), `${rfc.id} citation resolves: ${citation}`);
+      }
+      // A substrate note must state what is NOT implemented; it never raises maturity.
+      assert.ok(rfc.substrate!.notImplemented.length > 0, `${rfc.id} states the unimplemented part`);
+      assert.equal(rfc.maturity, "M1", `${rfc.id} stays M1 despite substrate`);
+    }
+  });
+});

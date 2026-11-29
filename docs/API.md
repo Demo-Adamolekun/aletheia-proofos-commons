@@ -29,6 +29,7 @@
 |---|---|---|
 | GET | `/api/health` | public — 200 `{status: "ok", version, database, signing, policy}` or 503 `degraded` if any of database / signing / policy is unavailable |
 | GET | `/api/meta` | session |
+| GET | `/api/rfcs` | session — the RFC specification registry generated from `docs/rfcs/` (`{registry}`: 31 RFCs, all at maturity M1 — Specified, not implemented, per RFC-031 — plus the M0 concept records) |
 | GET | `/api/metrics` | `audit.read` — Prometheus text; 503 `METRICS_DISABLED` when disabled |
 
 ## Auth

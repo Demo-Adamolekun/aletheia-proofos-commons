@@ -52,6 +52,7 @@ import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChai
 import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
+import { RFC_REGISTRY } from "./rfc-registry.js";
 
 export const VERSION = "17.0.0";
 
@@ -500,6 +501,18 @@ export function buildRouter(): Router {
         stepUpMaxAgeSeconds: 300,
       },
     }),
+  });
+
+  // ------------------------------------------------------- RFC registry
+  // Read-only reference data, like /api/meta: the specification registry
+  // generated from docs/rfcs/ (scripts/generate-rfc-registry.mjs). Every RFC
+  // stands at M1 — Specified, not implemented (RFC-031); the registry states
+  // specifications and their maturity, nothing more.
+  r.add({
+    method: "GET",
+    path: "/api/rfcs",
+    access: "session",
+    handler: () => ({ body: { registry: RFC_REGISTRY } }),
   });
 
   // ---------------------------------------------------------------- matters
