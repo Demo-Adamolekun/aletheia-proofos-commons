@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adopts 2 Reference Scenarios as conformance fixtures: worked loops — legal-draft/complaint-handling and behavioural-health — restated as synthetic walkthroughs. Each stage lists, with RFC references, the artefacts that must exist for conformance; missing, out-of-order, or unverifiable artefacts fail the stage regardless of narration. All institutions and metric values are illustrative fiction.
+
 ### Source concept
 
 The sixth body of ChessmanOS source material: §6's two **complete worked flows** — §6.1, a legal-draft / complaint-handling loop for a regulator client (ingest complaints and rules, map clauses, debate paths, run a fourteen-day pilot, verify, canonize or roll back), and §6.2, a Behavioral Health loop (reduce missed appointments while protecting clinician judgment: ingest appointment logs and notes, detect a pattern, propose reminder and rescheduling changes, run a one-month test, verify, roll back on harm indicators). The flows are narrated in the source as sequences of things that happened, with metric improvements stated as outcomes. This RFC keeps the flows' structure and discards their epistemic status: they become **hypothetical conformance scenarios** — labelled, synthetic walkthroughs that define what artefacts must exist at each stage if a system is conformant.

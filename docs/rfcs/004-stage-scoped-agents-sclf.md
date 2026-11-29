@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Decomposes service work into five stage identities aligned to the OODA/PDSA loop — Observe, Orient, Decide, Act, Verify — each holding only its own keys and scopes, so a component that only needs to observe cannot write or export. Each stage is scored only on the KPIs it can move, with console reporting by stage; no stage holds release authority, which stays server-side under human authorisation.
+
 ### Source concept
 
 ChessmanOS **Stage Critical Lead Function (SCLF) CoPilots**: each phase of the OODA loop is guarded by a purpose-built co-pilot scored only on the KPIs it can actually move, with console reporting broken out by SCLF.

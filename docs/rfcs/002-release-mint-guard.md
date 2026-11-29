@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Puts a Release Mint Guard in front of every release or export action: the artefact is minted — signed, timestamped, Merkle-committed — only when three conditions coincide at mint time: an Evidence Adequacy Ratio of at least 0.8, 20 consecutive clean verification repeats, and a human consent quorum. If any condition fails, the guard refuses and the refusal is recorded as a signed chain event.
+
 ### Source concept
 
 ChessmanOS **Chronos–Kairos Attractor**: an action is permitted only when a statistical threshold and a full observation period and community consent coincide — no "mint" without statistical *and* social consent. The threshold metric is the source material's **EADR** (Evidence Adequacy / decision-readiness ratio), adopted here as the Evidence Adequacy Ratio.

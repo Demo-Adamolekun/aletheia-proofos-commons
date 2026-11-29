@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts a Kernel Loop State Machine: each OODA loop instance moves through Observed, Oriented, Path Proposed, Shadow Reviewed, Committed, Executing, Verifying, Canonized, or Rolled Back. Committed is reachable only from Shadow Reviewed, via a signed human Commit; rollback is a recorded transition with its own signed packet, never a silent undo — so ordering guarantees are checkable from the record.
+
 ### Source concept
 
 The fifth body of ChessmanOS source material: the **"Self Driving Psyche" slide deck**, the **layered technical architecture (§2)**, and the **Parliamentary Cognitive Agents matrix (§3)**. Section 2.2 describes a "Phoenix Kernel" orchestration layer — a state machine that drives each unit of work from Observe through Verify, with queues, timestamps, rollback rules, and per-loop state — and each of §2's five layers lists the events it emits (UserDecision, LoopStateChanged, ResolutionPathProposed, ProofPacketReady, PHIMaskApplied, TokenMinted, and others). This RFC formalises the loop lifecycle and the event contract, adopts the event names that fit the Proof Spine, and rejects the ones that do not. **Note on the source as received:** the paste truncated mid-§3.1, inside the Bamba Protocol entry of the agents matrix. Material after that point was not reviewed; the gap is recorded here and in the series README rather than reconstructed. The layering and event material in §2 arrived complete and is what this RFC is drafted from.

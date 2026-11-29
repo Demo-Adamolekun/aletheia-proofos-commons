@@ -14,6 +14,7 @@ export interface RfcSubstrate {
 export interface RfcEntry {
   id: string;
   title: string;
+  description: string;
   tier: number;
   tierLabel: string;
   status: string;
@@ -50,6 +51,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-001",
       "title": "ResolutionPath Ledger",
+      "description": "Adds the ResolutionPath as a signed chain object: a decision record opened against a matter and its ProofPackets, stating the decision, its predicted effects, an explicit risk budget, and machine-checkable acceptance tests. It records approvers and dissenters — dissent can be answered but never edited or deleted — and closes only when the acceptance tests verify against a later signed snapshot.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -61,6 +63,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-002",
       "title": "Release Mint Guard",
+      "description": "Puts a Release Mint Guard in front of every release or export action: the artefact is minted — signed, timestamped, Merkle-committed — only when three conditions coincide at mint time: an Evidence Adequacy Ratio of at least 0.8, 20 consecutive clean verification repeats, and a human consent quorum. If any condition fails, the guard refuses and the refusal is recorded as a signed chain event.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -81,6 +84,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-003",
       "title": "Dual-Verifier Divergence Gate",
+      "description": "Formalises divergence handling as a gate. For any packet submitted for release, export, or ResolutionPath closure, both offline verifiers run on identical bytes and any AI summariser must emit structured, checkable claims. If the verifiers disagree on a pass/fail claim, or the summariser diverges beyond threshold ε, the action halts until a human moderator records a signed tiebreak decision.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -102,6 +106,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-004",
       "title": "Stage-Scoped Agents (SCLF)",
+      "description": "Decomposes service work into five stage identities aligned to the OODA/PDSA loop — Observe, Orient, Decide, Act, Verify — each holding only its own keys and scopes, so a component that only needs to observe cannot write or export. Each stage is scored only on the KPIs it can move, with console reporting by stage; no stage holds release authority, which stays server-side under human authorisation.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -113,6 +118,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-005",
       "title": "Forecast-vs-Realized Matrix",
+      "description": "Requires every KPI claim to be registered in advance as a signed forecast bound to a ResolutionPath — metric, baseline and its source snapshot, predicted value, measurement method, horizon, and the stages expected to move it. At the horizon, a realized measurement is recorded from a later signed snapshot and the server computes the verdict: supported, missed, or indeterminate — never the claimant.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -124,6 +130,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-006",
       "title": "Risk Flag Half-Life",
+      "description": "Introduces the risk flag: a signed object raised against a matter, document, or claim, carrying category, severity, and an evidence confidence state (unassessed, assessed, impaired). A flag ends only when dismissed with a signed reason or resolved by a closing ResolutionPath; it never expires silently. Its headline metric is flag half-life: the time by which half of raised flags have cleared.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -135,6 +142,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-007",
       "title": "Contradiction Propagation",
+      "description": "Maintains a dependency graph over Matter, Role, Document, and Decision nodes, with signed edges recording what each decision relied on; the graph is a materialised view, never a source of truth. When evidence later fails — mismatched hash, invalid timestamp, revoked key — the graph identifies every decision that depended on it, so bad evidence's blast radius is computed, not discovered manually.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -146,6 +154,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-008",
       "title": "Integrity Score Snapshot",
+      "description": "Defines the Integrity Score Snapshot: a periodic, server-computed, signed snapshot of a rolling integrity score for an institution or partner scope, derived only from verifiable ProofOS artefacts, giving trust decisions a consistent, reviewable input. The source's token mechanisms — ICM, IBL, ChessmanDEX — are hard non-goals, excluded rather than deferred.",
       "tier": 3,
       "tierLabel": "Tier 3 — specification only, do not build in core",
       "status": "Proposal",
@@ -157,6 +166,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-009",
       "title": "Pre-Analysis Plan Registry",
+      "description": "Adds a Pre-Analysis Plan Registry: before any pilot intervention begins, the team registers its plan as a signed, hash-locked chain event — cohorts, sample sizes, go/no-go thresholds, measurement methods — committed to the Merkle log and timestamped. Success criteria are fixed before results exist, so a reviewer can tell a confirmed prediction from a narrative fitted afterwards.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -168,6 +178,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-010",
       "title": "Proof Pack Export Profile",
+      "description": "Defines a Proof Pack Export Profile: a standardised, deterministic rendering of an already-verified ProofPacket into a one-page, human-readable export — summary, before/after KPI charts, clause snapshot, constitution timeline, EADR certificate. Every figure must trace back to the packet it renders, so the summary inherits the packet's verifiability rather than borrowing its credibility.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -188,6 +199,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-011",
       "title": "Model & Prompt Provenance",
+      "description": "Requires a signed provenance record for every AI-generated artefact that enters a matter, stating the model and its version, the prompt template, and the inputs it was given, with private input content redacted. A disputed output can then be reproduced or attributed to a model, prompt, or input change; improvement without provenance is unauditable change.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -199,6 +211,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-012",
       "title": "Advisory Council Protocol",
+      "description": "Defines an Advisory Council Protocol over ResolutionPaths: specialist agents in configured roles such as Risk, Legal, and Ops — stage-scoped identities under RFC-004 — emit signed advisory opinions, and dissent between advisors is preserved in full, never summarised away. Nothing proceeds until a human records an explicit Commit/Execute with an assigned owner, witnesses, and dates.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -210,6 +223,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-013",
       "title": "Counterfactual Replay & Compliance Drift",
+      "description": "Adds two advisory capabilities. Counterfactual replay re-runs the gate's decision function over recorded inputs under an alternate policy version, producing a decision diff — a signed report that changes no recorded decision. A compliance-error integral accumulates divergence between prescribed and recorded actions and raises a drift alert at a threshold; it measures, reports, and acts on nothing.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -221,6 +235,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-014",
       "title": "Integrity Graph Schema",
+      "description": "Adopts the canonical Integrity Graph Schema: nineteen node types with shared fields, first-class edges carrying Proof Packet ID evidence lists, versioning by supersession rather than in-place edit, and field-level sensitivity with redaction before any model call. Its packet-binding rule makes a state change with no packet behind it unrepresentable. RFC-007's propagation rules operate over it.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -232,6 +247,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-015",
       "title": "Determinism Boundary & Model/Tool Policy",
+      "description": "Publishes a Determinism Boundary Policy: a versioned, signed chain-event document classifying every computation as deterministic or model-generated. Threshold checks and gating, hit-or-miss legal/policy evaluation, metric calculations, and flag trigger and decay logic must remain deterministic and auditable — so no authorisation decision silently depends on a non-deterministic component.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -243,6 +259,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-016",
       "title": "Pre-Execution Shadow Review",
+      "description": "Adds a Pre-Execution Shadow Review stage to the ResolutionPath lifecycle: after a path is drafted and before it can receive a human Commit, three structured adversarial passes — unlawfulness and inconsistency, extreme scenarios, data drift and model failure — each produce a signed advisory record. Only paths that survive go to human witnesses for signature.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -254,6 +271,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-017",
       "title": "Legal Draft Profile: Citation & Source-Map Binding",
+      "description": "Defines the Legal Draft Profile, the series' first domain profile: a drafting co-pilot generates first-draft documents from structured intake and institutional policy, with a paragraph-to-authority source map, a citation bundle, and governance preflight. Nothing exits without redaction, alignment, human approval, and a cryptographic audit record binding prompt, context, draft, and approval hashes.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -265,6 +283,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-018",
       "title": "Replayable Read Models & Verify-Before-Dependence",
+      "description": "Adopts two coupled rules. Every console view is a replayable read model: a projection over verified Proof Packets, rebuildable from the ledger alone, whose Console Card cites its packet trail — a view that disagrees with the ledger is defective by definition. And verify-before-dependence: outsiders must verify a packet before depending on the state it asserts; failure blocks the dependent action.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -276,6 +295,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-019",
       "title": "Pilot Deployment & Phase-Gate Protocol",
+      "description": "Adopts a five-phase Pilot Deployment & Phase-Gate Protocol, compressing the source's thirteen phases into gated stages: baselining before anything is switched on, capabilities in a defined order, and packet-backed evidence for every phase transition, so 'the pilot is going well' is a checkable claim. The source arrived truncated, Phases 3–6 largely missing; the gap is recorded, not reconstructed.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -287,6 +307,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-020",
       "title": "Telemetry Ingestion & Risk Entropy Scoring",
+      "description": "Adopts a Telemetry Ingestion layer and a Risk Entropy score. Every source is a connector with a declared scope and minimisation rule; signals are normalised into an envelope carrying clock source, per-event confidence, and provenance, with skewed clocks flagged, never silently corrected. A Risk Entropy threshold crossing raises a flag: telemetry produces evidence and flags, and authorises nothing.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -298,6 +319,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-021",
       "title": "Bounded Autonomy & Escalation Ladder",
+      "description": "Adopts an Autonomy Ladder, per action class: L0 Observe, L1 Recommend (the default ceiling), L2 Act Within Envelope — only classes in a signed envelope, still packet-backed and gate-checked — and L3 Never Autonomous, a non-grantable list covering clause adoption, client-facing sends, funds, and filings. Defined triggers escalate to a human; any authorised signer may revoke an envelope at once.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -309,6 +331,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-022",
       "title": "Cross-Institution Federation & Intervention Propagation",
+      "description": "Adopts a Federation model where tenants exchange 3 artefact classes — verified Proof Packets, metric snapshots with intervals, and intervention proposals — and nothing else; raw telemetry and restricted content never cross a tenant boundary. Propagation transfers evidence, never authority: a received proposal enters as an uncommitted draft requiring local shadow review and a signed human Commit.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -320,6 +343,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-023",
       "title": "Kernel Loop State Machine & Event Contract",
+      "description": "Adopts a Kernel Loop State Machine: each OODA loop instance moves through Observed, Oriented, Path Proposed, Shadow Reviewed, Committed, Executing, Verifying, Canonized, or Rolled Back. Committed is reachable only from Shadow Reviewed, via a signed human Commit; rollback is a recorded transition with its own signed packet, never a silent undo — so ordering guarantees are checkable from the record.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -331,6 +355,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-024",
       "title": "Behavioral Health Profile: PHI & Clinical Safety Boundaries",
+      "description": "Adopts the Behavioral Health Profile: the Proof Spine configured for behavioural health, administrative loops only. PHI is classified restricted by default at ingestion; masking and redaction run before any model call, under a redaction receipt; only de-identified aggregates may leave the profile. Diagnosis, treatment, person-risk assessment, and crisis counselling are prohibited functions.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -342,6 +367,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-025",
       "title": "External Verification & Score-Sharing Interface",
+      "description": "Adopts an External Verification & Score-Sharing Interface. Anyone may verify Proof Packets — hashes, signatures, Merkle inclusion, timestamps — through the offline verifiers, disclosing nothing. Snapshots may be shared only under a disclosure that is authorised, minimised, logged, and revocable. The source's market framing is rejected: sharing must never become a feed.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -353,6 +379,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-026",
       "title": "Measurement Validity & Claims Register",
+      "description": "Establishes the Claims & Validity Register: a signed, versioned artefact with an entry per metric used across the series — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, the integrity score — fixing each metric's definition, computation, validity limits, and prohibited claim forms. Every document, export, and interface in the project is checked against the register.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -364,6 +391,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-027",
       "title": "Canonical Event Unit Schema & Confidence Bands",
+      "description": "Adopts the Canonical Event Unit as the series' input object: one unit fixing the fields each loop starts from — source, timestamps, severity, witnesses, evidence link — reconciling the RFC-020 envelope, RFC-014 Behavior Event node, and RFC-023 loop inputs. The Fig State label becomes an input-confidence band with an assignment rule. The source's dyadVector, a typology-derived vector, is rejected.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -375,6 +403,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-028",
       "title": "Constitution Amendment Lifecycle",
+      "description": "Adopts a Constitution Amendment Lifecycle for changes to the institution's own rules, mapped onto RFC-023 loop states so an amendment is a loop with a clause diff attached. A successful path is canonized as a new clause version — supersession with lineage, never an in-place edit; a failed one rolls back under a condition stored on the path itself, with dissent recorded at decision time.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",
@@ -386,6 +415,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-029",
       "title": "Reference Scenarios & Conformance Walkthroughs",
+      "description": "Adopts 2 Reference Scenarios as conformance fixtures: worked loops — legal-draft/complaint-handling and behavioural-health — restated as synthetic walkthroughs. Each stage lists, with RFC references, the artefacts that must exist for conformance; missing, out-of-order, or unverifiable artefacts fail the stage regardless of narration. All institutions and metric values are illustrative fiction.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -397,6 +427,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-030",
       "title": "Graph-Level Aggregation & Pattern Integrity Score",
+      "description": "Defines aggregation over the RFC-014 Integrity Graph: four scopes with fixed meanings and rollup rules, so measurements aggregate across cases, pattern families, and tenants by stated methods, not ad-hoc queries. The source's global score is admitted only as a proposed register entry under the non-colliding name Pattern Integrity Score — not as a metric — and composites never score people.",
       "tier": 2,
       "tierLabel": "Tier 2 — prototype behind a feature flag",
       "status": "Proposal",
@@ -408,6 +439,7 @@ export const RFC_REGISTRY: RfcRegistry = {
     {
       "id": "RFC-031",
       "title": "Abstraction Maturity Levels & Promotion Gates",
+      "description": "Defines the series' maturity system: four levels — M0 Concept, M1 Specified, M2 Implemented, M3 Validated — for every concept the series names. Promotion is evidence-gated, recorded as a signed amendment citing the evidence; demotion is equally possible and recorded. Its language discipline makes each level mechanically checkable, so a specified feature is never described as a running one.",
       "tier": 1,
       "tierLabel": "Tier 1 — build next",
       "status": "Proposal",

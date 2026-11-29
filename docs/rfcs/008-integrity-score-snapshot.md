@@ -5,6 +5,10 @@
 
 Proposal. Tier 3 — specification only. **Do not build in the core repository.** This RFC specifies the permissible core-adjacent behaviour (a computed, decaying score snapshot) and places everything beyond it outside the core, in a separate perimeter-adapter specification that does not yet exist and is not authorised by this document.
 
+### Summary
+
+Defines the Integrity Score Snapshot: a periodic, server-computed, signed snapshot of a rolling integrity score for an institution or partner scope, derived only from verifiable ProofOS artefacts, giving trust decisions a consistent, reviewable input. The source's token mechanisms — ICM, IBL, ChessmanDEX — are hard non-goals, excluded rather than deferred.
+
 ### Source concept
 
 ChessmanOS **Integrity-weighted Autonomous Org template** (voting weight from a rolling, proof-backed integrity score, with decay and a human board/regulator backstop), together with the **Integrity-Collateral Multiplier (ICM)**, **Integrity-Backed Liquidity (IBL)**, and the integrity-weighted exchange concept **ChessmanDEX**, in which fees and priority are shaped by an integrity oracle score.

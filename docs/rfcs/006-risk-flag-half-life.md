@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Introduces the risk flag: a signed object raised against a matter, document, or claim, carrying category, severity, and an evidence confidence state (unassessed, assessed, impaired). A flag ends only when dismissed with a signed reason or resolved by a closing ResolutionPath; it never expires silently. Its headline metric is flag half-life: the time by which half of raised flags have cleared.
+
 ### Source concept
 
 ChessmanOS **Shadow Flags** — unresolved risk markers raised during the decision loop, tracked until they clear — combined with **FigState** (Unripe / Ripe / Bruised), a confidence state attached to observations in the source material's Cognitive Pattern Unit schema. The source material also specifies a "Shadow Flag half-life" metric: the time by which half of raised flags have cleared, with a target reduction after the first Resolution Path.

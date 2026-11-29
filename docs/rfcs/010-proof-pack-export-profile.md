@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Defines a Proof Pack Export Profile: a standardised, deterministic rendering of an already-verified ProofPacket into a one-page, human-readable export — summary, before/after KPI charts, clause snapshot, constitution timeline, EADR certificate. Every figure must trace back to the packet it renders, so the summary inherits the packet's verifiability rather than borrowing its credibility.
+
 ### Source concept
 
 The ChessmanOS **Proof Pack**: the one-page, procurement-grade deliverable of a pilot — executive summary, before/after KPI charts, canonical clause snapshot, constitution timeline, and an EADR certificate — packaged so a decision-maker can act on it and an auditor can trace every figure in it.

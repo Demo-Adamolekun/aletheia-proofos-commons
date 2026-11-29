@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts a Constitution Amendment Lifecycle for changes to the institution's own rules, mapped onto RFC-023 loop states so an amendment is a loop with a clause diff attached. A successful path is canonized as a new clause version — supersession with lineage, never an in-place edit; a failed one rolls back under a condition stored on the path itself, with dissent recorded at decision time.
+
 ### Source concept
 
 The sixth body of ChessmanOS source material: §5.1's **Constitution Entry** object (entryId, clauseId, version, changeReason, associatedResolutionId, changeDate) and §6's worked flows, in which a successful Resolution Path is "canonized" — written into the institution's constitution as a new clause version — and a failed one is rolled back under a rollback condition stored on the path itself, with dissent recorded at decision time. RFC-014 already defines clause supersession (a new versioned node with lineage, never an in-place edit) and RFC-023 defines the loop states including CANONIZED and ROLLED_BACK, but no RFC connects them into a lifecycle for the institution's own rules. This RFC does.

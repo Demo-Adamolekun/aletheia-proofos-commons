@@ -35,6 +35,7 @@ export function SpecsPage(): React.JSX.Element {
               <th scope="row">{rfc.id}</th>
               <td>
                 {rfc.title}
+                <div>{rfc.description}</div>
                 {rfc.substrate ? (
                   <div className="small muted">
                     {t("specs.substrateNote")} {rfc.substrate.exists} {rfc.substrate.notImplemented}{" "}

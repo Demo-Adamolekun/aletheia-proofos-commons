@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Establishes the Claims & Validity Register: a signed, versioned artefact with an entry per metric used across the series — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, the integrity score — fixing each metric's definition, computation, validity limits, and prohibited claim forms. Every document, export, and interface in the project is checked against the register.
+
 ### Source concept
 
 Across all five bodies of ChessmanOS source material, the same metrics recur — PCI, DLI, CSS, Belief Shift Delta, EADR, Shadow Flag half-life, Risk Entropy, and the integrity score — accompanied by outcome ranges in decks, target bands in pilot plans, and formulas in appendices, with no single place that says what each metric actually measures, what it does not measure, or which forms of claim its numbers may legitimately support. Successive reviews of this series have had to re-litigate the same ground each time: EADR's three colliding meanings (resolved in the third review), CSS's boundary (loop quality, never a person), outcome ranges presented as results (rejected in the second, fourth, and fifth reviews). This RFC ends the re-litigation by giving the series a **Claims & Validity Register**: one signed, versioned artefact that fixes each metric's operational definition, its computation, its known validity limits, and the claim forms prohibited for it — and a claims discipline that every document, export, and interface in the project is checked against.

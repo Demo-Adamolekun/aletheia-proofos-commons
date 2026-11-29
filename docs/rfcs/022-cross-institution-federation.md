@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adopts a Federation model where tenants exchange 3 artefact classes — verified Proof Packets, metric snapshots with intervals, and intervention proposals — and nothing else; raw telemetry and restricted content never cross a tenant boundary. Propagation transfers evidence, never authority: a received proposal enters as an uncommitted draft requiring local shadow review and a signed human Commit.
+
 ### Source concept
 
 Phase 13 of the ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): individual pilot nodes become "a fully interconnected, adaptive network" — an institutional mesh synchronising Integrity Graphs and archetype mappings across institutions over encrypted low-latency channels, recognising cross-node patterns, propagating successful local interventions to similar contexts elsewhere, and adjusting incentive allocations network-wide. This RFC adopts the legitimate core — institutions learning from each other's *verified evidence* — and removes the parts that cannot survive contact with tenant isolation: no synchronised graphs, no raw cross-institution data flow, and no propagation of authority. What crosses a boundary is evidence. What never crosses is the right to act on it.

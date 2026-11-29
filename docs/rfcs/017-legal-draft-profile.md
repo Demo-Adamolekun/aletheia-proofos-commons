@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Defines the Legal Draft Profile, the series' first domain profile: a drafting co-pilot generates first-draft documents from structured intake and institutional policy, with a paragraph-to-authority source map, a citation bundle, and governance preflight. Nothing exits without redaction, alignment, human approval, and a cryptographic audit record binding prompt, context, draft, and approval hashes.
+
 ### Source concept
 
 The Santa Barbara Legal Clinic **Legal Draft Agent** from the ChessmanOS Agent Counselor material: a narrow co-pilot that generates first-draft legal documents from structured intake and institutional policy, with a source map from paragraph to authority and policy clause, a citation bundle, strict human-in-the-loop, governance preflight (policy contradiction scan, shadow-flag checks, redaction), and an audit record binding hashes for prompt, context, draft, and approvals. The source is explicit about the boundary: nothing exits without redaction, alignment, human approval, and a cryptographic trail.

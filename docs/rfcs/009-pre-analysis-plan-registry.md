@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adds a Pre-Analysis Plan Registry: before any pilot intervention begins, the team registers its plan as a signed, hash-locked chain event — cohorts, sample sizes, go/no-go thresholds, measurement methods — committed to the Merkle log and timestamped. Success criteria are fixed before results exist, so a reviewer can tell a confirmed prediction from a narrative fitted afterwards.
+
 ### Source concept
 
 The ChessmanOS **Validation Playbook**: before a major intervention, publish a pre-analysis plan — define cohorts and sample sizes, set go/no-go thresholds per module, log all randomization seeds and trace IDs for reproducibility — so that product decisions are evaluated against criteria fixed in advance rather than criteria chosen after the results are known.

@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Maintains a dependency graph over Matter, Role, Document, and Decision nodes, with signed edges recording what each decision relied on; the graph is a materialised view, never a source of truth. When evidence later fails — mismatched hash, invalid timestamp, revoked key — the graph identifies every decision that depended on it, so bad evidence's blast radius is computed, not discovered manually.
+
 ### Source concept
 
 ChessmanOS **Integrity Graph**: a graph of claims and entities (in the source material: Self / Institution / Narrative / Capital nodes) in which influence and contradiction propagate between connected nodes, modelled with reaction–diffusion dynamics (propagation coefficients, decay, and charge-like accumulation of unresolved contradiction).

@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adds the ResolutionPath as a signed chain object: a decision record opened against a matter and its ProofPackets, stating the decision, its predicted effects, an explicit risk budget, and machine-checkable acceptance tests. It records approvers and dissenters — dissent can be answered but never edited or deleted — and closes only when the acceptance tests verify against a later signed snapshot.
+
 ### Source concept
 
 ChessmanOS **ResolutionPath** object (with `predictedMetricDeltas`, `riskBudget`, `acceptanceTests`, `approvers`, `dissenters`) combined with the ProofOS **ProofPacket** — the signed evidence package the baseline already produces.

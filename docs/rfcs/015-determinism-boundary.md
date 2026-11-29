@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Publishes a Determinism Boundary Policy: a versioned, signed chain-event document classifying every computation as deterministic or model-generated. Threshold checks and gating, hit-or-miss legal/policy evaluation, metric calculations, and flag trigger and decay logic must remain deterministic and auditable — so no authorisation decision silently depends on a non-deterministic component.
+
 ### Source concept
 
 The Phoenix Kernel **model and tool policy** (§5.3 of the ChessmanOS Integrity Engine specification): large language models are used where flexible semantic reasoning is needed, retrieval and graph reasoning where determinism and structural guarantees are essential — and a named set of functions "must remain deterministic, auditable, and explainable": risk threshold checks and gating, hit-or-miss evaluation against explicit legal or policy requirements, basic metric calculations, and flag triggering and decay logic.

@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Formalises divergence handling as a gate. For any packet submitted for release, export, or ResolutionPath closure, both offline verifiers run on identical bytes and any AI summariser must emit structured, checkable claims. If the verifiers disagree on a pass/fail claim, or the summariser diverges beyond threshold ε, the action halts until a human moderator records a signed tiebreak decision.
+
 ### Source concept
 
 ChessmanOS **Phoenix Kernel Driver/Shadow dual AI**: two independent reasoners process the same input; when their outputs diverge beyond a threshold, or a risk threshold is crossed, a human **First-Principles Moderator** tiebreaks. (Source material also frames this as "Dual-Brain Safety": disagreement > ε escalates to a human.)

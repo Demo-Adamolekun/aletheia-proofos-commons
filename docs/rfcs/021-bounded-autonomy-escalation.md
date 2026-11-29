@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts an Autonomy Ladder, per action class: L0 Observe, L1 Recommend (the default ceiling), L2 Act Within Envelope — only classes in a signed envelope, still packet-backed and gate-checked — and L3 Never Autonomous, a non-grantable list covering clause adoption, client-facing sends, funds, and filings. Defined triggers escalate to a human; any authorised signer may revoke an envelope at once.
+
 ### Source concept
 
 The later phases of the ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material), principally Phases 10–13, propose progressively autonomous operation: "autonomous decision orchestration" over live telemetry, Recursive Option Ranking with preemptive **Shadow Contracts**, automatic corrective interventions when deviation exceeds risk-entropy thresholds, dynamic allocation of Milestone Tokens to incentivise adoption, and a "fully autonomous, self-optimizing operational system" as the stated end state. This RFC takes that ambition seriously and replaces its mechanism: autonomy in a proof system is not a phase you arrive at, it is a set of scoped, signed, revocable exceptions to human decision-making — each one narrower than the rhetoric that proposed it.

@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adds two advisory capabilities. Counterfactual replay re-runs the gate's decision function over recorded inputs under an alternate policy version, producing a decision diff — a signed report that changes no recorded decision. A compliance-error integral accumulates divergence between prescribed and recorded actions and raises a drift alert at a threshold; it measures, reports, and acts on nothing.
+
 ### Source concept
 
 Two ChessmanOS anchors, simplified to what the baseline can honestly support: **Anastasis** — structural causal models and counterfactual simulation over historical records, back-tested against held-out periods — and the **PID control anchor** (God with Adam, Se↔Ti): detect the error between rule intent and action telemetry, and measure it over time. The replay half is adopted; the control half is adopted only as *measurement* — see Non-goals.

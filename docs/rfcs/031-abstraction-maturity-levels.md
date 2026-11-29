@@ -7,6 +7,10 @@ Proposal. Tier 1 — build next.
 
 Maturity: **M1 — Specified** (under the system this RFC defines: a complete specification exists; nothing in it is implemented in v22).
 
+### Summary
+
+Defines the series' maturity system: four levels — M0 Concept, M1 Specified, M2 Implemented, M3 Validated — for every concept the series names. Promotion is evidence-gated, recorded as a signed amendment citing the evidence; demotion is equally possible and recorded. Its language discipline makes each level mechanically checkable, so a specified feature is never described as a running one.
+
 ### Source concept
 
 The seventh body of ChessmanOS material repeats the sixth review's document verbatim; its only new content is an appended **Final Directive** on method. The directive requires technically rigorous, scientifically grounded abstraction throughout: a clear distinction between conceptual innovation, theoretical feasibility, implemented functionality, and empirically validated performance; novel abstractions only where they provide measurable improvements in functional capability, architectural coherence, security, scalability, reliability, or computational efficiency; no substituting intellectual sophistication, mathematical ornamentation, or architectural complexity for demonstrable technical advancement; and, wherever possible, translation of abstract concepts into explicit specifications, formal invariants, executable implementations, reproducible experiments, and independently verifiable outcomes. Its closing line is: *"Abstract rigorously. Formalize precisely. Implement faithfully. Validate empirically. Verify independently."* This RFC operationalises that directive for the RFC series itself, as a **maturity system**: four named levels, evidence-gated promotion between them, and a language discipline that makes the level of any concept checkable rather than a matter of presentation.

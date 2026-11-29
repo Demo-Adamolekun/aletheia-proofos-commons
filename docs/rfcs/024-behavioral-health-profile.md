@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts the Behavioral Health Profile: the Proof Spine configured for behavioural health, administrative loops only. PHI is classified restricted by default at ingestion; masking and redaction run before any model call, under a redaction receipt; only de-identified aggregates may leave the profile. Diagnosis, treatment, person-risk assessment, and crisis counselling are prohibited functions.
+
 ### Source concept
 
 The fifth body of ChessmanOS source material presents **Chessman Behavioral Health Services** as a second operating domain on the same stack as the legal clinic: a behavioural-health console, EHR and case-system adapters, crisis and missed-appointment loops, and outcome measures (crisis rates, missed visits, CSS) feeding institutional integrity views. This RFC is the second **domain profile** in the series, after RFC-017 (Legal Draft Profile). It adopts the operational premise — the same Proof Spine can run administrative loops for a behavioural-health service — and specifies the boundaries that make that premise safe to build: what the data is, what the system may do, and what it may never do.

@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Requires every KPI claim to be registered in advance as a signed forecast bound to a ResolutionPath — metric, baseline and its source snapshot, predicted value, measurement method, horizon, and the stages expected to move it. At the horizon, a realized measurement is recorded from a later signed snapshot and the server computes the verdict: supported, missed, or indeterminate — never the claimant.
+
 ### Source concept
 
 ChessmanOS **Predictive KPI × SCLF matrix** in the Resolution Path Studio: outcomes are forecast per stage/function before action, then compared with realised results, so predicted and actual performance sit in one matrix.

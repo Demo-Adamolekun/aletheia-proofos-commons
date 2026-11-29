@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Defines aggregation over the RFC-014 Integrity Graph: four scopes with fixed meanings and rollup rules, so measurements aggregate across cases, pattern families, and tenants by stated methods, not ad-hoc queries. The source's global score is admitted only as a proposed register entry under the non-colliding name Pattern Integrity Score — not as a metric — and composites never score people.
+
 ### Source concept
 
 The sixth body of ChessmanOS source material: the **Integrity Graph** material (a multi-scale memory topology whose nodes fall into four mirrors — Self, Institution, Narrative, Capital — with metrics computed "at the graph level, not per module"), the global metric stack (§5.2 and the Cathedral Mirror synthesis), and a proposed global score, the **Pattern Integrity Index**, defined in the source only as "coherence over time minus contradiction inflation," asserted to be computable over users, teams, companies, cities, and nations. This RFC adopts the multi-scale aggregation the graph makes possible, fixes its scopes and rollup rules against the existing series, and admits the Pattern Integrity metric only as a *proposed* register entry under a non-colliding name — not as a metric.

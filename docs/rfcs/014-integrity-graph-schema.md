@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts the canonical Integrity Graph Schema: nineteen node types with shared fields, first-class edges carrying Proof Packet ID evidence lists, versioning by supersession rather than in-place edit, and field-level sensitivity with redaction before any model call. Its packet-binding rule makes a state change with no packet behind it unrepresentable. RFC-007's propagation rules operate over it.
+
 ### Source concept
 
 The ChessmanOS **Integrity Graph Nodes Version 1** specification: a canonical node and relationship model so that the kernel services, the proof ledger, and the Console "can read and write the same living map" — first-class graph objects for policy, behaviour, people, structure, and proof, with versioned facts, lineage, tenant isolation, and sensitive fields scoped and redactable before any model sees them.

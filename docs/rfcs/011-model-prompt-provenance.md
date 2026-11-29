@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Requires a signed provenance record for every AI-generated artefact that enters a matter, stating the model and its version, the prompt template, and the inputs it was given, with private input content redacted. A disputed output can then be reproduced or attributed to a model, prompt, or input change; improvement without provenance is unauditable change.
+
 ### Source concept
 
 The ChessmanOS **Prompt Lineage viewer**: prompt and model lineage with redacted inputs and a full audit trail, listed among the day-one enablers — every AI-assisted output traceable to the model that produced it, the prompt template that shaped it, and the inputs it was given, without exposing the private content of those inputs.

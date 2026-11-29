@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adopts two coupled rules. Every console view is a replayable read model: a projection over verified Proof Packets, rebuildable from the ledger alone, whose Console Card cites its packet trail — a view that disagrees with the ledger is defective by definition. And verify-before-dependence: outsiders must verify a packet before depending on the state it asserts; failure blocks the dependent action.
+
 ### Source concept
 
 Two ideas from the ChessmanOS Integrity Engine material. First, the **Console Card** — the minimal auditable object every loop writes, linked to its underlying proofs and metrics "so any console view can be replayed later from the ledger alone" — together with the five graph **read models** defined for the Console (Contradiction Map, OODA stream, Resolution Path Studio, KPI bar, Lineage explorer). Second, the **Verified Integrity Oracle** rule from the EdenBabel design: components that need to treat an action as verified must call the verification function and check membership, signatures, and flow consistency *before* updating any state that depends on that action.

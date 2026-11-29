@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adopts an External Verification & Score-Sharing Interface. Anyone may verify Proof Packets — hashes, signatures, Merkle inclusion, timestamps — through the offline verifiers, disclosing nothing. Snapshots may be shared only under a disclosure that is authorised, minimised, logged, and revocable. The source's market framing is rejected: sharing must never become a feed.
+
 ### Source concept
 
 The fifth body of ChessmanOS source material proposes an outward face for the system: slides describing EdenBabel and the Integrity Graph as "proof oracles" that banks, reinsurers, and regulators can query, an "Integrity Market API" (§2.5) exposing scores, proof packets, and tokens to external partners, and `ScoreSharedWithPartner` as a first-class emitted event. This RFC adopts the defensible core — external parties being able to **verify** proofs without trusting the operator, and receiving **aggregate** snapshots under explicit control — and replaces the market framing with a verification-and-disclosure interface. The pricing, collateral, and yield uses proposed in the source remain excluded, as they have been since RFC-008.

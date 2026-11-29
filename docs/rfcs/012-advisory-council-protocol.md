@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Defines an Advisory Council Protocol over ResolutionPaths: specialist agents in configured roles such as Risk, Legal, and Ops — stage-scoped identities under RFC-004 — emit signed advisory opinions, and dissent between advisors is preserved in full, never summarised away. Nothing proceeds until a human records an explicit Commit/Execute with an assigned owner, witnesses, and dates.
+
 ### Source concept
 
 The ChessmanOS **Multi Agent Check** (also presented as the AI Review Council): specialist agents — Risk, Legal, Ops — review a proposed Resolution Path, rank and critique it, and record their assessments, after which a human decision-maker secures an explicit **Commit/Execute** with an assigned owner, witnesses, and dates before anything proceeds.

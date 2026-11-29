@@ -3,7 +3,8 @@
 // Generates site/rfcs.html from docs/rfcs/registry.json (which is itself
 // generated from docs/rfcs/ by scripts/generate-rfc-registry.mjs). The page
 // is derived, never hand-written, so it cannot drift from the registry:
-// titles, tiers, and maturity labels are copied from the registry data.
+// titles, descriptions, tiers, and maturity labels are copied from the
+// registry data.
 //
 //   node scripts/generate-rfcs-site.mjs           regenerate site/rfcs.html
 //   node scripts/generate-rfcs-site.mjs --check   exit 1 if the committed
@@ -28,7 +29,7 @@ function render(registry) {
     .map(
       (r) => `        <tr>
           <th scope="row">${esc(r.id)}</th>
-          <td>${esc(r.title)}${r.substrate ? `<div class="fineprint">Partial substrate in v22: ${esc(r.substrate.exists)} ${esc(r.substrate.notImplemented)} (${r.substrate.citations.map(esc).join(", ")})</div>` : ""}</td>
+          <td>${esc(r.title)}<div>${esc(r.description)}</div>${r.substrate ? `<div class="fineprint">Partial substrate in v22: ${esc(r.substrate.exists)} ${esc(r.substrate.notImplemented)} (${r.substrate.citations.map(esc).join(", ")})</div>` : ""}</td>
           <td>${esc(r.tierLabel)}</td>
           <td>${esc(r.maturityLabel)}</td>
           <td>${esc(r.status)}</td>

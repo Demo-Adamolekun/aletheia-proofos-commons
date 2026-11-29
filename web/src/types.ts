@@ -321,6 +321,7 @@ export interface RfcSubstrate {
 export interface RfcEntry {
   id: string;
   title: string;
+  description: string;
   tier: number;
   tierLabel: string;
   status: string;

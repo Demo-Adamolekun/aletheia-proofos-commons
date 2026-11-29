@@ -11,7 +11,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { RFC_REGISTRY } from "../../src/server/rfc-registry.js";
 
@@ -39,6 +39,20 @@ describe("rfc registry", () => {
       assert.ok(rfc.file.startsWith("docs/rfcs/"), `${rfc.id} file`);
       assert.equal(rfc.status, "Proposal");
     });
+  });
+
+  test("every RFC has a description extracted from its own Summary section", () => {
+    assert.equal(RFC_REGISTRY.rfcs.length, 31);
+    for (const rfc of RFC_REGISTRY.rfcs) {
+      assert.equal(typeof rfc.description, "string", `${rfc.id} description present`);
+      assert.ok(rfc.description.length >= 150, `${rfc.id} description is substantive (${rfc.description.length} chars)`);
+      assert.ok(rfc.description.length <= 400, `${rfc.id} description within the 400-char cap (${rfc.description.length} chars)`);
+      // The description is the document's own words: it must appear in the
+      // RFC's own file (its Summary section), not be invented registry-side.
+      const doc = readFileSync(join(findRoot(), rfc.file), "utf8");
+      assert.ok(doc.includes("### Summary"), `${rfc.id} document carries a Summary section`);
+      assert.ok(doc.includes(rfc.description.replace(/…$/, "").slice(0, 120)), `${rfc.id} description text comes from its own document`);
+    }
   });
 
   test("maturity discipline: all RFCs are M1 — Specified, not implemented", () => {

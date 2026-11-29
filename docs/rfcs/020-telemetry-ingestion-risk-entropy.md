@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adopts a Telemetry Ingestion layer and a Risk Entropy score. Every source is a connector with a declared scope and minimisation rule; signals are normalised into an envelope carrying clock source, per-event confidence, and provenance, with skewed clocks flagged, never silently corrected. A Risk Entropy threshold crossing raises a flag: telemetry produces evidence and flags, and authorises nothing.
+
 ### Source concept
 
 The telemetry material running through the ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): real-time data collection from digital signals, human reports, and environmental sensors; normalisation into a shared indexing schema for cross-comparison; multi-agent signal fusion that continuously detects contradictions and emergent behaviour; and **Risk Entropy Measurement** — quantifying divergence from predicted integrity baselines to flag areas for preemptive intervention. In the source this telemetry feeds dashboards and, in the later phases, autonomous action. This RFC adopts the ingestion and measurement layer and rejects the direct line from measurement to action: here, telemetry produces evidence and flags, and nothing else.

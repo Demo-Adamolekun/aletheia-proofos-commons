@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts a five-phase Pilot Deployment & Phase-Gate Protocol, compressing the source's thirteen phases into gated stages: baselining before anything is switched on, capabilities in a defined order, and packet-backed evidence for every phase transition, so 'the pilot is going well' is a checkable claim. The source arrived truncated, Phases 3–6 largely missing; the gap is recorded, not reconstructed.
+
 ### Source concept
 
 The ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material): a thirteen-phase program for operationalising the co-pilot framework in real institutional pilots — institutional mapping and baselining, telemetry and sensor integration, dynamic observation, output consolidation, a live telemetry dashboard, a controlled pilot deployment protocol, continuous adaptation, a dynamic execution framework, live pilot deployment, and finally multi-institutional synthesis. **Note on the source as received:** the document arrived truncated — Phases 3 through 6 are largely missing, and only fragments of the transition into Phase 7 survive. This RFC is drafted from the phases that are present (1, 2, and 7–13, plus the fragments); the gap is recorded here and in the series README rather than reconstructed.

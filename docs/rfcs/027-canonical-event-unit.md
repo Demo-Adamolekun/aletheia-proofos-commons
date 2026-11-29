@@ -5,6 +5,10 @@
 
 Proposal. Tier 1 — build next.
 
+### Summary
+
+Adopts the Canonical Event Unit as the series' input object: one unit fixing the fields each loop starts from — source, timestamps, severity, witnesses, evidence link — reconciling the RFC-020 envelope, RFC-014 Behavior Event node, and RFC-023 loop inputs. The Fig State label becomes an input-confidence band with an assignment rule. The source's dyadVector, a typology-derived vector, is rejected.
+
 ### Source concept
 
 The sixth body of ChessmanOS source material: §5.1's core data objects, which define a **Cognitive Pattern Unit (CPU)** — the atomic object every loop begins from — with fields including eventId, scopeId, actorId, timestamps for the OODA stages, inputType, a text pointer, a dyadVector, a Fig State label (Unripe / Bruised / Ripe), Shadow Flags, severity, and witnesses. This RFC adopts the CPU as the canonical input unit of the whole series, fixes its schema against the RFCs that already touch input (RFC-020 ingestion, RFC-014 graph storage, RFC-023 loop progression), operationalises the Fig State label as an input-confidence band, and rejects the dyadVector field.

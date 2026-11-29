@@ -24,6 +24,13 @@
 // The three M0 concepts named in RFC-031 (Pattern Integrity Score, "fractal
 // indexing", Compliance Load Index) are recorded as concept entries, parsed
 // out of RFC-031's own M0 paragraph — they are not RFCs and have no tier.
+// Descriptions: every RFC document carries a `### Summary` section (added
+// 2026-11-29, composed from each document's own problem, mechanism, and
+// scope). The registry's `description` is EXTRACTED from that section's
+// first paragraph — the document's own words, markdown stripped, trimmed
+// to at most 400 characters at a sentence or word boundary. A document
+// with no Summary section fails the build (fail-closed), so coverage of
+// the registry and the live RFCs page can never silently drop a summary.
 // Substrate notes (G4 mapping) are the only hand-written content: each names
 // the v22 behaviour that exists today, what the RFC would add that does NOT
 // exist, and a concrete file/test citation. A substrate note never changes
@@ -100,6 +107,36 @@ function parseRfcFile(text, filename) {
   };
 }
 
+const DESCRIPTION_MAX = 400;
+
+function stripMarkdown(text) {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links keep their text
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function trimDescription(text) {
+  if (text.length <= DESCRIPTION_MAX) return text;
+  const window = text.slice(0, DESCRIPTION_MAX);
+  const sentence = Math.max(window.lastIndexOf(". "), window.lastIndexOf(" — "));
+  if (sentence >= 150) return window.slice(0, sentence + 1).trim();
+  const word = window.lastIndexOf(" ");
+  return `${window.slice(0, word).trim()}…`;
+}
+
+function extractDescription(text, filename) {
+  const section = text.match(/^### Summary\s*\n\s*\n((?:[^\n]+\n?)+?)\s*(?:\n|^### )/m);
+  if (!section) fail(`${filename}: no "### Summary" section — every RFC must carry one (registry descriptions are extracted from it)`);
+  const paragraph = section[1].split(/\n\s*\n/)[0].replace(/\n/g, " ").trim();
+  const description = trimDescription(stripMarkdown(paragraph));
+  if (description.length < 100) fail(`${filename}: Summary paragraph yields a description of only ${description.length} characters`);
+  return description;
+}
+
 function parseM0Concepts(rfc031Text) {
   // RFC-031's M0 paragraph names the concepts in bold spans:
   //   - **M0 — CONCEPT.** ... Current examples: the **Pattern Integrity
@@ -142,6 +179,7 @@ export function buildRegistry() {
     rfcs.push({
       id: parsed.id,
       title: parsed.title,
+      description: extractDescription(text, filename),
       tier: parsed.tier,
       tierLabel: row.tierLabel,
       status: "Proposal",
@@ -186,6 +224,7 @@ function renderTs(registry) {
     "export interface RfcEntry {",
     "  id: string;",
     "  title: string;",
+    "  description: string;",
     "  tier: number;",
     "  tierLabel: string;",
     "  status: string;",

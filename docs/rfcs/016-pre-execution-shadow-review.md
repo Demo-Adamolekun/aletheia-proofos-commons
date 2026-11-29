@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+### Summary
+
+Adds a Pre-Execution Shadow Review stage to the ResolutionPath lifecycle: after a path is drafted and before it can receive a human Commit, three structured adversarial passes — unlawfulness and inconsistency, extreme scenarios, data drift and model failure — each produce a signed advisory record. Only paths that survive go to human witnesses for signature.
+
 ### Source concept
 
 **Glitchwright Shadow** (Glitchwright Studio): the preconscious theatre where plans are rehearsed and broken before they go live. In the source's defence architecture, every plan must pass a shadow gauntlet — one agent tries to prove the plan unlawful, inconsistent, or misaligned with prior promises; one pushes it to extreme scenarios (the worst actor abusing the rule, the least powerful person bearing its cost); one models data drift and model failure — and only plans that survive go to human witnesses for signature.
