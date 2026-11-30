@@ -349,3 +349,16 @@ Pages is for a landing page, never the app.
    TLS via the Caddyfile example (§6), an independent logged-out
    fetch of the public URL, and only then linking the URL from the
    README, the landing site and this guide.
+   **Update 2026-11-30 — closed by a different route.** A hosted
+   demo now exists: the application is published on Replit as a
+   Reserved VM at https://aletheia-proofos-commons.replit.app
+   (verified live 2026-11-30: health check ok — database, signing
+   and policy all ok — public sign-in with the shared demo account,
+   three synthetic matters listed). Hosting uses the non-container
+   route, so gaps 1–3 and 6 — the container route on a normal
+   host — remain open exactly as stated; this update closes only
+   the "no hosting account / no public demo URL" part of this gap.
+   The README, landing site, pilot and partners pages now link the
+   URL (commit 7f5010cc). Note for future publishes: the
+   development database is now the stale copy — the Replit publish
+   option to copy it over production must stay off.
