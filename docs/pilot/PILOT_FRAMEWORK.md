@@ -184,7 +184,7 @@ No role carries any authority over the other side's decisions. The clinic cannot
 ## Safeguards (apply to all phases)
 
 - **Synthetic data only.** No confidential client information is entered into the system, shared with the clinic, or used in any demonstration, at any phase. Breach of this rule ends the pilot.
-- **No fees.** Participation is free. The software is open source under the Mozilla Public License 2.0.
+- **No fees.** Participation is free. The software is open source under MPL-2.0.
 - **No replacement of existing systems.** The pilot evaluates alongside the partner's current tools. Nothing is migrated, integrated, or switched off.
 - **No production deployment required.** The pilot runs locally or in the partner's own test environment. There is no hosted service to connect to.
 - **No endorsement before evaluation.** Partners are not asked to endorse the project, the clinic, or the software at any point. Any public statement is made only after the evaluation, only with explicit agreement, and only in wording the partner approves.

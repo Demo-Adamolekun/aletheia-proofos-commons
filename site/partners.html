@@ -141,7 +141,7 @@
     <h2>Safeguards</h2>
     <ul>
       <li><strong>Synthetic data only.</strong> Every pilot activity uses fictional data. No confidential client information is ever entered into the system, shared with the clinic, or used in any demonstration.</li>
-      <li><strong>No fees.</strong> There is no charge to participate. The software is open source under the Mozilla Public License 2.0.</li>
+      <li><strong>No fees.</strong> There is no charge to participate. The software is open source under MPL-2.0.</li>
       <li><strong>No replacement of existing systems.</strong> The pilot evaluates alongside the partner's current tools. Nothing is migrated, integrated, or switched off.</li>
       <li><strong>No production deployment required.</strong> The pilot runs locally or in the partner's own test environment. There is no hosted service to connect to and no production deployment to approve.</li>
       <li><strong>No endorsement before evaluation.</strong> Partners are not asked to endorse the project, the clinic, or the software at any point — before, during, or after the pilot. Any public statement is made only after the evaluation, only with explicit agreement, and only in wording the partner approves.</li>
@@ -154,10 +154,10 @@
     <h2>Frequently asked questions</h2>
     <h3>Is this secure?</h3>
     <p>No security claim is made for production use — this is a development build, and the human security gates (independent penetration test, human auth/crypto code review) are still pending. What has been verified is specific and published: the test suite (573/574), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
-    <h3>Who runs this after the fellowship — and isn't it one person?</h3>
-    <p>Today the project has a single maintainer, and we will not pretend otherwise. The software is open source under the Mozilla Public License 2.0, stewarded by Santa Barbara Legal Clinic, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
+    <h3>Who runs this — and isn't it one person?</h3>
+    <p>Today the project has a single maintainer, and we will not pretend otherwise. The pilot is a program of Santa Barbara Legal Clinic, which maintains the software; its phases, its support, and the closing decision depend on no external funding decision. The software is open source under MPL-2.0, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
     <h3>What does it cost?</h3>
-    <p>Nothing. Participation is free, and the software is open source under the Mozilla Public License 2.0. The partner's cost is staff time: roughly a few hours per phase for the staff involved, plus the time to run the local demo. The framework document gives per-phase time estimates.</p>
+    <p>Nothing. Participation is free, and the software is open source under MPL-2.0. The partner's cost is staff time: roughly a few hours per phase for the staff involved, plus the time to run the local demo. The framework document gives per-phase time estimates.</p>
     <h3>How complex is it to run?</h3>
     <p>The local demo needs Node.js 22.13+, PostgreSQL 16, and Python 3.11+ for the independent verifier, and follows <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. The verifiers alone need only Node.js or Python and run offline against a package file — no server or database. The clinic can walk a partner's technical staff through setup; no specialist cryptography knowledge is required to run the checks.</p>
     <h3>Who is legally responsible for decisions made during the pilot?</h3>
@@ -200,7 +200,7 @@ available to read and evaluate.</p>
 
 <footer class="site-foot">
   <div class="wrap">
-    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">MPL-2.0</a> licence.</p>
     <p>Figures on this page are as of 29 November 2026 and are taken from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> in the repository. If any number here disagrees with those files, the files win.</p>
   </div>
 </footer>
