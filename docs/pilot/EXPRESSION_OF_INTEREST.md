@@ -87,4 +87,4 @@ Your answers are handled by private email, not a public form, and are not publis
 
 ## About the software you would be evaluating
 
-Aletheia ProofOS Commons v22 is a development build — an early development version, pilot with synthetic data only, not approved for production (weighted score 8.39, the project’s own score out of 10). It is open source under the Mozilla Public License 2.0. The landing page (`site/index.html`) and the evidence dashboard (`site/dashboard.html`) state the verified status and the limits plainly. Please read the limits before expressing interest: if your organization needs a production system today, this pilot is not the right step.
+Aletheia ProofOS Commons v22 is a development build — an early development version, pilot with synthetic data only, not approved for production (weighted score 8.39, the project’s own score out of 10). It is open source under MPL-2.0. The landing page (`site/index.html`) and the evidence dashboard (`site/dashboard.html`) state the verified status and the limits plainly. Please read the limits before expressing interest: if your organization needs a production system today, this pilot is not the right step.
