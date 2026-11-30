@@ -807,6 +807,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-047, RFC-052, RFC-057; RFC-011, RFC-046",
       "file": "docs/rfcs/061-advisory-memory-pages-retrieval-snapshots.md"
+    },
+    {
+      "id": "RFC-062",
+      "title": "Rule Template System",
+      "description": "This proposes one registry for all of an institution's reusable rule templates: how each kind of case is handled, the limits advisory checks must meet, what support each kind of claim needs, and the standard wording documents start from. Every template is signed, versioned, and cited by the work judged under it, so the exact rules in force are always checkable.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011",
+      "file": "docs/rfcs/062-rule-template-system.md"
     }
   ],
   "concepts": [
