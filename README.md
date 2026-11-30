@@ -128,24 +128,22 @@ The fastest route from "what is this" to "I checked it myself" is [`docs/REVIEWE
 
 ## Validation results — what was actually measured
 
-All figures below are from [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) (29 November 2026) and [`docs/VERIFICATION.md`](docs/VERIFICATION.md). Where a result comes from an earlier version, that is stated.
+Everything below comes from BUILD_VALIDATION.json (29 November 2026) and docs/VERIFICATION.md. Where a result was first measured on an earlier version, that is stated.
 
-| Check | Result | Status |
-| --- | --- | --- |
-| Status | **Early development version — development-only / pilot, synthetic (made-up example) data only** | **Not approved for production** |
-| GitHub CI ([Actions](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions)) | Runs **#31/#37 10/10 and #52/#54/#56/#64/#65 11/11 green** (29 Nov 2026) | Seven fully green runs; the #47 (10/11) and #53 (9/11) failures and their fixes are recorded in [`docs/VERIFICATION.md`](docs/VERIFICATION.md) |
-| Weighted assessment (11 dimensions) | **8.39 / 10** (v21: 7.53) | Project's own framework; no dimension scored 10/10 |
-| Full test suite (PostgreSQL) | **583 pass / 0 fail / 2 skipped** of 585 | Post-P1-fix local suite, 29 Nov 2026; the 27 Nov 2026 baseline was 573 pass / 0 fail / 1 skipped of 574, with the 20-repeat run closed 28 Nov 2026, 20/20 clean |
-| Mutation testing | **55/55 mutants killed (100%)** | CI run #24; run #53 killed 54/55 (one survivor — an absolute-timing-budget artifact, fixed in commit `c68c7652`); run #54's Mutation job passed, and the script exits non-zero unless every applied mutant is killed |
-| Server coverage | **95.15% line / 85.11% branch** | Passes the 90% / 80% targets |
-| Client coverage (web/src) | **86.9% branch (1,191/1,371)** | **CI-verified: the ≥80% branch gate passed in runs #52 and #54**; the exact CI percentage was not read from the logs, so 86.9% remains the locally measured figure |
-| Trivy image scan | **Gate passed in CI runs #31, #37, #52, #53 and #54** (0 fixable CRITICAL/HIGH in the freshly built image) | Local scan of the pre-pin image (27 Nov 2026) listed 49 CRITICAL/HIGH; per-finding exceptions in [`docs/TRIVY_EXCEPTIONS.md`](docs/TRIVY_EXCEPTIONS.md). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed |
-| ZAP baseline | **0 fail, 1 informational warning, 61 pass** | Run 27 Nov 2026 against the running image |
-| Evidence conformance | **100/100 vectors** verified by both verifiers | v19 evidence carried forward through v21 into v22 |
-| Independent Python verifier | 15 tests OK, 1 skipped | Standard library only |
-| Security lint | 99 files, no violations; `npm audit --omit=dev`: 0 vulnerabilities | Executed 27 Nov 2026 |
+- **Where it stands:** an early development version — for pilot use with made-up example data only. Not approved for production.
+- **Automated test pipeline (GitHub):** fully green seven times — twice at 10 of 10 checks, five times at 11 of 11 (29 November 2026). Two runs that fell short along the way (#47 and #53), and the fixes for them, are recorded in docs/VERIFICATION.md.
+- **Our overall score:** 8.39 out of 10 across 11 areas; the previous version scored 7.53. This is our own grading framework, and no single area scored 10 out of 10.
+- **The full test run:** 583 of 585 tests pass, none fail, 2 are skipped — run on our own machines on 29 November 2026, after the latest fixes. The earlier baseline (27 November) was 573 of 574 passing, and the whole suite was also run 20 times in a row on 28 November and passed cleanly all 20 times.
+- **Deliberate-error testing:** we plant small errors in the code on purpose, to check the tests catch them. Full result: 55 planted errors, all 55 caught. One run caught 54 of 55 — the survivor turned out to be a timing quirk in the test itself, fixed since; the next run passed, and the checking script fails any run that doesn't catch them all.
+- **How much of the server code the tests exercise:** 95.15% of its lines and 85.11% of its decision points — above the 90% and 80% targets we set.
+- **How much of the web app code the tests exercise:** 86.9% of its decision points (1,191 of 1,371), measured on our own machines. The automated pipeline confirms we are above the required 80%; its exact percentage was not read from the logs, so 86.9% is the figure we stand behind.
+- **Vulnerability scan of the packaged app (Trivy):** passed in the automated pipeline five times — no fixable critical or serious known vulnerabilities in the freshly built package. An earlier local scan of an older package (27 November) listed 49 critical/serious findings; the exceptions we allow are listed in docs/TRIVY_EXCEPTIONS.md. No full scan table was read from the pipeline logs, so any unfixed findings, if they exist, are unconfirmed.
+- **Automated security probe (ZAP):** run against the running app on 27 November 2026 — 0 failures, 1 informational warning, 61 checks passed.
+- **Evidence-package test cases:** 100 standard test cases, checked by two independently written verification programs — both verify all 100 correctly. These cases date from version 19 and were carried forward through version 21 into version 22.
+- **The second verifier's own tests:** 15 pass, 1 skipped. It uses only Python's standard library — no third-party code.
+- **Code-safety checks:** automated checks across 99 files found no violations, and a scan of the third-party components included in the app found 0 known vulnerabilities (27 November 2026).
 
-Release **v22.0.0** is published at <https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.0>.
+Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.0.
 
 ## Limitations — stated plainly
 
