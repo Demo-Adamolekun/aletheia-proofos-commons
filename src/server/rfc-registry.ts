@@ -531,6 +531,102 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-004, RFC-015, RFC-023, RFC-028, RFC-032",
       "file": "docs/rfcs/038-workflow-definitions.md"
+    },
+    {
+      "id": "RFC-039",
+      "title": "Supervision Record: Engagement, Correction & Accepted Uncertainty",
+      "description": "This proposes a signed supervision record for every approval: the questions the reviewer was asked about the weak points and their answers, every change they made and why, the machine suggestions they accepted or rejected, the uncertainty they knowingly accepted, and the sources they relied on. It shows not just that a person approved, but what their judgement did.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain; RFC-001, RFC-011, RFC-027",
+      "file": "docs/rfcs/039-supervision-record.md"
+    },
+    {
+      "id": "RFC-040",
+      "title": "Supervision Quality Verdict",
+      "description": "This proposes an automatic verdict on the supervision record behind an approval: complete, complete with warnings, or missing something required. It checks that the reviewer answered the questions the weak points raised, gave reasons for changes, and openly flagged shaky material before accepting it. It judges the record of supervision, never the reviewer, and it decides nothing by itself.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-039; RFC-002, RFC-015",
+      "file": "docs/rfcs/040-supervision-quality-verdict.md"
+    },
+    {
+      "id": "RFC-041",
+      "title": "Proof Readiness Index",
+      "description": "This proposes a readiness gauge for a case file: named parts — sources, timeline, contradictions, supervised approvals, sealed package, re-checkability — each measured from the file itself and combined into four bands from not ready to verified. A single hard blocker forces \"not ready\" whatever the average says. The gauge is internal only, never a public score, and it releases nothing.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-039, RFC-040; RFC-005, RFC-026",
+      "file": "docs/rfcs/041-proof-readiness-index.md"
+    },
+    {
+      "id": "RFC-042",
+      "title": "Rubber-Stamp Risk Signals & Added Friction",
+      "description": "This proposes watching each approval record for the pattern of a rubber stamp — no engagement, no correction, shaky content accepted silently, a suggestion taken without a reason — and answering with proportionate extra steps: a real question, a second review, a re-check. The signal describes an approval's record, never the reviewer's worth, and it prompts friction, not a verdict on a person.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-039; RFC-006, RFC-021, RFC-026",
+      "file": "docs/rfcs/042-rubber-stamp-risk-signals.md"
+    },
+    {
+      "id": "RFC-043",
+      "title": "Reviewer Burden Control",
+      "description": "This proposes a question budget for approvals: each case type caps how many questions may be required before approval, and when deadline pressure and load collide, the list is cut to the single most valuable question. Truly required questions are never cut, every cut is recorded, and only optional questions are trimmed — so supervision stays sharp instead of being clicked through or switched off.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-039; RFC-019, RFC-021",
+      "file": "docs/rfcs/043-reviewer-burden-control.md"
+    },
+    {
+      "id": "RFC-044",
+      "title": "Release Quality Verdict & Quality Extension",
+      "description": "This proposes a single release quality verdict for each release: the readiness band, the supervision verdict, and the rubber-stamp band joined into one decision page — release allowed, allowed with warnings, or blocked for named reasons, next actions listed. The page is sealed into the finished record, and outsiders get a plain summary of outcomes and bands, never the internal numbers.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-002, RFC-010; RFC-032, RFC-040, RFC-041, RFC-042",
+      "file": "docs/rfcs/044-release-quality-verdict.md"
+    },
+    {
+      "id": "RFC-045",
+      "title": "Supervision Quality Replay & Attestation",
+      "description": "This proposes replaying the supervision quality chain from the sealed records: an independent checker recomputes the supervision verdict, the readiness band, and the release verdict, comparing each with what was recorded. Matches earn a signed attestation; differences are reported under precise names. The check also proves the public summary hid what it should, revealing nothing it hid.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-003, RFC-013, RFC-018; RFC-040, RFC-044",
+      "file": "docs/rfcs/045-supervision-quality-replay-attestation.md"
+    },
+    {
+      "id": "RFC-046",
+      "title": "Institutional Learning Signals & Aggregate Benchmarks",
+      "description": "This proposes a periodic learning report: patterns across its cases — the machine's repeated overreaches, recurring missing evidence, deadline bunching, corrections landing in the same place — counted over matters, never over people. No pattern is computed when the group behind it is small enough to identify anyone. It advises the people who own the process; it changes nothing by itself.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-030; RFC-005, RFC-026, RFC-042",
+      "file": "docs/rfcs/046-institutional-learning-signals.md"
     }
   ],
   "concepts": [

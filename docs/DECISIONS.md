@@ -948,3 +948,45 @@ regeneration plus these assertions plus an ADR entry.
 ### Not done
 Nothing in the registry generator, the registry artifacts, or the
 endpoint was changed — they already served the 38-RFC corpus correctly.
+## ADR 029: RFC registry tests updated for the 46-RFC corpus (v22, 2026-11-29)
+
+### Status
+IMPLEMENTED (v22, 2026-11-29).
+
+### Context
+The ninth ChessmanOS review round grew the RFC corpus by design from
+38 to 46 documents (RFC-039–RFC-046, the supervision-quality round).
+The RFC registry tests in `tests/unit/rfc-registry.test.ts` and
+`tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
+exactly — total count, per-file order, and tier composition — so the
+corpus growth requires the paired test update in the same commit, as
+ADR 028 established for the 38-RFC corpus and its Consequences section
+requires for every future round. This project's rule is that a test is
+never weakened, skipped, or deleted to get a green run, and that when
+a test is changed the reason is recorded here.
+
+### Decision
+Update the two test files to assert the new true corpus with the same
+strictness as before — no assertion made dynamic, self-deriving, or
+looser, and no test skipped or removed:
+- Total corpus: exactly **46** RFCs (unit tests, both places that
+  assert the count; integration endpoint test).
+- Endpoint order check: last entry is now `RFC-046` at index 45
+  (was `RFC-038` at index 37).
+- Tier composition: exactly **25 Tier 1** (22 + RFC-039/040/044),
+  exactly **19 Tier 2** (14 + RFC-041/042/043/045/046), and the
+  Tier 3 set is unchanged at exactly **{RFC-008, RFC-038}** (the
+  tier test is renamed for the new counts).
+
+### Consequences
+The tests again pin the corpus exactly, so any future unrecorded
+addition, removal, re-tiering, or reordering of an RFC fails CI until
+the corpus change and this record are updated together — the same
+paired-update obligation ADR 028 stated, now discharged for the
+46-RFC corpus in the same commit that grows it.
+
+### Not done
+Nothing in the registry generator or the endpoint was changed beyond
+regenerating the registry artifacts (`docs/rfcs/registry.json`,
+`src/server/rfc-registry.ts`) and the RFCs page (`site/rfcs.html`)
+from the new corpus, as every corpus round does.

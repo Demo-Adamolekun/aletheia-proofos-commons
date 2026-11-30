@@ -81,6 +81,14 @@
           <li><a href="#rfc-036"><strong>RFC-036</strong> — External Proof Availability Listings &amp; Revocation</a></li>
           <li><a href="#rfc-037"><strong>RFC-037</strong> — Regulatory Mapping &amp; Citation Bundles</a></li>
           <li><a href="#rfc-038"><strong>RFC-038</strong> — Workflow Definitions &amp; Compiled Requirement Binding</a></li>
+          <li><a href="#rfc-039"><strong>RFC-039</strong> — Supervision Record: Engagement, Correction &amp; Accepted Uncertainty</a></li>
+          <li><a href="#rfc-040"><strong>RFC-040</strong> — Supervision Quality Verdict</a></li>
+          <li><a href="#rfc-041"><strong>RFC-041</strong> — Proof Readiness Index</a></li>
+          <li><a href="#rfc-042"><strong>RFC-042</strong> — Rubber-Stamp Risk Signals &amp; Added Friction</a></li>
+          <li><a href="#rfc-043"><strong>RFC-043</strong> — Reviewer Burden Control</a></li>
+          <li><a href="#rfc-044"><strong>RFC-044</strong> — Release Quality Verdict &amp; Quality Extension</a></li>
+          <li><a href="#rfc-045"><strong>RFC-045</strong> — Supervision Quality Replay &amp; Attestation</a></li>
+          <li><a href="#rfc-046"><strong>RFC-046</strong> — Institutional Learning Signals &amp; Aggregate Benchmarks</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -550,6 +558,102 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes that the steps for each kind of case be written as a formal definition: stages in order, who may act, what they may never do, what the file must hold, and which checks must pass before release. Each definition is fixed in a standard form with a hash (a short code identifying that exact version), and every case records the version it followed, so handling can be checked against it.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-039">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-039</span> — <span class="rfc-title">Supervision Record: Engagement, Correction &amp; Accepted Uncertainty</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a signed supervision record for every approval: the questions the reviewer was asked about the weak points and their answers, every change they made and why, the machine suggestions they accepted or rejected, the uncertainty they knowingly accepted, and the sources they relied on. It shows not just that a person approved, but what their judgement did.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-040">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-040</span> — <span class="rfc-title">Supervision Quality Verdict</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes an automatic verdict on the supervision record behind an approval: complete, complete with warnings, or missing something required. It checks that the reviewer answered the questions the weak points raised, gave reasons for changes, and openly flagged shaky material before accepting it. It judges the record of supervision, never the reviewer, and it decides nothing by itself.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-041">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-041</span> — <span class="rfc-title">Proof Readiness Index</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a readiness gauge for a case file: named parts — sources, timeline, contradictions, supervised approvals, sealed package, re-checkability — each measured from the file itself and combined into four bands from not ready to verified. A single hard blocker forces &quot;not ready&quot; whatever the average says. The gauge is internal only, never a public score, and it releases nothing.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-042">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-042</span> — <span class="rfc-title">Rubber-Stamp Risk Signals &amp; Added Friction</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes watching each approval record for the pattern of a rubber stamp — no engagement, no correction, shaky content accepted silently, a suggestion taken without a reason — and answering with proportionate extra steps: a real question, a second review, a re-check. The signal describes an approval's record, never the reviewer's worth, and it prompts friction, not a verdict on a person.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-043">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-043</span> — <span class="rfc-title">Reviewer Burden Control</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a question budget for approvals: each case type caps how many questions may be required before approval, and when deadline pressure and load collide, the list is cut to the single most valuable question. Truly required questions are never cut, every cut is recorded, and only optional questions are trimmed — so supervision stays sharp instead of being clicked through or switched off.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-044">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-044</span> — <span class="rfc-title">Release Quality Verdict &amp; Quality Extension</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a single release quality verdict for each release: the readiness band, the supervision verdict, and the rubber-stamp band joined into one decision page — release allowed, allowed with warnings, or blocked for named reasons, next actions listed. The page is sealed into the finished record, and outsiders get a plain summary of outcomes and bands, never the internal numbers.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-045">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-045</span> — <span class="rfc-title">Supervision Quality Replay &amp; Attestation</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes replaying the supervision quality chain from the sealed records: an independent checker recomputes the supervision verdict, the readiness band, and the release verdict, comparing each with what was recorded. Matches earn a signed attestation; differences are reported under precise names. The check also proves the public summary hid what it should, revealing nothing it hid.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-046">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-046</span> — <span class="rfc-title">Institutional Learning Signals &amp; Aggregate Benchmarks</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a periodic learning report: patterns across its cases — the machine's repeated overreaches, recurring missing evidence, deadline bunching, corrections landing in the same place — counted over matters, never over people. No pattern is computed when the group behind it is small enough to identify anyone. It advises the people who own the process; it changes nothing by itself.</p>
         </article>
     </div>
   </section>
