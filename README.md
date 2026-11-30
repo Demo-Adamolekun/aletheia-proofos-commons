@@ -7,10 +7,18 @@ A small organisation approves a consequential action — releasing a document, g
 It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/aletheia-proofos-commons) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
 > **Status — read this first.**
->
-> **Development build. An early development version — not finished, not ready for real use: pilot use with synthetic (made-up example) data only, not approved for production.**
->
-> Weighted assessment score **8.39 / 10** (the project's own weighted framework in [`BUILD_VALIDATION.json`](BUILD_VALIDATION.json) — not an independent certification). GitHub CI has gone fully green seven times (runs #31 and #37, both 10/10, and runs #52, #54, #56, #64 and #65, all 11/11, 29 November 2026); run #65 is fully green on a head that includes the transformation-audit P1 fixes, the fixes for run #53's two failures, the JS-verifier conformance record, the RFC series (RFC-001 to RFC-031), and the generated RFC registry served by the app and the site. Client coverage is CI-verified at or above its 80% branch gate (runs #52 and #54; the exact CI percentage was not read from the logs — the locally measured figure is 86.9% branch). The base compose stack runs in the CI Docker job on every run; the demo overlay (`deploy/docker-compose.demo.yml`) and `docker compose up` on a normal host have still **never run**, and no independent penetration test, screen-reader audit, or auth/crypto review has been done. Do not put real client data in this software. The full gate is in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the honest limits are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+
+**This is an early development build.** It isn't finished, and it isn't ready for real-world use. Please don't put real client data in it. Trying it out with made-up example data is welcome — that's what the pilot is for.
+
+How it's doing, in plain terms:
+
+- **Our own score: 8.39 out of 10.** We grade the project against our own checklist, kept in BUILD_VALIDATION.json. No outside body has certified it.
+- **Automated checks: passing.** Every change runs through a large battery of automated tests before it counts. That full battery has passed completely seven times, most recently on 29 November 2026 — including fixes for the problems earlier runs caught.
+- **How thoroughly it's tested: above the target we set.** We require tests to exercise at least 80% of the app's decision points. The automated checks confirm we're above that; measured on our own machines, it's 86.9%.
+- **Starting it the packaged way: partly proven.** The standard packaged setup runs automatically in our testing environment every time. The demonstration setup, and running the packaged setup on an ordinary computer, haven't been tried yet.
+- **Outside reviews: not done yet.** No independent security penetration test, screen-reader accessibility audit, or cryptography review has been carried out. Those are planned — and until they happen, this stays a development build.
+
+The full evidence is in docs/VERIFICATION.md, and everything this build can't yet do is listed honestly in docs/LIMITATIONS.md.
 
 ## The problem
 
