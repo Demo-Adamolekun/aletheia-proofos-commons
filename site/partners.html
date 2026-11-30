@@ -21,7 +21,7 @@
   <div class="wrap">
     <h1>Founding partners</h1>
     <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the landing page</a></p>
-    <p class="lede">We are inviting <strong>three founding institutional pilot partners</strong> — a legal aid organization, a nonprofit, and a public-interest or research institution — to evaluate whether authorization-bound proof changes how their organizations make and defend consequential decisions. This is an evaluation, not an adoption. Nothing here asks for trust, money, or an endorsement.</p>
+    <p class="lede">We are inviting <strong>three founding institutional pilot partners</strong> — from regulated institutions generally: legal clinics, nonprofits, public-interest and research institutions, and other regulated teams — to evaluate whether authorization-bound proof changes how their organizations make and defend consequential decisions. Exactly three seats, offered in the open, on the terms below. This is an evaluation, not an adoption. Nothing here asks for trust, money, or an endorsement.</p>
     <nav class="main-nav" aria-label="Main">
       <a href="index.html">Landing page</a>
       <a href="evidence.html">Verify it yourself</a>
@@ -43,6 +43,20 @@
     <p>The result is a gap between how a decision was made and how it can be defended. That gap matters most where the stakes are highest: a letter sent to a landlord, a benefits recommendation, a research result that shapes policy, a decision that affects someone's housing or income.</p>
     <p>Aletheia ProofOS Commons is built around one rule: <strong>the brain may improve; the Proof Spine must authorize.</strong> An AI advisor may recommend, but it cannot approve, release, or sign. A consequential action executes only under an explicit, single-use authorization, bound to a tenant and a policy, and the evidence of that authorization is preserved in a form anyone can check later — without the original system, and without the vendor.</p>
     <p class="fineprint">What a verifier can and cannot do: a verifier can establish that recorded statements are internally consistent and properly signed. It cannot establish that recorded statements are factually true, or that every consequential event was captured. A pilot tests the first claim rigorously and treats the second as an open organizational question, not a solved one.</p>
+  </section>
+
+  <section>
+    <h2>Judge for yourself: the Verdict Tests</h2>
+    <p>A pilot here is not a demonstration you applaud — it is a set of tests <strong>your staff run and your staff judge</strong>, agreed in writing before the pilot starts. The verdict is your institution's own finding, recorded in an evaluation report that belongs to you. The six tests:</p>
+    <ol>
+      <li><strong>Release without approval</strong> — the gate must refuse, naming the missing approval.</li>
+      <li><strong>The AI advisor attempts to release</strong> — the system must refuse, and record the attempt.</li>
+      <li><strong>Verify an exported record independently</strong> — both verifiers, no help from us; it must succeed from the packet alone.</li>
+      <li><strong>Tamper with one word</strong> — both verifiers must reject the record.</li>
+      <li><strong>Verify with a revoked key</strong> — both verifiers must reject the record.</li>
+      <li><strong>Create a record out of order</strong> — the system must refuse until the previous step exists.</li>
+    </ol>
+    <p>A test that fails is a finding, and reporting it is a successful pilot outcome. The full program — the offer, the tests, the moment of truth, and what you keep — is on the <a href="pilot.html"><strong>Pilot program</strong></a> page.</p>
   </section>
 
   <section>
@@ -79,6 +93,10 @@
       <li><strong>Published findings, with their approval.</strong> Pilot findings are published only with the partner's agreement, and only in the form the partner approves. Nothing about a partner's participation is published without their consent.</li>
       <li><strong>A reusable evaluation kit.</strong> The readiness assessment (<a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/READINESS_ASSESSMENT.md">docs/READINESS_ASSESSMENT.md</a>), the sandbox scenarios, and the verification challenge (<a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>) remain available to the partner whether or not the pilot continues.</li>
       <li><strong>Named credit, if they want it.</strong> Founding partners who complete the evaluation may be named as founding pilot partners, only with their explicit agreement.</li>
+      <li><strong>An evaluation report that is theirs.</strong> The completed Verdict Test record and the partner's findings, in their words — the clinic does not edit it, approve it, or see it before the partner chooses to share it.</li>
+      <li><strong>Every evidence package they produced.</strong> Manifests, receipts, finalized records, and audit packets from their own evaluation — re-verifiable at any future date without the clinic, the software, or this project existing.</li>
+      <li><strong>A channel into the standard.</strong> Founding partners' experience feeds the project's Requests for Comments (RFCs) — the emerging open verification standard this work is building toward — and founding partners have priority for later phases and future cohorts.</li>
+      <li><strong>The whole ask, stated up front.</strong> About 3–4 months at the partner's pace; roughly 12–18 hours of the partner lead's time and 8–12 hours per staff participant across the whole pilot; no fees; synthetic data only; no production integration; exit at any phase without explanation.</li>
     </ul>
     <p><strong>What a founding partner does not get:</strong> a production system, a service-level agreement, support for real client data, or any guarantee about future versions. This is an early development build, not ready for real use. Any organization that needs a production system today should not join this pilot.</p>
   </section>
@@ -89,7 +107,7 @@
     <ol class="steps">
       <li>
         <h3>Phase 1 — Discovery</h3>
-        <p>Conversations about the partner's consequential workflows, where authorization currently lives, and what "showing your work" would have to mean for them. <strong>Exit:</strong> a written scope both sides agree on, or a decision not to proceed.</p>
+        <p>Conversations about the partner's consequential workflows, where authorization currently lives, and what "showing your work" would have to mean for them. The phase closes with a <strong>one-page pilot charter</strong>: the workflow in scope, the institution's baseline (how it answers "who approved this?" today), the Verdict Tests, the named working lead and the sponsor who owns the final decision, and the closing decision stated in advance. <strong>Exit:</strong> the charter signed by both sides, or a decision not to proceed.</p>
       </li>
       <li>
         <h3>Phase 2 — Synthetic demo</h3>
@@ -136,6 +154,8 @@
     <h2>Frequently asked questions</h2>
     <h3>Is this secure?</h3>
     <p>No security claim is made for production use — this is a development build, and the human security gates (independent penetration test, human auth/crypto code review) are still pending. What has been verified is specific and published: the test suite (573/574), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
+    <h3>Who runs this after the fellowship — and isn't it one person?</h3>
+    <p>Today the project has a single maintainer, and we will not pretend otherwise. The software is open source under the Mozilla Public License 2.0, stewarded by Santa Barbara Legal Clinic, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
     <h3>What does it cost?</h3>
     <p>Nothing. Participation is free, and the software is open source under the Mozilla Public License 2.0. The partner's cost is staff time: roughly a few hours per phase for the staff involved, plus the time to run the local demo. The framework document gives per-phase time estimates.</p>
     <h3>How complex is it to run?</h3>
@@ -152,6 +172,7 @@
 
   <section>
     <h2>Expression of interest</h2>
+    <p>The ladder is deliberately small, and no step asks for the next step's commitment: <strong>five minutes in the Proof Explorer</strong> (no sign-up, no conversation) → <strong>read the one-page brief</strong> (ask us for a copy — five minutes, asks for nothing) → <strong>express interest</strong> by email → <strong>a 30-minute walkthrough call</strong> → <strong>the synthetic demo in your staff's hands</strong> → <strong>the controlled evaluation</strong> → <strong>your written verdict</strong> → and only then, in phase 7 and only if you open it, <strong>the adoption conversation</strong>. A plain email saying &ldquo;we'd like the conversation&rdquo; is an equally valid way to express interest; the questionnaire below can follow it.</p>
     <p>There is <strong>no public form</strong> on this page, deliberately: an institution should not be asked to disclose information about its work, its governance, or its concerns through a public web form. Expression of interest is handled privately, by email, using the questionnaire below.</p>
     <h3>How to express interest</h3>
     <ol>
