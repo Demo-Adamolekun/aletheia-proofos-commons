@@ -156,7 +156,7 @@ The common reasons a gate blocks are themselves part of the specification: human
 
 The framework (`docs/pilot/PILOT_FRAMEWORK.md`) runs seven phases. This program is the *content* two of them run on:
 
-- **Phase 2 — Synthetic demo.** The participant runs the software and works a scenario end to end. The acceptance walk above, and the scene-by-scene console walkthrough on the project site (`site/pilot.html`), are that phase's material: after it, the participant can describe in their own words what the system does and does not do — the framework's exit criterion for the phase.
+- **Phase 2 — Synthetic demo.** The participant runs the software and works a scenario end to end. The acceptance walk above, and the workflow-by-workflow console walkthrough on the project site (`site/pilot.html`), are that phase's material: after it, the participant can describe in their own words what the system does and does not do — the framework's exit criterion for the phase.
 - **Phase 3 — Controlled evaluation.** The participant tries to break it: tamper with a record, verify with a revoked key, act without authorization. The expected failure order above is the checklist for that phase — each required refusal is something the participant attempts to bypass and records.
 
 Phases 1 (discovery), 4 (independent assessment), 5 (feedback), 6 (findings), and 7 (adoption assessment) are governed by the framework document itself. This program does not shorten, skip, or pre-decide any phase.

@@ -89,8 +89,8 @@
   .badge.warn { background: var(--panel-warn); color: var(--warn-ink); border: 1px solid var(--warn-border); }
   .badge.info { background: #e5edf6; color: var(--accent); border: 1px solid var(--accent); }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
-  .scene-caption { font-size: 0.95rem; margin: 4px 0 0; }
-  .scene-caption strong { color: var(--accent); }
+  .workflow-caption { font-size: 0.95rem; margin: 4px 0 0; }
+  .workflow-caption strong { color: var(--accent); }
   .panel-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -169,13 +169,13 @@
   </section>
 
   <section>
-    <h2>The walkthrough — one fictional matter, six scenes</h2>
+    <h2>The walkthrough — one fictional matter, six workflows</h2>
     <div class="mock-note">
       <p><strong>These console views are mockups.</strong> They are drawn with plain HTML and CSS to show what a pilot participant works through. No screenshots of this console exist, and nothing below is a capture of a running system. The matter, the people, the dates, and every value shown are <strong>synthetic example data</strong>, invented for this walkthrough.</p>
     </div>
     <p>The matter is the model's demonstration case: a <strong>Demo Administrative Review Matter</strong> (administrative review, California) — an applicant was told they missed a deadline. A timestamped receipt says otherwise. Watch what the system does with that disagreement: it does not resolve it. It records it, flags it, and makes it impossible to release past silently.</p>
 
-    <h3>Scene 1 — Intake &amp; consent</h3>
+    <h3>Workflow 1 — Intake &amp; consent</h3>
     <div class="console" role="img" aria-label="Mockup of the MatterOverview panel showing the Demo Administrative Review Matter with consent granted and a restricted use of no autonomous release">
       <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
       <div class="console-body">
@@ -196,9 +196,9 @@
         </div>
       </div>
     </div>
-    <p class="scene-caption"><strong>What you see:</strong> a matter opened with its consent scope attached from the first minute — purpose, recipients, and one hard restriction. <strong>What it proves:</strong> consent is a recorded proof object the release gate will check later, not a checkbox in a form nobody can find again.</p>
+    <p class="workflow-caption"><strong>What you see:</strong> a matter opened with its consent scope attached from the first minute — purpose, recipients, and one hard restriction. <strong>What it proves:</strong> consent is a recorded proof object the release gate will check later, not a checkbox in a form nobody can find again.</p>
 
-    <h3>Scene 2 — Documents &amp; timeline</h3>
+    <h3>Workflow 2 — Documents &amp; timeline</h3>
     <div class="console" role="img" aria-label="Mockup of the BinderPanel showing a hashed decision notice and the ProofTimeline showing the event Notice received">
       <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
       <div class="console-body">
@@ -219,9 +219,9 @@
         </div>
       </div>
     </div>
-    <p class="scene-caption"><strong>What you see:</strong> every document hashed on the server the moment it enters the binder, and a timeline where each event names its source document. <strong>What it proves:</strong> later claims can be tied to exact documents — and if a document changes, its hash changes, and the record shows it.</p>
+    <p class="workflow-caption"><strong>What you see:</strong> every document hashed on the server the moment it enters the binder, and a timeline where each event names its source document. <strong>What it proves:</strong> later claims can be tied to exact documents — and if a document changes, its hash changes, and the record shows it.</p>
 
-    <h3>Scene 3 — Claims, evidence &amp; the contradiction</h3>
+    <h3>Workflow 3 — Claims, evidence &amp; the contradiction</h3>
     <div class="console" role="img" aria-label="Mockup of the EvidencePanel showing the deadline claim, the timestamped submission receipt bound to it, and a high-severity ContradictionFlag">
       <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
       <div class="console-body">
@@ -241,9 +241,9 @@
         </div>
       </div>
     </div>
-    <p class="scene-caption"><strong>What you see:</strong> the claim is stored as something the agency <em>stated</em> — attributed, not believed — with the contradicting evidence bound to it and a high-severity flag raised. <strong>What it proves:</strong> the disagreement is on the record, where a reviewer cannot miss it. The system takes no side; a human will.</p>
+    <p class="workflow-caption"><strong>What you see:</strong> the claim is stored as something the agency <em>stated</em> — attributed, not believed — with the contradicting evidence bound to it and a high-severity flag raised. <strong>What it proves:</strong> the disagreement is on the record, where a reviewer cannot miss it. The system takes no side; a human will.</p>
 
-    <h3>Scene 4 — Advisory &amp; draft</h3>
+    <h3>Workflow 4 — Advisory &amp; draft</h3>
     <div class="console" role="img" aria-label="Mockup of the AdvisoryPanel proposing a resolution path, the BrainBoundaryPanel listing what the advisory agent may and may not do, and the DraftPanel staging a review request">
       <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
       <div class="console-body">
@@ -273,9 +273,9 @@
         </div>
       </div>
     </div>
-    <p class="scene-caption"><strong>What you see:</strong> the advisory agent does genuinely useful work — it spots the path and stages the draft — while the boundary panel states, in the interface itself, exactly where its authority ends. <strong>What it proves:</strong> the Brain improved the work. Nothing it made can leave the building on its own say-so.</p>
+    <p class="workflow-caption"><strong>What you see:</strong> the advisory agent does genuinely useful work — it spots the path and stages the draft — while the boundary panel states, in the interface itself, exactly where its authority ends. <strong>What it proves:</strong> the Brain improved the work. Nothing it made can leave the building on its own say-so.</p>
 
-    <h3>Scene 5 — The gate says no, then yes</h3>
+    <h3>Workflow 5 — The gate says no, then yes</h3>
     <div class="console" role="img" aria-label="Mockup of the ReleaseGatePanel blocked because human approval is missing and redaction review is incomplete, then the ApprovalQueue and RedactionPanel completing, and the gate passing">
       <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
       <div class="console-body">
@@ -303,9 +303,9 @@
         </div>
       </div>
     </div>
-    <p class="scene-caption"><strong>What you see:</strong> the gate refuses first — naming the two missing items — and the refusal holds until a named human approves and the redaction review is recorded; then the same gate passes. <strong>What it proves:</strong> this is the expected failure order, and it is the heart of the pilot: authorization is a sequence the system enforces, not a promise the operator makes.</p>
+    <p class="workflow-caption"><strong>What you see:</strong> the gate refuses first — naming the two missing items — and the refusal holds until a named human approves and the redaction review is recorded; then the same gate passes. <strong>What it proves:</strong> this is the expected failure order, and it is the heart of the pilot: authorization is a sequence the system enforces, not a promise the operator makes.</p>
 
-    <h3>Scene 6 — Release &amp; proof</h3>
+    <h3>Workflow 6 — Release &amp; proof</h3>
     <div class="console" role="img" aria-label="Mockup of the ManifestPanel, ReceiptPanel, ReplayPanel, and AuditPacketPanel showing the finalized, replayable record">
       <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
       <div class="console-body">
@@ -328,7 +328,7 @@
         </div>
       </div>
     </div>
-    <p class="scene-caption"><strong>What you see:</strong> the release leaves a chain of artefacts behind it — manifest, receipt, finalized ledger record, replay validation, audit packet — each bound to the one before. <strong>What it proves:</strong> months later, a reviewer who was never in the room can re-check who approved what, on what evidence, under which consent — from the packet alone.</p>
+    <p class="workflow-caption"><strong>What you see:</strong> the release leaves a chain of artefacts behind it — manifest, receipt, finalized ledger record, replay validation, audit packet — each bound to the one before. <strong>What it proves:</strong> months later, a reviewer who was never in the room can re-check who approved what, on what evidence, under which consent — from the packet alone.</p>
   </section>
 
   <section>
