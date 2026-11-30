@@ -6,7 +6,7 @@ Built by Santa Barbara Legal Clinic
 
 - **Baseline:** Aletheia ProofOS Commons v22
 - **License:** MPL-2.0
-- **Classification:** C — development-only / pilot, not production-ready
+- **Status:** Early development version — development-only / pilot, not production-ready
 - **Baseline score:** 8.39 (unchanged by this document)
 - **Baseline verification state:** GitHub CI runs #54 and #56 green, 11/11 jobs
 - **Governing principle:** *Brain may improve; Proof Spine must authorize.*
@@ -37,15 +37,15 @@ Psychological constructs in the source material (personality typings, archetypes
 
 ### Status of this document — read first
 
-**All sixty-one RFCs are proposals. None of them is implemented in v22.** No code, schema, API, test, or metric described here exists in the baseline unless a section explicitly says it already exists (for example, the two offline verifiers referenced by RFC-003, or the key-service separation extended by RFC-004).
+**All sixty-one RFCs are proposals. None of them is implemented in v22.** They are the design backlog for the future system: they are intended to be built, in the order their tiers set out (Tier 1 next, Tier 2 first as careful trials, Tier 3 held outside the core), and each one becomes part of the system only when it has been built, tested, and evidenced through the normal route. No code, schema, API, test, or metric described here exists in the baseline unless a section explicitly says it already exists (for example, the two offline verifiers referenced by RFC-003, or the key-service separation extended by RFC-004).
 
 This document does **not** change:
 
-- the v22 classification (Classification C, development-only / pilot),
+- the v22 status (an early development version, development-only / pilot),
 - the v22 score (8.39),
 - any production-readiness claim — there is none, and these RFCs do not create one.
 
-Implementation of any RFC changes the classification or score only through the normal route: code merged, tests and conformance evidence produced, CI green, and the validation record updated on the strength of that evidence.
+Implementation of any RFC changes the project’s status or score only through the normal route: code merged, tests and conformance evidence produced, CI green, and the validation record updated on the strength of that evidence.
 
 ### The authorisation rule that binds every RFC
 
@@ -125,7 +125,7 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 - [RFC-061 — Advisory Memory Pages, Resolvers & Retrieval Snapshots](061-advisory-memory-pages-retrieval-snapshots.md)
 ## Summary
 
-| RFC | Title | Tier | Depends on | Maturity |
+| RFC | Title | Tier | Depends on | Maturity (M1 = specified, not implemented) |
 |---|---|---|---|---|
 | RFC-001 | ResolutionPath Ledger | Tier 1 — build next | Baseline ProofPacket, signed chain | M1 |
 | RFC-002 | Release Mint Guard | Tier 1 — build next | Baseline gate; 20-repeat validation discipline | M1 |
@@ -372,7 +372,7 @@ The fourteenth review produced RFC-061 above, and the following amendments and r
 
 ## What this does not change
 
-- **v22 status.** Aletheia ProofOS Commons v22 remains exactly as validated: Classification C, development-only / pilot, score 8.39, CI runs #54 and #56 green at 11/11. This document adds no code, no tests, and no evidence to the baseline.
+- **v22 status.** Aletheia ProofOS Commons v22 remains exactly as validated: an early development version, development-only / pilot, score 8.39 (the project’s own score out of 10), CI runs #54 and #56 green at 11/11. This document adds no code, no tests, and no evidence to the baseline.
 - **No production claim.** Nothing here makes the system production-ready, and no RFC may be cited as evidence of production readiness. Several RFCs (notably RFC-002) exist precisely to make unearned confidence harder, not to license it.
 - **No implementation is implied.** All sixty-one RFCs are proposals. Tier 1 means "build next, if accepted" — it does not mean built, started, or scheduled.
 - **No institution has been contacted.** The references to three founding institutional pilot partners describe the intended primary use of RFC-005 and the pilot context for the Tier 2 RFCs. No partner has been approached, committed, or promised anything by this document, and no pilot exists by virtue of being described here.

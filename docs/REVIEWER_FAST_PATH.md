@@ -4,8 +4,9 @@
 "what is this" to "I checked it myself". Nothing here requires
 trusting the authors: every claim points at executed evidence or a
 command you can run. **Read the verdict first:** this is a
-**development build, NOT production-ready (NO-GO, Classification C —
-pilot with synthetic data only)**. Weighted score **8.39** (v21: 7.53);
+**development build, NOT production-ready — an early development
+version, pilot with synthetic (made-up example) data only, not approved
+for real use**. Weighted score **8.39** (v21: 7.53);
 no category is 10/10. If any step below disagrees with what is written
 here, the step wins — report the drift.
 
@@ -21,8 +22,8 @@ paths below are relative to it).
 
 ## 1. Read the verdict (5 minutes)
 
-Read `docs/VERIFICATION.md` (the go / no-go gate) and
-`docs/LIMITATIONS.md` §1. Expected: **NOT production-ready, NO-GO**;
+Read `docs/VERIFICATION.md` (the readiness gate) and
+`docs/LIMITATIONS.md` §1. Expected: **NOT production-ready — not approved for real use**;
 open Tier A items are A4 (client coverage 75.0% branch vs 80%), A6
 (Trivy 49 CRITICAL/HIGH on the last scanned image + `docker compose up`
 never run). A11 (20-repeat) closed 2026-11-28 (20 clean data points)

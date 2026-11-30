@@ -22,8 +22,8 @@ Every number comes from `BUILD_VALIDATION.json`, `docs/VERIFICATION.md`, or `doc
 | Item | Value | Status | Source |
 |---|---|---|---|
 | Weighted score (v22) | 8.39 (v21: 7.53) | Verified | `BUILD_VALIDATION.json` |
-| Classification | C — development-only / pilot with synthetic data only | Verified | `docs/VERIFICATION.md` |
-| Production readiness | NO-GO — not production ready | Verified | `docs/VERIFICATION.md` |
+| Status | Early development version — development-only / pilot with synthetic (made-up example) data only | Verified | `docs/VERIFICATION.md` |
+| Production readiness | Not approved — not production ready | Verified | `docs/VERIFICATION.md` |
 | Release | v22.0.0, published on GitHub | Verified | GitHub Releases |
 
 ## Verification results
@@ -49,7 +49,7 @@ Every number comes from `BUILD_VALIDATION.json`, `docs/VERIFICATION.md`, or `doc
 | GitHub CI | Fully green three times: runs #31 and #37, 10/10 jobs each, and run #52, 11/11 jobs | Verified | Run #31 (29 November 2026) was the first fully green run. Run #37 (29 November 2026, ~41 minutes) was the second, on the same head as the v22.0.0 tag. Run #52 (29 November 2026) was the third, the first fully green run of the 11-job workflow. |
 | Trivy image-scan gate | Passed in CI runs #31, #37, and #52 | Verified | 0 fixable CRITICAL/HIGH in the freshly built image. The 49 CRITICAL/HIGH figure (1 CRITICAL + 48 HIGH) was the 27 November 2026 local scan of the pre-pin image; the libzstd1 pin cleared the single fixable finding from run #29's scan. No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed. |
 | Docker job (image build + smoke test) | Green in runs #31, #37, and #52 | Verified | The image builds and passes its smoke test in CI. |
-| `docker compose up` | Never run anywhere | Planned | The compose procedure in `docs/DEMO_DEPLOYMENT.md` is reviewed, not tested. Running it on a normal host is the remaining step toward Classification B. |
+| `docker compose up` | Never run anywhere | Planned | The compose procedure in `docs/DEMO_DEPLOYMENT.md` is reviewed, not tested. Running it on a normal host is one of the remaining steps before this could be considered ready for real use. |
 | Client-coverage CI job | Passed in CI run #52 | Verified | CI-gate-verified at ≥80% in run #52. |
 
 ## What is implemented, experimental, planned, or unsupported
@@ -72,16 +72,16 @@ Every number comes from `BUILD_VALIDATION.json`, `docs/VERIFICATION.md`, or `doc
 | Human auth/crypto code review | Planned | Human gate pending. Pack ready; not run. |
 | Pilot partners | Planned | Invitation published (`site/partners.html`); no partners exist. Participation is never presented as adoption. |
 
-## What would change the classification
+## What would change this status
 
-- **To B:** `docker compose up` green on a normal host. (CI green — now met three times — and the Trivy gate passing in CI were the other B conditions.)
-- **To A:** all of B, plus the three human gates passed.
-- None of that has happened yet. The classification is C until the evidence earns otherwise.
+- `docker compose up` green on a normal host. (CI green — now met three times — and the Trivy gate passing in CI were the other conditions.)
+- The three human gates passed.
+- None of that has happened yet. This stays an early development version, not ready for real use, until the evidence earns otherwise.
 
 ## Sources
 
 - `BUILD_VALIDATION.json` — executed results and command log.
-- `docs/VERIFICATION.md` — the go / no-go gate.
+- `docs/VERIFICATION.md` — the readiness gate.
 - `docs/VERIFICATION_DEMO.md` — the independent-verifier demonstration.
 - `docs/EXPLORER.md` — the three published verifier cases, re-run 29 November 2026.
 - `docs/LIMITATIONS.md` — what never ran, what is simulated, what is unsupported.

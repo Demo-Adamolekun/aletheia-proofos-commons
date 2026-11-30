@@ -20,7 +20,7 @@ Small organizations that use AI-assisted tools for consequential work and cannot
 
 ## What it is not
 
-- It is not a finished product. It is a development build, Classification C, for pilot use with synthetic (made-up) data only. **It must not be used for real client work or in production.**
+- It is not a finished product. It is a development build — an early development version — for pilot use with synthetic (made-up) data only. **It must not be used for real client work or in production.**
 - It is not a replacement for your existing systems. Nothing is installed in place of what you already use.
 - It does not prove that a decision was right. It proves that a decision was authorized, by whom, on what recorded evidence. Whether the decision itself was correct is still a human judgment.
 - It is not a guarantee of security. It has not had an independent penetration test, a human screen-reader audit, or a separate human review of its authorization and cryptography code. Those are still missing.

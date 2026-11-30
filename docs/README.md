@@ -4,9 +4,9 @@ This is the index, organised by who you are and what you need. It links to
 real documents only; it does not duplicate them. If a link here disagrees
 with the document it points to, the document wins.
 
-**Status in one line:** development build, Classification C —
-development-only / pilot with synthetic data only, **NOT production-ready
-(NO-GO)**. The gate is [`VERIFICATION.md`](VERIFICATION.md); the limits
+**Status in one line:** development build — an early development
+version, development-only / pilot with synthetic (made-up example) data
+only, **NOT production-ready — not approved for real use**. The gate is [`VERIFICATION.md`](VERIFICATION.md); the limits
 are [`LIMITATIONS.md`](LIMITATIONS.md).
 
 Start anywhere: [`../START_HERE.md`](../START_HERE.md) is the shortest
@@ -27,7 +27,7 @@ the project is worth your organisation's time.
 | [`MOZILLA_FELLOWSHIP_TECHNICAL_BRIEF.md`](MOZILLA_FELLOWSHIP_TECHNICAL_BRIEF.md) | The full technical brief: the accountability problem, the intellectual contribution, advisory vs authority |
 | [`REVIEWER_FAST_PATH.md`](REVIEWER_FAST_PATH.md) | Ten steps to verify the claims yourself, in about an hour plus build/test time |
 | [`VERIFICATION_DEMO.md`](VERIFICATION_DEMO.md) | The independent-verifier tamper demonstration, with exact commands and observed results — no server needed |
-| [`VERIFICATION.md`](VERIFICATION.md) | The go / no-go gate: what is verified, what is blocked, and the exact re-run commands |
+| [`VERIFICATION.md`](VERIFICATION.md) | The readiness gate: what is verified, what is blocked, and the exact re-run commands |
 | [`LIMITATIONS.md`](LIMITATIONS.md) | The honest boundaries, including every gap carried into v22 |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | The production-readiness checklist and the Tier B human sign-off gates (all pending) |
 | [`../README.md`](../README.md) | The public introduction, validation results, and the founding-partner invitation |

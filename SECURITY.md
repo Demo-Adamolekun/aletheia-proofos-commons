@@ -2,8 +2,8 @@
 
 ## Status
 
-This is a **development build, NOT production-ready (NO-GO)**.
-Classification C (= development-only: pilot use with synthetic data only, not production-ready).
+This is a **development build, NOT production-ready — not approved for real use**.
+An early development version: pilot use with synthetic (made-up example) data only.
 Do not deploy it for real client records. Known live defects and limits
 are listed in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and
 [`docs/VERIFICATION.md`](docs/VERIFICATION.md). This file is the

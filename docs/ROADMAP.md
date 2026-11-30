@@ -18,7 +18,10 @@ Nothing here is a promise that the software will be production-ready
 by a date. Production-readiness is a property of the gate in
 `docs/VERIFICATION.md`, not of this calendar.
 
-**Status note (2026-11-27, before the fellowship year starts):** the
+**Status note (2026-11-27):** written before the proposed
+fellowship year starts — the twelve months of funded work this
+roadmap describes, which would run under a Mozilla Foundation
+fellowship if it is awarded. The
 v22 rebuild already closed several Months 1–3 items — **R1** (D1/D2/D4
 fixed in code, tests flipped, PG/CLI paths executed), **R2** (D5–D8
 closed, PG suite green), **R6** (`seed-demo` production guard) are

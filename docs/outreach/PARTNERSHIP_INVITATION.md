@@ -4,7 +4,7 @@
 
 ## Honest limits — please read first
 
-Aletheia ProofOS Commons v22 is Classification C — development-only / pilot with synthetic data only. It is NO-GO for production. Weighted score 8.39. CI fully green twice (runs #31 and #37, both 10/10, Trivy gate passed). 573/574 tests, mutation 55/55, server coverage 95.15% line / 85.11% branch, client coverage 86.9% branch locally (not CI-verified). No pilot partners exist. No hosted live demo app exists. A Mozilla Fellowship Letter of Intent is in progress, due December 17, 2026 — it has not been awarded. This invitation asks you to evaluate the work, not to endorse it.
+Aletheia ProofOS Commons v22 is an early development version — development-only / pilot with synthetic (made-up example) data only. It is not approved for production. Weighted score 8.39. CI fully green twice (runs #31 and #37, both 10/10, Trivy gate passed). 573/574 tests, mutation 55/55, server coverage 95.15% line / 85.11% branch, client coverage 86.9% branch locally (not CI-verified). No pilot partners exist. No hosted live demo app exists. A Mozilla Fellowship Letter of Intent is in progress, due December 17, 2026 — it has not been awarded. This invitation asks you to evaluate the work, not to endorse it.
 
 ## What we are inviting you to
 
@@ -33,7 +33,7 @@ You are receiving this because your public work overlaps with the problem: conse
 - Pay any fee. There is none.
 - Replace any existing AI infrastructure. Nothing is installed in place of what you already use.
 - Share confidential client information. All evaluation uses synthetic data only.
-- Deploy anything to production. This is Classification C. Production deployment is explicitly out of scope.
+- Deploy anything to production. This is an early development version. Production deployment is explicitly out of scope.
 - Endorse the project. Participation is evaluation, not endorsement, and no name, logo, or quote of yours will be used publicly without your written permission.
 
 ## What you get

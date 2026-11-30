@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidence dashboard — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="Transparent status for Aletheia ProofOS Commons v22 as of 29 November 2026: weighted score 8.39, Classification C, CI green three times, 573/574 tests, 55/55 mutation, server coverage 95.15%/85.11%, client coverage 86.9%, CI-gate-verified at &ge;80% in run #52. Every item labelled Verified, Implemented, Experimental, Planned, or Unsupported.">
+<meta name="description" content="Transparent status for Aletheia ProofOS Commons v22 as of 29 November 2026: weighted score 8.39, CI green three times, 573/574 tests, 55/55 mutation, server coverage 95.15%/85.11%, client coverage 86.9%, CI-gate-verified at &ge;80% in run #52. Every item labelled Verified, Implemented, Experimental, Planned, or Unsupported.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY (NO-GO).</strong>
-    Classification C: pilot with synthetic data only.
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
+    An early development version: pilot use with made-up example data only.
     <a href="index.html#limits">Read the limits</a> before using this software.</p>
   </div>
 </div>
@@ -55,8 +55,8 @@
         <div class="label">Weighted score (v22), up from 7.53 in v21. No category is 10/10. <strong>Verified</strong> — BUILD_VALIDATION.json.</div>
       </div>
       <div class="score-card">
-        <div class="big">C</div>
-        <div class="label">Classification: development-only / pilot with synthetic data only. Production readiness: NO-GO. <strong>Verified</strong> — docs/VERIFICATION.md.</div>
+        <div class="big">Pilot</div>
+        <div class="label">Status: an early development version — development-only / pilot with made-up example data only. Not approved for production use. <strong>Verified</strong> — docs/VERIFICATION.md.</div>
       </div>
       <div class="score-card">
         <div class="big">573 / 574</div>
@@ -156,7 +156,7 @@
         <tr>
           <td><code>docker compose up</code></td>
           <td class="result">Never run anywhere</td>
-          <td><strong>Planned.</strong> The compose procedure is reviewed, not tested. Running it on a normal host is the remaining step toward Classification B.</td>
+          <td><strong>Planned.</strong> The compose procedure is reviewed, not tested. Running it on a normal host is one of the remaining steps before this could be considered ready for real use.</td>
         </tr>
         <tr>
           <td>Client-coverage CI job</td>
@@ -239,11 +239,11 @@
   </section>
 
   <section>
-    <h2>What would change the classification</h2>
+    <h2>What would change this status</h2>
     <ul>
-      <li><strong>To B:</strong> <code>docker compose up</code> green on a normal host. (CI green — now met three times — and the Trivy gate passing in CI were the other B conditions.)</li>
-      <li><strong>To A:</strong> all of B, plus the three human gates passed.</li>
-      <li>None of that has happened yet. The classification is C until the evidence earns otherwise.</li>
+      <li><code>docker compose up</code> green on a normal host. (CI green — now met three times — and the Trivy gate passing in CI were the other conditions.)</li>
+      <li>The three human gates passed.</li>
+      <li>None of that has happened yet. This stays an early development version, not ready for real use, until the evidence earns otherwise.</li>
     </ul>
     <p class="fineprint">Sources: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION_DEMO.md">docs/VERIFICATION_DEMO.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EXPLORER.md">docs/EXPLORER.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a>. If any number here disagrees with those files, the files win. The full dashboard document is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DASHBOARD.md">docs/DASHBOARD.md</a>.</p>
     <p><a href="index.html">&larr; Back to the landing page</a></p>

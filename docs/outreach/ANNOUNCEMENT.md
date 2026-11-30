@@ -22,7 +22,7 @@ Aletheia ProofOS Commons lets a small organization approve a consequential actio
 
 **The honest status**
 
-Version 22 is a development build, Classification C, suitable only for pilot use with synthetic data. It is not production-ready. Its weighted audit score is 8.39. Its test suite runs 573 of 574 tests green, with mutation testing at 55 of 55, server coverage of 95.15% line and 85.11% branch, and client coverage of 86.9% branch measured locally (not yet verified in CI). Continuous integration has run fully green twice, including its security scan gate. It has not had an independent penetration test, a human screen-reader audit, or a separate human review of its authorization and cryptography code. There is no hosted live demo; the demonstration runs locally on synthetic data.
+Version 22 is a development build — an early development version, suitable only for pilot use with synthetic (made-up example) data. It is not production-ready. Its weighted audit score is 8.39. Its test suite runs 573 of 574 tests green, with mutation testing at 55 of 55, server coverage of 95.15% line and 85.11% branch, and client coverage of 86.9% branch measured locally (not yet verified in CI). Continuous integration has run fully green twice, including its security scan gate. It has not had an independent penetration test, a human screen-reader audit, or a separate human review of its authorization and cryptography code. There is no hosted live demo; the demonstration runs locally on synthetic data.
 
 **The founding-partner invitation**
 

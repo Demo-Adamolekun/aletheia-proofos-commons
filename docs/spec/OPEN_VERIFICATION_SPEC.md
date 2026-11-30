@@ -9,8 +9,9 @@ an emerging specification pathway: a working implementation with a written
 specification, published openly so that independent implementations can be built
 and checked against it.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. **NO-GO for production.** Nothing in this specification
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. **Not approved for production.** Nothing in this specification
 changes that. The weighted verification score for v22 is 8.39. The specification
 describes the system as built and verified; it does not certify the system as
 ready for real client records.

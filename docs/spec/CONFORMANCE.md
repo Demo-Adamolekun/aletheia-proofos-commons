@@ -6,8 +6,9 @@ inputs. It is not a certificate, and there is no conformance authority today.
 See `docs/spec/CONFORMANCE_ROADMAP.md` for what conformance means now versus
 later, and `docs/spec/OPEN_VERIFICATION_SPEC.md` §10 for the requirements.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production. These vectors use synthetic
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production. These vectors use synthetic
 demonstration data only; every person, key, and document in them is fictional.
 
 ## 1. The reference verifiers

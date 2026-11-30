@@ -36,7 +36,7 @@ of text. -->
 
 ## Scope check
 
-<!-- This is a development build, NOT production-ready (Classification C).
+<!-- This is a development build, NOT production-ready (an early development version, not approved for real use).
 Please confirm the following before submitting: -->
 
 - [ ] This is not a vulnerability report. (If it is, do **not** file it

@@ -113,7 +113,7 @@ What does **not** count as a finding:
 - That a verifier cannot establish the factual truth of recorded statements. That is a stated limit, not a bug.
 - That a package verifies against an attacker's own trusted-keys file. That is how the trust model works: trust comes from the file, and a file you control trusts keys you control.
 - That `--allow-embedded-keys` accepts a self-signed package. That mode is documented as consistency-only, not authenticity.
-- That the demo or the verifiers are not production-ready. That is the published verdict (Classification C, NO-GO).
+- That the demo or the verifiers are not production-ready. That is the published verdict (an early development version, not approved for real use).
 
 ## Responsible reporting
 

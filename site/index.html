@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aletheia ProofOS Commons v22 — Verifiable, authorization-bound proof systems</title>
-<meta name="description" content="Open-source reference implementation for verifiable, authorization-bound proof systems, built by Santa Barbara Legal Clinic. Development build, not production ready. Weighted score 8.39, Classification C.">
+<meta name="description" content="Open-source reference implementation for verifiable, authorization-bound proof systems, built by Santa Barbara Legal Clinic. Development build, not production ready. Weighted score 8.39.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY (NO-GO).</strong>
-    Classification C: pilot with synthetic data only.
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
+    An early development version: pilot use with made-up example data only.
     <a href="#limits">Read the limits</a> before using this software.</p>
   </div>
 </div>
@@ -41,7 +41,7 @@
   <section id="demo">
     <h2>Demo &mdash; Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console</h2>
     <video controls preload="metadata" src="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4" style="width:100%;max-width:880px;height:auto;display:block"></video>
-    <p class="fineprint">Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console &mdash; the screen staff in regulated institutions work in, running on Aletheia ProofOS v22. This is an early, unfinished version (our label for that is Classification C), shown with made-up example cases only &mdash; no real people&rsquo;s information.</p>
+    <p class="fineprint">Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console &mdash; the screen staff in regulated institutions work in, running on Aletheia ProofOS v22. This is an early, unfinished version, shown with made-up example cases only &mdash; no real people&rsquo;s information.</p>
     <p><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Download the demo video (MP4, 6.43 MB)</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1">Release v22.0.1</a></p>
   </section>
 
@@ -68,8 +68,8 @@
         <div class="label">Weighted score (v22), up from 7.53 in v21. No category is 10/10.</div>
       </div>
       <div class="score-card">
-        <div class="big">C</div>
-        <div class="label">Classification: development-only / pilot with synthetic data only.</div>
+        <div class="big">Pilot</div>
+        <div class="label">Status: an early development version — development-only / pilot with made-up example data only. Not ready for real use.</div>
       </div>
       <div class="score-card">
         <div class="big">573 / 0</div>
@@ -150,7 +150,7 @@
         <li><strong>Playwright end-to-end tests have never run</strong> (no browsers in the validation environment). The demo runs on synthetic data only.</li>
         <li><strong>Known limitations remain:</strong> file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends. TOTP secrets are stored unencrypted at rest. No real HSM, cloud KMS, or external TSA was used; production TSA tokens are reported as unsupported.</li>
       </ul>
-      <p>What would move the classification up: <code>docker compose up</code> green on a normal host would move it to B &mdash; CI green is now met (three times), and the Trivy gate has passed in CI. Passing the human gates, plus all of B, would be needed for A. None of that has happened yet.</p>
+      <p>What would have to happen before this could be considered ready for real use: <code>docker compose up</code> green on a normal host — CI green is now met (three times), and the Trivy gate has passed in CI — and the three human gates passed. None of that has happened yet.</p>
     </div>
   </section>
 
@@ -159,11 +159,16 @@
     <p>Nothing on this page asks for trust. The <a href="evidence.html">verification page</a> walks through the checks in order &mdash; the independent-verifier tamper demo first, then the test suite, coverage, mutation, Trivy, and ZAP &mdash; with the exact commands and expected results. The <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">reviewer fast path</a> in the repository does the same in about an hour, plus build and test time.</p>
   </section>
 
+  <section id="future">
+    <h2>Where this is going</h2>
+    <p>The future of this system is designed in the open, in 61 numbered design documents called <a href="rfcs.html">RFCs</a>. They are the design backlog for the future system: they are intended to be built, in the order they set out &mdash; some next, some first as careful trials, and some deliberately outside the core software. None of them is part of the running software today. Each one becomes part of the system only when it has been built, tested, and evidenced &mdash; until then it is a design on paper, and it is labelled that way.</p>
+  </section>
+
   <section id="links">
     <h2>Links</h2>
     <ul>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository: Demo-Adamolekun/aletheia-proofos-commons</a></li>
-      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the go / no-go record</li>
+      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the readiness record</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this&rdquo; to &ldquo;I checked it myself&rdquo;</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (green: runs #31 and #37, 10/10, and #52, 11/11)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">License: Mozilla Public License 2.0</a></li>

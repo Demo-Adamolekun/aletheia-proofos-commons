@@ -2,7 +2,7 @@
 
 **Steward:** Santa Barbara Legal Clinic
 **Status:** 29 November 2026 — framework for the founding-partner invitation (three institutional pilot partners). This is an evaluation framework, not an adoption plan.
-**Software status:** Development build, Classification C — pilot with synthetic data only, NO-GO for production. Weighted score 8.39. See `docs/VERIFICATION.md` and the evidence dashboard (`site/dashboard.html`).
+**Software status:** Development build — an early development version, pilot with synthetic data only, not approved for production. Weighted score 8.39. See `docs/VERIFICATION.md` and the evidence dashboard (`site/dashboard.html`).
 
 ## Purpose
 
@@ -170,7 +170,7 @@ No role carries any authority over the other side's decisions. The clinic cannot
 **Entry criteria:** Phase 6 exit criteria met.
 
 **Activities:**
-- The partner assesses, in writing: would they consider using a future version for real work? Under what conditions (classification, verification, support, governance)? What would have to be true first?
+- The partner assesses, in writing: would they consider using a future version for real work? Under what conditions (status, verification, support, governance)? What would have to be true first?
 - The clinic states, in writing, what it can and cannot commit to (it cannot commit to production readiness, timelines, or support terms for a development build).
 
 **Expected participation:** Partner lead, about 2–3 hours. Clinic coordinator, about 2 hours.

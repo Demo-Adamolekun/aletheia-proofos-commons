@@ -4,7 +4,7 @@
 
 ## Honest limits — read first
 
-- **Classification C — development-only / pilot with synthetic data only. NO-GO for production.**
+- **An early development version — development-only / pilot with synthetic (made-up example) data only. Not approved for production.**
 - Weighted score 8.39. CI fully green twice (runs #31 and #37, both 10/10, Trivy gate passed).
 - 573/574 tests; mutation 55/55 killed; server coverage 95.15% line / 85.11% branch; client coverage 86.9% branch locally, **not CI-verified**.
 - No independent penetration test, no human screen-reader audit, no separate human authorization/cryptography code review.

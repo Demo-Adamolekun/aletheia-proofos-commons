@@ -7,9 +7,10 @@ source named here is either established or explicitly labelled in-progress or
 proposed. Nothing here claims funding, sponsorship, or adoption that does not
 exist.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production. Sustainability work does not
-change that classification.
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production. Sustainability work does not
+change that status.
 
 ## 1. The open-core model
 
@@ -41,7 +42,7 @@ or lack of it — is visible.
 **Proposed.** Grants supporting the research questions in
 `docs/research/RESEARCH_PROGRAM.md`. No research grant is established today.
 A research grant would fund study, not product direction: it would not buy a
-change to the gate semantics, the evidence format, or the classification.
+change to the gate semantics, the evidence format, or the project’s status.
 
 ### 2.3 Fellowships (in progress — not awarded)
 
@@ -74,8 +75,8 @@ receive exclusive features, and does not influence verification outcomes.
 Indicative pricing for planning (not a price list, and no sale has been made):
 audits in the range of $7,500–$15,000, baseline checks around $2,500, adoption
 support $3,000–$8,000, training around $750 per person. Planning targets
-discussed internally are $30,000–$60,000 in a fellowship year and
-$75,000–$125,000 the year after; those are targets, not forecasts and not
+discussed internally are $30,000–$60,000 in the first year of
+funded work and $75,000–$125,000 the year after; those are targets, not forecasts and not
 revenue. The first step is five willingness-to-pay conversations in January —
 conversations, not commitments.
 
@@ -125,7 +126,8 @@ are in place before money arrives rather than negotiated after it does:
 5. **Funding transparency.** Funding received — source, amount, and purpose —
    is recorded in the repository. A funder does not receive a private channel
    for directing the project; funding does not buy roadmap control.
-6. **Classification is not for sale.** The Classification C / NO-GO verdict
+6. **Status is not for sale.** The development-only verdict — not
+   approved for real use —
    changes only when the verification evidence earns a change
    (`docs/VERIFICATION.md`), never because a customer, sponsor, or funder
    needs a different verdict.

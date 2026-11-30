@@ -21,4 +21,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        A reminder, not a rule: this is a development build, Classification C, NOT production-ready. Discussions are not a support channel for real client data — there is no deployment holding real data, and none should be created. Vulnerabilities must not be posted here; report them privately as described in `SECURITY.md`.
+        A reminder, not a rule: this is a development build — an early development version, NOT production-ready. Discussions are not a support channel for real client data — there is no deployment holding real data, and none should be created. Vulnerabilities must not be posted here; report them privately as described in `SECURITY.md`.

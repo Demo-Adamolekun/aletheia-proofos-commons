@@ -8,8 +8,9 @@ evidence already recorded in this repository. No prior research results are
 claimed here, and no partner, funder, or institution is named as a participant
 unless the repository already records them — none is named.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production. Research use is limited to
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production. Research use is limited to
 synthetic demonstration data; never use real client records in research with
 this system.
 
@@ -193,8 +194,8 @@ Each is a claim the project makes; each is falsifiable against the repository:
 5. **The specification is buildable.** Try Stage 1 of
    `docs/spec/CONFORMANCE_ROADMAP.md`: build a verifier from the specification
    alone. Every gap you find is a specification defect; report it.
-6. **The classification is honest.** v22 is Classification C,
-   development-only, NO-GO for production. If any document in the repository
+6. **The status is honest.** v22 is an early development version,
+   development-only, not approved for production. If any document in the repository
    implies otherwise, that is a defect; report it.
 7. **The numbers are real.** Every headline number should trace to a run
    recorded in `BUILD_VALIDATION.json` or the cited evidence files. A number

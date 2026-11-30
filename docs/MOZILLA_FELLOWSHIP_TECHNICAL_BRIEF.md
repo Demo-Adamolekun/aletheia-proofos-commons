@@ -2,7 +2,7 @@
 
 **Release name:** Aletheia ProofOS Commons v22.
 **License:** MPL-2.0. **Status:** development build, NOT
-production-ready (NO-GO — see `docs/VERIFICATION.md`).
+production-ready (not approved for real use — see `docs/VERIFICATION.md`).
 **Fellowship LOI due:** December 17, 2026.
 
 This brief covers the ten required points, using only capabilities the
@@ -66,7 +66,7 @@ Three contributions, each separable from the others:
    AI-verifiable + Tier B human sign-off), its evidence matrix, its
    characterisation tests for known defects (which assert the
    vulnerable outcome until fixed), and its audit trail — including
-   the fact that the verdict is currently NO-GO. The methodology is
+   the fact that the verdict is currently not ready — not approved for real use. The methodology is
    part of the contribution: a reference implementation whose
    verification story is itself inspectable.
 
@@ -236,8 +236,9 @@ challenge it.
 
 The full list is `docs/LIMITATIONS.md`; the load-bearing items:
 
-- **Verdict: NOT production-ready, NO-GO (Classification C —
-  development-only / pilot with synthetic data only).** Weighted score
+- **Verdict: NOT production-ready — not approved for real use (an
+  early development version, development-only / pilot with synthetic
+  data only).** Weighted score
   **8.39** (v21: 7.53); no category is 10/10. Open Tier A items:
   client coverage 75.0% branch vs 80% (A4 — 65 branches short); Trivy **49** CRITICAL/HIGH
   on the built image + `docker compose up` never run (A6).
@@ -333,7 +334,7 @@ If this work succeeds, the field gets three durable things:
    decided about them without trusting the institution's server.
 3. **A verification methodology** — a public gate, a published
    evidence matrix, characterisation tests for known defects, and an
-   audit trail that says NO-GO when the evidence says NO-GO — that
+   audit trail that says "not ready" when the evidence says "not ready" — that
    other public-interest software can adopt. Trustworthy
    infrastructure is not software that claims to be trustworthy; it
    is software whose claims can be checked, including the claim that

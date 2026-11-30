@@ -19,7 +19,7 @@ Santa Barbara Legal Clinic's proprietary ChessmanOS **Chronos–Kairos Attractor
 
 ### Problem
 
-In the baseline, a release or export is produced when the gate's existing checks pass at a single moment. That says nothing about whether the underlying evidence is *adequate* (how many of the claims in a packet are actually verified, as opposed to merely present), whether the build has demonstrated *stability over repeated runs*, or whether a *quorum of humans* has consented to this specific release. A single green run can therefore carry more confidence than it has earned — the exact failure mode the v22 classification discipline exists to prevent.
+In the baseline, a release or export is produced when the gate's existing checks pass at a single moment. That says nothing about whether the underlying evidence is *adequate* (how many of the claims in a packet are actually verified, as opposed to merely present), whether the build has demonstrated *stability over repeated runs*, or whether a *quorum of humans* has consented to this specific release. A single green run can therefore carry more confidence than it has earned — the exact failure mode the discipline behind v22’s honest development-only status exists to prevent.
 
 ### Proposal
 

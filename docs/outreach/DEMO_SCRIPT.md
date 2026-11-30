@@ -4,7 +4,7 @@
 
 ## Honest limits — say these out loud at the start
 
-- "This is Classification C — development-only, synthetic data only. It is not production-ready."
+- "This is an early development version — development-only, synthetic (made-up example) data only. It is not production-ready."
 - "There is no hosted live demo app. What you are about to see runs on this machine, on made-up data."
 - "The client coverage figure, 86.9% branch, was measured locally. It has not been verified in CI."
 - "Docker compose up has never run anywhere. Do not take the container route as verified."

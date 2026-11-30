@@ -6,8 +6,9 @@ work in future (explicitly proposed, not established). Every paragraph is
 labelled. Nothing here invents an endorsement, a participating body, or a
 participant.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production.
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production.
 
 ## 1. Stewardship (established)
 
@@ -54,8 +55,8 @@ was decided and why.
 **Established.** The steward, acting as maintainer, is responsible for:
 
 - keeping the verification story true: every claim traceable to a run, every
-  gap stated plainly, the Classification C / NO-GO verdict unchanged until the
-  evidence earns a change;
+  gap stated plainly, the development-only verdict — not approved for real use — unchanged
+  until the evidence earns a change;
 - keeping the proof spine intact: the gate, the verifiers, and the evidence
   format are not weakened silently (coverage floors, the CI Trivy gate, and the
   double-build check are part of this);
@@ -81,7 +82,7 @@ repository, and the agreement of the people involved.
 example, the verifiers, the gate, or the client), appointed by the steward
 against public criteria: sustained, reviewed contributions; demonstrated
 understanding of the authorization boundary; and agreement to the evidence-first
-rule. Technical maintainers would not be able to change the classification, the
+rule. Technical maintainers would not be able to change the project’s status verdict, the
 release-gate semantics, or the stewardship of the project on their own — those
 would remain steward decisions.
 
@@ -92,7 +93,7 @@ using, the system — for example legal-aid organizations or other small
 institutions making consequential decisions — who advise on whether the system
 fits real operational needs. Advisory participation would be exactly that:
 advice. It would carry no decision rights over the codebase, the specification,
-or the classification, and it would not imply endorsement of the project by the
+or the project’s status, and it would not imply endorsement of the project by the
 participant's organization. Any advisory participant would be named only with
 their organization's agreement, in the repository.
 
@@ -102,7 +103,7 @@ their organization's agreement, in the repository.
 `docs/research/RESEARCH_PROGRAM.md`, under the terms stated there: synthetic
 data only, questions and negative results published, no claim beyond the
 evidence. Research collaboration would not carry decision rights over the
-project, and a research result would not change the project's classification or
+project, and a research result would not change the project's status or
 verification claims on its own — it would be reviewed like any other evidence.
 
 ### 4.4 Independent security reviewers (proposed)
@@ -140,7 +141,7 @@ document — defines the conditions for that step.
 passage of time. Each requires an explicit, recorded steward decision:
 
 - the steward (Santa Barbara Legal Clinic);
-- the Classification C / NO-GO verdict for v22;
+- the development-only verdict for v22 — not approved for real use;
 - the governing principle ("Brain may improve; Proof Spine must authorize.");
 - the open-core licence (MPL-2.0);
 - the rule that verification claims require a recorded run.

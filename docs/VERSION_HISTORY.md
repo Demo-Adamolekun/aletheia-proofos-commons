@@ -652,9 +652,9 @@ The security-hardening rebuild of v21, and the current submission
 (Architecture 12%, Code quality 10%, Authorization+security 15%,
 Crypto+verification 10%, Functional completeness 10%, Deployment 12%,
 Testing 12%, Database 6%, UX+accessibility 5%, Open-source
-governance 5%, Public interest 3%). Classification **C** —
-"Development-only / pilot with synthetic data only. NO-GO for
-production."
+governance 5%, Public interest 3%). Status: an early development version —
+"Development-only / pilot with synthetic data only. Not approved
+for production."
 
 - Tests: 574 tests, 573 pass, 0 fail, 1 skipped, exit 0 on Postgres
   (final run); the skipped roles test was executed separately, 3/3

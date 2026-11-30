@@ -54,8 +54,9 @@ crypto defects (revocation-list binding, `verify-chains` attestations,
 TOTP envelope owner binding) and the four auth scope gaps are fixed in
 code and executed on Postgres; the main `Dockerfile` built via Podman
 and a ZAP baseline ran (0 fail, 1 informational warn, 61 pass).
-Full list: `docs/LIMITATIONS.md`. The fellowship year is for closing
-the fixable ones left and proving — or downgrading — the rest. See
+Full list: `docs/LIMITATIONS.md`. If the fellowship is awarded, its twelve months of funded work
+are for closing the fixable ones left and proving — or
+downgrading — the rest. See
 `docs/ROADMAP.md`.
 
 ## Why open source, why now

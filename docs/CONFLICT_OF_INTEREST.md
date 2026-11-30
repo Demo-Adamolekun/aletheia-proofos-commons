@@ -10,8 +10,9 @@ negotiated after. It becomes established only when the steward adopts it by a
 recorded decision (see `docs/GOVERNANCE.md` §5). Until then, the binding rules
 are the independence safeguards in `docs/SUSTAINABILITY.md` §4.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production.
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production.
 
 ## 1. What counts as a conflict
 
@@ -30,7 +31,7 @@ reasonable outsider could think it might have been. Examples:
   outcome (for example, a proprietary extension).
 - **Sponsorship conflicts.** A sponsor funding the project while also being
   assessed, reviewed, or held out as an adopter; a sponsor's funding being
-  conditional on a particular classification, feature, or verification outcome.
+  conditional on a particular status verdict, feature, or verification outcome.
 - **Review conflicts.** Reviewing code, evidence, or a security report in which
   you have a personal or financial stake, or reviewing your own work as if it
   were independent.
@@ -73,7 +74,7 @@ management decision is recorded.
    separation is possible, the conflict is disclosed prominently in the report
    and the judgment is checked by an independent party who has no conflict.
    This is the last resort, not the norm, and it is never used for the
-   project's own classification decision.
+   project's own status decision.
 
 **Proposed.** The following are never managed by disclosure alone — they are
 prohibited:
@@ -81,7 +82,7 @@ prohibited:
 - Selling or implying a verification outcome: no payment buys a VALID result,
   a PERMIT decision, or a passing assessment.
 - Describing implementation support as independent auditing.
-- A sponsor, funder, or customer directing the classification verdict.
+- A sponsor, funder, or customer directing the status verdict.
 - An assessor assessing a deployment they have a financial interest in without
   avoidance or separation.
 

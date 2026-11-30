@@ -23,12 +23,12 @@ So that the two workstreams stay aligned, the questionnaire in `docs/pilot/` is 
 5. What proof it would need before it could rely on an AI-assisted release.
 6. Capacity: who can take part, and how much time (the pilot asks for 2–4 hours a month for one quarter).
 7. Constraints: technical, legal, funding, or governance limits that would affect participation.
-8. Confirmation, in writing, that the organization understands: Classification C, synthetic data only, no production deployment, no fee, no confidential client information, and no endorsement before evaluation.
+8. Confirmation, in writing, that the organization understands: this is an early development version, synthetic data only, no production deployment, no fee, no confidential client information, and no endorsement before evaluation.
 9. Whether the organization would consider a founding-partner place (three places), a research collaboration, or review only.
 10. Any questions it wants answered before deciding.
 
 ## Honest limits
 
-Classification C — development-only / pilot with synthetic data only. NO-GO for production. No pilot partners exist. Completing a questionnaire is not a commitment by either side, and it is not an endorsement.
+An early development version — development-only / pilot with synthetic (made-up example) data only. Not approved for production. No pilot partners exist. Completing a questionnaire is not a commitment by either side, and it is not an endorsement.
 
 *Pointer note prepared 2026-11-29.*

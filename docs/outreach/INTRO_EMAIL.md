@@ -16,7 +16,7 @@ Our answer is a verification layer: the AI may recommend and draft, but it canno
 
 I want to be direct about the limits, because they matter more than the pitch:
 
-- This is a development build, Classification C — for pilot use with synthetic data only. It is not production-ready, and it must not be used for real client work.
+- This is a development build — an early development version — for pilot use with synthetic data only. It is not production-ready, and it must not be used for real client work.
 - There are no pilot partners yet. You would be among the first organizations we approach, and participation would be evaluation, not endorsement.
 - There is no fee, no confidential client information is involved, and nothing would replace your existing systems.
 - The software is open source (MPL-2.0). The landing site is https://demo-adamolekun.github.io/aletheia-proofos-commons/ and the code is at https://github.com/Demo-Adamolekun/aletheia-proofos-commons (release v22.0.0).
@@ -48,6 +48,6 @@ Kind regards,
 - [ ] The recipient is the right person (checked live, not assumed).
 - [ ] The one specific sentence is accurate and specific to this organization.
 - [ ] The Executive Overview is attached.
-- [ ] No claim in the email overstates the project (Classification C, synthetic data only, no partners, no hosted demo, LOI not awarded).
+- [ ] No claim in the email overstates the project (early development version, synthetic data only, no partners, no hosted demo, LOI not awarded).
 
 *Template prepared 2026-11-29.*

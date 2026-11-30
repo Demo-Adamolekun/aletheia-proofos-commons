@@ -4,7 +4,7 @@
 
 ## Honest limits
 
-Classification C — development-only / pilot with synthetic data only. NO-GO for production. No pilot partners exist. No hosted live demo app exists. The demo is verified locally only; `docker compose up` has never run anywhere. All pilot work uses synthetic data. No confidential client information. No production deployment. No endorsement before evaluation.
+An early development version — development-only / pilot with synthetic (made-up example) data only. Not approved for production. No pilot partners exist. No hosted live demo app exists. The demo is verified locally only; `docker compose up` has never run anywhere. All pilot work uses synthetic data. No confidential client information. No production deployment. No endorsement before evaluation.
 
 ## What a pilot is — and is not
 

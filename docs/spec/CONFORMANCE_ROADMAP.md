@@ -5,9 +5,10 @@ what it should mean later, and what has to be true before each later stage can
 be claimed. Nothing here is a commitment with a date. Each stage lists its
 trigger — the condition that must be met before the stage is real.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production. Conformance work does not
-change that classification.
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production. Conformance work does not
+change that status.
 
 ## Stage 0 — Now: self-checking against the reference implementation (current)
 
@@ -114,7 +115,8 @@ there is no such use today, and no date is set.
   implementation is secure, the deployment is safe, or the recorded facts are
   true. See `docs/CRYPTOGRAPHY.md` §6.
 - **Not production readiness.** An implementation can conform to the
-  specification and still be Classification C, development-only. Production
+  specification and still be an early development version,
+  development-only. Production
   readiness is a separate gate (`docs/VERIFICATION.md`,
   `docs/PRODUCTION_READINESS.md`) covering deployment, operations, human
   review, and more.

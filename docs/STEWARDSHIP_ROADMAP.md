@@ -7,9 +7,10 @@ real. No stage has a date, and no date here is a commitment. A stage is reached
 when its trigger is met and the steward records the move; it is not reached by
 the passage of time.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production. Stewardship stages do not
-change the classification; only verification evidence can do that.
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production. Stewardship stages do not
+change that status; only verification evidence can do that.
 
 ## Stage 0 — Single steward (now)
 
@@ -32,7 +33,7 @@ begin to exist: technical maintainers appointed against public criteria,
 institutional advisory participants, research collaborators, and independent
 security reviewers. Participation is advisory or contributory, not
 decision-making over the project as a whole: the steward still holds the
-release decision, the classification, and the specification.
+release decision, the status verdict, and the specification.
 
 **Trigger.** Sustained outside contribution — for example, reviewed pull
 requests from at least two people outside the clinic over a sustained period,
@@ -61,7 +62,7 @@ published conformance suite exists (Stage 2 of the conformance roadmap); and
 at least two organizations other than the steward are using the specification.
 A working group of one is not a working group.
 
-**What does not change.** The reference implementation's classification and
+**What does not change.** The reference implementation's status and
 release decisions stay with the steward. The specification working group does
 not decide whether v22 — or any version — is production-ready.
 
@@ -70,7 +71,7 @@ not decide whether v22 — or any version — is production-ready.
 **What changes.** Stewardship of the project itself is shared by more than one
 organization under a written agreement recorded in the repository: shared
 responsibility for maintenance, releases, the verification story, and the
-classification decision. The agreement states how decisions are made (for
+status decision. The agreement states how decisions are made (for
 example, consensus or a defined vote), how a steward leaves, and how disputes
 are resolved.
 
@@ -90,7 +91,7 @@ agreement cannot weaken those; it can only add stewards bound by them.
 **What changes.** Stewardship passes to an independent body — for example, a
 nonprofit foundation or a consortium — that exists to hold the project for the
 public benefit, with the clinic as one participant among others. The body would
-hold the trademark and domain, if any, and the release and classification
+hold the trademark and domain, if any, and the release and status
 decisions, under the same evidence-first rules.
 
 **Trigger.** All of: Stage 3 is operating stably; the project has sustained
@@ -113,8 +114,8 @@ that is a success, not a failure.
   independence safeguards in `docs/SUSTAINABILITY.md` §4 apply at every stage,
   including the rule that no vendor receives exclusive control of the
   specification and that paid support is not independent auditing.
-- **The classification follows the evidence.** A stewardship change never
-  changes the Classification C / NO-GO verdict on its own. Only verification
+- **The status follows the evidence.** A stewardship change never
+  changes the development-only verdict — not approved for real use — on its own. Only verification
   evidence, recorded in `docs/VERIFICATION.md`, can do that.
 - **Exit is always possible.** A steward or participant can leave at any stage.
   The written agreement for Stages 3 and 4 must state what happens to the

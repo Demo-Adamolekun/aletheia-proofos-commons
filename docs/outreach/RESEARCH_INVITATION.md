@@ -4,7 +4,7 @@
 
 ## Honest limits
 
-Classification C — development-only / pilot with synthetic data only. NO-GO for production. Weighted score 8.39. CI green twice (runs #31 and #37, 10/10). 573/574 tests, mutation 55/55, server coverage 95.15%/85.11%, client coverage 86.9% branch locally (not CI-verified). No independent penetration test, no human screen-reader audit, no separate human authorization/cryptography review. No pilot partners exist. No hosted live demo app exists.
+An early development version — development-only / pilot with synthetic (made-up example) data only. Not approved for production. Weighted score 8.39. CI green twice (runs #31 and #37, 10/10). 573/574 tests, mutation 55/55, server coverage 95.15%/85.11%, client coverage 86.9% branch locally (not CI-verified). No independent penetration test, no human screen-reader audit, no separate human authorization/cryptography review. No pilot partners exist. No hosted live demo app exists.
 
 ## The research question
 

@@ -7,8 +7,9 @@ system does and does not defend). If this document and `docs/SECURITY.md`
 ever disagree, report the disagreement as a documentation defect and follow
 `docs/SECURITY.md` until it is resolved.
 
-**Classification reminder:** v22 is Classification C — development-only / pilot
-with synthetic data only. NO-GO for production. There is no production
+**Status reminder:** v22 is an early development version — not finished
+and not ready for real use: development-only / pilot with synthetic
+(made-up example) data only. Not approved for production. There is no production
 deployment holding real client data. If you find a deployment holding real
 client data, it is not ours to test — report it through the channel below and
 do not probe it.
@@ -113,8 +114,8 @@ is not a failed report.
 
 Supported means: reports are triaged, fixes are made in the current tree, and
 the fix is recorded in the changelog. It does not mean the version is
-production-ready — v22.0.0 is Classification C, development-only, NO-GO for
-production, and supported-version status does not change that.
+production-ready — v22.0.0 is an early development version,
+development-only, not approved for production, and supported-version status does not change that.
 
 ## 6. Coordinated disclosure
 

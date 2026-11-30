@@ -6,7 +6,7 @@
 
 - Aletheia ProofOS Commons v22: Verifiable authorization for AI-assisted work.
 - Steward: Santa Barbara Legal Clinic. License: MPL-2.0.
-- Footer on every slide: "Classification C — development-only, synthetic data only. Not production-ready."
+- Footer on every slide: "Early development version — development-only, synthetic (made-up example) data only. Not production-ready."
 
 ## Slide 2 — The problem
 
@@ -43,7 +43,7 @@
 
 ## Slide 8 — The honest limits
 
-- Classification C. Synthetic data only. NO-GO for production.
+- Early development version. Synthetic data only. Not approved for production.
 - No independent penetration test, no human screen-reader audit, no separate human authorization/cryptography review.
 - No hosted live demo. `docker compose up` has never run anywhere.
 - A verifier cannot prove a decision was right, or that every event was captured.
