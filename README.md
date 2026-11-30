@@ -147,7 +147,7 @@ Everything below comes from BUILD_VALIDATION.json (29 November 2026) and docs/VE
 
 Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.0.
 
-## Limitations — stated plainly
+## Current Limitations
 
 - **Not production-ready.** An early development version. No real client data, ever, in this build.
 - **`docker compose up` has never run anywhere.** The Dockerfile builds and runs; the compose route is unproven.
