@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot program — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="The Aletheia ProofOS Commons pilot program: a supervised proof workflow for regulated institutions, explained through a mockup walkthrough of the AgentCounselor Console working a fictional administrative-review matter from intake to a replayable audit packet. Synthetic data only.">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ---- Pilot page: mock console (mockup only — drawn, not captured) ---- */
+  .mock-note {
+    background: var(--panel-warn);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 0.95rem;
+  }
+  .mock-note strong { color: var(--warn-ink); }
+  .console {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 14px 0 10px;
+    background: var(--bg);
+    box-shadow: 0 1px 4px rgba(26, 29, 33, 0.08);
+  }
+  .console-bar {
+    background: var(--ink);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .console-bar .dots { letter-spacing: 3px; color: #9aa7b4; }
+  .console-bar .mock-tag {
+    background: var(--warn-border);
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+  .console-bar .matter-name { color: #cfd8e0; }
+  .console-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 14px;
+    background: var(--panel);
+  }
+  .console-body.single { grid-template-columns: 1fr; }
+  .panel {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 0.92rem;
+  }
+  .panel h4 {
+    margin: 0 0 8px;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel p { margin: 0 0 6px; }
+  .panel ul { margin: 0 0 4px; padding-left: 18px; }
+  .panel li { margin-bottom: 4px; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-weight: 600; text-align: right; }
+  .badge {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .badge.ok { background: #e2f2e6; color: var(--good); border: 1px solid var(--good); }
+  .badge.blocked { background: #fbe7e7; color: var(--no-go-bg); border: 1px solid var(--no-go-bg); }
+  .badge.warn { background: var(--panel-warn); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+  .badge.info { background: #e5edf6; color: var(--accent); border: 1px solid var(--accent); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
+  .scene-caption { font-size: 0.95rem; margin: 4px 0 0; }
+  .scene-caption strong { color: var(--accent); }
+  .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 20px;
+    margin: 12px 0 16px;
+    font-size: 0.95rem;
+  }
+  @media (max-width: 640px) {
+    .console-body, .panel-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
+    An early development version: pilot use with made-up example data only.
+    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Pilot program</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the landing page</a></p>
+    <p class="lede">The pilot is a <strong>supervised proof workflow</strong>: a participant institution works one fictional matter through the AgentCounselor Console — from intake to a replayable audit packet — while the system enforces, mechanically, that nothing is released until consent, evidence, human approval, and redaction review are all on record. <strong>The Brain may improve the work. The Proof Spine must authorize the release.</strong></p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Landing page</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="explorer.html">Proof Explorer</a>
+      <a href="dashboard.html">Evidence dashboard</a>
+      <a href="sandbox.html">Accountability Sandbox</a>
+      <a href="partners.html">Founding partners</a>
+      <a href="pilot.html">Pilot program</a>
+      <a href="rfcs.html">Specifications (RFCs)</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>The program, briefly</h2>
+    <p>This page explains the pilot program that the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/pilot/PILOT_FRAMEWORK.md">Founding Pilot Framework</a> governs, following the Aletheia ProofOS pilot model: the reference blueprint that specifies the console, the proof sequence, the actor roles, and the demonstration matter below. The full program document is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/pilot/PILOT_PROGRAM.md">docs/pilot/PILOT_PROGRAM.md</a>.</p>
+    <ul>
+      <li><strong>Who it is for:</strong> regulated institutions generally — legal clinics, nonprofits, public-interest organizations, research institutions, and other regulated teams whose consequential decisions must later be shown to have been authorized, on identified evidence, under a stated policy.</li>
+      <li><strong>Two roles, one hard boundary:</strong> a <em>human supervisor</em>, who holds all authority; and an <em>advisory agent</em>, which may recommend, draft, and compare — and may never approve, release, export, issue receipts, or finalize records. Attempts are refused, and the refusal is recorded.</li>
+      <li><strong>One required order:</strong> every matter moves through the same proof sequence — matter, consent, hashed document, timeline, attributed claims, bound evidence, contradiction flags, staged drafts, advisory work product, human approval, redaction review, then the release gate, manifest, receipt, finalized ledger record, replay, and audit packet. Each step refuses until the previous one exists.</li>
+      <li><strong>An acceptance walk, not a demo reel:</strong> the 18-step flow is the pilot's test. The release gate must refuse — on screen, with reasons — before approval, before redaction review, and before a document hash. A refusal that does not happen where the program requires one is a defect, and reporting it is a successful pilot outcome.</li>
+      <li><strong>Where it fits:</strong> the walkthrough below is the material for phase 2 (synthetic demo) and phase 3 (controlled evaluation) of the seven-phase framework. Participation is evaluation only; adoption is assessed separately, in phase 7, and &ldquo;no&rdquo; is a complete outcome.</li>
+    </ul>
+    <p>It is not autonomous legal judgment, not a chatbot, and not a production system. It does not certify the truth of anything: it proves that recorded steps happened in order, under authorization — not that the underlying statements were true.</p>
+  </section>
+
+  <section>
+    <h2>The console — fourteen panels</h2>
+    <p>The AgentCounselor Console is the supervision surface the human supervisor works in. It displays and requests; it never decides release authority, which stays server-side in the Proof Spine. The model specifies fourteen panels:</p>
+    <div class="panel-grid">
+      <div><strong>MatterOverview</strong> — the matter and its consent status</div>
+      <div><strong>ProofTimeline</strong> — timeline events in order</div>
+      <div><strong>BinderPanel</strong> — documents, with their hashes</div>
+      <div><strong>EvidencePanel</strong> — evidence and what it is bound to</div>
+      <div><strong>DraftPanel</strong> — staged drafts awaiting review</div>
+      <div><strong>AdvisoryPanel</strong> — advisory work product, labelled advisory</div>
+      <div><strong>BrainBoundaryPanel</strong> — what the advisory agent may and may not do</div>
+      <div><strong>ApprovalQueue</strong> — decisions waiting for a named human</div>
+      <div><strong>RedactionPanel</strong> — redaction review of the staged export</div>
+      <div><strong>ReleaseGatePanel</strong> — the gate's checks, pass or blocked, with reasons</div>
+      <div><strong>ManifestPanel</strong> — the verification manifest</div>
+      <div><strong>ReceiptPanel</strong> — export receipts</div>
+      <div><strong>ReplayPanel</strong> — replay validation of the record</div>
+      <div><strong>AuditPacketPanel</strong> — the packet an independent reviewer can verify</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The walkthrough — one fictional matter, six scenes</h2>
+    <div class="mock-note">
+      <p><strong>These console views are mockups.</strong> They are drawn with plain HTML and CSS to show what a pilot participant works through. No screenshots of this console exist, and nothing below is a capture of a running system. The matter, the people, the dates, and every value shown are <strong>synthetic example data</strong>, invented for this walkthrough.</p>
+    </div>
+    <p>The matter is the model's demonstration case: a <strong>Demo Administrative Review Matter</strong> (administrative review, California) — an applicant was told they missed a deadline. A timestamped receipt says otherwise. Watch what the system does with that disagreement: it does not resolve it. It records it, flags it, and makes it impossible to release past silently.</p>
+
+    <h3>Scene 1 — Intake &amp; consent</h3>
+    <div class="console" role="img" aria-label="Mockup of the MatterOverview panel showing the Demo Administrative Review Matter with consent granted and a restricted use of no autonomous release">
+      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body">
+        <div class="panel">
+          <h4>MatterOverview</h4>
+          <div class="kv"><span class="k">Title</span><span class="v">Demo Administrative Review Matter</span></div>
+          <div class="kv"><span class="k">Type</span><span class="v">administrative_review</span></div>
+          <div class="kv"><span class="k">Jurisdiction</span><span class="v">California</span></div>
+          <div class="kv"><span class="k">Objective</span><span class="v">Demonstrate supervised proof workflow</span></div>
+          <div class="kv"><span class="k">Status</span><span class="v"><span class="badge info">OPEN</span></span></div>
+        </div>
+        <div class="panel">
+          <h4>ConsentScope</h4>
+          <div class="kv"><span class="k">Status</span><span class="v"><span class="badge ok">GRANTED</span></span></div>
+          <div class="kv"><span class="k">Authorized purpose</span><span class="v">Supervised proof workflow</span></div>
+          <div class="kv"><span class="k">Authorized recipients</span><span class="v">Internal supervisor</span></div>
+          <div class="kv"><span class="k">Restricted use</span><span class="v"><span class="badge warn">NO AUTONOMOUS RELEASE</span></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="scene-caption"><strong>What you see:</strong> a matter opened with its consent scope attached from the first minute — purpose, recipients, and one hard restriction. <strong>What it proves:</strong> consent is a recorded proof object the release gate will check later, not a checkbox in a form nobody can find again.</p>
+
+    <h3>Scene 2 — Documents &amp; timeline</h3>
+    <div class="console" role="img" aria-label="Mockup of the BinderPanel showing a hashed decision notice and the ProofTimeline showing the event Notice received">
+      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body">
+        <div class="panel">
+          <h4>BinderPanel — Documents</h4>
+          <div class="kv"><span class="k">decision-notice.pdf</span><span class="v"><span class="badge ok">HASHED</span></span></div>
+          <p class="mono">sha-256: 9f2c&hellip;a41b (example value)</p>
+          <p>Hash calculated <strong>server-side</strong>. The console displays it; it does not decide it.</p>
+          <div class="kv"><span class="k">submission-receipt.pdf</span><span class="v"><span class="badge ok">HASHED</span></span></div>
+          <p class="mono">sha-256: 41d7&hellip;08ce (example value)</p>
+        </div>
+        <div class="panel">
+          <h4>ProofTimeline</h4>
+          <ul>
+            <li><strong>Notice received</strong> — the institution sent a decision notice. <span class="fineprint">Source: decision-notice.pdf &middot; confidence: medium</span></li>
+            <li><strong>Submission receipt filed</strong> — timestamped receipt added to the binder. <span class="fineprint">Source: submission-receipt.pdf</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="scene-caption"><strong>What you see:</strong> every document hashed on the server the moment it enters the binder, and a timeline where each event names its source document. <strong>What it proves:</strong> later claims can be tied to exact documents — and if a document changes, its hash changes, and the record shows it.</p>
+
+    <h3>Scene 3 — Claims, evidence &amp; the contradiction</h3>
+    <div class="console" role="img" aria-label="Mockup of the EvidencePanel showing the deadline claim, the timestamped submission receipt bound to it, and a high-severity ContradictionFlag">
+      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body">
+        <div class="panel">
+          <h4>EvidencePanel — Claim &amp; evidence</h4>
+          <p><strong>ExtractedClaim</strong> <span class="fineprint">(institutional statement, from decision-notice.pdf)</span></p>
+          <p>&ldquo;The agency stated the applicant missed a deadline.&rdquo;</p>
+          <p><strong>EvidenceNode</strong> <span class="fineprint">(bound to the claim above)</span></p>
+          <p><strong>Timestamped submission receipt</strong> — receipt showing submission <em>before</em> the deadline.</p>
+        </div>
+        <div class="panel">
+          <h4>ContradictionFlag</h4>
+          <div class="kv"><span class="k">Title</span><span class="v">Deadline contradiction</span></div>
+          <div class="kv"><span class="k">Severity</span><span class="v"><span class="badge blocked">HIGH</span></span></div>
+          <div class="kv"><span class="k">Status</span><span class="v"><span class="badge warn">OPEN</span></span></div>
+          <p>The institution says the filing was late, but the receipt indicates timely submission.</p>
+        </div>
+      </div>
+    </div>
+    <p class="scene-caption"><strong>What you see:</strong> the claim is stored as something the agency <em>stated</em> — attributed, not believed — with the contradicting evidence bound to it and a high-severity flag raised. <strong>What it proves:</strong> the disagreement is on the record, where a reviewer cannot miss it. The system takes no side; a human will.</p>
+
+    <h3>Scene 4 — Advisory &amp; draft</h3>
+    <div class="console" role="img" aria-label="Mockup of the AdvisoryPanel proposing a resolution path, the BrainBoundaryPanel listing what the advisory agent may and may not do, and the DraftPanel staging a review request">
+      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body">
+        <div class="panel">
+          <h4>AdvisoryPanel — AdvisoryWorkProduct</h4>
+          <p><strong>Candidate supervised next step</strong> <span class="badge info">ADVISORY ONLY</span></p>
+          <p>Prepare a source-linked review packet for human approval: the receipt contradicts the stated ground for the decision, so a review request is the candidate resolution path.</p>
+          <p class="fineprint">Created by the advisory agent. Awaiting human review. This output authorizes nothing.</p>
+          <h4>DraftPanel</h4>
+          <p><strong>Administrative review request</strong> — draft text staged for human review, linked to the receipt evidence node. <span class="badge warn">STAGED — NOT RELEASED</span></p>
+        </div>
+        <div class="panel">
+          <h4>BrainBoundaryPanel</h4>
+          <p><strong>The advisory agent may:</strong></p>
+          <ul>
+            <li>Recommend, simulate, compare, reconstruct</li>
+            <li>Draft candidate work product</li>
+          </ul>
+          <p><strong>The advisory agent may not:</strong></p>
+          <ul>
+            <li>Approve or release</li>
+            <li>Export or issue receipts</li>
+            <li>Bypass redaction review</li>
+            <li>Alter audit history</li>
+            <li>Finalize ledger records</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="scene-caption"><strong>What you see:</strong> the advisory agent does genuinely useful work — it spots the path and stages the draft — while the boundary panel states, in the interface itself, exactly where its authority ends. <strong>What it proves:</strong> the Brain improved the work. Nothing it made can leave the building on its own say-so.</p>
+
+    <h3>Scene 5 — The gate says no, then yes</h3>
+    <div class="console" role="img" aria-label="Mockup of the ReleaseGatePanel blocked because human approval is missing and redaction review is incomplete, then the ApprovalQueue and RedactionPanel completing, and the gate passing">
+      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body">
+        <div class="panel">
+          <h4>ReleaseGatePanel — Evaluation 1</h4>
+          <ul>
+            <li>Consent scope granted <span class="badge ok">PASS</span></li>
+            <li>Document hash present <span class="badge ok">PASS</span></li>
+            <li>Timeline &amp; evidence present <span class="badge ok">PASS</span></li>
+            <li>Human release approval <span class="badge blocked">MISSING</span></li>
+            <li>Redaction review <span class="badge blocked">INCOMPLETE</span></li>
+          </ul>
+          <p><strong>Gate status: <span class="badge blocked">BLOCKED</span></strong></p>
+          <p class="fineprint">Manifest creation is refused while the gate is blocked. So are receipt, ledger, and audit packet — each step refuses until the previous one exists.</p>
+        </div>
+        <div class="panel">
+          <h4>ApprovalQueue</h4>
+          <p><strong>Release authorization</strong> — requested for the staged review request.</p>
+          <p>Decision: <span class="badge ok">APPROVED</span> <span class="fineprint">by the human supervisor — &ldquo;Reviewed and approved for release gate evaluation.&rdquo;</span></p>
+          <h4>RedactionPanel</h4>
+          <p>Redaction review: <span class="badge ok">REVIEWED</span></p>
+          <p class="fineprint">&ldquo;No prohibited disclosure detected in the staged export bundle.&rdquo;</p>
+          <h4>ReleaseGatePanel — Evaluation 2</h4>
+          <p><strong>Gate status: <span class="badge ok">PASS</span></strong> — all deterministic checks satisfied.</p>
+        </div>
+      </div>
+    </div>
+    <p class="scene-caption"><strong>What you see:</strong> the gate refuses first — naming the two missing items — and the refusal holds until a named human approves and the redaction review is recorded; then the same gate passes. <strong>What it proves:</strong> this is the expected failure order, and it is the heart of the pilot: authorization is a sequence the system enforces, not a promise the operator makes.</p>
+
+    <h3>Scene 6 — Release &amp; proof</h3>
+    <div class="console" role="img" aria-label="Mockup of the ManifestPanel, ReceiptPanel, ReplayPanel, and AuditPacketPanel showing the finalized, replayable record">
+      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body">
+        <div class="panel">
+          <h4>ManifestPanel</h4>
+          <div class="kv"><span class="k">VerificationManifest</span><span class="v"><span class="badge ok">CREATED</span></span></div>
+          <p class="fineprint">Bound to the passing release gate evaluation.</p>
+          <h4>ReceiptPanel</h4>
+          <div class="kv"><span class="k">ExportReceipt</span><span class="v"><span class="badge ok">ISSUED</span></span></div>
+          <p class="fineprint">Released to: demo recipient &middot; Purpose: supervised proof demonstration.</p>
+          <div class="kv"><span class="k">MatterLedgerRecord</span><span class="v"><span class="badge ok">FINALIZED</span></span></div>
+        </div>
+        <div class="panel">
+          <h4>ReplayPanel</h4>
+          <div class="kv"><span class="k">ReplayResult</span><span class="v"><span class="badge ok">VALIDATED</span></span></div>
+          <p>The finalized record re-checked from its own artefacts, end to end. A broken event chain makes replay fail — that failure is part of the pilot's acceptance walk.</p>
+          <h4>AuditPacketPanel</h4>
+          <div class="kv"><span class="k">AuditPacket</span><span class="v"><span class="badge ok">EXPORTED</span></span></div>
+          <p class="fineprint">The packet an independent reviewer verifies — without the live system, and without trusting the clinic.</p>
+        </div>
+      </div>
+    </div>
+    <p class="scene-caption"><strong>What you see:</strong> the release leaves a chain of artefacts behind it — manifest, receipt, finalized ledger record, replay validation, audit packet — each bound to the one before. <strong>What it proves:</strong> months later, a reviewer who was never in the room can re-check who approved what, on what evidence, under which consent — from the packet alone.</p>
+  </section>
+
+  <section>
+    <h2>What may be said about this system</h2>
+    <p>The pilot model's claim discipline binds this page and every pilot report:</p>
+    <ul>
+      <li><strong>Safe:</strong> &ldquo;Aletheia ProofOS demonstrates supervised proof infrastructure for regulated institutional work.&rdquo; <strong>Not safe:</strong> that it autonomously performs legal judgment or guarantees regulatory compliance.</li>
+      <li><strong>Safe:</strong> &ldquo;Advisory output can improve the work.&rdquo; <strong>Not safe:</strong> that advisory output authorizes release.</li>
+      <li><strong>Safe:</strong> &ldquo;The Proof Spine authorizes release through deterministic gates.&rdquo; <strong>Not safe:</strong> that the frontend or the AI decides release.</li>
+      <li><strong>Safe:</strong> &ldquo;Hashes, manifests, receipts, replay, and audit packets support reviewability.&rdquo; <strong>Not safe:</strong> that the system guarantees truth or a regulatory outcome.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="limits">
+      <h2>The limits, stated plainly</h2>
+      <p><strong>This is a development build. It is not production ready. Do not put real client data in it.</strong></p>
+      <ul>
+        <li><strong>Synthetic data only</strong>, at every phase of the pilot, without exception.</li>
+        <li><strong>Human gates are pending:</strong> no independent penetration test, no human screen-reader audit, and no separate human review of the authorization and cryptography code has been performed. Review packs are prepared; the reviews have not happened.</li>
+        <li><strong>Not hosted:</strong> the demonstration stack has run in the project's continuous integration (CI), including the demo stack in run #71, but <code>docker compose up</code> has never been run on an ordinary host outside CI, and the application is not hosted at a public address. A pilot participant runs it locally, on a machine they control.</li>
+        <li><strong>No partner is committed.</strong> The founding-partner invitation is open; participation begins only with a written agreement, and no institution is named as a partner before then.</li>
+        <li>The weighted score is <strong>8.39</strong>, and no category scores 10 out of 10. The pilot evaluates a promising, honestly limited build — that is why it is a pilot.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Next steps</h2>
+    <ul>
+      <li>Read the full program: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/pilot/PILOT_PROGRAM.md">docs/pilot/PILOT_PROGRAM.md</a> — roles, the full proof sequence, the expected failure order, and claim discipline.</li>
+      <li>Read the framework it runs under: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/pilot/PILOT_FRAMEWORK.md">docs/pilot/PILOT_FRAMEWORK.md</a> — the seven phases, safeguards, and exit criteria.</li>
+      <li>Considering the founding-partner invitation? Start at <a href="partners.html">Founding partners</a> — the expression of interest is handled privately, by email.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Figures on this page are as of 29 November 2026 and are taken from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> in the repository. If any number here disagrees with those files, the files win. The walkthrough above is a mockup with synthetic example data; it is not a record of a system run.</p>
+  </div>
+</footer>
+
+</body>
+</html>
