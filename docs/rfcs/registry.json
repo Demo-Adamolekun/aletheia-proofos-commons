@@ -583,6 +583,66 @@
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-030; RFC-005, RFC-026, RFC-042",
       "file": "docs/rfcs/046-institutional-learning-signals.md"
+    },
+    {
+      "id": "RFC-047",
+      "title": "Advisory Workspace Routing & Focus Snapshots",
+      "description": "This proposes a bounded working set for the advisory planner: for each case, a sealed record of which items the planner held in focus, which it set aside and why, and how full each category of material was against a fixed limit. Any advice produced from the working set must cite the record, so a reviewer can see what the planner considered and what it never looked at.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain; RFC-004, RFC-011, RFC-013",
+      "file": "docs/rfcs/047-advisory-workspace-routing.md"
+    },
+    {
+      "id": "RFC-048",
+      "title": "Proof Formation Signals & Phase Derivation",
+      "description": "This proposes a derived formation view of a case: a small set of measured signals — how much source material exists, how many contradictions are open, which approvals and redactions are outstanding — and a phase worked out from them by fixed rules, with the next step named. It advises only; it is not a completeness check and decides nothing.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain; RFC-018, RFC-023, RFC-032",
+      "file": "docs/rfcs/048-proof-formation-signals.md"
+    },
+    {
+      "id": "RFC-049",
+      "title": "Workflow Pressure Field & Flow Checks",
+      "description": "This proposes a pressure model for a case: each key object gets four measured pressures — contradiction, missing approvals, redaction drag, deadline — combined by published weights into indices for how stuck or unsettled the work is, with three checks for unsafe movement. The weights are policy, not physics, and the indices advise only.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain; RFC-009, RFC-026, RFC-027",
+      "file": "docs/rfcs/049-workflow-pressure-field.md"
+    },
+    {
+      "id": "RFC-050",
+      "title": "Advisory Simulation Quality Governance",
+      "description": "This proposes quality checks that any advisory simulation must pass before its output may be shown to a reviewer as ready: seven named checks, each a measured score against a set limit, with failures blocking and the weakest check named together with its repair. A blocked output stays visibly blocked wherever it is cited, and may not be relied on as an input.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-004, RFC-011; RFC-007, RFC-026, RFC-049",
+      "file": "docs/rfcs/050-advisory-simulation-quality.md"
+    },
+    {
+      "id": "RFC-051",
+      "title": "Advisory Synthesis Posture & Review-Ready Policy",
+      "description": "This proposes one posture verdict for the advisory layer, worked out in a fixed order from the workspace, formation, pressure and quality records: not ready for a stated reason, with the next human instruction, or ready for human review. Readiness is set by a signed policy and means only that a person may be asked to look at the advice — nothing more.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-047, RFC-048, RFC-049, RFC-050; RFC-004, RFC-011",
+      "file": "docs/rfcs/051-advisory-synthesis-posture.md"
     }
   ],
   "concepts": [
