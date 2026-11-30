@@ -403,6 +403,90 @@
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-009, RFC-015, RFC-019, RFC-025, RFC-026, RFC-030",
       "file": "docs/rfcs/031-abstraction-maturity-levels.md"
+    },
+    {
+      "id": "RFC-032",
+      "title": "ProofOS Binder: Working Packet & Completeness State",
+      "description": "This proposes one working packet per case that gathers documents, consent, drafts, approvals and checks as work proceeds. The packet always lists what a finished case requires and what is still missing, and it is sealed with a hash (a short code that changes if the contents change). The final record names the exact packet that was approved, so nothing can be swapped in afterwards.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain and Proof Packets; RFC-002, RFC-033",
+      "file": "docs/rfcs/032-proofos-binder-working-packet.md"
+    },
+    {
+      "id": "RFC-033",
+      "title": "Consent Scope Records & Revocation",
+      "description": "This proposes consent as a signed record with a defined scope: who agreed, who may receive material, for what purpose, which uses are forbidden, and when the agreement ends. Consent can be narrowed, expire, or be withdrawn. The release checks run against the record's exact terms, and withdrawal stops further sharing and triggers removal of anything displayed under it.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline gate; RFC-024, RFC-036",
+      "file": "docs/rfcs/033-consent-scope-records.md"
+    },
+    {
+      "id": "RFC-034",
+      "title": "Witness Attestations",
+      "description": "This proposes witness statements as signed records: a named person in a named role attests, about one exact record, that they observed an action, reviewed a source, saw private details removed, or checked a figure. A witness cannot attest to their own approval. Statements are uneditable, countable by outside checkers, and carry weight only as evidence — never as permission.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain; RFC-001, RFC-014",
+      "file": "docs/rfcs/034-witness-attestations.md"
+    },
+    {
+      "id": "RFC-035",
+      "title": "Correction by Supersession for Finalized Records",
+      "description": "This proposes that a finished record is never edited. A mistake is corrected by a new signed record that replaces the old one and states the reason, the scope of the change, and who corrected it. The old record stays readable and is marked as replaced. Checkers resolve the current version automatically and can walk the whole chain of corrections back to the original.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline signed chain; RFC-009, RFC-012, RFC-015",
+      "file": "docs/rfcs/035-correction-by-supersession.md"
+    },
+    {
+      "id": "RFC-036",
+      "title": "External Proof Availability Listings & Revocation",
+      "description": "This proposes a small public listing for each finished record: proof that it exists, its current state, and a few safe facts — never its contents. Listings are withdrawn when consent is revoked, a record is corrected or disputed, or a legal restriction applies, and the lookup says it was withdrawn. The wording a lookup may use is fixed, so it can report checks but never claim legal truth.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-010, RFC-018, RFC-025, RFC-033, RFC-035",
+      "file": "docs/rfcs/036-proof-availability-listings.md"
+    },
+    {
+      "id": "RFC-037",
+      "title": "Regulatory Mapping & Citation Bundles",
+      "description": "This proposes a map from each clause to the rules and authorities it touches, recorded as its own reviewable artefact. Every link carries its evidence and a confidence level. Unresolved points are recorded as open questions with a seriousness rating, never smoothed over. The map's sources are sealed into a bundle a reviewer can check, and a person must approve the map before it is relied on.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-011, RFC-014, RFC-017, RFC-034",
+      "file": "docs/rfcs/037-regulatory-mapping-citation-bundles.md"
+    },
+    {
+      "id": "RFC-038",
+      "title": "Workflow Definitions & Compiled Requirement Binding",
+      "description": "This proposes that the steps for each kind of case be written as a formal definition: stages in order, who may act, what they may never do, what the file must hold, and which checks must pass before release. Each definition is fixed in a standard form with a hash (a short code identifying that exact version), and every case records the version it followed, so handling can be checked against it.",
+      "tier": 3,
+      "tierLabel": "Tier 3 — specification only, do not build in core",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-004, RFC-015, RFC-023, RFC-028, RFC-032",
+      "file": "docs/rfcs/038-workflow-definitions.md"
     }
   ],
   "concepts": [

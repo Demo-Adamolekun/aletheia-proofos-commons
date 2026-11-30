@@ -74,6 +74,13 @@
           <li><a href="#rfc-029"><strong>RFC-029</strong> — Reference Scenarios &amp; Conformance Walkthroughs</a></li>
           <li><a href="#rfc-030"><strong>RFC-030</strong> — Graph-Level Aggregation &amp; Pattern Integrity Score</a></li>
           <li><a href="#rfc-031"><strong>RFC-031</strong> — Abstraction Maturity Levels &amp; Promotion Gates</a></li>
+          <li><a href="#rfc-032"><strong>RFC-032</strong> — ProofOS Binder: Working Packet &amp; Completeness State</a></li>
+          <li><a href="#rfc-033"><strong>RFC-033</strong> — Consent Scope Records &amp; Revocation</a></li>
+          <li><a href="#rfc-034"><strong>RFC-034</strong> — Witness Attestations</a></li>
+          <li><a href="#rfc-035"><strong>RFC-035</strong> — Correction by Supersession for Finalized Records</a></li>
+          <li><a href="#rfc-036"><strong>RFC-036</strong> — External Proof Availability Listings &amp; Revocation</a></li>
+          <li><a href="#rfc-037"><strong>RFC-037</strong> — Regulatory Mapping &amp; Citation Bundles</a></li>
+          <li><a href="#rfc-038"><strong>RFC-038</strong> — Workflow Definitions &amp; Compiled Requirement Binding</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -459,6 +466,90 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes four stages for how far an idea has got. M0 means named only. M1 means written down in full, not built. M2 means built and passing its tests. M3 means tested in real use with recorded results. Moving up or down a stage would need signed evidence, so a written idea could never be described as a working feature.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-032">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-032</span> — <span class="rfc-title">ProofOS Binder: Working Packet &amp; Completeness State</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes one working packet per case that gathers documents, consent, drafts, approvals and checks as work proceeds. The packet always lists what a finished case requires and what is still missing, and it is sealed with a hash (a short code that changes if the contents change). The final record names the exact packet that was approved, so nothing can be swapped in afterwards.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-033">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-033</span> — <span class="rfc-title">Consent Scope Records &amp; Revocation</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes consent as a signed record with a defined scope: who agreed, who may receive material, for what purpose, which uses are forbidden, and when the agreement ends. Consent can be narrowed, expire, or be withdrawn. The release checks run against the record's exact terms, and withdrawal stops further sharing and triggers removal of anything displayed under it.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-034">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-034</span> — <span class="rfc-title">Witness Attestations</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes witness statements as signed records: a named person in a named role attests, about one exact record, that they observed an action, reviewed a source, saw private details removed, or checked a figure. A witness cannot attest to their own approval. Statements are uneditable, countable by outside checkers, and carry weight only as evidence — never as permission.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-035">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-035</span> — <span class="rfc-title">Correction by Supersession for Finalized Records</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes that a finished record is never edited. A mistake is corrected by a new signed record that replaces the old one and states the reason, the scope of the change, and who corrected it. The old record stays readable and is marked as replaced. Checkers resolve the current version automatically and can walk the whole chain of corrections back to the original.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-036">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-036</span> — <span class="rfc-title">External Proof Availability Listings &amp; Revocation</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a small public listing for each finished record: proof that it exists, its current state, and a few safe facts — never its contents. Listings are withdrawn when consent is revoked, a record is corrected or disputed, or a legal restriction applies, and the lookup says it was withdrawn. The wording a lookup may use is fixed, so it can report checks but never claim legal truth.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-037">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-037</span> — <span class="rfc-title">Regulatory Mapping &amp; Citation Bundles</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a map from each clause to the rules and authorities it touches, recorded as its own reviewable artefact. Every link carries its evidence and a confidence level. Unresolved points are recorded as open questions with a seriousness rating, never smoothed over. The map's sources are sealed into a bundle a reviewer can check, and a person must approve the map before it is relied on.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-038">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-038</span> — <span class="rfc-title">Workflow Definitions &amp; Compiled Requirement Binding</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 3 — specification only, do not build in core</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes that the steps for each kind of case be written as a formal definition: stages in order, who may act, what they may never do, what the file must hold, and which checks must pass before release. Each definition is fixed in a standard form with a hash (a short code identifying that exact version), and every case records the version it followed, so handling can be checked against it.</p>
         </article>
     </div>
   </section>
