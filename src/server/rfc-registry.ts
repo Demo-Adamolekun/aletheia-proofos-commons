@@ -771,6 +771,30 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-032, RFC-011, RFC-033; baseline signed chain and gate",
       "file": "docs/rfcs/058-manual-path-degraded-mode.md"
+    },
+    {
+      "id": "RFC-059",
+      "title": "Delivery, Custody & Dispute Records",
+      "description": "Records for what happens after a release leaves the system: a delivery record bound to the export receipt, each custody hand-off, the recipient's acknowledgment, and every access to the delivered copy. If a recipient disputes delivery or the payload's integrity, the dispute and its human resolution are records too — and sending the same payload again is delivery, never a second release.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-010, RFC-036, RFC-035; baseline export receipt",
+      "file": "docs/rfcs/059-delivery-custody-dispute-records.md"
+    },
+    {
+      "id": "RFC-060",
+      "title": "Retention, Legal Hold & Deletion Governance",
+      "description": "How records end their life, governed like everything else in the system: a retention record for each case file stating how long raw material and proof records are kept, legal holds that freeze deletion while granting no release power, and a deletion decision that is itself a signed record. Deleting raw material never deletes the proof it existed — what remains still replays.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-033, RFC-035, RFC-036; baseline signed chain",
+      "file": "docs/rfcs/060-retention-legal-hold-deletion.md"
     }
   ],
   "concepts": [

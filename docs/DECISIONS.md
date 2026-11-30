@@ -1125,3 +1125,50 @@ Nothing in the registry generator or the endpoint was changed beyond
 regenerating the registry artifacts (`docs/rfcs/registry.json`,
 `src/server/rfc-registry.ts`) and the RFCs page (`site/rfcs.html`)
 from the new corpus, as every corpus round does.
+
+## ADR 033: RFC registry tests updated for the 60-RFC corpus (v22, 2026-11-29)
+
+### Status
+IMPLEMENTED (v22, 2026-11-29).
+
+### Context
+The thirteenth ChessmanOS review round grew the RFC corpus by design
+from 58 to 60 documents (RFC-059 and RFC-060, both from the record
+appendices of the InfraR&D / Aletheia Technical Constitution — the
+two lifecycle families, delivery after release and retention /
+deletion at end of life, that no earlier round had specified). The
+RFC registry tests in `tests/unit/rfc-registry.test.ts` and
+`tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
+exactly — total count, per-file order, and tier composition — so the
+corpus growth requires the paired test update in the same commit, as
+ADR 028 established for the 38-RFC corpus and ADR 029, ADR 030,
+ADR 031, and ADR 032 discharged for the 46-RFC, 51-RFC, 57-RFC, and
+58-RFC corpora. This project's rule is that a test is never weakened,
+skipped, or deleted to get a green run, and that when a test is
+changed the reason is recorded here.
+
+### Decision
+Update the two test files to assert the new true corpus with the same
+strictness as before — no assertion made dynamic, self-deriving, or
+looser, and no test skipped or removed:
+- Total corpus: exactly **60** RFCs (unit tests, both places that
+  assert the count; integration endpoint test).
+- Endpoint order check: last entry is now `RFC-060` at index 59
+  (was `RFC-058` at index 57).
+- Tier composition: exactly **30 Tier 1** (29 + RFC-060),
+  exactly **28 Tier 2** (27 + RFC-059), and the Tier 3 set is
+  unchanged at exactly **{RFC-008, RFC-038}** (the tier test is
+  renamed for the new counts).
+
+### Consequences
+The tests again pin the corpus exactly, so any future unrecorded
+addition, removal, re-tiering, or reordering of an RFC fails CI until
+the corpus change and this record are updated together — the same
+paired-update obligation ADR 028 stated, now discharged for the
+60-RFC corpus in the same commit that grows it.
+
+### Not done
+Nothing in the registry generator or the endpoint was changed beyond
+regenerating the registry artifacts (`docs/rfcs/registry.json`,
+`src/server/rfc-registry.ts`) and the RFCs page (`site/rfcs.html`)
+from the new corpus, as every corpus round does.
