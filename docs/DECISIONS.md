@@ -1033,3 +1033,48 @@ Nothing in the registry generator or the endpoint was changed beyond
 regenerating the registry artifacts (`docs/rfcs/registry.json`,
 `src/server/rfc-registry.ts`) and the RFCs page (`site/rfcs.html`)
 from the new corpus, as every corpus round does.
+
+## ADR 031: RFC registry tests updated for the 57-RFC corpus (v22, 2026-11-29)
+
+### Status
+IMPLEMENTED (v22, 2026-11-29).
+
+### Context
+The eleventh ChessmanOS review round grew the RFC corpus by design
+from 51 to 57 documents (RFC-052–RFC-057, from the InfraR&D Cloud /
+Kanon schema canon read together with a complete implementation dump
+of an Aletheia ProofOS monorepo). The RFC registry tests in
+`tests/unit/rfc-registry.test.ts` and
+`tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
+exactly — total count, per-file order, and tier composition — so the
+corpus growth requires the paired test update in the same commit, as
+ADR 028 established for the 38-RFC corpus and ADR 029 and ADR 030
+discharged for the 46-RFC and 51-RFC corpora. This project's rule is
+that a test is never weakened, skipped, or deleted to get a green
+run, and that when a test is changed the reason is recorded here.
+
+### Decision
+Update the two test files to assert the new true corpus with the same
+strictness as before — no assertion made dynamic, self-deriving, or
+looser, and no test skipped or removed:
+- Total corpus: exactly **57** RFCs (unit tests, both places that
+  assert the count; integration endpoint test).
+- Endpoint order check: last entry is now `RFC-057` at index 56
+  (was `RFC-051` at index 50).
+- Tier composition: exactly **28 Tier 1** (26 + RFC-052/054),
+  exactly **27 Tier 2** (23 + RFC-053/055/056/057), and the
+  Tier 3 set is unchanged at exactly **{RFC-008, RFC-038}** (the
+  tier test is renamed for the new counts).
+
+### Consequences
+The tests again pin the corpus exactly, so any future unrecorded
+addition, removal, re-tiering, or reordering of an RFC fails CI until
+the corpus change and this record are updated together — the same
+paired-update obligation ADR 028 stated, now discharged for the
+57-RFC corpus in the same commit that grows it.
+
+### Not done
+Nothing in the registry generator or the endpoint was changed beyond
+regenerating the registry artifacts (`docs/rfcs/registry.json`,
+`src/server/rfc-registry.ts`) and the RFCs page (`site/rfcs.html`)
+from the new corpus, as every corpus round does.

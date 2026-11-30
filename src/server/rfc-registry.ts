@@ -687,6 +687,78 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-047, RFC-048, RFC-049, RFC-050; RFC-004, RFC-011",
       "file": "docs/rfcs/051-advisory-synthesis-posture.md"
+    },
+    {
+      "id": "RFC-052",
+      "title": "Source Lineage Anchors & Extraction Provenance",
+      "description": "This proposes an anchor for every piece of text extracted from a source: the exact place it came from — page, lines, or character range — how it was extracted, by hand, machine, or both, and a fingerprint of the extracted words. Facts and claims cite anchors, so any statement can be traced to the words it rests on, and a source changed under an anchor shows as a mismatch.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "Baseline source capture; RFC-011, RFC-017, RFC-027",
+      "file": "docs/rfcs/052-source-lineage-anchors.md"
+    },
+    {
+      "id": "RFC-053",
+      "title": "Claim Burden of Support",
+      "description": "This proposes a stated burden for every claim in a case: the kinds of support it needs before release — source, authority, witness, timestamp — how many of each, and the consequence of falling short, a warning or a block. Attached support is tracked against the burden, and each claim shows its standing: met, partly met, not met, or overstated. Weak claims stop looking like strong ones.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-002, RFC-032, RFC-037; RFC-052",
+      "file": "docs/rfcs/053-claim-burden-of-support.md"
+    },
+    {
+      "id": "RFC-054",
+      "title": "Release Capabilities: Single-Use Authority Credentials",
+      "description": "This proposes a one-time pass for each consequential act — releasing, exporting, finalising a case record. The pass names the act, the case, the person, and its expiry; it is used once, can be cancelled, and can never be issued to a machine helper or software agent. Authority becomes specific and brief instead of general and permanent, and every pass is on the record.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-002, RFC-004, RFC-010, RFC-032",
+      "file": "docs/rfcs/054-release-capabilities.md"
+    },
+    {
+      "id": "RFC-055",
+      "title": "Clause Change Impact Simulation & Commit Gate",
+      "description": "This proposes a required rehearsal before a clause in a governed document is changed: using the map of how clauses depend on each other, the system lists which other clauses the change touches and how serious the disturbance looks. A change whose effects have not been worked out cannot enter the working record. Nobody edits blind; the wisdom of the change stays with people.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-014, RFC-007, RFC-017",
+      "file": "docs/rfcs/055-clause-impact-simulation.md"
+    },
+    {
+      "id": "RFC-056",
+      "title": "Matter Risk Mode: Heightened-Scrutiny State & Stabilisation",
+      "description": "This proposes a heightened-scrutiny mode for a case: a declared state, entered for recorded reasons when measured trouble signals accumulate — contradictions surging, sources failing, authority in dispute. In the mode, routine automation pauses, releases stop, and extra witnessing is required. The case leaves only when a person verifies stabilisation, on the record.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-020, RFC-021, RFC-042; RFC-052, RFC-054",
+      "file": "docs/rfcs/056-matter-risk-mode.md"
+    },
+    {
+      "id": "RFC-057",
+      "title": "Governed Institutional Memory Deltas",
+      "description": "This proposes that every change to what an institution remembers — templates, checklists, precedents, working patterns — be made as a formal delta: what changes, the case evidence behind it, who approved it, and how it rolls back. Learning machinery recommends; a delta is how a recommendation becomes a change, through a person, on the record, reversibly.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-046, RFC-028, RFC-005",
+      "file": "docs/rfcs/057-institutional-memory-deltas.md"
     }
   ],
   "concepts": [

@@ -94,6 +94,12 @@
           <li><a href="#rfc-049"><strong>RFC-049</strong> — Workflow Pressure Field &amp; Flow Checks</a></li>
           <li><a href="#rfc-050"><strong>RFC-050</strong> — Advisory Simulation Quality Governance</a></li>
           <li><a href="#rfc-051"><strong>RFC-051</strong> — Advisory Synthesis Posture &amp; Review-Ready Policy</a></li>
+          <li><a href="#rfc-052"><strong>RFC-052</strong> — Source Lineage Anchors &amp; Extraction Provenance</a></li>
+          <li><a href="#rfc-053"><strong>RFC-053</strong> — Claim Burden of Support</a></li>
+          <li><a href="#rfc-054"><strong>RFC-054</strong> — Release Capabilities: Single-Use Authority Credentials</a></li>
+          <li><a href="#rfc-055"><strong>RFC-055</strong> — Clause Change Impact Simulation &amp; Commit Gate</a></li>
+          <li><a href="#rfc-056"><strong>RFC-056</strong> — Matter Risk Mode: Heightened-Scrutiny State &amp; Stabilisation</a></li>
+          <li><a href="#rfc-057"><strong>RFC-057</strong> — Governed Institutional Memory Deltas</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -719,6 +725,78 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes one posture verdict for the advisory layer, worked out in a fixed order from the workspace, formation, pressure and quality records: not ready for a stated reason, with the next human instruction, or ready for human review. Readiness is set by a signed policy and means only that a person may be asked to look at the advice — nothing more.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-052">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-052</span> — <span class="rfc-title">Source Lineage Anchors &amp; Extraction Provenance</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes an anchor for every piece of text extracted from a source: the exact place it came from — page, lines, or character range — how it was extracted, by hand, machine, or both, and a fingerprint of the extracted words. Facts and claims cite anchors, so any statement can be traced to the words it rests on, and a source changed under an anchor shows as a mismatch.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-053">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-053</span> — <span class="rfc-title">Claim Burden of Support</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a stated burden for every claim in a case: the kinds of support it needs before release — source, authority, witness, timestamp — how many of each, and the consequence of falling short, a warning or a block. Attached support is tracked against the burden, and each claim shows its standing: met, partly met, not met, or overstated. Weak claims stop looking like strong ones.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-054">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-054</span> — <span class="rfc-title">Release Capabilities: Single-Use Authority Credentials</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 1 — build next</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a one-time pass for each consequential act — releasing, exporting, finalising a case record. The pass names the act, the case, the person, and its expiry; it is used once, can be cancelled, and can never be issued to a machine helper or software agent. Authority becomes specific and brief instead of general and permanent, and every pass is on the record.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-055">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-055</span> — <span class="rfc-title">Clause Change Impact Simulation &amp; Commit Gate</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a required rehearsal before a clause in a governed document is changed: using the map of how clauses depend on each other, the system lists which other clauses the change touches and how serious the disturbance looks. A change whose effects have not been worked out cannot enter the working record. Nobody edits blind; the wisdom of the change stays with people.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-056">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-056</span> — <span class="rfc-title">Matter Risk Mode: Heightened-Scrutiny State &amp; Stabilisation</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a heightened-scrutiny mode for a case: a declared state, entered for recorded reasons when measured trouble signals accumulate — contradictions surging, sources failing, authority in dispute. In the mode, routine automation pauses, releases stop, and extra witnessing is required. The case leaves only when a person verifies stabilisation, on the record.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-057">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-057</span> — <span class="rfc-title">Governed Institutional Memory Deltas</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes that every change to what an institution remembers — templates, checklists, precedents, working patterns — be made as a formal delta: what changes, the case evidence behind it, who approved it, and how it rolls back. Learning machinery recommends; a delta is how a recommendation becomes a change, through a person, on the record, reversibly.</p>
         </article>
     </div>
   </section>
