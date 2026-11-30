@@ -1,8 +1,9 @@
+modules = ["nodejs-22"]
 run = "bash deploy/replit-run.sh"
 
 [deployment]
 deploymentTarget = "vm"
-build = ["sh", "-c", "npm ci --no-audit --no-fund && npm run build"]
+build = ["sh", "-c", "npm ci --no-audit --no-fund --include=dev && npm run build"]
 run = ["sh", "-c", "bash deploy/replit-run.sh"]
 
 [[ports]]
