@@ -907,3 +907,44 @@ evidence-tamper 0 run via describe skip) instead of failing.
 
 ### Not done
 Not recorded at the time.
+
+## ADR 028: RFC registry tests updated for the 38-RFC corpus (v22, 2026-11-29)
+
+### Status
+IMPLEMENTED (v22, 2026-11-29).
+
+### Context
+The eighth ChessmanOS review round (commit `34196a33`) grew the RFC
+corpus by design from 31 to 38 documents (RFC-032–RFC-038). The RFC
+registry tests in `tests/unit/rfc-registry.test.ts` and
+`tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
+exactly — total count, per-file order, and tier composition — so they
+failed in CI runs #84 and #85 on the stale numbers: expected 31 RFCs,
+actual 38; expected 18 Tier 1, actual 22. The registry itself and the
+`GET /api/rfcs` endpoint were correct; only the tests' recorded corpus
+facts were stale. This project's rule is that a test is never weakened,
+skipped, or deleted to get a green run, and that when a test is changed
+the reason is recorded here.
+
+### Decision
+Update the two test files to assert the new true corpus with the same
+strictness as before — no assertion made dynamic, self-deriving, or
+looser, and no test skipped or removed:
+- Total corpus: exactly **38** RFCs (unit tests, both places that assert
+  the count; integration endpoint test).
+- Endpoint order check: last entry is now `RFC-038` at index 37
+  (was `RFC-031` at index 30).
+- Tier composition: exactly **22 Tier 1** (18 + RFC-032/033/034/035),
+  exactly **14 Tier 2** (12 + RFC-036/037), and the Tier 3 set is
+  exactly **{RFC-008, RFC-038}** (the tier test is renamed accordingly).
+
+### Consequences
+The tests again pin the corpus exactly, so any future unrecorded
+addition, removal, re-tiering, or reordering of an RFC fails CI until
+the corpus change and this record are updated together. Corpus growth
+in a future review round requires the same paired update: registry
+regeneration plus these assertions plus an ADR entry.
+
+### Not done
+Nothing in the registry generator, the registry artifacts, or the
+endpoint was changed — they already served the 38-RFC corpus correctly.

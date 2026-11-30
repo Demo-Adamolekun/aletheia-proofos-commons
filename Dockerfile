@@ -120,6 +120,17 @@ RUN groupadd --system aletheia \
 # Buffer"), fixed in 1.5.4+dfsg2-5+deb12u1. Pin it here, same exact-version
 # pattern as libpam. Applied but UNVERIFIED until a rebuilt image is
 # rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 2.
+# 2026-11-29 (CI fix round 8): CI runs #84/#85's Trivy step reported exactly
+# one fixable finding. A local Trivy v0.70.0 scan of this pinned base image
+# (same flags: CRITICAL,HIGH, --ignore-unfixed) reproduced six fixable
+# Debian rows — the four libpam rows and the libzstd1 row are already
+# cleared by the pins below/above, leaving exactly one: CVE-2026-85091,
+# zlib1g 1:1.2.13.dfsg-1 (HIGH, "zlib: Heap buffer overflow in gz_vacate()
+# allows arbitrary code execution"), fixed in 1:1.2.13.dfsg-1+deb12u1, now
+# published as a bookworm security update (packages.debian.org, [security]).
+# Pin it here, same exact-version pattern. Applied but UNVERIFIED until a
+# rebuilt image is rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md
+# addendum 3.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libpam0g=1.5.2-6+deb12u3 \
@@ -127,6 +138,7 @@ RUN apt-get update \
       libpam-modules-bin=1.5.2-6+deb12u3 \
       libpam-runtime=1.5.2-6+deb12u3 \
       libzstd1=1.5.4+dfsg2-5+deb12u1 \
+      zlib1g=1:1.2.13.dfsg-1+deb12u1 \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g npm@12.2.3
 COPY --from=build /app/package.json /app/package-lock.json ./
