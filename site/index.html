@@ -41,9 +41,11 @@
 
   <section id="demo">
     <h2>Demo &mdash; Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console</h2>
+    <p><strong><a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a></strong></p>
+    <p>Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. The live app is hosted on Replit as a Reserved VM and uses synthetic data only. It is a development build and is not production ready.</p>
     <video controls preload="metadata" src="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4" style="width:100%;max-width:880px;height:auto;display:block"></video>
     <p class="fineprint">Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console &mdash; the screen staff in regulated institutions work in, running on Aletheia ProofOS v22. This is an early, unfinished version, shown with made-up example cases only &mdash; no real people&rsquo;s information.</p>
-    <p><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Download the demo video (MP4, 9.66 MB)</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1">Release v22.0.1</a></p>
+    <p>Or watch the recording: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Download the demo video (MP4, 9.66 MB)</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1">Release v22.0.1</a></p>
   </section>
 
   <section id="what-it-is">
@@ -56,7 +58,7 @@
       <li><strong>PostgreSQL 16 is the system of record.</strong> There is no SQLite runtime path. The release gate runs on PostgreSQL with row-level security as defence-in-depth.</li>
     </ul>
     <p>It is built for small organizations that need to show their work: legal clinics, nonprofits, and public-interest teams that make decisions other people must be able to trust and re-check.</p>
-    <p class="fineprint">What it is not: it is not a certified system, not a hosted service, and not a substitute for legal advice. A verifier can establish that recorded statements are internally consistent and properly signed; it cannot establish that recorded statements are factually true, or that every consequential event was captured.</p>
+    <p class="fineprint">What it is not: it is not a certified system, not a production hosted service (the public console is a hosted development demo on Replit, using synthetic data only), and not a substitute for legal advice. A verifier can establish that recorded statements are internally consistent and properly signed; it cannot establish that recorded statements are factually true, or that every consequential event was captured.</p>
   </section>
 
   <section id="evidence">
@@ -149,6 +151,7 @@
         <li><strong>GitHub CI is green &mdash; three times.</strong> Run #31 (29 November 2026) was the first fully green run (10/10 jobs), run #37 (29 November 2026, ~41m07s) was the second, on the same head as the v22.0.0 tag, and run #52 (29 November 2026) was the third &mdash; the first fully green run of the 11-job workflow (11/11). Run #32 failed on a single multiprocess Integration test; the fix (commit 53d486d7, PG outbox post-claim throw stranding rows behind the 120s lease) was verified by run #37.</li>
         <li><strong>Human gates are pending:</strong> no independent penetration test, no human screen-reader audit, no separate human auth/crypto code review. Packs are ready; none has been run.</li>
         <li><strong>Playwright end-to-end tests have never run</strong> (no browsers in the validation environment). The demo runs on synthetic data only.</li>
+        <li><strong>Hosted demo:</strong> the application is hosted on Replit as a Reserved VM at <a href="https://aletheia-proofos-commons.replit.app">https://aletheia-proofos-commons.replit.app</a>. It is the development build, uses synthetic data only, and is not production ready.</li>
         <li><strong>Known limitations remain:</strong> file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends. TOTP secrets are stored unencrypted at rest. No real HSM, cloud KMS, or external TSA was used; production TSA tokens are reported as unsupported.</li>
       </ul>
       <p>What would have to happen before this could be considered ready for real use: <code>docker compose up</code> green on a normal host — CI green is now met (three times), and the Trivy gate has passed in CI — and the three human gates passed. None of that has happened yet.</p>
@@ -168,13 +171,14 @@
   <section id="links">
     <h2>Links</h2>
     <ul>
+      <li><a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a> &mdash; sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code> (synthetic data only)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository: Demo-Adamolekun/aletheia-proofos-commons</a></li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the readiness record</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this&rdquo; to &ldquo;I checked it myself&rdquo;</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (green: runs #31 and #37, 10/10, and #52, 11/11)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">License: Mozilla Public License 2.0</a></li>
     </ul>
-    <p class="fineprint">A live demo of the app is in progress and will run on synthetic data only. A link will appear here once it is live and verified.</p>
+    <p class="fineprint">The live app is hosted on Replit as a Reserved VM and runs on synthetic data only: <a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>.</p>
   </section>
 
 </main>

@@ -60,12 +60,12 @@
   </section>
 
   <section>
-    <h2>What a visitor can see: a guided demo narrative</h2>
-    <p>There is <strong>no hosted live demo</strong> of the application. Do not expect a link to a running service. What exists today, and what a pilot partner would walk through, is the following:</p>
+    <h2>What a visitor can see: the live demo and guided evidence</h2>
+    <p>The application is hosted as a live demo on Replit (Reserved VM): <a href="https://aletheia-proofos-commons.replit.app"><strong>Live demo &mdash; try the console</strong></a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It is a development build, uses synthetic data only, and is not production ready. What follows is what a visitor can inspect, and what a pilot partner would walk through:</p>
     <ol class="steps">
       <li>
-        <h3>The licensing-decision walkthrough (local demo)</h3>
-        <p>Run the demo locally from the repository following <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. It creates three fictional matters — a housing notice, a benefits reduction, and a professional licensing decision — all labelled synthetic, with fictional people (Jordan Example, Taylor Sample, Alexandra Fictional) and fictional contact details. A visitor sees the full path: a request comes in, an AI advisor recommends, a human approves under a policy, and the release produces a signed evidence package. The demo has been verified running locally (health check, login, matter listing); <code>docker compose up</code> has never run anywhere, and that is stated in the deployment guide.</p>
+        <h3>The hosted console and licensing-decision walkthrough</h3>
+        <p>Start with the <a href="https://aletheia-proofos-commons.replit.app">live demo</a>: sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It presents three fictional matters — a housing notice, a benefits reduction, and a professional licensing decision — all labelled synthetic, with fictional people (Jordan Example, Taylor Sample, Alexandra Fictional) and fictional contact details. A visitor sees the full path: a request comes in, an AI advisor recommends, a human approves under a policy, and the release produces a signed evidence package. The local route remains available from the repository following <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>; the deployment guide states the verification status of each route.</p>
       </li>
       <li>
         <h3>The Proof Explorer (on this site)</h3>
@@ -80,8 +80,8 @@
         <p>The <a href="sandbox.html">Accountability Sandbox</a> walks through four fictional scenarios — legal aid, nonprofit administration, university research, and public-interest technology — each showing the accountability problem, the authorization mechanism, and the verification evidence it would produce, with commands to run locally.</p>
       </li>
     </ol>
-    <p>A pilot partner would run the local demo themselves, with their own staff, on their own machines, using synthetic data only. The clinic provides the guide and the walkthrough; the partner provides the judgment about whether the mechanism fits their work.</p>
-    <p>In practice, that looks like this: your staff run the demo on a machine you control, work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail.</p>
+    <p>A pilot partner can start with the hosted demo and may also run the local demo themselves, with their own staff, on their own machines, using synthetic data only. The clinic provides the hosted synthetic-data demo, the guide, and the walkthrough; the partner provides the judgment about whether the mechanism fits their work.</p>
+    <p>In practice, that looks like this: your staff use the hosted demo or run the demo on a machine you control, work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail.</p>
     <p>See the <a href="pilot.html"><strong>Pilot program</strong></a> page for the program this framework governs — including a workflow-by-workflow mockup walkthrough of the AgentCounselor Console working a fictional administrative-review matter from intake to a replayable audit packet.</p>
   </section>
 
@@ -143,7 +143,7 @@
       <li><strong>Synthetic data only.</strong> Every pilot activity uses fictional data. No confidential client information is ever entered into the system, shared with the clinic, or used in any demonstration.</li>
       <li><strong>No fees.</strong> There is no charge to participate. The software is open source under MPL-2.0.</li>
       <li><strong>No replacement of existing systems.</strong> The pilot evaluates alongside the partner's current tools. Nothing is migrated, integrated, or switched off.</li>
-      <li><strong>No production deployment required.</strong> The pilot runs locally or in the partner's own test environment. There is no hosted service to connect to and no production deployment to approve.</li>
+      <li><strong>No production deployment required.</strong> The pilot can use the hosted synthetic-data demo on Replit, run locally, or run in the partner's own test environment. The hosted demo is not a production deployment, and no real system or real data is connected to it.</li>
       <li><strong>No endorsement before evaluation.</strong> Partners are not asked to endorse the project, the clinic, or the software at any point — before, during, or after the pilot. Any public statement is made only after the evaluation, only with explicit agreement, and only in wording the partner approves.</li>
       <li><strong>The partner owns their evaluation.</strong> The partner's verification report and findings are theirs. The clinic may publish findings only with the partner's agreement.</li>
       <li><strong>Withdrawal at any time.</strong> A partner may leave the pilot at any phase, for any reason, without explanation, and any of their material is removed from pilot publications on request.</li>
@@ -159,7 +159,7 @@
     <h3>What does it cost?</h3>
     <p>Nothing. Participation is free, and the software is open source under MPL-2.0. The partner's cost is staff time: roughly a few hours per phase for the staff involved, plus the time to run the local demo. The framework document gives per-phase time estimates.</p>
     <h3>How complex is it to run?</h3>
-    <p>The local demo needs Node.js 22.13+, PostgreSQL 16, and Python 3.11+ for the independent verifier, and follows <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. The verifiers alone need only Node.js or Python and run offline against a package file — no server or database. The clinic can walk a partner's technical staff through setup; no specialist cryptography knowledge is required to run the checks.</p>
+    <p>For the hosted demo, a browser is enough: use the <a href="https://aletheia-proofos-commons.replit.app">live demo</a> and the public demo sign-in above. The local demo needs Node.js 22.13+, PostgreSQL 16, and Python 3.11+ for the independent verifier, and follows <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. The verifiers alone need only Node.js or Python and run offline against a package file — no server or database. The clinic can walk a partner's technical staff through setup; no specialist cryptography knowledge is required to run the checks.</p>
     <h3>Who is legally responsible for decisions made during the pilot?</h3>
     <p>The partner remains responsible for its own decisions, as it is today. The software is a reference implementation, not a certified system and not a substitute for legal advice. Nothing in the pilot transfers responsibility for a decision to the clinic, to the software, or to an AI advisor — that is the point of the design: authorization stays with people. Partners should have their own counsel review participation, as they would for any evaluation.</p>
     <h3>How is our data protected?</h3>
