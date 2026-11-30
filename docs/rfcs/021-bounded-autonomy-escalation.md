@@ -15,7 +15,7 @@ This sets four levels for how much the system may do, set per kind of action. Le
 
 ### Source concept
 
-The later phases of the ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material), principally Phases 10–13, propose progressively autonomous operation: "autonomous decision orchestration" over live telemetry, Recursive Option Ranking with preemptive **Shadow Contracts**, automatic corrective interventions when deviation exceeds risk-entropy thresholds, dynamic allocation of Milestone Tokens to incentivise adoption, and a "fully autonomous, self-optimizing operational system" as the stated end state. This RFC takes that ambition seriously and replaces its mechanism: autonomy in a proof system is not a phase you arrive at, it is a set of scoped, signed, revocable exceptions to human decision-making — each one narrower than the rhetoric that proposed it.
+The later phases of the Santa Barbara Legal Clinic's proprietary ChessmanOS **SBLC Co-Pilot Deployment** document (the fourth body of source material), principally Phases 10–13, propose progressively autonomous operation: "autonomous decision orchestration" over live telemetry, Recursive Option Ranking with preemptive **Shadow Contracts**, automatic corrective interventions when deviation exceeds risk-entropy thresholds, dynamic allocation of Milestone Tokens to incentivise adoption, and a "fully autonomous, self-optimizing operational system" as the stated end state. This RFC takes that ambition seriously and replaces its mechanism: autonomy in a proof system is not a phase you arrive at, it is a set of scoped, signed, revocable exceptions to human decision-making — each one narrower than the rhetoric that proposed it.
 
 ### Problem
 

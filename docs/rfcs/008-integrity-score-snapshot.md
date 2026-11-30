@@ -15,7 +15,7 @@ This plan creates a signed score snapshot for an organisation, worked out regula
 
 ### Source concept
 
-ChessmanOS **Integrity-weighted Autonomous Org template** (voting weight from a rolling, proof-backed integrity score, with decay and a human board/regulator backstop), together with the **Integrity-Collateral Multiplier (ICM)**, **Integrity-Backed Liquidity (IBL)**, and the integrity-weighted exchange concept **ChessmanDEX** (these three are token schemes — ways of turning a trust score into tradable digital coins or credit), in which fees and priority are shaped by an integrity oracle score.
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Integrity-weighted Autonomous Org template** (voting weight from a rolling, proof-backed integrity score, with decay and a human board/regulator backstop), together with the **Integrity-Collateral Multiplier (ICM)**, **Integrity-Backed Liquidity (IBL)**, and the integrity-weighted exchange concept **ChessmanDEX** (these three are token schemes — ways of turning a trust score into tradable digital coins or credit), in which fees and priority are shaped by an integrity oracle score.
 
 ### Problem
 

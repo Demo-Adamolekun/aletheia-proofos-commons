@@ -15,7 +15,7 @@ Every claim about results must be written down in advance as a signed forecast t
 
 ### Source concept
 
-ChessmanOS **Predictive KPI (a key performance measure) × SCLF (stage helpers, one for each stage of work) matrix** in the Resolution Path Studio: outcomes are forecast per stage/function before action, then compared with realised results, so predicted and actual performance sit in one matrix.
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Predictive KPI (a key performance measure) × SCLF (stage helpers, one for each stage of work) matrix** in the Resolution Path Studio: outcomes are forecast per stage/function before action, then compared with realised results, so predicted and actual performance sit in one matrix.
 
 ### Problem
 

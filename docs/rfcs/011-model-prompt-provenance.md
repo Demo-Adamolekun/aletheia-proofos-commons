@@ -15,7 +15,7 @@ For every item made by AI that enters a case file, this plan requires a signed r
 
 ### Source concept
 
-The ChessmanOS **Prompt Lineage viewer**: prompt and model lineage with redacted inputs and a full audit trail, listed among the day-one enablers — every AI-assisted output traceable to the model that produced it, the prompt template that shaped it, and the inputs it was given, without exposing the private content of those inputs.
+The Santa Barbara Legal Clinic's proprietary ChessmanOS **Prompt Lineage viewer**: prompt and model lineage with redacted inputs and a full audit trail, listed among the day-one enablers — every AI-assisted output traceable to the model that produced it, the prompt template that shaped it, and the inputs it was given, without exposing the private content of those inputs.
 
 ### Problem
 

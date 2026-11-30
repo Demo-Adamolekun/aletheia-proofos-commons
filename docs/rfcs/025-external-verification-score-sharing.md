@@ -15,7 +15,7 @@ This proposes a way for outsiders to check proof records themselves, without see
 
 ### Source concept
 
-The fifth body of ChessmanOS source material proposes an outward face for the system: slides describing EdenBabel and the Integrity Graph as "proof oracles" that banks, reinsurers, and regulators can query, an "Integrity Market API" (§2.5) exposing scores, proof packets, and tokens to external partners, and `ScoreSharedWithPartner` as a first-class emitted event. This RFC adopts the defensible core — external parties being able to **verify** proofs without trusting the operator, and receiving **aggregate** snapshots under explicit control — and replaces the market framing with a verification-and-disclosure interface. The pricing, collateral, and yield uses proposed in the source remain excluded, as they have been since RFC-008.
+The fifth body of Santa Barbara Legal Clinic's proprietary ChessmanOS source material proposes an outward face for the system: slides describing EdenBabel and the Integrity Graph as "proof oracles" that banks, reinsurers, and regulators can query, an "Integrity Market API" (§2.5) exposing scores, proof packets, and tokens to external partners, and `ScoreSharedWithPartner` as a first-class emitted event. This RFC adopts the defensible core — external parties being able to **verify** proofs without trusting the operator, and receiving **aggregate** snapshots under explicit control — and replaces the market framing with a verification-and-disclosure interface. The pricing, collateral, and yield uses proposed in the source remain excluded, as they have been since RFC-008.
 
 ### Problem
 

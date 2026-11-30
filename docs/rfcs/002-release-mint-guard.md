@@ -15,7 +15,7 @@ This puts a guard in front of every release or export. The file is created and s
 
 ### Source concept
 
-ChessmanOS **Chronos–Kairos Attractor**: an action is permitted only when a statistical threshold and a full observation period and community consent coincide — no "mint" without statistical *and* social consent. The threshold metric is the source material's **EADR** (Evidence Adequacy / decision-readiness ratio), adopted here as the Evidence Adequacy Ratio.
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Chronos–Kairos Attractor**: an action is permitted only when a statistical threshold and a full observation period and community consent coincide — no "mint" without statistical *and* social consent. The threshold metric is the source material's **EADR** (Evidence Adequacy / decision-readiness ratio), adopted here as the Evidence Adequacy Ratio.
 
 ### Problem
 

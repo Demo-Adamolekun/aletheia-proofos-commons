@@ -15,7 +15,7 @@ This plan sets a one-page summary of a proof packet that has been checked. It sh
 
 ### Source concept
 
-The ChessmanOS **Proof Pack**: the one-page, procurement-grade deliverable of a pilot — executive summary, before/after KPI (key performance indicator — a headline measure of results) charts, canonical clause snapshot, constitution timeline, and an EADR (Evidence Adequacy Ratio — the share of claims that have been checked and passed) certificate — packaged so a decision-maker can act on it and an auditor can trace every figure in it.
+The Santa Barbara Legal Clinic's proprietary ChessmanOS **Proof Pack**: the one-page, procurement-grade deliverable of a pilot — executive summary, before/after KPI (key performance indicator — a headline measure of results) charts, canonical clause snapshot, constitution timeline, and an EADR (Evidence Adequacy Ratio — the share of claims that have been checked and passed) certificate — packaged so a decision-maker can act on it and an auditor can trace every figure in it.
 
 ### Problem
 

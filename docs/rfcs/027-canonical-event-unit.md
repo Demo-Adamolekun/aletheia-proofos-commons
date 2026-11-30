@@ -15,7 +15,7 @@ This proposes one standard form for every item that starts a piece of work. The 
 
 ### Source concept
 
-The sixth body of ChessmanOS source material: §5.1's core data objects, which define a **Cognitive Pattern Unit (CPU)** — the atomic object every loop begins from — with fields including eventId, scopeId, actorId, timestamps for the OODA stages, inputType, a text pointer, a dyadVector, a Fig State label (Unripe / Bruised / Ripe), Shadow Flags, severity, and witnesses. This RFC adopts the CPU as the canonical (the one standard form everyone must use) input unit of the whole series, fixes its schema against the RFCs that already touch input (RFC-020 ingestion, RFC-014 graph storage, RFC-023 loop progression), operationalises the Fig State label as an input-confidence band, and rejects the dyadVector field.
+The sixth body of Santa Barbara Legal Clinic's proprietary ChessmanOS source material: §5.1's core data objects, which define a **Cognitive Pattern Unit (CPU)** — the atomic object every loop begins from — with fields including eventId, scopeId, actorId, timestamps for the OODA stages, inputType, a text pointer, a dyadVector, a Fig State label (Unripe / Bruised / Ripe), Shadow Flags, severity, and witnesses. This RFC adopts the CPU as the canonical (the one standard form everyone must use) input unit of the whole series, fixes its schema against the RFCs that already touch input (RFC-020 ingestion, RFC-014 graph storage, RFC-023 loop progression), operationalises the Fig State label as an input-confidence band, and rejects the dyadVector field.
 
 ### Problem
 

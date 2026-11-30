@@ -15,7 +15,7 @@ This plan sets up a group of specialist computer advisers, in roles such as Risk
 
 ### Source concept
 
-The ChessmanOS **Multi Agent Check** (also presented as the AI Review Council): specialist agents — Risk, Legal, Ops — review a proposed Resolution Path, rank and critique it, and record their assessments, after which a human decision-maker secures an explicit **Commit/Execute** with an assigned owner, witnesses, and dates before anything proceeds.
+The Santa Barbara Legal Clinic's proprietary ChessmanOS **Multi Agent Check** (also presented as the AI Review Council): specialist agents — Risk, Legal, Ops — review a proposed Resolution Path, rank and critique it, and record their assessments, after which a human decision-maker secures an explicit **Commit/Execute** with an assigned owner, witnesses, and dates before anything proceeds.
 
 ### Problem
 

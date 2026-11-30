@@ -15,7 +15,7 @@ This splits service work into five separate job identities — Observe, Orient, 
 
 ### Source concept
 
-ChessmanOS **Stage Critical Lead Function (SCLF) CoPilots** (stage helpers, one focused on each stage of work): each phase of the OODA loop (a repeating Observe, Orient, Decide, Act cycle for handling work) is guarded by a purpose-built co-pilot scored only on the KPIs (key performance indicators — the measures used to judge results) it can actually move, with console reporting broken out by SCLF.
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Stage Critical Lead Function (SCLF) CoPilots** (stage helpers, one focused on each stage of work): each phase of the OODA loop (a repeating Observe, Orient, Decide, Act cycle for handling work) is guarded by a purpose-built co-pilot scored only on the KPIs (key performance indicators — the measures used to judge results) it can actually move, with console reporting broken out by SCLF.
 
 ### Problem
 

@@ -15,7 +15,7 @@ Before a pilot project starts, the team must write down and sign its plan, and l
 
 ### Source concept
 
-The ChessmanOS **Validation Playbook**: before a major intervention, publish a pre-analysis plan — define cohorts and sample sizes, set go/no-go thresholds per module, log all randomization seeds and trace IDs for reproducibility — so that product decisions are evaluated against criteria fixed in advance rather than criteria chosen after the results are known.
+The Santa Barbara Legal Clinic's proprietary ChessmanOS **Validation Playbook**: before a major intervention, publish a pre-analysis plan — define cohorts and sample sizes, set go/no-go thresholds per module, log all randomization seeds and trace IDs for reproducibility — so that product decisions are evaluated against criteria fixed in advance rather than criteria chosen after the results are known.
 
 ### Problem
 

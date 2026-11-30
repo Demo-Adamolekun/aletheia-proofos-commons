@@ -21,7 +21,7 @@ Sets one shared map for cases, people, rules and proof: nineteen item kinds, all
 
 ### Source concept
 
-The ChessmanOS **Integrity Graph Nodes Version 1** specification: a canonical node (one item in the map, such as a case or a clause) and relationship model so that the kernel services, the proof ledger, and the Console "can read and write the same living map" — first-class graph objects for policy, behaviour, people, structure, and proof, with versioned facts, lineage, tenant isolation, and sensitive fields scoped and redactable before any model sees them.
+The Santa Barbara Legal Clinic's proprietary ChessmanOS **Integrity Graph Nodes Version 1** specification: a canonical node (one item in the map, such as a case or a clause) and relationship model so that the kernel services, the proof ledger, and the Console "can read and write the same living map" — first-class graph objects for policy, behaviour, people, structure, and proof, with versioned facts, lineage, tenant isolation, and sensitive fields scoped and redactable before any model sees them.
 
 ### Problem
 

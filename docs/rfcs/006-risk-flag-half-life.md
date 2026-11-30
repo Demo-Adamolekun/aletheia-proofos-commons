@@ -15,7 +15,7 @@ This adds a risk flag: a signed note attached to a case, document, or claim, wit
 
 ### Source concept
 
-ChessmanOS **Shadow Flags** — unresolved risk markers raised during the decision loop, tracked until they clear — combined with **FigState** (labels for how ready a piece of evidence looks: Unripe / Ripe / Bruised), a confidence state attached to observations in the source material's Cognitive Pattern Unit schema. The source material also specifies a "Shadow Flag half-life" metric: the time by which half of raised flags have cleared, with a target reduction after the first Resolution Path.
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Shadow Flags** — unresolved risk markers raised during the decision loop, tracked until they clear — combined with **FigState** (labels for how ready a piece of evidence looks: Unripe / Ripe / Bruised), a confidence state attached to observations in the source material's Cognitive Pattern Unit schema. The source material also specifies a "Shadow Flag half-life" metric: the time by which half of raised flags have cleared, with a target reduction after the first Resolution Path.
 
 ### Problem
 

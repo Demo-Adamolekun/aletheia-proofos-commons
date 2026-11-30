@@ -15,7 +15,7 @@ This adds a signed decision record for a case, tied to its evidence packets. It 
 
 ### Source concept
 
-ChessmanOS **ResolutionPath** object (with `predictedMetricDeltas`, `riskBudget`, `acceptanceTests`, `approvers`, `dissenters`) combined with the ProofOS **ProofPacket** — the signed evidence package the baseline already produces.
+Santa Barbara Legal Clinic's proprietary ChessmanOS **ResolutionPath** object (with `predictedMetricDeltas`, `riskBudget`, `acceptanceTests`, `approvers`, `dissenters`) combined with the ProofOS **ProofPacket** — the signed evidence package the baseline already produces.
 
 ### Problem
 

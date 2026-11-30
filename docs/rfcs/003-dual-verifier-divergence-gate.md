@@ -15,7 +15,7 @@ This sets a clear rule when two independent checking programs disagree. For any 
 
 ### Source concept
 
-ChessmanOS **Phoenix Kernel Driver/Shadow dual AI**: two independent reasoners process the same input; when their outputs diverge beyond a threshold, or a risk threshold is crossed, a human **First-Principles Moderator** tiebreaks. (Source material also frames this as "Dual-Brain Safety": disagreement > ε (a small set limit on how much difference is allowed) escalates to a human.)
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Phoenix Kernel Driver/Shadow dual AI**: two independent reasoners process the same input; when their outputs diverge beyond a threshold, or a risk threshold is crossed, a human **First-Principles Moderator** tiebreaks. (Source material also frames this as "Dual-Brain Safety": disagreement > ε (a small set limit on how much difference is allowed) escalates to a human.)
 
 ### Problem
 

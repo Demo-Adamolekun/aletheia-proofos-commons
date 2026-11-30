@@ -21,7 +21,7 @@ Adds two advice-only tools. The first re-runs past decisions from the recorded f
 
 ### Source concept
 
-Two ChessmanOS anchors, simplified to what the baseline can honestly support: **Anastasis** — structural causal models and counterfactual simulation over historical records, back-tested against held-out periods — and the **PID control anchor** (God with Adam, Se↔Ti): detect the error between rule intent and action telemetry, and measure it over time. The replay half (re-running past decisions from their recorded facts) is adopted; the control half is adopted only as *measurement* — see Non-goals.
+Two anchors from Santa Barbara Legal Clinic's proprietary ChessmanOS, simplified to what the baseline can honestly support: **Anastasis** — structural causal models and counterfactual simulation over historical records, back-tested against held-out periods — and the **PID control anchor** (God with Adam, Se↔Ti): detect the error between rule intent and action telemetry, and measure it over time. The replay half (re-running past decisions from their recorded facts) is adopted; the control half is adopted only as *measurement* — see Non-goals.
 
 ### Problem
 

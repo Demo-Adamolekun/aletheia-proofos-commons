@@ -132,4 +132,4 @@ GET    /api/v1/shadow-review/{reviewId}                    -> 200 ShadowReviewPa
 
 ---
 
-Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.
+Part of the [Santa Barbara Legal Clinic's proprietary ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.

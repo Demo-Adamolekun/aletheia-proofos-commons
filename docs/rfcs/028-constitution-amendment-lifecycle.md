@@ -15,7 +15,7 @@ This proposes a step-by-step process for changing an institution's own rules. A 
 
 ### Source concept
 
-The sixth body of ChessmanOS source material: §5.1's **Constitution Entry** object (entryId, clauseId, version, changeReason, associatedResolutionId, changeDate) and §6's worked flows, in which a successful Resolution Path is "canonized" — written into the institution's constitution as a new clause version — and a failed one is rolled back under a rollback condition stored on the path itself, with dissent recorded at decision time. RFC-014 already defines clause supersession (a new versioned node with lineage, never an in-place edit) and RFC-023 defines the loop states including CANONIZED and ROLLED_BACK, but no RFC connects them into a lifecycle for the institution's own rules. This RFC does.
+The sixth body of Santa Barbara Legal Clinic's proprietary ChessmanOS source material: §5.1's **Constitution Entry** object (entryId, clauseId, version, changeReason, associatedResolutionId, changeDate) and §6's worked flows, in which a successful Resolution Path is "canonized" — written into the institution's constitution as a new clause version — and a failed one is rolled back under a rollback condition stored on the path itself, with dissent recorded at decision time. RFC-014 already defines clause supersession (a new versioned node with lineage, never an in-place edit) and RFC-023 defines the loop states including CANONIZED and ROLLED_BACK, but no RFC connects them into a lifecycle for the institution's own rules. This RFC does.
 
 ### Problem
 

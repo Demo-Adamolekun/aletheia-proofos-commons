@@ -1,6 +1,8 @@
-# Aletheia ProofOS Commons — ChessmanOS-Derived RFCs 001–038
+# Aletheia ProofOS Commons — Santa Barbara Legal Clinic's Proprietary ChessmanOS-Derived RFCs 001–038
 
 Built by Santa Barbara Legal Clinic
+
+**What ChessmanOS is — and is not.** ChessmanOS is Santa Barbara Legal Clinic's proprietary internal system and body of design material. It is not open source, and it is not included in this repository. What this repository contains is Aletheia ProofOS Commons (MPL-2.0) and, in this series, design documents derived from ChessmanOS concepts.
 
 - **Baseline:** Aletheia ProofOS Commons v22
 - **License:** MPL-2.0

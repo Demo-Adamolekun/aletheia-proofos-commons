@@ -15,7 +15,7 @@ When a document or other piece of evidence is later found to be faulty, this pla
 
 ### Source concept
 
-ChessmanOS **Integrity Graph**: a graph of claims and entities (in the source material: Self / Institution / Narrative / Capital nodes) in which influence and contradiction propagate between connected nodes, modelled with reaction–diffusion dynamics (propagation coefficients, decay, and charge-like accumulation of unresolved contradiction).
+Santa Barbara Legal Clinic's proprietary ChessmanOS **Integrity Graph**: a graph of claims and entities (in the source material: Self / Institution / Narrative / Capital nodes) in which influence and contradiction propagate between connected nodes, modelled with reaction–diffusion dynamics (propagation coefficients, decay, and charge-like accumulation of unresolved contradiction).
 
 ### Problem
 

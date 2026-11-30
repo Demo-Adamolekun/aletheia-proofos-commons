@@ -21,7 +21,7 @@ Publishes a signed, versioned list sorting every system task into two groups: on
 
 ### Source concept
 
-The Phoenix Kernel **model and tool policy** (§5.3 of the ChessmanOS Integrity Engine specification): large language models are used where flexible semantic reasoning is needed, retrieval and graph reasoning where determinism (always getting the same result from the same facts) and structural guarantees are essential — and a named set of functions "must remain deterministic, auditable, and explainable": risk threshold checks and gating, hit-or-miss evaluation against explicit legal or policy requirements, basic metric calculations, and flag triggering and decay logic.
+The Phoenix Kernel **model and tool policy** (§5.3 of the Santa Barbara Legal Clinic's proprietary ChessmanOS Integrity Engine specification): large language models are used where flexible semantic reasoning is needed, retrieval and graph reasoning where determinism (always getting the same result from the same facts) and structural guarantees are essential — and a named set of functions "must remain deterministic, auditable, and explainable": risk threshold checks and gating, hit-or-miss evaluation against explicit legal or policy requirements, basic metric calculations, and flag triggering and decay logic.
 
 ### Problem
 
