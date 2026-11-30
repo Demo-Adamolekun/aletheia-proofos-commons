@@ -103,6 +103,7 @@
           <li><a href="#rfc-058"><strong>RFC-058</strong> — Manual Path &amp; Degraded-Mode Operation</a></li>
           <li><a href="#rfc-059"><strong>RFC-059</strong> — Delivery, Custody &amp; Dispute Records</a></li>
           <li><a href="#rfc-060"><strong>RFC-060</strong> — Retention, Legal Hold &amp; Deletion Governance</a></li>
+          <li><a href="#rfc-061"><strong>RFC-061</strong> — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -836,6 +837,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">How records end their life, governed like everything else in the system: a retention record for each case file stating how long raw material and proof records are kept, legal holds that freeze deletion while granting no release power, and a deletion decision that is itself a signed record. Deleting raw material never deletes the proof it existed — what remains still replays.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-061">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-061</span> — <span class="rfc-title">Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes governing the advisory layer's own memory: pages holding a mutable summary of current understanding above an append-only, source-anchored history; resolver records governing how pages are found, merged, and aged; and retrieval snapshots that record exactly what an advisory run was shown — and must be rejected once stale.</p>
         </article>
     </div>
   </section>

@@ -795,6 +795,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-033, RFC-035, RFC-036; baseline signed chain",
       "file": "docs/rfcs/060-retention-legal-hold-deletion.md"
+    },
+    {
+      "id": "RFC-061",
+      "title": "Advisory Memory Pages, Resolvers & Retrieval Snapshots",
+      "description": "This proposes governing the advisory layer's own memory: pages holding a mutable summary of current understanding above an append-only, source-anchored history; resolver records governing how pages are found, merged, and aged; and retrieval snapshots that record exactly what an advisory run was shown — and must be rejected once stale.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-047, RFC-052, RFC-057; RFC-011, RFC-046",
+      "file": "docs/rfcs/061-advisory-memory-pages-retrieval-snapshots.md"
     }
   ],
   "concepts": [

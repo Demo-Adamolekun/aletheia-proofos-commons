@@ -26,9 +26,9 @@ test("GET /api/rfcs serves the generated registry with M1 discipline intact", as
     const res = await c.get("/api/rfcs");
     assert.equal(res.status, 200);
     const registry = res.body.registry;
-    assert.equal(registry.rfcs.length, 60);
+    assert.equal(registry.rfcs.length, 61);
     assert.equal(registry.rfcs[0].id, "RFC-001");
-    assert.equal(registry.rfcs[59].id, "RFC-060");
+    assert.equal(registry.rfcs[60].id, "RFC-061");
     for (const rfc of registry.rfcs) {
       assert.equal(rfc.maturity, "M1", `${rfc.id} served at M1`);
       assert.equal(rfc.maturityLabel, "M1 — Specified");
