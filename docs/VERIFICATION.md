@@ -104,6 +104,30 @@ gates (independent pen test, human screen-reader audit, separate
 human auth/crypto review) are also still open; see
 `docs/PRODUCTION_READINESS.md` Tier B and `docs/SECURITY_REVIEW_PACK.md`.
 
+## Capability status (summary, added 2026-11-30)
+
+This table summarises what the system does, in capability terms. It
+is a summary only: the Tier A gate above remains the readiness
+record, and nothing here changes a Tier A status, value, or verdict.
+
+The gate executes inside the actual release path. It does not accept
+caller-supplied authority flags. The system of record is
+PostgreSQL 16 and signing is Ed25519. The verifier recomputes
+relevant record bindings and policy decisions from a signed
+snapshot, using a separately trusted public key. This verifies
+consistency, not truth or real human identity.
+
+| Capability | Current status |
+|---|---|
+| Role-limited synthetic workflow (caseworker, reviewer, auditor roles; synthetic data only) | Implemented; tested — full suite on PostgreSQL; also running as the hosted demo (verified live 2026-11-30) |
+| Release denial and permitted release record | Implemented; tested — the gate executes in the actual release path and refuses without the required approval |
+| Ed25519 receipt and public-key verification | Implemented; tested — signed evidence packages (format v2), checked by two independent verifiers (JavaScript and Python) |
+| Event chain and policy replay | Implemented; tested within the stated trust model — verification establishes consistency, not truth or real human identity |
+| Browser console | Hosted and browser-verified 2026-11-30 (sign-in, matter listing, specifications view) at the public demo address; Playwright end-to-end tests have never run |
+| Permissioned testing of real AI behavior | Not implemented in v22 — no status claimed |
+| Production identity, selective disclosure, external key custody | Not implemented — file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends |
+| Organizational pilots; human independent security audit | Not yet completed — the pilot program is published and the invitation is open, but no partner is committed; the Tier B human gates (independent penetration test, human screen-reader audit, separate human auth/crypto review) have not been performed |
+
 ## 1. Environment limits (recorded exactly, 2026-11-27)
 
 > **Superseded in part:** the table below describes the phase agents'
