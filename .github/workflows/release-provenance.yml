@@ -12,7 +12,7 @@
 #
 # The attestation proves the archive was built by this workflow from
 # this repository at the tagged commit. It does NOT certify the
-# software: v22 remains Classification C, development-only.
+# software: v22 remains an early development version, development-only.
 
 name: Release provenance
 
