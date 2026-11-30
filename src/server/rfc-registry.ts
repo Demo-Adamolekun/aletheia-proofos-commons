@@ -759,6 +759,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-046, RFC-028, RFC-005",
       "file": "docs/rfcs/057-institutional-memory-deltas.md"
+    },
+    {
+      "id": "RFC-058",
+      "title": "Manual Path & Degraded-Mode Operation",
+      "description": "This proposes a governed manual path for when the advisory helpers are unavailable: a declaration of what is down and why, a per-case record of the human plan and the sources each hand-made item rests on, and a later reconciliation of what was done by hand. The approval gate, consent, and privacy checks apply as usual — working by hand changes who prepares the work, never who authorises it.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-032, RFC-011, RFC-033; baseline signed chain and gate",
+      "file": "docs/rfcs/058-manual-path-degraded-mode.md"
     }
   ],
   "concepts": [
