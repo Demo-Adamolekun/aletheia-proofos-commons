@@ -1267,3 +1267,86 @@ Nothing in the registry generator or the endpoint was changed beyond
 regenerating the registry artifacts (`docs/rfcs/registry.json`,
 `src/server/rfc-registry.ts`) and the RFCs page (`site/rfcs.html`)
 from the new corpus, as every corpus round does.
+
+## ADR 036: Public claims corrected to the PostgreSQL gate; self-score removed from README and site (v23 Phase 0, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 Phase 0, 2026-12-01). Documentation and public-surface
+change only; no code behaviour changed.
+
+### Context
+The v23 "10/10" directive's Phase 0 (finding F3) required checking the
+public claims against the code and removing the project's self-score
+from the README and the landing site. Three claims in the standing
+documents still described the pre-v21 SQLite design:
+
+- `docs/AUTHORIZATION.md` §2's diagram and §6 described evaluation and
+  state change as "one BEGIN IMMEDIATE transaction" serialized by
+  SQLite's write lock and the synchronous `node:sqlite` API, and §2's
+  table called `executions_require_permit` a "SQLite trigger".
+- `docs/THREAT_MODEL.md` T5 listed `BEGIN IMMEDIATE` as the race /
+  duplicate mitigation.
+
+The code says otherwise. The gate transaction is
+`runGateTransaction` in `src/server/db/postgres.ts`, which runs at
+SERIALIZABLE with retry on serialization failure (default isolation
+SERIALIZABLE is set in the same file), and the gate execution path is
+`src/server/proofspine/execution-pg.ts`. `executions_require_permit`
+is a PostgreSQL trigger (`migrations/pg/001_initial.sql`). Since the
+v21 full cutover (ADR 020, ADR 024) there is no SQLite gate: when the
+PostgreSQL gate is not attached, protected actions return 503
+(`src/server/context.ts`).
+
+The envelope question was checked at the same time. The v19 threat-model
+addendum says the plaintext `contents` row is still written;
+migration 007's header describes envelope mode replacing the plaintext
+row in production-shaped config. The code default is the addendum:
+`putContentAsync` (`src/server/domain/contents.ts`) writes the plaintext
+row unconditionally — it is the hash-addressed record the gate verifies —
+and the envelope row is an additional at-rest copy;
+`ALETHEIA_CONTENT_ENCRYPTION` defaults to "off"
+(`src/server/config.ts`) and governs the envelope copy, not the
+plaintext row. No document correction was needed on this point; the
+migration header is a historical record and is not rewritten.
+
+Separately, the README and the landing page carried the project's own
+weighted score (8.39) and the v21 comparison figure (7.53). A
+self-awarded score is not checkable by a reader in the way a CI run or
+a test count is, and it sat next to the dated evidence it should have
+pointed to.
+
+### Decision
+- Correct `docs/AUTHORIZATION.md` (diagram, §2 trigger row, §6 bullet —
+  the §6 bullet carries a dated v23 correction note) and
+  `docs/THREAT_MODEL.md` T5 to describe the SERIALIZABLE PostgreSQL
+  gate transaction. `docs/CRYPTOGRAPHY.md` and `docs/EVIDENCE_FORMAT.md`
+  were checked and needed no correction: neither describes the gate as
+  SQLite / `BEGIN IMMEDIATE` (CRYPTOGRAPHY.md already states there is
+  no SQLite runtime path; EVIDENCE_FORMAT.md's "envelope" is the
+  evidence-record envelope, not content encryption).
+- Remove the self-score from `README.md` (Status bullet and the
+  validation-section bullet) and from `site/index.html` (meta
+  description, the headline card, and the grid's aria-label). Replace
+  with dated, checkable facts: production CI fully green seven times,
+  most recently run #71 on 2026-11-29 (11/11 jobs); the current suite
+  record of 583 pass / 0 fail / 2 skipped out of 585 tests on
+  PostgreSQL; and the statement that no outside review (penetration
+  test, screen-reader audit, cryptography review) has been completed.
+- The score is NOT removed from `docs/VERIFICATION.md` or
+  `BUILD_VALIDATION.json`: the directive scoped the removal to the
+  README and the site, and those two files are the evidence record the
+  public text now points to.
+
+### Consequences
+Public text and the code now agree on the gate's transaction model, and
+the public surface cites checkable records instead of a self-grade.
+Anyone diffing the README against BUILD_VALIDATION.json will find the
+score gone from the former and retained in the latter — that is
+deliberate, and this ADR is the record of why.
+
+### Not done
+Migration 007's header still describes envelope mode as replacing the
+plaintext row; migrations are immutable history and were not edited.
+The envelope cutover itself (stop writing the plaintext row) remains
+an open engineering decision (see `docs/ROADMAP.md` R18), not a
+documentation fix.

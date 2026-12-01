@@ -25,7 +25,7 @@ POST /api/actions/:id/execute         (caseworker / reviewer)   ─┐
 POST /api/admin/actions/:id/execute   (administrator)           ─┼─▶ executeProtectedAction()
 scheduled job runner                  (requester = scheduler)   ─┘          │
                                                                             ▼
-                         ┌──────────── one BEGIN IMMEDIATE transaction, no await ────────────┐
+                         ┌──────────── one SERIALIZABLE PostgreSQL transaction ──────────────┐
                          │ 1. buildSnapshot(): read every input from the database             │
                          │ 2. decide(snapshot, policy): pure function                         │
                          │ 3. sign + persist ReleaseGateEvaluation (PERMIT or DENY)           │
@@ -47,7 +47,7 @@ Structural guarantees, each enforced and tested:
 |---|---|---|
 | Only `execution.ts` inserts executions or outbox rows | Code review rule, checked automatically | `architecture.test.ts` |
 | `executeProtectedAction` is reached only from routes and the job runner | Same | `architecture.test.ts` |
-| An execution row cannot exist without a PERMIT evaluation (phase `execute`, same action) | SQLite trigger `executions_require_permit` | `acceptance-attacks.test.ts` §10 |
+| An execution row cannot exist without a PERMIT evaluation (phase `execute`, same action) | PostgreSQL trigger `executions_require_permit` (`migrations/pg/001_initial.sql`) | `acceptance-attacks.test.ts` §10 |
 | An action becomes `executed` / `delivered` / `halted` / `failed` only with the matching execution or receipt | Triggers `actions_status_*` | §10 |
 | Evidence tables are append-only | `*_no_update` / `*_no_delete` triggers | §2, §8 |
 | Action content changes only in draft | Trigger `actions_content_frozen` | §5 |
@@ -130,11 +130,17 @@ see `docs/KNOWN_LIMITATIONS.md`.
 
 ## 6. Concurrency and the evaluation-to-execution interval
 
-- **Local state**: evaluation and state change happen in one `BEGIN IMMEDIATE` transaction with no
-  `await`. Across processes, SQLite's write lock serializes writers; within a process, the synchronous
-  `node:sqlite` API and the absence of `await` do. A revocation, policy activation or role change
-  either commits before the evaluation reads (and is seen) or waits until after the execution commits.
-  There is no unexamined interval for local state.
+- **Gate state**: evaluation and state change happen in one SERIALIZABLE PostgreSQL transaction
+  (`runGateTransaction` in `src/server/db/postgres.ts`; the gate execution path is
+  `src/server/proofspine/execution-pg.ts`). SERIALIZABLE isolation serializes writers across
+  processes: a transaction that conflicts aborts with a serialization failure and is retried
+  (up to 15 attempts) on fresh reads rather than deciding on stale ones. A revocation, policy
+  activation or role change either commits before the evaluation reads (and is seen) or takes
+  effect after the execution commits. There is no unexamined interval for gate state.
+  [v23 correction, 2026-12-01: this bullet previously described a SQLite `BEGIN IMMEDIATE`
+  transaction and a `node:sqlite` write lock. That was the pre-v21 design. Since the v21 full
+  cutover (ADR 020, ADR 024) there is no SQLite gate: when the PostgreSQL gate is not attached,
+  protected actions return 503.]
 - **Duplicates**: `executions.action_id` is UNIQUE, the gate checks for a prior execution, and
   `Idempotency-Key` replays return the original response. Tested with 25 simultaneous requests in one
   process and 20 split across two processes.

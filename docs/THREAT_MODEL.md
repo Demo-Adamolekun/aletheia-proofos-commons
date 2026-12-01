@@ -71,7 +71,7 @@ addendum above was corrected:
 | T2 | Forged approval: wrong person, wrong role, self-approval, a row inserted without the application | Identity from session only; role checked now; separation of duties; chain-attestation consistency check (not a boundary against database write access, see below) | §2, §4 |
 | T3 | Stale authority: expired, revoked, older revision, older policy | Approvals bound to revision, payload hash, policy version and expiry; revocations checked at evaluation and dispatch | §5, §6, §8, §11 |
 | T4 | Bypass through another route, admin route or job | Single execution function; DB triggers require a PERMIT evaluation; route sweep | §10, §11 |
-| T5 | Race conditions and duplicates | `BEGIN IMMEDIATE`, unique constraints, idempotency keys, dispatch re-check, leases | §12, `multiprocess.test.ts` |
+| T5 | Race conditions and duplicates | SERIALIZABLE PostgreSQL gate transactions (retry on serialization failure), unique constraints, idempotency keys, dispatch re-check, leases | §12, `multiprocess.test.ts` |
 | T6 | Sensitive data released by accident | Human redaction review bound to the payload hash; automated scan (common formats and look-alike characters, linear-time patterns) as a safety net; blocking categories | §7; `redaction-performance.test.ts` |
 | T7 | Policy loosened or tampered with | Admin-only, immutable versions, hard floors, integrity check, approvals bound to version | §8 |
 | T8 | Evidence altered after the fact | Ed25519 signatures, canonical hashing, hash chains, signed manifest, two independent verifiers | `evidence-tamper.test.ts` (18 modifications); `review-findings.test.ts` (ambiguous JSON, duplicated records, unsigned additions) |

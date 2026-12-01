@@ -12,7 +12,7 @@ It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/a
 
 How it's doing, in plain terms:
 
-- **Our own score: 8.39 out of 10.** We grade the project against our own checklist, kept in BUILD_VALIDATION.json. No outside body has certified it.
+- **Checked, not self-graded.** We no longer give the project a score of our own. What counts is what anyone can check: the automated pipeline record and the test results below, and the full record in BUILD_VALIDATION.json and docs/VERIFICATION.md. No outside body has certified it.
 - **Automated checks: passing.** Every change runs through a large battery of automated tests before it counts. That full battery has passed completely seven times, most recently on 29 November 2026 — including fixes for the problems earlier runs caught.
 - **How thoroughly it's tested: above the target we set.** We require tests to exercise at least 80% of the app's decision points. The automated checks confirm we're above that; measured on our own machines, it's 86.9%.
 - **Starting it the packaged way: partly proven.** The standard packaged setup runs automatically in our testing environment every time. The demonstration setup, and running the packaged setup on an ordinary computer, haven't been tried yet.
@@ -142,7 +142,7 @@ Everything below comes from BUILD_VALIDATION.json (29 November 2026) and docs/VE
 
 - **Where it stands:** an early development version — for pilot use with made-up example data only. Not approved for production.
 - **Automated test pipeline (GitHub):** fully green seven times — twice at 10 of 10 checks, five times at 11 of 11 (29 November 2026). Two runs that fell short along the way (#47 and #53), and the fixes for them, are recorded in docs/VERIFICATION.md.
-- **Our overall score:** 8.39 out of 10 across 11 areas; the previous version scored 7.53. This is our own grading framework, and no single area scored 10 out of 10.
+- **Outside reviews:** none completed yet. An independent penetration test, a screen-reader accessibility audit, and a cryptography review are all still pending. Until at least those are done, this stays a development build — see docs/VERIFICATION.md for what is verified and what is not.
 - **The full test run:** 583 of 585 tests pass, none fail, 2 are skipped — run on our own machines on 29 November 2026, after the latest fixes. The earlier baseline (27 November) was 573 of 574 passing, and the whole suite was also run 20 times in a row on 28 November and passed cleanly all 20 times.
 - **Deliberate-error testing:** we plant small errors in the code on purpose, to check the tests catch them. Full result: 55 planted errors, all 55 caught. One run caught 54 of 55 — the survivor turned out to be a timing quirk in the test itself, fixed since; the next run passed, and the checking script fails any run that doesn't catch them all.
 - **How much of the server code the tests exercise:** 95.15% of its lines and 85.11% of its decision points — above the 90% and 80% targets we set.

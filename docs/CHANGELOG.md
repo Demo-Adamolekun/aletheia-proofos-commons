@@ -12,6 +12,33 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
+## Unreleased — v23 Phase 0 (2026-12-01)
+
+Phase 0 of the v23 directive (license and public surface). File changes
+only; nothing here is a verified runtime result.
+
+- **F1 — license headers.** The seven `core/` modules and three
+  `verifier/python/` files that carried `SPDX-License-Identifier:
+  UNLICENSED` now carry MPL-2.0 plus the MPL-2.0 Exhibit A notice.
+  New `scripts/license-lint.mjs` (wired as `npm run lint:license` and
+  into `npm run lint`, hence into `npm run validate`) fails on a
+  stripped or non-MPL header in the tagged set. The other 220 source
+  files in scope carry no header at all — recorded as a known state,
+  not silently fixed.
+- **F3 — claims and self-score.** `docs/AUTHORIZATION.md` and
+  `docs/THREAT_MODEL.md` no longer describe the gate as a SQLite
+  `BEGIN IMMEDIATE` transaction; they describe the SERIALIZABLE
+  PostgreSQL gate transaction that the code runs (ADR 036). The
+  self-score (8.39, and the 7.53 comparison) is removed from
+  `README.md` and `site/index.html` and replaced with dated, checkable
+  facts (CI run #71, 2026-11-29; suite record 583/0/2 of 585;
+  outside reviews pending). The score remains in
+  `docs/VERIFICATION.md` and `BUILD_VALIDATION.json` by design.
+- **F2 — prepared, not executed.** A proposed removal list for
+  business material (pitch deck, prospect register, `docs/outreach/`,
+  fellowship briefs) was prepared for OWNER confirmation. Nothing was
+  deleted.
+
 ## v22.0.0 — released 2026-11-29 (GitHub release v22.0.0, tag v22.0.0 on commit 617aaa94; first published to GitHub 2026-11-28)
 
 **Status: v22 delivered as a development build 2026-11-27 (Classification C,
