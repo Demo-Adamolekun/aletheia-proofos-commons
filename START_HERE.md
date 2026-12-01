@@ -121,8 +121,6 @@ the v21 numbers is in [`docs/V21_FINAL_REPORT.md`](docs/V21_FINAL_REPORT.md).
 | `docs/LIMITATIONS.md` | Honest boundaries, including every v21 gap carried into v22 |
 | `docs/CHANGELOG.md` | What actually changed in v22 (only verified changes) |
 | `docs/ROADMAP.md` | 12-month fellowship research roadmap (aspirational vs guaranteed) |
-| `docs/FELLOWSHIP_BRIEF.md` | Short brief for the Mozilla Fellowship |
-| `docs/MOZILLA_FELLOWSHIP_TECHNICAL_BRIEF.md` | Full 10-point technical brief |
 | `docs/CONTRIBUTING.md` | How to contribute without breaking the verification story |
 | `docs/CODE_OF_CONDUCT.md` | Community standards |
 
