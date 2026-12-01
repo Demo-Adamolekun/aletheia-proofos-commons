@@ -20,6 +20,14 @@ How it's doing, in plain terms:
 
 The full evidence is in docs/VERIFICATION.md, and everything this build can't yet do is listed honestly in docs/LIMITATIONS.md.
 
+## What's open, what's not
+
+**Open — and staying open.** This repository is the open layer. The reference implementation and the 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
+
+**Proprietary — deliberately.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology — ChessmanOS — that is not part of this repository and is not open source. Product development there continues in private, alongside the public RFC process.
+
+**How the boundary is run.** New designs are staged privately first and published selectively, on our schedule. Invention disclosures for the proprietary work are documented in a dated internal register. What is public is what we have chosen to make a standard; what compounds as product value stays private. The commercial layer is how the open work sustains itself beyond grant funding.
+
 ## The problem
 
 Consequential decisions are usually recorded in the same system that made them — a database row, a log line, an email thread. That record is only as trustworthy as the system and the people running it. When the decision is challenged, the organisation can show *a* record, but it cannot show that the record is complete, that the approval was real, or that the evidence behind it has not changed since.
