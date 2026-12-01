@@ -35,25 +35,25 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 ```mermaid
 flowchart TD
-    ADV[Advisor — template or AI<br/>recommends only, advisoryOnly] --> ACT[Protected action]
+    ADV[Advisor<br/>template or AI<br/>recommends only<br/>(advisoryOnly)] --> ACT[Protected<br/>action]
     ACT --> DRAFT[draft]
-    DRAFT --> EP[evidence_pending]
-    EP --> EV[evaluation_pending]
-    EV --> GATE[Release gate — Proof Spine<br/>checks approvals, consent,<br/>redaction, policy]
+    DRAFT --> EP[evidence_<br/>pending]
+    EP --> EV[evaluation_<br/>pending]
+    EV --> GATE[Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy]
     GATE -- PERMIT --> AUTH[authorized]
-    GATE -- DENY --> DEN[denied — terminal]
+    GATE -- DENY --> DEN[denied<br/>terminal]
     AUTH --> EXG[executing]
     EXG --> EXD[executed]
     EXD --> REL[released]
-    REL --> VER[verified — terminal]
-    EV -.-> REV[revoked — terminal]
+    REL --> VER[verified<br/>terminal]
+    EV -.-> REV[revoked<br/>terminal]
     AUTH -.-> REV
-    EXG -.-> FAI[failed — terminal]
-    REL --> PKG[Signed evidence package<br/>bound to the signed revocation list]
-    REC[Five signed Proof Spine records<br/>ReleaseGateEvaluation · ExportReceipt<br/>ReplayVerification · MatterLedgerRecord<br/>VerificationManifest] -.-> PKG
-    PKG --> VJS[JavaScript verifier — offline]
-    PKG --> VPY[Python verifier — offline, independent]
-    VJS --> ANY[Anyone can verify<br/>no server needed]
+    EXG -.-> FAI[failed<br/>terminal]
+    REL --> PKG[Signed evidence<br/>package — bound to<br/>the signed<br/>revocation list]
+    REC[Five signed<br/>Proof Spine<br/>records] -.-> PKG
+    PKG --> VJS[JavaScript<br/>verifier<br/>offline]
+    PKG --> VPY[Python verifier<br/>offline,<br/>independent]
+    VJS --> ANY[Anyone can<br/>verify — no<br/>server needed]
     VPY --> ANY
 ```
 
