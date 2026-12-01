@@ -152,8 +152,27 @@ code,
 }
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem;
+}
+.brand-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+.brand-sub {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+.login-logo {
+  display: block;
+  width: 112px;
+  height: auto;
+  margin-bottom: 1rem;
 }
 .wordmark {
   font-family: var(--serif);

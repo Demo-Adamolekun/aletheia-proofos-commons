@@ -99,6 +99,7 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
   return (
     <main className="login" id="main" tabIndex={-1}>
       <div className="login-panel">
+        <img className="login-logo" src="/assets/sblc-logo.png" alt={t("app.logoAlt")} />
         <h1 className="wordmark">{t("app.name")}</h1>
         <p className="lede">{t("app.tagline")}</p>
         {notice ? <Notice notice={{ kind: "ok", text: notice }} /> : null}
@@ -153,7 +154,7 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
           <a href="#/demo">{t("login.demoLink")}</a>
         </p>
         <p className="fineprint">
-          {t("app.version")} · <LanguageSwitcher />
+          {t("app.poweredBy")} · <LanguageSwitcher />
         </p>
       </div>
     </main>
@@ -239,9 +240,13 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
   return (
     <header className="topbar">
       <div className="brand">
-        <a href="#/matters" className="wordmark">
-          {t("app.name")}
-        </a>
+        <img className="brand-logo" src="/assets/sblc-logo.png" alt={t("app.logoAlt")} />
+        <span className="brand-text">
+          <a href="#/matters" className="wordmark">
+            {t("app.name")}
+          </a>
+          <span className="brand-sub">{t("app.poweredBy")}</span>
+        </span>
         <span className="institution">{meta?.institution ?? ""}</span>
       </div>
       <nav aria-label={t("nav.main")}>
