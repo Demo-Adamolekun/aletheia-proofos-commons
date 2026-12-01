@@ -56,6 +56,12 @@ import { RFC_REGISTRY } from "./rfc-registry.js";
 
 export const VERSION = "17.0.0";
 
+/** The demo account the public demo seeds and the login page may name in
+ *  its demo hint (see GET /api/auth/demo-hint and cli.ts seed-demo). The
+ *  address is public by design; the password is never named here — it is
+ *  read from the deployment's environment at runtime. */
+const DEMO_HINT_EMAIL = "caseworker@demo.invalid";
+
 type Ctx = RequestContext & { user: SessionUser };
 const actor = (user: SessionUser) => ({ kind: "user" as const, userId: user.id });
 
@@ -202,6 +208,24 @@ export function buildRouter(): Router {
       if (!ctx.user) return { body: { user: null } };
       const { publicUser, csrfToken } = stripSession(ctx.user);
       return { body: { user: { ...publicUser, permissions: [...permissionsFor(ctx.user.roles)].sort() }, csrfToken } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/auth/demo-hint",
+    access: "public",
+    handler: () => ({}),
+    publicHandler: (ctx) => {
+      // Public-demo sign-in hint for the login page. The shared demo
+      // password is disclosed ONLY on a deployment that opted into demo
+      // seeding (ALETHEIA_ALLOW_DEMO_SEED=1) AND has the password in its
+      // environment (ALETHEIA_DEMO_PASSWORD): on the public demo both are
+      // public by design (synthetic data only, printed on the landing
+      // site). Every other deployment gets { demo: false } with no
+      // credential fields at all — the password is never hard-coded.
+      const { allowDemoSeed, demoPassword } = ctx.app.config;
+      if (!allowDemoSeed || !demoPassword) return { body: { demo: false } };
+      return { body: { demo: true, email: DEMO_HINT_EMAIL, password: demoPassword } };
     },
   });
   r.add({

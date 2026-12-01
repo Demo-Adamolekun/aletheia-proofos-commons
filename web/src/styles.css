@@ -426,6 +426,17 @@ button.danger-link {
   border-color: var(--seal);
   background: var(--seal-wash);
 }
+/* Public-demo sign-in hint: rendered on the login page only when the
+   deployment serves /api/auth/demo-hint with demo:true. Dashed outline so
+   it reads as a demo affordance, not a system notice. */
+.notice-demo {
+  border: 1px dashed var(--docket);
+  border-left: 4px solid var(--docket);
+  background: var(--docket-wash);
+}
+.notice-demo button {
+  margin-top: 0.25rem;
+}
 .status,
 .verdict {
   display: inline-block;

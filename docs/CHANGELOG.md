@@ -38,6 +38,16 @@ only; nothing here is a verified runtime result.
   business material (pitch deck, prospect register, `docs/outreach/`,
   fellowship briefs) was prepared for OWNER confirmation. Nothing was
   deleted.
+- **Public demo sign-in box (OWNER-approved, 2026-12-01).** The login
+  page now shows a "Public demo" box — the shared demo sign-in and a
+  one-click fill button — but only on a deployment that has opted into
+  demo seeding (`ALETHEIA_ALLOW_DEMO_SEED=1`) and carries the demo
+  password in its environment (`ALETHEIA_DEMO_PASSWORD`), served by the
+  new pre-auth `GET /api/auth/demo-hint`. Every other deployment gets
+  `{ demo: false }` and an unchanged login page; the password is read
+  from the environment at runtime and is never hard-coded. EN/ES
+  strings added; covered by `tests/integration/demo-hint.test.ts` and
+  `tests/e2e/demo-login-box.e2e.mjs`.
 
 ## v22.0.0 — released 2026-11-29 (GitHub release v22.0.0, tag v22.0.0 on commit 617aaa94; first published to GitHub 2026-11-28)
 

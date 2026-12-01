@@ -40,6 +40,23 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
   const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Public-demo sign-in hint: present only when the deployment itself says
+  // so via /api/auth/demo-hint (demo seeding on + demo password in the
+  // server environment). Any failure or a non-demo answer leaves the login
+  // page exactly as it was.
+  const [demoHint, setDemoHint] = useState<{ email: string; password: string } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    get<{ demo: boolean; email?: string; password?: string }>("/api/auth/demo-hint").then(
+      (hint) => {
+        if (!cancelled && hint.demo && hint.email && hint.password) setDemoHint({ email: hint.email, password: hint.password });
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setBusy(true);
@@ -85,6 +102,25 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
         <h1 className="wordmark">{t("app.name")}</h1>
         <p className="lede">{t("app.tagline")}</p>
         {notice ? <Notice notice={{ kind: "ok", text: notice }} /> : null}
+        {demoHint ? (
+          <div className="notice notice-demo">
+            <p>
+              <strong>{t("login.demoTitle")}</strong>
+            </p>
+            <p>{t("login.demoText", { email: demoHint.email, password: demoHint.password })}</p>
+            <p>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail(demoHint.email);
+                  setPassword(demoHint.password);
+                }}
+              >
+                {t("login.demoFill")}
+              </button>
+            </p>
+          </div>
+        ) : null}
         <form onSubmit={submit}>
           <Field label={t("login.email")} id="login-email">
             <input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />

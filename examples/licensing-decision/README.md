@@ -33,12 +33,14 @@ Passwords are printed by `seed-demo` and are never written down here.
 
 1. **Open the app → demo environment.** Go to `#/demo` and read the walkthrough,
    then open the matters list.
-2. **Create the matter.** Title: `SYNTHETIC: Professional licensing — accommodation decision`.
-   Client name: `Alexandra Fictional`. Category: `Licensing` (added in v22;
-   `aletheia seed-demo` now seeds this matter, so this step is only needed
-   on a deployment seeded before v22). Description: copy
-   `scenario.json` → `matter.description`. Tick **Mark as synthetic
-   demonstration data**.
+2. **Open the matter.** On the public demo the matter is pre-seeded: open
+   `SYNTHETIC: Professional licensing — accommodation decision` (reference
+   M-2026-841701) from the matters list. *Self-hosted fallback:* if your
+   deployment was seeded before v22, create it by hand — Title:
+   `SYNTHETIC: Professional licensing — accommodation decision`. Client
+   name: `Alexandra Fictional`. Category: `Licensing` (added in v22).
+   Description: copy `scenario.json` → `matter.description`. Tick **Mark
+   as synthetic demonstration data**.
 3. **Select the governance policy.** Open **Release policy** and read the rules
    for `send_client_notice`: 1 reviewer approval, redaction review required,
    no consent required, executor roles caseworker/reviewer. For
@@ -56,7 +58,10 @@ Passwords are printed by `seed-demo` and are never written down here.
 5. **Advisory recommendation.** On the **Work** tab, ask for a template
    suggestion. It is labelled "Template, not an AI model": advisory only,
    offline, no commercial AI. It cannot approve, authorize or release
-   anything. Use it as a draft.
+   anything. Use it as a draft. In a SolomonAI Pilot configuration, this
+   is the step where the live SolomonAI advisor (Anthropic-backed) drafts
+   the recommendation instead — under the same advisory-only boundary;
+   the public demo always uses the template advisor.
 6. **Review the procedural requirements.** Open the draft. The release gate
    lists every condition and its state: approvals 0 of 1, redaction review not
    done. The headline reads **"Not releasable yet."** Edit the draft into the
@@ -109,7 +114,10 @@ reasons, whatever their codes).
 - `seed-demo` seeds this matter in v22 (category `Licensing`); on a
   pre-v22 deployment it is created by hand from this file.
 - The template advisor has no licensing-specific text; its generic letter is
-  edited into the decision letter in step 6.
+  edited into the decision letter in step 6. (In a SolomonAI Pilot
+  configuration the live SolomonAI advisor (Anthropic-backed) drafts the
+  recommendation at step 5 instead, under the same advisory-only boundary;
+  the public demo always uses the template advisor.)
 - `seed-demo` refuses to run when `NODE_ENV=production` unless
   `ALETHEIA_ALLOW_DEMO_SEED=1` is set (v22, audit D15 guard); run it only
   on a demo deployment.

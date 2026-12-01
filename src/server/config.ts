@@ -62,6 +62,16 @@ export interface AppConfig {
       envelope-wrapped; when unset, secrets are stored as before (legacy). */
   readonly totpKekBase64: string | null;
   readonly totpKekFile: string | null;
+  // --- public demo sign-in hint -------------------------------------------
+  /** Demo seeding enabled for this deployment (ALETHEIA_ALLOW_DEMO_SEED=1,
+   *  the same flag the seed-demo CLI gate checks in cli.ts). Only a
+   *  disposable public-demo deployment sets it. */
+  readonly allowDemoSeed: boolean;
+  /** Shared public demo password (ALETHEIA_DEMO_PASSWORD), or null. The
+   *  login page may show it via GET /api/auth/demo-hint ONLY when
+   *  allowDemoSeed is also true: the password is public by design on the
+   *  demo deployment (synthetic data only) and secret everywhere else. */
+  readonly demoPassword: string | null;
   /** PostgreSQL connection string for the adapter tooling (V18-OPS-001). */
   readonly postgresUrl: string | null;
   readonly metricsEnabled: boolean;
@@ -187,6 +197,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     oidcRedirectUri: str(env, "ALETHEIA_OIDC_REDIRECT_URI"),
     webauthnRpId: env["ALETHEIA_WEBAUTHN_RP_ID"] ?? "localhost",
     webauthnOrigin: str(env, "ALETHEIA_WEBAUTHN_ORIGIN"),
+    allowDemoSeed: bool(env, "ALETHEIA_ALLOW_DEMO_SEED", false),
+    demoPassword: str(env, "ALETHEIA_DEMO_PASSWORD"),
     // v19 Workstream 5 (Interface / Ops)
     publicUrl: (env["ALETHEIA_PUBLIC_URL"] ?? `http://127.0.0.1:${int(env, "ALETHEIA_PORT", 8080, 0, 65535)}`).replace(/\/$/, ""),
     smtpHost: str(env, "ALETHEIA_SMTP_HOST"),
