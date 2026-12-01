@@ -1,4 +1,7 @@
-// SPDX-License-Identifier: UNLICENSED
+// SPDX-License-Identifier: MPL-2.0
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // Aletheia ProofOS v19 — RFC 9162-style signed Merkle transparency log (subset).
 //
 // Design (docs/CRYPTOGRAPHY.md §7, docs/EVIDENCE_FORMAT.md §11):
