@@ -84,6 +84,12 @@ await esbuild.build({
 copyFileSync(join(root, "web", "index.html"), join(web, "index.html"));
 copyFileSync(join(root, "web", "src", "styles.css"), join(web, "assets", "styles.css"));
 
+// Clinic logo shown on the sign-in screen and in the app header
+// (web/assets/ is the source-asset folder for files the bundle does not
+// process; the server serves everything under dist/web/).
+const logoSrc = join(root, "web", "assets", "sblc-logo.png");
+if (existsSync(logoSrc)) copyFileSync(logoSrc, join(web, "assets", "sblc-logo.png"));
+
 // The server decides static serving (and the 400-vs-404 behaviour for
 // malformed static paths) from the presence of dist/web/index.html.
 mustExist(join(web, "index.html"), "web app shell (dist/web/index.html)");
