@@ -35,25 +35,25 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 ```mermaid
 flowchart TD
-    ADV[Advisor<br/>template or AI<br/>recommends only<br/>(advisoryOnly)] --> ACT[Protected<br/>action]
-    ACT --> DRAFT[draft]
-    DRAFT --> EP[evidence_<br/>pending]
-    EP --> EV[evaluation_<br/>pending]
-    EV --> GATE[Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy]
-    GATE -- PERMIT --> AUTH[authorized]
-    GATE -- DENY --> DEN[denied<br/>terminal]
-    AUTH --> EXG[executing]
-    EXG --> EXD[executed]
-    EXD --> REL[released]
-    REL --> VER[verified<br/>terminal]
-    EV -.-> REV[revoked<br/>terminal]
+    ADV["Advisor<br/>template or AI<br/>recommends only<br/>(advisoryOnly)"] --> ACT["Protected<br/>action"]
+    ACT --> DRAFT["draft"]
+    DRAFT --> EP["evidence_<br/>pending"]
+    EP --> EV["evaluation_<br/>pending"]
+    EV --> GATE["Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy"]
+    GATE -- PERMIT --> AUTH["authorized"]
+    GATE -- DENY --> DEN["denied<br/>terminal"]
+    AUTH --> EXG["executing"]
+    EXG --> EXD["executed"]
+    EXD --> REL["released"]
+    REL --> VER["verified<br/>terminal"]
+    EV -.-> REV["revoked<br/>terminal"]
     AUTH -.-> REV
-    EXG -.-> FAI[failed<br/>terminal]
-    REL --> PKG[Signed evidence<br/>package — bound to<br/>the signed<br/>revocation list]
-    REC[Five signed<br/>Proof Spine<br/>records] -.-> PKG
-    PKG --> VJS[JavaScript<br/>verifier<br/>offline]
-    PKG --> VPY[Python verifier<br/>offline,<br/>independent]
-    VJS --> ANY[Anyone can<br/>verify — no<br/>server needed]
+    EXG -.-> FAI["failed<br/>terminal"]
+    REL --> PKG["Signed evidence<br/>package — bound to<br/>the signed<br/>revocation list"]
+    REC["Five signed<br/>Proof Spine<br/>records"] -.-> PKG
+    PKG --> VJS["JavaScript<br/>verifier<br/>offline"]
+    PKG --> VPY["Python verifier<br/>offline,<br/>independent"]
+    VJS --> ANY["Anyone can<br/>verify — no<br/>server needed"]
     VPY --> ANY
 ```
 
