@@ -23,4 +23,9 @@ grep '^KEY_SERVICE_' "$KS_DIR/ks.out" \
   | sed 's/host\.docker\.internal/127.0.0.1/' > "$KS_DIR/ks.env"
 set -a; . "$KS_DIR/ks.env"; set +a
 
+# F4 (v23 Phase 1): the demo routes signing through the key service above.
+# NODE_ENV=production activates the production guard: startup fails if any
+# signer is file-backed. No file signer is configured here.
+export NODE_ENV="${NODE_ENV:-production}"
+
 npm run start

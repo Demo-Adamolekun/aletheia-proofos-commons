@@ -12,6 +12,24 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
+## Unreleased — v23 Phase 1 (2026-12-01)
+
+- **F4 — key custody.** Signer seam extended: production guard at every
+  construction site (app startup, `signerFromConfig`, export-v2 log
+  default via `signerForKeyStore`); file keystore test-only; new real
+  `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
+  live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
+  config routes the demo through the key service with the production
+  guard active (no redeploy). ADR 037.
+- **F5 — root of trust.** Purpose-separated keys/domains (release /
+  checkpoint / keyset), root-signed keyset statements, both verifiers
+  accept `--root-fingerprint` + `--keyset` and reject uncertified keys
+  and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
+  root ceremony kit `docs/runbooks/root-ceremony.md` +
+  `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
+  `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
+  hardware-token ceremony pending. ADR 038.
+
 ## Unreleased — v23 Phase 0 (2026-12-01)
 
 Phase 0 of the v23 directive (license and public surface). File changes

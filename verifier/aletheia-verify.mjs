@@ -35,11 +35,15 @@ let allowEmbeddedKeys = false;
 let replay = true;
 let tsaRootFingerprint = null;
 let revocationListPath = null;
+let rootFingerprint = null;
+let keysetPath = null;
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--trusted-keys") trustedKeysPath = args[++i] ?? usage("--trusted-keys needs a file");
   else if (a === "--revocation-list") revocationListPath = args[++i] ?? usage("--revocation-list needs a file");
   else if (a === "--fingerprint") fingerprints.push(args[++i] ?? usage("--fingerprint needs a value"));
+  else if (a === "--root-fingerprint") rootFingerprint = args[++i] ?? usage("--root-fingerprint needs a hex value");
+  else if (a === "--keyset") keysetPath = args[++i] ?? usage("--keyset needs a file");
   else if (a === "--tsa-root-fingerprint") tsaRootFingerprint = args[++i] ?? usage("--tsa-root-fingerprint needs a hex value");
   else if (a === "--json") json = true;
   else if (a === "--allow-embedded-keys") allowEmbeddedKeys = true;
@@ -54,10 +58,12 @@ if (trustedKeysPath && fingerprints.length > 0) usage("use either --trusted-keys
 let packageBytes;
 let trustedKeys;
 let revocationList;
+let keysetStatement;
 try {
   packageBytes = readFileSync(packagePath);
   if (trustedKeysPath) trustedKeys = parseEvidenceJson(decodeEvidenceBytes(readFileSync(trustedKeysPath)));
   if (revocationListPath) revocationList = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revocationListPath)));
+  if (keysetPath) keysetStatement = parseEvidenceJson(decodeEvidenceBytes(readFileSync(keysetPath)));
 } catch (e) {
   usage(e instanceof Error ? e.message : String(e));
 }
@@ -75,7 +81,7 @@ try {
   process.exit(1);
 }
 
-const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}) });
+const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}) });
 
 if (json) {
   process.stdout.write(`${JSON.stringify({ ...report, limits: RESULT_LIMITS }, null, 2)}\n`);

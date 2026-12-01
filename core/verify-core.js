@@ -35,6 +35,39 @@ export const SECRET_ENVELOPE_FORMAT = "aletheia.totp-secret-envelope/v1";
 export const ENVELOPE_ENCRYPTION_FORMAT = "aletheia.envelope-encryption/v1";
 export const TRUSTED_KEYS_FORMAT = "aletheia.trusted-keys/v1";
 export const SIGNATURE_DOMAIN = "aletheia-proofos/v1/signature\n";
+// F5 (v23 Phase 1): purpose-separated domains + root-signed keysets.
+export const PURPOSE_DOMAINS = { release: "aletheia-proofos/v1/release\n", checkpoint: "aletheia-proofos/v1/checkpoint\n", keyset: "aletheia-proofos/v1/keyset\n" };
+export const KEYSET_FORMAT = "aletheia.keyset-statement/v1";
+/** @param {any} schema */
+export function purposeForSchema(schema) {
+  const s = String(schema ?? "");
+  if (s.includes("keyset") || s.includes("revocation")) return "keyset";
+  if (s.includes("transparency-sth") || s.includes("checkpoint")) return "checkpoint";
+  return "release";
+}
+/** @param {string} publicKeyB64u */
+export async function rootFingerprintFor(publicKeyB64u) { return sha256Hex(base64urlDecode(publicKeyB64u)); }
+/** @param {any} stmt @param {string} [pinnedRootFingerprint] */
+export async function loadKeysetStatement(stmt, pinnedRootFingerprint) {
+  const problems = []; const keys = new Map();
+  if (!isObj(stmt) || stmt.format !== KEYSET_FORMAT || !Array.isArray(stmt.entries) || !isObj(stmt.signature)) return { keys, problems: ["keyset statement malformed"] };
+  const fp = await rootFingerprintFor(stmt.rootPublicKey);
+  if (fp !== stmt.rootFingerprint) problems.push("keyset rootFingerprint does not match rootPublicKey");
+  if (pinnedRootFingerprint && String(pinnedRootFingerprint).toLowerCase() !== fp.toLowerCase()) problems.push("keyset root fingerprint does not match --root-fingerprint pin");
+  const payload = { schema: KEYSET_FORMAT, format: KEYSET_FORMAT, issuer: stmt.issuer, issuedAt: stmt.issuedAt, rootPublicKey: stmt.rootPublicKey, entries: stmt.entries };
+  try {
+    const msg = new TextEncoder().encode(PURPOSE_DOMAINS.keyset + canonicalize({ alg: "Ed25519", keyId: stmt.signature.keyId, payload, purpose: "keyset", signedAt: stmt.signature.signedAt }));
+    if (!(await ed25519Verify(stmt.rootPublicKey, stmt.signature.value, msg))) problems.push("keyset statement signature does not verify under the root key");
+  } catch { problems.push("keyset statement signature does not verify under the root key"); }
+  for (const e of stmt.entries) {
+    try { const raw = base64urlDecode(e.publicKey); const f = await sha256Hex(raw);
+      if (f !== e.fingerprint || e.keyId !== `ed25519:${f.slice(0,32)}`) throw new Error("entry mismatch");
+      keys.set(e.keyId, { keyId: e.keyId, alg: "Ed25519", publicKey: e.publicKey, fingerprint: e.fingerprint, status: e.status, validFrom: e.validFrom, validUntil: e.validUntil ?? null, purpose: e.purpose });
+    } catch { problems.push(`keyset entry ${e && e.keyId}: fingerprint/keyId mismatch`); }
+  }
+  return { keys, problems };
+}
+
 /** The package's top-level members, exactly (v1). */
 export const PACKAGE_MEMBERS = Object.freeze(["format", "notice", "manifest", "records", "contents", "embeddedKeyset"]);
 /** v2 adds eight optional top-level members; all other members are still forbidden. */
@@ -354,6 +387,9 @@ export async function verifyEnvelope(envelope, keys, revokedKeyIds) {
   if (sig.alg !== "Ed25519") return { ok: false, reason: "UNSUPPORTED_ALGORITHM" };
   const key = keys.get(sig.keyId);
   if (!key) return { ok: false, reason: "UNTRUSTED_OR_UNKNOWN_KEY" };
+  const expectedPurpose = purposeForSchema(envelope.payload && envelope.payload.schema);
+  if (sig.purpose && sig.purpose !== expectedPurpose) return { ok: false, reason: "KEY_PURPOSE_VIOLATION" };
+  if (key.purpose && key.purpose !== expectedPurpose) return { ok: false, reason: "KEY_PURPOSE_VIOLATION" };
   if (key.status === "revoked") return { ok: false, reason: "KEY_REVOKED" };
   if (revokedKeyIds && revokedKeyIds.has(sig.keyId)) return { ok: false, reason: "KEY_REVOKED_BY_LIST" };
   if (typeof sig.signedAt !== "string" || sig.signedAt < key.validFrom || (key.validUntil !== null && sig.signedAt > key.validUntil)) {
@@ -361,7 +397,9 @@ export async function verifyEnvelope(envelope, keys, revokedKeyIds) {
   }
   let message;
   try {
-    message = new TextEncoder().encode(SIGNATURE_DOMAIN + canonicalize({ alg: sig.alg, keyId: sig.keyId, payload: envelope.payload, signedAt: sig.signedAt }));
+    message = sig.purpose
+      ? new TextEncoder().encode((/** @type {any} */ (PURPOSE_DOMAINS))[sig.purpose] + canonicalize({ alg: sig.alg, keyId: sig.keyId, payload: envelope.payload, purpose: sig.purpose, signedAt: sig.signedAt }))
+      : new TextEncoder().encode(SIGNATURE_DOMAIN + canonicalize({ alg: sig.alg, keyId: sig.keyId, payload: envelope.payload, signedAt: sig.signedAt }));
   } catch {
     return { ok: false, reason: "NOT_CANONICALIZABLE" };
   }
@@ -394,7 +432,7 @@ async function eventHash(e) {
 /**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -426,7 +464,7 @@ export async function verifyPackage(pkg, options = {}) {
 
 /**
  * @param {any} pkg
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
  * @param {Report} r
  * @param {Record<string, any>} summary
  */
@@ -460,7 +498,9 @@ async function run(pkg, options, r, summary) {
     r.error("trust", "Use either a trusted-keys file or fingerprints, not both.");
     return;
   }
-  if (options.fingerprints && options.fingerprints.length > 0) {
+  if (options.keysetStatement || options.rootFingerprint) {
+    summary.trust = "root-keyset";
+  } else if (options.fingerprints && options.fingerprints.length > 0) {
     const pinned = new Set(options.fingerprints.map((f) => f.toLowerCase()));
     keyset = { ...pkg.embeddedKeyset, keys: (pkg.embeddedKeyset?.keys ?? []).filter((/** @type {any} */ k) => pinned.has(String(k.fingerprint).toLowerCase())) };
     summary.trust = "pinned-fingerprints";
@@ -478,13 +518,23 @@ async function run(pkg, options, r, summary) {
     r.error("trust", "No trusted keys supplied. Provide the institution's published trusted-keys file or a key fingerprint.");
     return;
   }
-  const { keys, problems } = await loadTrustedKeys(keyset);
-  for (const p of problems) r.error("trust.keys", p);
-  if (keys.size === 0) {
-    r.error("trust.keys", "no usable trusted keys");
-    return;
+  let keys;
+  if (options.keysetStatement || options.rootFingerprint) {
+    if (!options.keysetStatement) { r.error("trust.keyset", "a --root-fingerprint pin requires a root-signed keyset statement (--keyset)"); return; }
+    const ks = await loadKeysetStatement(options.keysetStatement, options.rootFingerprint);
+    for (const p of ks.problems) r.error("trust.keyset", p);
+    if (ks.problems.length > 0) return;
+    r.pass("trust.keyset", `root-signed keyset accepted (root ${String(options.keysetStatement.rootFingerprint).slice(0, 16)}…)`);
+    keys = ks.keys;
+    if (keys.size === 0) { r.error("trust.keys", "no usable root-certified keys"); return; }
+    r.pass("trust.keys", `${keys.size} root-certified key(s) loaded`);
+  } else {
+    const loaded = await loadTrustedKeys(keyset);
+    keys = loaded.keys;
+    for (const p of loaded.problems) r.error("trust.keys", p);
+    if (keys.size === 0) { r.error("trust.keys", "no usable trusted keys"); return; }
+    r.pass("trust.keys", `${keys.size} trusted key(s) loaded`);
   }
-  r.pass("trust.keys", `${keys.size} trusted key(s) loaded`);
 
   // 2b. Signed key revocation list (v22, D1). A v2 package embeds one and
   // the manifest commits to it via `revocationListHash` — SHA-256 of the

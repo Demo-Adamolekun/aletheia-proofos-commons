@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname, join } from "node:path";
 import { canonicalize } from "../../../core/canonical.js";
 import { consistencyProof, inclusionProof, merkleRoot, toHex, verifyConsistency, verifyInclusion } from "../../../core/merkle-log.js";
-import { SIGNATURE_DOMAIN } from "../crypto/signing.js";
+import { SIGNATURE_DOMAIN, domainForPurpose } from "../crypto/signing.js";
 import type { Signer } from "../crypto/signer.js";
 
 export const STH_SCHEMA = "aletheia.transparency-sth/v1";
@@ -26,7 +26,7 @@ export interface SignedTreeHead {
   treeSize: number;
   rootHash: string; // hex
   timestamp: string; // ISO-8601 UTC ms
-  signature: { alg: "Ed25519"; keyId: string; signedAt: string; value: string };
+  signature: { alg: "Ed25519"; keyId: string; signedAt: string; value: string; purpose?: string };
 }
 
 export interface TransparencyLogEntry {
@@ -72,9 +72,10 @@ export class TransparencyLog {
 
   private signSth(nowIso: string): SignedTreeHead {
     const payload: { schema: typeof STH_SCHEMA; treeSize: number; rootHash: string; timestamp: string } = { schema: STH_SCHEMA, treeSize: this.leaves.length, rootHash: this.rootHash(), timestamp: nowIso };
-    const message = new TextEncoder().encode(SIGNATURE_DOMAIN + canonicalize({ alg: "Ed25519", keyId: this.signer.activeKeyId, payload, signedAt: nowIso }));
+    // F5: tree heads are checkpoint-purpose signatures under the checkpoint domain.
+    const message = new TextEncoder().encode(domainForPurpose("checkpoint") + canonicalize({ alg: "Ed25519", keyId: this.signer.activeKeyId, payload, purpose: "checkpoint", signedAt: nowIso }));
     const { keyId, signature } = this.signer.sign(message);
-    const sth: SignedTreeHead = { ...payload, signature: { alg: "Ed25519", keyId, signedAt: nowIso, value: signature.toString("base64url") } };
+    const sth: SignedTreeHead = { ...payload, signature: { alg: "Ed25519", keyId, signedAt: nowIso, value: signature.toString("base64url"), purpose: "checkpoint" } };
     this.sthHistory.push(sth);
     return sth;
   }
@@ -106,7 +107,9 @@ export class TransparencyLog {
 export function verifySignedTreeHead(sth: SignedTreeHead, publicKeyB64u: string): boolean {
   try {
     const payload = { schema: sth.schema, treeSize: sth.treeSize, rootHash: sth.rootHash, timestamp: sth.timestamp };
-    const message = new TextEncoder().encode(SIGNATURE_DOMAIN + canonicalize({ alg: "Ed25519", keyId: sth.signature.keyId, payload, signedAt: sth.signature.signedAt }));
+    const message = sth.signature.purpose === "checkpoint"
+      ? new TextEncoder().encode(domainForPurpose("checkpoint") + canonicalize({ alg: "Ed25519", keyId: sth.signature.keyId, payload, purpose: "checkpoint", signedAt: sth.signature.signedAt }))
+      : new TextEncoder().encode(SIGNATURE_DOMAIN + canonicalize({ alg: "Ed25519", keyId: sth.signature.keyId, payload, signedAt: sth.signature.signedAt }));
     const key = createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x: publicKeyB64u }, format: "jwk" });
     return edVerify(null, message, key, Buffer.from(sth.signature.value, "base64url"));
   } catch {

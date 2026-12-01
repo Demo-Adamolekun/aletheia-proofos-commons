@@ -13,12 +13,28 @@ import { sha256Hex } from "./hash.js";
 import { publicKeyFromRaw, type KeyMetadata, type KeyStore } from "./keystore.js";
 
 export const SIGNATURE_DOMAIN = "aletheia-proofos/v1/signature\n";
+// F5 (v23 Phase 1): purpose-separated domains. v1/v2 packages use the legacy
+// domain above and are grandfathered. New purpose-bound signatures carry
+// signature.purpose and are signed under the per-purpose domain.
+export type KeyPurpose = "release" | "checkpoint" | "keyset";
+export const PURPOSE_DOMAINS: Record<KeyPurpose, string> = {
+  release: "aletheia-proofos/v1/release\n",
+  checkpoint: "aletheia-proofos/v1/checkpoint\n",
+  keyset: "aletheia-proofos/v1/keyset\n",
+};
+export function purposeForSchema(schema: string): KeyPurpose {
+  if (schema.includes("keyset") || schema.includes("revocation")) return "keyset";
+  if (schema.includes("transparency-sth") || schema.includes("checkpoint")) return "checkpoint";
+  return "release";
+}
+export function domainForPurpose(purpose: KeyPurpose): string { return PURPOSE_DOMAINS[purpose]; }
 
 export interface Signature {
   alg: "Ed25519";
   keyId: string;
   signedAt: string;
   value: string; // base64url
+  purpose?: KeyPurpose;
 }
 
 export interface Envelope<T> {
@@ -28,6 +44,16 @@ export interface Envelope<T> {
 
 export function signingInput(payload: unknown, alg: string, keyId: string, signedAt: string): Uint8Array {
   return new TextEncoder().encode(SIGNATURE_DOMAIN + canonicalize({ alg, keyId, payload, signedAt }));
+}
+export function signingInputForPurpose(payload: unknown, alg: string, keyId: string, signedAt: string, purpose: KeyPurpose): Uint8Array {
+  return new TextEncoder().encode(domainForPurpose(purpose) + canonicalize({ alg, keyId, payload, purpose, signedAt }));
+}
+export interface SignerLike { sign(message: Uint8Array): { keyId: string; signature: Buffer }; readonly activeKeyId: string; }
+export function signPayloadForPurpose<T extends { schema: string }>(signer: SignerLike, payload: T, signedAt: string, purpose: KeyPurpose = purposeForSchema(payload.schema)): Envelope<T> {
+  const keyId = signer.activeKeyId;
+  const { keyId: usedKeyId, signature } = signer.sign(signingInputForPurpose(payload, "Ed25519", keyId, signedAt, purpose));
+  if (usedKeyId !== keyId) throw new Error("signing key changed during signing; retry");
+  return { payload, signature: { alg: "Ed25519", keyId, signedAt, value: signature.toString("base64url"), purpose } };
 }
 
 export function signPayload<T extends { schema: string }>(keystore: KeyStore, payload: T, signedAt: string): Envelope<T> {
@@ -91,13 +117,17 @@ export function verifyEnvelope(
   }
   const key = keys.find((k) => k.keyId === sig.keyId);
   if (!key) return { valid: false, reason: "UNKNOWN_KEY" };
+  const expectedPurpose = purposeForSchema(payload.schema);
+  if (sig.purpose && sig.purpose !== expectedPurpose) return { valid: false, reason: "KEY_PURPOSE_VIOLATION" };
+  const keyPurpose = (key as unknown as { purpose?: string }).purpose;
+  if (keyPurpose && keyPurpose !== expectedPurpose) return { valid: false, reason: "KEY_PURPOSE_VIOLATION" };
   if (key.status === "revoked") return { valid: false, reason: "KEY_REVOKED" };
   if (sig.signedAt < key.validFrom || (key.validUntil !== null && sig.signedAt > key.validUntil)) {
     return { valid: false, reason: "SIGNED_OUTSIDE_KEY_VALIDITY" };
   }
   const ok = edVerify(
     null,
-    signingInput(envelope.payload, sig.alg, sig.keyId, sig.signedAt),
+    sig.purpose ? signingInputForPurpose(envelope.payload, sig.alg, sig.keyId, sig.signedAt, sig.purpose) : signingInput(envelope.payload, sig.alg, sig.keyId, sig.signedAt),
     publicKeyFromRaw(key.publicKey),
     Buffer.from(sig.value, "base64url"),
   );

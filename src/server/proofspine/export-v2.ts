@@ -15,6 +15,8 @@
 //   * saltedCommitments: per-item salted commitments for redacted/short-text
 //     items (see src/server/crypto/commitments.ts).
 //
+// F4: the default transparency-log signer is built through the signer seam
+// (signerForKeyStore), which refuses a file-backed signer in production.
 // This module upgrades an already-built v1 package; the v1 builder
 // (./export.ts) is untouched. The upgrade is async because timestamping is a
 // network call. buildEvidencePackageV2() is the server entry point: it builds
@@ -24,7 +26,7 @@ import { canonicalize } from "../../../core/canonical.js";
 import type { AppContext } from "../context.js";
 import { envelopeHash, signPayload } from "../crypto/signing.js";
 import type { KeyStore } from "../crypto/keystore.js";
-import { FileKeyStoreSigner } from "../crypto/signer.js";
+import { signerForKeyStore } from "../crypto/signer.js";
 import { TsaClient, cmsTimestampTokenRecord, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
 import { listEventsAsync, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
 import { buildEvidencePackageAsync, type EvidencePackage } from "./export.js";
@@ -148,7 +150,7 @@ export async function buildEvidencePackageV2(
     const row = await app.store.get<{ envelope_json: string }>("SELECT envelope_json FROM event_attestations WHERE scope = ? AND seq = ?", SYSTEM_SCOPE, e.seq);
     if (row) attestations[`${e.seq}`] = JSON.parse(row.envelope_json) as Envelope<Record<string, unknown>>;
   }
-  const log = opts.transparencyLog ?? new TransparencyLog(`${app.config.dataDir}/transparency-log.json`, new FileKeyStoreSigner(app.keystore));
+  const log = opts.transparencyLog ?? new TransparencyLog(`${app.config.dataDir}/transparency-log.json`, signerForKeyStore(app.keystore));
   const v2 = await upgradeToV2(pkg, {
     keystore: app.keystore,
     transparencyLog: log,

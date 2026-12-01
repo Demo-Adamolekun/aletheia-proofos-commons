@@ -1350,3 +1350,77 @@ plaintext row; migrations are immutable history and were not edited.
 The envelope cutover itself (stop writing the plaintext row) remains
 an open engineering decision (see `docs/ROADMAP.md` R18), not a
 documentation fix.
+
+## ADR 037: All signing through the signer seam; file keystore test-only in production (v23 Phase 1, F4, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 Phase 1, 2026-12-01), except the live AWS test, which is
+blocked on the OWNER's AWS account (no AWS credentials exist in this
+environment; the adapter is stub-tested only).
+
+### Context
+F4 confirmed: `src/server/app.ts` opened a file KeyStore directly, and
+`export-v2.ts` defaulted the transparency log to `FileKeyStoreSigner`
+(backend `file-dev-fallback`). The production guard existed only in
+`signerFromConfig`. `CloudKmsSigner` was a generic HTTP shim to a mock.
+
+### Decision
+- Every signer construction goes through the seam in
+  `src/server/crypto/signer.ts`: `signerFromConfig`, the new
+  `signerForKeyStore` (used by export-v2's default log), and the app-startup
+  guard in `app.ts` all call `assertSignerAllowedInProduction`, which
+  refuses any file-backed signer when `NODE_ENV=production`. The file
+  keystore is test-only.
+- A real AWS KMS Ed25519 adapter, `AwsKmsEd25519Signer`, implements the KMS
+  Sign API (`ED25519_SHA_512`, `MessageType: RAW`, key spec
+  `ECC_NIST_EDWARDS25519`) with SigV4 signing from the standard AWS
+  environment credentials, behind the same seam. It is tested against a
+  local stub HTTP endpoint only.
+- The PKCS#11 key service remains the demo backend (SoftHSM), labelled
+  demo-only in `docs/KEYS.md`. `deploy/replit-run.sh` (configuration only,
+  no redeploy) starts the key service before the app and exports
+  `NODE_ENV=production`, so the guard is active in the demo configuration.
+
+### Consequences
+Production startup fails with any file signer at each construction site
+(tested). Residual, stated plainly: the synchronous in-process record
+signers (`signPayload` in records/ledger/export) still accept a
+KeyStore-shaped signer object — they now receive it only via the guarded
+startup path, and the async key-service path remains the production route
+for event attestations. Moving those sync call sites to async remote
+signing is follow-up work, not claimed here.
+
+## ADR 038: Purpose-separated keys under an offline root (v23 Phase 1, F5, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 Phase 1, 2026-12-01). **No real root key exists yet:**
+the OWNER's hardware-token ceremony (docs/runbooks/root-ceremony.md) is
+pending. All roots in tests are generated at test time and labelled
+test-only.
+
+### Decision
+- Three purposes, three signature domains: `release`
+  (`aletheia-proofos/v1/release\n`), `checkpoint`
+  (`aletheia-proofos/v1/checkpoint\n`), `keyset`
+  (`aletheia-proofos/v1/keyset\n`). Purpose-bound signatures carry
+  `signature.purpose`. The v1/v2 single domain
+  (`aletheia-proofos/v1/signature\n`) is grandfathered: v1/v2 packages
+  keep verifying via `--trusted-keys`, with warnings.
+- The offline root signs only keyset statements
+  (`aletheia.keyset-statement/v1`: which keys, for what purpose, from
+  when) and revocation statements. Custody is a hardware token with a
+  second token cloned at the same ceremony and stored separately
+  (OWNER decision, 2026-12-01); the design allows a later upgrade to
+  2-of-3 when real trustees exist.
+- Both verifiers (`core/verify-core.js`, `verifier/python/aletheia_verify.py`,
+  changed together) accept `--root-fingerprint` + `--keyset` and validate
+  the keyset chain. A key the root never certified fails
+  (`UNTRUSTED_OR_UNKNOWN_KEY`); a key used outside its purpose fails
+  (`KEY_PURPOSE_VIOLATION`). Tree heads are now signed under the checkpoint
+  domain by the server transparency log.
+- `aletheia keys publish` emits a verified signed keyset + root
+  fingerprint; `scripts/root-ceremony.mjs` provides the OWNER ceremony
+  tooling (`--check` verifies PKCS#11 Ed25519 capability before any key is
+  generated; `--test-mode` is labelled test-only).
+- The stewardship statement is prepared unsigned at `docs/STEWARDSHIP.md`
+  for the OWNER's signature with Phase 1.

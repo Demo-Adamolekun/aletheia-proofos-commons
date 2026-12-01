@@ -23,7 +23,7 @@
 // All signers expose the same minimal interface so `signPayload` in
 // ./signing.js can use any of them without knowing the backend.
 
-import { createHash, generateKeyPairSync, sign as edSign, verify as edVerify, createPublicKey, type KeyObject } from "node:crypto";
+import { createHash, createHmac, generateKeyPairSync, sign as edSign, verify as edVerify, createPublicKey, type KeyObject } from "node:crypto";
 import { KeyStore, keyIdFor, publicKeyFromRaw, type KeyMetadata } from "./keystore.js";
 import { KeyServiceSigner, type KeyServiceClientConfig } from "./key-service.js";
 
@@ -345,6 +345,76 @@ export class CloudKmsSigner implements Signer {
   list(): KeyMetadata[] {
     return this.meta ? [{ ...this.meta }] : [];
   }
+}
+
+/** F4: true when a signer is backed by a file keystore on the app host. */
+export function isFileBackedSigner(signer: { backend: string }): boolean { return signer.backend === "file" || signer.backend === "file-dev-fallback"; }
+/** F4: production guard applied at EVERY signer construction site. */
+export function assertSignerAllowedInProduction(signer: { backend: string }, env: NodeJS.ProcessEnv = process.env): void {
+  if (env["NODE_ENV"] === "production" && isFileBackedSigner(signer)) throw new Error("refusing file keystore in production (NODE_ENV=production): configure KEY_SERVICE_URL (key-service backend), a PKCS#11 token, or cloud KMS — see docs/KEYS.md");
+}
+/** Route a file KeyStore through the signer seam (production-guarded). */
+export function signerForKeyStore(store: KeyStore, env: NodeJS.ProcessEnv = process.env): FileKeyStoreSigner {
+  const s = new FileKeyStoreSigner(store); assertSignerAllowedInProduction(s, env); return s;
+}
+
+// ---------------------------------------------------------------- AWS KMS (F4)
+/** Real AWS KMS Ed25519 adapter behind the signer seam.
+ * Uses the KMS Sign API: KeyId, MessageType RAW, SigningAlgorithm ED25519_SHA_512
+ * (key spec ECC_NIST_EDWARDS25519). Credentials are read from the standard AWS
+ * environment (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY [/ AWS_SESSION_TOKEN])
+ * at call time and are never stored or logged. Requests are SigV4-signed unless
+ * the endpoint is a loopback test double, where SigV4 is skipped so a local stub
+ * can be used in tests. Live AWS use requires the OWNER's AWS account; there are
+ * no AWS credentials in this build environment. */
+export interface AwsKmsConfig { keyId: string; region?: string; endpoint?: string; timeoutMs?: number; }
+export class AwsKmsEd25519Signer {
+  readonly backend = "aws-kms";
+  private meta: KeyMetadata | null = null;
+  constructor(private readonly config: AwsKmsConfig) {}
+  get available(): boolean { return this.meta !== null; }
+  get activeKeyId(): string { if (!this.meta) throw new Error("AWS KMS signer not initialized: call initialize() first"); return this.meta.keyId; }
+  private endpoint(): string { const region = this.config.region ?? process.env["AWS_REGION"] ?? "us-east-1"; const def = "https://" + "kms." + region + ".amazonaws.com/"; return (this.config.endpoint ?? process.env["AWS_KMS_ENDPOINT"] ?? def).replace(/\/?$/, "/"); }
+  private async request(target: string, bodyObj: Record<string, unknown>): Promise<any> {
+    const body = JSON.stringify(bodyObj); const url = new URL(this.endpoint());
+    const headers: Record<string, string> = { "content-type": "application/x-amz-json-1.1", "x-amz-target": target, host: url.host };
+    const isLoopback = url.hostname === "127.0.0.1" || url.hostname === "localhost";
+    const ak = process.env["AWS_ACCESS_KEY_ID"]; const sk = process.env["AWS_SECRET_ACCESS_KEY"];
+    if (!isLoopback) {
+      if (!ak || !sk) throw new Error("AWS KMS: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY not set (live AWS test blocked on OWNER AWS account)");
+      const now = new Date(); const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); const dateStamp = amzDate.slice(0, 8);
+      const region = this.config.region ?? "us-east-1";
+      if (process.env["AWS_SESSION_TOKEN"]) headers["x-amz-security-token"] = process.env["AWS_SESSION_TOKEN"];
+      headers["x-amz-date"] = amzDate;
+      const signedHeaders = Object.keys(headers).sort().join(";");
+      const canonicalHeaders = Object.keys(headers).sort().map((k) => `${k}:${headers[k]}\n`).join("");
+      const payloadHash = createHash("sha256").update(body).digest("hex");
+      const canonical = ["POST", url.pathname || "/", "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+      const scope = `${dateStamp}/${region}/kms/aws4_request`;
+      const sts = ["AWS4-HMAC-SHA256", amzDate, scope, createHash("sha256").update(canonical).digest("hex")].join("\n");
+      const h = (key: Buffer | string, data: string) => createHmac("sha256", key).update(data).digest();
+      const kSigning = h(h(h(h(`AWS4${sk}`, dateStamp), region), "kms"), "aws4_request");
+      const signature = createHmac("sha256", kSigning).update(sts).digest("hex");
+      headers["authorization"] = `AWS4-HMAC-SHA256 Credential=${ak}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+    }
+    const res = await fetch(url, { method: "POST", headers, body, signal: AbortSignal.timeout(this.config.timeoutMs ?? 5000) });
+    if (!res.ok) throw new Error(`AWS KMS ${target} failed: HTTP ${res.status}`);
+    return res.json();
+  }
+  async initialize(): Promise<boolean> {
+    try { const out = await this.request("TrentService.GetPublicKey", { KeyId: this.config.keyId }); const der = Buffer.from(out.PublicKey ?? "", "base64"); if (!der.length) return false;
+      // SPKI DER for Ed25519 ends with the 32 raw public-key bytes.
+      const raw = der.subarray(der.length - 32); this.meta = metaForPublicKey(Buffer.from(raw), new Date().toISOString()); return true; } catch { return false; }
+  }
+  async signAsync(message: Uint8Array): Promise<{ keyId: string; signature: Buffer }> {
+    if (!this.meta) throw new Error("AWS KMS signer not initialized");
+    const out = await this.request("TrentService.Sign", { KeyId: this.config.keyId, Message: Buffer.from(message).toString("base64"), MessageType: "RAW", SigningAlgorithm: "ED25519_SHA_512" });
+    if (typeof out.Signature !== "string") throw new Error("AWS KMS Sign response missing Signature");
+    return { keyId: this.meta.keyId, signature: Buffer.from(out.Signature, "base64") };
+  }
+  sign(_m: Uint8Array): { keyId: string; signature: Buffer } { throw new Error("AwsKmsEd25519Signer is asynchronous: use signAsync()"); }
+  activeKeyMetadata(): KeyMetadata { if (!this.meta) throw new Error("AWS KMS signer not initialized"); return { ...this.meta }; }
+  list(): KeyMetadata[] { return this.meta ? [{ ...this.meta }] : []; }
 }
 
 /** Choose a signer from environment-style config. File fallback is explicit, never implicit. */

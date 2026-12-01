@@ -385,3 +385,20 @@ RFC 9162-style signed Merkle log (`core/merkle-log.js`, Python mirror
 > checking `systemChain` must have that key in its trusted-keys file; the
 > v2 export merges it into the package's `embeddedKeyset` for convenience
 > only (the embedded keyset is never a trust anchor, §1).
+
+
+## v23 Phase 1 addendum — keysets and purposes (F5)
+
+A keyset statement (`aletheia.keyset-statement/v1`) is signed by the
+offline institution root under the keyset domain
+(`aletheia-proofos/v1/keyset\n`) over the canonical
+`{alg, keyId, payload, purpose, signedAt}` envelope, where the payload is
+`{schema, format, issuer, issuedAt, rootPublicKey, entries}` and each entry
+is `{keyId, publicKey, fingerprint, alg, purpose, status, validFrom,
+validUntil}`. Purpose domains: release
+`aletheia-proofos/v1/release\n`, checkpoint
+`aletheia-proofos/v1/checkpoint\n`, keyset as above. Purpose-bound
+signatures carry `signature.purpose`; verifiers derive the expected
+purpose from the record schema and reject mismatches with
+`KEY_PURPOSE_VIOLATION`. v1/v2 packages (legacy domain, no purpose) are
+grandfathered. See `docs/KEYS.md`.

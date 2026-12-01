@@ -10,7 +10,7 @@ import { migratePostgres } from "./db/postgres.js";
 import { attachPostgresGate } from "./db/pg-gate.js";
 import { openStore, PostgresStore, SqliteStore, appendEventStore, resolvePostgresUrl, type Store } from "./db/store.js";
 import { KeyStore } from "./crypto/keystore.js";
-import { signerFromConfig, signerFromEnv } from "./crypto/signer.js";
+import { assertSignerAllowedInProduction, signerFromConfig, signerFromEnv, FileKeyStoreSigner } from "./crypto/signer.js";
 import { KeyServiceSigner } from "./crypto/key-service.js";
 import { systemClock, type Clock } from "./util.js";
 import type { Advisor } from "./advisor/types.js";
@@ -202,7 +202,15 @@ function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServic
   // effect counts, the PG wiring test's SQLite-zero counter).
   const db = store.kind === "sqlite" ? (store as SqliteStore).database : new Database(config.dbPath, config.dbBusyTimeoutMs);
   migrate(db, join(packageRoot(), "migrations"), clock.now().toISOString());
+  // F4 (v23 Phase 1): production guard at this construction site. In
+  // production every signature must route through the key service (or a
+  // PKCS#11 / AWS KMS backend configured for it); opening the file keystore
+  // as the release signer is refused before any key material is loaded.
+  if (process.env["NODE_ENV"] === "production" && signerFromEnv().backend !== "key-service" && !process.env["AWS_KMS_KEY_ID"] && !process.env["ALETHEIA_PKCS11_LIBRARY"]) {
+    throw new Error("refusing file keystore in production (NODE_ENV=production) at app startup: configure KEY_SERVICE_URL, AWS_KMS_KEY_ID, or ALETHEIA_PKCS11_LIBRARY — see docs/KEYS.md");
+  }
   const keystore = KeyStore.open(config.keyDir, config.keyPassphrase);
+  if (process.env["NODE_ENV"] === "production") assertSignerAllowedInProduction(new FileKeyStoreSigner(keystore));
   // Matter-event attestation signer (A3 key-service cutover, ADR 009).
   // KEY_SERVICE_URL set: the key service is the signer — no file
   // matter-event key is created or loaded, and nothing is bound to the

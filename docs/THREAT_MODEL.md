@@ -1,3 +1,13 @@
+**v23 Phase 1 addendum (2026-12-01, F4/F5):** signing now routes through
+the signer seam with a production guard at every construction site (file
+keystore test-only; ADR 037), and keys are purpose-separated under an
+offline root whose keyset statements both verifiers validate against a
+pinned root fingerprint (ADR 038). Residuals: no real root key exists yet
+(OWNER hardware-token ceremony pending, docs/runbooks/root-ceremony.md);
+the AWS KMS adapter is stub-tested only (live test blocked on the OWNER's
+AWS account); the demo's SoftHSM key service is software, labelled
+demo-only, not an HSM.
+
 **v18 development addendum:** The v17 threat model below describes the pre-v18 design. This increment now signs matter-chain events with a distinct file-based Ed25519 key and checks them before release and dispatch. Thus a database writer **without access to the event-signing private key** cannot create convincing new matter events. The v17 system scope, host compromise, local identity takeover and lack of external anchoring remain exposed. See `docs/EVENT_ATTESTATIONS_V18.md`.
 
 **v19 addendum (Workstream 5):** password reset is now self-service (see `docs/AUTHORIZATION.md` §8):

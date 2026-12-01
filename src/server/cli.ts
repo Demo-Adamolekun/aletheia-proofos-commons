@@ -20,7 +20,7 @@
 // process listings). Supply them through ALETHEIA_ADMIN_PASSWORD / ALETHEIA_NEW_USER_PASSWORD /
 // ALETHEIA_DEMO_PASSWORD, or let the CLI generate one and print it once.
 
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { loadConfig, type AppConfig } from "./config.js";
 import { join } from "node:path";
@@ -31,6 +31,8 @@ import { KeyStore, publishedTrustedKeys, type KeyMetadata } from "./crypto/keyst
 import { jsonLogger } from "./context.js";
 import { listEventsAsync, listScopesAsync, resolveAsyncEventSigner, SYSTEM_SCOPE, verifyAuthenticatedChain, type EventAttestation } from "./events.js";
 import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
+import { entryFor, signKeysetStatement, verifyKeysetStatement, type RootSignerLike } from "./crypto/keyset.js";
+import { Pkcs11Signer } from "./crypto/signer.js";
 import type { MatterLedgerRecord } from "./proofspine/ledger.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
@@ -162,7 +164,35 @@ async function main(argv: string[]): Promise<number> {
         } else process.stdout.write(data);
         return 0;
       }
-      if (sub !== "rotate" && sub !== "revoke") throw new Error("usage: aletheia keys list|rotate|revoke|export-trusted");
+      if (sub === "publish") {
+        // F5: emit a root-signed keyset + root fingerprint. The root is
+        // offline: with --keyset <file> a statement already signed in the
+        // root ceremony (docs/runbooks/root-ceremony.md) is verified and
+        // re-emitted; with --root-pkcs11-library the root signer is a
+        // PKCS#11 token and the statement is signed here without any root
+        // private key touching this host's disk.
+        const keysetFile = arg(rest, "--keyset");
+        const out = arg(rest, "--out");
+        let statement;
+        if (keysetFile) {
+          statement = JSON.parse(readFileSync(keysetFile, "utf8"));
+          const check = verifyKeysetStatement(statement);
+          if (!check.valid) throw new Error(`keys publish: keyset statement does not verify (${check.reason})`);
+        } else {
+          const lib = arg(rest, "--root-pkcs11-library") ?? process.env["ALETHEIA_ROOT_PKCS11_LIBRARY"];
+          if (!lib) throw new Error("usage: aletheia keys publish --keyset <signed-keyset.json> | --root-pkcs11-library <lib> --root-key-label <label> [--purpose release|checkpoint|keyset]");
+          const purpose = (arg(rest, "--purpose") ?? "release") as "release" | "checkpoint" | "keyset";
+          const root = new Pkcs11Signer({ libraryPath: lib, slot: arg(rest, "--root-slot") ?? undefined, keyLabel: arg(rest, "--root-key-label") ?? "aletheia-root", pin: process.env["ALETHEIA_ROOT_PIN"] ?? undefined });
+          if (!(await root.initialize(arg(rest, "--root-provider") ?? undefined))) throw new Error("keys publish: root PKCS#11 signer unavailable (token/library/provider check failed — see docs/runbooks/root-ceremony.md step 1)");
+          statement = signKeysetStatement(root as unknown as RootSignerLike, { issuer: config.institutionName, issuedAt: now, entries: ks.list().filter((k) => k.status === "active").map((k) => entryFor(k, purpose)) });
+        }
+        const data = `${JSON.stringify({ keyset: statement, rootFingerprint: statement.rootFingerprint }, null, 2)}\n`;
+        if (out) { writeFileSync(out, data); console.log(`Wrote ${out}`); } else process.stdout.write(data);
+        console.log(`Root fingerprint: ${statement.rootFingerprint}`);
+        console.log("Publish this fingerprint in at least two independent places (docs/KEYS.md).");
+        return 0;
+      }
+      if (sub !== "rotate" && sub !== "revoke") throw new Error("usage: aletheia keys list|rotate|revoke|export-trusted|publish");
       // rotate/revoke append signed system events, so they need the store
       // (Postgres — openStore fails closed with no URL; there is no SQLite
       // path) and the matter-event signer, resolved BEFORE the keystore

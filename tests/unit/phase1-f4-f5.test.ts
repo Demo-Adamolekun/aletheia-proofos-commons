@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: MPL-2.0
+// v23 Phase 1 (F4/F5) attack tests. Written as attacks first: production
+// startup with a file signer, a package signed by a key the root never
+// certified, and a key used outside its purpose must all FAIL; the fixes
+// above make them fail for the right reason, and v2 back-compat still passes.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { generateKeyPairSync, sign as edSign } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { AwsKmsEd25519Signer, signerForKeyStore, signerFromConfig } from "../../src/server/crypto/signer.js";
+import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { TestRootSigner, entryFor, signKeysetStatement, verifyKeysetStatement } from "../../src/server/crypto/keyset.js";
+import { signPayloadForPurpose, verifyEnvelope } from "../../src/server/crypto/signing.js";
+import { loadConfig } from "../../src/server/config.js";
+import { openAppAsync } from "../../src/server/app.js";
+import { Database } from "../../src/server/db/database.js";
+import { SqliteStore } from "../../src/server/db/store.js";
+import { verifyPackage } from "../../core/verify-core.js";
+
+function findRoot(): string {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i += 1) { if (existsSync(join(dir, "package.json"))) return dir; dir = dirname(dir); }
+  throw new Error("repo root not found");
+}
+const ROOT = findRoot();
+const NOW = "2026-12-01T00:00:00.000Z";
+function tempKeyStore() {
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-phase1-"));
+  return KeyStore.initialize(join(dir, "keys"), null, NOW).store;
+}
+function withProduction<T>(fn: () => T): T {
+  const prev = process.env["NODE_ENV"]; process.env["NODE_ENV"] = "production";
+  try { return fn(); } finally { if (prev === undefined) delete process.env["NODE_ENV"]; else process.env["NODE_ENV"] = prev; }
+}
+
+test("F4: production guard refuses a file signer at every construction site", async () => {
+  const ks = tempKeyStore();
+  withProduction(() => {
+    assert.throws(() => signerFromConfig({ backend: "file", fileStore: ks }), /refusing file keystore in production/);
+    assert.throws(() => signerForKeyStore(ks), /refusing file keystore in production/);
+  });
+  // App startup site (app.ts): production + no key service/KMS/PKCS#11 -> refuse.
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-phase1-app-"));
+  const config = loadConfig({ ALETHEIA_DATA_DIR: dir, NODE_ENV: "test" }, { cookieSecure: false });
+  const store = new SqliteStore(new Database(config.dbPath, 2000));
+  const prev = process.env["NODE_ENV"]; process.env["NODE_ENV"] = "production";
+  const prevKs = process.env["KEY_SERVICE_URL"]; delete process.env["KEY_SERVICE_URL"];
+  try {
+    await assert.rejects(() => openAppAsync({ config, storeOverride: store, worker: false }), /refusing file keystore in production/);
+  } finally {
+    if (prev === undefined) delete process.env["NODE_ENV"]; else process.env["NODE_ENV"] = prev;
+    if (prevKs !== undefined) process.env["KEY_SERVICE_URL"] = prevKs;
+    await store.close().catch(() => undefined);
+  }
+});
+
+test("F4: Replit demo configuration routes signing through the key service, no file signer", () => {
+  const script = readFileSync(join(ROOT, "deploy", "replit-run.sh"), "utf8");
+  assert.match(script, /demo-key-service\.mjs/);
+  assert.match(script, /KEY_SERVICE_/);
+  assert.match(script, /NODE_ENV="\$\{NODE_ENV:-production\}"/);
+  assert.doesNotMatch(script, /ALETHEIA_SIGNING_BACKEND=file/);
+  assert.ok(script.indexOf("demo-key-service") < script.lastIndexOf("npm run start"), "key service starts before the app");
+});
+
+test("F4: AWS KMS Ed25519 adapter signs via a stub KMS endpoint (live AWS blocked on OWNER account)", async () => {
+  const pair = generateKeyPairSync("ed25519");
+  const jwk = pair.publicKey.export({ format: "jwk" }) as { x: string };
+  const raw = Buffer.from(jwk.x, "base64url");
+  // Minimal SPKI DER: fixed Ed25519 prefix + raw key.
+  const spki = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), raw]);
+  const seen: Record<string, unknown>[] = [];
+  const server = createServer((req, res) => {
+    let data = ""; req.on("data", (c) => { data += c; });
+    req.on("end", () => {
+      const body = JSON.parse(data) as Record<string, unknown>; seen.push(body);
+      res.writeHead(200, { "content-type": "application/json" });
+      if ((req.headers["x-amz-target"] as string)?.includes("GetPublicKey")) res.end(JSON.stringify({ PublicKey: spki.toString("base64"), KeySpec: "ECC_NIST_EDWARDS25519" }));
+      else res.end(JSON.stringify({ Signature: edSign(null, Buffer.from(String(body["Message"]), "base64"), pair.privateKey).toString("base64") }));
+    });
+  });
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", () => ok()));
+  try {
+    const addr = server.address() as { port: number };
+    const kms = new AwsKmsEd25519Signer({ keyId: "alias/aletheia-test", endpoint: `http://127.0.0.1:${addr.port}/` });
+    assert.equal(await kms.initialize(), true);
+    const msg = new TextEncoder().encode("phase1 aws kms stub test");
+    const { signature } = await kms.signAsync(msg);
+    assert.equal(signature.length, 64);
+    assert.equal(seen[1]?.["SigningAlgorithm"], "ED25519_SHA_512");
+    assert.equal(seen[1]?.["MessageType"], "RAW");
+  } finally { await new Promise<void>((ok) => server.close(() => ok())); }
+});
+
+test("F5: root-signed keyset certifies a release key; uncertified and purpose-violating keys fail (JS verifier)", async () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, "evidence", "v18", "synthetic-v17-package.json"), "utf8"));
+  const trusted = JSON.parse(readFileSync(join(ROOT, "evidence", "v18", "synthetic-v17-public-keys.json"), "utf8"));
+  const root = new TestRootSigner(); // TEST-ONLY root, generated at test time
+  const entries = (trusted.keys as { keyId: string }[]).map((k) => entryFor(trusted.keys.find((x: { keyId: string }) => x.keyId === k.keyId), "release"));
+  const stmt = signKeysetStatement(root, { issuer: "TEST-ONLY", issuedAt: NOW, entries });
+  assert.equal(verifyKeysetStatement(stmt, stmt.rootFingerprint).valid, true);
+  // Certified package verifies under --root-fingerprint mode.
+  const ok = await verifyPackage(structuredClone(pkg), { keysetStatement: stmt, rootFingerprint: stmt.rootFingerprint });
+  assert.equal(ok.valid, true, JSON.stringify(ok.checks.filter((c: { severity: string }) => c.severity === "error")));
+  // Uncertified: drop one entry — signatures by that key must fail.
+  const partial = signKeysetStatement(root, { issuer: "TEST-ONLY", issuedAt: NOW, entries: entries.slice(1) });
+  const bad = await verifyPackage(structuredClone(pkg), { keysetStatement: partial, rootFingerprint: partial.rootFingerprint });
+  assert.equal(bad.valid, false);
+  // Purpose violation: certify the same keys for checkpoint only.
+  const wrongPurpose = signKeysetStatement(root, { issuer: "TEST-ONLY", issuedAt: NOW, entries: entries.map((e) => ({ ...e, purpose: "checkpoint" as const })) });
+  const violated = await verifyPackage(structuredClone(pkg), { keysetStatement: wrongPurpose, rootFingerprint: wrongPurpose.rootFingerprint });
+  assert.equal(violated.valid, false);
+  assert.ok(JSON.stringify(violated.checks).includes("KEY_PURPOSE_VIOLATION"), JSON.stringify(violated.checks.slice(0, 5)));
+  // Wrong root pin fails.
+  const wrongPin = await verifyPackage(structuredClone(pkg), { keysetStatement: stmt, rootFingerprint: "00".repeat(32) });
+  assert.equal(wrongPin.valid, false);
+  // v2/v1 back-compat: the same package via --trusted-keys still verifies.
+  const legacy = await verifyPackage(structuredClone(pkg), { trustedKeys: trusted });
+  assert.equal(legacy.valid, true);
+});
+
+test("F5: purpose-bound signing — a checkpoint-domain signature is not a release signature (server side)", () => {
+  const ks = tempKeyStore();
+  const payload = { schema: "aletheia.verification-manifest/v2", x: 1 };
+  const env = signPayloadForPurpose(ks, payload, NOW, "checkpoint");
+  // The signing key is presented as release-certified: purpose mismatch.
+  const releaseKeys = ks.list().map((k) => ({ ...k, purpose: "release" }));
+  assert.equal(verifyEnvelope(env, releaseKeys).reason, "KEY_PURPOSE_VIOLATION");
+  const checkpointKeys = ks.list().map((k) => ({ ...k, purpose: "checkpoint" }));
+  assert.equal(verifyEnvelope(env, checkpointKeys).reason, "KEY_PURPOSE_VIOLATION"); // schema is a release record
+});

@@ -39,6 +39,8 @@ export interface KeyMetadata {
   validUntil: string | null;
   revokedAt: string | null;
   revocationReason: string | null;
+  /** F5: certified purpose when this metadata comes from a root-signed keyset. */
+  purpose?: string;
 }
 
 interface KeysetFile {

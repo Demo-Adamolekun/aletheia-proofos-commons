@@ -61,6 +61,34 @@ RESULT_LIMITS = (
 )
 MAX_JSON_DEPTH = 200
 SIGNATURE_DOMAIN = "aletheia-proofos/v1/signature\n"
+# F5 (v23 Phase 1): purpose-separated domains + root-signed keysets.
+PURPOSE_DOMAINS = {"release": "aletheia-proofos/v1/release\n", "checkpoint": "aletheia-proofos/v1/checkpoint\n", "keyset": "aletheia-proofos/v1/keyset\n"}
+KEYSET_FORMAT = "aletheia.keyset-statement/v1"
+def purpose_for_schema(schema):
+    s = str(schema or "")
+    if "keyset" in s or "revocation" in s: return "keyset"
+    if "transparency-sth" in s or "checkpoint" in s: return "checkpoint"
+    return "release"
+def load_keyset_statement(stmt, pinned_root_fingerprint=None):
+    problems, keys = [], {}
+    if not isinstance(stmt, dict) or stmt.get("format") != KEYSET_FORMAT or not isinstance(stmt.get("entries"), list) or not isinstance(stmt.get("signature"), dict):
+        return keys, ["keyset statement malformed"]
+    raw_root = b64url_decode(stmt["rootPublicKey"]); fp = sha256_hex(raw_root)
+    if fp != stmt.get("rootFingerprint"): problems.append("keyset rootFingerprint does not match rootPublicKey")
+    if pinned_root_fingerprint and pinned_root_fingerprint.lower() != fp.lower(): problems.append("keyset root fingerprint does not match --root-fingerprint pin")
+    payload = {"schema": KEYSET_FORMAT, "format": KEYSET_FORMAT, "issuer": stmt.get("issuer"), "issuedAt": stmt.get("issuedAt"), "rootPublicKey": stmt.get("rootPublicKey"), "entries": stmt.get("entries")}
+    sig = stmt["signature"]
+    try:
+        msg = (PURPOSE_DOMAINS["keyset"] + canonicalize({"alg": "Ed25519", "keyId": sig["keyId"], "payload": payload, "purpose": "keyset", "signedAt": sig["signedAt"]})).encode("utf-8")
+        if not ed25519_verify(raw_root, msg, b64url_decode(sig.get("value", ""))): problems.append("keyset statement signature does not verify under the root key")
+    except Exception: problems.append("keyset statement signature does not verify under the root key")
+    for e in stmt["entries"]:
+        try:
+            raw = b64url_decode(e["publicKey"]); f = sha256_hex(raw)
+            if f != e.get("fingerprint") or e.get("keyId") != "ed25519:" + f[:32]: raise ValueError("entry mismatch")
+            keys[e["keyId"]] = {"keyId": e["keyId"], "alg": "Ed25519", "publicKey": e["publicKey"], "fingerprint": e["fingerprint"], "status": e.get("status"), "validFrom": e.get("validFrom"), "validUntil": e.get("validUntil"), "purpose": e.get("purpose")}
+        except Exception: problems.append("keyset entry %s: fingerprint/keyId mismatch" % (e.get("keyId") if isinstance(e, dict) else e))
+    return keys, problems
 
 # ============================================================================================
 # Canonical JSON (RFC 8785 subset: null, booleans, strings, safe integers, arrays, objects)
@@ -1693,9 +1721,15 @@ def verify_envelope(env, keys, revoked=None):
     sig = env["signature"]
     if sig.get("alg") != "Ed25519":
         return False, "UNSUPPORTED_ALGORITHM"
-    key = keys.get(sig.get("keyId"))
+    _kid = sig.get("keyId")
+    key = keys.get(_kid) if isinstance(_kid, str) else None
     if key is None:
         return False, "UNTRUSTED_OR_UNKNOWN_KEY"
+    expected_purpose = purpose_for_schema((env.get("payload") or {}).get("schema"))
+    if sig.get("purpose") and sig.get("purpose") != expected_purpose:
+        return False, "KEY_PURPOSE_VIOLATION"
+    if key.get("purpose") and key.get("purpose") != expected_purpose:
+        return False, "KEY_PURPOSE_VIOLATION"
     if key.get("status") == "revoked":
         return False, "KEY_REVOKED"
     if revoked is not None and sig.get("keyId") in revoked:
@@ -1704,7 +1738,7 @@ def verify_envelope(env, keys, revoked=None):
     if not isinstance(signed_at, str) or signed_at < key["validFrom"] or (key.get("validUntil") is not None and signed_at > key["validUntil"]):
         return False, "SIGNED_OUTSIDE_KEY_VALIDITY"
     try:
-        message = (SIGNATURE_DOMAIN + canonicalize({"alg": sig["alg"], "keyId": sig["keyId"], "payload": env["payload"], "signedAt": signed_at})).encode("utf-8")
+        message = ((PURPOSE_DOMAINS[sig["purpose"]] + canonicalize({"alg": sig["alg"], "keyId": sig["keyId"], "payload": env["payload"], "purpose": sig["purpose"], "signedAt": signed_at})) if sig.get("purpose") else (SIGNATURE_DOMAIN + canonicalize({"alg": sig["alg"], "keyId": sig["keyId"], "payload": env["payload"], "signedAt": signed_at}))).encode("utf-8")
         ok = ed25519_verify(b64url_decode(key["publicKey"]), message, b64url_decode(sig.get("value", "")))
     except Exception:  # noqa: BLE001
         return False, "BAD_SIGNATURE"
@@ -1787,11 +1821,11 @@ def parse_evidence_json(text):
     return value
 
 
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None):
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
     r = Report()
     summary = {}
     try:
-        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint)
+        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
     errs = r.errors
@@ -1812,7 +1846,7 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             "warningClaims": claim_ids(lambda c: c["severity"] == "warning")}
 
 
-def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None):
+def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
     is_v2 = pkg.get("format") == PACKAGE_FORMAT_V2
     allowed_members = PACKAGE_MEMBERS_V2 if is_v2 else PACKAGE_MEMBERS
     if not isinstance(pkg, dict) or pkg.get("format") not in (PACKAGE_FORMAT, PACKAGE_FORMAT_V2) or not isinstance(pkg.get("manifest"), dict) \
@@ -1835,10 +1869,22 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         if c not in ALL_COLLECTIONS:
             r.error("format.collections", "unexpected collection records.%s" % c)
 
-    if fingerprints and trusted_keys is not None:
+    if keyset_statement is not None or root_fingerprint:
+        if keyset_statement is None:
+            r.error("trust.keyset", "a --root-fingerprint pin requires a root-signed keyset statement (--keyset)"); return
+        keys, problems = load_keyset_statement(keyset_statement, root_fingerprint)
+        for prob in problems: r.error("trust.keyset", prob)
+        if problems: return
+        if not keys: r.error("trust.keys", "no usable root-certified keys"); return
+        summary["trust"] = "root-keyset"
+        r.ok("trust.keyset", "root-signed keyset accepted (root %s…)" % str(keyset_statement.get("rootFingerprint"))[:16])
+        r.ok("trust.keys", "%d root-certified key(s) loaded" % len(keys))
+    elif fingerprints and trusted_keys is not None:
         r.error("trust", "Use either a trusted-keys file or fingerprints, not both.")
         return
-    if fingerprints:
+    if keyset_statement is not None or root_fingerprint:
+        pass
+    elif fingerprints:
         pinned = {f.lower() for f in fingerprints}
         embedded = pkg.get("embeddedKeyset") or {}
         keyset = dict(embedded, keys=[k for k in embedded.get("keys", []) if str(k.get("fingerprint", "")).lower() in pinned])
@@ -1855,13 +1901,14 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     else:
         r.error("trust", "No trusted keys supplied.")
         return
-    keys, problems = load_trusted_keys(keyset)
-    for p in problems:
-        r.error("trust.keys", p)
-    if not keys:
-        r.error("trust.keys", "no usable trusted keys")
-        return
-    r.ok("trust.keys", "%d trusted key(s) loaded" % len(keys))
+    if not (keyset_statement is not None or root_fingerprint):
+        keys, problems = load_trusted_keys(keyset)
+        for p in problems:
+            r.error("trust.keys", p)
+        if not keys:
+            r.error("trust.keys", "no usable trusted keys")
+            return
+        r.ok("trust.keys", "%d trusted key(s) loaded" % len(keys))
 
     # Signed key revocation list (v22, D1). A v2 package embeds one and the
     # manifest commits to it via `revocationListHash` — SHA-256 of the
@@ -2623,7 +2670,7 @@ def self_test() -> bool:
 def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
-    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path = None, None, [], False, False, True, None, None
+    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path = None, None, [], False, False, True, None, None, None, None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -2635,6 +2682,10 @@ def main(argv) -> int:
             revocation_path = argv[i + 1]; i += 1
         elif a == "--fingerprint" and i + 1 < len(argv):
             fps.append(argv[i + 1]); i += 1
+        elif a == "--root-fingerprint" and i + 1 < len(argv):
+            root_fp = argv[i + 1]; i += 1
+        elif a == "--keyset" and i + 1 < len(argv):
+            keyset_path = argv[i + 1]; i += 1
         elif a == "--tsa-root-fingerprint" and i + 1 < len(argv):
             tsa_root_fp = argv[i + 1]; i += 1
         elif a == "--json":
@@ -2663,6 +2714,10 @@ def main(argv) -> int:
             with open(keys_path, "rb") as f:
                 trusted = parse_evidence_json(decode_evidence_bytes(f.read()))
         revocation_list = None
+        keyset_statement = None
+        if keyset_path:
+            with open(keyset_path, "rb") as f:
+                keyset_statement = parse_evidence_json(decode_evidence_bytes(f.read()))
         if revocation_path:
             with open(revocation_path, "rb") as f:
                 revocation_list = parse_evidence_json(decode_evidence_bytes(f.read()))
@@ -2680,7 +2735,7 @@ def main(argv) -> int:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:
