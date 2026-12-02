@@ -24,6 +24,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import { loadContentKek } from "../../src/server/crypto/envelope.js";
 import { newId } from "../../src/server/util.js";
 import { executeProtectedActionPg, previewGatePg, type PgGateDeps } from "../../src/server/proofspine/execution-pg.js";
@@ -94,7 +95,7 @@ async function setup(t: { skip: (msg: string) => void }): Promise<Ctx | null> {
 }
 
 function appDeps(ctx: Ctx): PgGateDeps {
-  return { pg: ctx.appPg, keys: { keystore: ctx.keystore, eventKeys: ctx.eventKeys }, contentKek: ctx.kek };
+  return { pg: ctx.appPg, keys: { releaseSigner: new FileKeyStoreAsyncSigner(ctx.keystore), eventKeys: ctx.eventKeys }, contentKek: ctx.kek };
 }
 
 /** Seed the standard fixture, then move its matter into tenant2 with the

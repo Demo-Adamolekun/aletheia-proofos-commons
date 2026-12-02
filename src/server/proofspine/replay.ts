@@ -15,7 +15,7 @@ import { decide, ENGINE } from "../../../core/gate-decision.js";
 import type { AppContext } from "../context.js";
 import { appendEventAsync, matterScope } from "../events.js";
 import { recordHash, sha256Hex } from "../crypto/hash.js";
-import { envelopeHash, signPayload, verifyEnvelope, type Envelope } from "../crypto/signing.js";
+import { envelopeHash, signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "../crypto/signing.js";
 import { newId, notFound } from "../util.js";
 import { getPolicyVersionAsync } from "../domain/policies.js";
 import type { ReleaseGateEvaluation } from "./records.js";
@@ -78,7 +78,7 @@ export async function replayEvaluationAsync(app: AppContext, evaluationId: strin
     replayedAt: now,
   };
   return app.store.transaction(async (tx) => {
-    const signed = signPayload(app.keystore, payload, now);
+    const signed = await signPayloadForPurposeAsync(app.releaseSigner, payload, now, "release");
     const hash = envelopeHash(signed);
     await tx.run(
       "INSERT INTO replay_verifications (id, matter_id, evaluation_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",

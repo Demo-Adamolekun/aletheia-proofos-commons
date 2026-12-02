@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { AwsKmsEd25519Signer, signerForKeyStore, signerFromConfig } from "../../src/server/crypto/signer.js";
+import { AwsKmsEd25519Signer, FileKeyStoreAsyncSigner, signerForKeyStore, signerFromConfig } from "../../src/server/crypto/signer.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
 import { KeyServiceSigner, startKeyService, type KeyServiceHandle } from "../../src/server/crypto/key-service.js";
 import { TestRootSigner, entryFor, signKeysetStatement, verifyKeysetStatement } from "../../src/server/crypto/keyset.js";
@@ -196,17 +196,17 @@ after(async () => {
 });
 
 /** Production mode with the test key service configured; returns a restore function. */
-function useProductionKeyService(): () => void {
-  assert.ok(ksService, "key service not started");
+function useProductionKeyService(svc: KeyServiceHandle | null = ksService): () => void {
+  assert.ok(svc, "key service not started");
   const saved: Record<string, string | undefined> = {};
   const set = (k: string, v: string) => {
     saved[k] = process.env[k];
     process.env[k] = v;
   };
   set("NODE_ENV", "production");
-  set("KEY_SERVICE_URL", ksService.url);
+  set("KEY_SERVICE_URL", svc.url);
   set("KEY_SERVICE_TOKEN", KS_AUTH);
-  set("KEY_SERVICE_KEY_ID", ksService.keyId);
+  set("KEY_SERVICE_KEY_ID", svc.keyId);
   clearAsyncEventSignerCache();
   return () => {
     for (const [k, v] of Object.entries(saved)) {
@@ -251,7 +251,10 @@ test("F4: production + key service configured -> evidence-package export succeed
       institutionName: "Test Legal Aid (synthetic)",
     },
   );
-  const clock = new ManualClock(NOW);
+  // WP2: the export signs through the key service, whose key is valid
+  // from the service's real start time — the app clock must not precede
+  // it (SIGNED_OUTSIDE_KEY_VALIDITY), so this test clocks from real now.
+  const clock = new ManualClock(new Date().toISOString());
   const db = new Database(config.dbPath, config.dbBusyTimeoutMs);
   migrate(db, join(ROOT, "migrations"), NOW);
   const keystore = KeyStore.initialize(config.keyDir, null, NOW).store;
@@ -263,6 +266,7 @@ test("F4: production + key service configured -> evidence-package export succeed
     db,
     store,
     keystore,
+    releaseSigner: new FileKeyStoreAsyncSigner(keystore),
     clock,
     log: jsonLogger(process.stdout, true),
     advisors: new Map(),
@@ -284,17 +288,33 @@ test("F4: production + key service configured -> evidence-package export succeed
       { title: "Phase 1 production export matter", category: "housing", clientName: "Jordan Example", description: "Synthetic matter for the production export test.", isSynthetic: true },
       { kind: "user", userId: "usr_cw_phase1" },
     );
-    const restore = useProductionKeyService();
+    const restore = useProductionKeyService(ksService);
     try {
+      // WP2: a production app built by openAppAsync carries the key
+      // service as its releaseSigner; this manual context models that by
+      // attaching an initialised KeyServiceSigner before exporting.
+      // The service is backed by the REAL SoftHSM2 token above: the
+      // export's release records exceed 1024 bytes, which the provider
+      // now signs single-shot via scripts/pkcs11-sign-helper.py (the
+      // pkcs11-tool C_SignUpdate chunking limit that previously forced
+      // this test onto a software test provider is fixed — see
+      // tests/unit/pkcs11-provider-large-sign.test.ts).
+      const prodClient = new KeyServiceSigner({ url: ksService!.url, authToken: KS_AUTH, keyId: ksService!.keyId });
+      assert.equal(await prodClient.initialize(), true);
+      (app as { releaseSigner: unknown }).releaseSigner = prodClient;
       const pkg = await buildEvidencePackageV2(app, matter.id, "full", "usr_cw_phase1", {});
       assert.ok(pkg.transparencyLog, "export must carry a transparency log entry");
-      assert.equal(pkg.transparencyLog.sth.signature.keyId, ksService.keyId, "tree head must be signed by the key service key, not the file keystore");
-      const client = new KeyServiceSigner({ url: ksService.url, authToken: KS_AUTH, keyId: ksService.keyId });
+      assert.equal(pkg.transparencyLog.sth.signature.keyId, ksService!.keyId, "tree head must be signed by the key service key, not the file keystore");
+      const client = new KeyServiceSigner({ url: ksService!.url, authToken: KS_AUTH, keyId: ksService!.keyId });
       assert.equal(await client.initialize(), true);
       assert.equal(verifySignedTreeHead(pkg.transparencyLog.sth, client.activeKeyMetadata().publicKey), true);
-      // The manifest remains signed by the release keystore (the ADR 037
-      // residual sync path, unchanged by this fix).
-      assert.equal(verifyEnvelope(pkg.manifest, keystore.list()).valid, true);
+      // WP2 (supersedes the ADR 037 residual): the manifest is now a
+      // purpose-bound release signature by the key service, NOT the file
+      // keystore — the residual sync path this comment used to record is
+      // closed. Verified against the service key's public metadata.
+      assert.equal(pkg.manifest.signature.keyId, ksService!.keyId);
+      assert.equal(pkg.manifest.signature.purpose, "release");
+      assert.equal(verifyEnvelope(pkg.manifest, [client.activeKeyMetadata()]).valid, true);
     } finally {
       restore();
     }

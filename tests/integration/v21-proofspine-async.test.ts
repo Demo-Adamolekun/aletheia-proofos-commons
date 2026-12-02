@@ -24,6 +24,7 @@ import { Database, migrate } from "../../src/server/db/database.js";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 import { PostgresStore, SqliteStore, type Store } from "../../src/server/db/store.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import { verifyEnvelope } from "../../src/server/crypto/signing.js";
 import { startKeyService, type KeyServiceHandle } from "../../src/server/crypto/key-service.js";
 import { FileTransport } from "../../src/server/transports/transports.js";
@@ -108,6 +109,7 @@ async function makeSqliteApp(transport?: Transport): Promise<StoreApp> {
     db,
     store,
     keystore,
+    releaseSigner: new FileKeyStoreAsyncSigner(keystore),
     clock,
     log: jsonLogger(process.stdout, true),
     advisors: new Map(),
@@ -156,6 +158,7 @@ async function makePgApp(t: { skip: (msg: string) => void }): Promise<StoreApp |
     db: dummyDb,
     store: pgShared.store,
     keystore: pgShared.keystore,
+    releaseSigner: new FileKeyStoreAsyncSigner(pgShared.keystore),
     clock,
     log: jsonLogger(process.stdout, true),
     advisors: new Map(),
@@ -220,7 +223,7 @@ async function persistPermitEvaluation(app: AppContext, actionId: string, reques
   const result = decide(snapshot, policy.definition);
   assert.equal(result.decision, "PERMIT", `expected PERMIT, got ${result.decision}: ${result.reasons.join(", ")}`);
   const evaluationId = await app.store.transaction(async (tx) => {
-    const persisted = await persistEvaluationAsync(tx, app.keystore, app.store.eventKeys, { snapshot, result, origin: "api", requestId: `test:${actionId}` });
+    const persisted = await persistEvaluationAsync(tx, app.releaseSigner, app.store.eventKeys, { snapshot, result, origin: "api", requestId: `test:${actionId}` });
     return persisted.evaluationId;
   });
   return evaluationId;
@@ -262,13 +265,13 @@ for (const kind of ["sqlite", "postgres"] as const) {
       const result = decide(snapshot, policy.definition);
       assert.equal(result.decision, "PERMIT");
       const evaluationId = await app.store.transaction(async (tx) => {
-        const persisted = await persistEvaluationAsync(tx, app.keystore, app.store.eventKeys, { snapshot, result, origin: "api", requestId: "test-1" });
+        const persisted = await persistEvaluationAsync(tx, app.releaseSigner, app.store.eventKeys, { snapshot, result, origin: "api", requestId: "test-1" });
         return persisted.evaluationId;
       });
       assert.ok(evaluationId);
       const { executionId } = await seedExecution(app, fx.actionId, fx.matterId, evaluationId, fx.caseworker);
       const { envelopeHash } = await app.store.transaction(async (tx) => {
-        const receipt = await issueReceiptAsync(tx, app.keystore, app.store.eventKeys, {
+        const receipt = await issueReceiptAsync(tx, app.releaseSigner, app.store.eventKeys, {
           matterId: fx.matterId,
           actionId: fx.actionId,
           executionId,

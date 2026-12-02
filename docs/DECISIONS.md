@@ -1424,3 +1424,116 @@ test-only.
   generated; `--test-mode` is labelled test-only).
 - The stewardship statement is prepared unsigned at `docs/STEWARDSHIP.md`
   for the OWNER's signature with Phase 1.
+
+## ADR 039: Release records sign only through the async release signer; revocation and tree heads via the key service (v23 WP2, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 WP2, 2026-12-01). This ADR closes the residual ADR 037
+recorded: the synchronous in-process record signers no longer sign any
+release record.
+
+### Context
+At dc4b089 only the transparency-log tree head reached the key service;
+gate evaluations, receipts, manifests (v1 and v2), ledger records and
+replay records still called the synchronous `signPayload(app.keystore)`
+— a file key — even in production, and the revocation list embedded in
+exports was file-signed at request time. The Phase 1 startup guard also
+checked env-var presence rather than the signer actually built, and the
+verifiers accepted `--keyset` without `--root-fingerprint` (self-asserted
+trust), while refusing the reverse combination.
+
+### Decision
+- `AppContext.releaseSigner` (an `AsyncSigner`, src/server/crypto/signer.ts)
+  is built once at startup: the SAME KeyServiceSigner instance used for
+  event signing when the key service is selected, otherwise the file
+  async adapter (non-production only). Every release record — gate
+  evaluations and receipts (records.ts, records-pg.ts, both dispatchers),
+  v1/v2 manifests (export.ts, export-v2.ts), ledger records (ledger.ts),
+  replay records (replay.ts) — is signed with
+  `signPayloadForPurposeAsync(..., "release")`. Legacy-domain verification
+  of v1/v2 records is unchanged.
+- Startup guard: the env-presence checks are deleted. In production the
+  file keystore is opened verify-only (`KeyStore.open(..., { verifyOnly:
+  true })`: no private material loaded, `sign()` throws), and startup
+  asserts on the signer actually built — a file-backed or missing
+  release signer refuses startup. AWS KMS / PKCS#11 release signers are
+  not built here; those backends count only once live-tested, so a
+  production deployment without KEY_SERVICE_URL refuses to start.
+- Tree heads: every server-path TransparencyLog signs through
+  app.releaseSigner. A dedicated checkpoint key
+  (KEY_SERVICE_CHECKPOINT_KEY_ID) was NOT used: provisioning a second
+  service key requires key-service bootstrap changes beyond config.
+  Purpose separation for tree heads is therefore NOT claimed — STHs are
+  checkpoint-domain signatures made by the release key, and they verify
+  with the published keys. (THREAT_MODEL.md wording drafted with WP2.)
+- Revocation lists: never file-signed in production. In production the
+  app takes the list from the key service
+  (`KeyServiceSigner.revocationList()` — the service signs its own list,
+  key-service.ts signList) for both the export embedding and the
+  evidence-package route (`resolveRevocationList` in
+  crypto/revocation.ts); outside production the file-keystore behaviour
+  is unchanged. PLAINLY STATED: the service's list is signed by the
+  service's active key, which in WP2 is the same key that signs release
+  records — keyset-purpose separation for revocation lists is NOT
+  claimed. The recorded follow-up is a dedicated keyset-purpose key on
+  the service, after which the list is signed under the keyset domain by
+  that key alone.
+- Keys publication: `aletheia keys publish` now includes the key-service
+  public keys in the root-signed keyset statement (with the statement's
+  purpose) when KEY_SERVICE_URL is configured. Purposes are NOT stamped
+  onto entries of the published trusted-keys file
+  (publishedTrustedKeys): both verifiers enforce one purpose per keyId,
+  and the multi-purpose service key would fail verification for two of
+  its three record classes if stamped with any single purpose. Attaching
+  purposes there becomes truthful once dedicated checkpoint/keyset keys
+  exist (same follow-up as above).
+- Verifier trust gap (WP2.9): in BOTH verifiers (core/verify-core.js and
+  verifier/python/aletheia_verify.py), `--keyset` without
+  `--root-fingerprint` is now a hard error, mirroring the existing
+  reverse rule. No other verifier acceptance changed.
+- Migration checkpoints (proofspine/migration-checkpoint.ts) are NOT
+  release records: `createMigrationCheckpoint` is an offline/admin
+  utility whose signer is supplied explicitly by its caller (no server
+  path calls it with app.keystore); it is unchanged.
+
+### Consequences
+Production evidence production fails closed without the key service,
+and every release record in a production export carries the key-service
+keyId under the release purpose domain (tested, WP2 N01–N08). Known
+limitation, stated plainly: the bundled pkcs11-cli-provider signs via
+pkcs11-tool, which cannot sign inputs over 1024 bytes against SoftHSM
+(Ed25519 is single-shot; the tool's C_SignUpdate chunking fails) — a
+SoftHSM-backed key service therefore cannot yet sign production-sized
+release records; a direct PKCS#11 provider is required before the demo
+backend can serve WP2 production exports. Tests exercise the key
+service through a labelled TEST-ONLY software provider for this reason;
+the real SoftHSM path remains covered for token-sized messages.
+
+### Addendum (2026-12-01): single-shot signing helper — the limitation above is closed
+The pkcs11-cli-provider's `sign()` no longer uses `pkcs11-tool --sign`.
+The chunking limit was measured precisely against SoftHSM2:
+`pkcs11-tool --sign --mechanism EDDSA` succeeds for a 1024-byte input
+and fails at 1025 bytes with CKR_OPERATION_NOT_INITIALIZED (0x91),
+because the tool feeds input via C_SignUpdate and Ed25519 is
+single-shot. Signing now runs `scripts/pkcs11-sign-helper.py` — a
+short-lived python3 subprocess per signature, standard library only
+(ctypes) — which opens a session, logs in, finds the private key by
+CKA_LABEL (+ CKA_ID), and performs one single-shot C_Sign with
+CKM_EDDSA (no mechanism parameter: pure Ed25519). Subprocess isolation
+is deliberate: a crash in the native library cannot take down the key
+service, and Node has no in-process FFI on this runtime. If python3 or
+the helper is unavailable, `sign()` throws — fail closed, with no
+fallback to the chunking CLI path. Session probing, key lookup and
+key-pair generation still use pkcs11-tool (they work at any size).
+One correction recorded while implementing: CKM_EDDSA is 0x00001057
+(PKCS#11 v3.0; SoftHSM2's C_GetMechanismInfo reports key sizes
+256–456, sign+verify for it). 0x00001050 is CKM_ECDH1_DERIVE, and
+C_SignInit with it fails CKR_MECHANISM_INVALID (0x70) — measured.
+Consequences: the WP2 and Phase 1 production tests are rewired back to
+a key service backed by the real SoftHSM2 token + this provider
+(tests/unit/wp2-release-signer.test.ts,
+tests/unit/phase1-f4-f5.test.ts), the TEST-ONLY software provider
+(tests/helpers/test-software-pkcs11-provider.ts) is deleted as it has
+no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
+covers 4096-byte and ~8 KB signs against a real token (both failed
+before this change with the C_SignUpdate error above).

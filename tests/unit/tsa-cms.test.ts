@@ -23,6 +23,7 @@ import { parseCmsSignedData, parseDer, parseTstInfoDer, verifyCmsTimestampToken 
 import { verifyPackage } from "../../core/verify-core.js";
 import { packageRoot } from "../../src/server/app.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import {
   TsaClient,
   buildTimeStampRequest,
@@ -253,7 +254,7 @@ test("export-v2 stores a verified CMS token as a CMS timestamp record", async ()
         cms: { tstInfo: cms.tstInfo, tsaCertFingerprint: cms.tsaCertFingerprint, tokenDerB64u: b64u(token) },
       }),
     } as unknown as TsaClient;
-    const v2 = await upgradeToV2(v1, { keystore: store, tsaClient: stubClient, nowIso: "2026-11-22T12:00:00.000Z" });
+    const v2 = await upgradeToV2(v1, { releaseSigner: new FileKeyStoreAsyncSigner(store), tsaClient: stubClient, nowIso: "2026-11-22T12:00:00.000Z" });
     assert.ok(v2.timestamp);
     assert.equal(v2.timestamp.tokenFormat, "aletheia-cms-token/v1");
     assert.equal(v2.timestampUnavailableReason, null);

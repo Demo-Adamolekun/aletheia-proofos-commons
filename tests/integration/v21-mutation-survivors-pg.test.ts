@@ -32,6 +32,7 @@ import { join } from "node:path";
 import { decide } from "../../core/gate-decision.js";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import { loadContentKek } from "../../src/server/crypto/envelope.js";
 import { sealRecord } from "../../src/server/crypto/hash.js";
 import { appendEventPg } from "../../src/server/proofspine/events-pg.js";
@@ -82,7 +83,7 @@ async function setup(t: { skip: (msg: string) => void }): Promise<Ctx | null> {
 function depsFor(ctx: Ctx): PgGateDeps {
   return {
     pg: ctx.pg,
-    keys: { keystore: ctx.keystore, eventKeys: ctx.eventKeys },
+    keys: { releaseSigner: new FileKeyStoreAsyncSigner(ctx.keystore), eventKeys: ctx.eventKeys },
     contentKek: ctx.kek,
     now: () => ctx.clock.now(),
   };

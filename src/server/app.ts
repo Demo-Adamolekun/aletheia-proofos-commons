@@ -10,7 +10,7 @@ import { migratePostgres } from "./db/postgres.js";
 import { attachPostgresGate } from "./db/pg-gate.js";
 import { openStore, PostgresStore, SqliteStore, appendEventStore, resolvePostgresUrl, type Store } from "./db/store.js";
 import { KeyStore } from "./crypto/keystore.js";
-import { assertSignerAllowedInProduction, signerFromConfig, signerFromEnv, FileKeyStoreSigner } from "./crypto/signer.js";
+import { signerFromConfig, signerFromEnv, FileKeyStoreAsyncSigner, isFileBackedSigner, type AsyncSigner } from "./crypto/signer.js";
 import { KeyServiceSigner } from "./crypto/key-service.js";
 import { systemClock, type Clock } from "./util.js";
 import type { Advisor } from "./advisor/types.js";
@@ -202,24 +202,28 @@ function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServic
   // effect counts, the PG wiring test's SQLite-zero counter).
   const db = store.kind === "sqlite" ? (store as SqliteStore).database : new Database(config.dbPath, config.dbBusyTimeoutMs);
   migrate(db, join(packageRoot(), "migrations"), clock.now().toISOString());
-  // F4 (v23 Phase 1): production guard at this construction site. In
-  // production every signature must route through the key service (or a
-  // PKCS#11 / AWS KMS backend configured for it); opening the file keystore
-  // as the release signer is refused before any key material is loaded.
-  if (process.env["NODE_ENV"] === "production" && signerFromEnv().backend !== "key-service" && !process.env["AWS_KMS_KEY_ID"] && !process.env["ALETHEIA_PKCS11_LIBRARY"]) {
-    throw new Error("refusing file keystore in production (NODE_ENV=production) at app startup: configure KEY_SERVICE_URL, AWS_KMS_KEY_ID, or ALETHEIA_PKCS11_LIBRARY — see docs/KEYS.md");
+  // WP2 (finish F4, Build 7): the env-presence guard is REPLACED by an
+  // assertion on the signer actually built. The file keystore is opened
+  // verify-only in production (Build 6: public-key/list/verify duties
+  // keep working; sign() throws). The release signer is built ONCE here:
+  // the SAME KeyServiceSigner instance already initialised for event
+  // signing when the key service is selected, otherwise the file async
+  // adapter (non-production only). In production, a file-backed (or
+  // missing) release signer refuses startup before anything is served.
+  // NOTE: AWS KMS / PKCS#11 release signers are NOT built here — those
+  // backends count only once live-tested (WP2 work order); a production
+  // deployment without KEY_SERVICE_URL therefore refuses to start.
+  const production = process.env["NODE_ENV"] === "production";
+  // Refuse BEFORE any key material is loaded when production has no
+  // key-service signer: the release signer built below would be the
+  // file adapter, which the assertion after construction also refuses.
+  if (production && !asyncEventSigner) {
+    throw new Error("refusing file keystore in production (NODE_ENV=production) at app startup: no key-service release signer was built; configure KEY_SERVICE_URL (key-service backend) — see docs/KEYS.md");
   }
-  const keystore = KeyStore.open(config.keyDir, config.keyPassphrase);
-  // Construction-site guard (F4): the file keystore must never be the
-  // operative signer in production. The keystore is opened above for
-  // public-key and verification duties in every configuration; it would
-  // only *sign* when no key-service / AWS KMS / PKCS#11 backend is
-  // configured — the case the startup guard above already refuses, and
-  // the case asserted here so this site stays guarded on its own. (An
-  // unconditional assert at this site refused production startup even
-  // with the key service configured and initialised — CI run #141.)
-  if (process.env["NODE_ENV"] === "production" && signerFromEnv().backend !== "key-service" && !process.env["AWS_KMS_KEY_ID"] && !process.env["ALETHEIA_PKCS11_LIBRARY"]) {
-    assertSignerAllowedInProduction(new FileKeyStoreSigner(keystore));
+  const keystore = KeyStore.open(config.keyDir, config.keyPassphrase, { verifyOnly: production });
+  const releaseSigner: AsyncSigner = asyncEventSigner ?? new FileKeyStoreAsyncSigner(keystore);
+  if (production && isFileBackedSigner(releaseSigner)) {
+    throw new Error("refusing file keystore in production (NODE_ENV=production) at app startup: the release signer actually built is file-backed; configure KEY_SERVICE_URL (key-service backend) — see docs/KEYS.md");
   }
   // Matter-event attestation signer (A3 key-service cutover, ADR 009).
   // KEY_SERVICE_URL set: the key service is the signer — no file
@@ -245,9 +249,9 @@ function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServic
     void signerFromConfig({ backend: "file", fileStore: matterEventKeys });
     db.bindMatterEventSigner(matterEventKeys);
     if (store.kind === "postgres") store.bindMatterEventSigner(matterEventKeys);
-    return buildAppWithStore(options, config, clock, log, db, keystore, store);
+    return buildAppWithStore(options, config, clock, log, db, keystore, store, releaseSigner);
   }
-  return buildAppWithStore(options, config, clock, log, db, keystore, store);
+  return buildAppWithStore(options, config, clock, log, db, keystore, store, releaseSigner);
 }
 
 function buildAppWithStore(
@@ -258,6 +262,7 @@ function buildAppWithStore(
   db: Database,
   keystore: KeyStore,
   store: Store,
+  releaseSigner: AsyncSigner,
 ): RunningApp {
   let dispatcher: Dispatcher | null = null;
   let tick: () => Promise<void> = async () => {};
@@ -267,6 +272,7 @@ function buildAppWithStore(
     db,
     store,
     keystore,
+    releaseSigner,
     clock,
     log,
     advisors: options.advisors ?? defaultAdvisors(config),
@@ -388,11 +394,32 @@ export async function initializeDeploymentAsync(
         }
       }
     }
+    // WP2: init's context carries a release signer like every other
+    // context. Key service selected: an initialised KeyServiceSigner
+    // (fail closed when the service does not answer). Otherwise the file
+    // adapter over the just-initialised keystore — and production
+    // refuses a file-backed release signer here exactly as at serve time.
+    let initReleaseSigner: AsyncSigner;
+    if (keyServiceSelected) {
+      const selected = signerFromEnv();
+      if (selected.backend !== "key-service") throw new Error("KEY_SERVICE_URL is set but no key-service signer could be built");
+      const ksSigner = selected.signer;
+      if (!(await ksSigner.initialize())) {
+        throw new Error("Key service did not initialize (KEY_SERVICE_URL unreachable or key unknown). Refusing to initialize; release signing is unavailable.");
+      }
+      initReleaseSigner = ksSigner;
+    } else {
+      initReleaseSigner = new FileKeyStoreAsyncSigner(store);
+      if (process.env["NODE_ENV"] === "production" && isFileBackedSigner(initReleaseSigner)) {
+        throw new Error("refusing file keystore in production (NODE_ENV=production) at deployment init: the release signer actually built is file-backed; configure KEY_SERVICE_URL (key-service backend) — see docs/KEYS.md");
+      }
+    }
     const context: AppContext = {
       config,
       db,
       store: appStore,
       keystore: store,
+      releaseSigner: initReleaseSigner,
       clock,
       log: logger,
       advisors: new Map(),

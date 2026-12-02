@@ -73,7 +73,7 @@ export async function attachPostgresGate(
   }
   const deps: PgGateDeps = {
     pg,
-    keys: { keystore: app.keystore, eventKeys },
+    keys: { releaseSigner: app.releaseSigner, eventKeys },
     contentKek,
     now: () => app.clock.now(),
     onPermit: () => app.wakeDispatcher(),

@@ -96,6 +96,63 @@ export class FileKeyStoreSigner implements Signer {
   }
 }
 
+// -------------------------------------------------------------------------------- async seam (WP2)
+
+/**
+ * WP2 (finish F4): the async signer seam for RELEASE records. Every
+ * release-record signature (gate evaluations, receipts, manifests, ledger
+ * records, replay records, transparency-log tree heads) is produced
+ * through an AsyncSigner — never through a synchronous file-keystore
+ * sign. KeyServiceSigner satisfies this interface directly; the file
+ * keystore reaches it only through FileKeyStoreAsyncSigner below, which
+ * production startup refuses (see app.ts: the releaseSigner actually
+ * built is asserted non-file in production).
+ */
+export interface AsyncSigner {
+  /** Backend label, e.g. "key-service", "file-dev-fallback". */
+  readonly backend: string;
+  readonly activeKeyId: string;
+  signAsync(message: Uint8Array): Promise<{ keyId: string; signature: Buffer }>;
+  /** Public metadata for the active key (for trusted-keys export / verification). */
+  activeKeyMetadata(): KeyMetadata;
+  list(): KeyMetadata[];
+}
+
+/**
+ * AsyncSigner adapter over the file keystore, for NON-production use
+ * (dev/test): signAsync delegates to the synchronous file sign. It is
+ * file-backed (backend "file-dev-fallback"), so isFileBackedSigner()
+ * catches it and production startup refuses it as a release signer.
+ * It also exposes the synchronous sign() so it can drive a
+ * TransparencyLog outside production.
+ */
+export class FileKeyStoreAsyncSigner implements AsyncSigner {
+  readonly backend = "file-dev-fallback";
+  private readonly inner: FileKeyStoreSigner;
+  constructor(store: KeyStore) {
+    this.inner = new FileKeyStoreSigner(store);
+  }
+  get activeKeyId(): string {
+    return this.inner.activeKeyId;
+  }
+  sign(message: Uint8Array): { keyId: string; signature: Buffer } {
+    return this.inner.sign(message);
+  }
+  async signAsync(message: Uint8Array): Promise<{ keyId: string; signature: Buffer }> {
+    return this.inner.sign(message);
+  }
+  activeKeyMetadata(): KeyMetadata {
+    return this.inner.activeKeyMetadata();
+  }
+  list(): KeyMetadata[] {
+    return this.inner.list();
+  }
+  /** The wrapped v18 KeyStore, for code that still needs rotation/revocation. */
+  get fileStore(): KeyStore {
+    return this.inner.fileStore;
+  }
+}
+
 // -------------------------------------------------------------------------------- PKCS#11
 
 export interface Pkcs11Config {

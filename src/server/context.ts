@@ -2,6 +2,7 @@ import type { AppConfig } from "./config.js";
 import type { Database } from "./db/database.js";
 import type { Store } from "./db/store.js";
 import type { KeyStore } from "./crypto/keystore.js";
+import type { AsyncSigner } from "./crypto/signer.js";
 import type { PgGateDeps } from "./proofspine/execution-pg.js";
 import type { Clock } from "./util.js";
 import type { Advisor } from "./advisor/types.js";
@@ -52,6 +53,16 @@ export interface AppContext {
    */
   readonly store: Store;
   readonly keystore: KeyStore;
+  /**
+   * WP2: the signer for every RELEASE record (gate evaluations, receipts,
+   * manifests, ledger/replay records, transparency-log tree heads).
+   * Built once at startup (app.ts): the KeyServiceSigner when the key
+   * service is selected — the SAME instance used for event signing — or
+   * the file-keystore async adapter outside production. In production a
+   * file-backed releaseSigner is refused at startup, and `keystore` is
+   * opened verify-only, so no release record can be file-signed.
+   */
+  readonly releaseSigner: AsyncSigner;
   readonly clock: Clock;
   readonly log: Logger;
   readonly advisors: ReadonlyMap<string, Advisor>;

@@ -27,6 +27,7 @@ import { openRecord, sealRecord } from "../../src/server/crypto/hash.js";
 import { signPayload, verifyEnvelope } from "../../src/server/crypto/signing.js";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import { type KeyMetadata } from "../../src/server/crypto/keystore.js";
 import { loadContentKek } from "../../src/server/crypto/envelope.js";
 import { executeProtectedActionPg } from "../../src/server/proofspine/execution-pg.js";
@@ -206,7 +207,7 @@ async function pgSetup(t: { skip: (msg: string) => void }): Promise<GateTestCtx 
 }
 
 function gateDeps(ctx: GateTestCtx) {
-  return { pg: ctx.pg, keys: { keystore: ctx.keystore, eventKeys: ctx.eventKeys }, contentKek: ctx.kek };
+  return { pg: ctx.pg, keys: { releaseSigner: new FileKeyStoreAsyncSigner(ctx.keystore), eventKeys: ctx.eventKeys }, contentKek: ctx.kek };
 }
 
 test("pg gate v22: PERMIT persists an executed authorization row; DENY persists a denied row", async (t) => {

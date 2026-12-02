@@ -184,7 +184,22 @@ async function main(argv: string[]): Promise<number> {
           const purpose = (arg(rest, "--purpose") ?? "release") as "release" | "checkpoint" | "keyset";
           const root = new Pkcs11Signer({ libraryPath: lib, slot: arg(rest, "--root-slot") ?? undefined, keyLabel: arg(rest, "--root-key-label") ?? "aletheia-root", pin: process.env["ALETHEIA_ROOT_PIN"] ?? undefined });
           if (!(await root.initialize(arg(rest, "--root-provider") ?? undefined))) throw new Error("keys publish: root PKCS#11 signer unavailable (token/library/provider check failed — see docs/runbooks/root-ceremony.md step 1)");
-          statement = signKeysetStatement(root as unknown as RootSignerLike, { issuer: config.institutionName, issuedAt: now, entries: ks.list().filter((k) => k.status === "active").map((k) => entryFor(k, purpose)) });
+          // WP2 (Build 8): when KEY_SERVICE_URL is configured, the
+          // key-service public keys are certified in the statement too
+          // (with the statement's purpose) — in a key-service deployment
+          // the service key is the operative release signer, and a keyset
+          // that certifies only the file keys would leave every
+          // production signature uncertified. listAsync() is GET /keys
+          // only: no private material is ever requested. Fails closed
+          // when the service is configured but does not answer.
+          const entries = ks.list().filter((k) => k.status === "active").map((k) => entryFor(k, purpose));
+          const publishAsyncSigner = await resolveAsyncEventSigner();
+          if (publishAsyncSigner) {
+            for (const k of await publishAsyncSigner.listAsync()) {
+              if (k.status === "active" && !entries.some((e) => e.keyId === k.keyId)) entries.push(entryFor(k, purpose));
+            }
+          }
+          statement = signKeysetStatement(root as unknown as RootSignerLike, { issuer: config.institutionName, issuedAt: now, entries });
         }
         const data = `${JSON.stringify({ keyset: statement, rootFingerprint: statement.rootFingerprint }, null, 2)}\n`;
         if (out) { writeFileSync(out, data); console.log(`Wrote ${out}`); } else process.stdout.write(data);

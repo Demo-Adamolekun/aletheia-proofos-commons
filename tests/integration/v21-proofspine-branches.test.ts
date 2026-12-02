@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
-import { FileKeyStoreSigner } from "../../src/server/crypto/signer.js";
+import { FileKeyStoreAsyncSigner, FileKeyStoreSigner } from "../../src/server/crypto/signer.js";
 import { TransparencyLog, verifySignedTreeHead, logFilePath } from "../../src/server/proofspine/transparency-log.js";
 import { upgradeToV2 } from "../../src/server/proofspine/export-v2.js";
 import { createMigrationCheckpoint, verifyMigrationCheckpoint } from "../../src/server/proofspine/migration-checkpoint.js";
@@ -93,10 +93,10 @@ test("export-v2: an unverified TSA result records its reason; no TSA records NO_
     const failingClient = {
       timestamp: async () => ({ verified: false, reason: "TSA_UNREACHABLE", token: null, cms: null, status: 1, statusString: "synthetic" }),
     } as never;
-    const failed = await upgradeToV2(v1, { keystore: store, tsaClient: failingClient, nowIso: "2026-11-22T12:00:00.000Z" });
+    const failed = await upgradeToV2(v1, { releaseSigner: new FileKeyStoreAsyncSigner(store), tsaClient: failingClient, nowIso: "2026-11-22T12:00:00.000Z" });
     assert.equal(failed.timestamp, null);
     assert.equal(failed.timestampUnavailableReason, "TSA_UNREACHABLE");
-    const noTsa = await upgradeToV2(v1, { keystore: store, nowIso: "2026-11-22T12:00:00.000Z" });
+    const noTsa = await upgradeToV2(v1, { releaseSigner: new FileKeyStoreAsyncSigner(store), nowIso: "2026-11-22T12:00:00.000Z" });
     assert.equal(noTsa.timestamp, null);
     assert.equal(noTsa.timestampUnavailableReason, "NO_TSA_CONFIGURED");
   } finally {

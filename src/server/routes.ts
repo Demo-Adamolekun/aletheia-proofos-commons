@@ -46,7 +46,7 @@ import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync 
 import { replayEvaluationAsync } from "./proofspine/replay.js";
 import { finalizeMatterAsync } from "./proofspine/ledger.js";
 import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
-import { currentRevocationList } from "./crypto/revocation.js";
+import { resolveRevocationList } from "./crypto/revocation.js";
 import { publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
 import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
@@ -1027,7 +1027,7 @@ export function buildRouter(): Router {
       // signing keystore's revoked keys, signed by the active key) is passed
       // explicitly so the v2 manifest binds it via revocationListHash (D1):
       // a swapped or stale list is then rejected by both verifiers.
-      const revocationList = currentRevocationList(ctx.app.keystore, ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
+      const revocationList = await resolveRevocationList(ctx.app);
       const pkg = await buildEvidencePackageV2(ctx.app, matterId, mode, ctx.user.id, { revocationList });
       const reference = String((pkg.manifest.payload as { matterReference: string }).matterReference);
       return {
