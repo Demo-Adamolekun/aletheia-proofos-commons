@@ -29,6 +29,44 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 6 (2026-12-01)
+
+Isolation and data protection (F13; ADR 048):
+
+- Tenant isolation is now enforced on every request and in the database.
+  Request middleware resolves the signed-in user's tenant memberships
+  (`user_tenants`; no rows = the seeded `default` tenant only) and
+  `canAccessMatterAsync` refuses cross-tenant matter access for every role,
+  administrators included. Migration `015` (PostgreSQL) / `011` (SQLite)
+  adds `tenant_id` to every tenant-scoped table, backfills it from each
+  row's matter, and enables + forces row-level security on all 24 scoped
+  tables. For the application role the migration-012 fallback is gone: an
+  unset or empty `aletheia.tenant_id` context matches zero rows. Tables
+  left unscoped, with reasons, are listed in ADR 048 (identity/auth plane,
+  institution-wide policy plane, global audit/transparency chains, work
+  queues).
+- Envelope content encryption is mandatory in production: the server
+  refuses to start unless `ALETHEIA_CONTENT_ENCRYPTION=envelope` with a
+  KEK configured. New content is additionally encrypted under a per-matter
+  data key (wrapped by the KEK) into `matter_content_copies`. Legacy
+  plaintext rows are REPORT-ONLY per the recorded owner decision: the new
+  `aletheia content-report` command lists plaintext payload hashes per
+  matter; nothing is deleted by it.
+- Retention purge is now crypto-shredding: the matter's data key is
+  destroyed first, then envelope copies and plaintext rows are removed;
+  hashes, commitments and the audit trail are kept. The purge writes a
+  signed `matter.content_purged` event anchored in the transparency log
+  (new `purge_event` record kind) and per-hash purge markers; exported
+  evidence for a purged matter carries `purgedContents` markers and both
+  verifiers (JS and Python) verify it with the content shown as purged.
+  Legal holds still block the purge.
+- Tests: `tests/integration/phase6-f13.test.ts` (route sweep across every
+  matter-scoped route as a cross-tenant administrator, tenant check,
+  production encryption gate, plaintext report, purge done-test verified
+  in both verifiers) and `tests/integration/phase6-f13-pg.test.ts`
+  (PostgreSQL: RLS inventory, no-context/empty-context zero rows for the
+  app role, cross-tenant write refusal, PostgreSQL purge; CI route).
+
 ## Unreleased — v23 Phase 5 (2026-12-01)
 
 - **F10 — step-up is never weaker than sign-in.** Step-up now requires

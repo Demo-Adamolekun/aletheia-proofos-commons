@@ -530,9 +530,20 @@ export async function appendEventStore(
       attestation = await signPayloadAsync(asyncSigner, payload, event.occurredAt);
     }
   }
+  // F13: stamp the audit tenant column for matter-scoped events (best
+  // effort: a pre-015 database has no events.tenant_id column).
+  let eventTenantId: string | null = null;
+  if (event.scope.startsWith("matter:")) {
+    try {
+      const t = await db.get<{ tenant_id?: string }>("SELECT tenant_id FROM matters WHERE id = ?", event.scope.slice("matter:".length));
+      eventTenantId = t?.tenant_id ?? null;
+    } catch {
+      eventTenantId = null;
+    }
+  }
   await db.run(
-    `INSERT INTO events (scope, seq, event_id, event_type, occurred_at, actor_json, payload_json, payload_hash, subject_hash, prev_hash, event_hash)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO events (scope, seq, event_id, event_type, occurred_at, actor_json, payload_json, payload_hash, subject_hash, prev_hash, event_hash, tenant_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     event.scope,
     event.seq,
     event.eventId,
@@ -544,6 +555,7 @@ export async function appendEventStore(
     event.subjectHash,
     event.prevHash,
     event.eventHash,
+    eventTenantId,
   );
   if (attestation) {
     await db.run(

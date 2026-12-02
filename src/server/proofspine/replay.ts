@@ -16,6 +16,7 @@ import type { AppContext } from "../context.js";
 import { appendEventAsync, matterScope } from "../events.js";
 import { recordHash, sha256Hex } from "../crypto/hash.js";
 import { envelopeHash, signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "../crypto/signing.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 import { newId, notFound } from "../util.js";
 import { getPolicyVersionAsync } from "../domain/policies.js";
 import type { ReleaseGateEvaluation } from "./records.js";
@@ -82,12 +83,13 @@ export async function replayEvaluationAsync(app: AppContext, evaluationId: strin
     const signed = await signPayloadForPurposeAsync(app.releaseSigner, payload, now, "release");
     const hash = envelopeHash(signed);
     await tx.run(
-      "INSERT INTO replay_verifications (id, matter_id, evaluation_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO replay_verifications (id, matter_id, evaluation_id, envelope_json, envelope_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
       payload.replayId,
       payload.matterId,
       evaluationId,
       JSON.stringify(signed),
       hash,
+      await tenantOfMatterAsync(tx, payload.matterId),
       now,
     );
     await appendRecordToLogStore(tx, { recordKind: "replay_verification", recordId: payload.replayId, recordHash: hash, nowIso: now });

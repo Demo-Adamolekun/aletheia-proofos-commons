@@ -155,15 +155,15 @@ export async function executeProtectedActionPg(deps: PgGateDeps, req: PgExecuteR
       executionId = newId("exe");
       const now = evaluatedAt;
       await client.query(
-        `INSERT INTO executions (id, action_id, matter_id, evaluation_id, requested_by, origin, idempotency_key, status, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending_dispatch', $8, $9)`,
-        [executionId, snapshot.action.id, snapshot.matter.id, evaluation.evaluationId, req.requesterId, req.origin, `aletheia-${executionId}`, now, now],
+        `INSERT INTO executions (id, action_id, matter_id, evaluation_id, requested_by, origin, idempotency_key, status, created_at, updated_at, tenant_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending_dispatch', $8, $9, $10)`,
+        [executionId, snapshot.action.id, snapshot.matter.id, evaluation.evaluationId, req.requesterId, req.origin, `aletheia-${executionId}`, now, now, snapshot.matter.tenantId ?? "default"],
       );
       const updated = await client.query("UPDATE actions SET status = 'executed', updated_at = $1 WHERE id = $2 AND status = 'submitted'", [now, snapshot.action.id]);
       if ((updated.rowCount ?? 0) !== 1) throw new Error("action state changed during execution");
       await client.query(
-        "INSERT INTO outbox (id, execution_id, status, attempts, next_attempt_at, created_at, updated_at) VALUES ($1, $2, 'pending', 0, $3, $4, $5)",
-        [newId("obx"), executionId, now, now, now],
+        "INSERT INTO outbox (id, execution_id, status, attempts, next_attempt_at, created_at, updated_at, tenant_id) VALUES ($1, $2, 'pending', 0, $3, $4, $5, $6)",
+        [newId("obx"), executionId, now, now, now, snapshot.matter.tenantId ?? "default"],
       );
       // Consume the authorization in the same transaction: authorized ->
       // executing -> executed, single-use (executionsUsed = 1). The

@@ -652,6 +652,8 @@ v.object(
     path: "/api/matters/:matterId/acl",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
+      // F13: the matter's tenant check applies to wall changes too.
+      await requireMatter(ctx, String(ctx.params["matterId"]));
       // v22 (D5): changing an ethical wall is a protected change.
       await requireStepUpAsync(ctx.app, ctx.user);
       const body = parse(
@@ -669,6 +671,7 @@ v.object(
     path: "/api/matters/:matterId/acl/grant",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
       // v22 (D5): granting matter access is a protected change.
       await requireStepUpAsync(ctx.app, ctx.user);
       const body = parse(v.object({ userId: v.string({ min: 1, max: 100 }) }), ctx.body);
@@ -682,6 +685,7 @@ v.object(
     path: "/api/matters/:matterId/acl/revoke",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
       // v22 (D5): revoking matter access is a protected change.
       await requireStepUpAsync(ctx.app, ctx.user);
       const body = parse(v.object({ userId: v.string({ min: 1, max: 100 }) }), ctx.body);
@@ -1123,7 +1127,26 @@ v.object(
   });
 
   // ---------------------------------------------------------------- jobs, audit
-  r.add({ method: "GET", path: "/api/jobs", access: "jobs.read", handler: async (ctx: Ctx) => ({ body: { jobs: await listJobsAsync(ctx.app), outbox: await listOutboxAsync(ctx.app) } }) });
+  r.add({
+    method: "GET",
+    path: "/api/jobs",
+    access: "jobs.read",
+    handler: async (ctx: Ctx) => {
+      // F13: the jobs/outbox lists are tenant-filtered — a caller sees
+      // only work belonging to matters of their own tenants.
+      const tenantIds = ctx.user.tenantIds ?? [];
+      const inTenant = async (matterId: unknown): Promise<boolean> => {
+        if (typeof matterId !== "string") return false;
+        const row = await ctx.app.store.get<{ tenant_id?: string }>("SELECT tenant_id FROM matters WHERE id = ?", matterId);
+        return !!row && tenantIds.includes(row.tenant_id ?? "default");
+      };
+      const jobs = [];
+      for (const j of await listJobsAsync(ctx.app)) if (await inTenant((j as Record<string, unknown>)["matter_id"])) jobs.push(j);
+      const outbox = [];
+      for (const o of await listOutboxAsync(ctx.app)) if (await inTenant(o["matter_id"])) outbox.push(o);
+      return { body: { jobs, outbox } };
+    },
+  });
   r.add({
     method: "POST",
     path: "/api/jobs/:jobId/cancel",
@@ -1462,7 +1485,16 @@ v.object(
     method: "GET",
     path: "/api/admin/retention",
     access: "audit.read",
-    handler: async (ctx: Ctx) => ({ body: { policy: await getRetentionPolicyAsync(ctx.app.store), holds: await listLegalHoldsAsync(ctx.app.store) } }),
+    handler: async (ctx: Ctx) => {
+      // F13: legal holds are listed only for the caller's own tenants.
+      const tenantIds = ctx.user.tenantIds ?? [];
+      const holds = [];
+      for (const h of await listLegalHoldsAsync(ctx.app.store)) {
+        const row = await ctx.app.store.get<{ tenant_id?: string }>("SELECT tenant_id FROM matters WHERE id = ?", h.matterId);
+        if (row && tenantIds.includes(row.tenant_id ?? "default")) holds.push(h);
+      }
+      return { body: { policy: await getRetentionPolicyAsync(ctx.app.store), holds } };
+    },
   });
   r.add({
     method: "POST",
@@ -1480,6 +1512,8 @@ v.object(
     path: "/api/admin/matters/:matterId/legal-hold",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
+      // F13: a legal hold names a matter — the tenant check applies.
+      await requireMatter(ctx, String(ctx.params["matterId"]));
       // v22 (D5): placing a legal hold is a protected change.
       await requireStepUpAsync(ctx.app, ctx.user);
       const body = parse(v.object({ reason: v.string({ min: 1, max: 1000 }) }), ctx.body);
@@ -1491,6 +1525,7 @@ v.object(
     path: "/api/admin/matters/:matterId/legal-hold/release",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
       // v22 (D5): releasing a legal hold is a protected change.
       await requireStepUpAsync(ctx.app, ctx.user);
       parse(emptyBody, ctx.body);

@@ -96,6 +96,70 @@ export function encryptContent(plaintext: string, kek: ContentKek): ContentEnvel
 }
 
 /**
+ * Encrypt a plaintext body under a raw data-encryption key (DEK) directly.
+ * F13 (v23 Phase 6): per-matter content copies are sealed under the
+ * MATTER's data key, not under a fresh per-item DEK wrapped by the KEK —
+ * so destroying the matter's key crypto-shreds every copy at once.
+ * Same AAD binding as encryptContent: the ciphertext is bound to the
+ * content-addressed hash the release gate verifies.
+ */
+export function encryptContentWithDek(plaintext: string, dek: Buffer): { iv: string; ciphertext: string; tag: string } {
+  const body = Buffer.from(plaintext, "utf8");
+  const hash = sha256Hex(body);
+  return seal(dek, body, `${CONTENT_AAD_PREFIX}${hash}`);
+}
+
+/** Decrypt a body sealed by encryptContentWithDek; verifies the content hash. Throws on tampering or a destroyed/wrong key. */
+export function decryptContentWithDek(sealed: { iv: string; ciphertext: string; tag: string }, dek: Buffer, expectedSha256: string): string {
+  const plain = open(dek, sealed, `${CONTENT_AAD_PREFIX}${expectedSha256}`);
+  const actual = sha256Hex(plain);
+  if (actual.length !== expectedSha256.length || !timingSafeEqual(Buffer.from(actual), Buffer.from(expectedSha256))) {
+    throw new Error("Decrypted content does not match its expected hash.");
+  }
+  return plain.toString("utf8");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Per-matter data keys (F13, v23 Phase 6). Each matter gets ONE random
+// 32-byte data key, wrapped under the operator KEK with AES-256-GCM and
+// AAD "aletheia-matter-key/v1:<matterId>", so a wrapped key copied into
+// another matter's row cannot be unwrapped there. The KEK itself is held
+// through the Phase 1 backend machinery's configuration surface
+// (ALETHEIA_CONTENT_KEK_* today; the same ContentKek abstraction the
+// key-service/KMS backends feed). Crypto-shredding a matter = overwriting
+// the wrapped key material: every content copy sealed under that matter
+// key becomes permanently undecryptable, while the hashes and signed
+// commitments (which never depended on the key) keep verifying.
+// ---------------------------------------------------------------------------------------------
+
+export const MATTER_KEY_FORMAT = "aletheia.matter-data-key/v1";
+const MATTER_KEY_AAD_PREFIX = "aletheia-matter-key/v1:";
+
+export interface WrappedMatterKey {
+  format: typeof MATTER_KEY_FORMAT;
+  kekId: string;
+  wrapIv: string;
+  dekWrapped: string;
+  wrapTag: string;
+}
+
+/** Wrap a matter's raw data key under the KEK, bound to the matter id. */
+export function wrapMatterKey(dek: Buffer, kek: ContentKek, matterId: string): WrappedMatterKey {
+  if (dek.length !== 32) throw new Error("Matter data key must be exactly 32 bytes.");
+  const wrapped = seal(kek.key, dek, `${MATTER_KEY_AAD_PREFIX}${matterId}`);
+  return { format: MATTER_KEY_FORMAT, kekId: kek.id, wrapIv: wrapped.iv, dekWrapped: wrapped.ciphertext, wrapTag: wrapped.tag };
+}
+
+/** Unwrap a matter's data key. Throws on a wrong KEK, wrong matter, or tampering. */
+export function unwrapMatterKey(wrapped: WrappedMatterKey, kek: ContentKek, matterId: string): Buffer {
+  if (wrapped.format !== MATTER_KEY_FORMAT) throw new Error("Unknown matter key format.");
+  if (wrapped.kekId !== kek.id) throw new Error("Matter key was wrapped under a different KEK.");
+  const dek = open(kek.key, { iv: wrapped.wrapIv, ciphertext: wrapped.dekWrapped, tag: wrapped.wrapTag }, `${MATTER_KEY_AAD_PREFIX}${matterId}`);
+  if (dek.length !== 32) throw new Error("Unwrapped matter key has the wrong length.");
+  return dek;
+}
+
+/**
  * Decrypt an envelope and verify the plaintext hashes to `expectedSha256`.
  * Throws on any tampering, wrong KEK, wrong envelope, or hash mismatch.
  */

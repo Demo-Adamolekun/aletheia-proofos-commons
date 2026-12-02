@@ -1,4 +1,6 @@
 import { type AppContext, nowIso } from "../context.js";
+import { contentKekFor, envelopeEncryptionActive, storeMatterContentCopyAsync } from "./matter-keys.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 import { matterScope, type Actor } from "../events.js";
 import { openRecord, sealRecord } from "../crypto/hash.js";
 import { AppError, badRequest, conflict, newId } from "../util.js";
@@ -44,6 +46,9 @@ async function storeAsync(app: AppContext, matterId: string, output: AdvisorOutp
     const matter = await getMatterRowAsync(tx, matterId);
     if (matter.status !== "open") throw conflict("MATTER_CLOSED", "This matter is closed.");
     const draftContentHash = output.draftContent ? await putContentAsync(tx, output.draftContent, now) : null;
+    if (output.draftContent && envelopeEncryptionActive(app)) {
+      await storeMatterContentCopyAsync(tx, matterId, output.draftContent, contentKekFor(app)!, now);
+    }
     const record: RecommendationRecord = {
       schema: "aletheia.recommendation/v1",
       id: newId("rec"),
@@ -60,7 +65,7 @@ async function storeAsync(app: AppContext, matterId: string, output: AdvisorOutp
       createdAt: now,
     };
     const sealed = sealRecord(record);
-    await tx.run("INSERT INTO recommendations (id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?)", record.id, matterId, sealed.json, sealed.hash, now);
+    await tx.run("INSERT INTO recommendations (id, matter_id, record_json, record_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?)", record.id, matterId, sealed.json, sealed.hash, now, matter.tenant_id ?? "default");
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(matterId),
       type: "recommendation.recorded",

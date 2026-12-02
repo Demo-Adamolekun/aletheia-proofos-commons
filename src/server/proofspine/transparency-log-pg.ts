@@ -28,7 +28,8 @@ import { signCheckpointNote, DEFAULT_CHECKPOINT_ORIGIN } from "./checkpoint.js";
 export type LogRecordKind =
   | "gate_evaluation" | "approval" | "consent" | "redaction_review"
   | "receipt" | "ledger_record" | "replay_verification" | "manifest"
-  | "keyset_statement" | "revocation_statement" | "event_attestation";
+  | "keyset_statement" | "revocation_statement" | "event_attestation"
+  | "purge_event";
 
 export function leafBytesForRecord(input: { recordKind: string; recordId: string; recordHash: string }): Uint8Array {
   return new TextEncoder().encode(canonicalize({ recordHash: input.recordHash, recordId: input.recordId, recordKind: input.recordKind }));

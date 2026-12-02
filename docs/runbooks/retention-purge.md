@@ -1,19 +1,36 @@
 # Runbook — Retention & purge (crypto-shredding)
 
-Applies to Aletheia ProofOS v21. The purge path is
-`purgeMatterContent` (SQLite) / `purgeMatterContentAsync` (Postgres) in
-`src/server/domain/retention.ts`. No HTTP route purges yet — purge is a
-domain operation invoked by an operator/admin flow.
+Applies to Aletheia ProofOS v21; updated for v23 Phase 6 (F13, ADR 048).
+The purge path is `purgeMatterContentAsync` in
+`src/server/domain/retention.ts`, invoked by the retention sweep. No
+HTTP route purges yet — purge is a domain operation invoked by an
+operator/admin flow.
 
 ## What a purge does
 
-Crypto-shredding: for every content hash belonging to the matter it
-deletes the plaintext `contents` row AND the `content_envelopes` row
-(the only copy of the per-content DEK, fresh random per item, wrapped
-under the operator KEK). The signed hashes are KEPT
-(`actions.payload_hash`, revision/recommendation hashes, event payload
-hashes, manifest entries), so an evidence package exported *before* the
-purge still verifies.
+Crypto-shredding, in order, inside one transaction:
+
+1. The matter's per-matter data key is destroyed (`matter_data_keys`:
+   the wrapped key is overwritten and `destroyed_at` set). Every
+   envelope copy in `matter_content_copies` is thereby unrecoverable,
+   even from a database backup taken after the purge.
+2. The `matter_content_copies` rows, the legacy `content_envelopes`
+   rows and the plaintext `contents` rows for the matter are deleted.
+3. A signed `matter.content_purged` event is appended and anchored in
+   the transparency log (record kind `purge_event`), and per-hash
+   markers are written to `matter_purged_contents`.
+
+The signed hashes are KEPT (`actions.payload_hash`,
+revision/recommendation hashes, event payload hashes, manifest
+entries), so an evidence package exported *before* the purge still
+verifies, and a package exported *after* the purge verifies with the
+purged content shown as purged (the `purgedContents` package member;
+both verifiers check it — see `docs/EVIDENCE_FORMAT.md`).
+
+Legacy plaintext rows outside a purge are REPORT-ONLY (owner decision,
+2026-12-01): `aletheia content-report [--json]` lists plaintext payload
+hashes per matter. It deletes nothing; crypto-shredding above is the
+only purge mechanism.
 
 ## When a purge is allowed
 
@@ -68,8 +85,10 @@ Full log: `evidence/v21/prodops.log` (STEP 8).
   key** (Postgres dropped it in migration 007). After a SQLite purge,
   `PRAGMA foreign_key_check` reports the purged hash as a dangling
   reference — expected and documented, not hidden.
-- **Known design tension:** a full evidence package exported *after* a
-  purge fails exactly one verifier check — the `contents` completeness
-  rule, because the body is gone by design. The pre-purge package still
-  verifies. The verifiers have no "purged" state yet; until one is
-  added, a post-purge export is not expected to verify as "full".
+- **Post-purge exports verify as "purged", not "missing" (v23
+  Phase 6).** A full package exported after a purge carries a
+  `purgedContents` marker for every purged hash bound into the signed
+  manifest; both verifiers pass the contents check with the content
+  shown as purged. A marker for a hash the manifest does not bind, a
+  purged hash whose body is still present, or a manifest-bound hash
+  with neither body nor marker all fail verification.

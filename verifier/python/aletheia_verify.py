@@ -49,7 +49,7 @@ SECRET_ENVELOPE_FORMAT = "aletheia.totp-secret-envelope/v1"
 ENVELOPE_ENCRYPTION_FORMAT = "aletheia.envelope-encryption/v1"
 TRUSTED_KEYS_FORMAT = "aletheia.trusted-keys/v1"
 PACKAGE_MEMBERS = ["format", "notice", "manifest", "records", "contents", "embeddedKeyset"]
-PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption", "anchoring"]
+PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption", "anchoring", "purgedContents"]
 PACKAGE_NOTICES = {
     "real": "Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
     "synthetic": "SYNTHETIC DEMONSTRATION DATA. Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
@@ -2522,7 +2522,33 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     listed = manifest.get("contentHashes") or []
     contents = pkg["contents"]
     content_errors = 0
+    # F13: a listed hash whose body was crypto-shredded is shown as
+    # purged instead of present (mirror of core/verify-core.js section
+    # 5): the signed manifest must name it in purgedContentHashes AND
+    # the package must carry a well-formed purgedContents marker.
+    purged_listed = manifest.get("purgedContentHashes") or []
+    purged_markers = pkg.get("purgedContents") if isinstance(pkg.get("purgedContents"), dict) else {}
+    purged_count = 0
+    for h in purged_listed:
+        marker = purged_markers.get(h)
+        if h not in listed:
+            r.error("contents.purged", "purged content %s... is not listed in the manifest content hashes" % h[:12])
+            content_errors += 1
+        elif not isinstance(marker, dict) or marker.get("status") != "purged" or not isinstance(marker.get("purgeId"), str) or not isinstance(marker.get("purgedAt"), str):
+            r.error("contents.purged", "content %s... is named purged in the manifest but has no valid purged marker" % h[:12])
+            content_errors += 1
+        elif isinstance(contents.get(h), str):
+            r.error("contents.purged", "content %s... is named purged but its body is present in the package" % h[:12])
+            content_errors += 1
+        else:
+            purged_count += 1
+    for h in purged_markers:
+        if h not in purged_listed:
+            r.error("contents.purged", "purged marker for %s... is not bound by the signed manifest (purgedContentHashes)" % h[:12])
+            content_errors += 1
     for h in listed:
+        if h in purged_listed:
+            continue
         body = contents.get(h)
         if not isinstance(body, str):
             r.error("contents", "content %s... is listed but missing" % h[:12])
@@ -2544,6 +2570,8 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         content_errors += 1
     if content_errors == 0:
         r.ok("contents", "documents match their hashes" if manifest.get("exportMode") == "full" else "hashes-only export")
+        if purged_count > 0:
+            r.ok("contents.purged", "%d document(s) shown as purged (crypto-shredded): bodies destroyed, hashes and commitments retained and verified" % purged_count)
 
     sig_errors = 0
     envelope_hashes = {}

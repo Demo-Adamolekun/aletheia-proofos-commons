@@ -8,6 +8,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { AppContext } from "../context.js";
 import { hasPermission, type Permission } from "../auth/permissions.js";
 import { resolveSessionAsync, type SessionUser } from "../auth/users.js";
+import { resolveRequestTenancy } from "../tenancy.js";
 import { securityLogAsync } from "../auth/security-log.js";
 import { AppError, newId } from "../util.js";
 import type { RequestContext, Router } from "./router.js";
@@ -202,7 +203,21 @@ async function handle(app: AppContext, router: Router, webRoot: string | null, r
       }
     }
 
-    const ctx: RequestContext = { app, req, res, url, params, body, user, requestId, ip };
+    // F13: tenant context on EVERY authenticated request — resolved
+    // from the signed-in user's membership (user_tenants), attached to
+    // both the request context and the session user, so every route
+    // handler and every matter-access check runs with the caller's
+    // tenancy in hand. Public routes have no user and no tenancy.
+    let tenantIds: string[] = [];
+    let tenantId: string | null = null;
+    if (user) {
+      const tenancy = await resolveRequestTenancy(app.store, user.id);
+      tenantIds = tenancy.tenantIds;
+      tenantId = tenancy.primaryTenantId;
+      user.tenantIds = tenantIds;
+    }
+
+    const ctx: RequestContext = { app, req, res, url, params, body, user, requestId, ip, tenantIds, tenantId };
     const result = route.access === "public" && route.publicHandler ? await route.publicHandler(ctx) : await route.handler(ctx as RequestContext & { user: SessionUser });
     status = result.status ?? 200;
     if (result.raw) {

@@ -9,8 +9,9 @@ import { openRecord, sealRecord } from "../crypto/hash.js";
 import { badRequest, conflict, forbidden, newId, notFound } from "../util.js";
 import { normalizeRecipient, type Recipient } from "./actions.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
-import { getMatterRowAsync } from "./matters.js";
 import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
+import { getMatterRowAsync } from "./matters.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 
 export const CONSENT_METHODS = ["written", "electronic", "verbal_recorded"] as const;
 
@@ -96,7 +97,7 @@ export async function recordConsentAsync(
       recordedAt: now.toISOString(),
     };
     const sealed = sealRecord(record);
-    await tx.run("INSERT INTO consents (id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?)", record.id, matterId, sealed.json, sealed.hash, record.recordedAt);
+    await tx.run("INSERT INTO consents (id, matter_id, record_json, record_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?)", record.id, matterId, sealed.json, sealed.hash, record.recordedAt, await tenantOfMatterAsync(tx, matterId));
     await appendRecordToLogStore(tx, { recordKind: "consent", recordId: record.id, recordHash: sealed.hash, nowIso: record.recordedAt });
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(matterId),
@@ -141,13 +142,14 @@ export async function revokeConsentAsync(app: AppContext, consentId: string, rea
     };
     const sealed = sealRecord(record);
     await tx.run(
-      "INSERT INTO consent_revocations (id, consent_id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO consent_revocations (id, consent_id, matter_id, record_json, record_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
       record.id,
       consentId,
       row.matter_id,
       sealed.json,
       sealed.hash,
       now,
+      await tenantOfMatterAsync(tx, row.matter_id),
     );
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(row.matter_id),

@@ -7,6 +7,7 @@ import { type Store, type TxStore } from "../db/store.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { recordHash } from "../crypto/hash.js";
 import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
 import type { Recipient } from "../domain/actions.js";
@@ -96,7 +97,7 @@ export async function persistEvaluationAsync(
   const envelope = await signPayloadForPurposeAsync(releaseSigner, payload, s.evaluatedAt, "release");
   const hash = envelopeHash(envelope);
   await db.run(
-    "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     payload.evaluationId,
     payload.matterId,
     payload.actionId,
@@ -106,6 +107,7 @@ export async function persistEvaluationAsync(
     JSON.stringify(envelope),
     hash,
     payload.evaluatedAt,
+    await tenantOfMatterAsync(db, payload.matterId),
   );
   await appendEventAsync(db, {
     scope: matterScope(payload.matterId),
@@ -131,7 +133,7 @@ export async function issueReceiptAsync(
   const envelope = await signPayloadForPurposeAsync(releaseSigner, payload, payload.completedAt, "release");
   const hash = envelopeHash(envelope);
   await db.run(
-    "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     payload.receiptId,
     payload.executionId,
     payload.matterId,
@@ -140,6 +142,7 @@ export async function issueReceiptAsync(
     JSON.stringify(envelope),
     hash,
     payload.completedAt,
+    await tenantOfMatterAsync(db, payload.matterId),
   );
   await appendEventAsync(db, {
     scope: matterScope(payload.matterId),

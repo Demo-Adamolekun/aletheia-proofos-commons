@@ -10,6 +10,7 @@
 import type { AppContext } from "../context.js";
 import { appendEventAsync, chainHeadAsync, matterScope } from "../events.js";
 import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 import { conflict, newId } from "../util.js";
 import { getMatterRowAsync } from "../domain/matters.js";
 import { appendRecordToLogStore } from "./transparency-log-pg.js";
@@ -61,7 +62,7 @@ export async function finalizeMatterAsync(app: AppContext, matterId: string, clo
     };
     const envelope = await signPayloadForPurposeAsync(app.releaseSigner, payload, now, "release");
     const hash = envelopeHash(envelope);
-    await tx.run("INSERT INTO ledger_records (id, matter_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?)", payload.ledgerRecordId, matterId, JSON.stringify(envelope), hash, now);
+    await tx.run("INSERT INTO ledger_records (id, matter_id, envelope_json, envelope_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?)", payload.ledgerRecordId, matterId, JSON.stringify(envelope), hash, now, await tenantOfMatterAsync(tx, matterId));
     // F6: same-transaction transparency-log append.
     await appendRecordToLogStore(tx, { recordKind: "ledger_record", recordId: payload.ledgerRecordId, recordHash: hash, nowIso: now });
     await appendEventAsync(tx, {

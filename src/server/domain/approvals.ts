@@ -12,6 +12,7 @@ import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 import { getActionRowAsync } from "./actions.js";
 import { getMatterRowAsync } from "./matters.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 import { assertionRequiredAsync, verifyDecisionAssertionAsync, type DecisionAssertion } from "../auth/approval-assertion.js";
 import { stepUpStateAsync } from "../auth/stepup.js";
 import { AppError } from "../util.js";
@@ -123,8 +124,8 @@ export async function recordApprovalAsync(
     };
     const sealed = sealRecord(record);
     await tx.run(
-      `INSERT INTO approvals (id, matter_id, action_id, action_revision, payload_hash, policy_id, policy_version, reviewer_id, decision, record_json, record_hash, created_at, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO approvals (id, matter_id, action_id, action_revision, payload_hash, policy_id, policy_version, reviewer_id, decision, record_json, record_hash, created_at, expires_at, tenant_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       record.id,
       record.matterId,
       record.actionId,
@@ -138,6 +139,7 @@ export async function recordApprovalAsync(
       sealed.hash,
       record.createdAt,
       record.expiresAt,
+      await tenantOfMatterAsync(tx, record.matterId),
     );
     await appendRecordToLogStore(tx, { recordKind: "approval", recordId: record.id, recordHash: sealed.hash, nowIso: record.createdAt });
     await appendEventStore(tx, db.eventKeys, {
@@ -171,13 +173,14 @@ export async function revokeApprovalAsync(app: AppContext, approvalId: string, r
     };
     const sealed = sealRecord(record);
     await tx.run(
-      "INSERT INTO approval_revocations (id, approval_id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO approval_revocations (id, approval_id, matter_id, record_json, record_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
       record.id,
       approvalId,
       row.matter_id,
       sealed.json,
       sealed.hash,
       now,
+      await tenantOfMatterAsync(tx, row.matter_id),
     );
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(row.matter_id),

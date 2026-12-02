@@ -15,6 +15,8 @@ import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getContentAsync } from "./contents.js";
 import { getMatterRowAsync } from "./matters.js";
 import { putContentAsync } from "./contents.js";
+import { contentKekFor, envelopeEncryptionActive, storeMatterContentCopyAsync } from "./matter-keys.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 
 export interface Recipient {
   kind: string;
@@ -128,12 +130,13 @@ async function writeRevisionAsync(
   };
   const sealed = sealRecord(record);
   await db.run(
-    "INSERT INTO action_revisions (action_id, revision, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO action_revisions (action_id, revision, record_json, record_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?)",
     row.id,
     row.revision,
     sealed.json,
     sealed.hash,
     now,
+    await tenantOfMatterAsync(db, row.matter_id),
   );
   return sealed.hash;
 }
@@ -157,10 +160,13 @@ export async function createActionAsync(
       if (!rec || rec.matter_id !== matterId) throw badRequest("INVALID_RECOMMENDATION", "That recommendation does not belong to this matter.");
     }
     const payloadHash = await putContentAsync(tx, input.content, now);
+    // F13: when envelope encryption is active, also seal a copy under
+    // the matter's data key (crypto-shreddable per matter).
+    if (envelopeEncryptionActive(app)) await storeMatterContentCopyAsync(tx, matterId, input.content, contentKekFor(app)!, now);
     const id = newId("act");
     await tx.run(
-      `INSERT INTO actions (id, matter_id, action_type, title, status, revision, payload_hash, recipient_json, recommendation_id, proposed_by, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'draft', 1, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO actions (id, matter_id, action_type, title, status, revision, payload_hash, recipient_json, recommendation_id, proposed_by, created_at, updated_at, tenant_id)
+       VALUES (?, ?, ?, ?, 'draft', 1, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       matterId,
       input.type,
@@ -171,6 +177,7 @@ export async function createActionAsync(
       actor.userId,
       now,
       now,
+      matter.tenant_id ?? "default",
     );
     const row = await getActionRowAsync(tx, id);
     const revisionHash = await writeRevisionAsync(tx, row, "created", actor.userId, now);
@@ -203,6 +210,9 @@ export async function reviseActionAsync(
     if (!title || title.length > 200) throw badRequest("INVALID_TITLE", "A title of up to 200 characters is required.");
     const recipient = input.recipient ? normalizeRecipient(input.recipient) : (JSON.parse(row.recipient_json) as Recipient);
     const payloadHash = input.content !== undefined ? await putContentAsync(tx, input.content, now) : row.payload_hash;
+    if (input.content !== undefined && envelopeEncryptionActive(app)) {
+      await storeMatterContentCopyAsync(tx, row.matter_id, input.content, contentKekFor(app)!, now);
+    }
     const recipientJson = JSON.stringify(recipient);
     if (title === row.title && payloadHash === row.payload_hash && recipientJson === row.recipient_json) return actionView(row);
     const revision = row.revision + 1;

@@ -34,6 +34,14 @@ export interface VerificationManifest {
   chainHead: { scope: string; seq: number; eventHash: string | null };
   entries: { collection: string; id: string; sha256: string }[];
   contentHashes: string[];
+  /**
+   * F13: hashes whose bodies were crypto-shredded by a retention purge.
+   * They stay in contentHashes (the hash/commitment is kept and still
+   * verified); the package's purgedContents member carries the marker
+   * for each, bound by this signed manifest. Absent when nothing was
+   * purged (pre-F13 packages are unchanged).
+   */
+  purgedContentHashes?: string[];
 }
 
 export interface EvidencePackage {
@@ -43,7 +51,20 @@ export interface EvidencePackage {
   records: Record<string, unknown[]>;
   contents: Record<string, string>;
   embeddedKeyset: TrustedKeySet;
+  /** F13: per-hash "shown as purged" markers for crypto-shredded content. Present only when non-empty. */
+  purgedContents?: Record<string, PurgedContentMarker>;
 }
+
+/** F13 marker carried for a crypto-shredded content hash (see ADR 046). */
+export interface PurgedContentMarker {
+  status: "purged";
+  purgeId: string;
+  purgedAt: string;
+  purgeEventId: string | null;
+  purgeEventHash: string | null;
+  logLeafIndex: number | null;
+}
+
 
 /** Collections whose items are plain records identified by the hash of their canonical JSON. */
 export const RECORD_COLLECTIONS = [
@@ -125,13 +146,39 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
     records["policyVersions"] = policyVersions;
 
     const contents: Record<string, string> = {};
+    const purgedContents: Record<string, PurgedContentMarker> = {};
     if (mode === "full") {
       const hashes = new Set<string>();
       for (const r of records["actionRevisions"] as { payloadHash: string }[]) hashes.add(r.payloadHash);
       for (const r of records["recommendations"] as { draftContentHash: string | null }[]) if (r.draftContentHash) hashes.add(r.draftContentHash);
+      // F13: hashes crypto-shredded by a purge are shown as purged —
+      // the body is gone by design, the hash stays listed and verified.
+      const purgedRows = await tx.all<{ sha256: string; purge_id: string; purged_at: string }>(
+        "SELECT sha256, purge_id, purged_at FROM matter_purged_contents WHERE matter_id = ?",
+        matterId,
+      );
+      const purgeByHash = new Map(purgedRows.map((r) => [r.sha256, r]));
       for (const h of [...hashes].sort()) {
         const c = await getContentAsync(tx, h);
-        if (c) contents[h] = c.body;
+        if (c) {
+          contents[h] = c.body;
+          continue;
+        }
+        const marker = purgeByHash.get(h);
+        if (marker) {
+          const purge = await tx.get<{ event_id: string | null; event_hash: string | null; log_leaf_index: number | null }>(
+            "SELECT event_id, event_hash, log_leaf_index FROM matter_purges WHERE id = ?",
+            marker.purge_id,
+          );
+          purgedContents[h] = {
+            status: "purged",
+            purgeId: marker.purge_id,
+            purgedAt: marker.purged_at,
+            purgeEventId: purge?.event_id ?? null,
+            purgeEventHash: purge?.event_hash ?? null,
+            logLeafIndex: purge?.log_leaf_index === null || purge?.log_leaf_index === undefined ? null : Number(purge.log_leaf_index),
+          };
+        }
       }
     }
 
@@ -155,11 +202,12 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
       generatedBy: userId,
       chainHead: { scope, seq: head.seq, eventHash: head.eventHash },
       entries,
-      contentHashes: Object.keys(contents).sort(),
+      contentHashes: [...new Set([...Object.keys(contents), ...Object.keys(purgedContents)])].sort(),
+      ...(Object.keys(purgedContents).length > 0 ? { purgedContentHashes: Object.keys(purgedContents).sort() } : {}),
     };
     const signed = await signPayloadForPurposeAsync(app.releaseSigner, manifest, now, "release");
     const hash = envelopeHash(signed);
-    await tx.run("INSERT INTO manifests (id, matter_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?)", manifest.manifestId, matterId, JSON.stringify(signed), hash, now);
+    await tx.run("INSERT INTO manifests (id, matter_id, envelope_json, envelope_hash, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?)", manifest.manifestId, matterId, JSON.stringify(signed), hash, now, matter.tenant_id ?? "default");
     await appendRecordToLogStore(tx, { recordKind: "manifest", recordId: manifest.manifestId, recordHash: hash, nowIso: now });
     // Recorded after the manifest is built, so the exported chain ends just before this event.
     await appendEventAsync(tx, {
@@ -177,6 +225,9 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
       records,
       contents,
       embeddedKeyset: app.keystore.trustedKeys(app.config.institutionName, now),
+      // Only present when something was purged: a package with no
+      // purged content is byte-identical in shape to a pre-F13 package.
+      ...(Object.keys(purgedContents).length > 0 ? { purgedContents } : {}),
     };
   });
 }

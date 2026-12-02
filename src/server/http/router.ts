@@ -15,6 +15,14 @@ export interface RequestContext {
   user: SessionUser | null;
   requestId: string;
   ip: string;
+  /**
+   * F13: the signed-in user's tenant memberships, resolved from
+   * user_tenants on EVERY authenticated request (src/server/tenancy.ts).
+   * Empty for public routes. `tenantId` is the primary tenant (first
+   * membership; 'default' when the user has no membership rows).
+   */
+  tenantIds?: string[];
+  tenantId?: string | null;
 }
 
 export interface HandlerResult {

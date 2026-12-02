@@ -103,13 +103,19 @@ export async function appendEventPg(
         ? await signPayloadAsync(signer, payload, event.occurredAt)
         : signPayload(signer, payload, event.occurredAt);
   }
+  // F13: stamp the audit tenant column for matter-scoped events.
+  let eventTenantId: string | null = null;
+  if (event.scope.startsWith("matter:")) {
+    const t = (await client.query<{ tenant_id?: string }>("SELECT tenant_id FROM matters WHERE id = $1", [event.scope.slice("matter:".length)])).rows[0];
+    eventTenantId = t?.tenant_id ?? null;
+  }
   await client.query(
-    `INSERT INTO events (scope, seq, event_id, event_type, occurred_at, actor_json, payload_json, payload_hash, subject_hash, prev_hash, event_hash)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    `INSERT INTO events (scope, seq, event_id, event_type, occurred_at, actor_json, payload_json, payload_hash, subject_hash, prev_hash, event_hash, tenant_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [
       event.scope, event.seq, event.eventId, event.type, event.occurredAt,
       canonicalize(event.actor), payloadJson, event.payloadHash, event.subjectHash,
-      event.prevHash, event.eventHash,
+      event.prevHash, event.eventHash, eventTenantId,
     ],
   );
   if (attestation) {
