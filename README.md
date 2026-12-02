@@ -4,7 +4,19 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/aletheia-proofos-commons) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+It is built by [Santa Barbara Legal Clinic](https://santabarbaralegalclinic.com) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+
+## Santa Barbara Legal Clinic — official website
+
+**Official website: [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)**
+
+Aletheia ProofOS Commons is built by the Santa Barbara Legal Clinic, a legal clinic in Carpinteria, in Santa Barbara County, founded by Ademola Adamolekun to extend access to dispute resolution to people for whom the formal legal system was effectively inaccessible. The Clinic builds this software for regulated institutions generally — law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.
+
+The Clinic's new official website has been built on Replit and is being connected to its official address. Visit it for who the Clinic is, what it does, its pilot program, and how to reach it:
+
+- **Website:** [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)
+- **Address:** 3395 Padaro Lane, Carpinteria, CA 93013
+- **Phone:** (805) 888-2993
 
 > **Status — read this first.**
 
@@ -240,7 +252,7 @@ Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal veri
 
 ## Governance and stewardship
 
-Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
+Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. The Clinic's official website is [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com). Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
 
 ## License
 
