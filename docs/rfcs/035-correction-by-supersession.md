@@ -116,4 +116,10 @@ There is deliberately no update or delete endpoint for finalized artefacts, in t
 
 ---
 
+### Implementation note — 2026-12-02
+
+The core of this RFC is implemented in `src/server/learning/post-release-learning.ts`, with tests in `tests/unit/post-release-learning.test.ts`. Landed: finalized artefacts as deeply frozen, hash-bound records; refusal of any in-place edit; supersession as a new artefact plus a CorrectionEvent carrying supersedesId, correctionReason, correctionScope (from the fixed per-class list), correctedBy, correctedAt, and a required approvalRef; refusal of branching supersessions, of no-op corrections, of changes whose computed difference exceeds the declared scope, and of corrections that touch decision-bearing fields (those are new decisions, not corrections); deterministic head resolution from any version; and dependents reported as referencing a superseded version rather than silently re-pointed. Canon Appendix C test 20 (post-release learning must not mutate historical proof objects) is an automated test: after three successive supersessions the original artefact is byte-for-byte unchanged and still verifies. Not yet landed: persistence, the HTTP (Hypertext Transfer Protocol) endpoints in the API sketch, signing of correction events into the transparency log, and verifier head-resolution in the evidence package format — supersession records are server-side records today and do not change what the standalone verifiers accept, so no verifier change was required in this step.
+
+---
+
 Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.
