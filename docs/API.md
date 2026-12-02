@@ -1,6 +1,6 @@
 # API — Aletheia ProofOS Commons v22
 
-**Source of truth:** `src/server/routes.ts` (89 routes, extracted
+**Source of truth:** `src/server/routes.ts` (90 routes, extracted
 2026-11-27 by parsing the route table — method, path, and the
 `access` permission shown; the four Matter Risk Mode routes were
 added 2026-12-02). If this file and `routes.ts` disagree,
