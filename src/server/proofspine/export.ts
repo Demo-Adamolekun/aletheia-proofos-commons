@@ -10,6 +10,7 @@ import { canonicalize } from "../../../core/canonical.js";
 import { PACKAGE_NOTICES } from "../../../core/verify-core.js";
 import type { AppContext } from "../context.js";
 import { appendEventAsync, chainHeadAsync, listEventsAsync, matterScope, type ChainEvent } from "../events.js";
+import { eventCorrelation } from "../correlation.js";
 import { sha256Hex } from "../crypto/hash.js";
 import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
 import type { TrustedKeySet } from "../crypto/keystore.js";
@@ -41,6 +42,8 @@ export interface VerificationManifest {
    * verifiers report as "unchecked", never as passed or failed.
    */
   sourceManifestHash?: string;
+  /** RFC-066: every correlation identifier the package's contents span. */
+  correlationIds: string[];
 }
 
 export interface EvidencePackage {
@@ -150,6 +153,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
     }
     const now = app.clock.now().toISOString();
     const view = matterView(matter);
+    const correlationIds = [...new Set(events.map((e) => eventCorrelation(e)?.correlationId).filter((x): x is string => typeof x === "string"))].sort();
     const manifest: VerificationManifest = {
       schema: "aletheia.verification-manifest/v1",
       manifestId: newId("man"),
@@ -164,6 +168,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
       entries,
       contentHashes: Object.keys(contents).sort(),
       ...(currentSourceManifestHash() ? { sourceManifestHash: currentSourceManifestHash()! } : {}),
+      correlationIds,
     };
     const signed = await signPayloadForPurposeAsync(app.releaseSigner, manifest, now, "release");
     const hash = envelopeHash(signed);

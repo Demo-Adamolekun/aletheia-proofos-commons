@@ -508,5 +508,56 @@ class DeliberationTraceTests(unittest.TestCase):
         self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
 
 
+class CorrelationEnumerationTests(unittest.TestCase):
+    """RFC-066: the manifest enumerates the correlation identifiers its
+    contents span. Mirror of the JS core vectors in
+    tests/unit/rfc-066-correlation.test.ts."""
+
+    def _load(self):
+        import copy, json, os
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "v18")
+        with open(os.path.join(base, "synthetic-v17-package.json")) as f:
+            pkg = json.load(f)
+        with open(os.path.join(base, "synthetic-v17-public-keys.json")) as f:
+            keys = json.load(f)
+        return copy.deepcopy(pkg), keys
+
+    def _corr_checks(self, report):
+        return [c for c in report["checks"] if c["id"] == "correlation"]
+
+    def test_pre_adoption_package_reports_unchecked(self):
+        pkg, keys = self._load()
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._corr_checks(report)
+        self.assertEqual(len(corr), 1)
+        self.assertEqual(corr[0]["severity"], "warning")
+        self.assertIn("unchecked", corr[0]["message"])
+
+    def test_unlisted_carried_identifier_is_an_error(self):
+        pkg, keys = self._load()
+        pkg["records"]["events"][0]["payload"]["correlation"] = {
+            "correlationId": "corr_verifier066aa", "origin": "edge",
+            "parentCorrelationId": None, "originatingRecordRef": None}
+        pkg["manifest"]["payload"]["correlationIds"] = []
+        report = av.verify_package(pkg, trusted_keys=keys)
+        self.assertTrue(any(c["severity"] == "error" for c in self._corr_checks(report)))
+
+    def test_listed_identifier_passes_and_malformed_list_errors(self):
+        pkg, keys = self._load()
+        pkg["records"]["events"][0]["payload"]["correlation"] = {
+            "correlationId": "corr_verifier066aa", "origin": "edge",
+            "parentCorrelationId": None, "originatingRecordRef": None}
+        pkg["manifest"]["payload"]["correlationIds"] = ["corr_verifier066aa"]
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._corr_checks(report)
+        self.assertTrue(any(c["severity"] == "info" for c in corr), corr)
+        self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
+
+        pkg2, keys2 = self._load()
+        pkg2["manifest"]["payload"]["correlationIds"] = ["not-an-id"]
+        report2 = av.verify_package(pkg2, trusted_keys=keys2)
+        self.assertTrue(any(c["severity"] == "error" and "malformed" in c["message"] for c in self._corr_checks(report2)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

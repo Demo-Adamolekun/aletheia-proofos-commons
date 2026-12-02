@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { get, post } from "../api";
 import { when } from "../messages";
-import { Empty, Hash, LoadError, Notice, Tabs, useAction, useLoad } from "../ui";
+import { Empty, Hash, LoadError, Notice, Tabs, errorText, useAction, useLoad } from "../ui";
 import { useLang } from "../i18n";
 import type { AuditChain, AuditEvent, ScheduledJob, OutboxEntry, SecurityLogEntry, User } from "../types";
 
@@ -73,6 +73,57 @@ function summarize(p: Record<string, unknown>): string {
   if (typeof p.keyId === "string") return p.keyId;
   if (typeof p.newKeyId === "string") return `new key ${p.newKeyId}`;
   return "";
+}
+
+/** Correlation lookup (RFC-066): every record carrying one reference code, in order. */
+function CorrelationLookup(): React.JSX.Element {
+  const { t } = useLang();
+  const [code, setCode] = useState("");
+  const [events, setEvents] = useState<AuditEvent[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const lookup = async (): Promise<void> => {
+    const id = code.trim();
+    if (!id) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await get<{ correlationId: string; events: AuditEvent[] }>(`/api/audit/correlation/${encodeURIComponent(id)}`);
+      setEvents(r.events);
+    } catch (err) {
+      setEvents(null);
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div>
+      <p className="small muted">{t("audit.correlationNote")}</p>
+      <div className="row">
+        <label>
+          {t("audit.correlationLabel")}
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="corr_…" size={36} />
+        </label>
+        <button type="button" disabled={busy || code.trim().length === 0} onClick={() => void lookup()}>
+          {t("audit.correlationLookup")}
+        </button>
+      </div>
+      {error ? <p className="chain-bad">{error}</p> : null}
+      {events !== null && events.length === 0 ? <Empty>{t("audit.correlationNone")}</Empty> : null}
+      {events !== null && events.length > 0 ? (
+        <ol className="timeline">
+          {events.map((x) => (
+            <li key={x.eventId}>
+              <span className="seq">{x.seq}</span>
+              <span className="etype">{x.type.replaceAll("_", " ").replace(".", ": ")}</span>
+              <span className="muted small">{when(x.occurredAt)}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  );
 }
 
 function SecurityLog(): React.JSX.Element {
@@ -256,7 +307,7 @@ export function AuditPage({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const can = (p: string): boolean => user.permissions.includes(p);
   const tabs = [
-    ...(can("audit.read") ? [{ id: "chains", label: t("audit.chainsTab") }, { id: "system", label: t("audit.systemTab") }, { id: "security", label: t("audit.securityTab") }, { id: "metrics", label: t("audit.metricsTab") }, { id: "readiness", label: t("audit.readinessTab") }] : []),
+    ...(can("audit.read") ? [{ id: "chains", label: t("audit.chainsTab") }, { id: "system", label: t("audit.systemTab") }, { id: "correlation", label: t("audit.correlationTab") }, { id: "security", label: t("audit.securityTab") }, { id: "metrics", label: t("audit.metricsTab") }, { id: "readiness", label: t("audit.readinessTab") }] : []),
     ...(can("jobs.read") ? [{ id: "jobs", label: t("audit.jobsTab") }] : []),
   ];
   const [tab, setTab] = useState(tabs[0]?.id ?? "jobs");
@@ -267,6 +318,7 @@ export function AuditPage({ user }: { user: User }): React.JSX.Element {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "chains" ? <Chains /> : null}
         {tab === "system" ? <SystemEvents /> : null}
+        {tab === "correlation" ? <CorrelationLookup /> : null}
         {tab === "security" ? <SecurityLog /> : null}
         {tab === "metrics" ? <Metrics /> : null}
         {tab === "readiness" ? <Readiness /> : null}

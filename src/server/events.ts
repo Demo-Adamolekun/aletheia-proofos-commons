@@ -8,6 +8,7 @@
 // records (ledger records, manifests) — see docs/CRYPTOGRAPHY.md §3.
 
 import { canonicalize } from "../../core/canonical.js";
+import { currentCorrelation, stampCorrelation, type CorrelationScope } from "./correlation.js";
 import type { Store, TxStore } from "./db/store.js";
 import { sha256Hex } from "./crypto/hash.js";
 import { newId, ServiceUnavailableError } from "./util.js";
@@ -257,10 +258,15 @@ async function readHead(db: Store | TxStore, scope: string): Promise<{ seq: numb
 }
 
 function computeEvent(
-  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string },
+  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string; correlation?: CorrelationScope | null },
   head: { seq: number; event_hash: string } | undefined,
 ): ChainEvent {
-  const payloadJson = canonicalize(input.payload);
+  // RFC-066: every event written while a correlation context is open (or
+  // with an explicit scope — background work inheriting from its record)
+  // carries the scope in its payload, where the payload hash commits to it.
+  const correlation = input.correlation ?? currentCorrelation();
+  const payload = correlation ? stampCorrelation(input.payload, correlation) : input.payload;
+  const payloadJson = canonicalize(payload);
   const base = {
     scope: input.scope,
     seq: head ? Number(head.seq) + 1 : 1,
@@ -272,7 +278,7 @@ function computeEvent(
     subjectHash: input.subjectHash ?? null,
     prevHash: head ? head.event_hash : null,
   };
-  return { ...base, payload: input.payload, eventHash: computeEventHash(base) };
+  return { ...base, payload, eventHash: computeEventHash(base) };
 }
 
 async function insertEvent(db: Store | TxStore, event: ChainEvent, attestation: Envelope<EventAttestation> | null): Promise<void> {
@@ -313,7 +319,7 @@ async function insertEvent(db: Store | TxStore, event: ChainEvent, attestation: 
  */
 export async function appendEventAsync(
   db: Store | TxStore,
-  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string },
+  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string; correlation?: CorrelationScope | null },
   opts: { eventKeys?: KeyStore | null; asyncSigner?: AsyncSigner | null; maxAttempts?: number; env?: NodeJS.ProcessEnv } = {},
 ): Promise<ChainEvent> {
   const maxAttempts = opts.maxAttempts ?? 5;

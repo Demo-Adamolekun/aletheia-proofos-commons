@@ -10,6 +10,7 @@ import { hasPermission, type Permission } from "../auth/permissions.js";
 import { resolveSessionAsync, type SessionUser } from "../auth/users.js";
 import { securityLogAsync } from "../auth/security-log.js";
 import { AppError, newId } from "../util.js";
+import { currentCorrelation, isCorrelationId, newCorrelationScope, withCorrelation, type CorrelationScope } from "../correlation.js";
 import type { RequestContext, Router } from "./router.js";
 
 export const SESSION_COOKIE = "aletheia_session";
@@ -129,9 +130,24 @@ function serveStatic(webRoot: string, pathname: string, res: ServerResponse): bo
   return true;
 }
 
+/**
+ * RFC-066: the edge issues the correlation scope for a unit of work. An
+ * inbound X-Correlation-Id from a caller continuing existing work is
+ * honoured and recorded as supplied (origin "internal_caller"); otherwise
+ * the edge issues a fresh identifier. The scope is a label only — it is
+ * never an authorisation input.
+ */
+function correlationScopeForRequest(req: IncomingMessage): CorrelationScope {
+  const supplied = req.headers["x-correlation-id"];
+  if (typeof supplied === "string" && isCorrelationId(supplied)) {
+    return { correlationId: supplied, origin: "internal_caller", parentCorrelationId: null, originatingRecordRef: null };
+  }
+  return newCorrelationScope("edge");
+}
+
 export function createHttpServer(app: AppContext, router: Router, webRoot: string | null): Server {
   return createServer((req, res) => {
-    void handle(app, router, webRoot, req, res);
+    void withCorrelation(correlationScopeForRequest(req), () => handle(app, router, webRoot, req, res));
   });
 }
 
@@ -142,6 +158,8 @@ async function handle(app: AppContext, router: Router, webRoot: string | null, r
   const ip = forwarded || req.socket.remoteAddress || "unknown";
   securityHeaders(res, app.config.cookieSecure);
   res.setHeader("X-Request-Id", requestId);
+  const correlation = currentCorrelation();
+  if (correlation) res.setHeader("X-Correlation-Id", correlation.correlationId);
   let status = 500;
   let userId: string | null = null;
   let routeTemplate = "unmatched";
@@ -229,6 +247,6 @@ async function handle(app: AppContext, router: Router, webRoot: string | null, r
   } finally {
     const ms = Date.now() - started;
     app.metrics?.record(method, routeTemplate, status, ms);
-    app.log.info("request", { requestId, method: req.method, path: (req.url ?? "").split("?")[0], status, ms, userId });
+    app.log.info("request", { requestId, correlationId: correlation?.correlationId ?? null, method: req.method, path: (req.url ?? "").split("?")[0], status, ms, userId });
   }
 }

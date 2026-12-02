@@ -2249,6 +2249,36 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         r.ok("trace", "%d deliberation trace(s) recompute to the hash their recommendations carry" % trace_checked)
     if trace_missing > 0:
         r.warn("trace", "%d advisor recommendation(s) carry no deliberation trace (predates RFC-064 adoption) — presented reasoning unchecked for those" % trace_missing)
+    # Correlation enumeration (RFC-066): the manifest lists every
+    # correlation identifier its contents span; every identifier carried by
+    # an included event must be listed. A manifest with no list predates
+    # correlation adoption: reported as unchecked, never as passed.
+    import re as _re
+    if "correlationIds" not in manifest:
+        r.warn("correlation", "manifest does not list correlation identifiers (package predates RFC-066 adoption) — correlation coverage unchecked")
+    elif not isinstance(manifest.get("correlationIds"), list) or any(
+        not isinstance(x, str) or not _re.match(r"^corr_[A-Za-z0-9_-]{8,}$", x) for x in manifest["correlationIds"]
+    ):
+        r.error("correlation", "manifest correlationIds is malformed")
+    else:
+        listed_ids = set(manifest["correlationIds"])
+        carried = set()
+        def _collect(ev):
+            c = (ev.get("payload") or {}).get("correlation")
+            if isinstance(c, dict) and isinstance(c.get("correlationId"), str):
+                carried.add(c["correlationId"])
+        for item in records["events"]:
+            _collect(item)
+        if is_v2 and isinstance(pkg.get("systemChain"), dict) and isinstance(pkg["systemChain"].get("events"), list):
+            for item in pkg["systemChain"]["events"]:
+                _collect(item)
+        missing = 0
+        for cid in carried:
+            if cid not in listed_ids:
+                r.error("correlation", "an included event carries correlation identifier %s, which the manifest does not list" % cid)
+                missing += 1
+        if missing == 0:
+            r.ok("correlation", "%d correlation identifier(s) listed; every included event's identifier is among them (%d carried by included events)" % (len(listed_ids), len(carried)))
 
     listed = manifest.get("contentHashes") or []
     contents = pkg["contents"]

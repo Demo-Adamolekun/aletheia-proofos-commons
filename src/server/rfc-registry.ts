@@ -855,6 +855,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-026, RFC-058; RFC-046",
       "file": "docs/rfcs/065-operational-readiness-mirror.md"
+    },
+    {
+      "id": "RFC-066",
+      "title": "Correlation Identifiers Across the Custody Chain",
+      "description": "This proposes a correlation identifier issued at the edge when a unit of work begins, propagated through chain events, logs, asynchronous jobs and exports, with a coverage audit that fails on any record in the chain that lacks one — completing the scoping requirement (tenant, matter, actor, correlation identifier) that the rest of the system already meets.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-013; baseline signed chain, request provenance at the edge",
+      "file": "docs/rfcs/066-correlation-identifiers.md"
     }
   ],
   "concepts": [

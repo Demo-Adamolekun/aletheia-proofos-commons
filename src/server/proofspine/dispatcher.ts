@@ -35,6 +35,7 @@ import { decide } from "../../../core/gate-decision.js";
 import type { AppContext } from "../context.js";
 import type { TxStore } from "../db/store.js";
 import { appendEventAsync, matterScope } from "../events.js";
+import { inheritCorrelation, withCorrelation } from "../correlation.js";
 import { getContentAsync } from "../domain/contents.js";
 import { getMatterRowAsync } from "../domain/matters.js";
 import { getActionRowAsync, type Recipient } from "../domain/actions.js";
@@ -150,7 +151,18 @@ export class Dispatcher {
       // unconfirmed send carries the same idempotency key, which is what
       // the file transport dedupes on.
       try {
-        await this.process(claimed);
+        // RFC-066: background work inherits the correlation identifier of
+        // the record it acts on (the execution's action), never a fresh or
+        // "most recent" identifier. Pre-adoption records inherit nothing
+        // and their events stay unlabelled, as the rollout prescribes.
+        const inherited = await this.app.store.transaction(async (tx) => {
+          const exe = await tx.get<{ matter_id: string; action_id: string }>("SELECT matter_id, action_id FROM executions WHERE id = ?", claimed.execution_id);
+          if (!exe) return null;
+          const scope = matterScope(exe.matter_id);
+          return (await inheritCorrelation(tx, scope, exe.action_id, ["actionId"])) ?? (await inheritCorrelation(tx, scope, claimed.execution_id, ["executionId"]));
+        });
+        if (inherited) await withCorrelation(inherited, () => this.process(claimed));
+        else await this.process(claimed);
       } catch (error) {
         const failedAt = this.app.clock.now().toISOString();
         const message = error instanceof Error ? error.message : String(error);

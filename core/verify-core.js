@@ -820,6 +820,38 @@ async function run(pkg, options, r, summary) {
     if (traceMissing > 0) r.warn("trace", `${traceMissing} advisor recommendation(s) carry no deliberation trace (predates RFC-064 adoption) — presented reasoning unchecked for those`);
   }
 
+  // 4b. Correlation enumeration (RFC-066) -------------------------------------------------------
+  // The manifest lists every correlation identifier its contents span.
+  // Every identifier carried by an included event must be listed. A listed
+  // identifier no included event carries is not an error: records outside
+  // the package (background jobs, the system chain) may legitimately hold
+  // it. A manifest with no list predates correlation adoption: reported as
+  // unchecked, never as passed.
+  const correlationIdsRaw = /** @type {unknown} */ (manifest.correlationIds);
+  if (correlationIdsRaw === undefined) {
+    r.warn("correlation", "manifest does not list correlation identifiers (package predates RFC-066 adoption) — correlation coverage unchecked");
+  } else if (!Array.isArray(correlationIdsRaw) || correlationIdsRaw.some((x) => typeof x !== "string" || !/^corr_[A-Za-z0-9_-]{8,}$/.test(x))) {
+    r.error("correlation", "manifest correlationIds is malformed");
+  } else {
+    const listedIds = new Set(correlationIdsRaw);
+    const carried = new Set();
+    /** @param {{ payload?: { correlation?: { correlationId?: unknown } } }} ev */
+    const collect = (ev) => {
+      const c = ev?.payload?.correlation;
+      if (c && typeof c.correlationId === "string") carried.add(c.correlationId);
+    };
+    for (const item of records.events) collect(item);
+    if (isV2 && pkg.systemChain && Array.isArray(pkg.systemChain.events)) for (const item of pkg.systemChain.events) collect(item);
+    let missingCount = 0;
+    for (const id of carried) {
+      if (!listedIds.has(id)) {
+        r.error("correlation", `an included event carries correlation identifier ${id}, which the manifest does not list`);
+        missingCount += 1;
+      }
+    }
+    if (missingCount === 0) r.pass("correlation", `${listedIds.size} correlation identifier(s) listed; every included event's identifier is among them (${carried.size} carried by included events)`);
+  }
+
   // 5. Document contents -----------------------------------------------------------------------
   const listed = Array.isArray(manifest.contentHashes) ? manifest.contentHashes : [];
   const present = Object.keys(pkg.contents);

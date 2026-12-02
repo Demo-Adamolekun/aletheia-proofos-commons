@@ -53,6 +53,7 @@ import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChai
 import { signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { currentSourceManifest, verifySourceManifestDoc } from "./source-manifest.js";
 import { computeReadinessRecord, latestReadiness, readinessHistory, recordReadinessCheck, READINESS_STATE_DEFINITION, RECORDED_CHECK_IDS } from "./proofspine/readiness.js";
+import { correlationCoverage, eventCorrelation, isCorrelationId } from "./correlation.js";
 import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
@@ -1229,6 +1230,41 @@ export function buildRouter(): Router {
           ),
         },
       };
+    },
+  });
+  // ---------------------------------------------------------------- correlation identifiers (RFC-066)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/correlation-coverage",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const events = await listEventsAsync(ctx.app.store, matterScope(matterId));
+      return { body: { matterId, coverage: correlationCoverage(events) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/audit/correlation/:correlationId",
+    access: "audit.read",
+    handler: async (ctx: Ctx) => {
+      const correlationId = String(ctx.params["correlationId"]);
+      if (!isCorrelationId(correlationId)) throw badRequest("INVALID_CORRELATION_ID", "correlationId is malformed.");
+      // Only scopes the caller may see, exactly as /api/audit/chains: the
+      // identifier confers nothing — tenant scope and the ethical wall
+      // govern access to the records it correlates.
+      const found: unknown[] = [];
+      for (const scope of await listScopesAsync(ctx.app.store)) {
+        const visibleScope =
+          scope === SYSTEM_SCOPE ||
+          (scope.startsWith("matter:") && (await canAccessMatterAsync(ctx.app.store, ctx.user.id, ctx.user.roles, scope.slice("matter:".length))));
+        if (!visibleScope) continue;
+        for (const e of await listEventsAsync(ctx.app.store, scope)) {
+          if (eventCorrelation(e)?.correlationId === correlationId) found.push(e);
+        }
+      }
+      return { body: { correlationId, events: found } };
     },
   });
   r.add({

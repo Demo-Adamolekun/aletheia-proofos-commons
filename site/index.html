@@ -56,6 +56,7 @@
       <li><strong>Authorization first.</strong> Nothing consequential executes without an explicit, single-use authorization, bound to a tenant and a policy, with step-up authentication for protected changes such as finalizing a matter.</li>
       <li><strong>People decide.</strong> An AI advisor can recommend, but it cannot approve, release, or sign. Two-person approval applies to account, role, policy, and key changes.</li>
       <li><strong>Evidence that outlives the system.</strong> Evidence packages (format v2) carry signed matter and system event chains, a signed Merkle transparency log, and a signed key-revocation list, and can be checked by two independent verifiers &mdash; one in JavaScript, one in Python &mdash; with no server, database, or network.</li>
+
       <li><strong>PostgreSQL 16 is the system of record.</strong> There is no SQLite runtime path. The release gate runs on PostgreSQL with row-level security as defence-in-depth.</li>
     </ul>
     <p>It is built for small organizations that need to show their work: legal clinics, nonprofits, and public-interest teams that make decisions other people must be able to trust and re-check.</p>
@@ -78,6 +79,8 @@
 
     <p><strong>Every release names the exact code that produced it (Source Manifest).</strong> The project keeps one list of every source file and the fingerprint (a SHA-256 hash: a short code that changes if a file changes by even one character) of its exact contents, and the build re-checks that list on every run, so the source that was reviewed is provably the source that was built. Every evidence package carries the fingerprint of that list, so when a defect is found in a past version, &ldquo;which of our releases did that version touch?&rdquo; is a lookup, not a reconstruction from deployment memory &mdash; and anyone checking a package years later can recompute the list&rsquo;s fingerprint from the list itself and match it against the package, with no account and no platform in between. The list decides nothing and approves nothing: it is a record of what the software <em>was</em>, kept to the same standard as the records of what the software <em>did</em>.</p>
 
+    <p><strong>One reference code for each piece of work (correlation identifiers).</strong> When a piece of work begins &mdash; a submission, a review, a release &mdash; it is given a single reference code, and every record that work touches carries the code: the first request, the reviewer&rsquo;s decision, the background dispatch that runs hours later, and the final delivery. For an institution, this turns &ldquo;show me everything that happened because of <em>this</em> submission&rdquo; from an afternoon of archaeology across timestamps and log files into one lookup: enter the code, and the whole story comes back in order. Every exported evidence package lists the reference codes its contents span, and both independent verifiers check that list, so the trail holds up outside the system too. The code is a label only: it grants no access, proves nothing by itself, and knowing it gives nobody any power &mdash; access to the records it connects stays governed by role and by each matter&rsquo;s ethical wall, exactly as before.</p>
+
     <h3>Supervised AI &mdash; the Advisory Layer</h3>
     <p><strong>SolomonAI: advice that cannot authorize.</strong> The advisory layer &mdash; SolomonAI &mdash; reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation &mdash; an Advisory Layer that may improve, and a Proof Spine that alone authorizes &mdash; is the product&rsquo;s central design claim.</p>
     <p><strong>The proof path works with no AI at all.</strong> If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.</p>
@@ -95,7 +98,7 @@
 
   <section id="open-core">
     <h2>What&rsquo;s open, what&rsquo;s not</h2>
-    <p><strong>Open &mdash; and staying open.</strong> Aletheia ProofOS Commons is the open layer: the reference implementation and the 65 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.</p>
+    <p><strong>Open &mdash; and staying open.</strong> Aletheia ProofOS Commons is the open layer: the reference implementation and the 66 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.</p>
     <p><strong>Proprietary &mdash; deliberately.</strong> Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, <strong>Aletheia ProofOS AgentCounselor</strong>, on proprietary technology &mdash; ChessmanOS &mdash; that is not part of the open release and is not open source. Product development there continues in private, alongside the public RFC process.</p>
     <p><strong>How the boundary is run.</strong> New designs are staged privately first and published selectively, on our schedule. Invention disclosures for the proprietary work are documented in a dated internal register. What is public is what we have chosen to make a standard; what compounds as product value stays private. The commercial layer is how the open work sustains itself beyond grant funding.</p>
   </section>
@@ -204,7 +207,7 @@
 
   <section id="future">
     <h2>Where this is going</h2>
-    <p>The future of this system is designed in the open, in 65 numbered design documents called <a href="rfcs.html">RFCs</a>. They are the design backlog for the future system: they are intended to be built, in the order they set out &mdash; some next, some first as careful trials, and some deliberately outside the core software. Most are not part of the running software today. Each one becomes part of the system only when it has been built, tested, and evidenced &mdash; until then it is a design on paper, and it is labelled that way.</p>
+    <p>The future of this system is designed in the open, in 66 numbered design documents called <a href="rfcs.html">RFCs</a>. They are the design backlog for the future system: they are intended to be built, in the order they set out &mdash; some next, some first as careful trials, and some deliberately outside the core software. Most are not part of the running software today. Each one becomes part of the system only when it has been built, tested, and evidenced &mdash; until then it is a design on paper, and it is labelled that way.</p>
   </section>
 
   <section id="links">
