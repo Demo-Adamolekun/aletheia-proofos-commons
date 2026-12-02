@@ -4,21 +4,30 @@
 // certified, and a key used outside its purpose must all FAIL; the fixes
 // above make them fail for the right reason, and v2 back-compat still passes.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { generateKeyPairSync, sign as edSign } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { AwsKmsEd25519Signer, signerForKeyStore, signerFromConfig } from "../../src/server/crypto/signer.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { KeyServiceSigner, startKeyService, type KeyServiceHandle } from "../../src/server/crypto/key-service.js";
 import { TestRootSigner, entryFor, signKeysetStatement, verifyKeysetStatement } from "../../src/server/crypto/keyset.js";
 import { signPayloadForPurpose, verifyEnvelope } from "../../src/server/crypto/signing.js";
 import { loadConfig } from "../../src/server/config.js";
+import { jsonLogger, type AppContext } from "../../src/server/context.js";
 import { openAppAsync } from "../../src/server/app.js";
-import { Database } from "../../src/server/db/database.js";
+import { Database, migrate } from "../../src/server/db/database.js";
 import { SqliteStore } from "../../src/server/db/store.js";
+import { createMatterAsync } from "../../src/server/domain/matters.js";
+import { clearAsyncEventSignerCache } from "../../src/server/events.js";
+import { buildEvidencePackageV2 } from "../../src/server/proofspine/export-v2.js";
+import { verifySignedTreeHead } from "../../src/server/proofspine/transparency-log.js";
+import { FileTransport } from "../../src/server/transports/transports.js";
+import { ManualClock } from "../../src/server/util.js";
 import { verifyPackage } from "../../core/verify-core.js";
 
 function findRoot(): string {
@@ -132,4 +141,165 @@ test("F5: purpose-bound signing — a checkpoint-domain signature is not a relea
   assert.equal(verifyEnvelope(env, releaseKeys).reason, "KEY_PURPOSE_VIOLATION");
   const checkpointKeys = ks.list().map((k) => ({ ...k, purpose: "checkpoint" }));
   assert.equal(verifyEnvelope(env, checkpointKeys).reason, "KEY_PURPOSE_VIOLATION"); // schema is a release record
+});
+
+// ---------------------------------------------------------------------------
+// F4 positive paths (CI #141 / #142): production WITH a remote backend
+// configured must WORK — startup succeeds and the evidence-package export
+// succeeds — while the refusal tests above cover production without one.
+// The key service is a REAL SoftHSM2-backed service (same provisioning as
+// tests/unit/key-service.test.ts; TEST-ONLY PINs, temp token).
+
+const KS_LIBRARY = "/usr/lib/softhsm/libsofthsm2.so";
+const KS_PIN = "4242";
+const KS_SO_PIN = "4343";
+const KS_AUTH = "phase1-test-bearer-token-do-not-use-in-production";
+let ksWorkDir = "";
+let ksService: KeyServiceHandle | null = null;
+
+before(async () => {
+  ksWorkDir = mkdtempSync(join(tmpdir(), "aletheia-phase1-ks-"));
+  mkdirSync(join(ksWorkDir, "tokens"), { recursive: true });
+  writeFileSync(
+    join(ksWorkDir, "softhsm2.conf"),
+    `directories.tokendir = ${join(ksWorkDir, "tokens")}\nobjectstore.backend = file\nlog.level = ERROR\nslots.phantom = false\nslots.removable = false\n`,
+  );
+  process.env["SOFTHSM2_CONF"] = join(ksWorkDir, "softhsm2.conf");
+  const env = { ...process.env, SOFTHSM2_CONF: join(ksWorkDir, "softhsm2.conf") };
+  const initOut = execFileSync(
+    "softhsm2-util",
+    ["--init-token", "--slot", "0", "--label", "phase1-test-token", "--pin", KS_PIN, "--so-pin", KS_SO_PIN],
+    { encoding: "utf8", env },
+  ) as string;
+  const slotMatch = /slot (\d+)/.exec(initOut);
+  assert.ok(slotMatch, `could not parse slot id from softhsm2-util output: ${initOut}`);
+  execFileSync(
+    "pkcs11-tool",
+    ["--module", KS_LIBRARY, "--slot", slotMatch[1] as string, "--login", "--pin", KS_PIN, "--keypairgen", "--key-type", "EC:edwards25519", "--usage-sign", "--label", "ks-key", "--id", "01"],
+    { encoding: "utf8", env, stdio: "pipe" },
+  );
+  ksService = await startKeyService({
+    libraryPath: KS_LIBRARY,
+    slot: Number(slotMatch[1]),
+    pin: KS_PIN,
+    keyLabel: "ks-key",
+    providerModulePath: join(ROOT, "dist", "src", "server", "crypto", "pkcs11-cli-provider.js"),
+    authToken: KS_AUTH,
+  });
+});
+
+after(async () => {
+  if (ksService) await ksService.close();
+  clearAsyncEventSignerCache();
+  if (ksWorkDir) rmSync(ksWorkDir, { recursive: true, force: true });
+  delete process.env["SOFTHSM2_CONF"];
+});
+
+/** Production mode with the test key service configured; returns a restore function. */
+function useProductionKeyService(): () => void {
+  assert.ok(ksService, "key service not started");
+  const saved: Record<string, string | undefined> = {};
+  const set = (k: string, v: string) => {
+    saved[k] = process.env[k];
+    process.env[k] = v;
+  };
+  set("NODE_ENV", "production");
+  set("KEY_SERVICE_URL", ksService.url);
+  set("KEY_SERVICE_TOKEN", KS_AUTH);
+  set("KEY_SERVICE_KEY_ID", ksService.keyId);
+  clearAsyncEventSignerCache();
+  return () => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    clearAsyncEventSignerCache();
+  };
+}
+
+test("F4: production + key service configured -> app startup succeeds (openAppAsync)", async () => {
+  assert.ok(ksService);
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-phase1-startup-"));
+  const config = loadConfig({ ALETHEIA_DATA_DIR: dir, NODE_ENV: "test" }, { cookieSecure: false });
+  // The release keystore exists before serve (deployment init creates it).
+  KeyStore.initialize(config.keyDir, config.keyPassphrase, NOW);
+  const store = new SqliteStore(new Database(config.dbPath, 2000));
+  const restore = useProductionKeyService();
+  try {
+    const app = await openAppAsync({ config, storeOverride: store, worker: false });
+    assert.ok(app.context.keystore.activeKeyId.startsWith("ed25519:"));
+    await app.close();
+  } finally {
+    restore();
+    await store.close().catch(() => undefined);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("F4: production + key service configured -> evidence-package export succeeds; tree head signed by the key service", async () => {
+  assert.ok(ksService);
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-phase1-export-"));
+  const config = loadConfig(
+    { ALETHEIA_DATA_DIR: dir, NODE_ENV: "test" },
+    {
+      passwordHash: { N: 1024, r: 8, p: 1 },
+      cookieSecure: false,
+      runWorkerInProcess: false,
+      dbBusyTimeoutMs: 2000,
+      sessionTtlMinutes: 7 * 24 * 60,
+      sessionIdleMinutes: 24 * 60,
+      institutionName: "Test Legal Aid (synthetic)",
+    },
+  );
+  const clock = new ManualClock(NOW);
+  const db = new Database(config.dbPath, config.dbBusyTimeoutMs);
+  migrate(db, join(ROOT, "migrations"), NOW);
+  const keystore = KeyStore.initialize(config.keyDir, null, NOW).store;
+  const eventKeys = KeyStore.initialize(join(config.keyDir, "matter-events"), null, NOW).store;
+  const store = new SqliteStore(db);
+  store.bindMatterEventSigner(eventKeys);
+  const app = {
+    config,
+    db,
+    store,
+    keystore,
+    clock,
+    log: jsonLogger(process.stdout, true),
+    advisors: new Map(),
+    transport: new FileTransport(join(dir, "deliveries")),
+    wakeDispatcher: () => {},
+  } as unknown as AppContext;
+  try {
+    await store.run(
+      "INSERT INTO users (id, email, display_name, password_hash, status, created_at, updated_at) VALUES (?, ?, ?, 'synthetic', 'active', ?, ?)",
+      "usr_cw_phase1",
+      "cw-phase1@test.invalid",
+      "Case Worker",
+      NOW,
+      NOW,
+    );
+    await store.run("INSERT INTO user_roles (user_id, role, granted_by, granted_at) VALUES (?, ?, ?, ?)", "usr_cw_phase1", "caseworker", "usr_cw_phase1", NOW);
+    const matter = await createMatterAsync(
+      app,
+      { title: "Phase 1 production export matter", category: "housing", clientName: "Jordan Example", description: "Synthetic matter for the production export test.", isSynthetic: true },
+      { kind: "user", userId: "usr_cw_phase1" },
+    );
+    const restore = useProductionKeyService();
+    try {
+      const pkg = await buildEvidencePackageV2(app, matter.id, "full", "usr_cw_phase1", {});
+      assert.ok(pkg.transparencyLog, "export must carry a transparency log entry");
+      assert.equal(pkg.transparencyLog.sth.signature.keyId, ksService.keyId, "tree head must be signed by the key service key, not the file keystore");
+      const client = new KeyServiceSigner({ url: ksService.url, authToken: KS_AUTH, keyId: ksService.keyId });
+      assert.equal(await client.initialize(), true);
+      assert.equal(verifySignedTreeHead(pkg.transparencyLog.sth, client.activeKeyMetadata().publicKey), true);
+      // The manifest remains signed by the release keystore (the ADR 037
+      // residual sync path, unchanged by this fix).
+      assert.equal(verifyEnvelope(pkg.manifest, keystore.list()).valid, true);
+    } finally {
+      restore();
+    }
+  } finally {
+    await store.close().catch(() => undefined);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -15,8 +15,13 @@
 //   * saltedCommitments: per-item salted commitments for redacted/short-text
 //     items (see src/server/crypto/commitments.ts).
 //
-// F4: the default transparency-log signer is built through the signer seam
-// (signerForKeyStore), which refuses a file-backed signer in production.
+// F4: the default transparency log's tree heads are signed by the
+// deployment's configured signer — when KEY_SERVICE_URL is set, the key
+// service (checkpoint purpose, via resolveAsyncEventSigner, the same
+// resolved signer the event path uses); otherwise the file keystore
+// through the guarded seam (signerForKeyStore), which refuses a
+// file-backed signer in production, so a production deployment with no
+// remote backend fails closed here exactly as it does at app startup.
 // This module upgrades an already-built v1 package; the v1 builder
 // (./export.ts) is untouched. The upgrade is async because timestamping is a
 // network call. buildEvidencePackageV2() is the server entry point: it builds
@@ -28,7 +33,7 @@ import { envelopeHash, signPayload } from "../crypto/signing.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { signerForKeyStore } from "../crypto/signer.js";
 import { TsaClient, cmsTimestampTokenRecord, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
-import { listEventsAsync, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
+import { listEventsAsync, resolveAsyncEventSigner, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
 import { buildEvidencePackageAsync, type EvidencePackage } from "./export.js";
 import { TransparencyLog, type SignedTreeHead } from "./transparency-log.js";
 import { revocationListDigest, type RevocationList } from "../crypto/revocation.js";
@@ -93,7 +98,7 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
 
   let transparencyLog: EvidencePackageV2["transparencyLog"] = null;
   if (opts.transparencyLog) {
-    const entry = opts.transparencyLog.append(new TextEncoder().encode(manifestEnvelopeHash), opts.nowIso);
+    const entry = await opts.transparencyLog.appendAsync(new TextEncoder().encode(manifestEnvelopeHash), opts.nowIso);
     transparencyLog = { leafIndex: entry.index, leafHash: entry.leafHash, sth: entry.sth, inclusionProof: entry.inclusionProof };
   }
 
@@ -128,6 +133,21 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
   };
 }
 
+/**
+ * Default transparency log for an export (see the F4 note at the top of
+ * this module). In a key-service deployment the keystore is still read
+ * for public-key material (the embedded keyset, the revocation list) —
+ * tree-head signing goes to the key service, whose private key never
+ * enters this process. resolveAsyncEventSigner fails closed when the
+ * service is configured but does not answer.
+ */
+async function defaultTransparencyLog(app: AppContext): Promise<TransparencyLog> {
+  const logPath = `${app.config.dataDir}/transparency-log.json`;
+  const asyncSigner = await resolveAsyncEventSigner();
+  if (asyncSigner) return new TransparencyLog(logPath, asyncSigner);
+  return new TransparencyLog(logPath, signerForKeyStore(app.keystore));
+}
+
 /** Server entry point: build the v1 package, then upgrade it to v2. */
 export async function buildEvidencePackageV2(
   app: AppContext,
@@ -150,7 +170,7 @@ export async function buildEvidencePackageV2(
     const row = await app.store.get<{ envelope_json: string }>("SELECT envelope_json FROM event_attestations WHERE scope = ? AND seq = ?", SYSTEM_SCOPE, e.seq);
     if (row) attestations[`${e.seq}`] = JSON.parse(row.envelope_json) as Envelope<Record<string, unknown>>;
   }
-  const log = opts.transparencyLog ?? new TransparencyLog(`${app.config.dataDir}/transparency-log.json`, signerForKeyStore(app.keystore));
+  const log = opts.transparencyLog ?? (await defaultTransparencyLog(app));
   const v2 = await upgradeToV2(pkg, {
     keystore: app.keystore,
     transparencyLog: log,

@@ -17,7 +17,6 @@ import { dirname, join } from "node:path";
 import { canonicalize } from "../../../core/canonical.js";
 import { consistencyProof, inclusionProof, merkleRoot, toHex, verifyConsistency, verifyInclusion } from "../../../core/merkle-log.js";
 import { SIGNATURE_DOMAIN, domainForPurpose } from "../crypto/signing.js";
-import type { Signer } from "../crypto/signer.js";
 
 export const STH_SCHEMA = "aletheia.transparency-sth/v1";
 
@@ -36,6 +35,18 @@ export interface TransparencyLogEntry {
   inclusionProof: string[]; // hex sibling hashes, leaf-first
 }
 
+/**
+ * A tree-head signer: synchronous (file keystore, PKCS#11) or asynchronous
+ * (key service, cloud KMS — signAsync only, the private key never enters
+ * this process). append() uses sign(); appendAsync() prefers signAsync()
+ * when the signer offers it.
+ */
+export interface TreeHeadSigner {
+  readonly activeKeyId: string;
+  sign?(message: Uint8Array): { keyId: string; signature: Buffer };
+  signAsync?(message: Uint8Array): Promise<{ keyId: string; signature: Buffer }>;
+}
+
 export function sha256Bytes(data: Uint8Array): Uint8Array {
   return new Uint8Array(createHash("sha256").update(data).digest());
 }
@@ -46,7 +57,7 @@ export class TransparencyLog {
 
   constructor(
     private readonly filePath: string,
-    private readonly signer: Signer,
+    private readonly signer: TreeHeadSigner,
   ) {
     if (existsSync(filePath)) {
       const parsed = JSON.parse(readFileSync(filePath, "utf8")) as { leaves: string[]; sthHistory: SignedTreeHead[] };
@@ -70,24 +81,72 @@ export class TransparencyLog {
     renameSync(tmp, this.filePath);
   }
 
-  private signSth(nowIso: string): SignedTreeHead {
-    const payload: { schema: typeof STH_SCHEMA; treeSize: number; rootHash: string; timestamp: string } = { schema: STH_SCHEMA, treeSize: this.leaves.length, rootHash: this.rootHash(), timestamp: nowIso };
+  private sthPayload(nowIso: string): { schema: typeof STH_SCHEMA; treeSize: number; rootHash: string; timestamp: string } {
+    return { schema: STH_SCHEMA, treeSize: this.leaves.length, rootHash: this.rootHash(), timestamp: nowIso };
+  }
+
+  private sthMessage(payload: { schema: typeof STH_SCHEMA; treeSize: number; rootHash: string; timestamp: string }, nowIso: string): Uint8Array {
     // F5: tree heads are checkpoint-purpose signatures under the checkpoint domain.
-    const message = new TextEncoder().encode(domainForPurpose("checkpoint") + canonicalize({ alg: "Ed25519", keyId: this.signer.activeKeyId, payload, purpose: "checkpoint", signedAt: nowIso }));
-    const { keyId, signature } = this.signer.sign(message);
+    return new TextEncoder().encode(domainForPurpose("checkpoint") + canonicalize({ alg: "Ed25519", keyId: this.signer.activeKeyId, payload, purpose: "checkpoint", signedAt: nowIso }));
+  }
+
+  private recordSth(
+    payload: { schema: typeof STH_SCHEMA; treeSize: number; rootHash: string; timestamp: string },
+    keyId: string,
+    signature: Buffer,
+    nowIso: string,
+  ): SignedTreeHead {
     const sth: SignedTreeHead = { ...payload, signature: { alg: "Ed25519", keyId, signedAt: nowIso, value: signature.toString("base64url"), purpose: "checkpoint" } };
     this.sthHistory.push(sth);
     return sth;
   }
 
-  /** Append a leaf; returns its index, the new STH and its inclusion proof. */
-  append(leaf: Uint8Array, nowIso: string): TransparencyLogEntry {
-    this.leaves.push(new Uint8Array(leaf));
-    const sth = this.signSth(nowIso);
+  private finishAppend(leaf: Uint8Array, sth: SignedTreeHead): TransparencyLogEntry {
     const index = this.leaves.length - 1;
     const proof = inclusionProof(this.leaves, sha256Bytes, index, this.leaves.length).map((h) => toHex(h));
     this.persist();
     return { index, leafHash: createHash("sha256").update(leaf).digest("hex"), sth, inclusionProof: proof };
+  }
+
+  /** Append a leaf; returns its index, the new STH and its inclusion proof. */
+  append(leaf: Uint8Array, nowIso: string): TransparencyLogEntry {
+    if (!this.signer.sign) throw new Error("transparency log: signer is asynchronous — use appendAsync()");
+    this.leaves.push(new Uint8Array(leaf));
+    const payload = this.sthPayload(nowIso);
+    const { keyId, signature } = this.signer.sign(this.sthMessage(payload, nowIso));
+    return this.finishAppend(leaf, this.recordSth(payload, keyId, signature, nowIso));
+  }
+
+  private appendQueue: Promise<void> = Promise.resolve();
+
+  /**
+   * Append a leaf, signing the tree head via signAsync() when the signer
+   * is a remote backend (key service / cloud KMS). Appends are serialized:
+   * a tree head commits to (treeSize, rootHash), so two in-flight appends
+   * must never interleave a leaf insertion with another append's signing.
+   * With a synchronous signer this is exactly append(). A failed sign
+   * rolls the leaf back, so the in-memory log never diverges from disk.
+   */
+  appendAsync(leaf: Uint8Array, nowIso: string): Promise<TransparencyLogEntry> {
+    const run = this.appendQueue.then(() => this.appendAsyncInner(leaf, nowIso));
+    this.appendQueue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
+  private async appendAsyncInner(leaf: Uint8Array, nowIso: string): Promise<TransparencyLogEntry> {
+    if (!this.signer.signAsync) return this.append(leaf, nowIso);
+    this.leaves.push(new Uint8Array(leaf));
+    try {
+      const payload = this.sthPayload(nowIso);
+      const { keyId, signature } = await this.signer.signAsync(this.sthMessage(payload, nowIso));
+      return this.finishAppend(leaf, this.recordSth(payload, keyId, signature, nowIso));
+    } catch (e) {
+      this.leaves.pop();
+      throw e;
+    }
   }
 
   latestSth(): SignedTreeHead | null {
