@@ -819,6 +819,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011",
       "file": "docs/rfcs/062-rule-template-system.md"
+    },
+    {
+      "id": "RFC-063",
+      "title": "Source Manifest and Code-Bound Evidence",
+      "description": "This proposes a signed Source Manifest — one record listing the hash of every file in the release source tree — verified in CI on every build, and bound by hash into every VerificationManifest, so each evidence package identifies the exact source tree that produced it and both offline verifiers can check that binding.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-015, RFC-026; baseline signed VerificationManifest",
+      "file": "docs/rfcs/063-source-manifest-code-bound-evidence.md"
     }
   ],
   "concepts": [

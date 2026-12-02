@@ -16,6 +16,7 @@
 
 import { canonicalize } from "./canonical.js";
 import { verifyCmsTimestampToken } from "./cms.js";
+import { SOURCE_MANIFEST_HASH_PATTERN, computeSourceManifestHash, sourceManifestProblems } from "./source-manifest.js";
 import { decide } from "./gate-decision.js";
 import { scanForEvidence } from "./redaction-scan.js";
 
@@ -432,7 +433,7 @@ async function eventHash(e) {
 /**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -464,7 +465,7 @@ export async function verifyPackage(pkg, options = {}) {
 
 /**
  * @param {any} pkg
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any}} options
  * @param {Report} r
  * @param {Record<string, any>} summary
  */
@@ -680,6 +681,40 @@ async function run(pkg, options, r, summary) {
     for (const item of records[c]) {
       const m = c === "events" ? String(item.scope) === `matter:${matterId}` : ENVELOPE_COLLECTIONS.includes(c) ? item.payload?.matterId === matterId : c === "policyVersions" ? true : (c === "matterCreation" ? item.id : item.matterId) === matterId;
       if (!m) r.error("matter.binding", `${c}/${itemId(c, item)} belongs to a different matter`);
+    }
+  }
+
+  // 4d. Source-manifest citation (RFC-063) ------------------------------------------------------
+  // The manifest cites, by hash, the Source Manifest of the tree that built
+  // the producing code. The citation is checked for presence and
+  // well-formedness; when the manifest itself is supplied
+  // (options.sourceManifest) its hash is recomputed from its own file list
+  // — never trusted — and must equal the citation. A package with no
+  // citation predates adoption: reported as unchecked, never as passed. A
+  // package citing the manifest the supplied document supersedes verifies,
+  // reported as superseded with the successor named.
+  const citedSource = manifest.sourceManifestHash;
+  if (citedSource === undefined) {
+    r.warn("source-manifest", "manifest does not cite a source manifest (package predates RFC-063 adoption) — code binding unchecked");
+  } else if (typeof citedSource !== "string" || !SOURCE_MANIFEST_HASH_PATTERN.test(citedSource)) {
+    r.error("source-manifest", "manifest sourceManifestHash is malformed");
+  } else if (options.sourceManifest === undefined || options.sourceManifest === null) {
+    r.pass("source-manifest", `cites source manifest ${citedSource}; the manifest itself was not supplied, so only the citation's form is checked`);
+  } else {
+    const suppliedProblems = sourceManifestProblems(options.sourceManifest);
+    if (suppliedProblems.length > 0) {
+      r.error("source-manifest", `supplied source manifest is malformed: ${suppliedProblems[0]}`);
+    } else {
+      const recomputed = await computeSourceManifestHash(options.sourceManifest);
+      if (recomputed !== options.sourceManifest.manifestHash) {
+        r.error("source-manifest", "supplied source manifest's stated hash does not recompute from its file list");
+      } else if (recomputed === citedSource) {
+        r.pass("source-manifest", `source manifest ${citedSource} supplied; its hash recomputes from its ${options.sourceManifest.fileCount} file hashes`);
+      } else if (options.sourceManifest.supersedesRef === citedSource) {
+        r.warn("source-manifest", `package cites source manifest ${citedSource}, which the supplied manifest ${recomputed} supersedes`);
+      } else {
+        r.error("source-manifest", `supplied source manifest (${recomputed}) is not the source manifest this package cites (${citedSource})`);
+      }
     }
   }
 

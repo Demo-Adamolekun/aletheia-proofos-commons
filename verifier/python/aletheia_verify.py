@@ -1821,11 +1821,72 @@ def parse_evidence_json(text):
     return value
 
 
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
+SOURCE_MANIFEST_HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _source_manifest_core(doc):
+    files = [
+        {"path": str(f.get("path", "")), "sha256": str(f.get("sha256", ""))}
+        for f in (doc.get("files") or []) if isinstance(f, dict)
+    ]
+    files.sort(key=lambda f: f["path"])
+    return {
+        "type": "source_manifest",
+        "version": doc.get("version") if isinstance(doc.get("version"), str) else "",
+        "scope": doc.get("scope"),
+        "files": files,
+    }
+
+
+def _source_manifest_hash(doc):
+    return "sha256:" + hashlib.sha256(canonicalize(_source_manifest_core(doc)).encode("utf-8")).hexdigest()
+
+
+def _source_manifest_problems(doc):
+    problems = []
+    if not isinstance(doc, dict):
+        return ["manifest is not an object"]
+    if doc.get("type") != "source_manifest":
+        problems.append("type is not source_manifest")
+    if not isinstance(doc.get("version"), str) or not doc.get("version"):
+        problems.append("version is missing")
+    scope = doc.get("scope")
+    if not isinstance(scope, dict) or not isinstance(scope.get("include"), list) or not scope.get("include"):
+        problems.append("scope.include is missing or empty (the declared scope is part of the record)")
+    files = doc.get("files")
+    if not isinstance(files, list) or not files:
+        problems.append("files is missing or empty")
+        return problems
+    seen = set()
+    prev = None
+    for f in files:
+        path = f.get("path") if isinstance(f, dict) else None
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path:
+            problems.append("file entry has an invalid path: %s" % (path,))
+            continue
+        if not isinstance(f.get("sha256"), str) or not _SHA256_HEX_RE.match(f["sha256"]):
+            problems.append("file %s has a malformed sha256" % path)
+        if path in seen:
+            problems.append("duplicate file entry: %s" % path)
+        seen.add(path)
+        if prev is not None and path < prev:
+            problems.append("files are not sorted by path (at %s)" % path)
+        prev = path
+    if doc.get("fileCount") != len(files):
+        problems.append("fileCount %s does not equal the file list length %d" % (doc.get("fileCount"), len(files)))
+    if not isinstance(doc.get("manifestHash"), str) or not SOURCE_MANIFEST_HASH_RE.match(doc.get("manifestHash") or ""):
+        problems.append("manifestHash is missing or malformed")
+    if not isinstance(doc.get("manifestId"), str) or not doc.get("manifestId"):
+        problems.append("manifestId is missing")
+    return problems
+
+
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, source_manifest=None):
     r = Report()
     summary = {}
     try:
-        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint)
+        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, source_manifest)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
     errs = r.errors
@@ -1846,7 +1907,7 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             "warningClaims": claim_ids(lambda c: c["severity"] == "warning")}
 
 
-def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
+def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, source_manifest=None):
     is_v2 = pkg.get("format") == PACKAGE_FORMAT_V2
     allowed_members = PACKAGE_MEMBERS_V2 if is_v2 else PACKAGE_MEMBERS
     if not isinstance(pkg, dict) or pkg.get("format") not in (PACKAGE_FORMAT, PACKAGE_FORMAT_V2) or not isinstance(pkg.get("manifest"), dict) \
@@ -2037,6 +2098,32 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 same = item.get("matterId") == matter_id
             if not same:
                 r.error("matter.binding", "%s/%s belongs to a different matter" % (c, item_id(c, item)))
+
+    # Source-manifest citation (RFC-063): presence and well-formedness;
+    # with the manifest supplied, its hash is recomputed from its own file
+    # list — never trusted — and must equal the citation. No citation:
+    # pre-adoption, reported as unchecked, never as passed.
+    cited_source = manifest.get("sourceManifestHash")
+    if cited_source is None:
+        r.warn("source-manifest", "manifest does not cite a source manifest (package predates RFC-063 adoption) — code binding unchecked")
+    elif not isinstance(cited_source, str) or not SOURCE_MANIFEST_HASH_RE.match(cited_source):
+        r.error("source-manifest", "manifest sourceManifestHash is malformed")
+    elif source_manifest is None:
+        r.ok("source-manifest", "cites source manifest %s; the manifest itself was not supplied, so only the citation's form is checked" % cited_source)
+    else:
+        supplied_problems = _source_manifest_problems(source_manifest)
+        if supplied_problems:
+            r.error("source-manifest", "supplied source manifest is malformed: %s" % supplied_problems[0])
+        else:
+            recomputed = _source_manifest_hash(source_manifest)
+            if recomputed != source_manifest.get("manifestHash"):
+                r.error("source-manifest", "supplied source manifest's stated hash does not recompute from its file list")
+            elif recomputed == cited_source:
+                r.ok("source-manifest", "source manifest %s supplied; its hash recomputes from its %s file hashes" % (cited_source, source_manifest.get("fileCount")))
+            elif source_manifest.get("supersedesRef") == cited_source:
+                r.warn("source-manifest", "package cites source manifest %s, which the supplied manifest %s supersedes" % (cited_source, recomputed))
+            else:
+                r.error("source-manifest", "supplied source manifest (%s) is not the source manifest this package cites (%s)" % (recomputed, cited_source))
 
     listed = manifest.get("contentHashes") or []
     contents = pkg["contents"]
@@ -2674,7 +2761,7 @@ def self_test() -> bool:
 def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
-    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path = None, None, [], False, False, True, None, None, None, None
+    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, source_manifest_path = None, None, [], False, False, True, None, None, None, None, None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -2690,6 +2777,8 @@ def main(argv) -> int:
             root_fp = argv[i + 1]; i += 1
         elif a == "--keyset" and i + 1 < len(argv):
             keyset_path = argv[i + 1]; i += 1
+        elif a == "--source-manifest" and i + 1 < len(argv):
+            source_manifest_path = argv[i + 1]; i += 1
         elif a == "--tsa-root-fingerprint" and i + 1 < len(argv):
             tsa_root_fp = argv[i + 1]; i += 1
         elif a == "--json":
@@ -2719,6 +2808,10 @@ def main(argv) -> int:
                 trusted = parse_evidence_json(decode_evidence_bytes(f.read()))
         revocation_list = None
         keyset_statement = None
+        source_manifest = None
+        if source_manifest_path:
+            with open(source_manifest_path, "rb") as f:
+                source_manifest = parse_evidence_json(decode_evidence_bytes(f.read()))
         if keyset_path:
             with open(keyset_path, "rb") as f:
                 keyset_statement = parse_evidence_json(decode_evidence_bytes(f.read()))
@@ -2739,7 +2832,7 @@ def main(argv) -> int:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, source_manifest=source_manifest)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:
