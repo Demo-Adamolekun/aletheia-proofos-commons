@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aletheia/evidence-renewal-record/v1",
+  "title": "Evidence renewal record (FROZEN 2026-12-01, F9; format delivered in Phase 3, RFC 4998 model)",
+  "type": "object",
+  "required": ["format", "layers"],
+  "properties": {
+    "format": { "const": "aletheia.evidence-renewal-record/v1" },
+    "layers": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["format", "kind"], "properties": { "kind": { "enum": ["timestamp-renewal", "hash-tree-renewal"] } } } }
+  }
+}

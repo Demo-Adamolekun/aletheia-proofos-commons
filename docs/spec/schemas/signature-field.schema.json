@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aletheia/signature-field/v3",
+  "title": "Aletheia v3 signature field (FROZEN 2026-12-01, F9)",
+  "type": "object",
+  "required": ["alg", "keyId", "signedAt", "value"],
+  "additionalProperties": false,
+  "properties": {
+    "alg": { "enum": ["Ed25519"] },
+    "keyId": { "type": "string", "pattern": "^ed25519:[0-9a-f]{32}$" },
+    "purpose": { "enum": ["release", "checkpoint", "keyset"] },
+    "signedAt": { "type": "string", "format": "date-time" },
+    "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+  }
+}

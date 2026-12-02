@@ -673,16 +673,19 @@ export async function verifyEnvelope(envelope, keys, revokedKeyIds) {
 
 /** @param {any} e */
 async function eventHash(e) {
+  // F9: a missing field canonicalizes as null (the Python verifier's
+  // behaviour) so a malformed event fails its hash check instead of
+  // aborting the whole verification with an exception.
   return hashOf({
-    scope: e.scope,
-    seq: e.seq,
-    eventId: e.eventId,
-    type: e.type,
-    occurredAt: e.occurredAt,
-    actor: e.actor,
-    payloadHash: e.payloadHash,
-    subjectHash: e.subjectHash,
-    prevHash: e.prevHash,
+    scope: e.scope ?? null,
+    seq: e.seq ?? null,
+    eventId: e.eventId ?? null,
+    type: e.type ?? null,
+    occurredAt: e.occurredAt ?? null,
+    actor: e.actor ?? null,
+    payloadHash: e.payloadHash ?? null,
+    subjectHash: e.subjectHash ?? null,
+    prevHash: e.prevHash ?? null,
   });
 }
 
@@ -691,7 +694,7 @@ async function eventHash(e) {
 /**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, witnessVkeys?: string[], publishedCheckpointNote?: string, revocationStatement?: any, pinnedTsaPublicKeys?: string[], renewals?: any[]}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, witnessVkeys?: string[], publishedCheckpointNote?: string, revocationStatement?: any, pinnedTsaPublicKeys?: string[], renewals?: any[], profile?: string, maxRevocationAgeDays?: number, nowMs?: number}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -701,6 +704,30 @@ export async function verifyPackage(pkg, options = {}) {
   } catch (e) {
     r.error("verifier.exception", `verification could not complete: ${e instanceof Error ? e.message : String(e)}`);
   }
+  // F9 (v23 Phase 4): verifier profiles. strict = root pin + fresh root-signed
+  // revocation statement + outside anchor, PASS/FAIL only (no warning state:
+  // every warning is promoted to an error). standard = current behaviour.
+  // legacy = v1/v2 packages keep verifying, warnings name what they lack.
+  const profile = ["strict", "standard", "legacy"].includes(/** @type {any} */ (options).profile) ? /** @type {any} */ (options).profile : "standard";
+  (/** @type {any} */ (summary)).profile = profile;
+  if (profile === "strict") {
+    if ((/** @type {any} */ (summary)).trust !== "root-keyset") r.error("profile.strict", "strict profile requires a root pin: supply --root-fingerprint with a root-signed --keyset statement");
+    const anch = isObj(pkg) ? pkg.anchoring : null;
+    if (!isObj(anch) || typeof anch.checkpointNote !== "string" || !anch.checkpointNote) r.error("profile.strict", "strict profile requires an outside anchor: the package has no anchoring checkpoint note");
+    const stmt = /** @type {any} */ (options).revocationStatement;
+    if (!isObj(stmt)) r.error("profile.strict", "strict profile requires a root-signed revocation statement (--revocation-statement)");
+    else {
+      const issued = Date.parse(stmt.issuedAt ?? stmt.signature?.signedAt ?? "");
+      const nowMs = Number.isFinite(/** @type {any} */ (options).nowMs) ? /** @type {any} */ (options).nowMs : Date.now();
+      const maxAgeDays = Number.isFinite(/** @type {any} */ (options).maxRevocationAgeDays) ? /** @type {any} */ (options).maxRevocationAgeDays : 30;
+      if (!Number.isFinite(issued) || nowMs - issued > maxAgeDays * 86400000 || issued > nowMs + 300000) r.error("profile.strict", `strict profile requires a revocation statement no older than ${maxAgeDays} day(s)`);
+    }
+    // The synthetic-data disclosure is a statement about the data, not a
+    // verification weakness: in strict it is a pass-level notice, so the
+    // strict result still has NO warning state.
+    for (const c of r.checks) if (c.id === "synthetic" && c.severity === "warning") c.severity = "info";
+    for (const c of r.checks) if (c.severity === "warning") { c.severity = "error"; c.ok = false; }
+  }
   const errors = r.errors;
   // Invariant F (v22): the report says exactly which claims were verified
   // vs unverified. A passed check (severity "info") is a verified claim;
@@ -708,13 +735,31 @@ export async function verifyPackage(pkg, options = {}) {
   // — a warned claim is NOT verified. Additive fields only: existing
   // consumers read .checks / .valid.
   const claimIds = (/** @type {(c: any) => boolean} */ predicate) => [...new Set(r.checks.filter(predicate).map((c) => c.id))];
+  const validNow = errors.length === 0;
+  const warnCount = r.checks.filter((c) => c.severity === "warning").length;
+  const verdict = validNow ? (profile === "legacy" && warnCount > 0 ? "PASS WITH WARNINGS" : "PASS") : "FAIL";
+  const trustNow = /** @type {any} */ (summary).trust ?? "none";
+  const oneLineVerdict = `VERDICT: ${verdict} — profile=${profile}, ${errors.length} error(s), ${warnCount} warning(s), trust=${trustNow}.`;
+  const failLines = r.checks.filter((c) => !c.ok).map((c) => `  - FAILED: ${c.id}: ${c.message}`);
+  const warnLines = r.checks.filter((c) => c.severity === "warning").map((c) => `  - WARNING: ${c.id}: ${c.message}`);
+  const plainReport = [
+    validNow ? "This evidence package passed verification." : "This evidence package FAILED verification and must not be relied on.",
+    `Profile used: ${profile}. Trust basis: ${trustNow}. Checks passed: ${r.checks.filter((c) => c.ok).length}; failed: ${failLines.length}; warnings: ${warnCount}.`,
+    ...(failLines.length ? ["What failed:", ...failLines] : []),
+    ...(warnLines.length ? ["What is missing or weaker than ideal (warnings):", ...warnLines] : []),
+    profile === "legacy" ? "Legacy profile note: this is an older-format package. Warnings above name exactly what it lacks compared with the current format." : "",
+  ].filter(Boolean).join("\n");
   return {
-    valid: errors.length === 0,
-    trust: /** @type {any} */ (summary).trust ?? "none",
+    valid: validNow,
+    trust: trustNow,
+    profile,
+    verdict,
+    oneLineVerdict,
+    plainReport,
     summary,
     checks: r.checks,
     errorCount: errors.length,
-    warningCount: r.checks.filter((c) => c.severity === "warning").length,
+    warningCount: warnCount,
     verifiedClaims: claimIds((c) => c.ok && c.severity === "info"),
     unverifiedClaims: claimIds((c) => !c.ok),
     warningClaims: claimIds((c) => c.severity === "warning"),
@@ -723,7 +768,7 @@ export async function verifyPackage(pkg, options = {}) {
 
 /**
  * @param {any} pkg
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, witnessVkeys?: string[], publishedCheckpointNote?: string, revocationStatement?: any, pinnedTsaPublicKeys?: string[], renewals?: any[]}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, witnessVkeys?: string[], publishedCheckpointNote?: string, revocationStatement?: any, pinnedTsaPublicKeys?: string[], renewals?: any[], profile?: string, maxRevocationAgeDays?: number, nowMs?: number}} options
  * @param {Report} r
  * @param {Record<string, any>} summary
  */
@@ -1118,6 +1163,7 @@ async function run(pkg, options, r, summary) {
   let refErrors = 0;
   let replayMatches = 0;
   for (const env of records.evaluations) {
+    try {
     const ev = env.payload;
     const evHash = envelopeHashes.get(`evaluations\u0000${ev.evaluationId}`);
     evaluations.set(ev.evaluationId, { ev, envelopeHash: evHash });
@@ -1178,12 +1224,19 @@ async function run(pkg, options, r, summary) {
       if (!same) bad(`replay produced ${result.decision} ${JSON.stringify(result.reasons)} but the record says ${ev.decision} ${JSON.stringify(ev.reasons)}`);
       else replayMatches += 1;
     }
+    } catch (e) {
+      // F9: a malformed evaluation is an evaluations error, not an abort
+      // of the whole verification (Python verifier behaviour).
+      r.error("evaluations", `evaluation cross-check could not complete: ${e instanceof Error ? e.message : String(e)}`);
+      refErrors += 1;
+    }
   }
   if (refErrors === 0) r.pass("evaluations", `${records.evaluations.length} evaluation(s): references resolve, recorded facts agree with records${options.replay !== false ? `, ${replayMatches} replayed deterministically` : ""}`);
 
   // 11. Export receipts ---------------------------------------------------------------------------
   let rcpErrors = 0;
   for (const env of records.exportReceipts) {
+    try {
     const rc = env.payload;
     const bad = (/** @type {string} */ msg) => {
       r.error("receipts", `${rc.receiptId}: ${msg}`);
@@ -1210,6 +1263,11 @@ async function run(pkg, options, r, summary) {
       // A halt after earlier unconfirmed tries must say so: the recipient may have the document.
       const haltCode = rc.outcomeDetail.attempts > 1 ? "DISPATCH_GATE_DENIED_AFTER_UNCONFIRMED_ATTEMPTS" : "DISPATCH_GATE_DENIED";
       if (rc.outcome === "HALTED" && rc.outcomeDetail.code !== haltCode) bad(`HALTED after ${rc.outcomeDetail.attempts} attempt(s) must carry code ${haltCode}`);
+    }
+    } catch (e) {
+      // F9: a malformed receipt is a receipts error, not an abort.
+      r.error("receipts", `receipt cross-check could not complete: ${e instanceof Error ? e.message : String(e)}`);
+      rcpErrors += 1;
     }
   }
   if (rcpErrors === 0) r.pass("receipts", `${records.exportReceipts.length} receipt(s) consistent with their authorizations`);
@@ -1706,7 +1764,11 @@ async function run(pkg, options, r, summary) {
           if (tok.tokenFormat !== "aletheia-json-token/v1") {
             r.warn("timestamp", "timestamp token is not the aletheia JSON token format; CMS tokens are not verified by this verifier");
           }
-          r.warn("timestamp", "The TSA public key comes from the token itself: this check proves the token was signed by that key, not that the key belongs to a TSA you trust. Pin the TSA key out-of-band when timestamp trust matters.");
+          // F9 (v23 Phase 4): a JSON-token TSA key pinned out of band via
+          // --pinned-tsa-key counts as pinned; only unpinned keys warn.
+          if (!(Array.isArray(/** @type {any} */ (options).pinnedTsaPublicKeys) && /** @type {any} */ (options).pinnedTsaPublicKeys.includes(tok.tsaPublicKeyB64u))) {
+            r.warn("timestamp", "The TSA public key comes from the token itself: this check proves the token was signed by that key, not that the key belongs to a TSA you trust. Pin the TSA key out-of-band when timestamp trust matters.");
+          }
           // The token names its TSA key twice: tsaKeyId and
           // tsaPublicKeyB64u. They must agree — the server's
           // verifyTimestampToken rejects a mismatch (BAD_TSA_KEY), and an

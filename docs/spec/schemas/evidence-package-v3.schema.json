@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aletheia/evidence-package/v3",
+  "title": "Aletheia Evidence Package v3 (FROZEN 2026-12-01, F9). Normative text: docs/spec/EVIDENCE_FORMAT_V3.md. v3 differs from v2 only in algorithm-identifier fields: every hash is a hash-field object and every signature is a signature-field object.",
+  "type": "object",
+  "required": ["format", "formatVersion", "manifest", "records"],
+  "properties": {
+    "format": { "const": "aletheia.evidence-package/v3" },
+    "formatVersion": { "const": 3 },
+    "manifest": {
+      "type": "object",
+      "required": ["payload", "signature"],
+      "properties": {
+        "payload": {
+          "type": "object",
+          "required": ["schema"],
+          "properties": {
+            "schema": { "const": "aletheia.verification-manifest/v3" },
+            "chainHeadHash": { "$ref": "hash-field.schema.json" },
+            "revocationListHash": { "$ref": "hash-field.schema.json" }
+          }
+        },
+        "signature": { "$ref": "signature-field.schema.json" }
+      }
+    },
+    "records": { "type": "object" },
+    "anchoring": { "type": "object" },
+    "renewals": { "type": "array" }
+  }
+}

@@ -40,6 +40,8 @@ let keysetPath = null;
 const witnessVkeys = [];
 let publishedCheckpointPath = null;
 let revocationStatementPath = null;
+let profile = "standard";
+let maxRevocationAgeDays = 30;
 const pinnedTsaPublicKeys = [];
 const renewalPaths = [];
 for (let i = 0; i < args.length; i += 1) {
@@ -55,6 +57,8 @@ for (let i = 0; i < args.length; i += 1) {
   else if (a === "--revocation-statement") revocationStatementPath = args[++i] ?? usage("--revocation-statement needs a file");
   else if (a === "--pinned-tsa-key") pinnedTsaPublicKeys.push(args[++i] ?? usage("--pinned-tsa-key needs a base64url public key"));
   else if (a === "--renewal") renewalPaths.push(args[++i] ?? usage("--renewal needs a file"));
+  else if (a === "--profile") profile = args[++i] ?? usage("--profile needs strict|standard|legacy");
+  else if (a === "--max-revocation-age-days") maxRevocationAgeDays = Number(args[++i] ?? usage("--max-revocation-age-days needs a number"));
   else if (a === "--json") json = true;
   else if (a === "--allow-embedded-keys") allowEmbeddedKeys = true;
   else if (a === "--no-replay") replay = false;
@@ -97,7 +101,7 @@ try {
   process.exit(1);
 }
 
-const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(witnessVkeys.length ? { witnessVkeys } : {}), ...(publishedCheckpointNote ? { publishedCheckpointNote } : {}), ...(revocationStatement ? { revocationStatement } : {}), ...(pinnedTsaPublicKeys.length ? { pinnedTsaPublicKeys } : {}), ...(renewals.length ? { renewals } : {}) });
+const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(witnessVkeys.length ? { witnessVkeys } : {}), ...(publishedCheckpointNote ? { publishedCheckpointNote } : {}), ...(revocationStatement ? { revocationStatement } : {}), ...(pinnedTsaPublicKeys.length ? { pinnedTsaPublicKeys } : {}), ...(renewals.length ? { renewals } : {}), profile, maxRevocationAgeDays });
 
 if (json) {
   process.stdout.write(`${JSON.stringify({ ...report, limits: RESULT_LIMITS }, null, 2)}\n`);
@@ -109,5 +113,6 @@ if (json) {
   for (const c of report.checks) process.stdout.write(`${line(c)}\n`);
   process.stdout.write(`\n${report.valid ? "VALID" : "INVALID"}: ${report.errorCount} error(s), ${report.warningCount} warning(s)\n`);
   process.stdout.write(`\n${RESULT_LIMITS}\n`);
+  process.stdout.write(`${report.oneLineVerdict}\n${report.plainReport}\n`);
 }
 process.exit(report.valid ? 0 : 1);

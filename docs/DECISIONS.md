@@ -1821,3 +1821,73 @@ eIDAS-qualified, no SLA); a renewal layer recorded with
 `NO_TSA_CONFIGURED` is explicitly not proof, and verifiers reject it
 as such.
 
+
+## ADR 044: A spec strangers can implement — frozen v3 spec, profiles, whole-package fuzzing (v23 Phase 4, F9, 2026-12-01)
+
+Status: IMPLEMENTED, with two stated limits: (1) real-root-signed verifier
+release checksums are BLOCKED on the OWNER hardware-token ceremony (the
+packaging + signing mechanism is built and exercised with a test root
+labelled test-only); (2) "a stranger can implement it" is proven only by
+the third-verifier human gate, which has NOT happened.
+
+### Context
+F9 confirmed: the spec was not normative, the conformance corpus was the
+v19 100-vector v2 set, packages could verify `valid=true` while warning,
+there were no verifier profiles, differential checking covered only
+primitives, and verifiers were not released as single files with
+root-signed checksums.
+
+### Decisions
+- **Normative spec.** `docs/spec/EVIDENCE_FORMAT_V3.md` is the frozen,
+  normative v3 spec (MUST/SHOULD), covering canonicalization, signature
+  domains including Phase 1 purpose domains, record schemas, chains,
+  C2SP logs/checkpoints, keysets, the Phase 3 revocation statement
+  format and three-outcome vocabulary, timestamps, the Phase 3 renewal
+  record format, the step-by-step verification algorithm, and every
+  error/outcome code either verifier can emit (§13 registry). The
+  Phase 3 draft schema is marked SUPERSEDED; frozen JSON Schemas live
+  in `docs/spec/schemas/`. The frozen spec does not diverge from the
+  verifier behaviour delivered in Phases 1–3; the one behaviour the
+  spec needed that the verifiers lacked — a JSON-token TSA key pinned
+  out of band via `--pinned-tsa-key` counting as pinned (it previously
+  warned unconditionally) — was implemented in BOTH verifiers in this
+  change-set.
+- **Vectors.** `docs/spec/vectors/v3-conformance-vectors.json`: 313
+  cases (v19 v2 corpus positives under standard+legacy, per-envelope
+  signature/payload/key/algorithm/purpose/signedAt mutations, structural
+  and chain mutations, collection removals across the corpus, profile
+  cases), released with `v3-conformance-vectors.sha256`. All keys are
+  test-only, generated at generation time; no private keys retained.
+  The Phase 2 fixture `f6-anchored-trusted-keys.json` was corrected
+  (the manifest-signing key's purpose `checkpoint` → `release`): a
+  fixture correction, not a behaviour change — both verifiers already
+  agreed on the violation it caused.
+- **Profiles in both verifiers.** strict = root pin + root-signed
+  revocation statement no older than `--max-revocation-age-days`
+  (default 30) + anchoring block; PASS/FAIL only, no warning state
+  (every warning is promoted to an error; the synthetic-data disclosure
+  is a pass-level notice, being a statement about the data, not a
+  verification weakness). standard = previous behaviour. legacy =
+  standard acceptance for v1/v2 with verdict `PASS WITH WARNINGS`,
+  each warning naming what the package lacks. Every result gains
+  `profile`, `verdict`, a one-line `oneLineVerdict`, and a
+  plain-language `plainReport`.
+- **Whole-package fuzzing.** `scripts/differential-check.mjs` keeps the
+  seeded 10,000-case primitives check and gains a structure-aware
+  whole-package section: 300 seeded structural mutations of a real
+  package through BOTH verifiers (Python via
+  `scripts/python-package-driver.py`); any disagreement on valid/error
+  check-ids fails the check. CI already runs this script, so the
+  section is wired into CI by construction. The first fuzz run found
+  32 disagreements; all were real robustness divergences and were fixed
+  in the verifiers (JS `eventHash` missing-field handling; JS
+  evaluations/receipts cross-checks aborting on malformed records;
+  Python manifest-entry keys, attestation sequence comparisons,
+  unhashable keyIds, and evaluations/receipts cross-checks aborting on
+  malformed records) — final run: 300 cases, 0 disagreements.
+- **Release packaging.** `scripts/package-verifiers.mjs` emits
+  single-file verifiers + `SHA256SUMS` + a root signature over them
+  (`SHA256SUMS.sig.json`). Without `--test-root` it refuses: no real
+  root exists. With `--test-root` it signs with a generated test root
+  and labels every artefact TEST-ONLY.
+

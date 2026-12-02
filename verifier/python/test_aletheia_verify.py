@@ -503,5 +503,58 @@ class Phase3RenewalTests(unittest.TestCase):
         self.assertFalse(av.verify_renewal(tampered, record, pinned_tsa_public_keys=[tsa_pk])["ok"])
         self.assertFalse(av.verify_renewal(pkg, record, pinned_tsa_public_keys=[])["ok"])
 
+
+
+
+class Phase4ProfileTests(unittest.TestCase):
+    """F9 (v23 Phase 4): frozen v3 vectors, profiles, verdicts — Python
+    mirror of tests/unit/phase4-f9.test.ts over the SAME files."""
+
+    def _root(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        return os.path.join(here, "..", "..")
+
+    def test_all_v3_vectors(self):
+        import copy, json
+        with open(os.path.join(self._root(), "docs", "spec", "vectors", "v3-conformance-vectors.json"), encoding="utf-8") as f:
+            vectors = json.load(f)
+        self.assertGreaterEqual(vectors["count"], 200)
+        for c in vectors["cases"]:
+            report = av.verify_package(copy.deepcopy(c["package"]), trusted_keys=copy.deepcopy(c["trustedKeys"]), **dict(c.get("options") or {}))
+            self.assertEqual(report["valid"], c["expect"]["valid"], c["id"])
+            if "errorIncludes" in c["expect"]:
+                joined = " ".join(ch["id"] + " " + ch["message"] for ch in report["checks"])
+                self.assertIn(c["expect"]["errorIncludes"], joined, c["id"])
+            self.assertEqual(len(report["oneLineVerdict"].split("\n")), 1, c["id"])
+            self.assertTrue(report["plainReport"], c["id"])
+
+    def test_strict_demo_pass_and_plain_v2_strict_fail(self):
+        import copy, json
+        root = self._root()
+        with open(os.path.join(root, "docs", "spec", "vectors", "f9-strict-demo.json"), encoding="utf-8") as f:
+            demo = json.load(f)
+        report = av.verify_package(copy.deepcopy(demo["package"]), keyset_statement=demo["keyset"], root_fingerprint=demo["rootFingerprint"],
+                                    revocation_statement=demo["revocationStatement"], revocation_list=demo["revocationList"],
+                                    witness_vkeys=demo["witnessVkeys"], pinned_tsa_public_keys=demo["pinnedTsaPublicKeys"],
+                                    profile="strict", now_ms=demo["strictNowMs"])
+        self.assertTrue(report["valid"], [c for c in report["checks"] if not c["ok"]])
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertEqual(report["warningCount"], 0)
+        with open(os.path.join(root, "evidence", "v19", "conformance", "v2-001.json"), encoding="utf-8") as f:
+            plain = json.load(f)
+        with open(os.path.join(root, "evidence", "v19", "conformance", "trusted-keys.json"), encoding="utf-8") as f:
+            trusted = json.load(f)
+        strict_plain = av.verify_package(copy.deepcopy(plain), trusted_keys=copy.deepcopy(trusted), profile="strict")
+        self.assertFalse(strict_plain["valid"])
+        self.assertEqual(strict_plain["verdict"], "FAIL")
+        self.assertEqual(strict_plain["warningCount"], 0)
+        legacy = av.verify_package(copy.deepcopy(plain), trusted_keys=copy.deepcopy(trusted), profile="legacy")
+        self.assertTrue(legacy["valid"])
+        self.assertEqual(legacy["verdict"], "PASS WITH WARNINGS")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

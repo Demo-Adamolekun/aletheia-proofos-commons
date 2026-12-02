@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aletheia/hash-field/v3",
+  "title": "Aletheia v3 hash field (FROZEN 2026-12-01, F9)",
+  "type": "object",
+  "required": ["alg", "value"],
+  "additionalProperties": false,
+  "properties": {
+    "alg": { "enum": ["SHA-256", "SHA-384", "SHA-512"] },
+    "value": { "type": "string", "pattern": "^[0-9a-f]+$" }
+  }
+}

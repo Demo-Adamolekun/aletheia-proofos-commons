@@ -471,3 +471,13 @@ Algorithm identifiers in the v3 format are specified as a **DRAFT** in
 `docs/spec/v3-draft-schema.json` (every hash field `{alg, value}`,
 every signature field carrying `alg`); Phase 4 freezes the v3 spec.
 v1/v2 packages verify exactly as before, with the existing warnings.
+
+## v23 Phase 4 addendum (2026-12-01, F9)
+
+The normative, frozen specification is now `docs/spec/EVIDENCE_FORMAT_V3.md`
+with frozen JSON Schemas in `docs/spec/schemas/` and 313 conformance
+vectors in `docs/spec/vectors/v3-conformance-vectors.json`. This
+document remains the v1/v2 reference; where it and the v3 spec differ,
+the v3 spec governs v3 and the profiles/verdict fields it defines
+(strict/standard/legacy, `oneLineVerdict`, `plainReport`) apply to all
+versions. See ADR 044.

@@ -29,6 +29,30 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 4 (2026-12-01)
+
+- **F9 — a spec strangers can implement.** New normative frozen spec
+  `docs/spec/EVIDENCE_FORMAT_V3.md` (MUST/SHOULD; every error code
+  either verifier can emit) + frozen JSON Schemas in
+  `docs/spec/schemas/`; the Phase 3 v3 draft is marked superseded.
+  313 conformance vectors (`docs/spec/vectors/v3-conformance-vectors.json`
+  + SHA-256) covering every Phase 1–3 case family; the Phase 2 f6
+  fixture's manifest key purpose was corrected (`checkpoint` →
+  `release`, a fixture correction, not a behaviour change). Both
+  verifiers gain strict/standard/legacy profiles (strict: root pin +
+  fresh revocation statement + anchor, PASS/FAIL, no warning state),
+  a one-line verdict and a plain-language report on every result; a
+  JSON-token TSA key pinned via `--pinned-tsa-key` now counts as
+  pinned in both verifiers. `scripts/differential-check.mjs` gains
+  structure-aware whole-package fuzzing (300 seeded cases, both
+  verifiers, CI-wired; first run found 32 divergences, all fixed in
+  the verifiers, final run 0 disagreements). Verifier release
+  packaging (`scripts/package-verifiers.mjs`) emits single-file
+  verifiers with root-signed checksums — exercised with a TEST-ONLY
+  root only; real-root-signed checksums are BLOCKED on the OWNER
+  hardware-token ceremony. ADR 044. The third-verifier human gate has
+  NOT happened; "a stranger can implement it" is not yet proven.
+
 ## Unreleased — v23 Phase 3 (2026-12-01)
 
 - **F7 — revocation that keeps honest history.** Root-signed

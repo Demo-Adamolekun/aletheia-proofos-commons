@@ -2096,13 +2096,38 @@ def parse_evidence_json(text):
     return value
 
 
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None):
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, profile="standard", max_revocation_age_days=30, now_ms=None):
     r = Report()
     summary = {}
     try:
-        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, witness_vkeys, published_checkpoint_note, revocation_statement, pinned_tsa_public_keys, renewals)
+        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, witness_vkeys, published_checkpoint_note, revocation_statement, pinned_tsa_public_keys, renewals, profile=profile)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
+    # F9 (v23 Phase 4): verifier profiles — mirror of core/verify-core.js.
+    if profile not in ("strict", "standard", "legacy"):
+        profile = "standard"
+    summary["profile"] = profile
+    if profile == "strict":
+        if summary.get("trust") != "root-keyset":
+            r.error("profile.strict", "strict profile requires a root pin: supply --root-fingerprint with a root-signed --keyset statement")
+        anch = pkg.get("anchoring") if isinstance(pkg, dict) else None
+        if not isinstance(anch, dict) or not isinstance(anch.get("checkpointNote"), str) or not anch.get("checkpointNote"):
+            r.error("profile.strict", "strict profile requires an outside anchor: the package has no anchoring checkpoint note")
+        if not isinstance(revocation_statement, dict):
+            r.error("profile.strict", "strict profile requires a root-signed revocation statement (--revocation-statement)")
+        else:
+            import time as _time
+            issued_raw = revocation_statement.get("issuedAt") or (revocation_statement.get("signature") or {}).get("signedAt")
+            issued = parse_ts(issued_raw) if isinstance(issued_raw, str) else None
+            now_val = now_ms if isinstance(now_ms, (int, float)) else int(_time.time() * 1000)
+            if issued is None or now_val - issued > max_revocation_age_days * 86400000 or issued > now_val + 300000:
+                r.error("profile.strict", "strict profile requires a revocation statement no older than %s day(s)" % max_revocation_age_days)
+        for c in r.checks:
+            if c["id"] == "synthetic" and c["severity"] == "warning":
+                c["severity"] = "info"
+        for c in r.checks:
+            if c["severity"] == "warning":
+                c["severity"] = "error"; c["ok"] = False
     errs = r.errors
     # Invariant F (v22): exactly which claims were verified vs unverified.
     # A passed check (severity "info") is a verified claim; a failed check
@@ -2114,14 +2139,26 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             if pred(c) and c["id"] not in seen:
                 seen.append(c["id"])
         return seen
-    return {"valid": not errs, "trust": summary.get("trust", "none"), "summary": summary, "checks": r.checks,
-            "errorCount": len(errs), "warningCount": len([c for c in r.checks if c["severity"] == "warning"]),
+    valid_now = not errs
+    warn_count = len([c for c in r.checks if c["severity"] == "warning"])
+    verdict = ("PASS WITH WARNINGS" if profile == "legacy" and warn_count else "PASS") if valid_now else "FAIL"
+    trust_now = summary.get("trust", "none")
+    one_line = "VERDICT: %s \u2014 profile=%s, %d error(s), %d warning(s), trust=%s." % (verdict, profile, len(errs), warn_count, trust_now)
+    fail_lines = ["  - FAILED: %s: %s" % (c["id"], c["message"]) for c in r.checks if not c["ok"]]
+    warn_lines = ["  - WARNING: %s: %s" % (c["id"], c["message"]) for c in r.checks if c["severity"] == "warning"]
+    plain_lines = ["This evidence package passed verification." if valid_now else "This evidence package FAILED verification and must not be relied on.",
+                   "Profile used: %s. Trust basis: %s. Checks passed: %d; failed: %d; warnings: %d." % (profile, trust_now, len([c for c in r.checks if c["ok"]]), len(fail_lines), warn_count)]
+    if fail_lines: plain_lines += ["What failed:"] + fail_lines
+    if warn_lines: plain_lines += ["What is missing or weaker than ideal (warnings):"] + warn_lines
+    if profile == "legacy": plain_lines.append("Legacy profile note: this is an older-format package. Warnings above name exactly what it lacks compared with the current format.")
+    return {"valid": valid_now, "trust": trust_now, "profile": profile, "verdict": verdict, "oneLineVerdict": one_line, "plainReport": "\n".join(plain_lines), "summary": summary, "checks": r.checks,
+            "errorCount": len(errs), "warningCount": warn_count,
             "verifiedClaims": claim_ids(lambda c: c["ok"] and c["severity"] == "info"),
             "unverifiedClaims": claim_ids(lambda c: not c["ok"]),
             "warningClaims": claim_ids(lambda c: c["severity"] == "warning")}
 
 
-def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None):
+def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, profile="standard"):
     is_v2 = pkg.get("format") == PACKAGE_FORMAT_V2
     allowed_members = PACKAGE_MEMBERS_V2 if is_v2 else PACKAGE_MEMBERS
     if not isinstance(pkg, dict) or pkg.get("format") not in (PACKAGE_FORMAT, PACKAGE_FORMAT_V2) or not isinstance(pkg.get("manifest"), dict) \
@@ -2314,9 +2351,19 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     if pkg.get("notice") != (PACKAGE_NOTICES["synthetic"] if manifest.get("isSyntheticData") is True else PACKAGE_NOTICES["real"]):
         r.error("format", "the package notice is not the standard text for this kind of export (it is not signed, so it must not be edited)")
 
+    def _js_str(v):
+        # JS template-string coercion, so manifest keys match the JS verifier.
+        if v is None: return "null"
+        if v is True: return "true"
+        if v is False: return "false"
+        if isinstance(v, dict): return "[object Object]"
+        if isinstance(v, list): return ",".join(_js_str(x) for x in v)
+        return str(v)
+
     expected = {}
     for e in manifest.get("entries") or []:
-        key = (e.get("collection"), e.get("id"))
+        if not isinstance(e, dict): continue
+        key = (_js_str(e.get("collection")), _js_str(e.get("id")))
         if key in expected:
             r.error("manifest.entries", "duplicate manifest entry %s/%s" % key)
         expected[key] = e.get("sha256")
@@ -2469,16 +2516,17 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             if rv.get(field) != target_id:
                 continue
             att = attestation(item_hashes.get((collection, rv.get("id")), ""), [ATTESTATION_TYPES[collection][0]])
-            if att is not None and att["seq"] < ev_seq:
+            if att is not None and isinstance(att.get("seq"), (int, float)) and att["seq"] < ev_seq:
                 return True
         return False
 
-    for env in records["evaluations"]:
+    def _check_evaluation(env):
+        nonlocal ref_errors, replay_matches
         ev = env["payload"]
         ev_hash = envelope_hashes.get(("evaluations", ev["evaluationId"]))
         evaluations[ev["evaluationId"]] = (ev, ev_hash)
         ev_event = attestation(ev_hash, ["gate.evaluated"]) if ev_hash else None
-        ev_seq = ev_event["seq"] if ev_event else float("inf")
+        ev_seq = ev_event["seq"] if ev_event and isinstance(ev_event.get("seq"), (int, float)) else float("inf")
         snap = ev["inputSnapshot"]
         errs = []
         if hash_of(snap) != ev.get("inputSnapshotHash"):
@@ -2502,7 +2550,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 if h != ref["recordHash"]:
                     errs.append("%s differs from the record that was evaluated" % ref["id"])
                 att = attestation(h, [rtype])
-                if att is None or att["seq"] > ev_seq:
+                if att is None or (isinstance(att.get("seq"), (int, float)) and att["seq"] > ev_seq):
                     errs.append("%s was not recorded before the evaluation" % ref["id"])
         for a in snap["approvals"]:
             rec = approvals.get(a["id"])
@@ -2536,11 +2584,20 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         for m in errs:
             r.error("evaluations", "%s: %s" % (ev["evaluationId"], m))
         ref_errors += len(errs)
+    for env in records["evaluations"]:
+        try:
+            _check_evaluation(env)
+        except (KeyError, TypeError, IndexError, AttributeError) as _e:
+            # F9: a malformed evaluation is an evaluations error, not an
+            # abort of the whole verification (JS verifier behaviour).
+            r.error("evaluations", "evaluation cross-check could not complete: %s" % _e)
+            ref_errors += 1
     if ref_errors == 0:
         r.ok("evaluations", "%d evaluation(s) consistent; %d replayed independently" % (len(records["evaluations"]), replay_matches))
 
     rcp_errors = 0
-    for env in records["exportReceipts"]:
+    def _check_receipt(env):
+        nonlocal rcp_errors
         rc = env["payload"]
         errs = []
         auth = evaluations.get(rc["authorization"]["evaluationId"])
@@ -2576,6 +2633,12 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         for m in errs:
             r.error("receipts", "%s: %s" % (rc["receiptId"], m))
         rcp_errors += len(errs)
+    for env in records["exportReceipts"]:
+        try:
+            _check_receipt(env)
+        except (KeyError, TypeError, IndexError, AttributeError) as _e:
+            r.error("receipts", "receipt cross-check could not complete: %s" % _e)
+            rcp_errors += 1
     if rcp_errors == 0:
         r.ok("receipts", "%d receipt(s) consistent with their authorizations" % len(records["exportReceipts"]))
 
@@ -3006,7 +3069,8 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 else:
                     if tok.get("tokenFormat") != "aletheia-json-token/v1":
                         r.warn("timestamp", "timestamp token is not the aletheia JSON token format; CMS tokens are not verified by this verifier")
-                    r.warn("timestamp", "The TSA public key comes from the token itself: this check proves the token was signed by that key, not that the key belongs to a TSA you trust. Pin the TSA key out-of-band when timestamp trust matters.")
+                    if not (pinned_tsa_public_keys and tok.get("tsaPublicKeyB64u") in pinned_tsa_public_keys):
+                        r.warn("timestamp", "The TSA public key comes from the token itself: this check proves the token was signed by that key, not that the key belongs to a TSA you trust. Pin the TSA key out-of-band when timestamp trust matters.")
                     # The token names its TSA key twice: tsaKeyId and
                     # tsaPublicKeyB64u. They must agree — the server's
                     # verifyTimestampToken rejects a mismatch (BAD_TSA_KEY),
@@ -3215,6 +3279,7 @@ def main(argv) -> int:
     package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path = None, None, [], False, False, True, None, None, None, None
     witness_vkeys, published_checkpoint_path = [], None
     revocation_statement_path, pinned_tsa_keys, renewal_paths = None, [], []
+    profile, max_rev_age = "standard", 30
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -3242,6 +3307,10 @@ def main(argv) -> int:
             pinned_tsa_keys.append(argv[i + 1]); i += 1
         elif a == "--renewal" and i + 1 < len(argv):
             renewal_paths.append(argv[i + 1]); i += 1
+        elif a == "--profile" and i + 1 < len(argv):
+            profile = argv[i + 1]; i += 1
+        elif a == "--max-revocation-age-days" and i + 1 < len(argv):
+            max_rev_age = int(argv[i + 1]); i += 1
         elif a == "--json":
             as_json = True
         elif a == "--allow-embedded-keys":
@@ -3301,7 +3370,7 @@ def main(argv) -> int:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, witness_vkeys=witness_vkeys, published_checkpoint_note=published_checkpoint_note, revocation_statement=revocation_statement, pinned_tsa_public_keys=pinned_tsa_keys, renewals=renewals)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, witness_vkeys=witness_vkeys, published_checkpoint_note=published_checkpoint_note, revocation_statement=revocation_statement, pinned_tsa_public_keys=pinned_tsa_keys, renewals=renewals, profile=profile, max_revocation_age_days=max_rev_age)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:
@@ -3309,6 +3378,8 @@ def main(argv) -> int:
             tag = "FAIL" if c["severity"] == "error" else "WARN" if c["severity"] == "warning" else " ok "
             print("%s  %-20s %s" % (tag, c["id"], c["message"]))
         print("\n%s: %d error(s), %d warning(s) [independent Python implementation]" % ("VALID" if report["valid"] else "INVALID", report["errorCount"], report["warningCount"]))
+        print(report.get("oneLineVerdict", ""))
+        print(report.get("plainReport", ""))
         print("\n" + RESULT_LIMITS)
     return 0 if report["valid"] else 1
 

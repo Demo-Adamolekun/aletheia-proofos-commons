@@ -1,3 +1,18 @@
+**v23 Phase 4 addendum (2026-12-01, F9):** the spec is now normative and
+frozen (`docs/spec/EVIDENCE_FORMAT_V3.md`, ADR 044), so verifier behaviour
+can no longer drift silently from a document nobody can implement from:
+313 conformance vectors pin the behaviour, and structure-aware
+whole-package fuzzing (300 seeded mutations through both verifiers, in
+CI via `scripts/differential-check.mjs`) fails the build on any
+disagreement — its first run found and fixed 32 real divergences where
+malformed packages aborted one verifier instead of failing cleanly.
+Strict profile removes the "valid with warnings" ambiguity for
+high-assurance use (root pin + fresh revocation statement + anchor,
+PASS/FAIL only). Residuals: "a stranger can implement it" is NOT yet
+proven — the third-verifier human gate has not happened; verifier
+release checksums are signed only by a test root until the OWNER
+hardware-token ceremony produces a real root.
+
 **v23 Phase 3 addendum (2026-12-01, F7/F8):** revocation no longer
 erases honest history. Root-signed revocation statements carry
 `compromisedAfter`; both verifiers report three outcomes and accept
