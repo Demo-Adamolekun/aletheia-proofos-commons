@@ -37,6 +37,8 @@ let tsaRootFingerprint = null;
 let revocationListPath = null;
 let rootFingerprint = null;
 let keysetPath = null;
+const witnessVkeys = [];
+let publishedCheckpointPath = null;
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--trusted-keys") trustedKeysPath = args[++i] ?? usage("--trusted-keys needs a file");
@@ -45,6 +47,8 @@ for (let i = 0; i < args.length; i += 1) {
   else if (a === "--root-fingerprint") rootFingerprint = args[++i] ?? usage("--root-fingerprint needs a hex value");
   else if (a === "--keyset") keysetPath = args[++i] ?? usage("--keyset needs a file");
   else if (a === "--tsa-root-fingerprint") tsaRootFingerprint = args[++i] ?? usage("--tsa-root-fingerprint needs a hex value");
+  else if (a === "--witness-vkey") witnessVkeys.push(args[++i] ?? usage("--witness-vkey needs a vkey"));
+  else if (a === "--published-checkpoint") publishedCheckpointPath = args[++i] ?? usage("--published-checkpoint needs a file");
   else if (a === "--json") json = true;
   else if (a === "--allow-embedded-keys") allowEmbeddedKeys = true;
   else if (a === "--no-replay") replay = false;
@@ -59,11 +63,13 @@ let packageBytes;
 let trustedKeys;
 let revocationList;
 let keysetStatement;
+let publishedCheckpointNote;
 try {
   packageBytes = readFileSync(packagePath);
   if (trustedKeysPath) trustedKeys = parseEvidenceJson(decodeEvidenceBytes(readFileSync(trustedKeysPath)));
   if (revocationListPath) revocationList = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revocationListPath)));
   if (keysetPath) keysetStatement = parseEvidenceJson(decodeEvidenceBytes(readFileSync(keysetPath)));
+  if (publishedCheckpointPath) publishedCheckpointNote = readFileSync(publishedCheckpointPath, "utf8");
 } catch (e) {
   usage(e instanceof Error ? e.message : String(e));
 }
@@ -81,7 +87,7 @@ try {
   process.exit(1);
 }
 
-const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}) });
+const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(witnessVkeys.length ? { witnessVkeys } : {}), ...(publishedCheckpointNote ? { publishedCheckpointNote } : {}) });
 
 if (json) {
   process.stdout.write(`${JSON.stringify({ ...report, limits: RESULT_LIMITS }, null, 2)}\n`);

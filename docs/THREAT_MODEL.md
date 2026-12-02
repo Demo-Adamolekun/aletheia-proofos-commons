@@ -8,6 +8,21 @@ the AWS KMS adapter is stub-tested only (live test blocked on the OWNER's
 AWS account); the demo's SoftHSM key service is software, labelled
 demo-only, not an HSM.
 
+**v23 Phase 2 addendum (2026-12-01, F6):** every signed record's hash is
+appended to an append-only Postgres transparency log in the same
+transaction that writes it (migration 017); C2SP checkpoints are signed
+every 5 minutes by default even when nothing changed (heartbeat), are
+timestamped by two RFC 3161 TSAs in production (fail-closed), and are
+published from CI to a separate public checkpoint repository
+(operator-adjacent — ADR 041). A history rewrite is therefore caught by
+any verifier holding an earlier published checkpoint, even if the log
+is rebuilt and re-signed. Residuals, stated plainly: **no independent
+witness operators exist yet** (format + verification built; Phase 7
+recruits them), so a fully compromised operator who also controls the
+checkpoint repo could fork undetected; the free DigiCert/Sectigo TSA
+endpoints are **not eIDAS-qualified** and carry no SLA; the Postgres
+log parts are CI-tested, not run locally (no local Postgres server).
+
 **v18 development addendum:** The v17 threat model below describes the pre-v18 design. This increment now signs matter-chain events with a distinct file-based Ed25519 key and checks them before release and dispatch. Thus a database writer **without access to the event-signing private key** cannot create convincing new matter events. The v17 system scope, host compromise, local identity takeover and lack of external anchoring remain exposed. See `docs/EVENT_ATTESTATIONS_V18.md`.
 
 **v19 addendum (Workstream 5):** password reset is now self-service (see `docs/AUTHORIZATION.md` §8):

@@ -10,6 +10,7 @@ import { badRequest, conflict, forbidden, newId, notFound } from "../util.js";
 import { normalizeRecipient, type Recipient } from "./actions.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getMatterRowAsync } from "./matters.js";
+import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 
 export const CONSENT_METHODS = ["written", "electronic", "verbal_recorded"] as const;
 
@@ -96,6 +97,7 @@ export async function recordConsentAsync(
     };
     const sealed = sealRecord(record);
     await tx.run("INSERT INTO consents (id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?)", record.id, matterId, sealed.json, sealed.hash, record.recordedAt);
+    await appendRecordToLogStore(tx, { recordKind: "consent", recordId: record.id, recordHash: sealed.hash, nowIso: record.recordedAt });
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(matterId),
       type: "consent.recorded",
