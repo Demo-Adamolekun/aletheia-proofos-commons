@@ -22,7 +22,7 @@ The full evidence is in docs/VERIFICATION.md, and everything this build can't ye
 
 ## What's open, what's not
 
-**Open — and staying open.** This repository is the open layer. The reference implementation and the 64 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
+**Open — and staying open.** This repository is the open layer. The reference implementation and the 65 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
 
 **Proprietary — deliberately.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology — ChessmanOS — that is not part of this repository and is not open source. Product development there continues in private, alongside the public RFC process.
 
@@ -86,6 +86,10 @@ When the console's adviser — a built-in template, an artificial intelligence (
 ### Resolution Paths — advice that shows its alternatives, and the smallest safe test for each
 
 A single recommendation hides the options that were not taken. Under the extended advisor contract, an advisory run can now also record candidate Resolution Paths: for each option, what would have to be true for it to be right; the smallest lawful test — the least invasive step, allowed under the matter's consent and the actor's role, that would confirm or disprove it; what the step risks and whether it can be undone; what it is expected to change; and the case against it. Every path set is framed against the run's Retrieval Snapshot, so the reading list comes first. A supervisor can then record a Path Selection — one of the paths, none of them, or their own — as an attributable human record that, by itself, changes nothing: acting on it still goes through the same approvals and the same release gate as any other work. The built-in template advisor already produces a path set with every recommendation, and it is honest about its limits: its one path's test is the staff review that decides whether its standard step fits the matter at all.
+
+### Grounding Check — every factual claim in the advice is tied to a source, or labelled missing
+
+Advice is easy to write and hard to check: a sentence drawn from a document the adviser actually read looks exactly like a sentence produced from nothing. The grounding check closes that gap mechanically. The adviser's output now carries a list of its material factual claims, and each claim must point to a specific source in the recorded set the adviser was shown — or be honestly marked "unsupported". A deterministic check then verifies that every pointer resolves: the source exists, it was in the adviser's reading list, and any cited passage is where the pointer says it is. The result is a claim-by-claim map stored with the recommendation — bound, or missing with the reason named — and never a percentage or a grade. The check verifies that the citation is real; whether the source actually proves the claim stays, deliberately, with the human reviewer. The template advisor's own output shows the discipline working: its claim about the matter's category is bound to the matter record, and its statement that it has not analysed the facts is labelled unsupported — because no document could support it.
 
 ## Try it yourself — live demo or reproducible local demo
 

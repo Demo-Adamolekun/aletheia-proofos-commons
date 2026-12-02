@@ -26,6 +26,7 @@ import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAc
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
 import { buildPathSelection, getPathSetByIdAsync, getPathSetForRecommendationAsync, listSelectionsForPathSetAsync, storeSelectionAsync } from "./domain/resolution-paths.js";
+import { getGroundingMapForRecommendationAsync } from "./domain/grounding.js";
 import { newId } from "./util.js";
 import {
   actionView,
@@ -724,6 +725,19 @@ export function buildRouter(): Router {
       if (!snapshot) throw notFound("Retrieval snapshot was not found.");
       await requireMatter(ctx, snapshot.matterId);
       return { body: { snapshot } };
+    },
+  });
+
+  // ------------------------------------------------- grounding map (RFC-072, advisory only)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recommendationId/grounding",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const groundingMap = await getGroundingMapForRecommendationAsync(ctx.app.store, String(ctx.params["recommendationId"]));
+      if (!groundingMap || groundingMap.matterId !== String(ctx.params["matterId"])) throw notFound("Grounding map was not found.");
+      return { body: { groundingMap } };
     },
   });
 

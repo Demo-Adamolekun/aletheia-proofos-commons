@@ -27,6 +27,22 @@ export interface AdvisorOutput {
   risks: string[];
   /** RFC-068: candidate resolution paths, where the advisor can honestly frame them. */
   resolutionPaths?: ResolutionPathsDraft;
+  /** RFC-072: the material factual claims the output relies on, each bound to a source or marked unsupported. */
+  claims?: AdvisorClaim[];
+}
+
+/**
+ * RFC-072 — one material factual claim made by an advisory output.
+ * A claim carries either source references (into the run's RFC-067
+ * retrieval snapshot, at anchor granularity where the source records
+ * ranges) or the explicit marker "unsupported" — never neither, and
+ * never both. Binding is by reference only: a claim whose text merely
+ * resembles or quotes a source is not bound.
+ */
+export interface AdvisorClaim {
+  statement: string;
+  sourceRefs: string[];
+  marker: "unsupported" | null;
 }
 
 /** RFC-068 — the advisor-supplied content of a Resolution Path Set (the domain layer adds ids, the snapshot reference, and the hash). */
@@ -76,6 +92,29 @@ export interface Advisor {
 
 export const ACTION_TYPE_VALUES: readonly ActionType[] = ["send_client_notice", "release_records_to_third_party", "submit_agency_filing"];
 export const RECIPIENT_KIND_VALUES: readonly RecipientKind[] = ["client", "third_party", "agency"];
+
+/** Validate the RFC-072 claims list field by field. Rejected rather than repaired. */
+export function checkAdvisorClaims(value: unknown): AdvisorClaim[] {
+  if (!Array.isArray(value) || value.length > 50) throw new Error("advisor claims list is invalid");
+  return value.map((raw): AdvisorClaim => {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new Error("an advisor claim must be an object");
+    const c = raw as Record<string, unknown>;
+    const allowed = ["statement", "sourceRefs", "marker"];
+    for (const key of Object.keys(c)) if (!allowed.includes(key)) throw new Error(`advisor claim has unexpected field ${key}`);
+    if (typeof c["statement"] !== "string" || c["statement"].trim().length === 0 || c["statement"].length > 1000) throw new Error("advisor claim statement is invalid");
+    if (!Array.isArray(c["sourceRefs"]) || c["sourceRefs"].length > 10 || c["sourceRefs"].some((r) => typeof r !== "string" || r.length === 0 || r.length > 200)) {
+      throw new Error("advisor claim source references are invalid");
+    }
+    if (c["marker"] !== null && c["marker"] !== "unsupported") throw new Error("advisor claim marker is invalid");
+    const sourceRefs = c["sourceRefs"] as string[];
+    const marker = c["marker"] as "unsupported" | null;
+    if (sourceRefs.length === 0 && marker !== "unsupported") {
+      throw new Error("advisor claim has neither a source reference nor the unsupported marker (contract violation)");
+    }
+    if (marker === "unsupported" && sourceRefs.length > 0) throw new Error("advisor claim carries both source references and the unsupported marker");
+    return { statement: (c["statement"] as string).trim(), sourceRefs, marker };
+  });
+}
 
 /** Validate the RFC-068 resolution-paths draft field by field. Rejected rather than repaired. */
 export function checkResolutionPathsDraft(value: unknown): ResolutionPathsDraft {
@@ -130,7 +169,7 @@ export function checkResolutionPathsDraft(value: unknown): ResolutionPathsDraft 
 export function checkAdvisorOutput(value: unknown): AdvisorOutput {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("advisor output must be an object");
   const v = value as Record<string, unknown>;
-  const allowed = ["summary", "rationale", "proposedActionType", "proposedRecipientKind", "draftContent", "risks", "resolutionPaths"];
+  const allowed = ["summary", "rationale", "proposedActionType", "proposedRecipientKind", "draftContent", "risks", "resolutionPaths", "claims"];
   for (const key of Object.keys(v)) if (!allowed.includes(key)) throw new Error(`advisor output has unexpected field ${key}`);
   const text = (key: string, max: number, nullable: boolean): string | null => {
     const x = v[key];
@@ -155,5 +194,6 @@ export function checkAdvisorOutput(value: unknown): AdvisorOutput {
     risks: (risks as string[]).map((r) => r.trim()),
   };
   if (v["resolutionPaths"] !== undefined) checked.resolutionPaths = checkResolutionPathsDraft(v["resolutionPaths"]);
+  if (v["claims"] !== undefined) checked.claims = checkAdvisorClaims(v["claims"]);
   return checked;
 }

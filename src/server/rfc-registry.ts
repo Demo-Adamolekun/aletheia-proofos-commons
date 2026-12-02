@@ -843,6 +843,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-067, RFC-005, RFC-064, RFC-039, RFC-042",
       "file": "docs/rfcs/068-smallest-lawful-test.md"
+    },
+    {
+      "id": "RFC-072",
+      "title": "Advisor Output Grounding Check: Claims Bound to Sources, or Marked Missing",
+      "description": "This proposes a grounding discipline for advisory output: the advisor contract carries its material claims as a list, each claim bound to a resolvable source reference inside the run's retrieval snapshot (RFC-067) or explicitly marked unsupported; a deterministic check verifies resolution and produces a grounding map — claim by claim, bound or missing — displayed to supervisors, gating nothing.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — build under the 2026-12-02 build program",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-067, RFC-017, RFC-064, RFC-026, RFC-050",
+      "file": "docs/rfcs/072-advisor-output-grounding-check.md"
     }
   ],
   "concepts": [

@@ -5,6 +5,7 @@ import { AppError, badRequest, conflict, newId } from "../util.js";
 import type { AdvisorMatter, AdvisorOutput, AdvisorSource } from "../advisor/types.js";
 import { assembleAndStoreSnapshotAsync } from "./retrieval-snapshots.js";
 import { storePathSetForRunAsync } from "./resolution-paths.js";
+import { checkAndStoreGroundingAsync } from "./grounding.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getContentAsync } from "./contents.js";
 import { getMatterRowAsync } from "./matters.js";
@@ -26,6 +27,8 @@ export interface RecommendationRecord {
   snapshotHash?: string;
   /** RFC-068: hash of the resolution path set recorded for this run, when the advisor produced one. */
   pathSetHash?: string;
+  /** RFC-072: hash of the grounding map recorded for this run, when the output carried a claims list. */
+  groundingMapHash?: string;
   requestedBy: string;
   createdAt: string;
 }
@@ -76,6 +79,21 @@ async function storeAsync(app: AppContext, matterId: string, output: AdvisorOutp
           now,
         })
       : null;
+    // RFC-072: when the output carries a claims list, run the deterministic
+    // grounding check against this run's snapshot and store the map in the
+    // same transaction. Resolution only — the check never reads claim text
+    // for resemblance, and the gate never reads maps.
+    const groundingMap = output.claims
+      ? await checkAndStoreGroundingAsync(tx, {
+          tenantId: matter.tenant_id ?? null,
+          matterId,
+          matterReference: matter.reference,
+          recommendationId,
+          snapshot,
+          claims: output.claims,
+          now,
+        })
+      : null;
     const record: RecommendationRecord = {
       schema: "aletheia.recommendation/v1",
       id: recommendationId,
@@ -90,6 +108,7 @@ async function storeAsync(app: AppContext, matterId: string, output: AdvisorOutp
       risks: output.risks,
       snapshotHash: snapshot.snapshotHash,
       ...(pathSet ? { pathSetHash: pathSet.pathSetHash } : {}),
+      ...(groundingMap ? { groundingMapHash: groundingMap.mapHash } : {}),
       requestedBy: actor.userId,
       createdAt: now,
     };
@@ -101,7 +120,7 @@ async function storeAsync(app: AppContext, matterId: string, output: AdvisorOutp
       actor,
       occurredAt: now,
       subjectHash: sealed.hash,
-      payload: { recommendationId: record.id, recordHash: sealed.hash, sourceKind: source.kind, isAiModel: source.isAiModel, snapshotId: snapshot.snapshotId, snapshotHash: snapshot.snapshotHash, ...(pathSet ? { pathSetId: pathSet.pathSetId, pathSetHash: pathSet.pathSetHash } : {}) },
+      payload: { recommendationId: record.id, recordHash: sealed.hash, sourceKind: source.kind, isAiModel: source.isAiModel, snapshotId: snapshot.snapshotId, snapshotHash: snapshot.snapshotHash, ...(pathSet ? { pathSetId: pathSet.pathSetId, pathSetHash: pathSet.pathSetHash } : {}), ...(groundingMap ? { groundingMapHash: groundingMap.mapHash } : {}) },
     });
     return { ...record, recordHash: sealed.hash, integrityVerified: true, draftContent: output.draftContent };
   });

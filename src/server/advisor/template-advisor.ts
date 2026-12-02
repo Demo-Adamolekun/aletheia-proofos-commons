@@ -121,6 +121,25 @@ export class TemplateAdvisor implements Advisor {
         ],
         escalationRequiredRole: null,
       },
+      // RFC-072: the material claims this output relies on. The one
+      // record-fact asserted — the matter's category, which chose the
+      // template — is bound to the matter the advisor was shown (named by
+      // its reference, the identifier the advisor is given). The output's
+      // other load-bearing statement, that the template has not analysed
+      // the facts, is honestly marked unsupported: no source in the
+      // snapshot could bind it, and resemblance is not binding.
+      claims: [
+        {
+          statement: `This matter is recorded under the ${matter.category.replace("_", " ")} category, which is what selected this template.`,
+          sourceRefs: [matter.reference],
+          marker: null,
+        },
+        {
+          statement: "The template advisor has not analysed the facts of this matter; its suggestion follows from the category alone.",
+          sourceRefs: [],
+          marker: "unsupported",
+        },
+      ],
     };
     return { output, source: SOURCE };
   }

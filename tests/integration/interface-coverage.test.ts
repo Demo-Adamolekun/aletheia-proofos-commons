@@ -31,6 +31,11 @@
 //     resolution paths: the same position as the snapshot reads; console
 //     rendering of path sets and selection capture is rollout step 2 in
 //     the RFC, and the API is the supervision surface in this build.
+//   * GET /api/matters/:matterId/recommendations/:recommendationId/grounding
+//     — RFC-072 grounding map: the same position again; the map is a
+//     claim-by-claim supervision read, displayed with the recommendation
+//     when console rendering lands (rollout step 1 in the RFC pairs the
+//     map with the console in a pilot scope).
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -116,6 +121,7 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/recommendations/:p/path-set",
   "GET /api/matters/:p/path-sets/:p",
   "POST /api/matters/:p/path-sets/:p/selection",
+  "GET /api/matters/:p/recommendations/:p/grounding",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
