@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f1163d48ffe52002553153c48b743904",
+  "manifestId": "srcmanifest_58dfd672aca21cd7526b5ced06f08c66",
   "version": "22.0.0",
   "scope": {
     "include": [
@@ -71,7 +71,7 @@
     },
     {
       "path": "core/verify-core.js",
-      "sha256": "c4e2e7b827488088143c0c0e8793c6ad625b249c11fcdb4e02632035752eb0e3"
+      "sha256": "0094e2484465015f3e9aab002a6a76e72817a0b94931aa19ffc39af356219d9d"
     },
     {
       "path": "docker-compose.yml",
@@ -642,6 +642,10 @@
       "sha256": "60274181d04f5a6b45db74a0b7a73f719d22ba53adf66f06a3fc959481c7930e"
     },
     {
+      "path": "src/server/proofspine/readiness.ts",
+      "sha256": "45830c2f7eecf20d99932ad6260165dcc63a6e40af670af17478790fb61d7229"
+    },
+    {
       "path": "src/server/proofspine/records-pg.ts",
       "sha256": "68d3598b8565006a02cddd156190a59451c5446ddaead82348de7f369d59095c"
     },
@@ -667,11 +671,11 @@
     },
     {
       "path": "src/server/rfc-registry.ts",
-      "sha256": "bafee013ab374cd946aab68e35c12ddd588032ff47725bd7acf2e0f18ca35f2c"
+      "sha256": "6e01c59bb6481b6cf3604a5be4e72c5c104b6b7ef68200af59aa883bca4aee33"
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "76e4f748314d1fa8559a6318e10de009170d0f37ac00e60111ab73706bf4b204"
+      "sha256": "0928c57ff99ff8049c56c51d30daeaa96d47283428f32c4f2a4906511908402d"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -987,7 +991,7 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "1f40729025194ae871a51c0a802df2f2ae6eed18cfeaf42b13af405eb468c4d9"
+      "sha256": "2f9edba831a7c3acee6d79f2510570055e93f51cd8b46ae2d015c584de4fd6f1"
     },
     {
       "path": "tests/integration/metrics.test.ts",
@@ -1054,8 +1058,12 @@
       "sha256": "cdccec8dd636b2d94146d85f590b695533a9a1f32406299f3035b5ac6cbdcdad"
     },
     {
+      "path": "tests/integration/rfc-065-operational-readiness.test.ts",
+      "sha256": "b05a437a8829f700e69d30e04db927716c09d57644454bcae1095bc755ce3d22"
+    },
+    {
       "path": "tests/integration/rfc-registry-endpoint.test.ts",
-      "sha256": "09b0a9506d5e06c55d36fade44b705635e28f6d2b8c2a390f37baad4ec37c38a"
+      "sha256": "fb0ae1e5df767227d7e0b7a1ddf6a009ac5344914a6e4a87a85ff8296b033d49"
     },
     {
       "path": "tests/integration/security.test.ts",
@@ -1182,8 +1190,12 @@
       "sha256": "57b32632ddf075f3a1a7033879b63186a92d0dbfec1b6e91b80f3536eca0fe4d"
     },
     {
+      "path": "tests/unit/rfc-065-operational-readiness.test.ts",
+      "sha256": "f060d18fcd6576a323d0a935760ba093d8f4b4ce17a93b549b8f34ff5eee9bd1"
+    },
+    {
       "path": "tests/unit/rfc-registry.test.ts",
-      "sha256": "c450e64c02d1f15fa5691fc26906bb94de0a14c67bcdac2278a4cd36b815f471"
+      "sha256": "e2c5e819e982e6b63443b0f622b4f253f798752d11f4b1e58beb0db24c8bc536"
     },
     {
       "path": "tests/unit/smtp.test.ts",
@@ -1259,7 +1271,7 @@
     },
     {
       "path": "verifier/python/aletheia_verify.py",
-      "sha256": "2c86f943d8a608b3778327757470a87191eae125972e227ca449ad366f5b5ec9"
+      "sha256": "8542f6c82d05b8453717a8a2a6b42197da8986a0a223e0fc5c34afdef43faefc"
     },
     {
       "path": "verifier/python/merkle_log.py",
@@ -1287,7 +1299,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "1acefafb67e3870f586b7714ca7aafd18ea8cb75df10051274b62c099edad07a"
+      "sha256": "f30a756461a2e51c5462c2708b663f4dab099465c8c3c6e6814ab88c91f1ad06"
     },
     {
       "path": "web/src/main.tsx",
@@ -1311,7 +1323,7 @@
     },
     {
       "path": "web/src/pages/Audit.tsx",
-      "sha256": "21565ee6d85340871f60729c7c5f6478912e09b5fe7a3c3ef98b7a1db53c3e17"
+      "sha256": "62b608d9be05976ae8dcb0f0a25f82fb3f1452698abad66bb89101cf6eed3d06"
     },
     {
       "path": "web/src/pages/Demo.tsx",
@@ -1362,8 +1374,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 332,
-  "manifestHash": "sha256:f1163d48ffe52002553153c48b74390477d6a85357cea4d743643072c6212c41",
-  "supersedesRef": "sha256:f5b499c3898830f7be5da2797a661675f84e9c54fda88a5a494d8528ca8977e4",
-  "createdAt": "2026-12-02T12:59:21.448Z"
+  "fileCount": 335,
+  "manifestHash": "sha256:58dfd672aca21cd7526b5ced06f08c66092ab4bec8fd00f6fb39f10ee13bdf37",
+  "supersedesRef": "sha256:f1163d48ffe52002553153c48b74390477d6a85357cea4d743643072c6212c41",
+  "createdAt": "2026-12-02T12:59:21.894Z"
 }

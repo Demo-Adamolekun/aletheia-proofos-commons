@@ -431,6 +431,72 @@ async function eventHash(e) {
 // ------------------------------------------------------------------------------------- main
 
 /**
+ * Operational Readiness Mirror (RFC-065): independently verify one
+ * readiness record envelope. The verifier recomputes the record hash,
+ * verifies the signature, enforces the closed vocabulary (two states,
+ * the ceiling definition carried verbatim, no score-like fields), and
+ * derives the state from the checks — at the record's computation time
+ * (which must equal the stated state) and at `options.atTime` (the
+ * read-time state, which legitimately degrades as checks age out).
+ * @param {any} envelope
+ * @param {{trustedKeys?: any, atTime?: string}} options
+ */
+export async function verifyReadinessRecord(envelope, options = {}) {
+  const READINESS_CHECK_IDS = ["restore_drill", "failover_drill", "anchoring_heartbeat", "key_service", "tsa_pair", "observability", "revocation_currency"];
+  const DEFINITION = "ready means ready to request Proof Spine evaluation — and nothing more";
+  const r = new Report();
+  /** @param {any} checks @param {string} atIso @returns {string} */
+  const derive = (checks, atIso) => {
+    const at = Date.parse(atIso);
+    if (!Array.isArray(checks) || checks.length !== READINESS_CHECK_IDS.length) return "not_ready";
+    for (const c of checks) {
+      if (c.result !== "pass") return "not_ready";
+      if (typeof c.evidenceRef !== "string" || c.evidenceRef.length === 0) return "not_ready";
+      const age = (at - Date.parse(c.checkedAt)) / 1000;
+      if (!Number.isFinite(age) || age < 0 || age > c.maxAgeSeconds) return "not_ready";
+    }
+    return "ready";
+  };
+  try {
+    const { keys } = await loadTrustedKeys(options.trustedKeys);
+    const envCheck = await verifyEnvelope(envelope, keys);
+    if (!envCheck.ok) r.error("readiness.signature", `envelope signature does not verify: ${envCheck.reason}`);
+    else r.pass("readiness.signature", "envelope signature verifies under a trusted key");
+    const p = envelope?.payload;
+    if (typeof p !== "object" || p === null) {
+      r.error("readiness.format", "envelope has no payload object");
+    } else {
+      if (p.schema !== "aletheia.operational-readiness/v1") r.error("readiness.format", "schema is not the readiness schema");
+      if (p.stateDefinition !== DEFINITION) r.error("readiness.vocabulary", "stateDefinition does not carry the ceiling definition verbatim");
+      if (p.state !== "not_ready" && p.state !== "ready") r.error("readiness.vocabulary", `state ${String(p.state)} is outside the closed vocabulary`);
+      for (const key of Object.keys(p)) if (/score|percent|grade|index/i.test(key)) r.error("readiness.vocabulary", `field ${key} is a score-like field; readiness has no scores`);
+      const seen = new Set();
+      for (const c of Array.isArray(p.checks) ? p.checks : []) {
+        if (!READINESS_CHECK_IDS.includes(c.checkId)) r.error("readiness.checks", `unknown checkId ${String(c.checkId)}`);
+        if (seen.has(c.checkId)) r.error("readiness.checks", `duplicate check ${String(c.checkId)}`);
+        seen.add(c.checkId);
+        if (c.result !== "pass" && c.result !== "fail") r.error("readiness.checks", `check ${String(c.checkId)} result is not binary`);
+      }
+      for (const id of READINESS_CHECK_IDS) if (!seen.has(id)) r.error("readiness.checks", `check ${id} is missing`);
+      const { recordHash, ...core } = p;
+      const recomputed = `sha256:${await hashOf(core)}`;
+      if (recomputed !== recordHash) r.error("readiness.hash", "recordHash does not recompute from the record's contents");
+      else r.pass("readiness.hash", "recordHash recomputes from the record's contents");
+      const atComputation = derive(p.checks, p.computedAt);
+      if (atComputation !== p.state) r.error("readiness.state", `stated state ${String(p.state)} does not equal the state derived at computation time (${atComputation})`);
+      else r.pass("readiness.state", `stated state equals the derived state at computation time (${atComputation})`);
+      const atTime = options.atTime ?? new Date().toISOString();
+      const current = derive(p.checks, atTime);
+      r.pass("readiness.current", `state derived at ${atTime}: ${current}`);
+      return { valid: r.errors.length === 0, checks: r.checks, derivedState: atComputation, currentState: current };
+    }
+  } catch (e) {
+    r.error("readiness.exception", `verification could not complete: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  return { valid: false, checks: r.checks, derivedState: "not_ready", currentState: "not_ready" };
+}
+
+/**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
  * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any}} options

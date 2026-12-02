@@ -799,6 +799,18 @@
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-011, RFC-052, RFC-061; RFC-039",
       "file": "docs/rfcs/064-deliberation-trace.md"
+    },
+    {
+      "id": "RFC-065",
+      "title": "Operational Readiness Mirror",
+      "description": "This proposes an Operational Readiness Mirror: a signed, expiring record computed from the platform's own operational checks — restore drills, failover drills, observability, key-service health, anchoring heartbeat — whose highest attainable state is \"ready to request Proof Spine evaluation,\" and which authorises nothing, blocks nothing by itself, and is never a score of any person or matter.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-026, RFC-058; RFC-046",
+      "file": "docs/rfcs/065-operational-readiness-mirror.md"
     }
   ],
   "concepts": [

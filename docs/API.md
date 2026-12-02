@@ -131,6 +131,10 @@ gate attached, protected actions return 503
 | GET | `/api/source-manifest` | session |
 | GET | `/api/source-manifest/:hash` | session |
 | POST | `/api/source-manifest/verify` | session |
+| GET | `/api/readiness` | `audit.read` |
+| GET | `/api/readiness/history` | `audit.read` |
+| POST | `/api/readiness/recompute` | `admin.execute` + step-up |
+| POST | `/api/readiness/checks` | `admin.execute` + step-up |
 | GET | `/api/audit/security-log` | `audit.read` |
 
 ## Policies, jobs, keys

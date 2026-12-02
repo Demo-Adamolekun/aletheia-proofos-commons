@@ -1882,6 +1882,101 @@ def _source_manifest_problems(doc):
     return problems
 
 
+READINESS_CHECK_IDS = ["restore_drill", "failover_drill", "anchoring_heartbeat", "key_service", "tsa_pair", "observability", "revocation_currency"]
+READINESS_DEFINITION = "ready means ready to request Proof Spine evaluation — and nothing more"
+
+
+def _readiness_derive(checks, at_iso):
+    from datetime import datetime, timezone
+
+    def _parse(s):
+        return datetime.fromisoformat(s.replace("Z", "+00:00")) if isinstance(s, str) else None
+
+    at = _parse(at_iso)
+    if at is None or not isinstance(checks, list) or len(checks) != len(READINESS_CHECK_IDS):
+        return "not_ready"
+    for c in checks:
+        if not isinstance(c, dict) or c.get("result") != "pass":
+            return "not_ready"
+        ref = c.get("evidenceRef")
+        if not isinstance(ref, str) or not ref:
+            return "not_ready"
+        checked = _parse(c.get("checkedAt"))
+        max_age = c.get("maxAgeSeconds")
+        if checked is None or not isinstance(max_age, (int, float)):
+            return "not_ready"
+        age = (at - checked).total_seconds()
+        if age < 0 or age > max_age:
+            return "not_ready"
+    return "ready"
+
+
+def verify_readiness_record(envelope, trusted_keys=None, at_time=None):
+    """RFC-065: independently verify one Operational Readiness Record
+    envelope — signature, record hash, the closed state vocabulary (the
+    ceiling definition carried verbatim, no score-like fields), and the
+    derived state at computation time and at `at_time`."""
+    checks = []
+
+    def add(cid, status, detail):
+        checks.append({"id": cid, "status": status, "detail": detail})
+
+    try:
+        keys, _key_problems = load_trusted_keys(trusted_keys) if trusted_keys is not None else ({}, [])
+        ok, reason = verify_envelope(envelope, keys)
+        if ok:
+            add("readiness.signature", "pass", "envelope signature verifies under a trusted key")
+        else:
+            add("readiness.signature", "error", f"envelope signature does not verify: {reason}")
+        p = envelope.get("payload") if isinstance(envelope, dict) else None
+        if not isinstance(p, dict):
+            add("readiness.format", "error", "envelope has no payload object")
+            return {"valid": False, "checks": checks, "derivedState": "not_ready", "currentState": "not_ready"}
+        if p.get("schema") != "aletheia.operational-readiness/v1":
+            add("readiness.format", "error", "schema is not the readiness schema")
+        if p.get("stateDefinition") != READINESS_DEFINITION:
+            add("readiness.vocabulary", "error", "stateDefinition does not carry the ceiling definition verbatim")
+        if p.get("state") not in ("not_ready", "ready"):
+            add("readiness.vocabulary", "error", f"state {p.get('state')!r} is outside the closed vocabulary")
+        for key in p.keys():
+            if re.search(r"score|percent|grade|index", key, re.IGNORECASE):
+                add("readiness.vocabulary", "error", f"field {key} is a score-like field; readiness has no scores")
+        seen = set()
+        for c in p.get("checks") or []:
+            if not isinstance(c, dict):
+                continue
+            if c.get("checkId") not in READINESS_CHECK_IDS:
+                add("readiness.checks", "error", f"unknown checkId {c.get('checkId')!r}")
+            if c.get("checkId") in seen:
+                add("readiness.checks", "error", f"duplicate check {c.get('checkId')!r}")
+            seen.add(c.get("checkId"))
+            if c.get("result") not in ("pass", "fail"):
+                add("readiness.checks", "error", f"check {c.get('checkId')!r} result is not binary")
+        for cid in READINESS_CHECK_IDS:
+            if cid not in seen:
+                add("readiness.checks", "error", f"check {cid} is missing")
+        core = {k: v for k, v in p.items() if k != "recordHash"}
+        if "sha256:" + hash_of(core) != p.get("recordHash"):
+            add("readiness.hash", "error", "recordHash does not recompute from the record's contents")
+        else:
+            add("readiness.hash", "pass", "recordHash recomputes from the record's contents")
+        at_computation = _readiness_derive(p.get("checks"), p.get("computedAt"))
+        if at_computation != p.get("state"):
+            add("readiness.state", "error", f"stated state {p.get('state')!r} does not equal the state derived at computation time ({at_computation})")
+        else:
+            add("readiness.state", "pass", f"stated state equals the derived state at computation time ({at_computation})")
+        from datetime import datetime, timezone
+
+        current_at = at_time or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        current = _readiness_derive(p.get("checks"), current_at)
+        add("readiness.current", "pass", f"state derived at {current_at}: {current}")
+        valid = all(c["status"] != "error" for c in checks)
+        return {"valid": valid, "checks": checks, "derivedState": at_computation, "currentState": current}
+    except Exception as e:  # noqa: BLE001
+        add("readiness.exception", "error", f"verification could not complete: {e}")
+        return {"valid": False, "checks": checks, "derivedState": "not_ready", "currentState": "not_ready"}
+
+
 def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, source_manifest=None):
     r = Report()
     summary = {}

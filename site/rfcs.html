@@ -109,6 +109,7 @@
           <li><a href="#rfc-062"><strong>RFC-062</strong> — Rule Template System</a></li>
           <li><a href="#rfc-063"><strong>RFC-063</strong> — Source Manifest and Code-Bound Evidence</a></li>
           <li><a href="#rfc-064"><strong>RFC-064</strong> — Deliberation Trace: Hash-Committed Advisory Reasoning</a></li>
+          <li><a href="#rfc-065"><strong>RFC-065</strong> — Operational Readiness Mirror</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -890,6 +891,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal — implemented</li>
           </ul>
           <p class="rfc-summary">This proposes a deliberation trace: the reasoning an advisor presented, as an ordered list of steps — sources considered, options weighed, risks identified, uncertainty stated — sealed with a hash and bound to the recommendation, so the presented reasoning cannot be quietly improved after the fact. The trace is presented reasoning, never verified reasoning, and never a release condition. This one has been built: template and AI advisors alike are stored with traces, reviewers can read the steps in the console, and both independent verifiers recompute the hash.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-065">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-065</span> — <span class="rfc-title">Operational Readiness Mirror</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal — implemented</li>
+          </ul>
+          <p class="rfc-summary">This proposes an operational readiness mirror: a signed, expiring record computed from the platform's own drill and check evidence — restore drills, failover drills, anchoring heartbeat, key service, timestamp authorities, observability, revocation currency — whose highest state is defined in the record itself as ready to request Proof Spine evaluation, never a score and never an authority. This one has been built: records are computed from recorded evidence, signed through the production release signer, recomputed at read time as checks age, and both independent verifiers recompute them.</p>
         </article>
     </div>
   </section>
