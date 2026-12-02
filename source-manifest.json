@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f5b499c3898830f7be5da2797a661675",
+  "manifestId": "srcmanifest_f1163d48ffe52002553153c48b743904",
   "version": "22.0.0",
   "scope": {
     "include": [
@@ -71,7 +71,7 @@
     },
     {
       "path": "core/verify-core.js",
-      "sha256": "ae49f2e28bc073c8d3939288db6e7d9d23afe96f210de6a76c907ded04372077"
+      "sha256": "c4e2e7b827488088143c0c0e8793c6ad625b249c11fcdb4e02632035752eb0e3"
     },
     {
       "path": "docker-compose.yml",
@@ -375,15 +375,19 @@
     },
     {
       "path": "src/server/advisor/anthropic-advisor.ts",
-      "sha256": "4b858320abb7ac29ae70f1555f02b61935044a74375616bb2b87a4c44eb039aa"
+      "sha256": "c8c7494488539090a7cc2dc002352e6557a4a12ab5a63e3258df9ab82586f2cb"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
       "sha256": "4696bb6d501d37e9a6dfcb1623d653361bbe26432a9d80236d39859bae2b6d40"
     },
     {
+      "path": "src/server/advisor/trace.ts",
+      "sha256": "35f60f913d640cf2ffcc8a01141000aeef1c0392b7627a704b4bf8d2106a4fe5"
+    },
+    {
       "path": "src/server/advisor/types.ts",
-      "sha256": "9ac926a4c176098219229150a3f66b26580afb5120250219f48a42bf787dc1c7"
+      "sha256": "0fa638af0883246837b111c4c623f79b47707877c951b7a66051008850e3f745"
     },
     {
       "path": "src/server/app.ts",
@@ -543,7 +547,7 @@
     },
     {
       "path": "src/server/domain/recommendations.ts",
-      "sha256": "84c61c057ea3acc2509ad297a2d0e0074f7d9a0837990a55ee57f4dea3ff417c"
+      "sha256": "1251b0b9baf399e5d5de450d939dbb658e49447c2f5a715ca4f919a7654a1f31"
     },
     {
       "path": "src/server/domain/redaction-reviews.ts",
@@ -663,11 +667,11 @@
     },
     {
       "path": "src/server/rfc-registry.ts",
-      "sha256": "6a3fb02365c90ea95deb157ad5b31ffacb5b68ad5793594aaec007d2d0af4e32"
+      "sha256": "bafee013ab374cd946aab68e35c12ddd588032ff47725bd7acf2e0f18ca35f2c"
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "075640a582067e2efaf23cfb9fd758030b487bbc3b17166a604fa076de263b9c"
+      "sha256": "76e4f748314d1fa8559a6318e10de009170d0f37ac00e60111ab73706bf4b204"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -983,7 +987,7 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "add530b23ad3cc6e02e7810cb874ae89542de357e32bcbf5811b7cf8de8df8de"
+      "sha256": "1f40729025194ae871a51c0a802df2f2ae6eed18cfeaf42b13af405eb468c4d9"
     },
     {
       "path": "tests/integration/metrics.test.ts",
@@ -1046,8 +1050,12 @@
       "sha256": "9e5b93cf4498bf0ce959c39a8b8deb4cfee3b2e3482a8ace78eb07e90051825f"
     },
     {
+      "path": "tests/integration/rfc-064-deliberation-trace.test.ts",
+      "sha256": "cdccec8dd636b2d94146d85f590b695533a9a1f32406299f3035b5ac6cbdcdad"
+    },
+    {
       "path": "tests/integration/rfc-registry-endpoint.test.ts",
-      "sha256": "7622201bd3f4251603ad267f0dee884a03135f204c4531fc51dea0cc890f8eb4"
+      "sha256": "09b0a9506d5e06c55d36fade44b705635e28f6d2b8c2a390f37baad4ec37c38a"
     },
     {
       "path": "tests/integration/security.test.ts",
@@ -1170,8 +1178,12 @@
       "sha256": "2d3f09116767bb7e582e7497c85b5a6bce3130d73f5f617894fb51c514dd3042"
     },
     {
+      "path": "tests/unit/rfc-064-deliberation-trace.test.ts",
+      "sha256": "57b32632ddf075f3a1a7033879b63186a92d0dbfec1b6e91b80f3536eca0fe4d"
+    },
+    {
       "path": "tests/unit/rfc-registry.test.ts",
-      "sha256": "1878ba2d36a33ea0794912ea0060d3a619b22168a919d6627cf43bd1ced59155"
+      "sha256": "c450e64c02d1f15fa5691fc26906bb94de0a14c67bcdac2278a4cd36b815f471"
     },
     {
       "path": "tests/unit/smtp.test.ts",
@@ -1247,7 +1259,7 @@
     },
     {
       "path": "verifier/python/aletheia_verify.py",
-      "sha256": "a93c29c461306d12c21bc07f4a032018fc7ce9bbbc8800c8817f9ff7b1e7af86"
+      "sha256": "2c86f943d8a608b3778327757470a87191eae125972e227ca449ad366f5b5ec9"
     },
     {
       "path": "verifier/python/merkle_log.py",
@@ -1255,7 +1267,7 @@
     },
     {
       "path": "verifier/python/test_aletheia_verify.py",
-      "sha256": "a2705c8373bedc22cb2ec75c7088891c20f4be5523ea161a5ab33f3c0f2d3f36"
+      "sha256": "a4ed98a34b74179a1138f7f4ff1cc26960b15235646a8ea105cd3ae3c7b05e74"
     },
     {
       "path": "verifier/python/test_merkle_log.py",
@@ -1275,7 +1287,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "f71dbb4f163908df02a27dab0ec8cba636ac6fa69eca690a51cb30ef045cac50"
+      "sha256": "1acefafb67e3870f586b7714ca7aafd18ea8cb75df10051274b62c099edad07a"
     },
     {
       "path": "web/src/main.tsx",
@@ -1307,7 +1319,7 @@
     },
     {
       "path": "web/src/pages/Matter.tsx",
-      "sha256": "a2d9d7f65a3075bda4c9f176e7b0175038bd36a0e424f7901ce82901a0d9ead7"
+      "sha256": "c92e440e9026f000882b3d1133fa748d5b4ea3873fda2c88e1c8a38c80967423"
     },
     {
       "path": "web/src/pages/Matters.tsx",
@@ -1339,7 +1351,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "0caa5f294cd460e432eb964fd18639cf27051ec026b8c2b34a47e18432f41111"
+      "sha256": "7206c1f10a4203f6c6f23c814ccdd60acd1f05a7182008c83a786bb404a3168d"
     },
     {
       "path": "web/src/ui.tsx",
@@ -1350,8 +1362,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 329,
-  "manifestHash": "sha256:f5b499c3898830f7be5da2797a661675f84e9c54fda88a5a494d8528ca8977e4",
-  "supersedesRef": "sha256:6880a291129c2f8fb358f04d188eb4a18dbbc159d028f90029af92ab2f03e292",
-  "createdAt": "2026-12-02T12:58:39.893Z"
+  "fileCount": 332,
+  "manifestHash": "sha256:f1163d48ffe52002553153c48b74390477d6a85357cea4d743643072c6212c41",
+  "supersedesRef": "sha256:f5b499c3898830f7be5da2797a661675f84e9c54fda88a5a494d8528ca8977e4",
+  "createdAt": "2026-12-02T12:59:21.448Z"
 }

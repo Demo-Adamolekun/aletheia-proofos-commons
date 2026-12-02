@@ -718,6 +718,42 @@ async function run(pkg, options, r, summary) {
     }
   }
 
+  // 4e. Deliberation-trace recomputation (RFC-064) ----------------------------------------------
+  // A recommendation may carry the reasoning its advisor presented, as a
+  // trace whose hash is recomputed here from the trace itself — the
+  // presented reasoning cannot have been quietly improved after the fact.
+  // Recomputation only: the verifier does not judge the reasoning. A
+  // recommendation with neither trace nor hash predates adoption (or is a
+  // human-authored entry, which is exempt and says so in its record).
+  {
+    let traceChecked = 0;
+    let traceMissing = 0;
+    let traceErrors = 0;
+    for (const rec of records.recommendations) {
+      const hasTrace = rec?.trace !== undefined && rec?.trace !== null;
+      const hasHash = typeof rec?.traceHash === "string";
+      if (hasTrace !== hasHash) {
+        r.error("trace", `recommendation ${rec?.id ?? "?"} carries ${hasTrace ? "a trace without its hash" : "a trace hash without its trace"}`);
+        traceErrors += 1;
+        continue;
+      }
+      if (!hasTrace) {
+        if (rec?.source?.kind !== "human") traceMissing += 1;
+        continue;
+      }
+      const { traceHash: _stated, ...core } = rec.trace;
+      const recomputed = `sha256:${await hashOf(core)}`;
+      if (recomputed !== rec.traceHash || recomputed !== rec.trace.traceHash) {
+        r.error("trace", `recommendation ${rec?.id ?? "?"}: deliberation trace does not recompute to its carried hash (presented reasoning altered after the fact)`);
+        traceErrors += 1;
+      } else {
+        traceChecked += 1;
+      }
+    }
+    if (traceErrors === 0 && traceChecked > 0) r.pass("trace", `${traceChecked} deliberation trace(s) recompute to the hash their recommendations carry`);
+    if (traceMissing > 0) r.warn("trace", `${traceMissing} advisor recommendation(s) carry no deliberation trace (predates RFC-064 adoption) — presented reasoning unchecked for those`);
+  }
+
   // 5. Document contents -----------------------------------------------------------------------
   const listed = Array.isArray(manifest.contentHashes) ? manifest.contentHashes : [];
   const present = Object.keys(pkg.contents);

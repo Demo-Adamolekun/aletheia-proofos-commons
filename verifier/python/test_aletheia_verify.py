@@ -444,5 +444,69 @@ class SourceManifestCitationTests(unittest.TestCase):
         self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
 
 
+class DeliberationTraceTests(unittest.TestCase):
+    """RFC-064: the deliberation trace recomputes to the hash its
+    recommendation carries. Mirror of the JS core vectors in
+    tests/unit/rfc-064-deliberation-trace.test.ts."""
+
+    def _load(self):
+        import copy, json, os
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "v18")
+        with open(os.path.join(base, "synthetic-v17-package.json")) as f:
+            pkg = json.load(f)
+        with open(os.path.join(base, "synthetic-v17-public-keys.json")) as f:
+            keys = json.load(f)
+        return copy.deepcopy(pkg), keys
+
+    def _trace(self, matter_id):
+        import hashlib
+        draft = {
+            "type": "deliberation_trace", "traceId": "trace_pytest", "tenantId": None,
+            "matterId": matter_id, "advisorKind": "template",
+            "provenanceRef": "deterministic-template-advisor@17.0.0",
+            "focusSnapshotRef": None, "retrievalSnapshotRef": None,
+            "steps": [
+                {"stepId": "step_0", "kind": "considered_source", "statement": "Read the matter.",
+                 "sourceRefs": ["matter:M-2026-096889"], "uncertainty": None},
+                {"stepId": "step_1", "kind": "concluded", "statement": "Send the letter.",
+                 "sourceRefs": [], "uncertainty": None},
+            ],
+            "createdAt": "2026-12-02T00:00:00.000Z",
+        }
+        h = "sha256:" + hashlib.sha256(av.canonicalize(draft).encode("utf-8")).hexdigest()
+        return dict(draft, traceHash=h)
+
+    def _checks(self, report):
+        return [c for c in report["checks"] if c["id"] == "trace"]
+
+    def test_recomputing_trace_passes_and_altered_reasoning_errors(self):
+        pkg, keys = self._load()
+        trace = self._trace(pkg["manifest"]["payload"]["matterId"])
+        pkg["records"]["recommendations"].append({
+            "id": "rec_trace_test", "matterId": pkg["manifest"]["payload"]["matterId"],
+            "source": {"kind": "template", "name": "deterministic-template-advisor", "version": "17.0.0",
+                       "isAiModel": False, "model": None, "providerRequestId": None},
+            "trace": trace, "traceHash": trace["traceHash"]})
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._checks(report)
+        self.assertTrue(any(c["severity"] == "info" for c in corr), corr)
+        self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
+
+        pkg["records"]["recommendations"][0]["trace"]["steps"][0]["statement"] = "Reasoning, improved after the fact."
+        report2 = av.verify_package(pkg, trusted_keys=keys)
+        self.assertTrue(any(c["severity"] == "error" for c in self._checks(report2)))
+
+    def test_pre_adoption_advisor_record_warns_and_human_is_exempt(self):
+        pkg, keys = self._load()
+        pkg["records"]["recommendations"].append({
+            "id": "rec_old", "matterId": pkg["manifest"]["payload"]["matterId"], "source": {"kind": "template"}})
+        pkg["records"]["recommendations"].append({
+            "id": "rec_human", "matterId": pkg["manifest"]["payload"]["matterId"], "source": {"kind": "human"}})
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._checks(report)
+        self.assertTrue(any(c["severity"] == "warning" and "predates" in c["message"] for c in corr), corr)
+        self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

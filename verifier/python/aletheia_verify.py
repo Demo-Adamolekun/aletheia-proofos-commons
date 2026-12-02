@@ -2125,6 +2125,36 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             else:
                 r.error("source-manifest", "supplied source manifest (%s) is not the source manifest this package cites (%s)" % (recomputed, cited_source))
 
+    # Deliberation-trace recomputation (RFC-064): the trace hash
+    # recomputes from the trace itself; recomputation only — the verifier
+    # does not judge the reasoning. Neither trace nor hash: pre-adoption,
+    # or a human-authored entry (exempt, and its record says so).
+    trace_checked = 0
+    trace_missing = 0
+    trace_errors = 0
+    for rec in records["recommendations"]:
+        has_trace = isinstance(rec, dict) and rec.get("trace") is not None
+        has_hash = isinstance(rec, dict) and isinstance(rec.get("traceHash"), str)
+        if has_trace != has_hash:
+            r.error("trace", "recommendation %s carries %s" % ((rec.get("id") if isinstance(rec, dict) else "?"), "a trace without its hash" if has_trace else "a trace hash without its trace"))
+            trace_errors += 1
+            continue
+        if not has_trace:
+            if not (isinstance(rec, dict) and (rec.get("source") or {}).get("kind") == "human"):
+                trace_missing += 1
+            continue
+        core = {k: v for k, v in rec["trace"].items() if k != "traceHash"}
+        recomputed = "sha256:" + hashlib.sha256(canonicalize(core).encode("utf-8")).hexdigest()
+        if recomputed != rec.get("traceHash") or recomputed != rec["trace"].get("traceHash"):
+            r.error("trace", "recommendation %s: deliberation trace does not recompute to its carried hash (presented reasoning altered after the fact)" % rec.get("id"))
+            trace_errors += 1
+        else:
+            trace_checked += 1
+    if trace_errors == 0 and trace_checked > 0:
+        r.ok("trace", "%d deliberation trace(s) recompute to the hash their recommendations carry" % trace_checked)
+    if trace_missing > 0:
+        r.warn("trace", "%d advisor recommendation(s) carry no deliberation trace (predates RFC-064 adoption) — presented reasoning unchecked for those" % trace_missing)
+
     listed = manifest.get("contentHashes") or []
     contents = pkg["contents"]
     content_errors = 0

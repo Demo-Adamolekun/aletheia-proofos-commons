@@ -108,6 +108,7 @@
           <li><a href="#rfc-061"><strong>RFC-061</strong> — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</a></li>
           <li><a href="#rfc-062"><strong>RFC-062</strong> — Rule Template System</a></li>
           <li><a href="#rfc-063"><strong>RFC-063</strong> — Source Manifest and Code-Bound Evidence</a></li>
+          <li><a href="#rfc-064"><strong>RFC-064</strong> — Deliberation Trace: Hash-Committed Advisory Reasoning</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -877,6 +878,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal — implemented</li>
           </ul>
           <p class="rfc-summary">This proposes a signed Source Manifest: one list of every release-source file and its hash, checked by the build on every run, with its hash bound into every evidence package, so a finished release names the exact code that produced it. The manifest authorises nothing and is not a quality judgement. This one has been built: the manifest is committed, the drift check runs with the test suite, and both independent verifiers check the citation.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-064">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-064</span> — <span class="rfc-title">Deliberation Trace: Hash-Committed Advisory Reasoning</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal — implemented</li>
+          </ul>
+          <p class="rfc-summary">This proposes a deliberation trace: the reasoning an advisor presented, as an ordered list of steps — sources considered, options weighed, risks identified, uncertainty stated — sealed with a hash and bound to the recommendation, so the presented reasoning cannot be quietly improved after the fact. The trace is presented reasoning, never verified reasoning, and never a release condition. This one has been built: template and AI advisors alike are stored with traces, reviewers can read the steps in the console, and both independent verifiers recompute the hash.</p>
         </article>
     </div>
   </section>

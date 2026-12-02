@@ -24,7 +24,7 @@ import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
-import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { generateRecommendationAsync, getRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -726,6 +726,24 @@ export function buildRouter(): Router {
     handler: async (ctx: Ctx) => {
       await requireMatter(ctx, String(ctx.params["matterId"]));
       return { body: { recommendations: await listRecommendationsAsync(ctx.app, String(ctx.params["matterId"])) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recId/trace",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      // RFC-064: the recommendation's presented reasoning, steps in order,
+      // with its hash. Traces are written with the recommendation (advisor
+      // path only) and never attached afterwards — a trace that could be
+      // added later could be quietly improved, which is what the hash
+      // binding exists to prevent. Human-authored recommendations carry
+      // no trace; the record states the exemption.
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const rec = await getRecommendationAsync(ctx.app, String(ctx.params["recId"]));
+      if (rec.matterId !== matterId) throw notFound("Recommendation");
+      return { body: { trace: rec.trace, traceHash: rec.traceHash, traceExemption: rec.traceExemption } };
     },
   });
   r.add({

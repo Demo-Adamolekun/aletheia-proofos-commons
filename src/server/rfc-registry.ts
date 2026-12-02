@@ -831,6 +831,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-015, RFC-026; baseline signed VerificationManifest",
       "file": "docs/rfcs/063-source-manifest-code-bound-evidence.md"
+    },
+    {
+      "id": "RFC-064",
+      "title": "Deliberation Trace: Hash-Committed Advisory Reasoning",
+      "description": "This proposes a Deliberation Trace: an ordered, hash-committed record of an advisory run's reasoning steps — each step naming its inputs, its cited sources, and its stated uncertainties — bound by hash into the recommendation it supports, so the reasoning behind advice is supervisable and replayable instead of a single undivided rationale.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-011, RFC-052, RFC-061; RFC-039",
+      "file": "docs/rfcs/064-deliberation-trace.md"
     }
   ],
   "concepts": [
