@@ -14,21 +14,65 @@ agent's to record.
 
 ## Unreleased — v23 Phase 1 (2026-12-01)
 
-- **F4 — key custody.** Signer seam extended: production guard at every
-  construction site (app startup, `signerFromConfig`, export-v2 log
-  default via `signerForKeyStore`); file keystore test-only; new real
-  `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
-  live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
-  config routes the demo through the key service with the production
-  guard active (no redeploy). ADR 037.
+- **F4 — key custody (completed by WP2, PR #1, merged 2026-12-02).**
+  One `releaseSigner` is built once at startup on the app context; in
+  production it is the initialised key-service signer, and every
+  release record — gate evaluations, receipts, v1/v2 manifests,
+  ledger records, replay records — signs asynchronously through it
+  with purpose `release`. Tree heads sign through the same signer.
+  Production revocation lists come from the key service's own signed
+  list, never the file keystore. The file keystore opens verify-only
+  in production (its `sign()` throws), and startup asserts on the
+  signer actually built rather than on environment variables. The
+  PKCS#11 provider was fixed to sign inputs over 1024 bytes
+  (single-shot `C_Sign`; ADR 039 addendum). The AWS KMS Ed25519
+  adapter exists in code but is stub-tested only and does not count
+  as a production backend until it is live-tested. ADR 037, as
+  completed by ADR 039.
 - **F5 — root of trust.** Purpose-separated keys/domains (release /
-  checkpoint / keyset), root-signed keyset statements, both verifiers
-  accept `--root-fingerprint` + `--keyset` and reject uncertified keys
-  and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
-  root ceremony kit `docs/runbooks/root-ceremony.md` +
-  `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
-  `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
-  hardware-token ceremony pending. ADR 038.
+  checkpoint / keyset) as the certification model, root-signed keyset
+  statements, both verifiers accept `--root-fingerprint` + `--keyset`
+  and reject uncertified keys and purpose violations; since WP2,
+  `--keyset` without `--root-fingerprint` is a hard error in both
+  verifiers. `aletheia keys publish` now also certifies the
+  key-service public keys; `docs/KEYS.md`; root ceremony kit
+  `docs/runbooks/root-ceremony.md` + `scripts/root-ceremony.mjs`;
+  stewardship statement prepared UNSIGNED at `docs/STEWARDSHIP.md`.
+  Current limit, stated plainly: the key service's working key is
+  multi-purpose today — no dedicated checkpoint- or keyset-purpose
+  working key exists yet, and purpose separation for tree heads and
+  revocation lists is not claimed (ADR 039). **No real root key
+  exists yet** — OWNER hardware-token ceremony pending. ADR 038.
+
+> **Corrected (2026-12-02).** The original version of this entry,
+> written when Phase 1 first landed as commit cb28547, is preserved
+> verbatim below. It overstated what that commit did: at cb28547 the
+> release records were still signed with the file keystore in
+> production (only matter-event signing used the key service); the
+> production guard checked configuration — environment variables and
+> construction sites — not the signer actually built, and as landed
+> it refused production startup unconditionally; and the Phase 1 CI
+> runs failed — #141 at the Docker "Wait for app health" step and
+> #142 at the runtime smoke test's evidence export. Fixes 9054b314
+> and dc4b089 brought main green (run #143), and the completion
+> described above landed in PR #1 (merged 2026-12-02 as b9e6111,
+> Production CI green on the PR and on main). Original text:
+>
+> - **F4 — key custody.** Signer seam extended: production guard at every
+>   construction site (app startup, `signerFromConfig`, export-v2 log
+>   default via `signerForKeyStore`); file keystore test-only; new real
+>   `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
+>   live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
+>   config routes the demo through the key service with the production
+>   guard active (no redeploy). ADR 037.
+> - **F5 — root of trust.** Purpose-separated keys/domains (release /
+>   checkpoint / keyset), root-signed keyset statements, both verifiers
+>   accept `--root-fingerprint` + `--keyset` and reject uncertified keys
+>   and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
+>   root ceremony kit `docs/runbooks/root-ceremony.md` +
+>   `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
+>   `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
+>   hardware-token ceremony pending. ADR 038.
 
 ## Unreleased — v23 Phase 0 (2026-12-01)
 
