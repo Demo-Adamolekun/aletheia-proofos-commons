@@ -10,7 +10,7 @@ const hours = (s: number): string => (s % 3600 === 0 ? translate("policy.hours",
 export function PolicyRules({ definition }: { definition: PolicyDefinition }): React.JSX.Element {
   const { t } = useLang();
   return (
-    <table className="table policy" tabIndex={0}>
+    <table className="table policy" tabIndex={0} data-tour="policy-rules">
       <thead>
         <tr>
           <th>{t("policy.action")}</th>

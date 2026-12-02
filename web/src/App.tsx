@@ -17,6 +17,9 @@ import { SpecsPage } from "./pages/Specs";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
 import { SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
+import { GuidedTour } from "./tour/Tour";
+import { setTourContext } from "./tour/controller";
+import { startGuidedTour } from "./tour/launch";
 
 function useHashRoute(): { path: string; query: URLSearchParams } {
   const read = (): { path: string; query: URLSearchParams } => {
@@ -98,13 +101,13 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
   };
   return (
     <main className="login" id="main" tabIndex={-1}>
-      <div className="login-panel">
+      <div className="login-panel" data-tour="welcome">
         <img className="login-logo" src="/assets/sblc-logo.png" alt={t("app.logoAlt")} />
         <h1 className="wordmark">{t("app.name")}</h1>
         <p className="lede">{t("app.tagline")}</p>
         {notice ? <Notice notice={{ kind: "ok", text: notice }} /> : null}
         {demoHint ? (
-          <div className="notice notice-demo">
+          <div className="notice notice-demo" data-tour="demo-signin">
             <p>
               <strong>{t("login.demoTitle")}</strong>
             </p>
@@ -133,10 +136,15 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
             <input id="login-totp" type="text" inputMode="numeric" autoComplete="one-time-code" value={totpCode} onChange={(e) => setTotpCode(e.target.value)} maxLength={6} />
           </Field>
           {error ? <Notice notice={{ kind: "error", text: error }} /> : null}
-          <button type="submit" className="primary" disabled={busy}>
+          <button type="submit" className="primary" disabled={busy} data-tour="signin">
             {busy ? t("login.signingIn") : t("login.signIn")}
           </button>
         </form>
+        <p>
+          <button type="button" data-tour-launcher onClick={() => startGuidedTour("console")}>
+            {t("tour.startLogin")}
+          </button>
+        </p>
         <div className="button-row">
           <button type="button" disabled={busy} onClick={oidcSignIn}>
             {t("login.oidcButton")}
@@ -239,7 +247,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
   ];
   return (
     <header className="topbar">
-      <div className="brand">
+      <div className="brand" data-tour="welcome">
         <img className="brand-logo" src="/assets/sblc-logo.png" alt={t("app.logoAlt")} />
         <span className="brand-text">
           <a href="#/matters" className="wordmark">
@@ -264,6 +272,9 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
           <span className="roles">{user.roles.map((r) => roleLabel(r)).join(", ")}</span>
         </span>
         <LanguageSwitcher />
+        <button type="button" className="link" data-tour-launcher onClick={() => startGuidedTour("console")}>
+          {t("nav.tour")}
+        </button>
         <a href="#/account" className="link">
           {t("nav.account")}
         </a>
@@ -310,6 +321,13 @@ export function App(): React.JSX.Element {
     if (session.user && !session.user.passwordChangeRequired) get<Meta>("/api/meta").then(setMeta, () => setMeta(null));
   }, [session.user]);
 
+  // The guided tour walks different steps before and after sign-in; tell
+  // its controller who is here so a tour started on the sign-in page
+  // resumes on the other side.
+  useEffect(() => {
+    setTourContext({ signedIn: !!session.user });
+  }, [session.user]);
+
   // The server signs the user out everywhere after a password change.
   const passwordChanged = () => {
     setCsrfToken(null);
@@ -337,6 +355,7 @@ export function App(): React.JSX.Element {
           {t("nav.skip")}
         </a>
         <DemoPage />
+        <GuidedTour />
       </>
     );
   }
@@ -359,6 +378,7 @@ export function App(): React.JSX.Element {
           {t("nav.skip")}
         </a>
         <Login notice={loginNotice} onSignedIn={(user) => (setLoginNotice(null), setSession({ loading: false, user }))} />
+        <GuidedTour />
       </>
     );
 
@@ -394,6 +414,7 @@ export function App(): React.JSX.Element {
       <main className="page" id="main" tabIndex={-1}>
         {page}
       </main>
+      <GuidedTour />
     </>
   );
 }
