@@ -192,6 +192,12 @@ test("RFC-071: selective disclosure — parity vectors in both verifiers", async
     tamperedPath.inclusionProof.path[0] = (path0.startsWith("0") ? "1" : "0") + path0.slice(1);
     assert.equal(failingCheck(jsCliReveal(tamperedPath, trusted).report), "reveal.inclusion");
     assert.equal(failingCheck(pyCliReveal(tamperedPath, trusted).report), "reveal.inclusion");
+    // The same negative against the compiled core directly: the CLI vectors
+    // above load the SOURCE core (verifier/aletheia-verify.mjs imports
+    // ../core), so only a direct import pins the built verifier that the
+    // mutation gate plants defects into.
+    const coreTampered = (await verifyReveal(tamperedPath, { trustedKeys: trusted, profile: "standard" })) as RevealReport;
+    assert.equal(failingCheck(coreTampered), "reveal.inclusion");
 
     const wrongCheckpoint = structuredClone(ordinary) as typeof ordinary;
     wrongCheckpoint.checkpoint.rootHash = "0".repeat(64);
