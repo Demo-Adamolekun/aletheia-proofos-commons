@@ -22,7 +22,6 @@
     <h1>Specifications (RFCs)</h1>
     <p class="version">Aletheia ProofOS Commons v22 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the landing page</a></p>
     <p class="lede">The RFC series specifies proposed extensions to the Proof Spine. <strong>Every RFC below is a specification at maturity M1 — Specified, not implemented in v22</strong> (the maturity system is itself <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/rfcs/031-abstraction-maturity-levels.md">RFC-031</a>). Nothing on this page is running functionality, and a specification's presence here is not a feature claim. These documents are the design backlog for the future system: they are intended to be built, in the order their tiers set out — some next, some first as careful trials, one deliberately outside the core software — and each one becomes part of the system only when it has been built, tested, and evidenced. This page is generated from the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/docs/rfcs">RFC documents in the repository</a>; the same registry is served by the application itself at <code>GET /api/rfcs</code> and shown in the app's Specifications view.</p>
-    <p class="lede"><strong>What sits behind these specifications:</strong> the RFCs are the designs Santa Barbara Legal Clinic has chosen to publish. Product development continues privately alongside them &mdash; the commercial product, Aletheia ProofOS AgentCounselor, is built on proprietary ChessmanOS technology that is not open source and is not described here beyond what each published RFC states. New designs are staged privately and published selectively, on the clinic&rsquo;s schedule; invention disclosures for the proprietary work are recorded in a dated internal register.</p>
     <nav class="main-nav" aria-label="Main">
       <a href="index.html">Landing page</a>
       <a href="evidence.html">Verify it yourself</a>
@@ -107,6 +106,7 @@
           <li><a href="#rfc-060"><strong>RFC-060</strong> — Retention, Legal Hold &amp; Deletion Governance</a></li>
           <li><a href="#rfc-061"><strong>RFC-061</strong> — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</a></li>
           <li><a href="#rfc-062"><strong>RFC-062</strong> — Rule Template System</a></li>
+          <li><a href="#rfc-075"><strong>RFC-075</strong> — Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -864,6 +864,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes one registry for all of an institution's reusable rule templates: how each kind of case is handled, the limits advisory checks must meet, what support each kind of claim needs, and the standard wording documents start from. Every template is signed, versioned, and cited by the work judged under it, so the exact rules in force are always checkable.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-075">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-075</span> — <span class="rfc-title">Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a Legal Analysis Record: a per-matter, versioned, advisory structure of issues, claims, elements, source-linked facts, authorities, counterarguments, remedies, preservation duties, and open questions, in which every assertion carries a support state (supported, partially supported, unsupported, disputed) derived from its recorded links — never from a computed score</p>
         </article>
     </div>
   </section>

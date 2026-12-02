@@ -89,6 +89,10 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | POST | `/api/matters/:matterId/recommendations` | `recommendations.create` |
 | POST | `/api/matters/:matterId/recommendations/generate` | `recommendations.create` |
 | GET | `/api/matters/:matterId/retention` | `evidence.read` |
+| GET | `/api/matters/:matterId/analysis` | `matters.read` |
+| PUT | `/api/matters/:matterId/analysis` | `matters.update` |
+| GET | `/api/matters/:matterId/analysis/check` | `matters.read` |
+| POST | `/api/matters/:matterId/analysis/elements/:elementId/adopt` | `actions.approve` |
 
 ## Actions (the release workflow)
 
