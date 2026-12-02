@@ -22,7 +22,7 @@ The full evidence is in docs/VERIFICATION.md, and everything this build can't ye
 
 ## What's open, what's not
 
-**Open — and staying open.** This repository is the open layer. The reference implementation and the 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
+**Open — and staying open.** This repository is the open layer. The reference implementation and the 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
 
 **Proprietary — deliberately.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology — ChessmanOS — that is not part of this repository and is not open source. Product development there continues in private, alongside the public RFC process.
 
@@ -88,6 +88,8 @@ Everything in this section is in the running software on the main branch today �
 **Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it.
 
 **Two independent verifiers, and a public surface that shows only what it should.** A package can be checked offline by two verifiers written independently — one in JavaScript, one in Python — which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.
+
+**Selective disclosure: prove one entry without handing over the package.** Proving a single record to a regulator, a court, or a partner used to mean disclosing the entire evidence package — every record in it — or proving nothing. A holder can now generate a reveal for one entry: the entry itself, its binding to the package’s signed manifest, and the manifest’s inclusion proof in the signed transparency log, all checkable offline by both independent verifiers, which must agree exactly. A redacted item can be revealed the same way, its original content checked against the salted commitment recorded in the package, using that item’s salt only — a reveal carrying any other entry’s salt is rejected as malformed before any checking begins. A reveal releases nothing and changes no record’s standing: it proves that this entry was in that sealed package, and nothing more.
 
 ### Supervised AI — the Advisory Layer
 

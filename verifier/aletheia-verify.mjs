@@ -6,6 +6,8 @@
 //   node aletheia-verify.mjs <evidence-package.json> --trusted-keys <trusted-keys.json>
 //   node aletheia-verify.mjs <evidence-package.json> --fingerprint <sha256-hex-of-public-key>
 //   node aletheia-verify.mjs <evidence-package.json> --allow-embedded-keys   (consistency only; NOT authenticity)
+//   node aletheia-verify.mjs reveal <reveal.json> --profile <name> [--package <package.json>]
+//                            (--trusted-keys <file> | --fingerprint <hex> | --allow-embedded-keys)   (RFC-071)
 //
 // Options: --json (machine-readable report), --no-replay (skip deterministic decision replay)
 //   --tsa-root-fingerprint <hex> pins the TSA root certificate (SHA-256 of the DER) out of band
@@ -16,7 +18,67 @@
 // Exit status: 0 valid, 1 invalid, 2 usage or I/O error.
 
 import { readFileSync } from "node:fs";
-import { EvidenceJsonError, RESULT_LIMITS, decodeEvidenceBytes, parseEvidenceJson, verifyPackage } from "../core/verify-core.js";
+import { EvidenceJsonError, RESULT_LIMITS, decodeEvidenceBytes, parseEvidenceJson, verifyPackage, verifyReveal } from "../core/verify-core.js";
+
+// RFC-071 — selective disclosure: `aletheia-verify reveal <reveal.json>
+// --profile <name> [--package <package.json>] (--trusted-keys <file> |
+// --fingerprint <hex> | --allow-embedded-keys) [--json]` verifies one
+// revealed entry against its package's signed manifest and checkpoint.
+// Exit status: 0 verified, 1 failed or unverifiable-by-policy, 2 usage.
+if (process.argv[2] === "reveal") {
+  const rargs = process.argv.slice(3);
+  let revealPath = null;
+  let profile = null;
+  let revealPkgPath = null;
+  let rTrustedKeysPath = null;
+  const rFingerprints = [];
+  let rAllowEmbedded = false;
+  let rJson = false;
+  const rusage = (message) => {
+    if (message) process.stderr.write(`error: ${message}\n`);
+    process.stderr.write("usage: aletheia-verify reveal <reveal.json> --profile <name> [--package <package.json>] (--trusted-keys <file> | --fingerprint <hex> | --allow-embedded-keys) [--json]\n");
+    process.exit(2);
+  };
+  for (let i = 0; i < rargs.length; i += 1) {
+    const a = rargs[i];
+    if (a === "--profile") profile = rargs[++i] ?? rusage("--profile needs a value");
+    else if (a === "--package") revealPkgPath = rargs[++i] ?? rusage("--package needs a file");
+    else if (a === "--trusted-keys") rTrustedKeysPath = rargs[++i] ?? rusage("--trusted-keys needs a file");
+    else if (a === "--fingerprint") rFingerprints.push(rargs[++i] ?? rusage("--fingerprint needs a value"));
+    else if (a === "--allow-embedded-keys") rAllowEmbedded = true;
+    else if (a === "--json") rJson = true;
+    else if (!revealPath) revealPath = a;
+    else rusage(`unexpected argument ${a}`);
+  }
+  if (!revealPath) rusage("no reveal file given");
+  if (!profile) rusage("--profile is required (a profile states whether reveals are acceptable evidence)");
+  let revealDoc;
+  let rTrustedKeys;
+  let revealPkg;
+  try {
+    revealDoc = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revealPath)));
+    if (rTrustedKeysPath) rTrustedKeys = parseEvidenceJson(decodeEvidenceBytes(readFileSync(rTrustedKeysPath)));
+    if (revealPkgPath) revealPkg = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revealPkgPath)));
+  } catch (e) {
+    rusage(e instanceof Error ? e.message : String(e));
+  }
+  const revealReport = await verifyReveal(revealDoc, {
+    profile,
+    ...(rTrustedKeys ? { trustedKeys: rTrustedKeys } : {}),
+    ...(rFingerprints.length > 0 ? { fingerprints: rFingerprints } : {}),
+    ...(rAllowEmbedded ? { allowEmbeddedKeys: true } : {}),
+    ...(revealPkg ? { pkg: revealPkg } : {}),
+  });
+  if (rJson) {
+    process.stdout.write(`${JSON.stringify(revealReport, null, 2)}\n`);
+  } else {
+    const line = (c) => `${c.severity === "error" ? "FAIL" : c.severity === "warning" ? "WARN" : " ok "}  ${c.id.padEnd(20)} ${c.message}`;
+    process.stdout.write(`Aletheia ProofOS selective-disclosure reveal\n`);
+    for (const c of revealReport.checks) process.stdout.write(`${line(c)}\n`);
+    process.stdout.write(`\n${revealReport.revealVerdict === "verified" ? "VERIFIED" : revealReport.revealVerdict === "unverifiable-by-policy" ? "UNVERIFIABLE-BY-POLICY" : "FAILED"}: ${revealReport.errorCount} error(s), ${revealReport.warningCount} warning(s)\n`);
+  }
+  process.exit(revealReport.valid ? 0 : 1);
+}
 
 function usage(message) {
   if (message) process.stderr.write(`error: ${message}\n`);
