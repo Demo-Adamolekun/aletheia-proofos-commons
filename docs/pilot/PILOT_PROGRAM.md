@@ -56,7 +56,7 @@ Following the model, plainly:
 
 ## Who it is for
 
-The pilot is for **regulated institutions generally**: organizations whose consequential decisions must later be shown — to a reviewer, a funder, a court, a board, or the people affected — to have been made by an authorized person, on identified evidence, under a stated policy. That includes legal clinics, nonprofits, public-interest organizations, research institutions, and other regulated teams of any sector. It is deliberately not limited to one kind of institution, because the problem it addresses — *who authorized this, on what evidence, and can we still prove it?* — is not limited to one kind either.
+The pilot is for **regulated institutions generally**: organizations whose consequential decisions must later be shown — to a reviewer, a funder, a court, a board, or the people affected — to have been made by an authorized person, on identified evidence, under a stated policy. Legal aid and public-interest organizations are our ideal first partners, and the welcome is wider: it includes law firms and corporate legal departments, government agencies and court-connected programs, university and law school clinics, healthcare and benefits administrators, nonprofits, research institutions, and any other institution, of any sector, whose supervised work must be provable. It is deliberately not limited to one kind of institution, because the problem it addresses — *who authorized this, on what evidence, and can we still prove it?* — is not limited to one kind either.
 
 ## The Verdict Tests — success criteria you judge
 
