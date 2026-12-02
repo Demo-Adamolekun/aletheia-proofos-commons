@@ -199,7 +199,7 @@ export class Dispatcher {
       if (!authorizing) throw new Error(`execution ${exe.id} references a missing evaluation`);
       const { snapshot, policy } = await buildSnapshotAsync(app, { actionId: exe.action_id, phase: "dispatch", requesterId: exe.requested_by }, tx);
       const result = decide(snapshot, policy.definition);
-      const evaluation = await persistEvaluationAsync(tx, app.keystore, app.store.eventKeys, { snapshot, result, origin: "dispatcher", requestId: `outbox:${outbox.id}:attempt:${outbox.attempts}` });
+      const evaluation = await persistEvaluationAsync(tx, app.releaseSigner, app.store.eventKeys, { snapshot, result, origin: "dispatcher", requestId: `outbox:${outbox.id}:attempt:${outbox.attempts}` });
       const action = await getActionRowAsync(tx, exe.action_id);
       const base = {
         matterId: exe.matter_id,
@@ -215,7 +215,7 @@ export class Dispatcher {
       };
       if (result.decision === "DENY") {
         const now = snapshot.evaluatedAt;
-        await issueReceiptAsync(tx, app.keystore, app.store.eventKeys, {
+        await issueReceiptAsync(tx, app.releaseSigner, app.store.eventKeys, {
           ...base,
           dispatchAuthorization: { evaluationId: evaluation.evaluationId, envelopeHash: evaluation.envelopeHash, decision: "DENY" },
           outcome: "HALTED",
@@ -274,7 +274,7 @@ export class Dispatcher {
       if (await this.settleIfAlreadyReceipted(tx, outbox.id, exe.executionId)) return;
       const dispatchAuthorization = { evaluationId: prepared.dispatchEvaluation.evaluationId, envelopeHash: prepared.dispatchEvaluation.envelopeHash, decision: "PERMIT" as const };
       if (result.ok) {
-        await issueReceiptAsync(tx, app.keystore, app.store.eventKeys, {
+        await issueReceiptAsync(tx, app.releaseSigner, app.store.eventKeys, {
           ...exe,
           dispatchAuthorization,
           outcome: "DELIVERED",
@@ -304,7 +304,7 @@ export class Dispatcher {
           payload: { executionId: exe.executionId, attempt: outbox.attempts, code: result.code, nextAttemptAt: next },
         }, { eventKeys: app.store.eventKeys });
       } else {
-        await issueReceiptAsync(tx, app.keystore, app.store.eventKeys, {
+        await issueReceiptAsync(tx, app.releaseSigner, app.store.eventKeys, {
           ...exe,
           dispatchAuthorization,
           outcome: "FAILED",

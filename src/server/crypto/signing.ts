@@ -56,6 +56,27 @@ export function signPayloadForPurpose<T extends { schema: string }>(signer: Sign
   return { payload, signature: { alg: "Ed25519", keyId, signedAt, value: signature.toString("base64url"), purpose } };
 }
 
+/**
+ * WP2: asynchronous signPayloadForPurpose — the release-record signing
+ * path. Mirrors signPayloadForPurpose but signs through an AsyncSigner
+ * (key service in production; the file adapter outside it), so no
+ * release record is ever produced by a synchronous file-keystore sign.
+ * New records are signed under their purpose domain (release records
+ * pass purpose "release" explicitly); verification of old records is
+ * unchanged (verifyEnvelope branches on signature.purpose presence).
+ */
+export async function signPayloadForPurposeAsync<T extends { schema: string }>(
+  signer: { signAsync(message: Uint8Array): Promise<{ keyId: string; signature: Buffer }>; readonly activeKeyId: string },
+  payload: T,
+  signedAt: string,
+  purpose: KeyPurpose = purposeForSchema(payload.schema),
+): Promise<Envelope<T>> {
+  const keyId = signer.activeKeyId;
+  const { keyId: usedKeyId, signature } = await signer.signAsync(signingInputForPurpose(payload, "Ed25519", keyId, signedAt, purpose));
+  if (usedKeyId !== keyId) throw new Error("signing key changed during signing; retry");
+  return { payload, signature: { alg: "Ed25519", keyId, signedAt, value: signature.toString("base64url"), purpose } };
+}
+
 export function signPayload<T extends { schema: string }>(keystore: KeyStore, payload: T, signedAt: string): Envelope<T> {
   const keyId = keystore.activeKeyId;
   const { keyId: usedKeyId, signature } = keystore.sign(signingInput(payload, "Ed25519", keyId, signedAt));

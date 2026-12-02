@@ -10,13 +10,14 @@ import type { KeyStore } from "../crypto/keystore.js";
 import type { AsyncSigner } from "../events.js";
 import { appendEventPg } from "./events-pg.js";
 import { recordHash } from "../crypto/hash.js";
-import { envelopeHash, signPayload, type Envelope } from "../crypto/signing.js";
+import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
+import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
 import type { ReleaseGateEvaluation, EvaluationOrigin, ExportReceipt } from "./records.js";
 
 export interface PgPersistDeps {
-  /** Release-signature keystore (signs the evaluation envelope). */
-  keystore: KeyStore;
+  /** WP2: release signer (signs the evaluation/receipt envelopes) — the key service in production, never a file keystore. */
+  releaseSigner: ReleaseSigner;
   /** Event-attestation signer (signs the gate.evaluated chain event): the file
    * event keystore, or an async signer (key service) when KEY_SERVICE_URL is set. */
   eventKeys: KeyStore | AsyncSigner;
@@ -49,7 +50,7 @@ export async function persistEvaluationPg(
     engine: { ...ENGINE },
     evaluatedAt: s.evaluatedAt,
   };
-  const envelope = signPayload(deps.keystore, payload, s.evaluatedAt);
+  const envelope = await signPayloadForPurposeAsync(deps.releaseSigner, payload, s.evaluatedAt, "release");
   const hash = envelopeHash(envelope);
   await client.query(
     "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
@@ -73,7 +74,7 @@ export async function issueReceiptPg(
   receipt: Omit<ExportReceipt, "schema" | "receiptId">,
 ): Promise<{ envelope: Envelope<ExportReceipt>; envelopeHash: string }> {
   const payload: ExportReceipt = { schema: "aletheia.export-receipt/v1", receiptId: newId("rcp"), ...receipt };
-  const envelope = signPayload(deps.keystore, payload, payload.completedAt);
+  const envelope = await signPayloadForPurposeAsync(deps.releaseSigner, payload, payload.completedAt, "release");
   const hash = envelopeHash(envelope);
   await client.query(
     "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",

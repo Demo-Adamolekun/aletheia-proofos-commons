@@ -82,6 +82,8 @@ export class KeyStore {
   private keyset: KeysetFile = { format: "aletheia.keystore/v1", keys: [] };
   private loadedMtimeMs = -1;
   private activePrivate: { keyId: string; key: KeyObject } | null = null;
+  /** WP2 verify-only mode: public-key/list/verify duties only; sign() throws. Set by open(..., { verifyOnly: true }). */
+  private verifyOnly = false;
 
   private constructor(dir: string, passphrase: string | null) {
     this.dir = dir;
@@ -112,15 +114,34 @@ export class KeyStore {
     return { store, created: true };
   }
 
-  /** Open an existing key directory. Fails if there is no usable active key. */
-  static open(dir: string, passphrase: string | null): KeyStore {
+  /**
+   * Open an existing key directory. Fails if there is no usable active key.
+   * WP2: with `{ verifyOnly: true }` the store is opened for public-key,
+   * list and verification duties only — no private key material is loaded
+   * and sign() throws. Production app startup opens the file keystore this
+   * way: release signing belongs to the key service (app.releaseSigner),
+   * never to this store.
+   */
+  static open(dir: string, passphrase: string | null, opts: { verifyOnly?: boolean } = {}): KeyStore {
     const store = new KeyStore(dir, passphrase);
+    store.verifyOnly = opts.verifyOnly === true;
     if (!existsSync(store.keysetPath)) {
       throw new Error(`No keyset found in ${dir}. Run "aletheia init" first.`);
     }
     store.reload();
-    store.requireActive();
+    if (store.verifyOnly) {
+      if (!store.keyset.keys.some((k) => k.status === "active")) {
+        throw new Error(`No active key in ${dir}: a verify-only keystore still needs the public keyset.`);
+      }
+    } else {
+      store.requireActive();
+    }
     return store;
+  }
+
+  /** True when this store was opened verify-only (production app startup). */
+  get isVerifyOnly(): boolean {
+    return this.verifyOnly;
   }
 
   /**
@@ -172,6 +193,7 @@ export class KeyStore {
     this.loadedMtimeMs = stat.mtimeMs;
     const active = parsed.keys.filter((k) => k.status === "active");
     this.activePrivate = null;
+    if (this.verifyOnly) return; // verify-only: never load private key material
     if (active.length === 1) {
       const meta = active[0] as KeyMetadata;
       const path = this.privatePath(meta.keyId);
@@ -215,11 +237,24 @@ export class KeyStore {
 
   get activeKeyId(): string {
     this.refreshIfChanged();
+    if (this.verifyOnly) {
+      const active = this.keyset.keys.find((k) => k.status === "active");
+      if (!active) {
+        throw new ServiceUnavailableError(
+          "SIGNING_KEY_UNAVAILABLE",
+          "No usable signing key is available, so no evidence can be signed and no protected action can run.",
+        );
+      }
+      return active.keyId;
+    }
     return this.requireActive().keyId;
   }
 
   /** Sign raw bytes with the active key. Throws (fail closed) if no active key is usable. */
   sign(message: Uint8Array): { keyId: string; signature: Buffer } {
+    if (this.verifyOnly) {
+      throw new Error("keystore is verify-only: signing is disabled on this store (production opens the file keystore verify-only; release records are signed by the key service via releaseSigner)");
+    }
     this.refreshIfChanged();
     const active = this.requireActive();
     return { keyId: active.keyId, signature: edSign(null, message, active.key) };
@@ -232,6 +267,7 @@ export class KeyStore {
 
   /** Generate a new active key, retire the current one and destroy its private key. */
   rotate(nowIso: string): { newKeyId: string; retiredKeyId: string | null } {
+    if (this.verifyOnly) throw new Error("keystore is verify-only: key administration requires KeyStore.openForAdministration");
     this.reload();
     const current = this.keyset.keys.find((k) => k.status === "active") ?? null;
     if (current) {
@@ -246,6 +282,7 @@ export class KeyStore {
 
   /** Mark a key as compromised. Verifiers reject every signature made with a revoked key. */
   revoke(keyId: string, reason: string, nowIso: string): KeyMetadata {
+    if (this.verifyOnly) throw new Error("keystore is verify-only: key administration requires KeyStore.openForAdministration");
     this.reload();
     const meta = this.keyset.keys.find((k) => k.keyId === keyId);
     if (!meta) throw new Error(`Unknown key ${keyId}`);
@@ -287,6 +324,20 @@ export function publishedTrustedKeys(
   issuer: string,
   nowIso: string,
 ): TrustedKeySet {
+  // WP2 (Build 8) finding — purposes are deliberately NOT stamped onto
+  // the merged entries here. Both verifiers enforce one purpose per
+  // keyId (verifyEnvelope: a key whose `purpose` differs from the
+  // record's expected purpose fails KEY_PURPOSE_VIOLATION), and in a
+  // key-service deployment the merged service key is multi-purpose in
+  // fact: it signs release records (release), tree heads (checkpoint)
+  // and the revocation list (keyset). Stamping any single purpose would
+  // make the other two record classes fail verification against the
+  // published set — a false claim that breaks true checks. Purposes ARE
+  // attached where a purpose is certified by the root: the keyset
+  // statement from `aletheia keys publish` (crypto/keyset.ts entryFor,
+  // extended to key-service keys in cli.ts). Attaching purposes in this
+  // trusted-keys file becomes truthful once dedicated checkpoint and
+  // keyset keys exist (recorded follow-up, ADR 039).
   const set = release.trustedKeys(issuer, nowIso);
   if (!eventKeys) return set;
   for (const k of eventKeys.list()) if (!set.keys.some((x) => x.keyId === k.keyId)) set.keys.push(k);

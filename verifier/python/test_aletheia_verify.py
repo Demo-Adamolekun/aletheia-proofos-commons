@@ -367,6 +367,20 @@ class Phase1KeysetTests(unittest.TestCase):
         keys, problems = av.load_keyset_statement(stmt, "00" * 32)
         self.assertTrue(problems)
 
+    def test_keyset_without_root_fingerprint_is_hard_error(self):
+        # WP2.9 (mirror of the JS verifier): --keyset without
+        # --root-fingerprint must fail hard, like the reverse rule.
+        import json, os
+        root, work = self._root_and_key()
+        stmt, _ = self._keyset(root, work[1], "release")
+        pkg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "v18", "synthetic-v17-package.json")
+        with open(pkg_path) as f:
+            pkg = json.load(f)
+        report = av.verify_package(pkg, keyset_statement=stmt)
+        self.assertFalse(report["valid"])
+        messages = [c["message"] for c in report["checks"] if c["id"] == "trust.keyset"]
+        self.assertTrue(any("requires a --root-fingerprint" in m for m in messages), messages)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

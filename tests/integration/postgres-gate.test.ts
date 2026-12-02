@@ -25,6 +25,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import { loadContentKek } from "../../src/server/crypto/envelope.js";
 import { verifyEnvelope } from "../../src/server/crypto/signing.js";
 import { sealRecord } from "../../src/server/crypto/hash.js";
@@ -72,7 +73,7 @@ async function setup(t: { skip: (msg: string) => void }): Promise<GateTestCtx | 
 }
 
 function gateDeps(ctx: GateTestCtx) {
-  return { pg: ctx.pg, keys: { keystore: ctx.keystore, eventKeys: ctx.eventKeys }, contentKek: ctx.kek };
+  return { pg: ctx.pg, keys: { releaseSigner: new FileKeyStoreAsyncSigner(ctx.keystore), eventKeys: ctx.eventKeys }, contentKek: ctx.kek };
 }
 
 test("pg gate: PERMIT end-to-end in one SERIALIZABLE transaction, with idempotent replay", async (t) => {

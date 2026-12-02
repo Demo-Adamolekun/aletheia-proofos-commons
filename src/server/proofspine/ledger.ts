@@ -9,7 +9,7 @@
 
 import type { AppContext } from "../context.js";
 import { appendEventAsync, chainHeadAsync, matterScope } from "../events.js";
-import { envelopeHash, signPayload, type Envelope } from "../crypto/signing.js";
+import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
 import { conflict, newId } from "../util.js";
 import { getMatterRowAsync } from "../domain/matters.js";
 
@@ -58,7 +58,7 @@ export async function finalizeMatterAsync(app: AppContext, matterId: string, clo
       finalizedBy: userId,
       finalizedAt: now,
     };
-    const envelope = signPayload(app.keystore, payload, now);
+    const envelope = await signPayloadForPurposeAsync(app.releaseSigner, payload, now, "release");
     const hash = envelopeHash(envelope);
     await tx.run("INSERT INTO ledger_records (id, matter_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?)", payload.ledgerRecordId, matterId, JSON.stringify(envelope), hash, now);
     await appendEventAsync(tx, {

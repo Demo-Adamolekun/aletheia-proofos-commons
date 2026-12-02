@@ -6,7 +6,8 @@ import { appendEventAsync, matterScope, type AsyncSigner } from "../events.js";
 import { type Store, type TxStore } from "../db/store.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { recordHash } from "../crypto/hash.js";
-import { envelopeHash, signPayload, type Envelope } from "../crypto/signing.js";
+import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
+import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
 import type { Recipient } from "../domain/actions.js";
 
@@ -65,7 +66,7 @@ export interface ExportReceipt {
 /** Async persistEvaluation: sign and persist a gate evaluation + chain attestation. Call inside a transaction. */
 export async function persistEvaluationAsync(
   db: Store | TxStore,
-  keystore: KeyStore,
+  releaseSigner: ReleaseSigner,
   eventKeys: KeyStore | null,
   input: { snapshot: GateSnapshot; result: GateDecision; origin: EvaluationOrigin; requestId: string },
   opts: { asyncSigner?: AsyncSigner | null } = {},
@@ -92,7 +93,7 @@ export async function persistEvaluationAsync(
     engine: { ...ENGINE },
     evaluatedAt: s.evaluatedAt,
   };
-  const envelope = signPayload(keystore, payload, s.evaluatedAt);
+  const envelope = await signPayloadForPurposeAsync(releaseSigner, payload, s.evaluatedAt, "release");
   const hash = envelopeHash(envelope);
   await db.run(
     "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -120,14 +121,14 @@ export async function persistEvaluationAsync(
 /** Async issueReceipt: sign and persist the receipt for a protected release. Call inside a transaction. */
 export async function issueReceiptAsync(
   db: Store | TxStore,
-  keystore: KeyStore,
+  releaseSigner: ReleaseSigner,
   eventKeys: KeyStore | null,
   receipt: Omit<ExportReceipt, "schema" | "receiptId">,
   opts: { asyncSigner?: AsyncSigner | null } = {},
 ): Promise<{ envelope: Envelope<ExportReceipt>; envelopeHash: string }> {
   if (!db.inTransaction) throw new Error("issueReceiptAsync must run inside a transaction");
   const payload: ExportReceipt = { schema: "aletheia.export-receipt/v1", receiptId: newId("rcp"), ...receipt };
-  const envelope = signPayload(keystore, payload, payload.completedAt);
+  const envelope = await signPayloadForPurposeAsync(releaseSigner, payload, payload.completedAt, "release");
   const hash = envelopeHash(envelope);
   await db.run(
     "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

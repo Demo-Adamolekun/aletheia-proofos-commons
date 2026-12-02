@@ -40,6 +40,7 @@ import { jsonLogger } from "../../src/server/context.js";
 import { Database, migrate } from "../../src/server/db/database.js";
 import { SqliteStore, type Store } from "../../src/server/db/store.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreAsyncSigner } from "../../src/server/crypto/signer.js";
 import { sealRecord } from "../../src/server/crypto/hash.js";
 import { FileTransport } from "../../src/server/transports/transports.js";
 import type { Transport } from "../../src/server/transports/types.js";
@@ -110,6 +111,7 @@ async function makeSqliteApp(transport?: Transport): Promise<StoreApp> {
     db,
     store,
     keystore,
+    releaseSigner: new FileKeyStoreAsyncSigner(keystore),
     clock,
     log: jsonLogger(process.stdout, true),
     advisors: new Map(),
@@ -175,7 +177,7 @@ async function persistPermitEvaluation(app: AppContext, actionId: string, reques
   const result = decide(snapshot, policy.definition);
   assert.equal(result.decision, "PERMIT", `expected PERMIT, got ${result.decision}: ${result.reasons.join(", ")}`);
   const evaluationId = await app.store.transaction(async (tx) => {
-    const persisted = await persistEvaluationAsync(tx, app.keystore, app.store.eventKeys, { snapshot, result, origin: "api", requestId: `test:${actionId}` });
+    const persisted = await persistEvaluationAsync(tx, app.releaseSigner, app.store.eventKeys, { snapshot, result, origin: "api", requestId: `test:${actionId}` });
     return persisted.evaluationId;
   });
   return evaluationId;

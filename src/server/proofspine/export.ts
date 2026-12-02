@@ -11,7 +11,7 @@ import { PACKAGE_NOTICES } from "../../../core/verify-core.js";
 import type { AppContext } from "../context.js";
 import { appendEventAsync, chainHeadAsync, listEventsAsync, matterScope, type ChainEvent } from "../events.js";
 import { sha256Hex } from "../crypto/hash.js";
-import { envelopeHash, signPayload, type Envelope } from "../crypto/signing.js";
+import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
 import type { TrustedKeySet } from "../crypto/keystore.js";
 import { newId } from "../util.js";
 import { getMatterRowAsync, matterView } from "../domain/matters.js";
@@ -156,7 +156,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
       entries,
       contentHashes: Object.keys(contents).sort(),
     };
-    const signed = signPayload(app.keystore, manifest, now);
+    const signed = await signPayloadForPurposeAsync(app.releaseSigner, manifest, now, "release");
     const hash = envelopeHash(signed);
     await tx.run("INSERT INTO manifests (id, matter_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?)", manifest.manifestId, matterId, JSON.stringify(signed), hash, now);
     // Recorded after the manifest is built, so the exported chain ends just before this event.

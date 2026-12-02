@@ -1872,6 +1872,10 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     if keyset_statement is not None or root_fingerprint:
         if keyset_statement is None:
             r.error("trust.keyset", "a --root-fingerprint pin requires a root-signed keyset statement (--keyset)"); return
+        # WP2.9: mirror of the rule above — a keyset statement without the
+        # out-of-band root pin is self-asserted trust and must not verify.
+        if not root_fingerprint:
+            r.error("trust.keyset", "a --keyset statement requires a --root-fingerprint pin (--root-fingerprint)"); return
         keys, problems = load_keyset_statement(keyset_statement, root_fingerprint)
         for prob in problems: r.error("trust.keyset", prob)
         if problems: return

@@ -521,6 +521,9 @@ async function run(pkg, options, r, summary) {
   let keys;
   if (options.keysetStatement || options.rootFingerprint) {
     if (!options.keysetStatement) { r.error("trust.keyset", "a --root-fingerprint pin requires a root-signed keyset statement (--keyset)"); return; }
+    // WP2.9: mirror of the rule above — a keyset statement without the
+    // out-of-band root pin is self-asserted trust and must not verify.
+    if (!options.rootFingerprint) { r.error("trust.keyset", "a --keyset statement requires a --root-fingerprint pin (--root-fingerprint)"); return; }
     const ks = await loadKeysetStatement(options.keysetStatement, options.rootFingerprint);
     for (const p of ks.problems) r.error("trust.keyset", p);
     if (ks.problems.length > 0) return;

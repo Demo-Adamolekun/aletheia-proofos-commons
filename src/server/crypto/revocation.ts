@@ -26,6 +26,7 @@ import { canonicalize } from "../../../core/canonical.js";
 import { recordHash } from "./hash.js";
 import { SIGNATURE_DOMAIN, type Envelope, type Signature } from "./signing.js";
 import type { KeyMetadata, KeyStore } from "./keystore.js";
+import type { AsyncSigner } from "./signer.js";
 import { signPayload, verifyEnvelope } from "./signing.js";
 
 export const REVOCATION_LIST_FORMAT = "aletheia.key-revocation-list/v1";
@@ -94,6 +95,36 @@ export function currentRevocationList(
     .filter((k) => k.status === "revoked")
     .map((k) => ({ keyId: k.keyId, revokedAt: k.revokedAt ?? k.validUntil ?? issuedAt, reason: k.revocationReason ?? "revoked" }));
   return signRevocationList(keystore, { issuer, issuedAt, entries });
+}
+
+/**
+ * WP2 (Build 5): the revocation list the app serves and embeds — NEVER
+ * file-signed in production. In production the list comes from the key
+ * service: KeyServiceSigner.revocationList() returns the service's own
+ * signed list (key-service.ts signList; the service signs its list with
+ * its active key — in WP2 that is the same key that signs release
+ * records; a dedicated keyset-purpose key is the recorded follow-up,
+ * ADR 039). A production release signer that cannot supply the service
+ * list fails closed here rather than falling back to a file signature.
+ * Outside production the file-keystore behaviour is unchanged.
+ */
+export async function resolveRevocationList(
+  app: {
+    keystore: Pick<KeyStore, "sign" | "activeKeyId" | "list">;
+    releaseSigner: AsyncSigner;
+    config: { institutionName: string };
+    clock: { now(): Date };
+  },
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<RevocationList> {
+  if (env["NODE_ENV"] === "production") {
+    const svc = app.releaseSigner as AsyncSigner & { revocationList?: () => Promise<RevocationList> };
+    if (typeof svc.revocationList !== "function") {
+      throw new Error("production revocation list must come from the key service: the release signer cannot supply one — refusing to file-sign a revocation list in production");
+    }
+    return svc.revocationList();
+  }
+  return currentRevocationList(app.keystore, app.config.institutionName, app.clock.now().toISOString());
 }
 
 /** Verify a revocation list's own signature against trusted keys. */

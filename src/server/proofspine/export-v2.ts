@@ -15,13 +15,11 @@
 //   * saltedCommitments: per-item salted commitments for redacted/short-text
 //     items (see src/server/crypto/commitments.ts).
 //
-// F4: the default transparency log's tree heads are signed by the
-// deployment's configured signer — when KEY_SERVICE_URL is set, the key
-// service (checkpoint purpose, via resolveAsyncEventSigner, the same
-// resolved signer the event path uses); otherwise the file keystore
-// through the guarded seam (signerForKeyStore), which refuses a
-// file-backed signer in production, so a production deployment with no
-// remote backend fails closed here exactly as it does at app startup.
+// WP2 (finish F4): the v2 manifest and the default transparency log's
+// tree heads are signed through app.releaseSigner — the key service in
+// production, the file async adapter outside it. Production startup
+// refuses a file-backed release signer (app.ts), so a production
+// deployment with no key service fails closed at startup, not here.
 // This module upgrades an already-built v1 package; the v1 builder
 // (./export.ts) is untouched. The upgrade is async because timestamping is a
 // network call. buildEvidencePackageV2() is the server entry point: it builds
@@ -29,14 +27,13 @@
 
 import { canonicalize } from "../../../core/canonical.js";
 import type { AppContext } from "../context.js";
-import { envelopeHash, signPayload } from "../crypto/signing.js";
-import type { KeyStore } from "../crypto/keystore.js";
-import { signerForKeyStore } from "../crypto/signer.js";
+import { envelopeHash, signPayloadForPurposeAsync } from "../crypto/signing.js";
+import type { AsyncSigner } from "../crypto/signer.js";
 import { TsaClient, cmsTimestampTokenRecord, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
-import { listEventsAsync, resolveAsyncEventSigner, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
+import { listEventsAsync, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
 import { buildEvidencePackageAsync, type EvidencePackage } from "./export.js";
 import { TransparencyLog, type SignedTreeHead } from "./transparency-log.js";
-import { revocationListDigest, type RevocationList } from "../crypto/revocation.js";
+import { resolveRevocationList, revocationListDigest, type RevocationList } from "../crypto/revocation.js";
 import type { SignedMigrationCheckpoint } from "./migration-checkpoint.js";
 import type { SaltedCommitment } from "../crypto/commitments.js";
 import type { Envelope } from "../crypto/signing.js";
@@ -66,7 +63,8 @@ export interface EvidencePackageV2 {
 }
 
 export interface UpgradeOptions {
-  keystore: KeyStore;
+  /** WP2: release signer for the v2 manifest — key service in production, never a file keystore. */
+  releaseSigner: AsyncSigner;
   transparencyLog?: TransparencyLog | null;
   tsaClient?: TsaClient | null;
   revocationList?: RevocationList | null;
@@ -89,11 +87,12 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
     // breaking the manifest signature. Absent when no list is embedded.
     ...(opts.revocationList ? { revocationListHash: revocationListDigest(opts.revocationList) } : {}),
   };
-  const signedManifest = signPayload(
-    opts.keystore,
+  const signedManifest = (await signPayloadForPurposeAsync(
+    opts.releaseSigner,
     manifestV2Payload as unknown as { schema: string },
     opts.nowIso,
-  ) as Envelope<Record<string, unknown>>;
+    "release",
+  )) as Envelope<Record<string, unknown>>;
   const manifestEnvelopeHash = envelopeHash(signedManifest as Envelope<unknown>);
 
   let transparencyLog: EvidencePackageV2["transparencyLog"] = null;
@@ -134,18 +133,22 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
 }
 
 /**
- * Default transparency log for an export (see the F4 note at the top of
- * this module). In a key-service deployment the keystore is still read
- * for public-key material (the embedded keyset, the revocation list) —
- * tree-head signing goes to the key service, whose private key never
- * enters this process. resolveAsyncEventSigner fails closed when the
- * service is configured but does not answer.
+ * Default transparency log for an export (see the WP2 note at the top
+ * of this module). In a key-service deployment the keystore is still
+ * read for public-key material (the embedded keyset) — tree-head
+ * signing goes to the key service via app.releaseSigner, whose private
+ * key never enters this process.
  */
 async function defaultTransparencyLog(app: AppContext): Promise<TransparencyLog> {
+  // WP2 (Build 4): tree heads are signed through the app's release
+  // signer (the key service in production). A dedicated checkpoint key
+  // (KEY_SERVICE_CHECKPOINT_KEY_ID) is NOT used: provisioning one would
+  // require key-service bootstrap changes beyond config, so purpose
+  // separation for tree heads is NOT claimed — see ADR 039 and the
+  // THREAT_MODEL.md note drafted with WP2. STH signatures still verify
+  // with the published keys (the release signer's key is published).
   const logPath = `${app.config.dataDir}/transparency-log.json`;
-  const asyncSigner = await resolveAsyncEventSigner();
-  if (asyncSigner) return new TransparencyLog(logPath, asyncSigner);
-  return new TransparencyLog(logPath, signerForKeyStore(app.keystore));
+  return new TransparencyLog(logPath, app.releaseSigner);
 }
 
 /** Server entry point: build the v1 package, then upgrade it to v2. */
@@ -172,10 +175,13 @@ export async function buildEvidencePackageV2(
   }
   const log = opts.transparencyLog ?? (await defaultTransparencyLog(app));
   const v2 = await upgradeToV2(pkg, {
-    keystore: app.keystore,
+    releaseSigner: app.releaseSigner,
     transparencyLog: log,
     tsaClient: opts.tsaClient ?? null,
-    revocationList: opts.revocationList ?? null,
+    // WP2 (Build 5): when the caller does not supply a list, resolve the
+    // current one — from the key service in production (never
+    // file-signed), from the file keystore outside production.
+    revocationList: opts.revocationList ?? (await resolveRevocationList(app)),
     systemEvents,
     systemAttestations: attestations,
     migrationCheckpoint: opts.migrationCheckpoint ?? null,
