@@ -997,7 +997,7 @@ IMPLEMENTED (v22, 2026-11-29).
 
 ### Context
 The tenth ChessmanOS review round grew the RFC corpus by design from
-46 to 51 documents (RFC-047–RFC-051, the SolomonAI Liaise advisory
+46 to 51 documents (RFC-047–RFC-051, the Aletheia AI Liaise advisory
 simulation round). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
 `tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
@@ -1181,7 +1181,7 @@ IMPLEMENTED (v22, 2026-11-29).
 ### Context
 The fourteenth ChessmanOS review round grew the RFC corpus by design
 from 60 to 61 documents (RFC-061, from the hardening layer of the
-SolomonAI extraction package — the advisory memory store, its
+Aletheia AI extraction package — the advisory memory store, its
 resolvers, and its retrieval snapshots, which no earlier round had
 specified). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
@@ -1545,7 +1545,7 @@ Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
 Phases 2–8 sequence, because Pilot 001 (Santa Barbara Legal Clinic as
 first user) runs with the real advisor.
 
-- `aletheia pilot-provision <institution> [--advisor template|solomonai]`
+- `aletheia pilot-provision <institution> [--advisor template|aletheia-ai]`
   provisions one institution's instance: separate database, keys and key
   service per institution (named in the provisioning record), four named
   accounts (1 caseworker, 2 reviewers, 1 auditor), reviewer MFA mandatory
