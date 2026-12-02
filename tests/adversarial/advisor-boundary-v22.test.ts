@@ -127,7 +127,8 @@ test("advisor-boundary: the template advisor's output passes the output check (n
   });
   assert.doesNotThrow(() => checkAdvisorOutput(output));
   // RFC-068: the template output also carries the contract-v2
-  // resolutionPaths field (one honestly framed path). The set stays
-  // pinned exactly — any further field fails this test.
-  assert.deepEqual(Object.keys(output).sort(), ["draftContent", "proposedActionType", "proposedRecipientKind", "rationale", "resolutionPaths", "risks", "summary"]);
+  // resolutionPaths field (one honestly framed path). RFC-072: it also
+  // carries claims (each bound to a source or marked unsupported). The
+  // set stays pinned exactly — any further field fails this test.
+  assert.deepEqual(Object.keys(output).sort(), ["claims", "draftContent", "proposedActionType", "proposedRecipientKind", "rationale", "resolutionPaths", "risks", "summary"]);
 });
