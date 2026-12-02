@@ -9,9 +9,12 @@ import { badRequest, conflict, forbidden, newId, notFound } from "../util.js";
 import { getActivePolicyAsync } from "./policies.js";
 import type { SessionUser } from "../auth/users.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
+import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 import { getActionRowAsync } from "./actions.js";
 import { getMatterRowAsync } from "./matters.js";
-import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
+import { assertionRequiredAsync, verifyDecisionAssertionAsync, type DecisionAssertion } from "../auth/approval-assertion.js";
+import { stepUpStateAsync } from "../auth/stepup.js";
+import { AppError } from "../util.js";
 
 export interface ApprovalRecord {
   schema: "aletheia.approval/v1";
@@ -29,6 +32,10 @@ export interface ApprovalRecord {
   rationale: string;
   createdAt: string;
   expiresAt: string;
+  /** Authentication methods the reviewer's session had used (F10). */
+  authMethods?: string[];
+  /** The reviewer's own WebAuthn assertion over this decision (F12). */
+  assertion?: DecisionAssertion;
 }
 
 export interface ApprovalRevocationRecord {
@@ -51,13 +58,21 @@ export interface ApprovalRevocationRecord {
 export async function recordApprovalAsync(
   app: AppContext,
   actionId: string,
-  input: { expectedRevision: number; decision: "approve" | "reject"; rationale: string },
+  input: { expectedRevision: number; decision: "approve" | "reject"; rationale: string; assertion?: DecisionAssertion },
   user: SessionUser,
 ): Promise<ApprovalRecord & { recordHash: string }> {
   const db = app.store;
   const rationale = input.rationale.trim();
   if (rationale.length < 3 || rationale.length > 5000) throw badRequest("RATIONALE_REQUIRED", "Explain the decision (3 to 5000 characters).");
   const now = app.clock.now();
+  // F12: the assertion is verified BEFORE the record is written, against
+  // the decision digest of the action's current state (checked again
+  // inside the transaction via the expected revision).
+  const sessionMethods = (await stepUpStateAsync(app, user.sessionId)).authMethods;
+  // F10+F12: the record's auth methods are the session's methods PLUS the
+  // decision's own assertion when one was carried — the assertion IS a
+  // webauthn authentication for this decision.
+  const authMethods = input.assertion ? [...new Set([...sessionMethods, "webauthn"])] : sessionMethods;
   const actor: Actor = { kind: "user", userId: user.id };
   return await db.transaction(async (tx) => {
     const action = await getActionRowAsync(tx, actionId);
@@ -80,6 +95,13 @@ export async function recordApprovalAsync(
       user.id,
     );
     if (inEffect) throw conflict("ALREADY_DECIDED", "You already have a decision on this revision. Withdraw it first to record a new one.");
+    // F12: verify (or require) the reviewer's assertion over THIS decision.
+    const binding = { kind: "approval" as const, actionId, actionRevision: action.revision, payloadHash: action.payload_hash, decision: input.decision, reviewerId: user.id };
+    if (input.assertion) {
+      await verifyDecisionAssertionAsync(app, binding, input.assertion);
+    } else if (await assertionRequiredAsync(app, user.id)) {
+      throw new AppError(400, "APPROVER_ASSERTION_REQUIRED", "This reviewer has a passkey (or policy requires one): the decision must carry the reviewer's WebAuthn assertion over the decision digest.");
+    }
     const record: ApprovalRecord = {
       schema: "aletheia.approval/v1",
       id: newId("apr"),
@@ -96,6 +118,8 @@ export async function recordApprovalAsync(
       rationale,
       createdAt: now.toISOString(),
       expiresAt: new Date(now.getTime() + rule.approvalTtlSeconds * 1000).toISOString(),
+      authMethods: [...authMethods].sort(),
+      ...(input.assertion ? { assertion: input.assertion } : {}),
     };
     const sealed = sealRecord(record);
     await tx.run(

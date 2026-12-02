@@ -14,10 +14,16 @@ function prodEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     KEY_SERVICE_URL: "http://127.0.0.1:9100",
     KEY_SERVICE_TOKEN: "test-token",
     KEY_SERVICE_KEY_ID: "ed25519:test",
-    // F6 (Phase 2, ADR 041): production requires two RFC 3161 TSAs with
+    // F6 (Phase 2, ADR 039): production requires two RFC 3161 TSAs with
     // pinned roots; a complete production config supplies both.
     ALETHEIA_TSA_URLS: "https://timestamp.digicert.com,https://timestamp.sectigo.com",
     ALETHEIA_TSA_PINNED_ROOTS: "AA:BB,CC:DD",
+    // F11 (Phase 5): production requires a TOTP KEK (envelope-only secrets).
+    ALETHEIA_TOTP_KEK_BASE64: Buffer.alloc(32, 7).toString("base64"),
+    // F13 (Phase 6): envelope content encryption is mandatory in
+    // production; a complete production config supplies it with a KEK.
+    ALETHEIA_CONTENT_ENCRYPTION: "envelope",
+    ALETHEIA_CONTENT_KEK_BASE64: Buffer.alloc(32, 9).toString("base64"),
     ...overrides,
   };
 }
@@ -68,6 +74,7 @@ test("config-v22: webhook transport without a secret refuses to start in product
 
 test("config-v22: envelope content encryption without a KEK refuses to start in production", () => {
   const env = prodEnv({ ALETHEIA_CONTENT_ENCRYPTION: "envelope" });
+  delete env["ALETHEIA_CONTENT_KEK_BASE64"];
   const config = loadConfig({ ...env, NODE_ENV: "test" });
   assert.ok(productionSecurityViolations(config, env).some((p) => /KEK/.test(p)));
   const fixedEnv = { ...env, ALETHEIA_CONTENT_KEK_BASE64: "AAAA" };
@@ -82,20 +89,7 @@ test("config-v22: OIDC issuer without a client secret refuses to start in produc
   assert.deepEqual(productionSecurityViolations(loadConfig({ ...fixedEnv, NODE_ENV: "test" }), fixedEnv), []);
 });
 
-test("config-v22: loadConfig in production throws listing every violation at once; non-production does not", () => {
-  const env = prodEnv({ ALETHEIA_COOKIE_SECURE: "false" });
-  delete env["ALETHEIA_POSTGRES_URL"];
-  delete env["KEY_SERVICE_URL"];
-  assert.throws(() => loadConfig(env), (e: unknown) => {
-    const message = (e as Error).message;
-    return /Postgres/.test(message) && /file signing backend/.test(message) && /Secure/.test(message);
-  });
-  // Same env, non-production: no gate.
-  assert.doesNotThrow(() => loadConfig({ ...env, NODE_ENV: "test" }));
-  assert.doesNotThrow(() => loadConfig({ ...env, NODE_ENV: undefined }));
-});
-
-test("config-v22: production without two pinned TSAs refuses to start (F6, ADR 041)", () => {
+test("config-v22: production without two pinned TSAs refuses to start (F6, ADR 039)", () => {
   const env = prodEnv();
   delete env["ALETHEIA_TSA_URLS"];
   delete env["ALETHEIA_TSA_PINNED_ROOTS"];
@@ -109,4 +103,17 @@ test("config-v22: production without two pinned TSAs refuses to start (F6, ADR 0
   const unpinnedEnv = prodEnv();
   delete unpinnedEnv["ALETHEIA_TSA_PINNED_ROOTS"];
   assert.ok(productionSecurityViolations(loadConfig({ ...unpinnedEnv, NODE_ENV: "test" }), unpinnedEnv).some((p) => /pinned/.test(p)));
+});
+
+test("config-v22: loadConfig in production throws listing every violation at once; non-production does not", () => {
+  const env = prodEnv({ ALETHEIA_COOKIE_SECURE: "false" });
+  delete env["ALETHEIA_POSTGRES_URL"];
+  delete env["KEY_SERVICE_URL"];
+  assert.throws(() => loadConfig(env), (e: unknown) => {
+    const message = (e as Error).message;
+    return /Postgres/.test(message) && /file signing backend/.test(message) && /Secure/.test(message);
+  });
+  // Same env, non-production: no gate.
+  assert.doesNotThrow(() => loadConfig({ ...env, NODE_ENV: "test" }));
+  assert.doesNotThrow(() => loadConfig({ ...env, NODE_ENV: undefined }));
 });

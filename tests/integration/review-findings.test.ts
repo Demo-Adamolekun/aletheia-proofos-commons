@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startTestEnv, preparedNotice, effectCountsAsync, PASSWORD, type TestEnv } from "../helpers/harness.js";
+import { startTestEnv, preparedNotice, effectCountsAsync, PASSWORD, type TestEnv, testDb } from "../helpers/harness.js";
 
 // The tests converted below execute protected actions (or read gate state),
 // so they run in Postgres mode: the release gate is PG-only and returns 503
@@ -127,13 +127,13 @@ describe("2. high: an administrator cannot release alone", () => {
     const env = await startTestEnv();
     try {
       const admin = await env.as("admin");
-      const both = await admin.post("/api/admin/users", { email: "both@test.invalid", displayName: "Both", roles: ["admin", "reviewer"], password: PASSWORD });
+      const both = await admin.post("/api/admin/users", { email: "both@test.invalid", displayName: "Both", roles: ["admin", "reviewer"] });
       assert.equal(both.status, 400);
       assert.equal(both.body.error.code, "ADMIN_ROLE_EXCLUSIVE");
       const promote = await admin.patch(`/api/admin/users/${env.users.reviewer1.id}`, { roles: ["reviewer", "admin"] });
       assert.equal(promote.body.error.code, "ADMIN_ROLE_EXCLUSIVE");
       assert.throws(() =>
-        env.app.context.db.run("INSERT INTO user_roles (user_id, role, granted_by, granted_at) VALUES (?, 'reviewer', NULL, '2026-11-20T15:00:00.000Z')", env.users.admin.id),
+        testDb(env.app.context).run("INSERT INTO user_roles (user_id, role, granted_by, granted_at) VALUES (?, 'reviewer', NULL, '2026-11-20T15:00:00.000Z')", env.users.admin.id),
       );
     } finally {
       await env.close();
@@ -146,7 +146,7 @@ describe("2. high: an administrator cannot release alone", () => {
       const admin = await env.as("admin");
       const roles = await admin.patch(`/api/admin/users/${env.users.admin.id}`, { roles: ["caseworker"] });
       assert.equal(roles.status, 403);
-      const pw = await admin.post(`/api/admin/users/${env.users.admin.id}/password`, { password: "another-password-123" });
+      const pw = await admin.post(`/api/admin/users/${env.users.admin.id}/password`, {});
       assert.equal(pw.status, 403);
     } finally {
       await env.close();
@@ -178,34 +178,34 @@ describe("2. high: an administrator cannot release alone", () => {
     try {
       const { cw, actionId } = await preparedNotice(env, { approve: false });
       const admin = await env.as("admin");
-      const reset = await admin.post(`/api/admin/users/${env.users.reviewer2.id}/password`, { password: "admin-chosen-password-1" });
+      const reset = await admin.post(`/api/admin/users/${env.users.reviewer2.id}/password`, {});
       assert.equal(reset.status, 202, reset.text);
-      await approvePending(env, reset.body.pendingChange.id);
-      // The real reviewer's old password stops working, so a takeover cannot go unnoticed.
-      assert.equal((await env.client().login(env.users.reviewer2.email)).status, 401);
-      // Whoever knows the administrator-chosen password can sign in, but can do nothing else.
+      const appliedReset = await approvePending(env, reset.body.pendingChange.id);
+      // F11: no administrator-chosen credential exists any more. Approval
+      // issues a single-use enrolment link; until the person enrols, their
+      // old password still works, and no one else can sign in as them.
+      assert.ok(appliedReset.enrolment?.token, "approval must issue an enrolment token");
+      assert.equal((await env.client().login(env.users.reviewer2.email, "admin-chosen-password-1")).status, 401, "there is no admin-chosen password to know");
+      const enrol = await env.client().request("POST", "/api/auth/enrol", { token: appliedReset.enrolment.token, newPassword: "self-chosen-password-1" });
+      assert.equal(enrol.status, 200, enrol.text);
+      assert.equal((await env.client().login(env.users.reviewer2.email)).status, 401, "old password stops working after enrolment");
       const holder = env.client();
-      const login = await holder.login(env.users.reviewer2.email, "admin-chosen-password-1");
+      const login = await holder.login(env.users.reviewer2.email, "self-chosen-password-1");
       assert.equal(login.status, 200);
-      assert.equal(login.body.user.passwordChangeRequired, true);
+      assert.equal(login.body.user.passwordChangeRequired, false, "a self-chosen password is fully the person's own");
       const approve = await holder.post(`/api/actions/${actionId}/approvals`, { expectedRevision: 1, decision: "approve", rationale: "Looks fine." });
-      assert.equal(approve.status, 403);
-      assert.equal(approve.body.error.code, "PASSWORD_CHANGE_REQUIRED");
-      assert.equal((await holder.get("/api/matters")).body.error.code, "PASSWORD_CHANGE_REQUIRED");
-      const ex = await cw.execute(actionId);
-      assert.equal(ex.body.decision, "DENY");
-      assert.equal((await effectCountsAsync(env)).executions, 0);
-      // The reset is recorded in the system chain under the approving
-      // administrator's name (v19 two-person flow: admin requested the
-      // reset, admin2 approved and applied it). The pending-change row
-      // records both sides of that decision.
-      const event = await env.app.context.store.get<{ actor_json: string }>("SELECT actor_json FROM events WHERE scope = 'system' AND event_type = 'user.password_set' ORDER BY seq DESC LIMIT 1");
-      assert.equal((JSON.parse(event?.actor_json ?? "{}") as { userId?: string }).userId, env.users.admin2.id);
+      assert.equal(approve.status, 201, approve.text);
+      // The pending-change row records both sides of the two-person
+      // decision (admin requested, admin2 approved and applied), and the
+      // enrolment completion is recorded under the PERSON's own name —
+      // under F11 no administrator ever sets their credential.
+      const event = await env.app.context.store.get<{ actor_json: string }>("SELECT actor_json FROM events WHERE scope = 'system' AND event_type = 'user.enrolment_completed' ORDER BY seq DESC LIMIT 1");
+      assert.equal((JSON.parse(event?.actor_json ?? "{}") as { userId?: string }).userId, env.users.reviewer2.id);
       const change = await env.app.context.store.get<{ requested_by: string; decided_by: string }>("SELECT requested_by, decided_by FROM pending_changes WHERE id = ?", reset.body.pendingChange.id);
       assert.equal(change?.requested_by, env.users.admin.id);
       assert.equal(change?.decided_by, env.users.admin2.id);
-      // Choosing a new password ends the restriction.
-      assert.equal((await holder.post("/api/auth/password", { currentPassword: "admin-chosen-password-1", newPassword: NEW_PASSWORD })).status, 200);
+      // The person can later change their own password as usual.
+      assert.equal((await holder.post("/api/auth/password", { currentPassword: "self-chosen-password-1", newPassword: NEW_PASSWORD })).status, 200);
       const again = env.client();
       assert.equal((await again.login(env.users.reviewer2.email, NEW_PASSWORD)).body.user.passwordChangeRequired, false);
       assert.equal((await again.get("/api/matters")).status, 200);

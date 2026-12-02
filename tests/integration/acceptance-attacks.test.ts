@@ -287,7 +287,7 @@ describe("4. unauthorized reviewer", () => {
     const env = await startTestEnv({ postgresUrl: PG_URL });
     try {
       const admin = await env.as("admin");
-      const dual = await admin.post("/api/admin/users", { email: "dual@test.invalid", displayName: "Dual Role", roles: ["caseworker", "reviewer"], password: PASSWORD });
+      const dual = await admin.post("/api/admin/users", { email: "dual@test.invalid", displayName: "Dual Role", roles: ["caseworker", "reviewer"] });
       assert.equal(dual.status, 202, dual.text);
       await approvePending(env, dual.body.pendingChange.id);
       const d = env.client();

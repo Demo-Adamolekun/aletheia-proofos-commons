@@ -10,13 +10,16 @@
 //
 // Payloads are stored as canonical JSON plus a SHA-256 hash, and re-checked at
 // apply time: a tampered pending row fails closed instead of applying.
-// Passwords are NEVER stored in a payload: the request step hashes the password
-// with scrypt and stores only the hash; the apply step installs that hash.
+// Passwords are NEVER stored in a payload — not even as a hash (F11, v23):
+// an administrator-chosen hash is an administrator-known credential. The
+// request step rejects any payload carrying `passwordHash`; the apply step
+// for account/create and account/password issues a single-use enrolment
+// link instead, and the person sets their own password (or passkey).
 //
 // Kinds and actions:
-//   account/create  payload {email, displayName, roles, passwordHash, authSource}
+//   account/create  payload {email, displayName, roles, authSource}
 //   account/update  payload {userId, roles?, status?, displayName?}
-//   account/password payload {userId, passwordHash}
+//   account/password payload {userId}
 //   account/oidc_link payload {userId, issuer, subject, email}
 //   role/*          (role changes travel as account/update; kept as a kind alias)
 //   policy/create   payload {policyId, definition}
@@ -51,7 +54,9 @@ import { SYSTEM_SCOPE, type Actor } from "../events.js";
 import { sha256Hex } from "../crypto/hash.js";
 import { AppError, badRequest, conflict, forbidden, newId, notFound } from "../util.js";
 import { nowIso } from "../context.js";
-import { createUserAsync, loadUserAsync, setPasswordHashTx, updateUserAsync, type PublicUser } from "../auth/users.js";
+import { createUserAsync, loadUserAsync, updateUserAsync, type PublicUser } from "../auth/users.js";
+import { issueEnrolmentTokenTx } from "../auth/enrolment.js";
+import { randomToken } from "../util.js";
 import { linkOidcAccountAsync } from "../auth/oidc.js";
 import { activatePolicyVersionAsync, createPolicyVersionAsync } from "./policies.js";
 import { requireStepUpAsync } from "../auth/stepup.js";
@@ -138,6 +143,10 @@ export async function requestPendingChangeAsync(
   input: { kind: PendingKind; action: string; targetUserId?: string | null; payload: Record<string, unknown> },
 ): Promise<PendingChange> {
   await requireStepUpAsync(app, session);
+  // F11: no pending change may carry a credential, in any form.
+  if ("passwordHash" in input.payload || "password" in input.payload) {
+    throw badRequest("CREDENTIAL_IN_PENDING_CHANGE", "Pending changes never carry a password or password hash (F11). Account creation and resets issue a single-use enrolment link; the person sets their own credential.");
+  }
   if (input.targetUserId && input.targetUserId === session.id && input.action === "account/update") {
     // An administrator's own roles/status can only be changed by another
     // administrator — and even then the apply step refuses a self-change, so
@@ -200,13 +209,18 @@ export async function decidePendingChangeAsync(
   id: string,
   decision: "approve" | "reject",
   reason?: string,
-): Promise<PendingChange> {
+): Promise<PendingChange & { enrolment?: { token: string; userId: string; purpose: "invite" | "reset"; expiresAt: string } }> {
   await requireStepUpAsync(app, session);
   const now = app.clock.now().toISOString();
   // Memoized keystore outcomes: rotate/revoke are not transactional, so a
   // SERIALIZABLE retry (which re-runs this callback) must not run them
   // twice. See the module header.
   const keyMemo: { current?: Record<string, unknown> } = {};
+  // F11: an enrolment token minted by the apply step is carried OUT of the
+  // transaction in this holder only — it is returned once in the decider's
+  // response and never lands in the applied summary, the audit event, or
+  // the pending-change row.
+  const enrolmentHolder: { current?: { token: string; userId: string; purpose: "invite" | "reset"; expiresAt: string } } = {};
   // Expire first, in its own transaction that COMMITS: marking the row
   // expired and then throwing in the same transaction would roll the
   // marking back (Store.transaction rolls back on any throw), leaving the
@@ -241,7 +255,7 @@ export async function decidePendingChangeAsync(
     }
     // Approve AND apply in the same transaction: the status change and the
     // protected effect commit together, or neither does.
-    const applied = await applyPendingChangeAsync(app, tx, row, payload, { kind: "user", userId: session.id }, keyMemo);
+    const applied = await applyPendingChangeAsync(app, tx, row, payload, { kind: "user", userId: session.id }, keyMemo, enrolmentHolder);
     await tx.run("UPDATE pending_changes SET status = 'applied', decided_by = ?, decided_at = ?, decision_reason = ?, applied_at = ?, applied_detail = ? WHERE id = ?", session.id, now, reason ?? null, now, JSON.stringify(applied), id);
     await appendEventStore(tx, app.store.eventKeys, {
       scope: SYSTEM_SCOPE,
@@ -250,7 +264,8 @@ export async function decidePendingChangeAsync(
       occurredAt: now,
       payload: { pendingChangeId: id, kind: row.kind, action: row.action, requestedBy: row.requested_by, applied },
     });
-    return getPendingChangeAsync(tx, id);
+    const view = await getPendingChangeAsync(tx, id);
+    return enrolmentHolder.current ? { ...view, enrolment: enrolmentHolder.current } : view;
   });
 }
 
@@ -296,6 +311,7 @@ async function applyPendingChangeAsync(
   payload: Record<string, unknown>,
   actor: Actor,
   keyMemo: { current?: Record<string, unknown> },
+  enrolmentHolder: { current?: { token: string; userId: string; purpose: "invite" | "reset"; expiresAt: string } } = {},
 ): Promise<Record<string, unknown>> {
   const kind = row.kind as PendingKind;
   const action = row.action;
@@ -303,20 +319,25 @@ async function applyPendingChangeAsync(
   // tx-backed view so they join the decide transaction (see storeForTx).
   const txApp: AppContext = { ...app, store: storeForTx(tx, app.store.eventKeys) };
   if (kind === "account" && action === "account/create") {
+    // F11: the account is created with an unusable random password; the
+    // person enrols through a single-use link and sets their own.
     const user = await createUserAsync(
       txApp,
       {
         email: String(payload["email"]),
         displayName: String(payload["displayName"]),
         roles: (payload["roles"] as Role[]) ?? [],
-        password: "",
-        passwordHash: String(payload["passwordHash"]),
+        password: randomToken(32),
         passwordChangeRequired: true,
         authSource: (payload["authSource"] as "local" | "oidc") ?? "local",
       },
       actor,
     );
-    return { userId: user.id, email: user.email };
+    if (!enrolmentHolder.current) {
+      const issued = await issueEnrolmentTokenTx(tx, user.id, "invite", app.clock.now());
+      enrolmentHolder.current = { token: issued.token, userId: user.id, purpose: "invite", expiresAt: issued.expiresAt };
+    }
+    return { userId: user.id, email: user.email, enrolmentIssued: true };
   }
   if (kind === "account" && action === "account/update") {
     const userId = String(payload["userId"]);
@@ -329,10 +350,15 @@ async function applyPendingChangeAsync(
     return { userId, from: { roles: before?.roles ?? [], status: before?.status ?? null }, to: { roles: after.roles, status: after.status } };
   }
   if (kind === "account" && action === "account/password") {
+    // F11: an admin reset never installs an admin-chosen credential; it
+    // issues a single-use enrolment (reset) link for the person.
     const userId = String(payload["userId"]);
     if (!(await tx.get("SELECT 1 FROM users WHERE id = ?", userId))) throw notFound("User");
-    await setPasswordHashTx(tx, app.store.eventKeys, userId, String(payload["passwordHash"]), actor, nowIso(app));
-    return { userId };
+    if (!enrolmentHolder.current) {
+      const issued = await issueEnrolmentTokenTx(tx, userId, "reset", app.clock.now());
+      enrolmentHolder.current = { token: issued.token, userId, purpose: "reset", expiresAt: issued.expiresAt };
+    }
+    return { userId, enrolmentIssued: true };
   }
   if (kind === "account" && action === "account/oidc_link") {
     await linkOidcAccountAsync(txApp, String(payload["userId"]), String(payload["issuer"]), String(payload["subject"]), (payload["email"] as string) ?? null, actor);

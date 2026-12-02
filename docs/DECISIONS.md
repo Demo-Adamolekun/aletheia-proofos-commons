@@ -1891,3 +1891,114 @@ root-signed checksums.
   root exists. With `--test-root` it signs with a generated test root
   and labels every artefact TEST-ONLY.
 
+
+## ADR 045: Step-up is never weaker than sign-in; distributed rate limiting (v23 Phase 5, F10, 2026-12-01)
+
+- **Step-up requires the strongest enrolled factor.** `performStepUpAsync`
+  now computes the factors sign-in would require for the account and
+  demands all of them: TOTP enrolled → password AND a current TOTP code
+  (password alone is rejected with `STEP_UP_MFA_REQUIRED`); passkey-only
+  → a WebAuthn assertion for the `step_up` purpose. Pre-fix, a password
+  alone always succeeded, so step-up was weaker than sign-in for every
+  MFA user.
+- **Failures are first-class.** A failed step-up (bad password, bad or
+  replayed code, bad assertion) increments the distributed `stepup:user`
+  counter, increments the account's sign-in lockout counter (locking at
+  `loginMaxFailures` for `loginLockMinutes`), and writes
+  `stepup.failed` (plus `stepup.lockout` / `stepup.locked` /
+  `stepup.throttled` / `stepup.succeeded`) to the security log. Pre-fix,
+  failed step-ups were invisible to both.
+- **The Postgres-backed rate limiter now exists.** The prompt cited
+  `src/server/http/pg-rate-limit.ts`; it did not exist — limiting was
+  per-process memory. The module now exists and stores counters in the
+  `rate_limit_counters` table (created by migration 007; one row per
+  composite scope+key) inside store transactions, so every process
+  sharing the database shares the limits. Scopes are separate per
+  surface and key kind — `login:ip` (30), `login:account` (20),
+  `stepup:user` (10), `totp:user` (20), `reset:ip` (20), `reset:email`
+  (5) per 10 minutes — so one session's step-up failures can never
+  consume the sign-in budget (per-user throttling). Covering sign-in,
+  step-up, TOTP verification and password reset. ON by default;
+  production refuses to start with it disabled
+  (`ALETHEIA_RATE_LIMIT=off` is a production-gate violation).
+- **Approvals record how the approver authenticated.** Approval and
+  redaction-review records carry `authMethods` (session methods, plus
+  `webauthn` when the decision carries an assertion — ADR 047). A new
+  optional policy rule field, `approverMfaRequired`, lets a policy
+  require a second factor for approvals to count: the gate (JS and the
+  Python mirror) returns `APPROVAL_MFA_REQUIRED` for a password-only
+  approval under such a rule. The field is optional in policy
+  validation; existing policies are unchanged.
+
+## ADR 046: Nobody is ever given another person's credential (v23 Phase 5, F11, 2026-12-01)
+
+- **Enrolment links replace admin-chosen passwords.** Pending changes of
+  kind `account/create` and `account/password` no longer carry a
+  password or hash in any form: `requestPendingChangeAsync` rejects any
+  payload containing `password`/`passwordHash`
+  (`CREDENTIAL_IN_PENDING_CHANGE`). Applying a create mints the account
+  with an unusable random password and issues a single-use enrolment
+  token (SHA-256 stored, 7-day invite / 60-minute reset TTL); applying a
+  password change issues a reset enrolment token only. The token is
+  returned ONLY in the deciding administrator's response — never in the
+  pending-change record, its summary, or the audit event — and the
+  person sets their own password (or registers a passkey) through
+  `POST /api/auth/enrol`, which records `user.enrolment_completed` with
+  the person as actor. The admin UI and the admin routes were updated
+  to match (no password fields remain).
+- **CLI is behind the same wall.** `aletheia users add` no longer takes
+  or prints a password: it creates the account unusable and prints a
+  single-use enrolment link once. After bootstrap (users exist), the
+  CLI refuses `users add` and `keys rotate|revoke` in production unless
+  `--break-glass` is passed; break-glass prints a stderr banner and
+  writes a signed `cli.break_glass` system-chain event anchored in the
+  Phase 2 transparency log.
+- **TOTP secrets are envelope-only.** The envelope path that existed
+  when a KEK was configured is now the ONLY path: with no configured
+  KEK the store uses a process-ephemeral KEK (development/test only) —
+  plaintext is never written. Legacy plaintext rows are migrated on
+  first load and by `migrateLegacyTotpSecretsAsync` (plaintext column
+  cleared, envelope written). Production refuses to start without an
+  explicit KEK. The README's stale claim that TOTP secrets are stored
+  unencrypted is corrected in this change-set.
+
+## ADR 047: Every "yes" carries the approver's own assertion (v23 Phase 5, F12, 2026-12-01)
+
+- **Attestation verification completed per WebAuthn Level 3 §8** for the
+  formats this server accepts: `none` (§8.7), `packed` self and x5c
+  (§8.2, including the §8.2.1 certificate requirements, chain linkage
+  and validity windows), `fido-u2f` (§8.6), `apple` (§8.8) and
+  `android-key` (§8.4). `tpm` and `android-safetynet` are explicitly
+  refused as unsupported rather than silently accepted. Registration
+  stores the attestation format/type on the credential row and writes a
+  signed `webauthn.credential_registered` system-chain event (payload
+  includes the credential public key JWK) in the same transaction —
+  registration is a logged, anchored event, and the event is the ONLY
+  credential trust source the offline verifiers use.
+- **Decision assertions.** Each approval, rejection and redaction review
+  may carry the reviewer's WebAuthn assertion whose challenge is the
+  decision digest: base64url(SHA-256 of the canonical
+  `aletheia.decision-assertion/v1` object binding kind, action id,
+  revision, payload hash, decision and reviewer id). Anyone can
+  recompute the digest from the record's own fields. An assertion is
+  REQUIRED when the reviewer has a registered credential, or when
+  `ALETHEIA_REQUIRE_APPROVER_ASSERTIONS` is set; a present assertion is
+  always verified server-side before the record is written.
+- **Both verifiers check assertions offline, same change-set.** Core
+  (JS) and Python (stdlib-only, including a pure-Python P-256 verify)
+  gained the `approval.assertions` check: credentials are derived only
+  from the package's signed registration events; assertions are required
+  when any registration event is present, and always verified when
+  present. (Requiring them under the strict profile as well was
+  considered and dropped: it broke the Phase 4 strict contract for
+  pre-assertion v1/v2 packages.) Done criterion, tested in
+  `tests/integration/phase5-f10-f11-f12.test.ts`: an approval inserted
+  without the approver's assertion fails BOTH verifiers with
+  `APPROVAL_ASSERTION_MISSING`; the same records with valid assertions
+  pass the assertion check in both. The field is specified as an
+  addendum in `docs/EVIDENCE_FORMAT.md` (the frozen v3 spec is not
+  edited).
+- **Honest limit.** All tests use software P-256 keys. No hardware
+  authenticator exists in this environment; a real-hardware passkey
+  pass remains an OWNER human step and is not claimed here.
+

@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, createCipheriv } from "node:crypto";
-import { startTestEnv } from "../helpers/harness.js";
+import { startTestEnv, testDb } from "../helpers/harness.js";
 import { AppError, newId } from "../../src/server/util.js";
 import { loadConfig } from "../../src/server/config.js";
 import { TemplateAdvisor } from "../../src/server/advisor/template-advisor.js";
@@ -55,7 +55,7 @@ test("contents envelope: CONTENT_NOT_FOUND, round-trip, null when absent, tamper
     // trusted. (contents is append-only, so the mismatched row is inserted
     // with a hash of a different body, never updated into place.)
     const tamperedHash = sha256Hex("a different body");
-    app.db.run("INSERT INTO contents (sha256, body, created_at) VALUES (?, ?, ?)", tamperedHash, body, now);
+    testDb(app).run("INSERT INTO contents (sha256, body, created_at) VALUES (?, ?, ?)", tamperedHash, body, now);
     assert.equal((await getContentAsync(app.store, tamperedHash))?.intact, false);
   } finally {
     await env.close();
@@ -199,7 +199,7 @@ test("listConsents statuses: expired, not_yet_valid, revoked, tampered integrity
     };
     const sealed2 = sealRecord(c2);
     const tamperedJson = JSON.stringify({ ...JSON.parse(sealed2.json), subjectName: "Mallory Tamper" });
-    app.db.run("INSERT INTO consents (id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?)", c2.id, matterId, tamperedJson, sealed2.hash, now.toISOString());
+    testDb(app).run("INSERT INTO consents (id, matter_id, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?)", c2.id, matterId, tamperedJson, sealed2.hash, now.toISOString());
     const listed = (await listConsentsAsync(app, matterId)).find((c) => c.id === c2.id);
     assert.equal(listed?.integrityVerified, false);
     assert.equal(listed?.subjectName, "Mallory Tamper");
@@ -251,13 +251,13 @@ test("reviseAction rejects a stale revision; applyRedactionsToAction validates f
     const ghostId = newId("act");
     const ghostNow = env.clock.now().toISOString();
     try {
-      app.db.raw.exec("PRAGMA foreign_keys = OFF");
-      app.db.run(
+      testDb(app).raw.exec("PRAGMA foreign_keys = OFF");
+      testDb(app).run(
         "INSERT INTO actions (id, matter_id, action_type, title, status, revision, payload_hash, recipient_json, proposed_by, created_at, updated_at) VALUES (?, ?, 'send_client_notice', 'Ghost letter', 'draft', 1, ?, ?, ?, ?, ?)",
         ghostId, matterId, "f".repeat(64), JSON.stringify({ kind: "client", name: "Jordan Example", address: "jordan@example.invalid" }), env.users.caseworker.id, ghostNow, ghostNow,
       );
     } finally {
-      app.db.raw.exec("PRAGMA foreign_keys = ON");
+      testDb(app).raw.exec("PRAGMA foreign_keys = ON");
     }
     await assert.rejects(() => applyRedactionsToActionAsync(app, ghostId, { fingerprints: [fp], expectedRevision: 1 }, actor), (e: unknown) => e instanceof AppError && e.status === 404);
   } finally {
@@ -299,15 +299,22 @@ test("loadConfig rejects out-of-range integers and non-boolean booleans", () => 
 // TOTP store: plaintext legacy, envelope, and fail-closed branches
 // ---------------------------------------------------------------------------
 
-test("totp store: plaintext legacy round-trip; envelope round-trip with a KEK", async () => {
+test("totp store: envelope-only round-trip (F11: no plaintext path, even without a configured KEK); envelope round-trip with a KEK", async () => {
   const env = await startTestEnv();
   try {
     const app = env.app.context;
     const userId = env.users.caseworker.id;
     assert.equal(await loadTotpSecretAsync(app, userId), null);
-    assert.deepEqual(await storeTotpSecretAsync(app, userId, "JBSWY3DPEHPK3PXP", env.clock.now().toISOString()), { encrypted: false });
-    const legacy = await loadTotpSecretAsync(app, userId);
-    assert.deepEqual(legacy, { secret: "JBSWY3DPEHPK3PXP", enabled: false, encrypted: false, legacy: true, ownerBound: false });
+    // F11: with no configured KEK the store uses a process-ephemeral KEK —
+    // the secret is STILL envelope-encrypted, never plaintext.
+    assert.deepEqual(await storeTotpSecretAsync(app, userId, "JBSWY3DPEHPK3PXP", env.clock.now().toISOString()), { encrypted: true });
+    const loaded = await loadTotpSecretAsync(app, userId);
+    assert.equal(loaded?.secret, "JBSWY3DPEHPK3PXP");
+    assert.equal(loaded?.encrypted, true);
+    assert.equal(loaded?.legacy, false);
+    const row = testDb(app).get<{ secret: string; secret_envelope: string | null }>("SELECT secret, secret_envelope FROM user_totp WHERE user_id = ?", userId);
+    assert.equal(row?.secret, "", "plaintext column is never written");
+    assert.ok(row?.secret_envelope, "envelope column carries the secret");
   } finally {
     await env.close();
   }
@@ -324,19 +331,19 @@ test("totp store: plaintext legacy round-trip; envelope round-trip with a KEK", 
     await assert.rejects(() => loadTotpSecretAsync(wrongKekApp, userId), (e: unknown) => e instanceof AppError && e.status === 503 && e.code === "TOTP_UNAVAILABLE");
     const noKekApp = { ...app, config: { ...app.config, totpKekBase64: null } } as typeof app;
     await assert.rejects(() => loadTotpSecretAsync(noKekApp, userId), (e: unknown) => e instanceof AppError && e.status === 503 && e.code === "TOTP_UNAVAILABLE");
-    app.db.run("UPDATE user_totp SET secret_envelope = 'not-json' WHERE user_id = ?", userId);
+    testDb(app).run("UPDATE user_totp SET secret_envelope = 'not-json' WHERE user_id = ?", userId);
     await assert.rejects(() => loadTotpSecretAsync(app, userId), (e: unknown) => e instanceof AppError && e.status === 503 && e.code === "TOTP_UNAVAILABLE");
   } finally {
     await env2.close();
   }
 });
 
-test("totp store: empty secret row is unreadable; pre-envelope DB falls back to the plaintext column", async () => {
+test("totp store: empty secret row is unreadable; a legacy plaintext row is migrated on load (F11)", async () => {
   const env = await startTestEnv();
   try {
     const app = env.app.context;
     const userId = env.users.caseworker.id;
-    app.db.run("INSERT INTO user_totp (user_id, secret, secret_envelope, enabled, created_at, verified_at) VALUES (?, '', NULL, 0, ?, NULL)", userId, env.clock.now().toISOString());
+    testDb(app).run("INSERT INTO user_totp (user_id, secret, secret_envelope, enabled, created_at, verified_at) VALUES (?, '', NULL, 0, ?, NULL)", userId, env.clock.now().toISOString());
     await assert.rejects(() => loadTotpSecretAsync(app, userId), (e: unknown) => e instanceof AppError && e.status === 503 && e.code === "TOTP_UNAVAILABLE");
   } finally {
     await env.close();
@@ -345,11 +352,14 @@ test("totp store: empty secret row is unreadable; pre-envelope DB falls back to 
   try {
     const app = env2.app.context;
     const userId = env2.users.caseworker.id;
-    await storeTotpSecretAsync(app, userId, "JBSWY3DPEHPK3PXP", env2.clock.now().toISOString());
-    // Simulate a pre-migration-006 database: the envelope column is gone, so
-    // readRow's first query throws and the fallback query runs.
-    app.db.run("ALTER TABLE user_totp DROP COLUMN secret_envelope");
-    assert.deepEqual(await loadTotpSecretAsync(app, userId), { secret: "JBSWY3DPEHPK3PXP", enabled: false, encrypted: false, legacy: true, ownerBound: false });
+    // Simulate a pre-F11 database row: plaintext secret, no envelope.
+    testDb(app).run("INSERT INTO user_totp (user_id, secret, secret_envelope, enabled, created_at, verified_at) VALUES (?, 'JBSWY3DPEHPK3PXP', NULL, 0, ?, NULL)", userId, env2.clock.now().toISOString());
+    const loaded = await loadTotpSecretAsync(app, userId);
+    assert.equal(loaded?.secret, "JBSWY3DPEHPK3PXP", "the legacy secret still loads");
+    // F11: loading a legacy row migrates it — plaintext cleared, envelope written.
+    const row = testDb(app).get<{ secret: string; secret_envelope: string | null }>("SELECT secret, secret_envelope FROM user_totp WHERE user_id = ?", userId);
+    assert.equal(row?.secret, "", "plaintext column cleared by migration on load");
+    assert.ok(row?.secret_envelope, "envelope written by migration on load");
   } finally {
     await env2.close();
   }

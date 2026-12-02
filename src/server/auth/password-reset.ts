@@ -25,6 +25,7 @@ import { setPasswordHashTx } from "./users.js";
 import { hashPassword } from "../crypto/passwords.js";
 import { badRequest, newId, randomToken } from "../util.js";
 import { securityLogAsync } from "./security-log.js";
+import { rateLimitBlockedAsync, rateLimitHitAsync } from "../http/pg-rate-limit.js";
 import { passwordResetMail, type Mailer } from "../mail/mailer.js";
 
 export const RESET_TOKEN_TTL_MINUTES = 60;
@@ -82,6 +83,14 @@ async function findUserAsync(app: AppContext, email: string): Promise<UserRow | 
 export async function requestPasswordResetAsync(app: AppContext, emailInput: string, deps: PasswordResetDeps, ip: string): Promise<{ ok: true }> {
   const email = emailInput.trim().toLowerCase();
   const now = app.clock.now();
+  // F10: distributed limiter scopes for password reset (per-IP, per-email),
+  // in addition to the per-process counter below.
+  if ((await rateLimitBlockedAsync(app, "reset:ip", ip)) || (await rateLimitBlockedAsync(app, "reset:email", email))) {
+    await securityLogAsync(app, "password_reset.rate_limited", null, ip, { scope: "distributed" });
+    return { ok: true };
+  }
+  await rateLimitHitAsync(app, "reset:ip", ip, now.getTime());
+  await rateLimitHitAsync(app, "reset:email", email, now.getTime());
   const counts = requestCountsAsync(app);
   const entry = counts.get(email);
   if (entry && entry.resetAt > now.getTime() && entry.count >= MAX_REQUESTS_PER_HOUR) {

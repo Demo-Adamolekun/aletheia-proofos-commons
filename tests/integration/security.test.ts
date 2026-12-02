@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PASSWORD, startTestEnv } from "../helpers/harness.js";
+import { PASSWORD, startTestEnv, testDb } from "../helpers/harness.js";
 
 test("security headers are present on API and static responses", async () => {
   const env = await startTestEnv();
@@ -79,7 +79,7 @@ test("wrong passwords lock the account; the error never reveals whether an accou
     assert.equal(locked.status, 401, "correct password refused while locked");
     env.clock.advanceSeconds(15 * 60 + 1);
     assert.equal((await c.login(env.users.reviewer1.email, PASSWORD)).status, 200);
-    const log = env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM security_log WHERE kind = 'login.lockout'");
+    const log = testDb(env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM security_log WHERE kind = 'login.lockout'");
     assert.equal(log?.n, 1);
   } finally {
     await env.close();
@@ -124,7 +124,7 @@ test("role boundaries: each role is refused routes outside its permissions", asy
       ["auditor", "POST", "/api/matters", { title: "t", category: "other", clientName: "c", description: "d" }],
       ["auditor", "GET", "/api/admin/users", undefined],
       ["admin", "POST", "/api/matters", { title: "t", category: "other", clientName: "c", description: "d" }],
-      ["reviewer1", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["admin"], password: PASSWORD }],
+      ["reviewer1", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["admin"] }],
     ];
     for (const [who, method, path, body] of cases) {
       const c = await env.as(who);
@@ -144,7 +144,7 @@ test("administrators cannot lock themselves out or escalate through the API body
     const admin = await env.as("admin");
     assert.equal((await admin.patch(`/api/admin/users/${env.users.admin.id}`, { roles: ["auditor"] })).status, 403);
     assert.equal((await admin.patch(`/api/admin/users/${env.users.admin.id}`, { status: "disabled" })).status, 403);
-    const weird = await admin.post("/api/admin/users", { email: "y@test.invalid", displayName: "y", roles: ["superuser"], password: PASSWORD });
+    const weird = await admin.post("/api/admin/users", { email: "y@test.invalid", displayName: "y", roles: ["superuser"] });
     assert.equal(weird.status, 400);
   } finally {
     await env.close();
@@ -170,7 +170,7 @@ test("internal errors do not leak stack traces or SQL", async () => {
   const env = await startTestEnv();
   try {
     const c = await env.as("caseworker");
-    env.app.context.db.exec("DROP TABLE recommendations"); // force an unexpected failure
+    testDb(env.app.context).exec("DROP TABLE recommendations"); // force an unexpected failure
     const m = await c.post("/api/matters", { title: "t", category: "other", clientName: "c", description: "d" });
     const res = await c.post(`/api/matters/${m.body.matter.id}/recommendations/generate`, { advisor: "template" });
     assert.equal(res.status, 500);

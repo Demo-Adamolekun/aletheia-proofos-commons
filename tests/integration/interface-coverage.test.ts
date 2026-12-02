@@ -5,7 +5,7 @@
 // route templates are normalized so `${x.id}` and `:param` both become `:p`.
 //
 // Documented exceptions (route has no UI entry point, by design or as
-// recorded remaining work — see docs/V20_FINAL_REPORT.md / KNOWN_LIMITATIONS):
+// recorded remaining work — see docs/archive/V20_FINAL_REPORT.md / KNOWN_LIMITATIONS):
 //   * GET /api/health — ops-only endpoint; no UI by design.
 //   * GET /api/auth/oidc/callback — the identity provider redirects the
 //     browser here after sign-in; it is not an XHR call the UI can make.
@@ -20,11 +20,14 @@
 //     retention tab covers policy + holds. A future purge UI would use it.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
-//   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
-//     single-use enrolment link target: the person arrives from an
-//     out-of-band link issued at provisioning, not from a UI page. A
-//     dedicated enrol landing page in the client is recorded
-//     remaining work.
+//   * POST /api/auth/enrol (v23 Phase 5, F11) — the single-use enrolment
+//     link target: the person arrives from an out-of-band link issued by
+//     the two-administrator flow, not from a UI page. A dedicated enrol
+//     landing page in the client is recorded remaining work.
+//   * POST /api/actions/:actionId/decision-challenge (v23 Phase 5, F12) —
+//     passkey decision-assertion helper: the server flow is complete and
+//     tested; wiring passkey approval into the web client's approve
+//     buttons is recorded remaining work.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -106,6 +109,7 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
   "POST /api/auth/enrol",
+  "POST /api/actions/:p/decision-challenge",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
