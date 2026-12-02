@@ -25,7 +25,7 @@ agent's to record.
   with nothing created when no key source is present; key values never
   enter the record, the repo, or logs. Accounts are issued through
   single-use enrolment tokens (`enrolment_tokens`, migrations 010 /
-  pg 012) redeemed at `POST /api/auth/enrol`. Ported from the Phase 7
+  pg 013) redeemed at `POST /api/auth/enrol`. Ported from the Phase 7
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 

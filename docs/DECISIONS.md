@@ -1568,7 +1568,7 @@ first user) runs with the real advisor.
   provisioning record, the repository, provisioning output, or logs;
   the record states the advisor and the key-source KIND only.
 - Accounts are issued only through single-use enrolment tokens
-  (`enrolment_tokens`, migration 010 / pg 012; only the token's SHA-256
+  (`enrolment_tokens`, migration 010 / pg 013; only the token's SHA-256
   is stored), redeemed at `POST /api/auth/enrol` or the link the CLI
   prints once; the account is created with an unusable random password
   and the person sets their own.
