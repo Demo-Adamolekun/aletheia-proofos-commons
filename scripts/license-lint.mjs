@@ -43,6 +43,8 @@ const TAGGED_FILES = [
   "core/canonical.js",
   "core/cms.js",
   "core/gate-decision.js",
+  "core/shadow-review.js",
+  "src/server/domain/shadow-review.ts",
   "core/merkle-log.js",
   "core/policy.js",
   "core/redaction-scan.js",

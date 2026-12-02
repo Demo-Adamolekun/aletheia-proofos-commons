@@ -83,6 +83,12 @@ export interface AppConfig {
   /** WebAuthn relying-party id and expected origin. Null origin skips the origin check. */
   readonly webauthnRpId: string;
   readonly webauthnOrigin: string | null;
+  // --- RFC-016 Pre-Execution Shadow Review (Tier 2 feature flag) ----------
+  /** Feature flag for the RFC-016 shadow review prototype, following the
+   *  RFC's own rollout: "off" (default; no shadow review), "warn" (passes
+   *  are recorded, escalations warn but do not block Commit), "block"
+   *  (an open escalation blocks Commit, enforced by the gate). */
+  readonly shadowReviewMode: "off" | "warn" | "block";
 }
 
 function int(env: NodeJS.ProcessEnv, name: string, fallback: number, min: number, max: number): number {
@@ -223,6 +229,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     totpKekFile: str(env, "ALETHEIA_TOTP_KEK_FILE"),
     postgresUrl: str(env, "ALETHEIA_POSTGRES_URL"),
     metricsEnabled: bool(env, "ALETHEIA_METRICS_ENABLED", true),
+    shadowReviewMode: (() => {
+      const raw = env["ALETHEIA_SHADOW_REVIEW_MODE"] ?? "off";
+      if (raw !== "off" && raw !== "warn" && raw !== "block") throw new Error("ALETHEIA_SHADOW_REVIEW_MODE must be off, warn or block");
+      return raw;
+    })(),
     ...overrides,
   };
   if (config.transport === "webhook" && !config.webhookUrl) throw new Error("ALETHEIA_WEBHOOK_URL is required for the webhook transport");
