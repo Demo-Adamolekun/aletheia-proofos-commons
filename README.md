@@ -22,7 +22,7 @@ The full evidence is in docs/VERIFICATION.md, and everything this build can't ye
 
 ## What's open, what's not
 
-**Open — and staying open.** This repository is the open layer. The reference implementation and the 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
+**Open — and staying open.** This repository is the open layer. The reference implementation and the 64 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
 
 **Proprietary — deliberately.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology — ChessmanOS — that is not part of this repository and is not open source. Product development there continues in private, alongside the public RFC process.
 
@@ -82,6 +82,10 @@ The features below are the ones an institution evaluating ProofOS usually asks a
 ### Retrieval Snapshot — every recommendation carries its reading list
 
 When the console's adviser — a built-in template, an artificial intelligence (AI) model, or a person entering a recommendation by hand — produces a recommendation, ProofOS now writes down exactly what that adviser was given to read: the material included, the other records on the matter that were considered and left out (each with its reason), and any duplicates that were folded together. The list is sealed with a fingerprint (a hash: a short code that changes if anything in the list changes), and the recommendation carries that fingerprint, so a reviewer can later answer the supervision question "did it even see the letter that contradicts this?" instead of guessing. The snapshot travels inside the signed evidence package, and both independent verifiers — the JavaScript one and the Python one — recompute the fingerprint and check that every item the list names is actually in the package. The snapshot decides nothing and approves nothing: it is evidence about the advice, never a substitute for the release gate.
+
+### Resolution Paths — advice that shows its alternatives, and the smallest safe test for each
+
+A single recommendation hides the options that were not taken. Under the extended advisor contract, an advisory run can now also record candidate Resolution Paths: for each option, what would have to be true for it to be right; the smallest lawful test — the least invasive step, allowed under the matter's consent and the actor's role, that would confirm or disprove it; what the step risks and whether it can be undone; what it is expected to change; and the case against it. Every path set is framed against the run's Retrieval Snapshot, so the reading list comes first. A supervisor can then record a Path Selection — one of the paths, none of them, or their own — as an attributable human record that, by itself, changes nothing: acting on it still goes through the same approvals and the same release gate as any other work. The built-in template advisor already produces a path set with every recommendation, and it is honest about its limits: its one path's test is the staff review that decides whether its standard step fits the matter at all.
 
 ## Try it yourself — live demo or reproducible local demo
 

@@ -25,6 +25,12 @@
 //     read-only supervision reads served by the API in this build; console
 //     rendering of the reading list beside each recommendation is recorded
 //     rollout work in the RFC, as with the retention read above.
+//   * GET /api/matters/:matterId/recommendations/:recommendationId/path-set,
+//     GET /api/matters/:matterId/path-sets/:pathSetId and
+//     POST /api/matters/:matterId/path-sets/:pathSetId/selection — RFC-068
+//     resolution paths: the same position as the snapshot reads; console
+//     rendering of path sets and selection capture is rollout step 2 in
+//     the RFC, and the API is the supervision surface in this build.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -107,6 +113,9 @@ const EXCEPTIONS = new Set([
   "GET /api/admin/pending-changes/:p",
   "GET /api/matters/:p/recommendations/:p/snapshot",
   "GET /api/snapshots/:p",
+  "GET /api/matters/:p/recommendations/:p/path-set",
+  "GET /api/matters/:p/path-sets/:p",
+  "POST /api/matters/:p/path-sets/:p/selection",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
