@@ -48,6 +48,7 @@ export interface EvidencePackage {
 export const RECORD_COLLECTIONS = [
   "matterCreation",
   "recommendations",
+  "retrievalSnapshots",
   "actionRevisions",
   "approvals",
   "approvalRevocations",
@@ -74,6 +75,7 @@ function itemId(collection: string, item: Record<string, unknown>): string {
   if (collection === "events") return String(item["eventId"]);
   const field = ENVELOPE_ID_FIELD[collection];
   if (field) return String((item["payload"] as Record<string, unknown>)[field]);
+  if (collection === "retrievalSnapshots") return String(item["snapshotId"]);
   if (collection === "policyVersions") return `${String(item["policyId"])}@${String(item["version"])}`;
   if (collection === "actionRevisions") return `${String(item["actionId"])}#${String(item["revision"])}`;
   return String(item["id"]);
@@ -93,6 +95,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
     const records: Record<string, unknown[]> = {
       matterCreation: creation ? [creation.payload["record"]] : [],
       recommendations: parse(await tx.all("SELECT record_json FROM recommendations WHERE matter_id = ? ORDER BY created_at, rowid", matterId)),
+      retrievalSnapshots: parse(await tx.all("SELECT record_json FROM retrieval_snapshots WHERE matter_id = ? ORDER BY created_at, rowid", matterId)),
       actionRevisions: parse(
         await tx.all("SELECT r.record_json FROM action_revisions r JOIN actions a ON a.id = r.action_id WHERE a.matter_id = ? ORDER BY r.action_id, r.revision", matterId),
       ),

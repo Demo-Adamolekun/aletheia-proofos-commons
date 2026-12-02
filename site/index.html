@@ -63,9 +63,17 @@
 
   <section id="open-core">
     <h2>What&rsquo;s open, what&rsquo;s not</h2>
-    <p><strong>Open &mdash; and staying open.</strong> Aletheia ProofOS Commons is the open layer: the reference implementation and the 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.</p>
+    <p><strong>Open &mdash; and staying open.</strong> Aletheia ProofOS Commons is the open layer: the reference implementation and the 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.</p>
     <p><strong>Proprietary &mdash; deliberately.</strong> Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, <strong>Aletheia ProofOS AgentCounselor</strong>, on proprietary technology &mdash; ChessmanOS &mdash; that is not part of the open release and is not open source. Product development there continues in private, alongside the public RFC process.</p>
     <p><strong>How the boundary is run.</strong> New designs are staged privately first and published selectively, on our schedule. Invention disclosures for the proprietary work are documented in a dated internal register. What is public is what we have chosen to make a standard; what compounds as product value stays private. The commercial layer is how the open work sustains itself beyond grant funding.</p>
+  </section>
+
+  <section id="showcase">
+    <h2>Feature showcase</h2>
+    <p>The features below are the ones an institution evaluating ProofOS usually asks about first. Each entry describes something the software does today, in the build you can run from the public repository.</p>
+
+    <h3>Retrieval Snapshot — every recommendation carries its reading list</h3>
+    <p>When the console&rsquo;s adviser — a built-in template, an artificial intelligence (AI) model, or a person entering a recommendation by hand — produces a recommendation, ProofOS now writes down exactly what that adviser was given to read: the material included, the other records on the matter that were considered and left out (each with its reason), and any duplicates that were folded together. The list is sealed with a fingerprint (a hash: a short code that changes if anything in the list changes), and the recommendation carries that fingerprint, so a reviewer can later answer the supervision question &ldquo;did it even see the letter that contradicts this?&rdquo; instead of guessing. The snapshot travels inside the signed evidence package, and both independent verifiers — the JavaScript one and the Python one — recompute the fingerprint and check that every item the list names is actually in the package. The snapshot decides nothing and approves nothing: it is evidence about the advice, never a substitute for the release gate.</p>
   </section>
 
   <section id="evidence">

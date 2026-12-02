@@ -819,6 +819,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011",
       "file": "docs/rfcs/062-rule-template-system.md"
+    },
+    {
+      "id": "RFC-067",
+      "title": "Retrieval Snapshot: The Recorded Inputs of an Advisory Run",
+      "description": "This proposes a Retrieval Snapshot: a persisted, hash-bound record of the exact bounded retrieval set used by an advisory run — included sources, excluded sources with reasons, and a deduplication trace — cited by hash from the recommendation it fed, so a reviewer can establish precisely what the adviser was and was not shown.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — build under the 2026-12-02 build program",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-061, RFC-047, RFC-052, RFC-064, RFC-011",
+      "file": "docs/rfcs/067-retrieval-snapshot.md"
     }
   ],
   "concepts": [

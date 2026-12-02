@@ -190,6 +190,7 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 | RFC-060 | Retention, Legal Hold & Deletion Governance | Tier 1 — build next | RFC-033, RFC-035, RFC-036; baseline signed chain | M1 |
 | RFC-061 | Advisory Memory Pages, Resolvers & Retrieval Snapshots | Tier 2 — prototype behind a feature flag | RFC-047, RFC-052, RFC-057; RFC-011, RFC-046 | M1 |
 | RFC-062 | Rule Template System | Tier 2 — prototype behind a feature flag | RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011 | M1 |
+| RFC-067 | Retrieval Snapshot: The Recorded Inputs of an Advisory Run | Tier 2 — build under the 2026-12-02 build program | RFC-061, RFC-047, RFC-052, RFC-064, RFC-011 | M1 |
 
 ## Amendments from the second ChessmanOS review
 

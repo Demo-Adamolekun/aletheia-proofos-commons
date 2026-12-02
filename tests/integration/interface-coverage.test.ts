@@ -20,6 +20,11 @@
 //     retention tab covers policy + holds. A future purge UI would use it.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
+//   * GET /api/matters/:matterId/recommendations/:recommendationId/snapshot
+//     and GET /api/snapshots/:snapshotId — RFC-067 retrieval snapshots:
+//     read-only supervision reads served by the API in this build; console
+//     rendering of the reading list beside each recommendation is recorded
+//     rollout work in the RFC, as with the retention read above.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -100,6 +105,8 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/consents",
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
+  "GET /api/matters/:p/recommendations/:p/snapshot",
+  "GET /api/snapshots/:p",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
