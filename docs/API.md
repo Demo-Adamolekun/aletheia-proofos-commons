@@ -75,6 +75,8 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | Method | Path | Access |
 |---|---|---|
 | GET | `/api/matters` | `matters.read` |
+| GET | `/api/portfolio` | `matters.read` |
+| GET | `/api/matters/:matterId/readiness` | `matters.read` |
 | POST | `/api/matters` | `matters.create` |
 | GET | `/api/matters/:matterId` | `matters.read` |
 | PATCH | `/api/matters/:matterId` | `matters.update` |
@@ -89,6 +91,17 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | POST | `/api/matters/:matterId/recommendations` | `recommendations.create` |
 | POST | `/api/matters/:matterId/recommendations/generate` | `recommendations.create` |
 | GET | `/api/matters/:matterId/retention` | `evidence.read` |
+
+Two of these are read models, not record stores. `GET /api/portfolio` is the
+cross-matter operations board: for every matter the caller may see it returns
+totals (open/closed matters, actions by status), work queues (awaiting
+submission, approval, redaction review or consent; blocked by never-releasable
+content; records complete) and a per-matter row of counts and ages. It
+computes no composite score. `GET /api/matters/:matterId/readiness` is the
+per-matter proof-readiness checklist: the release gate's record prerequisites
+per action — satisfied or blocking, with who must act — derived from the
+recorded state. Neither endpoint authorizes anything; the release gate
+re-verifies everything at execution.
 
 ## Actions (the release workflow)
 
