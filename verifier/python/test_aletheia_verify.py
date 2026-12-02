@@ -295,5 +295,78 @@ class CmsTsaTests(unittest.TestCase):
             shutil.rmtree(work, ignore_errors=True)
 
 
+class Phase1KeysetTests(unittest.TestCase):
+    """F5 (v23 Phase 1): root-signed keysets and purpose separation, Python mirror."""
+
+    def _root_and_key(self):
+        root_secret = os.urandom(32)
+        root_pk = av.ed25519_public_from_secret(root_secret)
+        work_secret = os.urandom(32)
+        work_pk = av.ed25519_public_from_secret(work_secret)
+        return (root_secret, root_pk), (work_secret, work_pk)
+
+    def _keyset(self, root, work_pk, purpose, issued="2026-12-01T00:00:00.000Z"):
+        root_secret, root_pk = root
+        import base64, hashlib
+        b64u = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        fp = hashlib.sha256(work_pk).hexdigest()
+        entry = {"keyId": "ed25519:" + fp[:32], "publicKey": b64u(work_pk), "fingerprint": fp,
+                 "alg": "Ed25519", "purpose": purpose, "status": "active",
+                 "validFrom": "2026-01-01T00:00:00.000Z", "validUntil": None}
+        root_fp = hashlib.sha256(root_pk).hexdigest()
+        payload = {"schema": av.KEYSET_FORMAT, "format": av.KEYSET_FORMAT, "issuer": "TEST-ONLY",
+                   "issuedAt": issued, "rootPublicKey": b64u(root_pk), "entries": [entry]}
+        root_key_id = "ed25519:" + root_fp[:32]
+        msg = (av.PURPOSE_DOMAINS["keyset"] + av.canonicalize({"alg": "Ed25519", "keyId": root_key_id, "payload": payload, "purpose": "keyset", "signedAt": issued})).encode()
+        sig = av.ed25519_sign_for_tests(root_secret, msg)
+        stmt = {"format": av.KEYSET_FORMAT, "issuer": "TEST-ONLY", "issuedAt": issued, "rootFingerprint": root_fp,
+                "rootPublicKey": b64u(root_pk), "entries": [entry],
+                "signature": {"alg": "Ed25519", "keyId": root_key_id, "signedAt": issued, "value": b64u(sig), "purpose": "keyset"}}
+        return stmt, entry
+
+    def _env(self, work, payload, signed_at="2026-06-01T00:00:00.000Z"):
+        work_secret, work_pk = work
+        import hashlib
+        key_id = "ed25519:" + hashlib.sha256(work_pk).hexdigest()[:32]
+        msg = (av.SIGNATURE_DOMAIN + av.canonicalize({"alg": "Ed25519", "keyId": key_id, "payload": payload, "signedAt": signed_at})).encode()
+        import base64
+        b64u = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        return {"payload": payload, "signature": {"alg": "Ed25519", "keyId": key_id, "signedAt": signed_at, "value": b64u(av.ed25519_sign_for_tests(work_secret, msg))}}
+
+    def test_root_certified_release_key_verifies(self):
+        root, work = self._root_and_key()
+        stmt, _ = self._keyset(root, work[1], "release")
+        keys, problems = av.load_keyset_statement(stmt, stmt["rootFingerprint"])
+        self.assertEqual(problems, [])
+        ok, reason = av.verify_envelope(self._env(work, {"schema": "aletheia.verification-manifest/v2"}), keys)
+        self.assertTrue(ok, reason)
+
+    def test_uncertified_key_fails(self):
+        root, work = self._root_and_key()
+        stmt, _ = self._keyset(root, work[1], "release")
+        keys, problems = av.load_keyset_statement(stmt, stmt["rootFingerprint"])
+        self.assertEqual(problems, [])
+        other_secret = os.urandom(32)
+        other = (other_secret, av.ed25519_public_from_secret(other_secret))
+        ok, reason = av.verify_envelope(self._env(other, {"schema": "aletheia.verification-manifest/v2"}), keys)
+        self.assertFalse(ok)
+        self.assertEqual(reason, "UNTRUSTED_OR_UNKNOWN_KEY")
+
+    def test_purpose_violation_fails(self):
+        root, work = self._root_and_key()
+        stmt, _ = self._keyset(root, work[1], "checkpoint")
+        keys, problems = av.load_keyset_statement(stmt, stmt["rootFingerprint"])
+        self.assertEqual(problems, [])
+        ok, reason = av.verify_envelope(self._env(work, {"schema": "aletheia.verification-manifest/v2"}), keys)
+        self.assertFalse(ok)
+        self.assertEqual(reason, "KEY_PURPOSE_VIOLATION")
+
+    def test_wrong_root_pin_fails(self):
+        root, work = self._root_and_key()
+        stmt, _ = self._keyset(root, work[1], "release")
+        keys, problems = av.load_keyset_statement(stmt, "00" * 32)
+        self.assertTrue(problems)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

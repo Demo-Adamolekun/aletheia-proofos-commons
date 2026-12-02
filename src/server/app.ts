@@ -210,7 +210,17 @@ function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServic
     throw new Error("refusing file keystore in production (NODE_ENV=production) at app startup: configure KEY_SERVICE_URL, AWS_KMS_KEY_ID, or ALETHEIA_PKCS11_LIBRARY — see docs/KEYS.md");
   }
   const keystore = KeyStore.open(config.keyDir, config.keyPassphrase);
-  if (process.env["NODE_ENV"] === "production") assertSignerAllowedInProduction(new FileKeyStoreSigner(keystore));
+  // Construction-site guard (F4): the file keystore must never be the
+  // operative signer in production. The keystore is opened above for
+  // public-key and verification duties in every configuration; it would
+  // only *sign* when no key-service / AWS KMS / PKCS#11 backend is
+  // configured — the case the startup guard above already refuses, and
+  // the case asserted here so this site stays guarded on its own. (An
+  // unconditional assert at this site refused production startup even
+  // with the key service configured and initialised — CI run #141.)
+  if (process.env["NODE_ENV"] === "production" && signerFromEnv().backend !== "key-service" && !process.env["AWS_KMS_KEY_ID"] && !process.env["ALETHEIA_PKCS11_LIBRARY"]) {
+    assertSignerAllowedInProduction(new FileKeyStoreSigner(keystore));
+  }
   // Matter-event attestation signer (A3 key-service cutover, ADR 009).
   // KEY_SERVICE_URL set: the key service is the signer — no file
   // matter-event key is created or loaded, and nothing is bound to the
