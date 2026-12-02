@@ -20,6 +20,10 @@
 //     retention tab covers policy + holds. A future purge UI would use it.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
+//   * /api/v1/rule-templates… and /api/v1/matters/:matterId/rule-citations
+//     (RFC-062) — the Rule Template Registry ships as an API and
+//     offline-verifier surface in this build; a console page for it is
+//     remaining work (RFC-062 rollout step 2), recorded in the PR body.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -100,6 +104,15 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/consents",
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
+  "POST /api/v1/rule-templates",
+  "GET /api/v1/rule-templates",
+  "POST /api/v1/rule-templates/resolve",
+  "GET /api/v1/rule-templates/:p",
+  "POST /api/v1/rule-templates/:p/activate",
+  "POST /api/v1/rule-templates/:p/retire",
+  "POST /api/v1/rule-templates/:p/reclassify",
+  "GET /api/v1/matters/:p/rule-citations",
+  "POST /api/v1/matters/:p/rule-citations",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
