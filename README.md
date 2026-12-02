@@ -67,6 +67,46 @@ flowchart TD
 
 The diagram shows the implemented 11-state authorization state machine (`src/server/proofspine/authorization.ts`): the happy path runs draft → evidence_pending → evaluation_pending → authorized → executing → executed → released → verified, with denied, failed, revoked, and verified as terminal states and no edge from any unauthorized state to executing or beyond. The five signed Proof Spine records — **ReleaseGateEvaluation, ExportReceipt, ReplayVerification, MatterLedgerRecord, and VerificationManifest** — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); supporting records (approvals, consents, revocations, redaction reviews) are canonical JSON bound into the signed records by hash. The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
 
+## Feature showcase — what is running today
+
+Everything in this section is in the running software on the main branch today — not a roadmap item and not a design document. Each entry says what the feature does, why it matters, and what makes it different. New features are appended here, in this format, as they are merged.
+
+### Proof and verification
+
+**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a row in a database. Aletheia ProofOS instead issues a set of signed records for every matter: the matter's ledger record, the release gate's evaluation, the approval of the exact version that was released, the consent the release rests on, the redaction review, the verification manifest, and the export receipt. Each record is canonical, bound to the others by hash, and signed. Months later, the question "who approved this, on what evidence, under which policy?" is answered by documents that can be checked one by one — not by asking the database to vouch for itself.
+
+**A deterministic release gate.** The decision to release is made by a fixed rule — not by a person clicking "approve", and not by an AI model. The gate checks, in a fixed order, that the required number of *different* approvers approved the exact version, that nobody approved their own work, that approvers completed multi-factor authentication (MFA), that consent is valid, and that the redaction check passed. The same inputs always produce the same decision, and every check leaves its own signed evaluation. An approval of a different version — or a valid approval resting on invalid consent — fails.
+
+**Key Service signing for production releases.** In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface — the standard interface to hardware security modules and protected key stores — not by a key file sitting next to the application. The application's own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed.
+
+**A transparency log with signed checkpoints and independent witnesses.** Every event in a matter is appended to a hash-chained log, and the log's state is published as signed checkpoints (C2SP, an open specification for transparency-log checkpoints) that independent witnesses can co-sign. An operator who quietly rewrote history would have to forge not just the log, but every checkpoint others already hold.
+
+**Replay: the record can be re-derived, not just re-read.** The system can replay a matter's event chain from the beginning and check that it arrives at exactly the final record on file. A chain that has been altered anywhere fails replay. Verification is therefore not "the record looks plausible" but "the record is the only outcome this history produces".
+
+**Evidence packages that prove inclusion without exposing content.** When evidence is exported, the package carries a Merkle tree — a hash structure that can prove a single item belongs to a set without revealing the rest of the set — over its contents, so any single record can be proven to be inside the signed package with a short inclusion proof. Material that was redacted is represented by a salted commitment: a hash that commits to the content without revealing it. A checker can confirm the redacted item existed and was accounted for, without seeing it.
+
+**Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it.
+
+**Two independent verifiers, and a public surface that shows only what it should.** A package can be checked offline by two verifiers written independently — one in JavaScript, one in Python — which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.
+
+### Supervised AI — the Advisory Layer
+
+**SolomonAI: advice that cannot authorize.** The advisory layer — SolomonAI — reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation — an Advisory Layer that may improve, and a Proof Spine that alone authorizes — is the product's central design claim.
+
+**The proof path works with no AI at all.** If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.
+
+### Institutional readiness
+
+**Tenant isolation by construction.** Every request runs inside a tenant boundary: records are bound to their institution, database access is role-separated, and row-level security in PostgreSQL means a query that forgets its tenant filter returns nothing rather than another institution's matters. In production, envelope encryption with a key-encryption key is required, so stored content is encrypted under keys the database alone does not hold.
+
+**Approvals a person can prove were theirs.** Approvals can be bound to WebAuthn assertions — the web standard behind passkeys and security keys — and those assertions are verified offline by both verifiers, as part of the evidence package. "A named person approved this version" becomes a cryptographic fact inside the package, not a line in a server log.
+
+**A pilot instance per institution, provisioned in one command.** Each institution in the pilot programme gets its own instance: separate database, separate keys, separate Key Service, invite-only accounts — created by a single provisioning command with the same three synthetic matters, so evaluations are comparable and no institution's data can touch another's. A pilot is a real deployment shape, run on fictional data.
+
+**The AgentCounselor console.** All of this sits behind a working web console — Santa Barbara Legal Clinic's AgentCounselor Console — where staff do intake, work matters, review, approve, and see release readiness. The proof machinery is not a separate audit tool bolted on afterwards; it is the path the everyday work already travels.
+
+**Honest operational measurement.** In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product's position is that claims are what the evidence is for.
+
 ## What v22 can do
 
 - **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
