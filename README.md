@@ -47,7 +47,7 @@ flowchart TD
     ACT --> DRAFT["draft"]
     DRAFT --> EP["evidence_<br/>pending"]
     EP --> EV["evaluation_<br/>pending"]
-    EV --> GATE["Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy"]
+    EV --> GATE["Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy,<br/>contradictions"]
     GATE -- PERMIT --> AUTH["authorized"]
     GATE -- DENY --> DEN["denied<br/>terminal"]
     AUTH --> EXG["executing"]
@@ -71,9 +71,10 @@ The diagram shows the implemented 11-state authorization state machine (`src/ser
 
 - **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
 - **Signed evidence, verifiable offline.** Evidence format v2 with signed manifests, revocation-list binding, signed matter and system event chains, an RFC 9162-style transparency log, and two independent verifiers (JavaScript and Python) that agree exactly on what passes and what fails.
+- **Contradictions and dissent are records, not conversations.** When two parts of a matter disagree — dates that conflict, a draft that overstates what the file shows, a rule that does not match the one cited — staff can record the contradiction as a signed, hash-chained record. A material contradiction blocks release until a named person disposes of it: resolved, preserved as a dissent, or overridden with the original wording kept word for word and a written reason stating who accepted the risk and why. The same discipline covers working without the advisor: choosing the manual path is itself a signed record that must name the source documents the human work rests on, and a manual path recorded without sources fails the release check. Advice can be disagreed with — but the disagreement, not just the decision, becomes part of the evidence.
 - **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
 - **A working demo, on synthetic data only.** Try the hosted console: [Live demo — try the console](https://aletheia-proofos-commons.replit.app). Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026` (synthetic data only). A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
-- **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
+- **89 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
 
 ## Try it yourself — live demo or reproducible local demo
 
@@ -169,7 +170,7 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 
 ## Founding pilot partners — an invitation
 
-We are looking for **three founding pilot partners** — small legal-aid, nonprofit, or public-interest organisations that make consequential decisions and want to be able to prove them.
+We are looking for **three founding pilot partners** — organisations that make consequential decisions and want to be able to prove them. Legal-aid and public-interest organisations are the ideal first partners, and the welcome is wider: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, and other regulated institutions are all invited to evaluate.
 
 A pilot means: evaluating the software on **synthetic data only**, with your own staff walking the demo scenarios, and telling us honestly where the model breaks. In practice, that looks like this: your staff can start with the [hosted demo](https://aletheia-proofos-commons.replit.app) (sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`) and can also run the demo on a machine you control; they work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail. It does not mean putting real client records in the system, and it does not mean a production deployment. What you get is early access to the evaluation, direct input into what gets built next, and public acknowledgement only if you want it.
 

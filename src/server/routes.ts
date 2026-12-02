@@ -24,6 +24,9 @@ import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
+import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
+import { listDissentOverridesAsync, recordDissentOverrideAsync } from "./domain/dissent-overrides.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -113,6 +116,9 @@ async function matterDetail(app: AppContext, matterId: string) {
     actions: await listActionsAsync(app.store, matterId),
     recommendations: await listRecommendationsAsync(app, matterId),
     consents: await listConsentsAsync(app, matterId),
+    contradictions: await listContradictionsAsync(app.store, matterId),
+    manualPathSelections: await listManualPathSelectionsAsync(app.store, matterId),
+    dissentOverrides: await listDissentOverridesAsync(app.store, matterId),
   };
 }
 
@@ -697,6 +703,82 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { recommendation: await recordHumanRecommendationAsync(ctx.app, String(ctx.params["matterId"]), body, actor(ctx.user)) } };
+    },
+  });
+
+  // ---------------------------------------------------------------- proof objects (WP1: A1/A2/A3)
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/contradictions",
+    access: "contradictions.raise",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const body = parse(
+        v.object(
+          {
+            actionId: v.nullable(v.string({ min: 1, max: 100 })),
+            kind: v.oneOf(CONTRADICTION_KINDS),
+            materiality: v.oneOf(["material", "minor"] as const),
+            statement: v.string({ min: 1, max: 5000 }),
+            references: v.array(v.object({ kind: v.string({ min: 1, max: 100 }), id: v.string({ min: 1, max: 200 }) }), { max: 20 }),
+          },
+          ["actionId", "references"],
+        ),
+        ctx.body,
+      );
+      return { status: 201, body: { contradiction: await raiseContradictionAsync(ctx.app, String(ctx.params["matterId"]), body, ctx.user) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/contradictions/:contradictionId/dispose",
+    access: "contradictions.dispose",
+    handler: async (ctx: Ctx) => {
+      const row = await ctx.app.store.get<{ matter_id: string }>("SELECT matter_id FROM contradiction_records WHERE id = ?", String(ctx.params["contradictionId"]));
+      if (!row) throw notFound("Contradiction");
+      await requireMatter(ctx, row.matter_id);
+      const body = parse(
+        v.object({
+          disposition: v.oneOf(["resolved", "preserved_as_dissent", "overridden"] as const),
+          rationale: v.string({ min: 1, max: 5000 }),
+        }),
+        ctx.body,
+      );
+      return { status: 201, body: { disposition: await disposeContradictionAsync(ctx.app, String(ctx.params["contradictionId"]), body, ctx.user) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/manual-path",
+    access: "matters.update",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const body = parse(
+        v.object({
+          rationale: v.string({ min: 1, max: 5000 }),
+          advisorState: v.oneOf(MANUAL_PATH_ADVISOR_STATES),
+          sourceReferences: v.array(v.object({ kind: v.string({ min: 1, max: 100 }), ref: v.string({ min: 1, max: 500 }) }), { max: 20 }),
+        }),
+        ctx.body,
+      );
+      return { status: 201, body: { selection: await recordManualPathSelectionAsync(ctx.app, String(ctx.params["matterId"]), body, ctx.user) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/dissent-overrides",
+    access: "actions.approve",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const body = parse(
+        v.object({
+          subjectKind: v.oneOf(["recommendation", "contradiction"] as const),
+          subjectId: v.string({ min: 1, max: 100 }),
+          rationale: v.string({ min: 1, max: 5000 }),
+        }),
+        ctx.body,
+      );
+      return { status: 201, body: { override: await recordDissentOverrideAsync(ctx.app, String(ctx.params["matterId"]), body, ctx.user) } };
     },
   });
 

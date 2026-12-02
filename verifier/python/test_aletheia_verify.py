@@ -382,5 +382,169 @@ class Phase1KeysetTests(unittest.TestCase):
         self.assertTrue(any("requires a --root-fingerprint" in m for m in messages), messages)
 
 
+class GateProofObjectTests(unittest.TestCase):
+    """WP1 (A1/A2/A3): the conditional proof-object gate checks must agree with
+    core/gate-decision.js exactly — same decisions, same reason codes, same
+    check ids — including the legacy replay rule (absent field, no check)."""
+
+    POLICY = {
+        "actionRules": {
+            "send_client_notice": {
+                "requiredApprovals": 1,
+                "approverRoles": ["reviewer"],
+                "executorRoles": ["caseworker", "reviewer"],
+                "approvalTtlSeconds": 72 * 3600,
+                "consent": {"required": False, "mustCoverRecipient": False},
+                "redaction": {"reviewRequired": True, "reviewerRoles": ["reviewer"],
+                              "blockingCategories": ["ssn", "payment_card", "bank_account"]},
+                "allowedRecipientKinds": ["client"],
+            }
+        }
+    }
+
+    def base(self):
+        return {
+            "schema": "aletheia.gate-input/v1",
+            "phase": "execute",
+            "evaluatedAt": "2026-11-20T15:00:00.000Z",
+            "requester": {"userId": "usr_cw", "active": True, "roles": ["caseworker"]},
+            "matter": {"id": "mat_1", "status": "open"},
+            "action": {
+                "id": "act_1", "type": "send_client_notice", "status": "submitted", "revision": 2,
+                "payloadHash": "a" * 64, "payloadIntact": True,
+                "recipient": {"kind": "client", "name": "Client", "address": "client@example.invalid"},
+                "proposedBy": "usr_cw",
+            },
+            "policy": {"policyId": "release-policy", "version": 1, "definitionHash": "f" * 64,
+                       "active": True, "integrityVerified": True, "activatedAt": "2026-11-01T00:00:00.000Z"},
+            "approvals": [{
+                "id": "apr_1", "recordHash": "1" * 64,
+                "integrity": {"recordHashValid": True, "chainEventPresent": True},
+                "actionId": "act_1", "actionRevision": 2, "payloadHash": "a" * 64,
+                "policyId": "release-policy", "policyVersion": 1,
+                "reviewerId": "usr_rv", "reviewerActive": True, "reviewerRoles": ["reviewer"],
+                "decision": "approve", "createdAt": "2026-11-20T14:00:00.000Z",
+                "expiresAt": "2026-11-21T15:00:00.000Z", "revoked": False,
+            }],
+            "consents": [],
+            "redaction": {
+                "findings": [{"category": "phone", "fingerprint": "phone#1"}],
+                "reviews": [{
+                    "id": "rdr_1", "recordHash": "2" * 64,
+                    "integrity": {"recordHashValid": True, "chainEventPresent": True},
+                    "actionId": "act_1", "actionRevision": 2, "payloadHash": "a" * 64,
+                    "reviewerId": "usr_rv", "reviewerActive": True, "reviewerRoles": ["reviewer"],
+                    "decision": "cleared", "acknowledgedFingerprints": ["phone#1"],
+                    "createdAt": "2026-11-20T14:00:00.000Z",
+                }],
+            },
+            "execution": {"executionId": None, "status": None},
+        }
+
+    def contradiction(self, **overrides):
+        c = {
+            "id": "con_1", "recordHash": "3" * 64,
+            "integrity": {"recordHashValid": True, "chainEventPresent": True},
+            "matterId": "mat_1", "actionId": None, "kind": "chronology_conflict",
+            "materiality": "material", "status": "open", "disposition": None,
+        }
+        c.update(overrides)
+        return c
+
+    def disposition(self, **overrides):
+        d = {
+            "recordHash": "4" * 64,
+            "integrity": {"recordHashValid": True, "chainEventPresent": True},
+            "decidedBy": "usr_rv",
+            "rationale": "The receipt timestamp governs; the letter date is a clerical error.",
+            "dissentPreserved": True,
+        }
+        d.update(overrides)
+        return d
+
+    def decide(self, mutate):
+        s = self.base()
+        mutate(s)
+        return av.decide(s, self.POLICY)
+
+    def test_legacy_snapshot_replays_with_11_checks(self):
+        r = self.decide(lambda s: None)
+        self.assertEqual(r["decision"], "PERMIT")
+        self.assertEqual([c["id"] for c in r["checks"]], av.CHECK_IDS)
+
+    def test_empty_proof_object_fields_add_two_checks_and_permit(self):
+        def m(s):
+            s["contradictions"] = []
+            s["manualPath"] = {"selections": []}
+        r = self.decide(m)
+        self.assertEqual(r["decision"], "PERMIT")
+        self.assertEqual([c["id"] for c in r["checks"]], av.CHECK_IDS + ["contradictions", "manual.path"])
+
+    def test_material_open_contradiction_denies(self):
+        r = self.decide(lambda s: s.update(contradictions=[self.contradiction()]))
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("CONTRADICTION_UNDISPOSED", r["reasons"])
+
+    def test_minor_open_contradiction_permits(self):
+        r = self.decide(lambda s: s.update(contradictions=[self.contradiction(materiality="minor")]))
+        self.assertEqual(r["decision"], "PERMIT")
+
+    def test_overridden_with_rationale_and_preserved_dissent_permits(self):
+        r = self.decide(lambda s: s.update(contradictions=[
+            self.contradiction(status="overridden", disposition=self.disposition())]))
+        self.assertEqual(r["decision"], "PERMIT")
+
+    def test_override_without_rationale_denies(self):
+        r = self.decide(lambda s: s.update(contradictions=[
+            self.contradiction(status="overridden", disposition=self.disposition(rationale=""))]))
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("CONTRADICTION_OVERRIDE_INCOMPLETE", r["reasons"])
+
+    def test_override_without_preserved_dissent_denies(self):
+        r = self.decide(lambda s: s.update(contradictions=[
+            self.contradiction(status="overridden", disposition=self.disposition(dissentPreserved=False))]))
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("CONTRADICTION_OVERRIDE_INCOMPLETE", r["reasons"])
+
+    def test_disposed_status_without_disposition_record_denies(self):
+        r = self.decide(lambda s: s.update(contradictions=[self.contradiction(status="resolved")]))
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("CONTRADICTION_DISPOSITION_MISSING", r["reasons"])
+
+    def test_integrity_failure_denies_even_when_minor(self):
+        r = self.decide(lambda s: s.update(contradictions=[
+            self.contradiction(materiality="minor", integrity={"recordHashValid": False, "chainEventPresent": True})]))
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("CONTRADICTION_INTEGRITY_FAILURE", r["reasons"])
+
+    def test_wrong_matter_denies(self):
+        r = self.decide(lambda s: s.update(contradictions=[self.contradiction(matterId="mat_other")]))
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("CONTRADICTION_WRONG_MATTER", r["reasons"])
+
+    def test_manual_path_with_sources_permits(self):
+        def m(s):
+            s["manualPath"] = {"selections": [{
+                "id": "mps_1", "recordHash": "5" * 64,
+                "integrity": {"recordHashValid": True, "chainEventPresent": True},
+                "matterId": "mat_1", "rationale": "Advisor service unavailable; proceeding on staff review.",
+                "sourceReferences": [{"kind": "document", "ref": "intake-form.pdf"}],
+            }]}
+        r = self.decide(m)
+        self.assertEqual(r["decision"], "PERMIT")
+
+    def test_manual_path_without_sources_denies(self):
+        def m(s):
+            s["manualPath"] = {"selections": [{
+                "id": "mps_1", "recordHash": "5" * 64,
+                "integrity": {"recordHashValid": True, "chainEventPresent": True},
+                "matterId": "mat_1", "rationale": "Advisor service unavailable; proceeding on staff review.",
+                "sourceReferences": [],
+            }]}
+        r = self.decide(m)
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("MANUAL_PATH_NO_SOURCE_REFERENCES", r["reasons"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

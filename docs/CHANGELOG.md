@@ -12,6 +12,50 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
+## Unreleased — v23 proof objects (2026-12-02)
+
+- **Contradiction records (A1).** New sealed record type
+  (`aletheia.contradiction/v1`, migrations `010`/`pg 013`): a recorded
+  statement that two parts of a matter disagree, with a reviewer-set
+  materiality. The release gate gains a conditional `contradictions`
+  check: a material contradiction that is still open blocks release; a
+  record that fails its integrity check blocks regardless of materiality.
+  Snapshots recorded before this change carry no `contradictions` field
+  and replay exactly as recorded (same rule in both verifiers).
+- **Dispositions and dissent overrides (A3).** A contradiction leaves the
+  open state only through a separate append-only disposition record
+  (resolved / preserved as dissent / overridden) that copies the
+  contradiction's statement verbatim, names the person deciding, and
+  requires a rationale; the gate refuses an override whose rationale is
+  missing, whose decider is unnamed, or whose dissent was not preserved.
+  A second disposition is refused. A separate dissent-override record
+  covers advisor recommendations: its dissent text is derived server-side
+  from the stored subject record, never from the request.
+- **Manual path selections (A2).** Choosing to proceed without the
+  advisor is a sealed record (who, why, advisor state, source
+  references). A selection without source references is refused at write
+  time, and the gate's conditional `manual.path` check re-verifies every
+  recorded selection, so a sourceless row found in the store still fails.
+- **Verifier agreement.** Both offline verifiers (JavaScript and Python)
+  implement the two conditional checks and cross-check every snapshot
+  contradiction/disposition/manual-path entry against its attestation
+  event in the package's hash chain. No evidence-package collection was
+  added: previously exported packages verify exactly as before.
+- **Ordering and finalizer invariants (B6/B2).** Named tests pin the
+  release-chain order (no execution or receipt behind a denied
+  evaluation; a denied dispatch re-evaluation yields only a HALTED
+  receipt and no delivery; ledger finalization refuses until every
+  action is terminal) and the named-finalizer registry (only the
+  finalize route may finalize a matter; only the dispatchers may issue
+  receipts or persist evaluations; the advisor tree references none of
+  them).
+- Four new API routes; `docs/API.md` now documents all 89 routes the
+  router serves (the count also corrects two routes the doc had missed
+  before this change); console entry points for
+  the new records are recorded as remaining work in the
+  interface-coverage test (the records are listed in the matter detail
+  response today).
+
 ## Unreleased — v23 Phase 1 (2026-12-01)
 
 - **F4 — key custody.** Signer seam extended: production guard at every

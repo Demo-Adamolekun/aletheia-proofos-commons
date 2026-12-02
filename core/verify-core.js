@@ -854,6 +854,26 @@ async function run(pkg, options, r, summary) {
       if (revokedBefore !== c.revoked) bad(`snapshot says consent ${c.id} revoked=${c.revoked}, the chain says ${revokedBefore}`);
       if (c.integrity.recordHashValid && canonicalize(rec.scope) !== canonicalize(c.scope)) bad(`snapshot scope for consent ${c.id} disagrees with the consent record`);
     }
+    // Proof objects (WP1): the contradiction and manual-path entries travel inside the
+    // snapshot, so the package-level proof that they were recorded — not invented at
+    // evaluation time — is their attestation event in the matter's hash chain, at or
+    // before the evaluation's own event. Same pattern as the revocation checks above.
+    if (Array.isArray(snap.contradictions)) {
+      for (const c of snap.contradictions) {
+        const raised = attestation(c.recordHash, ["contradiction.raised"]);
+        if (!raised || raised.seq > evSeq) bad(`contradiction ${c.id} is not attested in the chain before the evaluation`);
+        if (c.disposition) {
+          const disposed = attestation(c.disposition.recordHash, ["contradiction.disposed"]);
+          if (!disposed || disposed.seq > evSeq) bad(`disposition for contradiction ${c.id} is not attested in the chain before the evaluation`);
+        }
+      }
+    }
+    if (snap.manualPath && Array.isArray(snap.manualPath.selections)) {
+      for (const sel of snap.manualPath.selections) {
+        const recorded = attestation(sel.recordHash, ["manual_path.selected"]);
+        if (!recorded || recorded.seq > evSeq) bad(`manual path selection ${sel.id} is not attested in the chain before the evaluation`);
+      }
+    }
     if (manifest.exportMode === "full" && typeof pkg.contents[snap.action.payloadHash] === "string") {
       const rescanned = scanForEvidence(pkg.contents[snap.action.payloadHash]);
       if (canonicalize(rescanned) !== canonicalize(snap.redaction.findings)) bad("redaction findings recorded in the snapshot differ from a fresh scan of the document");

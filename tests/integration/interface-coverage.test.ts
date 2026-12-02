@@ -20,6 +20,14 @@
 //     retention tab covers policy + holds. A future purge UI would use it.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
+//   * POST /api/matters/:matterId/contradictions,
+//     POST /api/contradictions/:contradictionId/dispose,
+//     POST /api/matters/:matterId/manual-path and
+//     POST /api/matters/:matterId/dissent-overrides (WP1) — the records are
+//     listed inside GET /api/matters/:matterId, which the Matter page
+//     renders; the write entry points land with the console's
+//     proof-readiness checklist (work package 2, A10). Until then these are
+//     API-first records, exercised by the integration tests.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -100,6 +108,10 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/consents",
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
+  "POST /api/matters/:p/contradictions",
+  "POST /api/contradictions/:p/dispose",
+  "POST /api/matters/:p/manual-path",
+  "POST /api/matters/:p/dissent-overrides",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {

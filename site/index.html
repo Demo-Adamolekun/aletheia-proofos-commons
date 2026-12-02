@@ -54,6 +54,7 @@
     <ul>
       <li><strong>Authorization first.</strong> Nothing consequential executes without an explicit, single-use authorization, bound to a tenant and a policy, with step-up authentication for protected changes such as finalizing a matter.</li>
       <li><strong>People decide.</strong> An AI advisor can recommend, but it cannot approve, release, or sign. Two-person approval applies to account, role, policy, and key changes.</li>
+      <li><strong>Disagreement is recorded, not smoothed over.</strong> When two parts of a matter contradict each other, staff record the contradiction as a signed record; a material one blocks release until a named person resolves it, preserves it as a dissent, or overrides it with the original wording kept word for word and a written reason. Working without the advisor is recorded too: choosing the manual path requires a signed record naming the source documents the work rests on, and a manual path without sources fails the release check.</li>
       <li><strong>Evidence that outlives the system.</strong> Evidence packages (format v2) carry signed matter and system event chains, a signed Merkle transparency log, and a signed key-revocation list, and can be checked by two independent verifiers &mdash; one in JavaScript, one in Python &mdash; with no server, database, or network.</li>
       <li><strong>PostgreSQL 16 is the system of record.</strong> There is no SQLite runtime path. The release gate runs on PostgreSQL with row-level security as defence-in-depth.</li>
     </ul>
