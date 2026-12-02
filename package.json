@@ -12,6 +12,7 @@
     "aletheia": "dist/src/server/cli.js"
   },
   "scripts": {
+    "audit:airlock": "node --disable-warning=ExperimentalWarning scripts/audit-advisory-airlock.mjs",
     "build": "node scripts/build.mjs",
     "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",
