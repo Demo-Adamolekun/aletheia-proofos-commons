@@ -74,13 +74,20 @@ export function checkAdvisorOutput(value: unknown): AdvisorOutput {
   if (!Array.isArray(risks) || risks.length > 10 || risks.some((r) => typeof r !== "string" || r.length === 0 || r.length > 500)) {
     throw new Error("advisor output field risks is invalid");
   }
-  return {
+  const out: AdvisorOutput = {
     summary: text("summary", 1000, false) as string,
     rationale: text("rationale", 5000, false) as string,
     proposedActionType: actionType as ActionType | null,
     proposedRecipientKind: recipientKind as RecipientKind | null,
     draftContent: text("draftContent", 20000, true),
     risks: (risks as string[]).map((r) => r.trim()),
-    trace: v["trace"] === undefined || v["trace"] === null ? null : checkTraceStepDrafts(v["trace"]),
   };
+  // The trace field stays absent when the advisor presented none: the
+  // field is optional in AdvisorOutput, and materialising a null here
+  // would put words in the advisor's mouth — the absence is what the
+  // stored fallback trace records (see advisor/trace.ts).
+  if (v["trace"] !== undefined) {
+    out.trace = v["trace"] === null ? null : checkTraceStepDrafts(v["trace"]);
+  }
+  return out;
 }
