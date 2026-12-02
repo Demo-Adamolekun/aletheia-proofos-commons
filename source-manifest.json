@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_58dfd672aca21cd7526b5ced06f08c66",
+  "manifestId": "srcmanifest_c30ad6ed3ceb505ca7d2249515af1336",
   "version": "22.0.0",
   "scope": {
     "include": [
@@ -383,11 +383,11 @@
     },
     {
       "path": "src/server/advisor/trace.ts",
-      "sha256": "35f60f913d640cf2ffcc8a01141000aeef1c0392b7627a704b4bf8d2106a4fe5"
+      "sha256": "739204ca60f50d87a9d74accacfd0f4c6be9037f1df34f361b4892edd5ccdb00"
     },
     {
       "path": "src/server/advisor/types.ts",
-      "sha256": "0fa638af0883246837b111c4c623f79b47707877c951b7a66051008850e3f745"
+      "sha256": "54e2ba63bdb5ce55c587cc34af34b96c0b31ecceb03e686eabeff9ec0b25afe3"
     },
     {
       "path": "src/server/app.ts",
@@ -1375,7 +1375,7 @@
     }
   ],
   "fileCount": 335,
-  "manifestHash": "sha256:58dfd672aca21cd7526b5ced06f08c66092ab4bec8fd00f6fb39f10ee13bdf37",
-  "supersedesRef": "sha256:f1163d48ffe52002553153c48b74390477d6a85357cea4d743643072c6212c41",
-  "createdAt": "2026-12-02T12:59:21.894Z"
+  "manifestHash": "sha256:c30ad6ed3ceb505ca7d2249515af1336eeb153104913af14f5ef5d696d673d0a",
+  "supersedesRef": "sha256:58dfd672aca21cd7526b5ced06f08c66092ab4bec8fd00f6fb39f10ee13bdf37",
+  "createdAt": "2026-12-02T19:40:53.291Z"
 }

@@ -24,7 +24,8 @@
 // and retrievalSnapshotRef are null — the fields exist so the snapshot's
 // citation has a defined home when it arrives.
 
-import { recordHash } from "../crypto/hash.js";
+import { createHash } from "node:crypto";
+import { canonicalize } from "../../../core/canonical.js";
 import { newId } from "../util.js";
 import type { AdvisorMatter, AdvisorOutput, AdvisorSource } from "./types.js";
 
@@ -115,9 +116,23 @@ export function deliberationTraceProblems(trace: DeliberationTrace): string[] {
   return problems;
 }
 
+/**
+ * SHA-256 of the canonical JSON form of a value — the same value
+ * recordHash computes in server/crypto/hash.ts, and the value the
+ * standalone verifiers recompute from core. It is computed here from
+ * node:crypto and the shared canonicaliser because advisor code must not
+ * import the server crypto module (advisor boundary, invariant B):
+ * hashing the reasoning it presented needs no key material and confers
+ * no authority, so the hash is taken from the platform primitive and
+ * the shared canonical form, never from the privileged module.
+ */
+function traceHashHex(value: unknown): string {
+  return createHash("sha256").update(canonicalize(value)).digest("hex");
+}
+
 /** The hash commits to the whole trace except its traceHash. Order of steps is part of the content. */
 export function computeTraceHash(trace: Omit<DeliberationTrace, "traceHash">): string {
-  return `sha256:${recordHash(trace)}`;
+  return `sha256:${traceHashHex(trace)}`;
 }
 
 /** Recompute a finished trace's hash from its own contents. */
