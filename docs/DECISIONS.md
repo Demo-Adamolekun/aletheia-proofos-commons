@@ -1676,3 +1676,148 @@ key (Phase 1 custody applies); a fully compromised operator who also
 controls the checkpoint repo can fork undetectably until a real
 witness cosigns — that is exactly the gap Phase 7 witnesses close.
 
+
+## ADR 042: Revocation that keeps honest history — root-signed statements, compromisedAfter, three outcomes (v23 Phase 3, F7, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 Phase 3, 2026-12-01) in the build tree, with one
+limit stated plainly: **no real root key exists yet** — the OWNER
+hardware-token ceremony is pending (Phase 1), so every root in this
+change-set is a test root generated at test time and labelled
+test-only.
+
+### Context
+F7 confirmed: `verifyEnvelope` in both verifiers rejected EVERY
+signature from a revoked key (`KEY_REVOKED` / `KEY_REVOKED_BY_LIST`)
+with no time dimension; revocation statements carried no
+earliest-compromise field; no "valid before compromise" outcome
+existed. One compromise could void years of honest evidence, because
+`signedAt` is self-asserted and a compromised key can backdate.
+
+### Decision
+- **Root-signed revocation statements.** New format
+  `aletheia.revocation-statement/v1`, signed by the offline root under
+  the Phase 1 keyset purpose domain (same machinery as keyset
+  statements: `signRootRevocationStatement` /
+  `verifyRootRevocationStatement` in `src/server/crypto/revocation.ts`,
+  `loadRevocationStatement` / `load_revocation_statement` in both
+  verifiers). A working key — including the compromised key's
+  replacement — cannot author a statement verifiers accept. Each entry
+  carries `compromisedAfter` (earliest moment the key may have been
+  exposed) plus a `reason` and `revokedAt`. v1 revocation-list entries
+  gain the same optional `compromisedAfter` field; an entry without it
+  keeps the exact pre-F7 semantics.
+- **Three outcomes**, identical in both verifiers
+  (`revocationOutcome` / `revocation_outcome`, and in package reports
+  via `summary.revocationOutcomes`): `valid` (key not revoked);
+  `valid-before-compromise` — ONLY with independent proof the record
+  existed before `compromisedAfter`, naming the proof used; `invalid`
+  (`KEY_REVOKED_NO_PRE_COMPROMISE_PROOF`, or the legacy
+  `KEY_REVOKED` / `KEY_REVOKED_BY_LIST` when the entry has no time
+  dimension).
+- **What counts as proof** (and what does not): (1) a pinned RFC 3161
+  TSA token over the envelope hash whose genTime precedes
+  `compromisedAfter` — "pinned" means the TSA public key is supplied
+  out of band by the verifier's caller (`--pinned-tsa-key`); the key
+  inside the token is never trusted on its own. (2) Inclusion in a
+  C2SP checkpoint from before `compromisedAfter` (Phase 2 anchoring):
+  the checkpoint's signed timestamp line gives the time, its log
+  signature must verify against a trusted checkpoint key, and the
+  inclusion proof must fold to its root. A self-asserted `signedAt`
+  is NEVER proof and yields `invalid` on its own (attack vector
+  `invalid-self-asserted-signedat-only`). Package verification derives
+  both proof kinds automatically: the manifest timestamp (only when
+  pinned) and per-record checkpoint inclusions from the anchoring
+  block.
+- **Pin plumbing:** a `--root-fingerprint` supplied only to pin a
+  revocation statement no longer forces Phase 1 keyset mode in either
+  verifier; keyset mode requires `--keyset` (or a pin without a
+  statement). Both CLIs gained `--revocation-statement` and
+  `--pinned-tsa-key`.
+- **Runbook:** `docs/runbooks/key-compromise.md` — rotate under the
+  root, publish the revocation, re-anchor, verify the outcome; root
+  compromise itself is explicitly out of its scope and escalates.
+- **Conformance vectors:** `docs/spec/vectors/f7-revocation-outcomes.json`
+  (7 cases: all three outcomes, TSA proof, checkpoint proof,
+  proof-after-compromise, legacy entry, tampered statement), generated
+  by `scripts/generate-phase3-vectors.mjs` with test-only keys
+  (private keys not retained), exercised by both verifiers' suites.
+
+### Consequences
+Honest records survive a compromise when — and only when — an
+independent party (a TSA, or the checkpoint log) can be shown to have
+seen them before the earliest exposure. Records without such proof
+fail closed, as before. Residuals: pre-Phase-2 packages often have no
+anchoring and only an unpinned timestamp, so their revoked-key
+records will report invalid even if honest — the report says why, and
+the remedy is more proof, never a later `compromisedAfter`. The
+server-side `verifyEnvelope` helper in `src/server/crypto/signing.ts`
+still rejects revoked keys outright for live gate decisions; the
+three-outcome logic is a verifier-side, evidence-time judgement and
+must not be used to authorise new actions.
+
+## ADR 043: Evidence longevity — v3 draft algorithm identifiers, RFC 4998 renewal, ML-DSA design note (v23 Phase 3, F8, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 Phase 3, 2026-12-01) in the build tree, with the
+coordination limit stated plainly: **the v3 schema is a DRAFT for
+Phase 4 to freeze** — no v3 package is emitted (`export-v2.ts` still
+emits `formatVersion: 2`), and nothing here is normative yet.
+
+### Standards read first (2026-12-01, current texts)
+RFC 4998 (Evidence Record Syntax, August 2007): §1.2 and §5 —
+Timestamp Renewal (a new Archive Timestamp covers the old timestamp;
+used when a TSA key/algorithm weakens or a TSA certificate nears
+expiry; the archived data is not re-read) vs Hash-Tree Renewal (a new
+Archive Timestamp covers all old Archive Timestamps AND the archived
+data objects, re-hashed under a new hash algorithm; used when the
+hash algorithm itself weakens; starts a new Archive Timestamp Chain
+in an Archive Timestamp Sequence). FIPS 204 (ML-DSA, NIST, published
+13 August 2024): parameter sets ML-DSA-44/-65/-87 (categories 2/3/5;
+public keys 1312/1952/2592 bytes, signatures 2420/3309/4627 bytes),
+pure vs pre-hash (HashML-DSA) variants, context strings up to 255
+bytes, hedged signing.
+
+### Decision
+- **Algorithm identifiers (v3 DRAFT).** `docs/spec/v3-draft-schema.json`
+  (marked `"status": "DRAFT — not frozen; Phase 4 freezes the v3
+  spec"`): in v3, every hash field is an object `{alg, value}` and
+  every signature field carries `alg`; the identifier registries list
+  SHA-256/-384/-512 and Ed25519 (ML-DSA-65 reserved, design-only).
+  Phase 3 implements F7 revocation semantics against v2 plus this
+  draft, per the execution plan's coordination rule — Phase 4 freezes
+  the normative spec and schemas from it.
+- **Renewal (RFC 4998 model).** `src/server/proofspine/renewal.ts` +
+  `aletheia renew-package` CLI: a renewal record
+  (`aletheia.evidence-renewal-record/v1`) is a SEPARATE sidecar whose
+  layers each bind the original package's exact byte hash (SHA-256)
+  and canonical hash, link to the previous layer's core hash, and
+  carry a fresh RFC 3161 timestamp over the layer core. A
+  `timestamp-renewal` layer never re-hashes the package; a
+  `hash-tree-renewal` layer additionally carries the canonical hash
+  recomputed under SHA-384 or SHA-512. Renewal NEVER alters or
+  re-signs the original: appending a layer to a changed package is
+  refused, and both verifiers (`verifyRenewal` / `verify_renewal`,
+  CLI `--renewal`) check the binding, the chain linkage, the re-hash,
+  and the timestamp — which counts only with the TSA pinned out of
+  band (`--pinned-tsa-key`, or `--tsa-root-fingerprint` for CMS).
+- **ML-DSA: design only.** `docs/ML_DSA_DESIGN_NOTE.md`: hybrid
+  ML-DSA-65 beside Ed25519 (ML-DSA-87 reserved for the root), pure
+  ML-DSA with the existing purpose domains as context strings,
+  dual-signature transition rules, custody/backend caveats, and the
+  blocker that decides sequencing — the Python verifier is
+  standard-library only and has no ML-DSA, so implementing signing
+  before both verifiers can check it would break the
+  verifiers-move-together rule. No ML-DSA code exists.
+
+### Consequences
+Archived packages gain a renewal path that extends their proof life
+before TSA certificates expire or algorithms weaken, without touching
+the original evidence (the renewal test proves the original bytes and
+signatures are unchanged). v1/v2 packages keep verifying exactly as
+before, with warnings. Residuals: renewal timestamps from the free
+DigiCert/Sectigo endpoints inherit ADR 041's limits (not
+eIDAS-qualified, no SLA); a renewal layer recorded with
+`NO_TSA_CONFIGURED` is explicitly not proof, and verifiers reject it
+as such.
+

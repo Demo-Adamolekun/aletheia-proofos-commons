@@ -424,5 +424,84 @@ class Phase2AnchoringTests(unittest.TestCase):
         anch = [c for c in report["checks"] if c["id"] == "anchoring"]
         self.assertTrue(any(not c["ok"] for c in anch), anch)
 
+
+
+
+class Phase3RevocationTests(unittest.TestCase):
+    """F7 (v23 Phase 3): three revocation outcomes, Python mirror of the
+    JS verifier tests, over the SAME shared conformance vectors
+    (docs/spec/vectors/f7-revocation-outcomes.json). Both verifiers must
+    agree on every case."""
+
+    def _load(self):
+        import json
+        here = os.path.dirname(os.path.abspath(__file__))
+        root = os.path.join(here, "..", "..")
+        with open(os.path.join(root, "docs", "spec", "vectors", "f7-revocation-outcomes.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_all_vector_outcomes(self):
+        vectors = self._load()
+        keys, problems = av.load_trusted_keys(vectors["trustedKeys"])
+        self.assertEqual(problems, [])
+        for case in vectors["cases"]:
+            entries, stmt_problems = av.load_revocation_statement(case["revocationStatement"], vectors["rootFingerprint"])
+            if case["expected"]["outcome"] == "statement-invalid":
+                self.assertTrue(stmt_problems, case["name"])
+                continue
+            self.assertEqual(stmt_problems, [], case["name"])
+            res = av.revocation_outcome(case["envelope"], keys, entries, case["proofs"])
+            self.assertEqual(res["outcome"], case["expected"]["outcome"], "%s: got %s/%s" % (case["name"], res["outcome"], res["reason"]))
+            self.assertEqual(res["reason"], case["expected"]["reason"], case["name"])
+            if "proofIncludes" in case["expected"]:
+                self.assertIn(case["expected"]["proofIncludes"], res.get("proof", ""), case["name"])
+
+
+class Phase3RenewalTests(unittest.TestCase):
+    """F8 (v23 Phase 3): renewal verification, Python mirror. The renewal
+    record is built with the same shapes the JS server module emits;
+    timestamps here are TEST-ONLY JSON TSA tokens signed at test time."""
+
+    def _record(self):
+        import base64, hashlib
+        b64u = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        pkg = {"format": "aletheia.evidence-package/v1", "marker": "gev_f8"}
+        tsa_secret = os.urandom(32)
+        tsa_pk = av.ed25519_public_from_secret(tsa_secret)
+        tsa_key_id = "ed25519:" + hashlib.sha256(tsa_pk).hexdigest()[:32]
+        canonical_hash = av.hash_of(pkg)
+
+        def layer(kind, prev_hash, new_hash, gen_time):
+            core = {"format": av.RENEWAL_LAYER_FORMAT, "kind": kind, "renewedAt": gen_time,
+                    "originalPackageHash": {"alg": "SHA-256", "value": "ab" * 32},
+                    "originalCanonicalHash": {"alg": "SHA-256", "value": canonical_hash},
+                    "previousRenewalHash": ({"alg": "SHA-256", "value": prev_hash} if prev_hash else None),
+                    "newCanonicalHash": new_hash}
+            core_hash = av.hash_of(core)
+            tst = {"version": 1, "policy": "1.3.6.1.4.1.99999.1",
+                   "messageImprint": {"hashAlgorithm": av.TSA_SHA256_OID, "hashedMessage": core_hash},
+                   "serialNumber": "7", "genTime": gen_time, "nonce": None, "tsa": "TEST-ONLY TSA"}
+            token = {"format": "aletheia.rfc3161-timestamp/v1", "tstInfo": tst,
+                     "signatureB64u": b64u(av.ed25519_sign_for_tests(tsa_secret, av.canonicalize(tst).encode())),
+                     "tsaKeyId": tsa_key_id, "tsaPublicKeyB64u": b64u(tsa_pk),
+                     "tokenFormat": "aletheia-json-token/v1", "cmsVerification": "not-supported"}
+            return dict(core, timestamp=token, timestampUnavailableReason=None), core_hash
+
+        sha384 = __import__("hashlib").sha384(av.canonicalize(pkg).encode()).hexdigest()
+        l1, h1 = layer("timestamp-renewal", None, None, "2026-12-01T01:00:00.000Z")
+        l2, _ = layer("hash-tree-renewal", h1, {"alg": "SHA-384", "value": sha384}, "2026-12-01T02:00:00.000Z")
+        record = {"format": av.RENEWAL_RECORD_FORMAT, "originalPackageHash": {"alg": "SHA-256", "value": "ab" * 32}, "layers": [l1, l2]}
+        return pkg, record, b64u(tsa_pk)
+
+    def test_renewal_verifies_and_tamper_fails(self):
+        import copy
+        pkg, record, tsa_pk = self._record()
+        res = av.verify_renewal(pkg, record, pinned_tsa_public_keys=[tsa_pk])
+        self.assertTrue(res["ok"], res["checks"])
+        tampered = copy.deepcopy(pkg)
+        tampered["marker"] = "gev_f9"
+        self.assertFalse(av.verify_renewal(tampered, record, pinned_tsa_public_keys=[tsa_pk])["ok"])
+        self.assertFalse(av.verify_renewal(pkg, record, pinned_tsa_public_keys=[])["ok"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

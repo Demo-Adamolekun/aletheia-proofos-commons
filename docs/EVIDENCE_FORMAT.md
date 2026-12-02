@@ -432,3 +432,42 @@ Packages without `anchoring` (all pre-v23 packages) verify exactly as
 before, with the existing warnings. Conformance vector:
 `docs/spec/vectors/f6-anchored-package.json` (+ trusted keys and
 witness vkey beside it), exercised by both verifiers' test suites.
+
+## v23 Phase 3 addendum — revocation statements, outcomes, renewal (F7/F8)
+
+A root-signed revocation statement (`aletheia.revocation-statement/v1`)
+is signed by the offline institution root under the keyset domain over
+the canonical `{alg, keyId, payload, purpose, signedAt}` envelope,
+where the payload is `{schema, format, issuer, issuedAt, rootPublicKey,
+entries}` and each entry is `{keyId, compromisedAfter, revokedAt,
+reason}` (`compromisedAfter` is an ISO-8601 time or null). It is
+supplied to the verifiers out of band (`--revocation-statement`, with
+`--root-fingerprint` as the pin). v1 revocation-list entries may also
+carry `compromisedAfter`; an entry without it has no time dimension.
+
+For a signature from a revoked key, both verifiers report one of
+three outcomes (also listed per signature in
+`summary.revocationOutcomes`): **valid** (key not revoked);
+**valid-before-compromise** — only with independent proof the record
+existed before `compromisedAfter`, naming the proof: a pinned RFC 3161
+TSA token over the envelope hash (`--pinned-tsa-key` supplies the pin;
+the token's own key is not trusted), or inclusion in a C2SP checkpoint
+whose signed timestamp precedes `compromisedAfter`; **invalid**
+(revoked, no such proof — a self-asserted `signedAt` is not proof).
+
+Renewal records (`aletheia.evidence-renewal-record/v1`, RFC 4998
+model) are sidecars, not package members: each layer
+(`aletheia.evidence-renewal/v1`) carries `{kind, renewedAt,
+originalPackageHash {alg, value}, originalCanonicalHash {alg, value},
+previousRenewalHash, newCanonicalHash}` plus an RFC 3161 timestamp
+over the layer core's canonical hash. `timestamp-renewal` layers never
+re-hash the package; `hash-tree-renewal` layers carry the canonical
+hash under a new algorithm (SHA-384/SHA-512) in `newCanonicalHash`.
+Verifiers accept a renewal (`--renewal`) only when every layer binds
+this package, the chain links, and each timestamp verifies against a
+pinned TSA. Renewal never alters or re-signs the original package.
+
+Algorithm identifiers in the v3 format are specified as a **DRAFT** in
+`docs/spec/v3-draft-schema.json` (every hash field `{alg, value}`,
+every signature field carrying `alg`); Phase 4 freezes the v3 spec.
+v1/v2 packages verify exactly as before, with the existing warnings.

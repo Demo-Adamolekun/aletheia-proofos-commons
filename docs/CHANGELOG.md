@@ -29,6 +29,29 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 3 (2026-12-01)
+
+- **F7 — revocation that keeps honest history.** Root-signed
+  revocation statements (`aletheia.revocation-statement/v1`) carry
+  `compromisedAfter` + reason; both verifiers report three outcomes
+  (valid / valid-before-compromise naming the proof / invalid), where
+  proof means a pinned TSA token or checkpoint inclusion from before
+  `compromisedAfter` — a self-asserted `signedAt` is never proof.
+  New verifier options `--revocation-statement` and
+  `--pinned-tsa-key`; compromise runbook
+  `docs/runbooks/key-compromise.md`; shared conformance vectors
+  `docs/spec/vectors/f7-revocation-outcomes.json`. ADR 042. **No real
+  root key exists yet** — test roots only, OWNER ceremony pending.
+- **F8 — evidence longevity.** Algorithm identifiers on every hash
+  and signature field in a v3 **DRAFT** schema
+  (`docs/spec/v3-draft-schema.json`; Phase 4 freezes v3 — the
+  exporter still emits formatVersion 2); RFC 4998-modelled renewal
+  (`src/server/proofspine/renewal.ts`, `aletheia renew-package`,
+  verifier `--renewal`) adding timestamp / hash-tree renewal layers
+  over the unchanged package — never altering or re-signing the
+  original; ML-DSA design note `docs/ML_DSA_DESIGN_NOTE.md`
+  (FIPS 204, design only, no implementation). ADR 043.
+
 ## Unreleased — v23 Phase 2 (2026-12-01)
 
 - **F6 — continuous outside anchoring.** Transparency log moved into

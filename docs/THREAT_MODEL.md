@@ -1,3 +1,21 @@
+**v23 Phase 3 addendum (2026-12-01, F7/F8):** revocation no longer
+erases honest history. Root-signed revocation statements carry
+`compromisedAfter`; both verifiers report three outcomes and accept
+"valid before compromise" only on independent proof (a pinned TSA
+token, or inclusion in a checkpoint from before that time) — a
+self-asserted `signedAt` is never proof, so a compromised key cannot
+backdate its way back to validity (ADR 042). Residuals: records with
+no pre-compromise proof fail closed even if honest; the statement is
+only as trustworthy as the root, and no real root key exists yet
+(OWNER hardware-token ceremony pending). Evidence longevity: renewal
+layers (RFC 4998 model) re-timestamp the unchanged package — renewal
+never alters or re-signs the original, and an untimestamped or
+unpinned renewal layer is not proof (ADR 043). ML-DSA is design-only
+(`docs/ML_DSA_DESIGN_NOTE.md`); Ed25519 remains the only implemented
+signature algorithm, so the quantum-adversary threat to long-lived
+evidence is mitigated by the hybrid design plan and by renewal, not
+yet by an implemented post-quantum signature.
+
 **v23 Phase 1 addendum (2026-12-01, F4/F5):** signing now routes through
 the signer seam with a production guard at every construction site (file
 keystore test-only; ADR 037), and keys are purpose-separated under an

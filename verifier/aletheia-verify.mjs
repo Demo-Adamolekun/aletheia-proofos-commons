@@ -39,6 +39,9 @@ let rootFingerprint = null;
 let keysetPath = null;
 const witnessVkeys = [];
 let publishedCheckpointPath = null;
+let revocationStatementPath = null;
+const pinnedTsaPublicKeys = [];
+const renewalPaths = [];
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--trusted-keys") trustedKeysPath = args[++i] ?? usage("--trusted-keys needs a file");
@@ -49,6 +52,9 @@ for (let i = 0; i < args.length; i += 1) {
   else if (a === "--tsa-root-fingerprint") tsaRootFingerprint = args[++i] ?? usage("--tsa-root-fingerprint needs a hex value");
   else if (a === "--witness-vkey") witnessVkeys.push(args[++i] ?? usage("--witness-vkey needs a vkey"));
   else if (a === "--published-checkpoint") publishedCheckpointPath = args[++i] ?? usage("--published-checkpoint needs a file");
+  else if (a === "--revocation-statement") revocationStatementPath = args[++i] ?? usage("--revocation-statement needs a file");
+  else if (a === "--pinned-tsa-key") pinnedTsaPublicKeys.push(args[++i] ?? usage("--pinned-tsa-key needs a base64url public key"));
+  else if (a === "--renewal") renewalPaths.push(args[++i] ?? usage("--renewal needs a file"));
   else if (a === "--json") json = true;
   else if (a === "--allow-embedded-keys") allowEmbeddedKeys = true;
   else if (a === "--no-replay") replay = false;
@@ -64,12 +70,16 @@ let trustedKeys;
 let revocationList;
 let keysetStatement;
 let publishedCheckpointNote;
+let revocationStatement;
+const renewals = [];
 try {
   packageBytes = readFileSync(packagePath);
   if (trustedKeysPath) trustedKeys = parseEvidenceJson(decodeEvidenceBytes(readFileSync(trustedKeysPath)));
   if (revocationListPath) revocationList = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revocationListPath)));
   if (keysetPath) keysetStatement = parseEvidenceJson(decodeEvidenceBytes(readFileSync(keysetPath)));
   if (publishedCheckpointPath) publishedCheckpointNote = readFileSync(publishedCheckpointPath, "utf8");
+  if (revocationStatementPath) revocationStatement = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revocationStatementPath)));
+  for (const rp of renewalPaths) renewals.push(parseEvidenceJson(decodeEvidenceBytes(readFileSync(rp))));
 } catch (e) {
   usage(e instanceof Error ? e.message : String(e));
 }
@@ -87,7 +97,7 @@ try {
   process.exit(1);
 }
 
-const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(witnessVkeys.length ? { witnessVkeys } : {}), ...(publishedCheckpointNote ? { publishedCheckpointNote } : {}) });
+const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(witnessVkeys.length ? { witnessVkeys } : {}), ...(publishedCheckpointNote ? { publishedCheckpointNote } : {}), ...(revocationStatement ? { revocationStatement } : {}), ...(pinnedTsaPublicKeys.length ? { pinnedTsaPublicKeys } : {}), ...(renewals.length ? { renewals } : {}) });
 
 if (json) {
   process.stdout.write(`${JSON.stringify({ ...report, limits: RESULT_LIMITS }, null, 2)}\n`);

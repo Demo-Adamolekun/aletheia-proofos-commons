@@ -1,0 +1,435 @@
+{
+  "format": "aletheia.conformance-vectors/f7-revocation-outcomes/v1",
+  "note": "TEST-ONLY vectors for F7 (v23 Phase 3). All keys were generated for these vectors; private keys were not retained and appear nowhere. The root is a test root, not an institution root.",
+  "trustedKeys": {
+    "format": "aletheia.trusted-keys/v1",
+    "keys": [
+      {
+        "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+        "alg": "Ed25519",
+        "publicKey": "tu3xb0sbRy8UplIlcwMX0b14H9u5ZLNoe0EIeabksZM",
+        "fingerprint": "21e8ea9df0c0ee4ffb7914952e0d74b5b5eb622c8d6e63f37ad8820941c504ca",
+        "status": "active",
+        "validFrom": "2026-01-01T00:00:00.000Z",
+        "validUntil": null
+      },
+      {
+        "keyId": "ed25519:9436b009236cfe7061427847ba5d4ce1",
+        "alg": "Ed25519",
+        "publicKey": "UaSwIt7q6-w4NN6pajkrlUQlwR0S6HSJl8tyq0TL-fc",
+        "fingerprint": "9436b009236cfe7061427847ba5d4ce111743f43b1a86b742c44b333ce387f1b",
+        "status": "active",
+        "validFrom": "2026-01-01T00:00:00.000Z",
+        "validUntil": null
+      }
+    ]
+  },
+  "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+  "cases": [
+    {
+      "name": "valid-key-not-revoked",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "_x6noSqyUAPgGDUJ3cWlHRnRsOC6Ff4vyfcE51R8Ddxxjq55X01rJQR2VSmrVtAY_Ebf3Gb4tRZm_6SD4GB4CA",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [],
+      "expected": {
+        "outcome": "valid",
+        "reason": "OK"
+      }
+    },
+    {
+      "name": "valid-before-compromise-tsa",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [
+          {
+            "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+            "compromisedAfter": "2026-06-01T00:00:00.000Z",
+            "revokedAt": "2026-06-15T00:00:00.000Z",
+            "reason": "TEST-ONLY vector: key compromise"
+          }
+        ],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "9I_b2OtEyNMPN00gphcVk598atF0AjvsCC6jL0Rgrt6Hmz9LqPMZlzuDDeq6I-0pfV_i8anQ_9hHzQHpRuBjBw",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [
+        {
+          "type": "tsa",
+          "token": {
+            "format": "aletheia.rfc3161-timestamp/v1",
+            "tstInfo": {
+              "version": 1,
+              "policy": "1.3.6.1.4.1.99999.1",
+              "messageImprint": {
+                "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+                "hashedMessage": "bb62cec83817da14768bda35566adb0128ebf0c3870921a9479bd02e9db91410"
+              },
+              "serialNumber": "7",
+              "genTime": "2026-05-01T00:00:00.000Z",
+              "nonce": null,
+              "tsa": "TEST-ONLY TSA"
+            },
+            "signatureB64u": "FvaSy_i2hlF_QNkd79Q-QLMtCu6L-ysGg3Z0UirKPHvKzBYJ3pYgCCeYN2GB5wGdhaR6kFQ68kF6aD5ySQFYCg",
+            "tsaKeyId": "ed25519:d547b2181e3d25b1f43af5a21aade3e2",
+            "tsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ",
+            "tokenFormat": "aletheia-json-token/v1",
+            "cmsVerification": "not-supported"
+          },
+          "pinnedTsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ"
+        }
+      ],
+      "expected": {
+        "outcome": "valid-before-compromise",
+        "reason": "VALID_BEFORE_COMPROMISE",
+        "proofIncludes": "TSA"
+      }
+    },
+    {
+      "name": "valid-before-compromise-checkpoint",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [
+          {
+            "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+            "compromisedAfter": "2026-06-01T00:00:00.000Z",
+            "revokedAt": "2026-06-15T00:00:00.000Z",
+            "reason": "TEST-ONLY vector: key compromise"
+          }
+        ],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "9I_b2OtEyNMPN00gphcVk598atF0AjvsCC6jL0Rgrt6Hmz9LqPMZlzuDDeq6I-0pfV_i8anQ_9hHzQHpRuBjBw",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [
+        {
+          "type": "checkpoint",
+          "checkpointNote": "aletheia-proofos/transparency-log\n1\nKNlsFvlUewmLrKlQBMCrIG6o27DXOdebdXM45qh5ziA=\naletheia-timestamp 2026-05-15T00:00:00.000Z\n\n— aletheia-proofos/transparency-log UV9gyyBGBj8i5/CoLIGVKemIHKl5aimYwiOKBmwwz+qsqLTH9Wz2XVWkcWP//k0UXavye16tz1PAt1IUyRhtlXpZ3gc=\n",
+          "recordKind": "gate_evaluation",
+          "recordId": "gev_f7_vector",
+          "recordHash": "bb62cec83817da14768bda35566adb0128ebf0c3870921a9479bd02e9db91410",
+          "leafIndex": 0,
+          "inclusionProof": []
+        }
+      ],
+      "expected": {
+        "outcome": "valid-before-compromise",
+        "reason": "VALID_BEFORE_COMPROMISE",
+        "proofIncludes": "checkpoint"
+      }
+    },
+    {
+      "name": "invalid-self-asserted-signedat-only",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [
+          {
+            "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+            "compromisedAfter": "2026-06-01T00:00:00.000Z",
+            "revokedAt": "2026-06-15T00:00:00.000Z",
+            "reason": "TEST-ONLY vector: key compromise"
+          }
+        ],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "9I_b2OtEyNMPN00gphcVk598atF0AjvsCC6jL0Rgrt6Hmz9LqPMZlzuDDeq6I-0pfV_i8anQ_9hHzQHpRuBjBw",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [],
+      "expected": {
+        "outcome": "invalid",
+        "reason": "KEY_REVOKED_NO_PRE_COMPROMISE_PROOF"
+      }
+    },
+    {
+      "name": "invalid-proof-after-compromise",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [
+          {
+            "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+            "compromisedAfter": "2026-06-01T00:00:00.000Z",
+            "revokedAt": "2026-06-15T00:00:00.000Z",
+            "reason": "TEST-ONLY vector: key compromise"
+          }
+        ],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "9I_b2OtEyNMPN00gphcVk598atF0AjvsCC6jL0Rgrt6Hmz9LqPMZlzuDDeq6I-0pfV_i8anQ_9hHzQHpRuBjBw",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [
+        {
+          "type": "tsa",
+          "token": {
+            "format": "aletheia.rfc3161-timestamp/v1",
+            "tstInfo": {
+              "version": 1,
+              "policy": "1.3.6.1.4.1.99999.1",
+              "messageImprint": {
+                "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+                "hashedMessage": "bb62cec83817da14768bda35566adb0128ebf0c3870921a9479bd02e9db91410"
+              },
+              "serialNumber": "7",
+              "genTime": "2026-07-01T00:00:00.000Z",
+              "nonce": null,
+              "tsa": "TEST-ONLY TSA"
+            },
+            "signatureB64u": "blNAP6Jr0gpdOf8o27-ESIdTNXnzzKTFpq_fOLBWy73D7d9K7B-D7aLpvg6-UdGYzWnwOWl1CgN85lJ7rZ4NAw",
+            "tsaKeyId": "ed25519:d547b2181e3d25b1f43af5a21aade3e2",
+            "tsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ",
+            "tokenFormat": "aletheia-json-token/v1",
+            "cmsVerification": "not-supported"
+          },
+          "pinnedTsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ"
+        }
+      ],
+      "expected": {
+        "outcome": "invalid",
+        "reason": "KEY_REVOKED_NO_PRE_COMPROMISE_PROOF"
+      }
+    },
+    {
+      "name": "invalid-legacy-entry-no-compromisedafter",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [
+          {
+            "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+            "compromisedAfter": null,
+            "revokedAt": "2026-06-15T00:00:00.000Z",
+            "reason": "TEST-ONLY vector: legacy revocation without compromisedAfter"
+          }
+        ],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "tXK_B_AcauvpvvIaQzxbXYlMOg7YUYFIBaahikbC637Eohxv8nQvD2m0Q8dS_dZkOdrkHMKjZ-3iWn1xM0SRBA",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [
+        {
+          "type": "tsa",
+          "token": {
+            "format": "aletheia.rfc3161-timestamp/v1",
+            "tstInfo": {
+              "version": 1,
+              "policy": "1.3.6.1.4.1.99999.1",
+              "messageImprint": {
+                "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+                "hashedMessage": "bb62cec83817da14768bda35566adb0128ebf0c3870921a9479bd02e9db91410"
+              },
+              "serialNumber": "7",
+              "genTime": "2026-05-01T00:00:00.000Z",
+              "nonce": null,
+              "tsa": "TEST-ONLY TSA"
+            },
+            "signatureB64u": "FvaSy_i2hlF_QNkd79Q-QLMtCu6L-ysGg3Z0UirKPHvKzBYJ3pYgCCeYN2GB5wGdhaR6kFQ68kF6aD5ySQFYCg",
+            "tsaKeyId": "ed25519:d547b2181e3d25b1f43af5a21aade3e2",
+            "tsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ",
+            "tokenFormat": "aletheia-json-token/v1",
+            "cmsVerification": "not-supported"
+          },
+          "pinnedTsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ"
+        }
+      ],
+      "expected": {
+        "outcome": "invalid",
+        "reason": "KEY_REVOKED_BY_LIST"
+      }
+    },
+    {
+      "name": "statement-tampered",
+      "envelope": {
+        "payload": {
+          "schema": "aletheia.release-gate-evaluation/v1",
+          "evaluationId": "gev_f7_vector",
+          "decision": "deny"
+        },
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+          "signedAt": "2026-02-01T00:00:00.000Z",
+          "value": "xh7np7GFgOARMoIxObsjQvqF8eJ6TxTcMvV1PViBseWaQ3D4uqUj-A2XTzyZjKvFO0DthXae9eSvSmaXG7SoDg"
+        }
+      },
+      "revocationStatement": {
+        "format": "aletheia.revocation-statement/v1",
+        "issuer": "TEST-ONLY",
+        "issuedAt": "2026-06-15T00:00:00.000Z",
+        "rootFingerprint": "7bc1eb90b34c917f619fb2be30b52c59b85a5ebc4945419c54b173a60fd0d173",
+        "rootPublicKey": "JcC0BUrWWka7OOEZNOPKH-RnJa5QZVxL8tPB9QfL_qQ",
+        "entries": [
+          {
+            "keyId": "ed25519:21e8ea9df0c0ee4ffb7914952e0d74b5",
+            "compromisedAfter": "2027-01-01T00:00:00.000Z",
+            "revokedAt": "2026-06-15T00:00:00.000Z",
+            "reason": "TEST-ONLY vector: key compromise"
+          }
+        ],
+        "signature": {
+          "alg": "Ed25519",
+          "keyId": "ed25519:7bc1eb90b34c917f619fb2be30b52c59",
+          "signedAt": "2026-06-15T00:00:00.000Z",
+          "value": "9I_b2OtEyNMPN00gphcVk598atF0AjvsCC6jL0Rgrt6Hmz9LqPMZlzuDDeq6I-0pfV_i8anQ_9hHzQHpRuBjBw",
+          "purpose": "keyset"
+        }
+      },
+      "proofs": [
+        {
+          "type": "tsa",
+          "token": {
+            "format": "aletheia.rfc3161-timestamp/v1",
+            "tstInfo": {
+              "version": 1,
+              "policy": "1.3.6.1.4.1.99999.1",
+              "messageImprint": {
+                "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+                "hashedMessage": "bb62cec83817da14768bda35566adb0128ebf0c3870921a9479bd02e9db91410"
+              },
+              "serialNumber": "7",
+              "genTime": "2026-05-01T00:00:00.000Z",
+              "nonce": null,
+              "tsa": "TEST-ONLY TSA"
+            },
+            "signatureB64u": "FvaSy_i2hlF_QNkd79Q-QLMtCu6L-ysGg3Z0UirKPHvKzBYJ3pYgCCeYN2GB5wGdhaR6kFQ68kF6aD5ySQFYCg",
+            "tsaKeyId": "ed25519:d547b2181e3d25b1f43af5a21aade3e2",
+            "tsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ",
+            "tokenFormat": "aletheia-json-token/v1",
+            "cmsVerification": "not-supported"
+          },
+          "pinnedTsaPublicKeyB64u": "2S3zsYavP-dSZInjE32f1G-ZcVqy8b-UWRfceYfkOPQ"
+        }
+      ],
+      "expected": {
+        "outcome": "statement-invalid"
+      }
+    }
+  ]
+}
