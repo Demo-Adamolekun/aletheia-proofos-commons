@@ -137,4 +137,4 @@ GET    /api/v1/snapshots/{snapshotId}
 
 ---
 
-Part of the ChessmanOS-derived RFC series for Aletheia ProofOS Commons. Status: Proposal — not implemented. Directed to build by the founder on 2026-12-02; staged privately; publication is a separate, recorded decision.
+Part of the ChessmanOS-derived RFC series for Aletheia ProofOS Commons. Status: Proposal — implementation lands with this document under the 2026-12-02 build program.
