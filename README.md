@@ -22,7 +22,7 @@ The full evidence is in docs/VERIFICATION.md, and everything this build can't ye
 
 ## What's open, what's not
 
-**Open — and staying open.** This repository is the open layer. The reference implementation and the 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
+**Open — and staying open.** This repository is the open layer. The reference implementation and the 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
 
 **Proprietary — deliberately.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology — ChessmanOS — that is not part of this repository and is not open source. Product development there continues in private, alongside the public RFC process.
 
@@ -36,6 +36,7 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 - **Approval is explicit and gated.** A release happens only when the gate finds the required approvals, the required evidence, and the applicable policy — all as database records, inside a single serializable transaction.
 - **Advice cannot authorize.** An advisor — a template, or an AI model — may recommend. It cannot approve, authorize, or release anything. The governing principle is: **"Brain may improve; Proof Spine must authorize."**
+- **Reasoning is laid out, not hidden (RFC-075).** Each matter may carry a Legal Analysis Record: its issues, claims and elements, every element labelled as a fact, assumption, inference or disputed proposition, with its support state set by rule from its recorded source links — an element with no links reads as unsupported, however it was described. Counterarguments with no response are shown as unanswered, and adviser-contributed elements count for nothing until a named human reviewer adopts them. The record is advisory work product: it is never a gate input, never part of an evidence package, and never shown to a verifier, and a completeness check (`aletheia analysis check --matter <id>`) reports in words what is present, absent and unanswered — never as a percentage or grade.
 - **Evidence is portable.** A release produces a signed evidence package that can be checked offline, by two independent verifiers, with no server, database, or network — and no private key.
 - **Tampering is detectable.** Change one field in a signed package and both verifiers reject it. Revoking a key invalidates everything it ever signed.
 
@@ -107,13 +108,17 @@ Everything in this section is in the running software on the main branch today �
 
 **Honest operational measurement.** In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product's position is that claims are what the evidence is for.
 
+### Legal analysis
+
+**Legal Analysis Structure: the reasoning, laid out and source-linked.** Legal work runs on structured reasoning that usually lives in people's heads and in prose memos, where a supervisor cannot check it quickly and an element resting on three documents reads exactly like an element resting on nothing. This feature gives each matter a versioned analysis record — its issues, claims and elements, the authorities relied on, the counterarguments, the remedy sought and the questions still open — in which every element is labelled for what it is (a fact, an assumption, an inference, or a disputed proposition) and carries a support state set by rule from its recorded source links: no links means unsupported, however confidently the element was written. Counterarguments with no response are shown as UNANSWERED — they never disappear — and anything an adviser contributed counts for nothing until a named human reviewer adopts it, on the record. A completeness check (`aletheia analysis check --matter <id>`) tells a reviewer, in words, what is present, what is absent and what is unanswered, so supervision starts from the reasoning itself rather than a re-derivation of it. The standing limit, stated plainly for buyers: this is structure for the humans responsible for the analysis — it is not legal advice, not a finding of law, and not a score — and as advisory work product it is never a gate input, never part of an evidence package, and never shown to a verifier. (Specification: [RFC-075](docs/rfcs/075-legal-analysis-structure.md).)
+
 ## What v22 can do
 
 - **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
 - **Signed evidence, verifiable offline.** Evidence format v2 with signed manifests, revocation-list binding, signed matter and system event chains, an RFC 9162-style transparency log, and two independent verifiers (JavaScript and Python) that agree exactly on what passes and what fails.
 - **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
 - **A working demo, on synthetic data only.** Try the hosted console: [Live demo — try the console](https://aletheia-proofos-commons.replit.app). Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026` (synthetic data only). A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
-- **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
+- **88 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
 
 ## Try it yourself — live demo or reproducible local demo
 
@@ -232,7 +237,7 @@ PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database 
 - **Researchers:** [`docs/ROADMAP.md`](docs/ROADMAP.md) (12-month research plan, every item labelled Guaranteed or Aspirational — nothing here promises production-readiness by a date), [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md), and the baseline audit [`docs/V21_BASELINE_AUDIT.md`](docs/V21_BASELINE_AUDIT.md).
 - **Security reviewers:** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), [`docs/SECURITY_REVIEW_PACK.md`](docs/SECURITY_REVIEW_PACK.md), and the human-gate packs in [`docs/human-gates/`](docs/human-gates/).
 - **Version history:** [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md) — the lineage from V1 to v22, with the verified numbers and the limits each version's own report stated.
-- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 62 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html). The RFCs are derived from ChessmanOS, Santa Barbara Legal Clinic's proprietary internal system, which is not open source and is not included in this repository; what this repository contains is Aletheia ProofOS Commons (MPL-2.0) and the design documents derived from ChessmanOS concepts.
+- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 63 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html). The RFCs are derived from ChessmanOS, Santa Barbara Legal Clinic's proprietary internal system, which is not open source and is not included in this repository; what this repository contains is Aletheia ProofOS Commons (MPL-2.0) and the design documents derived from ChessmanOS concepts.
 
 Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal verification of critical flows, and "trustless" operation. Propose them as research, not as shipped claims.
 

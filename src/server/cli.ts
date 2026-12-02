@@ -37,6 +37,7 @@ import type { MatterLedgerRecord } from "./proofspine/ledger.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { createMatterAsync } from "./domain/matters.js";
+import { legalAnalysisCheckAsync } from "./domain/legal-analysis.js";
 import { buildRouter } from "./routes.js";
 
 function arg(args: string[], name: string): string | null {
@@ -429,12 +430,26 @@ async function main(argv: string[]): Promise<number> {
           `fails closed on the row-level security policies (migration 011), and the app role cannot disable them. Back up ${config.keyDir} separately and store it encrypted.`,
       );
     }
+    case "analysis": {
+      const [sub] = rest;
+      if (sub !== "check") throw new Error("usage: aletheia analysis check --matter <id>");
+      const matterId = arg(rest, "--matter");
+      if (!matterId) throw new Error("usage: aletheia analysis check --matter <id>");
+      const app = await openCliApp(config);
+      try {
+        const report = await legalAnalysisCheckAsync(app.context.store, matterId);
+        for (const line of report.lines) console.log(line);
+      } finally {
+        await app.close();
+      }
+      return 0;
+    }
     case "routes": {
       for (const r of buildRouter().list()) console.log(`${r.method.padEnd(6)} ${r.path.padEnd(58)} ${r.access}`);
       return 0;
     }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|seed-demo|verify-chains|backup|routes");
+      console.error("usage: aletheia init|serve|worker|keys|users|seed-demo|verify-chains|backup|routes|analysis");
       return 2;
   }
 }

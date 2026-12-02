@@ -39,6 +39,7 @@ import {
 import { listApprovalsAsync, recordApprovalAsync, revokeApprovalAsync } from "./domain/approvals.js";
 import { CONSENT_METHODS, listConsentsAsync, recordConsentAsync, revokeConsentAsync } from "./domain/consents.js";
 import { findingsForActionAsync, listRedactionReviewsAsync, recordRedactionReviewAsync } from "./domain/redaction-reviews.js";
+import { adoptLegalAnalysisElementAsync, getLegalAnalysisAsync, legalAnalysisCheckAsync, listLegalAnalysisVersionsAsync, putLegalAnalysisAsync } from "./domain/legal-analysis.js";
 import { getContentAsync } from "./domain/contents.js";
 import { getActivePolicyAsync, getPolicyVersionAsync, listPolicyVersionsAsync } from "./domain/policies.js";
 import { executeProtectedActionAsync, previewGateAsync } from "./proofspine/execution.js";
@@ -697,6 +698,57 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { recommendation: await recordHumanRecommendationAsync(ctx.app, String(ctx.params["matterId"]), body, actor(ctx.user)) } };
+    },
+  });
+
+  // ---------------------------------------------------------------- legal analysis (RFC-075, advisory work product only)
+  // Never a gate input, never in a manifest or evidence package, never
+  // shown to a verifier. Reads and writes are matter-scoped like the
+  // recommendations above.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/analysis",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const analysis = await getLegalAnalysisAsync(ctx.app.store, matterId);
+      if (!analysis) throw notFound("Legal analysis");
+      return { body: { analysis, versions: await listLegalAnalysisVersionsAsync(ctx.app.store, matterId) } };
+    },
+  });
+  r.add({
+    method: "PUT",
+    path: "/api/matters/:matterId/analysis",
+    access: "matters.update",
+    bodyLimit: 256 * 1024,
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      // The body is the analysis shape itself; core/legal-analysis.js
+      // validates it strictly (closed vocabularies, no score fields) and
+      // derives every support state by rule from the recorded links.
+      return { body: { analysis: await putLegalAnalysisAsync(ctx.app, matterId, ctx.body, ctx.user) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/analysis/elements/:elementId/adopt",
+    access: "actions.approve",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      return { body: { analysis: await adoptLegalAnalysisElementAsync(ctx.app, matterId, String(ctx.params["elementId"]), ctx.user) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/analysis/check",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      return { body: { report: await legalAnalysisCheckAsync(ctx.app.store, matterId) } };
     },
   });
 
