@@ -169,11 +169,13 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 
 ## Founding pilot partners — an invitation
 
-We are looking for **three founding pilot partners** — small legal-aid, nonprofit, or public-interest organisations that make consequential decisions and want to be able to prove them.
+We are looking for **three founding pilot partners** — organisations that make consequential decisions and want to be able to prove them. Legal-aid and public-interest organisations are the ideal first partners, and the welcome is wider: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, and other regulated institutions.
 
 A pilot means: evaluating the software on **synthetic data only**, with your own staff walking the demo scenarios, and telling us honestly where the model breaks. In practice, that looks like this: your staff can start with the [hosted demo](https://aletheia-proofos-commons.replit.app) (sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`) and can also run the demo on a machine you control; they work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail. It does not mean putting real client records in the system, and it does not mean a production deployment. What you get is early access to the evaluation, direct input into what gets built next, and public acknowledgement only if you want it.
 
 If that sounds like your organisation, start with the [pilot partners page](https://demo-adamolekun.github.io/aletheia-proofos-commons/partners.html) — or go straight to the [reviewer fast path](docs/REVIEWER_FAST_PATH.md) and check the software yourself first. There are no pilot partners yet; the first three organisations to complete an evaluation become the founding partners.
+
+A pilot instance is provisioned for one institution at a time (`aletheia pilot-provision`): its own database, its own keys, and named accounts issued through single-use invite links — no shared passwords. By default it runs the deterministic template advisor, offline and advisory only. An institution may instead elect the **SolomonAI Pilot** configuration, in which the real-AI advisor (Anthropic-backed) drafts and recommends during the pilot under the same Verdict Tests and the same release gate — the election changes who drafts, never who authorizes. Pilot data is synthetic only, and advisor call costs fall to the institution's own key or, where the instance is hosted for it, the hosting account's credits. The public demo always uses the template advisor.
 
 ## Developer quick start
 

@@ -1537,3 +1537,44 @@ tests/unit/phase1-f4-f5.test.ts), the TEST-ONLY software provider
 no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
 covers 4096-byte and ~8 KB signs against a real token (both failed
 before this change with the C_SignUpdate error above).
+
+## ADR 040: Pilot provisioning with the SolomonAI (Anthropic-backed) advisor option (2026-12-02)
+
+Directed by the OWNER on 2026-12-02: the pilot provisioner designed in
+Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
+Phases 2–8 sequence, because Pilot 001 (Santa Barbara Legal Clinic as
+first user) runs with the real advisor.
+
+- `aletheia pilot-provision <institution> [--advisor template|solomonai]`
+  provisions one institution's instance: separate database, keys and key
+  service per institution (named in the provisioning record), four named
+  accounts (1 caseworker, 2 reviewers, 1 auditor), reviewer MFA mandatory
+  in the record, the same three synthetic matters as the public demo, no
+  shared passwords anywhere.
+- Advisor selection: template is the default. The option presented to
+  the user as "SolomonAI (Anthropic-backed)" maps to the internal
+  configuration `ALETHEIA_ADVISOR=anthropic`; the adapter id and the
+  AdvisorSource kind stay "anthropic" — neither is renamed — and
+  provenance keeps showing the actual provider and model. An instance
+  provisioned with that advisor is designated the "SolomonAI Pilot"
+  configuration in its provisioning record.
+- The key source is resolved BEFORE anything is provisioned: the
+  institution's own `ANTHROPIC_API_KEY`, or, for Replit-hosted
+  instances, the Replit AI Integrations variables
+  (`AI_INTEGRATIONS_ANTHROPIC_API_KEY` / `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`,
+  mapped to `ANTHROPIC_API_KEY` / `ALETHEIA_ANTHROPIC_BASE_URL`).
+  Anthropic selected with no key source FAILS CLOSED with a clear
+  message and creates nothing. A key value is never written into the
+  provisioning record, the repository, provisioning output, or logs;
+  the record states the advisor and the key-source KIND only.
+- Accounts are issued only through single-use enrolment tokens
+  (`enrolment_tokens`, migration 010 / pg 012; only the token's SHA-256
+  is stored), redeemed at `POST /api/auth/enrol` or the link the CLI
+  prints once; the account is created with an unusable random password
+  and the person sets their own.
+- Scope, stated plainly: this ports the provisioner and the enrolment
+  slice only. The Phase 7 pilot documents that wait on the OWNER's
+  legal review (rules of engagement, safe harbor) are not ported here,
+  and the Phase 7 dry-run suite — which exercises Phases 2–6 machinery
+  that is not on main — is not ported either. A focused integration
+  test covers provision → enrol → sign-in on this branch.
