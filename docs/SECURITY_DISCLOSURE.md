@@ -29,10 +29,10 @@ That address is intentionally not a real mailbox. It is written here so that
 this framework is complete and reviewable, and so that no real person's inbox
 is named without their agreement. **The owner must replace it with a real,
 monitored address before this document is published as the live disclosure
-route.** Until then, report through the repository's published contact (see
-the repository "Security" tab when published; until publication, report
-through the Mozilla Fellowship contact for this project, as stated in
-`docs/SECURITY.md`).
+route.** Until then, report through the repository's published contact, as
+stated in `docs/SECURITY.md`: GitHub private vulnerability reporting
+(repository "Security" tab → "Report a vulnerability"), or email
+demo.adamolekun@gmail.com.
 
 Include in your report:
 
