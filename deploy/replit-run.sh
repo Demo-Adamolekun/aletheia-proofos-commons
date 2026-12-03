@@ -19,6 +19,17 @@ for _ in $(seq 1 60); do
   grep -q '^KEY_SERVICE_URL=' "$KS_DIR/ks.out" 2>/dev/null && break
   sleep 1
 done
+if ! grep -q '^KEY_SERVICE_URL=' "$KS_DIR/ks.out" 2>/dev/null; then
+  # Observability only: if the key service never published its URL, dump
+  # its captured stdout/stderr into this script's stderr (the deployment
+  # log stream) before failing, so the startup failure is diagnosable.
+  echo "replit-run: key service did not publish KEY_SERVICE_URL within 60s" >&2
+  echo "----- $KS_DIR/ks.out -----" >&2
+  cat "$KS_DIR/ks.out" >&2 2>/dev/null || true
+  echo "----- $KS_DIR/ks.log -----" >&2
+  cat "$KS_DIR/ks.log" >&2 2>/dev/null || true
+  exit 1
+fi
 grep '^KEY_SERVICE_' "$KS_DIR/ks.out" \
   | sed 's/host\.docker\.internal/127.0.0.1/' > "$KS_DIR/ks.env"
 set -a; . "$KS_DIR/ks.env"; set +a
