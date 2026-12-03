@@ -32,6 +32,17 @@
 | GET | `/api/rfcs` | session — the RFC specification registry generated from `docs/rfcs/` (`{registry}`: 31 RFCs, all at maturity M1 — Specified, not implemented, per RFC-031 — plus the M0 concept records) |
 | GET | `/api/metrics` | `audit.read` — Prometheus text; 503 `METRICS_DISABLED` when disabled |
 
+## Learning signals (RFC-046)
+
+Aggregate patterns over matters and processes, under a minimum-cohort rule (series minimum 5 matters / 3 contributors). Reports name no person and no matter; a group below the floor is reported as suppressed by type, with no partial counts. Tenant scope resolves from the caller's tenant memberships.
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/learning/report` | `learning.read` — compute the live report (`{report}`; `tenantId`, `periodStart`, `periodEnd` query parameters) |
+| GET | `/api/learning/reports` | `learning.read` — list retained report snapshots (`{reports}` summaries) |
+| POST | `/api/learning/reports` | `learning.manage` — generate and retain a snapshot (`{report, created}`; identical records produce the identical report, stored once) |
+| GET | `/api/learning/reports/:reportId` | `learning.read` — one retained snapshot, content hash re-verified on read |
+
 ## Auth
 
 | Method | Path | Access |
