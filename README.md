@@ -4,17 +4,24 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santabarbaralegalclinic.com) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
+It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
 
 ## Santa Barbara Legal Clinic — official website
 
-**Official website: [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)**
+**Official website: [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/)**
 
 Aletheia ProofOS Commons is built by the Santa Barbara Legal Clinic, a legal clinic in Carpinteria, in Santa Barbara County, founded by Ademola Adamolekun to extend access to dispute resolution to people for whom the formal legal system was effectively inaccessible. The Clinic builds this software for regulated institutions generally — law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.
 
-The Clinic's new official website has been built on Replit and is being connected to its official address. Visit it for who the Clinic is, what it does, its pilot program, and how to reach it:
+The Clinic's official website is a dynamic web application, built and hosted on Replit — not a static page. On it you can:
 
-- **Website:** [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)
+- **Walk a decision through the gate, step by step.** An interactive simulation follows a proposed action from advice to human review to the release gate, running the real decision logic: try to approve your own proposal and the approval is refused; withdraw an approval and the gate's answer becomes DENY.
+- **Send an intake enquiry** through a working form, stored for the Clinic to review.
+- **See live status.** A status panel reports the current state of the demonstration console and of this repository, fetched when the page loads — not a hard-coded snapshot.
+- **Read it in English or Spanish.** A language toggle covers the whole site.
+
+The website is being connected to the Clinic's own domain, santabarbaralegalclinic.com; until that connection is complete, the address above is the one that works. Visit the site for who the Clinic is, what it does, its pilot program, and how to reach it:
+
+- **Website:** [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/)
 - **Address:** 3395 Padaro Lane, Carpinteria, CA 93013
 - **Phone:** (805) 888-2993
 
@@ -103,7 +110,7 @@ Everything in this section is in the running software on the main branch today �
 
 ### Supervised AI — the Advisory Layer
 
-**SolomonAI: advice that cannot authorize.** The advisory layer — SolomonAI — reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation — an Advisory Layer that may improve, and a Proof Spine that alone authorizes — is the product's central design claim.
+**Aletheia AI: advice that cannot authorize.** The advisory layer — Aletheia AI — reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation — an Advisory Layer that may improve, and a Proof Spine that alone authorizes — is the product's central design claim.
 
 **The proof path works with no AI at all.** If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.
 
@@ -227,7 +234,7 @@ A pilot means: evaluating the software on **synthetic data only**, with your own
 
 If that sounds like your organisation, start with the [pilot partners page](https://demo-adamolekun.github.io/aletheia-proofos-commons/partners.html) — or go straight to the [reviewer fast path](docs/REVIEWER_FAST_PATH.md) and check the software yourself first. There are no pilot partners yet; the first three organisations to complete an evaluation become the founding partners.
 
-A pilot instance is provisioned for one institution at a time (`aletheia pilot-provision`): its own database, its own keys, and named accounts issued through single-use invite links — no shared passwords. By default it runs the deterministic template advisor, offline and advisory only. An institution may instead elect the **SolomonAI Pilot** configuration, in which the real-AI advisor (Anthropic-backed) drafts and recommends during the pilot under the same Verdict Tests and the same release gate — the election changes who drafts, never who authorizes. Pilot data is synthetic only, and advisor call costs fall to the institution's own key or, where the instance is hosted for it, the hosting account's credits. The public demo always uses the template advisor.
+A pilot instance is provisioned for one institution at a time (`aletheia pilot-provision`): its own database, its own keys, and named accounts issued through single-use invite links — no shared passwords. By default it runs the deterministic template advisor, offline and advisory only. An institution may instead elect the **Aletheia AI Pilot** configuration, in which the real-AI advisor (Anthropic-backed) drafts and recommends during the pilot under the same Verdict Tests and the same release gate — the election changes who drafts, never who authorizes. Pilot data is synthetic only, and advisor call costs fall to the institution's own key or, where the instance is hosted for it, the hosting account's credits. The public demo always uses the template advisor.
 
 ## Developer quick start
 
@@ -252,7 +259,7 @@ Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal veri
 
 ## Governance and stewardship
 
-Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. The Clinic's official website is [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com). Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
+Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. The Clinic's official website is [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/) (being connected to the Clinic's own domain, santabarbaralegalclinic.com). Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
 
 ## License
 
