@@ -17,6 +17,16 @@ v1/v2 packages were signed under the single legacy domain
 grandfathered for v1/v2 packages: they keep verifying, with warnings that
 name what they lack. New purpose-bound signatures carry `signature.purpose`.
 
+**Current deployment state (2026-12-02, WP2).** The table above is the
+certification model. Today the key service's working key is
+multi-purpose: it signs release records and tree heads, both with
+purpose `release`. Dedicated checkpoint- and keyset-purpose working
+keys do not exist yet, and purpose separation for tree heads and
+revocation lists is not claimed (ADR 039). Purposes are therefore not
+stamped on `keys export-trusted` entries — both verifiers enforce one
+purpose per keyId. Production revocation lists embedded in exports
+come from the key service's own signed list, never the file keystore.
+
 ## Where working keys live (F4)
 
 All signatures route through the signer seam
@@ -24,10 +34,13 @@ All signatures route through the signer seam
 (SoftHSM in the demo, labelled **demo-only** — SoftHSM is software, not a
 hardware token), a PKCS#11 token, and the AWS KMS Ed25519 adapter
 (`AwsKmsEd25519Signer`, KMS Sign API, `ED25519_SHA_512`; live use requires
-the OWNER's AWS account). The file keystore is **test-only**: with
-`NODE_ENV=production`, startup fails if any signer is file-backed, at every
-construction site (app startup, `signerFromConfig`, and the export-v2
-transparency-log default).
+the OWNER's AWS account). The KMS adapter is stub-tested only, not
+live-tested, and does not count as a production backend until it is
+live-tested. The file keystore is **verify-only in production**: with
+`NODE_ENV=production` it opens with signing disabled (`sign()` throws)
+and serves public-key, list and verify duties only; startup asserts on
+the `releaseSigner` actually built and refuses if it is file-backed.
+Environment-variable presence no longer satisfies the guard.
 
 ## The institution root (F5)
 
