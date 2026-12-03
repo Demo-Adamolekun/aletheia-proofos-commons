@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Aletheia ProofOS v17 — offline evidence verifier (command line).
+// Aletheia ProofOS v22 — offline evidence verifier (command line). Product version: see ./product-version.mjs (generated from package.json).
 //
 // Needs only Node.js 22 or later (tested on 22.23.5 and 24.22.3). No npm install, no network, no access to the Aletheia server.
 //
@@ -22,6 +22,7 @@
 
 import { readFileSync } from "node:fs";
 import { EvidenceJsonError, RESULT_LIMITS, decodeEvidenceBytes, parseEvidenceJson, verifyPackage } from "../core/verify-core.js";
+import { PRODUCT_VERSION } from "./product-version.mjs";
 
 function usage(message) {
   if (message) process.stderr.write(`error: ${message}\n`);
@@ -95,7 +96,7 @@ if (json) {
 } else {
   const s = report.summary;
   const line = (c) => `${c.severity === "error" ? "FAIL" : c.severity === "warning" ? "WARN" : " ok "}  ${c.id.padEnd(20)} ${c.message}`;
-  process.stdout.write(`Aletheia ProofOS evidence package\n`);
+  process.stdout.write(`Aletheia ProofOS evidence package (verifier v${PRODUCT_VERSION})\n`);
   if (s.matterReference) process.stdout.write(`  matter     ${s.matterReference} (${s.matterId})\n  institution ${s.institution}\n  exported   ${s.generatedAt} (${s.exportMode})\n  trust      ${report.trust}\n`);
   if (failClosed) process.stdout.write(`  mode       fail-closed (warnings treated as failures)\n`);
   if (s.matterReference || failClosed) process.stdout.write(`\n`);
