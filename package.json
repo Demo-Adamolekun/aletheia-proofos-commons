@@ -23,6 +23,7 @@
     "coverage:client": "node scripts/run-client-coverage.mjs",
     "coverage:server": "node scripts/coverage-server.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
+    "db:repair-migration-checksums": "node scripts/repair-migration-checksums.mjs",
     "db:seed": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js seed-demo",
     "reexport:flagship": "node scripts/reexport-flagship-sample.mjs",
     "dev": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js serve",
