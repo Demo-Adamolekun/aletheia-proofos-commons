@@ -1042,7 +1042,7 @@ IMPLEMENTED (v22, 2026-11-29).
 ### Context
 The eleventh ChessmanOS review round grew the RFC corpus by design
 from 51 to 57 documents (RFC-052–RFC-057, from the InfraR&D Cloud /
-Kanon schema canon read together with a complete implementation dump
+Source Schema canon read together with a complete implementation dump
 of an Aletheia ProofOS monorepo). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
 `tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
