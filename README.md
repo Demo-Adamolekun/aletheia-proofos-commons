@@ -153,6 +153,10 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
 
+**Portfolio operations board: the whole caseload by state, not by score.** A supervisor opening the console sees every matter they are allowed to see, organized the way work actually waits: what is waiting to be submitted, waiting for approval, waiting for redaction review, waiting for client consent, blocked by content that must never be released, and complete and ready for a release attempt — with the age of the oldest open item on each matter. The board shows states, counts, and ages only. It deliberately computes no composite score and no per-matter "health index": a blended number a supervisor cannot recompute from the records would be exactly the kind of unverifiable claim this product exists to replace.
+
+**Proof-readiness checklist: what blocks a release, and who must act.** Inside each matter, a Readiness tab translates the release gate's requirements into a plain checklist: for every action, which conditions are satisfied, which are blocking, and who must act to clear each one — the proposer, a reviewer, a caseworker, or an administrator. Staff no longer discover a missing approval or an unrecorded consent by attempting a release and being refused. The checklist is a view over the records, never a shortcut around them: when a release is attempted, the gate re-verifies everything itself, including record integrity and the authority of the person releasing.
+
 ## What v22 can do
 
 - **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
