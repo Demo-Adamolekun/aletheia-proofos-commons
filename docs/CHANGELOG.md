@@ -12,6 +12,23 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
+## Unreleased — v23 pilot provisioning (2026-12-02)
+
+- **Pilot provisioning + SolomonAI advisor option (ADR 040).** New
+  `aletheia pilot-provision <institution> [--advisor template|solomonai]`:
+  per-institution database/keys/key service named in the provisioning
+  record, four named invite-only accounts, reviewer MFA recorded, the
+  three synthetic demo matters, no shared passwords. The SolomonAI
+  (Anthropic-backed) option resolves its key source before anything is
+  provisioned — the institution's `ANTHROPIC_API_KEY`, or the Replit AI
+  Integrations variables on Replit-hosted instances — and fails closed
+  with nothing created when no key source is present; key values never
+  enter the record, the repo, or logs. Accounts are issued through
+  single-use enrolment tokens (`enrolment_tokens`, migrations 010 /
+  pg 013) redeemed at `POST /api/auth/enrol`. Ported from the Phase 7
+  design (build-tree ADR 047) at the OWNER's direction; the
+  legal-review-gated Phase 7 pilot documents are not part of this change.
+
 ## Unreleased — v23 Phase 1 (2026-12-01)
 
 - **F4 — key custody.** Signer seam extended: production guard at every

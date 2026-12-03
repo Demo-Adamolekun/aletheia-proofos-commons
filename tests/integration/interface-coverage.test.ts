@@ -18,13 +18,6 @@
 //     POST /api/consents/:consentId/revoke, both wired in the UI.
 //   * GET /api/matters/:matterId/retention — per-matter status; the Admin
 //     retention tab covers policy + holds. A future purge UI would use it.
-//   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
-//     the Admin pending-approvals tab lists and decides from the list.
-//   * GET /api/matters/:matterId/recommendations/:recommendationId/snapshot
-//     and GET /api/snapshots/:snapshotId — RFC-067 retrieval snapshots:
-//     read-only supervision reads served by the API in this build; console
-//     rendering of the reading list beside each recommendation is recorded
-//     rollout work in the RFC, as with the retention read above.
 //   * GET /api/matters/:matterId/recommendations/:recommendationId/path-set,
 //     GET /api/matters/:matterId/path-sets/:pathSetId and
 //     POST /api/matters/:matterId/path-sets/:pathSetId/selection — RFC-068
@@ -46,6 +39,20 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Further documented exceptions:
+//   * GET /api/matters/:matterId/recommendations/:recommendationId/snapshot
+//     and GET /api/snapshots/:snapshotId — RFC-067 retrieval snapshots:
+//     read-only supervision reads served by the API in this build; console
+//     rendering of the reading list beside each recommendation is recorded
+//     rollout work in the RFC, as with the retention read above.
+//   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
+//     the Admin pending-approvals tab lists and decides from the list.
+//   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
+//     single-use enrolment link target: the person arrives from an
+//     out-of-band link issued at provisioning, not from a UI page. A
+//     dedicated enrol landing page in the client is recorded
+//     remaining work.
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -109,19 +116,20 @@ function uiCalls(): Set<string> {
 }
 
 const EXCEPTIONS = new Set([
+  "GET /api/matters/:p/recommendations/:p/snapshot",
+  "GET /api/snapshots/:p",
   "GET /api/health",
+  "GET /api/admin/pending-changes/:p",
+  "POST /api/auth/enrol",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",
   "POST /api/matters/:p/recommendations",
   "GET /api/matters/:p/consents",
-  "GET /api/matters/:p/retention",
-  "GET /api/admin/pending-changes/:p",
-  "GET /api/matters/:p/recommendations/:p/snapshot",
-  "GET /api/snapshots/:p",
   "GET /api/matters/:p/recommendations/:p/path-set",
   "GET /api/matters/:p/path-sets/:p",
   "POST /api/matters/:p/path-sets/:p/selection",
   "GET /api/matters/:p/recommendations/:p/grounding",
+  "GET /api/matters/:p/retention",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
