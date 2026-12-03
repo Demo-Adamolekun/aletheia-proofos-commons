@@ -4,7 +4,19 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://github.com/Demo-Adamolekun/aletheia-proofos-commons) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+It is built by [Santa Barbara Legal Clinic](https://santabarbaralegalclinic.com) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+
+## Santa Barbara Legal Clinic — official website
+
+**Official website: [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)**
+
+Aletheia ProofOS Commons is built by the Santa Barbara Legal Clinic, a legal clinic in Carpinteria, in Santa Barbara County, founded by Ademola Adamolekun to extend access to dispute resolution to people for whom the formal legal system was effectively inaccessible. The Clinic builds this software for regulated institutions generally — law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.
+
+The Clinic's new official website has been built on Replit and is being connected to its official address. Visit it for who the Clinic is, what it does, its pilot program, and how to reach it:
+
+- **Website:** [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)
+- **Address:** 3395 Padaro Lane, Carpinteria, CA 93013
+- **Phone:** (805) 888-2993
 
 > **Status — read this first.**
 
@@ -211,11 +223,13 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 
 ## Founding pilot partners — an invitation
 
-We are looking for **three founding pilot partners** — small legal-aid, nonprofit, or public-interest organisations that make consequential decisions and want to be able to prove them.
+We are looking for **three founding pilot partners** — organisations that make consequential decisions and want to be able to prove them. Legal-aid and public-interest organisations are the ideal first partners, and the welcome is wider: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, and other regulated institutions.
 
 A pilot means: evaluating the software on **synthetic data only**, with your own staff walking the demo scenarios, and telling us honestly where the model breaks. In practice, that looks like this: your staff can start with the [hosted demo](https://aletheia-proofos-commons.replit.app) (sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`) and can also run the demo on a machine you control; they work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail. It does not mean putting real client records in the system, and it does not mean a production deployment. What you get is early access to the evaluation, direct input into what gets built next, and public acknowledgement only if you want it.
 
 If that sounds like your organisation, start with the [pilot partners page](https://demo-adamolekun.github.io/aletheia-proofos-commons/partners.html) — or go straight to the [reviewer fast path](docs/REVIEWER_FAST_PATH.md) and check the software yourself first. There are no pilot partners yet; the first three organisations to complete an evaluation become the founding partners.
+
+A pilot instance is provisioned for one institution at a time (`aletheia pilot-provision`): its own database, its own keys, and named accounts issued through single-use invite links — no shared passwords. By default it runs the deterministic template advisor, offline and advisory only. An institution may instead elect the **SolomonAI Pilot** configuration, in which the real-AI advisor (Anthropic-backed) drafts and recommends during the pilot under the same Verdict Tests and the same release gate — the election changes who drafts, never who authorizes. Pilot data is synthetic only, and advisor call costs fall to the institution's own key or, where the instance is hosted for it, the hosting account's credits. The public demo always uses the template advisor.
 
 ## Developer quick start
 
@@ -240,7 +254,7 @@ Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal veri
 
 ## Governance and stewardship
 
-Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
+Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. The Clinic's official website is [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com). Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
 
 ## License
 

@@ -6,6 +6,7 @@
 //   aletheia worker               run only the dispatcher and scheduled-job loop
 //   aletheia keys list|rotate|revoke <keyId> --reason "..."|export-trusted [--out file]
 //   aletheia users list|add --email E --name N --roles r1,r2
+//   aletheia pilot-provision <institution> [--advisor template|solomonai]
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
@@ -37,6 +38,7 @@ import type { MatterLedgerRecord } from "./proofspine/ledger.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { createMatterAsync } from "./domain/matters.js";
+import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
 
 function arg(args: string[], name: string): string | null {
@@ -269,6 +271,37 @@ async function main(argv: string[]): Promise<number> {
       }
       return 0;
     }
+    case "pilot-provision": {
+      // F14: one logical change-set. The advisor is resolved FIRST, so
+      // the SolomonAI (Anthropic-backed) choice with no key source fails
+      // closed before any app/database is opened — no half-provisioned
+      // instance. The key value is never printed or recorded.
+      const institution = rest.find((a) => !a.startsWith("--") && a !== arg(rest, "--advisor"));
+      if (!institution) throw new Error('usage: aletheia pilot-provision <institution> [--advisor template|solomonai]');
+      const advisorRaw = arg(rest, "--advisor") ?? "template";
+      if (advisorRaw !== "template" && advisorRaw !== "solomonai" && advisorRaw !== "anthropic") throw new Error("usage: --advisor template|solomonai (SolomonAI (Anthropic-backed))");
+      const choice: PilotAdvisorChoice = advisorRaw === "template" ? "template" : "anthropic";
+      const advisor = resolvePilotAdvisor(choice, process.env);
+      const plan = buildPilotProvisionPlan(institution, advisor);
+      const app = await openCliApp(config);
+      try {
+        const result = await provisionPilotInstanceAsync(app.context, plan, new Date());
+        const recordPath = writePilotProvisionRecord(join(config.dataDir, "pilots"), result);
+        console.log(`Pilot instance provisioned for ${plan.institution}`);
+        console.log(`Tenant:              ${plan.tenantId}`);
+        console.log(`Database:            ${plan.databaseName} (separate per institution)`);
+        console.log(`Keys:                ${plan.keyDirName}; ${plan.keyService}`);
+        console.log(`Advisor:             ${advisor.advisorLabel}${advisor.configurationName ? ` — configuration: ${advisor.configurationName}` : " — standard configuration"}${advisor.keySourceKind ? ` (key source: ${advisor.keySourceKind})` : ""}`);
+        console.log(`Provisioning record: ${recordPath}`);
+        console.log("Accounts (single-use enrolment invite links — shown once; each person sets their own password; reviewers must enrol MFA — TOTP minimum, passkey preferred):");
+        for (const inv of result.invites) console.log(`  ${inv.email.padEnd(44)} ${inv.roles.join(",").padEnd(12)} ${config.publicUrl}/#/enrol?token=${inv.token}  (expires ${inv.expiresAt})`);
+        console.log(`Seed matters:        ${result.matterReferences.join(", ")} (the same 3 synthetic matters as the public demo)`);
+        console.log(`Lifetime:            ${plan.lifetime}; then ${plan.endOfLife}. No shared passwords were created.`);
+        return 0;
+      } finally {
+        await app.close();
+      }
+    }
     case "seed-demo": {
       // v22 (audit D15): demo seeding creates accounts with printed
       // passwords and must never run against a production deployment.
@@ -434,7 +467,7 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|seed-demo|verify-chains|backup|routes");
+      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes");
       return 2;
   }
 }
