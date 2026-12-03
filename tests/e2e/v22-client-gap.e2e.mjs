@@ -98,6 +98,12 @@ for (const [email, name, roles] of [
 ]) {
   users[email] = await createUserAsync(app.context, { email, displayName: name, roles, password: PASSWORD }, sys);
 }
+// A user whose password must be changed at first sign-in, seeded the way
+// the deployment CLI seeds the bootstrap administrator (the flag set at
+// creation). Section M's forced-change pages use Fran: since F11 an
+// admin-created account enrols with a self-chosen password and never sees
+// the forced page, so the flag can now only come from provisioning.
+users["fran@demo.invalid"] = await createUserAsync(app.context, { email: "fran@demo.invalid", displayName: "Fran Forced", roles: ["caseworker"], password: PASSWORD, passwordChangeRequired: true }, sys);
 // Served from localhost (not 127.0.0.1): Chromium rejects IP-literal
 // WebAuthn RP IDs, so the default RP ID "localhost" only works here.
 const { url } = await app.listen(0, "localhost");
@@ -388,16 +394,23 @@ try {
   await pVoluntary.getByText("Password changed. Sign in with your new password.").waitFor();
   step("voluntary change: mismatch, wrong current password, then done");
 
-  // ── M. Forced password change: Temp is created by the admin (pending
-  //    create, approved by Dana), then signs in to the forced page.
-  //    Mismatch on one fresh page ending on the forced form with the
-  //    error; sign-out on a second fresh page. ────────────────────────
+  // ── M. Forced password change. The admin create flow is exercised
+  //    first (pending create, approved by Dana), but since F11 it no
+  //    longer sets a password: Temp enrols with a self-chosen password
+  //    and never sees the forced page (the admin script's enrolment
+  //    coverage drives that path). The forced-change pages therefore use
+  //    Fran, seeded with the must-change flag the way the deployment CLI
+  //    seeds the bootstrap administrator. Mismatch on one fresh page
+  //    ending on the forced form with the error; sign-out on a second
+  //    fresh page. The change never completes here, so Fran's seeded
+  //    password stays current for both pages. ─────────────────────────
   const pAdminSetup = await session("admin@demo.invalid");
   await pAdminSetup.goto(`${url}/#/admin`);
   await pAdminSetup.getByText("Riley Reviewer").waitFor();
   await pAdminSetup.getByLabel("Name", { exact: true }).fill("Temp Test");
   await pAdminSetup.getByLabel("Email", { exact: true }).fill("temp@demo.invalid");
-  await pAdminSetup.getByLabel("Initial password").fill("temp-password-1234");
+  // F11: the create form has no password field at all.
+  assert.equal(await pAdminSetup.getByLabel("Initial password").count(), 0, "F11: no Initial password field on the create form");
   await pAdminSetup.getByRole("button", { name: "Create account" }).click();
   await pAdminSetup.getByText("Account created.").waitFor();
   const pDanaApproveTemp = await session("dana@demo.invalid");
@@ -408,11 +421,11 @@ try {
   await pDanaApproveTemp.getByText("Request approved and applied.").waitFor();
   const pForcedMismatch = await newPage();
   await pForcedMismatch.goto(url);
-  await pForcedMismatch.getByLabel("Email").fill("temp@demo.invalid");
-  await pForcedMismatch.getByLabel("Password", { exact: true }).fill("temp-password-1234");
+  await pForcedMismatch.getByLabel("Email").fill("fran@demo.invalid");
+  await pForcedMismatch.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await pForcedMismatch.getByRole("button", { name: "Sign in" }).click();
   await pForcedMismatch.getByText("someone else set your current password").waitFor();
-  await pForcedMismatch.getByLabel("Current password").fill("temp-password-1234");
+  await pForcedMismatch.getByLabel("Current password").fill(PASSWORD);
   await pForcedMismatch.getByLabel("New password", { exact: true }).fill("temp-chosen-password-1");
   await pForcedMismatch.getByLabel("New password again").fill("different-password-1");
   await pForcedMismatch.getByRole("button", { name: "Save new password" }).click();
@@ -420,8 +433,8 @@ try {
   step("forced change: mismatch error (page ends on the forced form)");
   const pForcedSignOut = await newPage();
   await pForcedSignOut.goto(url);
-  await pForcedSignOut.getByLabel("Email").fill("temp@demo.invalid");
-  await pForcedSignOut.getByLabel("Password", { exact: true }).fill("temp-password-1234");
+  await pForcedSignOut.getByLabel("Email").fill("fran@demo.invalid");
+  await pForcedSignOut.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await pForcedSignOut.getByRole("button", { name: "Sign in" }).click();
   await pForcedSignOut.getByText("someone else set your current password").waitFor();
   await pForcedSignOut.getByRole("button", { name: "Sign out" }).click();
@@ -772,7 +785,9 @@ try {
   const pAdminReset = await session("admin@demo.invalid");
   await pAdminReset.goto(`${url}/#/admin`);
   await pAdminReset.locator("tr", { hasText: "Temp Test" }).getByRole("button", { name: "Reset password" }).click();
-  await pAdminReset.getByLabel("New password", { exact: true }).fill("temp-reset-password-1");
+  // F11: the reset form sets no password — the admin only files the
+  // request; on approval the person enrols a new password themselves.
+  assert.equal(await pAdminReset.getByLabel("New password", { exact: true }).count(), 0, "F11: no New password field on the reset form");
   await pAdminReset.getByRole("button", { name: "Request password reset" }).click();
   await pAdminReset.getByText("Password reset requested for Temp Test.").waitFor();
   step("admin users reset form filed (page ends on the notice)");
