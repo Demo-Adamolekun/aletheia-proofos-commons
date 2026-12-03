@@ -4,17 +4,51 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santabarbaralegalclinic.com) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+
+## In 30 seconds
+
+Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that anyone can check later, offline, without trusting the system that made the decision. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
+
+**Check a package yourself — three commands.** From a checkout of this repository; no server, database, or network needed:
+
+```sh
+# 1. A valid signed package verifies under the JavaScript verifier:
+node verifier/aletheia-verify.mjs tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true
+
+# 2. The independent Python verifier agrees, claim for claim:
+python3 -I verifier/python/aletheia_verify.py tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true; identical claims
+
+# 3. Tamper with one recorded decision, and both verifiers reject the copy:
+python3 examples/licensing-decision/tamper-evidence.py \
+  tests/fixtures/tsa/v2-package-cms.json /tmp/v2-package-cms-tampered.json
+node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 1; valid=false
+```
+
+**What is and is not proven.** Proven: the checks in the Validation results section below, each tied to a recorded run. Not proven: this is a development-stage build, exercised on synthetic data only; it is not production-ready, and the independent penetration test, screen-reader accessibility audit, and cryptography review are still pending.
 
 ## Santa Barbara Legal Clinic — official website
 
-**Official website: [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)**
+**Official website: [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/)**
 
 Aletheia ProofOS Commons is built by the Santa Barbara Legal Clinic, a legal clinic in Carpinteria, in Santa Barbara County, founded by Ademola Adamolekun to extend access to dispute resolution to people for whom the formal legal system was effectively inaccessible. The Clinic builds this software for regulated institutions generally — law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.
 
-The Clinic's new official website has been built on Replit and is being connected to its official address. Visit it for who the Clinic is, what it does, its pilot program, and how to reach it:
+The Clinic's official website is a dynamic web application, built and hosted on Replit — not a static page. On it you can:
 
-- **Website:** [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com)
+- **Walk a decision through the gate, step by step.** An interactive simulation follows a proposed action from advice to human review to the release gate, running the real decision logic: try to approve your own proposal and the approval is refused; withdraw an approval and the gate's answer becomes DENY.
+- **Send an intake enquiry** through a working form, stored for the Clinic to review.
+- **See live status.** A status panel reports the current state of the demonstration console and of this repository, fetched when the page loads — not a hard-coded snapshot.
+- **Read it in English or Spanish.** A language toggle covers the whole site.
+
+The website is being connected to the Clinic's own domain, santabarbaralegalclinic.com; until that connection is complete, the address above is the one that works. Visit the site for who the Clinic is, what it does, its pilot program, and how to reach it:
+
+- **Website:** [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/)
 - **Address:** 3395 Padaro Lane, Carpinteria, CA 93013
 - **Phone:** (805) 888-2993
 
@@ -89,21 +123,21 @@ Everything in this section is in the running software on the main branch today �
 
 **A deterministic release gate.** The decision to release is made by a fixed rule — not by a person clicking "approve", and not by an AI model. The gate checks, in a fixed order, that the required number of *different* approvers approved the exact version, that nobody approved their own work, that approvers completed multi-factor authentication (MFA), that consent is valid, and that the redaction check passed. The same inputs always produce the same decision, and every check leaves its own signed evaluation. An approval of a different version — or a valid approval resting on invalid consent — fails.
 
-**Key Service signing for production releases.** In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface — the standard interface to hardware security modules and protected key stores — not by a key file sitting next to the application. The application's own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed.
+**Key Service signing for production releases.** In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface — the standard interface to hardware security modules and protected key stores — not by a key file sitting next to the application. The application's own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed. One limit, stated plainly: today the Key Service runs on SoftHSM, a software implementation of a hardware token, as a test backend. No physical hardware security module and no cloud key service is connected, and every key in use is a test key — the interface is the production shape; the backing store is not yet production hardware.
 
-**A transparency log with signed checkpoints and independent witnesses.** Every event in a matter is appended to a hash-chained log, and the log's state is published as signed checkpoints (C2SP, an open specification for transparency-log checkpoints) that independent witnesses can co-sign. An operator who quietly rewrote history would have to forge not just the log, but every checkpoint others already hold.
+**A transparency log with signed checkpoints — witness co-signing not yet in effect.** Every event in a matter is appended to a hash-chained log, and the log's state is published as signed checkpoints (signed tree heads), so anyone holding an earlier checkpoint can detect a quietly rewritten history. No independent witness co-signs those checkpoints yet — no outside witness exists — and the log itself is a development-scale store: a single file on the server, not a production log service. Witness co-signing is the designed next step, not a running feature.
 
 **Replay: the record can be re-derived, not just re-read.** The system can replay a matter's event chain from the beginning and check that it arrives at exactly the final record on file. A chain that has been altered anywhere fails replay. Verification is therefore not "the record looks plausible" but "the record is the only outcome this history produces".
 
 **Evidence packages that prove inclusion without exposing content.** When evidence is exported, the package carries a Merkle tree — a hash structure that can prove a single item belongs to a set without revealing the rest of the set — over its contents, so any single record can be proven to be inside the signed package with a short inclusion proof. Material that was redacted is represented by a salted commitment: a hash that commits to the content without revealing it. A checker can confirm the redacted item existed and was accounted for, without seeing it.
 
-**Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it.
+**Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it. One limit, stated plainly: the timestamps exercised today are issued by a local test timestamp authority using test-only keys — no production timestamp authority has ever issued a token for this system. A token from a real authority is trusted only when the operator has pinned its root certificate in advance; an unpinned production token is reported as unsupported, so verification fails closed instead of trusting whatever a package carries.
 
 **Two independent verifiers, and a public surface that shows only what it should.** A package can be checked offline by two verifiers written independently — one in JavaScript, one in Python — which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.
 
 ### Supervised AI — the Advisory Layer
 
-**SolomonAI: advice that cannot authorize.** The advisory layer — SolomonAI — reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation — an Advisory Layer that may improve, and a Proof Spine that alone authorizes — is the product's central design claim.
+**Aletheia AI: advice that cannot authorize.** The advisory layer — Aletheia AI — reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation — an Advisory Layer that may improve, and a Proof Spine that alone authorizes — is the product's central design claim.
 
 **The proof path works with no AI at all.** If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.
 
@@ -214,7 +248,7 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 - **No independent human gates yet.** No independent penetration test, no human screen-reader audit, no separate human auth/crypto review. The review packs are ready in [`docs/human-gates/`](docs/human-gates/) and all three gates are pending.
 - **The client coverage percentage is a local measurement.** The ≥80% branch gate passed in CI (runs #52 and #54), but the exact CI percentage was not read from the logs; 86.9% branch (1,191/1,371) is the locally measured figure.
 - **Playwright end-to-end tests have never run** (no browsers in the validation environment); the licensing demo page and its end-to-end test are written but unexecuted.
-- **No pilot partners yet.** Nobody is using this in production or in a live pilot. Any pilot would run on synthetic data only.
+- **No pilot partners yet, and no production use.** Nobody is using this in production. Pilot 001 is established (charter dated 1 December 2026) with Santa Barbara Legal Clinic itself as the participant — the Clinic evaluating its own software, not an independent pilot partner — and no pilot sessions have run yet. Any pilot would run on synthetic data only.
 - **A hosted live demo exists, with strict limits.** The application is hosted on Replit as a Reserved VM at <https://aletheia-proofos-commons.replit.app>, using synthetic data only. It remains a development build and is not production-ready. The project website is a separate static site, and the local-checkout route above remains available.
 - **Trust boundaries are explicit.** A verifier cannot prove recorded statements are factually true, or that every consequential event was captured. A compromised server operator, a dishonest administrator, or anyone with database write access is explicitly **not defended** against — see [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 - **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
@@ -227,7 +261,7 @@ A pilot means: evaluating the software on **synthetic data only**, with your own
 
 If that sounds like your organisation, start with the [pilot partners page](https://demo-adamolekun.github.io/aletheia-proofos-commons/partners.html) — or go straight to the [reviewer fast path](docs/REVIEWER_FAST_PATH.md) and check the software yourself first. There are no pilot partners yet; the first three organisations to complete an evaluation become the founding partners.
 
-A pilot instance is provisioned for one institution at a time (`aletheia pilot-provision`): its own database, its own keys, and named accounts issued through single-use invite links — no shared passwords. By default it runs the deterministic template advisor, offline and advisory only. An institution may instead elect the **SolomonAI Pilot** configuration, in which the real-AI advisor (Anthropic-backed) drafts and recommends during the pilot under the same Verdict Tests and the same release gate — the election changes who drafts, never who authorizes. Pilot data is synthetic only, and advisor call costs fall to the institution's own key or, where the instance is hosted for it, the hosting account's credits. The public demo always uses the template advisor.
+A pilot instance is provisioned for one institution at a time (`aletheia pilot-provision`): its own database, its own keys, and named accounts issued through single-use invite links — no shared passwords. By default it runs the deterministic template advisor, offline and advisory only. An institution may instead elect the **Aletheia AI Pilot** configuration, in which the real-AI advisor (Anthropic-backed) drafts and recommends during the pilot under the same Verdict Tests and the same release gate — the election changes who drafts, never who authorizes. Pilot data is synthetic only, and advisor call costs fall to the institution's own key or, where the instance is hosted for it, the hosting account's credits. The public demo always uses the template advisor.
 
 ## Developer quick start
 
@@ -252,7 +286,7 @@ Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal veri
 
 ## Governance and stewardship
 
-Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. The Clinic's official website is [santabarbaralegalclinic.com](https://santabarbaralegalclinic.com). Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
+Aletheia ProofOS Commons is stewarded by the **Santa Barbara Legal Clinic**, which builds it for its own accountability problem first and publishes it openly so other small organisations can use and challenge it. The Clinic's official website is [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/) (being connected to the Clinic's own domain, santabarbaralegalclinic.com). Decisions are recorded as architecture decision records in [`docs/DECISIONS.md`](docs/DECISIONS.md) (history is annotated, not rewritten). The release decision is the verification gate in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not any single approval. The code of conduct is in [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
 
 ## License
 
