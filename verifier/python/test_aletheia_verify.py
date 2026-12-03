@@ -491,5 +491,129 @@ class FailClosedTests(unittest.TestCase):
                                       "--fail-closed", "--tsa-root-fingerprint", self.pin]), 0)
 
 
+def _leaf_paths(obj, prefix=()):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _leaf_paths(v, prefix + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _leaf_paths(v, prefix + (i,))
+    else:
+        yield prefix
+
+
+def _alt_char(ch):
+    if "0" <= ch <= "9":
+        return "1" if ch == "0" else "0"
+    if "a" <= ch <= "z":
+        return "b" if ch == "a" else "a"
+    if "A" <= ch <= "Z":
+        return "B" if ch == "A" else "A"
+    return "x"
+
+
+def _tamper_leaf(doc, path):
+    """Mirror of tamperLeaf in tests/fixtures/flagship/mutations.mjs: change
+    the FIRST character of a string, +1 a number, negate a boolean,
+    null -> 'x'. The first character is used because a last-character change
+    to an unpadded base64url string can leave the decoded bytes unchanged."""
+    import copy
+
+    d = copy.deepcopy(doc)
+    o = d
+    for k in path[:-1]:
+        o = o[k]
+    v = o[path[-1]]
+    if isinstance(v, str):
+        o[path[-1]] = (_alt_char(v[0]) + v[1:]) if v else "x"
+    elif isinstance(v, bool):
+        o[path[-1]] = not v
+    elif isinstance(v, (int, float)):
+        o[path[-1]] = v + 1
+    elif v is None:
+        o[path[-1]] = "x"
+    return d
+
+
+class WholePackageTamperTests(unittest.TestCase):
+    """Leaf-by-leaf tamper corpus for the Python verifier, mirroring
+    tests/integration/whole-package-tamper.test.ts: flipping any single leaf
+    value of a flagship package (except the embeddedKeyset, which is trust
+    material resolved against the supplied trusted-keys anchor) must make
+    verification fail under the package's trusted keys — except the
+    KNOWN_UNCOVERED leaves below, which both verifiers accept BY DESIGN.
+    The accepted flips must be EXACTLY the known-uncovered leaves present
+    in the fixture: any other accepted flip fails the test, and a
+    known-uncovered leaf that starts failing (because a verifier begins
+    checking it) also fails the test, so the list cannot silently grow or
+    go stale. (Two former entries — transparencyLog.leafHash and
+    timestamp.tstInfo.version — were genuine gaps: the values were recorded
+    but never compared. Both verifiers now compare them, so they are
+    covered leaves and no longer appear in the list.)"""
+
+    FIXTURES = (
+        ("flagship", "flagship-package.json", "flagship-trusted-keys.json"),
+        ("tsa", "v2-package-cms.json", "v2-package-cms-trusted-keys.json"),
+    )
+
+    # (pattern over the dot-joined leaf path, reason cited from the
+    # verifier code) — mirrors KNOWN_UNCOVERED in
+    # tests/integration/whole-package-tamper.test.ts.
+    KNOWN_UNCOVERED = (
+        (r"^timestamp\.cmsVerification(\.|$)",
+         "the recorded CMS verification summary is informational only and is never trusted "
+         "(aletheia_verify.py section 13b; core/verify-core.js mirrors it) — the token is "
+         "verified from its DER bytes, not from this record"),
+        (r"^saltedCommitments\.\d+\.(salt|hash|length)$",
+         "salted commitments receive a structural check only: the committed value is not in "
+         "the package by design (aletheia_verify.py section 13e; mirrored in "
+         "core/verify-core.js), so a well-formed alternative salt/hash/length cannot be "
+         "refuted offline"),
+        (r"^timestampUnavailableReason$",
+         "read only when the package carries no timestamp (section 13b); when a timestamp "
+         "is present the value is never consulted, and when none is present it only feeds a "
+         "warning message"),
+        (r"^timestamp\.tstInfo\.tsa$",
+         "a descriptive TSA name recorded alongside the token; it is outside the TSTInfo "
+         "fields the verifiers compare against the token (version, policy, serial, genTime, "
+         "nonce) and no trust decision reads it"),
+    )
+
+    def test_flipping_any_single_leaf_fails_verification(self):
+        import json
+        import re
+
+        def known_uncovered(joined):
+            for pattern, reason in self.KNOWN_UNCOVERED:
+                if re.search(pattern, joined):
+                    return reason
+            return None
+
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures")
+        for sub, pkg_file, keys_file in self.FIXTURES:
+            with open(os.path.join(root, sub, pkg_file)) as f:
+                pkg = json.load(f)
+            with open(os.path.join(root, sub, keys_file)) as f:
+                trusted = json.load(f)
+            baseline = av.verify_package(pkg, trusted_keys=trusted)
+            self.assertTrue(baseline["valid"], "%s baseline must verify" % pkg_file)
+            paths = [p for p in _leaf_paths(pkg) if p[0] != "embeddedKeyset"]
+            self.assertGreater(len(paths), 200, "%s: only %d leaf paths" % (pkg_file, len(paths)))
+            expected_accepted = sorted(
+                ".".join(str(k) for k in p) for p in paths
+                if known_uncovered(".".join(str(k) for k in p)) is not None)
+            accepted = []
+            for path in paths:
+                report = av.verify_package(_tamper_leaf(pkg, path), trusted_keys=trusted)
+                if report["valid"]:
+                    accepted.append(".".join(str(k) for k in path))
+            self.assertEqual(
+                sorted(accepted), expected_accepted,
+                "%s: accepted flips must be exactly the KNOWN_UNCOVERED leaves (%s); got: %s"
+                % (pkg_file,
+                   "; ".join("%s — %s" % (j, known_uncovered(j)) for j in expected_accepted),
+                   ", ".join(accepted)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -24,6 +24,8 @@ export type Permission =
   | "audit.read"
   | "graph.read"
   | "graph.manage"
+  | "learning.read"
+  | "learning.manage"
   | "jobs.read"
   | "jobs.schedule"
   | "users.manage"
@@ -33,7 +35,7 @@ export type Permission =
   | "admin.execute";
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
-  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "graph.read", "graph.manage", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute"],
+  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "graph.read", "graph.manage", "learning.read", "learning.manage", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute"],
   caseworker: [
     "matters.read",
     "matters.create",
@@ -59,7 +61,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "matters.finalize",
     "jobs.schedule",
   ],
-  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "graph.read", "replay.run", "jobs.read", "keys.read"],
+  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "graph.read", "learning.read", "replay.run", "jobs.read", "keys.read"],
 });
 
 export function isRole(value: unknown): value is Role {
