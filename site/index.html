@@ -80,7 +80,7 @@
     <h3>Rolling into the console now</h3>
     <ul>
       <li><strong>Guided tours</strong> (in build): step-by-step walkthroughs of the console on the synthetic matters.</li>
-      <li><strong>Design Lineage</strong> (in build): a view that traces five design families to their specifications, with each one&rsquo;s implementation status.</li>
+      <li><strong>Design Lineage</strong> (in build): a view that traces five design families to their specifications and shows how far each is built — <strong>Lineage Packets</strong> (baseline), <strong>Constitutional Deliberation Engine</strong> (in build), <strong>Clause Integrity Graph</strong> and <strong>Matter Risk Mode Controller</strong> (design only), and <strong>Privacy-Preserving Learning Signals</strong> (rejected as a mechanism).</li>
       <li><strong>Worked dispute cases</strong> (in build): three more synthetic matters, covering a credit dispute, a hotel billing chargeback and a workers&rsquo; compensation records release.</li>
       <li><strong>Advisory depth:</strong> selective disclosure and a grounding check for advisor output (in build); typed advisory roles and redline turn tracking (specification only).</li>
     </ul>
@@ -140,15 +140,15 @@
     <div class="score-grid" role="group" aria-label="Headline results">
       <div class="score-card">
         <div class="big">11 / 11</div>
-        <div class="label">Production CI jobs passed on run #71 (November 29, 2026). We no longer publish a score of our own.</div>
+        <div class="label">Production CI jobs passed on run #252 (December 2, 2026), the most recent of 33 fully green runs on the main branch. We no longer publish a score of our own.</div>
       </div>
       <div class="score-card">
         <div class="big">Pilot</div>
         <div class="label">Status: development only. Pilot use with synthetic data; not approved for production.</div>
       </div>
       <div class="score-card">
-        <div class="big">583 / 0</div>
-        <div class="label">Full test suite: 583 pass, 0 fail, 2 skipped (585 tests), November 29, 2026.</div>
+        <div class="big">468 / 0</div>
+        <div class="label">Full test suite: 468 pass, 0 fail, 142 skipped of 610 tests (the skipped tests are PostgreSQL-gated), December 2, 2026.</div>
       </div>
     </div>
 
@@ -159,8 +159,8 @@
       <tbody>
         <tr>
           <td>Full test suite</td>
-          <td class="result">583 pass / 0 fail / 2 skipped</td>
-          <td>585 tests, run locally on November 29, 2026, after the latest fixes. The November 27 baseline was 573 of 574.</td>
+          <td class="result">468 pass / 0 fail / 142 skipped</td>
+          <td>610 tests, run on December 2, 2026; the skipped tests are PostgreSQL-gated and did not run in the validation environment. The November 27 baseline was 573 of 574.</td>
         </tr>
         <tr>
           <td>Repeatability</td>
@@ -218,13 +218,13 @@
       <p><strong>This is a development build. It is not production ready. Do not put real client data in it.</strong></p>
       <ul>
         <li><strong>Outside reviews are pending.</strong> No independent penetration test, screen-reader accessibility audit, or separate authentication and cryptography review has been done. The review packs are ready; none has been run.</li>
-        <li><strong><code>docker compose up</code> has not run on a normal host.</strong> The base stack starts inside the CI Docker job (green in seven runs); the demo overlay stack has never run.</li>
+        <li><strong><code>docker compose up</code> has not run on a normal host.</strong> The base stack starts inside the CI Docker job (part of the 33 fully green main-branch runs); the demo overlay stack has never run.</li>
         <li><strong>Signing and timestamps are not yet production grade.</strong> The key service has run only against SoftHSM2, a software token, never a hardware security module, and the cloud KMS adapter has been tested only against a mock. Timestamps come from a local test authority: no production timestamp token has been fetched, and the transparency log is not anchored externally.</li>
         <li><strong>TOTP secrets are stored unencrypted at rest</strong> unless an operator configures a key-encryption key.</li>
         <li><strong>Vulnerability scanning is incomplete.</strong> The Trivy gate has passed in CI (no fixable critical or high findings in the freshly built image), first in run #31 on November 29, 2026. No full scan table was read from the CI logs, so unfixed findings, if any, are unconfirmed. An earlier local scan of the pre-pin image (November 27) listed 49 critical or high findings; the accepted exceptions are in <code>docs/TRIVY_EXCEPTIONS.md</code>.</li>
         <li><strong>Client coverage:</strong> 86.9% branch (1,191 of 1,371), measured locally. CI confirms it is above the 80% gate (runs #52 and #54), but the exact CI figure was not read from the logs.</li>
         <li><strong>Browser tests run in CI on Chromium only.</strong> The Playwright end-to-end tests have not run in the local validation environment, or on Firefox or WebKit.</li>
-        <li><strong>CI history:</strong> GitHub CI was fully green seven times on November 29, 2026, twice at 10 of 10 jobs and five times at 11 of 11. Runs #47 and #53 fell short; their causes and fixes are recorded in <code>docs/VERIFICATION.md</code>.</li>
+        <li><strong>CI history:</strong> Production CI has been fully green 33 times on the main branch, first in run #31 (November 29, 2026) and most recently in run #252 (December 2, 2026).</li>
         <li><strong>Hosted demo:</strong> the application runs on Replit as a Reserved VM at <a href="https://aletheia-proofos-commons.replit.app">aletheia-proofos-commons.replit.app</a>. It is the development build, uses synthetic data only and is not production ready.</li>
       </ul>
       <p>Before this could be considered for real use, <code>docker compose up</code> must succeed on a normal host, the Trivy exceptions must be accepted or the base image fixed, and the three outside reviews must pass. Green CI and the client-coverage gate are already met; the rest has not happened yet.</p>
@@ -249,7 +249,7 @@
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository: Demo-Adamolekun/aletheia-proofos-commons</a></li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the readiness record</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this?&rdquo; to &ldquo;I checked it myself&rdquo;</li>
-      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (seven fully green runs on November 29, 2026)</li>
+      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (33 fully green runs on the main branch, most recently run #252)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">License: Mozilla Public License 2.0</a></li>
     </ul>
   </section>

@@ -37,7 +37,7 @@
 
   <section>
     <h2>The checks, in order</h2>
-    <p>Start with the verdict. <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> is the readiness gate, and its verdict is <strong>not production ready: not approved for real use</strong>. The only open Tier A item is A6: <code>docker compose up</code> has not run on a normal host, although the Trivy gate has passed in CI. Client coverage (A4) is now CI-verified above 80% branch, the 20-repeat run (A11) closed on November 28, 2026, and the ZAP baseline (A18) closed on November 27, 2026. The three outside reviews (penetration test, screen-reader audit, cryptography review) are pending. GitHub CI was fully green seven times on November 29, 2026.</p>
+    <p>Start with the verdict. <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> is the readiness gate, and its verdict is <strong>not production ready: not approved for real use</strong>. The only open Tier A item is A6: <code>docker compose up</code> has not run on a normal host, although the Trivy gate has passed in CI. Client coverage (A4) is now CI-verified above 80% branch, the 20-repeat run (A11) closed on November 28, 2026, and the ZAP baseline (A18) closed on November 27, 2026. The three outside reviews (penetration test, screen-reader audit, cryptography review) are pending. GitHub CI has been fully green 33 times on the main branch, most recently run #252 (December 2, 2026).</p>
 
     <ol class="steps">
       <li>
@@ -72,7 +72,7 @@ python3 -I verifier/python/aletheia_verify.py /tmp/v2-package-cms-tampered.json 
 npm ci --no-audit --no-fund
 npm run build               # strict type-check + React bundle + offline verifiers
 npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposable DB</code></pre>
-        <p>Expect <strong>0 failures</strong>. The last recorded run (November 29, 2026) had <strong>585 tests: 583 passed, 0 failed, 2 skipped</strong>; later commits may add tests. One skip is the PostgreSQL roles test, which needs <code>ALETHEIA_TEST_POSTGRES_APP_URL</code>. Run it separately after the second pass of <code>migrations/pg/roles.sql</code>; expect 3 of 3 to pass. <code>npm run validate</code> was not run as a single command: the validator ran its parts individually, and that is what <code>BUILD_VALIDATION.json</code> records.</p>
+        <p>Expect <strong>0 failures</strong>. The last recorded full validation (December 2, 2026, <code>npm run validate</code>) ran <strong>610 tests: 468 passed, 0 failed, 142 skipped</strong>; the skipped tests are PostgreSQL-gated and did not run in that environment. Later commits may add tests. The PostgreSQL roles test needs <code>ALETHEIA_TEST_POSTGRES_APP_URL</code>; run it separately after the second pass of <code>migrations/pg/roles.sql</code>; expect 3 of 3 to pass.</p>
       </li>
 
       <li>
@@ -103,7 +103,7 @@ npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposab
         <ul>
           <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> &sect;&sect;4&ndash;10 and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> &sect;4: what has never run (<code>docker compose up</code> on a normal host), what was re-run in v22, and what is simulated (Keycloak, cloud KMS, the Aletheia AI advisor, a production timestamp authority).</li>
           <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a>: the full ten-step reviewer path that this page summarizes.</li>
-          <li>GitHub CI: the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">Actions page</a>. Fully green seven times on November 29, 2026: twice at 10 of 10 jobs and five times at 11 of 11, most recently run #71. Runs #47 and #53 fell short; their causes and fixes are recorded in <code>docs/VERIFICATION.md</code>.</li>
+          <li>GitHub CI: the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">Actions page</a>. Fully green 33 times on the main branch, most recently run #252 (December 2, 2026).</li>
         </ul>
       </li>
     </ol>

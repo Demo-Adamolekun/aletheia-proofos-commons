@@ -73,7 +73,7 @@
       </li>
       <li>
         <h3>The evidence dashboard (on this site)</h3>
-        <p>The <a href="dashboard.html">evidence dashboard</a> lists the project&rsquo;s verified status as of November 29, 2026 — CI fully green seven times, 583 of 585 tests passing (2 skipped), 55 of 55 mutation kills, server coverage 95.15% / 85.11%, and client coverage 86.9% branch, CI-verified above 80% — with a status label on every item and a source for every number.</p>
+        <p>The <a href="dashboard.html">evidence dashboard</a> lists the project&rsquo;s verified status as of December 2, 2026 — CI fully green 33 times on the main branch, 468 of 610 tests passing (142 PostgreSQL-gated skipped), 55 of 55 mutation kills, server coverage 95.15% / 85.11%, and client coverage 86.9% branch, CI-verified above 80% — with a status label on every item and a source for every number.</p>
       </li>
       <li>
         <h3>The Accountability Sandbox (guided scenarios)</h3>
@@ -153,7 +153,7 @@
   <section>
     <h2>Frequently asked questions</h2>
     <h3>Is this secure?</h3>
-    <p>No security claim is made for production use — this is a development build, and the outside security reviews (an independent penetration test and a separate review of the authentication and cryptography code) are still pending. What has been verified is specific and published: the test suite (583 of 585 passing, 2 skipped), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
+    <p>No security claim is made for production use — this is a development build, and the outside security reviews (an independent penetration test and a separate review of the authentication and cryptography code) are still pending. What has been verified is specific and published: the test suite (468 of 610 passing, 142 PostgreSQL-gated skipped), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
     <h3>Who runs this — and isn't it one person?</h3>
     <p>Today the project has a single maintainer, and we will not pretend otherwise. The pilot is a program of Santa Barbara Legal Clinic, which maintains the software; its phases, its support, and the closing decision depend on no external funding decision. The software is open source under MPL-2.0, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the Clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
     <h3>What does it cost?</h3>
