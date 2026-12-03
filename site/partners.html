@@ -11,19 +11,19 @@
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
-    An early development version: pilot use with made-up example data only.
-    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
   </div>
 </div>
 
 <header class="site-head">
   <div class="wrap">
     <h1>Founding partners</h1>
-    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the landing page</a></p>
+    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the home page</a></p>
     <p class="lede">We are inviting <strong>three founding institutional pilot partners</strong> — from regulated institutions generally: legal aid and public-interest organizations are our ideal first partners, and the welcome is wider — law firms and corporate legal departments, government agencies and court-connected programs, university and law school clinics, healthcare and benefits administrators, nonprofits, research institutions, and any other institution whose supervised work must be provable — to evaluate whether authorization-bound proof changes how their organizations make and defend consequential decisions. Exactly three seats, offered in the open, on the terms below. This is an evaluation, not an adoption. Nothing here asks for trust, money, or an endorsement.</p>
     <nav class="main-nav" aria-label="Main">
-      <a href="index.html">Landing page</a>
+      <a href="index.html">Home</a>
       <a href="evidence.html">Verify it yourself</a>
       <a href="explorer.html">Proof Explorer</a>
       <a href="dashboard.html">Evidence dashboard</a>
@@ -41,7 +41,7 @@
     <h2>The problem, in plain language</h2>
     <p>Small organizations now use AI tools to draft letters, summarize cases, recommend next steps, and triage requests. The tools are fast. The problem is what happens afterwards: when someone asks <em>who approved this, on what evidence, and under which policy?</em>, most organizations cannot answer from the record. They can show an email thread, a chat log, or a staff member's memory — none of which can be checked independently, and none of which survives if the tool or the vendor changes.</p>
     <p>The result is a gap between how a decision was made and how it can be defended. That gap matters most where the stakes are highest: a letter sent to a landlord, a benefits recommendation, a research result that shapes policy, a decision that affects someone's housing or income.</p>
-    <p>Aletheia ProofOS Commons is built around one rule: <strong>the brain may improve; the Proof Spine must authorize.</strong> An AI advisor may recommend, but it cannot approve, release, or sign. A consequential action executes only under an explicit, single-use authorization, bound to a tenant and a policy, and the evidence of that authorization is preserved in a form anyone can check later — without the original system, and without the vendor.</p>
+    <p>Aletheia ProofOS Commons is built around one rule: <strong>the advisor may improve the work; the Proof Spine must authorize its release.</strong> An AI advisor may recommend, but it cannot approve, release, or sign. A consequential action executes only under an explicit, single-use authorization, bound to an institution and a policy, and the evidence of that authorization is preserved in a form anyone can check later — without the original system, and without the vendor.</p>
     <p class="fineprint">What a verifier can and cannot do: a verifier can establish that recorded statements are internally consistent and properly signed. It cannot establish that recorded statements are factually true, or that every consequential event was captured. A pilot tests the first claim rigorously and treats the second as an open organizational question, not a solved one.</p>
   </section>
 
@@ -61,11 +61,11 @@
 
   <section>
     <h2>What a visitor can see: the live demo and guided evidence</h2>
-    <p>The application is hosted as a live demo on Replit (Reserved VM): <a href="https://aletheia-proofos-commons.replit.app"><strong>Live demo &mdash; try the console</strong></a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It is a development build, uses synthetic data only, and is not production ready. What follows is what a visitor can inspect, and what a pilot partner would walk through:</p>
+    <p>The application is hosted as a live demo on Replit (Reserved VM): <a href="https://aletheia-proofos-commons.replit.app"><strong>Open the live demo console</strong></a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It is a development build, uses synthetic data only, and is not production ready. What follows is what a visitor can inspect, and what a pilot partner would walk through:</p>
     <ol class="steps">
       <li>
         <h3>The hosted console and licensing-decision walkthrough</h3>
-        <p>Start with the <a href="https://aletheia-proofos-commons.replit.app">live demo</a>: sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It presents three fictional matters — a housing notice, a benefits reduction, and a professional licensing decision — all labelled synthetic, with fictional people (Jordan Example, Taylor Sample, Alexandra Fictional) and fictional contact details. A visitor sees the full path: a request comes in, an AI advisor recommends, a human approves under a policy, and the release produces a signed evidence package. The local route remains available from the repository following <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>; the deployment guide states the verification status of each route.</p>
+        <p>Start with the <a href="https://aletheia-proofos-commons.replit.app">live demo</a>: sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It presents three fictional matters — a housing notice, a benefits reduction, and a professional licensing decision — all labeled synthetic, with fictional people (Jordan Example, Taylor Sample, Alexandra Fictional) and fictional contact details. A visitor sees the full path: a request comes in, an advisor recommends (in the public demo, a deterministic template advisor), people approve under a policy, and the release produces a signed evidence package. The local route remains available from the repository following <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>; the deployment guide states the verification status of each route.</p>
       </li>
       <li>
         <h3>The Proof Explorer (on this site)</h3>
@@ -73,14 +73,14 @@
       </li>
       <li>
         <h3>The evidence dashboard (on this site)</h3>
-        <p>The <a href="dashboard.html">evidence dashboard</a> lists the verified status of the project as of 29 November 2026 — weighted score 8.39, CI green three times (runs #31, #37, and #52, 11/11), 573/574 tests, 55/55 mutation kills, server coverage 95.15%/85.11%, client coverage 86.9% branch, CI-gate-verified at ≥80% in run #52 — with a status label on every item and a source for every number.</p>
+        <p>The <a href="dashboard.html">evidence dashboard</a> lists the project&rsquo;s verified status as of December 2, 2026 — CI fully green 33 times on the main branch, 468 of 610 tests passing (142 PostgreSQL-gated skipped), 55 of 55 mutation kills, server coverage 95.15% / 85.11%, and client coverage 86.9% branch, CI-verified above 80% — with a status label on every item and a source for every number.</p>
       </li>
       <li>
         <h3>The Accountability Sandbox (guided scenarios)</h3>
         <p>The <a href="sandbox.html">Accountability Sandbox</a> walks through four fictional scenarios — legal aid, nonprofit administration, university research, and public-interest technology — each showing the accountability problem, the authorization mechanism, and the verification evidence it would produce, with commands to run locally.</p>
       </li>
     </ol>
-    <p>A pilot partner can start with the hosted demo and may also run the local demo themselves, with their own staff, on their own machines, using synthetic data only. The clinic provides the hosted synthetic-data demo, the guide, and the walkthrough; the partner provides the judgment about whether the mechanism fits their work.</p>
+    <p>A pilot partner can start with the hosted demo and may also run the local demo themselves, with their own staff, on their own machines, using synthetic data only. The Clinic provides the hosted synthetic-data demo, the guide, and the walkthrough; the partner provides the judgment about whether the mechanism fits their work.</p>
     <p>In practice, that looks like this: your staff use the hosted demo or run the demo on a machine you control, work through the built-in fictional matters — and, in the controlled-evaluation phase, adapt one scenario to your own workflow using fictional data — then open the exported proof package and verify it themselves with the offline verifier, including a tampered copy and a revoked key, both of which must fail.</p>
     <p>See the <a href="pilot.html"><strong>Pilot program</strong></a> page for the program this framework governs — including a workflow-by-workflow mockup walkthrough of the AgentCounselor Console working a fictional administrative-review matter from intake to a replayable audit packet.</p>
   </section>
@@ -93,8 +93,8 @@
       <li><strong>Published findings, with their approval.</strong> Pilot findings are published only with the partner's agreement, and only in the form the partner approves. Nothing about a partner's participation is published without their consent.</li>
       <li><strong>A reusable evaluation kit.</strong> The readiness assessment (<a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/READINESS_ASSESSMENT.md">docs/READINESS_ASSESSMENT.md</a>), the sandbox scenarios, and the verification challenge (<a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>) remain available to the partner whether or not the pilot continues.</li>
       <li><strong>Named credit, if they want it.</strong> Founding partners who complete the evaluation may be named as founding pilot partners, only with their explicit agreement.</li>
-      <li><strong>An evaluation report that is theirs.</strong> The completed Verdict Test record and the partner's findings, in their words — the clinic does not edit it, approve it, or see it before the partner chooses to share it.</li>
-      <li><strong>Every evidence package they produced.</strong> Manifests, receipts, finalized records, and audit packets from their own evaluation — re-verifiable at any future date without the clinic, the software, or this project existing.</li>
+      <li><strong>An evaluation report that is theirs.</strong> The completed Verdict Test record and the partner's findings, in their words — the Clinic does not edit it, approve it, or see it before the partner chooses to share it.</li>
+      <li><strong>Every evidence package they produced.</strong> Manifests, receipts, finalized records, and audit packets from their own evaluation — re-verifiable at any future date without the Clinic, the software, or this project existing.</li>
       <li><strong>A channel into the standard.</strong> Founding partners' experience feeds the project's Requests for Comments (RFCs) — the emerging open verification standard this work is building toward — and founding partners have priority for later phases and future cohorts.</li>
       <li><strong>The whole ask, stated up front.</strong> About 3–4 months at the partner's pace; roughly 12–18 hours of the partner lead's time and 8–12 hours per staff participant across the whole pilot; no fees; synthetic data only; no production integration; exit at any phase without explanation.</li>
     </ul>
@@ -123,7 +123,7 @@
       </li>
       <li>
         <h3>Phase 5 — Feedback</h3>
-        <p>Structured feedback on the design, the documentation, and the gaps that would matter most for their organization. <strong>Exit:</strong> a prioritized feedback record delivered to the clinic.</p>
+        <p>Structured feedback on the design, the documentation, and the gaps that would matter most for their organization. <strong>Exit:</strong> a prioritized feedback record delivered to the Clinic.</p>
       </li>
       <li>
         <h3>Phase 6 — Findings</h3>
@@ -134,18 +134,18 @@
         <p>A separate, explicit decision about whether — and under what conditions — the partner would consider using a future version for real work. <strong>Exit:</strong> a written assessment. A "no" or "not yet" is a complete and successful outcome of the pilot.</p>
       </li>
     </ol>
-    <p class="fineprint">Stage gates are honest: a phase does not begin until the previous phase's exit criteria are met, and the pilot can stop at any gate. No phase commits the partner to the next one.</p>
+    <p class="fineprint">Every stage gate is binding: a phase does not begin until the previous phase's exit criteria are met, and the pilot can stop at any gate. No phase commits the partner to the next one.</p>
   </section>
 
   <section>
     <h2>Safeguards</h2>
     <ul>
-      <li><strong>Synthetic data only.</strong> Every pilot activity uses fictional data. No confidential client information is ever entered into the system, shared with the clinic, or used in any demonstration.</li>
+      <li><strong>Synthetic data only.</strong> Every pilot activity uses fictional data. No confidential client information is ever entered into the system, shared with the Clinic, or used in any demonstration.</li>
       <li><strong>No fees.</strong> There is no charge to participate. The software is open source under MPL-2.0.</li>
       <li><strong>No replacement of existing systems.</strong> The pilot evaluates alongside the partner's current tools. Nothing is migrated, integrated, or switched off.</li>
       <li><strong>No production deployment required.</strong> The pilot can use the hosted synthetic-data demo on Replit, run locally, or run in the partner's own test environment. The hosted demo is not a production deployment, and no real system or real data is connected to it.</li>
-      <li><strong>No endorsement before evaluation.</strong> Partners are not asked to endorse the project, the clinic, or the software at any point — before, during, or after the pilot. Any public statement is made only after the evaluation, only with explicit agreement, and only in wording the partner approves.</li>
-      <li><strong>The partner owns their evaluation.</strong> The partner's verification report and findings are theirs. The clinic may publish findings only with the partner's agreement.</li>
+      <li><strong>No endorsement before evaluation.</strong> Partners are not asked to endorse the project, the Clinic, or the software at any point — before, during, or after the pilot. Any public statement is made only after the evaluation, only with explicit agreement, and only in wording the partner approves.</li>
+      <li><strong>The partner owns their evaluation.</strong> The partner's verification report and findings are theirs. The Clinic may publish findings only with the partner's agreement.</li>
       <li><strong>Withdrawal at any time.</strong> A partner may leave the pilot at any phase, for any reason, without explanation, and any of their material is removed from pilot publications on request.</li>
     </ul>
   </section>
@@ -153,15 +153,15 @@
   <section>
     <h2>Frequently asked questions</h2>
     <h3>Is this secure?</h3>
-    <p>No security claim is made for production use — this is a development build, and the human security gates (independent penetration test, human auth/crypto code review) are still pending. What has been verified is specific and published: the test suite (573/574), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
+    <p>No security claim is made for production use — this is a development build, and the outside security reviews (an independent penetration test and a separate review of the authentication and cryptography code) are still pending. What has been verified is specific and published: the test suite (468 of 610 passing, 142 PostgreSQL-gated skipped), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
     <h3>Who runs this — and isn't it one person?</h3>
-    <p>Today the project has a single maintainer, and we will not pretend otherwise. The pilot is a program of Santa Barbara Legal Clinic, which maintains the software; its phases, its support, and the closing decision depend on no external funding decision. The software is open source under MPL-2.0, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
+    <p>Today the project has a single maintainer, and we will not pretend otherwise. The pilot is a program of Santa Barbara Legal Clinic, which maintains the software; its phases, its support, and the closing decision depend on no external funding decision. The software is open source under MPL-2.0, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the Clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
     <h3>What does it cost?</h3>
     <p>Nothing. Participation is free, and the software is open source under MPL-2.0. The partner's cost is staff time: roughly a few hours per phase for the staff involved, plus the time to run the local demo. The framework document gives per-phase time estimates.</p>
     <h3>How complex is it to run?</h3>
-    <p>For the hosted demo, a browser is enough: use the <a href="https://aletheia-proofos-commons.replit.app">live demo</a> and the public demo sign-in above. The local demo needs Node.js 22.13+, PostgreSQL 16, and Python 3.11+ for the independent verifier, and follows <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. The verifiers alone need only Node.js or Python and run offline against a package file — no server or database. The clinic can walk a partner's technical staff through setup; no specialist cryptography knowledge is required to run the checks.</p>
+    <p>For the hosted demo, a browser is enough: use the <a href="https://aletheia-proofos-commons.replit.app">live demo</a> and the public demo sign-in above. The local demo needs Node.js 22.13+, PostgreSQL 16, and Python 3.11+ for the independent verifier, and follows <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DEMO_DEPLOYMENT.md">docs/DEMO_DEPLOYMENT.md</a>. The verifiers alone need only Node.js or Python and run offline against a package file — no server or database. The Clinic can walk a partner's technical staff through setup; no specialist cryptography knowledge is required to run the checks.</p>
     <h3>Who is legally responsible for decisions made during the pilot?</h3>
-    <p>The partner remains responsible for its own decisions, as it is today. The software is a reference implementation, not a certified system and not a substitute for legal advice. Nothing in the pilot transfers responsibility for a decision to the clinic, to the software, or to an AI advisor — that is the point of the design: authorization stays with people. Partners should have their own counsel review participation, as they would for any evaluation.</p>
+    <p>The partner remains responsible for its own decisions, as it is today. The software is a reference implementation, not a certified system and not a substitute for legal advice. Nothing in the pilot transfers responsibility for a decision to the Clinic, to the software, or to an AI advisor — that is the point of the design: authorization stays with people. Partners should have their own counsel review participation, as they would for any evaluation.</p>
     <h3>How is our data protected?</h3>
     <p>By not collecting it. The pilot uses synthetic data only, so there is no partner client data to protect, breach, or retain. The partner's questionnaire answers (see the expression of interest below) are handled by private email, not a public form, and are not published. Findings are published only with the partner's agreement.</p>
     <h3>Does joining the pilot mean we endorse the project?</h3>
@@ -177,17 +177,17 @@
     <h3>How to express interest</h3>
     <ol>
       <li>Download the questionnaire: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/pilot/EXPRESSION_OF_INTEREST.md">docs/pilot/EXPRESSION_OF_INTEREST.md</a>. It asks about your organization, your mission, the AI-assisted workflows you use, your governance concerns, your capacity, your data-protection constraints, and what you would want to evaluate.</li>
-      <li>Complete it — as briefly or as fully as you like — and send it by email to the clinic contact address below.</li>
-      <li>The clinic will reply to arrange a first conversation (phase 1, discovery). There is no deadline and no obligation attached to sending the questionnaire.</li>
+      <li>Complete it — as briefly or as fully as you like — and send it by email to the Clinic contact address below.</li>
+      <li>The Clinic will reply to arrange a first conversation (phase 1, discovery). There is no deadline and no obligation attached to sending the questionnaire.</li>
     </ol>
     <div class="limits">
       <h3>Contact address</h3>
-<p><strong>Founding-partner enquiries:
+<p><strong>Founding-partner inquiries:
 <a href="mailto:demo.adamolekun@gmail.com">demo.adamolekun@gmail.com</a></strong>
 — Santa Barbara Legal Clinic, for Aletheia ProofOS Commons. Send the
 completed questionnaire to that address, with the subject line
 "Founding partner expression of interest — Aletheia ProofOS Commons —
-[organisation]". The clinic will reply to arrange a first conversation
+[organization]". The Clinic will reply to arrange a first conversation
 (phase 1, discovery). There is no deadline and no obligation attached
 to sending the questionnaire.</p>
     </div>
@@ -200,8 +200,8 @@ available to read and evaluate.</p>
 
 <footer class="site-foot">
   <div class="wrap">
-    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">MPL-2.0</a> licence.</p>
-    <p>Figures on this page are as of 29 November 2026 and are taken from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> in the repository. If any number here disagrees with those files, the files win.</p>
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Figures on this page are as of November 29, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
 </footer>
 
