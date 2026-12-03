@@ -23,6 +23,7 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:repair-migration-checksums": "node scripts/repair-migration-checksums.mjs",
     "db:seed": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js seed-demo",
+    "reexport:flagship": "node scripts/reexport-flagship-sample.mjs",
     "dev": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js serve",
     "lint:license": "node scripts/license-lint.mjs",
     "lint": "npm run lint:license && npm run lint:security && npm run lint:boundaries && npm run lint:dead-code",
