@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { get } from "../api";
 import { EvidenceJsonError, decodeEvidenceBytes, parseEvidenceJson, verifyPackage } from "../../../core/verify-core.js";
 import type { VerifyCheck, VerifyReport } from "../types";
@@ -174,6 +174,281 @@ export function VerifyPage(): React.JSX.Element {
           </li>
           <li>
             <a href="/downloads/aletheia_verify.py">aletheia_verify.py</a>{t("verify.needsPython")} <code>python3 aletheia_verify.py package.json --trusted-keys keys.json</code>
+          </li>
+        </ul>
+      </section>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Verification laboratory (Phase 1 of the dynamic web platform): a public
+// surface — no sign-in — that runs this same engine on the published
+// flagship sample package, then lets a visitor tamper with a copy and watch
+// the same checks reject it. The sample, its trusted-keys file and the test
+// TSA root pin are build outputs copied from the test fixtures by
+// scripts/build.mjs; the fixtures stay the single source. Verification runs
+// entirely in the browser: the package is fetched from this origin once and
+// never uploaded anywhere, and no server is asked for the verdict.
+// This component lives in Verify.tsx because the module-boundary rules
+// allow this file — and only this file — to import core/verify-core.js from
+// the client (see .dependency-cruiser.cjs, client-verify-exception-scope).
+// ---------------------------------------------------------------------------
+
+/** The core report, with the claim lists the laboratory renders. */
+interface LabReport extends VerifyReport {
+  failClosed: boolean;
+  verifiedClaims: string[];
+  unverifiedClaims: string[];
+  warningClaims: string[];
+}
+
+/** The parts of the flagship package the laboratory's tampers touch. */
+interface LabPackage {
+  contents: Record<string, string>;
+  manifest: { signature: { value: string } };
+  records: {
+    events: unknown[];
+    evaluations: { signature: { value: string } }[];
+  };
+  revocationList: { entries: unknown[] };
+}
+
+interface LabSample {
+  pkg: unknown;
+  trustedKeys: unknown;
+  tsaRootFingerprint: string;
+}
+
+interface Tamper {
+  id: string;
+  labelKey: string;
+  whyKey: string;
+  apply: (pkg: LabPackage) => void;
+}
+
+// Each tamper mirrors an operation the repository's own tests perform on
+// this fixture (tests/unit/verify-lab.test.ts pins the same four): the
+// laboratory manufactures no failures — it applies a change and reports
+// what the verifier actually says.
+const TAMPERS: Tamper[] = [
+  {
+    id: "character",
+    labelKey: "lab.tamperCharacter",
+    whyKey: "lab.tamperCharacterWhy",
+    apply: (pkg) => {
+      const hash = Object.keys(pkg.contents)[0];
+      if (hash === undefined) return;
+      const body = pkg.contents[hash] ?? "";
+      pkg.contents[hash] = `${body.startsWith("X") ? "Y" : "X"}${body.slice(1)}`;
+    },
+  },
+  {
+    id: "signature",
+    labelKey: "lab.tamperSignature",
+    whyKey: "lab.tamperSignatureWhy",
+    apply: (pkg) => {
+      const other = pkg.records.evaluations[0];
+      if (other) pkg.manifest.signature.value = other.signature.value;
+    },
+  },
+  {
+    id: "drop-event",
+    labelKey: "lab.tamperDropEvent",
+    whyKey: "lab.tamperDropEventWhy",
+    apply: (pkg) => {
+      pkg.records.events.splice(pkg.records.events.length - 1, 1);
+    },
+  },
+  {
+    id: "revocation-entry",
+    labelKey: "lab.tamperRevocation",
+    whyKey: "lab.tamperRevocationWhy",
+    apply: (pkg) => {
+      pkg.revocationList.entries = [{ keyId: "ed25519:00000000000000000000000000000000", revokedAt: "2026-11-21T12:00:00.000Z", reason: "Added in the verification laboratory" }];
+    },
+  },
+];
+
+async function fetchSampleJson(path: string): Promise<unknown> {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`GET ${path}: HTTP ${res.status}`);
+  return parseEvidenceJson(decodeEvidenceBytes(new Uint8Array(await res.arrayBuffer())));
+}
+
+function LabReportView({ title, report, downloadName }: { title: string; report: LabReport; downloadName: string }): React.JSX.Element {
+  const { t } = useLang();
+  const download = (): void => {
+    const blob = new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = downloadName;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <div className="verify-report" aria-live="polite">
+      <h3>{title}</h3>
+      <p className={report.valid ? "decision decision-pass" : "decision decision-block"}>
+        {report.valid ? t("verify.valid") : t("verify.notValid")}: {report.errorCount} {report.errorCount === 1 ? t("verify.problem") : t("verify.problems")}, {report.warningCount} {report.warningCount === 1 ? t("verify.warning") : t("verify.warnings")}.
+      </p>
+      <VerifyStatuses report={report} />
+      <p className="small">
+        {t("lab.verifiedClaims")}: {report.verifiedClaims.join(", ") || t("lab.none")} · {t("lab.unverifiedClaims")}: {report.unverifiedClaims.join(", ") || t("lab.none")} · {t("lab.warningClaims")}:{" "}
+        {report.warningClaims.join(", ") || t("lab.none")}
+      </p>
+      {report.summary.matterReference ? (
+        <p className="small">
+          {t("verify.matterLine", { ref: report.summary.matterReference ?? "", institution: report.summary.institution ?? "", when: report.summary.generatedAt ?? "" })}
+        </p>
+      ) : null}
+      <ol className="gate">
+        {report.checks.map((c, i) => (
+          <li key={i} className={c.severity === "error" ? "gate-fail" : c.severity === "warning" ? "gate-warn" : "gate-pass"}>
+            <span className="glyph" aria-hidden="true">
+              {c.severity === "error" ? "✗" : c.severity === "warning" ? "!" : "✓"}
+            </span>
+            <span className="gate-name">{c.id}</span>
+            <span className="gate-why">{c.message}</span>
+          </li>
+        ))}
+      </ol>
+      <p>
+        <button type="button" onClick={download}>
+          {t("lab.downloadReport")}
+        </button>
+      </p>
+      <p className="small muted">{t("verify.validMeans")}</p>
+    </div>
+  );
+}
+
+export function VerificationLabPage(): React.JSX.Element {
+  const { t } = useLang();
+  const [sample, setSample] = useState<LabSample | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [strict, setStrict] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [baseline, setBaseline] = useState<LabReport | null>(null);
+  const [tampered, setTampered] = useState<LabReport | null>(null);
+  const [tamperId, setTamperId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [pkg, trustedKeys, pinRes] = await Promise.all([fetchSampleJson("/assets/flagship-package.json"), fetchSampleJson("/assets/flagship-trusted-keys.json"), fetch("/assets/flagship-tsa-pin.json")]);
+        if (!pinRes.ok) throw new Error(`GET /assets/flagship-tsa-pin.json: HTTP ${pinRes.status}`);
+        const pinDoc = (await pinRes.json()) as { tsaRootFingerprint?: unknown };
+        if (typeof pinDoc.tsaRootFingerprint !== "string") throw new Error("flagship-tsa-pin.json: no tsaRootFingerprint");
+        if (!cancelled) setSample({ pkg, trustedKeys, tsaRootFingerprint: pinDoc.tsaRootFingerprint });
+      } catch {
+        if (!cancelled) setLoadError(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const runOn = async (input: unknown): Promise<LabReport> =>
+    (await verifyPackage(input, { trustedKeys: sample?.trustedKeys, tsaRootFingerprint: sample?.tsaRootFingerprint, failClosed: strict })) as LabReport;
+
+  const runBaseline = async (): Promise<LabReport | null> => {
+    if (!sample) return null;
+    const report = await runOn(structuredClone(sample.pkg));
+    setBaseline(report);
+    return report;
+  };
+
+  const onVerify = async (): Promise<void> => {
+    setBusy(true);
+    try {
+      await runBaseline();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onTamper = async (tamper: Tamper): Promise<void> => {
+    if (!sample) return;
+    setBusy(true);
+    try {
+      if (!baseline) await runBaseline();
+      const copy = structuredClone(sample.pkg) as LabPackage;
+      tamper.apply(copy);
+      setTamperId(tamper.id);
+      setTampered(await runOn(copy));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onStrictChange = (checked: boolean): void => {
+    setStrict(checked);
+    setBaseline(null);
+    setTampered(null);
+    setTamperId(null);
+  };
+
+  return (
+    <section className="narrow">
+      <h1>{t("lab.title")}</h1>
+      <p className="lede">{t("lab.lede")}</p>
+      <section className="panel">
+        <h2>{t("lab.sampleTitle")}</h2>
+        <p>{t("lab.sampleBody")}</p>
+        {loadError ? (
+          <Notice notice={{ kind: "error", text: t("lab.loadError") }} />
+        ) : !sample ? (
+          <p className="small muted">{t("lab.loading")}</p>
+        ) : (
+          <>
+            <label className="check">
+              <input type="checkbox" checked={strict} onChange={(e) => onStrictChange(e.target.checked)} /> {t("lab.strictLabel")}
+            </label>
+            <div className="actions">
+              <button type="button" className="primary" disabled={busy} onClick={() => void onVerify()}>
+                {busy ? t("lab.verifying") : t("lab.verifyButton")}
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+      {baseline ? <LabReportView title={t("lab.originalTitle")} report={baseline} downloadName="flagship-verification-report.json" /> : null}
+      <section className="panel">
+        <h2>{t("lab.tamperTitle")}</h2>
+        <p>{t("lab.tamperIntro")}</p>
+        <ul className="rows">
+          {TAMPERS.map((tamper) => (
+            <li key={tamper.id}>
+              <span className="row-title">{t(tamper.labelKey)}</span>
+              <span className="small muted">{t(tamper.whyKey)}</span>
+              <button type="button" disabled={busy || !sample} aria-pressed={tamperId === tamper.id} onClick={() => void onTamper(tamper)}>
+                {t("lab.runTamper")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {tampered ? <LabReportView title={t("lab.tamperedTitle")} report={tampered} downloadName="flagship-tampered-verification-report.json" /> : null}
+      <section className="panel">
+        <h2>{t("lab.ownTitle")}</h2>
+        <p>{t("lab.ownBody")}</p>
+        <p>
+          <a href="#/verify">{t("lab.openConsoleVerify")}</a>
+        </p>
+        <h3>{t("verify.offlineTitle")}</h3>
+        <p>{t("verify.offlineNote")}</p>
+        <ul>
+          <li>
+            <a href="/downloads/aletheia-verify.mjs">aletheia-verify.mjs</a>
+            {t("verify.needsNode")} <code>node aletheia-verify.mjs package.json --trusted-keys keys.json</code>
+          </li>
+          <li>
+            <a href="/downloads/aletheia_verify.py">aletheia_verify.py</a>
+            {t("verify.needsPython")} <code>python3 aletheia_verify.py package.json --trusted-keys keys.json</code>
           </li>
         </ul>
       </section>
