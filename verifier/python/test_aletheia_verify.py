@@ -540,15 +540,54 @@ class WholePackageTamperTests(unittest.TestCase):
     tests/integration/whole-package-tamper.test.ts: flipping any single leaf
     value of a flagship package (except the embeddedKeyset, which is trust
     material resolved against the supplied trusted-keys anchor) must make
-    verification fail under the package's trusted keys."""
+    verification fail under the package's trusted keys — except the
+    KNOWN_UNCOVERED leaves below, which both verifiers accept BY DESIGN.
+    The accepted flips must be EXACTLY the known-uncovered leaves present
+    in the fixture: any other accepted flip fails the test, and a
+    known-uncovered leaf that starts failing (because a verifier begins
+    checking it) also fails the test, so the list cannot silently grow or
+    go stale. (Two former entries — transparencyLog.leafHash and
+    timestamp.tstInfo.version — were genuine gaps: the values were recorded
+    but never compared. Both verifiers now compare them, so they are
+    covered leaves and no longer appear in the list.)"""
 
     FIXTURES = (
         ("flagship", "flagship-package.json", "flagship-trusted-keys.json"),
         ("tsa", "v2-package-cms.json", "v2-package-cms-trusted-keys.json"),
     )
 
+    # (pattern over the dot-joined leaf path, reason cited from the
+    # verifier code) — mirrors KNOWN_UNCOVERED in
+    # tests/integration/whole-package-tamper.test.ts.
+    KNOWN_UNCOVERED = (
+        (r"^timestamp\.cmsVerification(\.|$)",
+         "the recorded CMS verification summary is informational only and is never trusted "
+         "(aletheia_verify.py section 13b; core/verify-core.js mirrors it) — the token is "
+         "verified from its DER bytes, not from this record"),
+        (r"^saltedCommitments\.\d+\.(salt|hash|length)$",
+         "salted commitments receive a structural check only: the committed value is not in "
+         "the package by design (aletheia_verify.py section 13e; mirrored in "
+         "core/verify-core.js), so a well-formed alternative salt/hash/length cannot be "
+         "refuted offline"),
+        (r"^timestampUnavailableReason$",
+         "read only when the package carries no timestamp (section 13b); when a timestamp "
+         "is present the value is never consulted, and when none is present it only feeds a "
+         "warning message"),
+        (r"^timestamp\.tstInfo\.tsa$",
+         "a descriptive TSA name recorded alongside the token; it is outside the TSTInfo "
+         "fields the verifiers compare against the token (version, policy, serial, genTime, "
+         "nonce) and no trust decision reads it"),
+    )
+
     def test_flipping_any_single_leaf_fails_verification(self):
         import json
+        import re
+
+        def known_uncovered(joined):
+            for pattern, reason in self.KNOWN_UNCOVERED:
+                if re.search(pattern, joined):
+                    return reason
+            return None
 
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures")
         for sub, pkg_file, keys_file in self.FIXTURES:
@@ -560,12 +599,20 @@ class WholePackageTamperTests(unittest.TestCase):
             self.assertTrue(baseline["valid"], "%s baseline must verify" % pkg_file)
             paths = [p for p in _leaf_paths(pkg) if p[0] != "embeddedKeyset"]
             self.assertGreater(len(paths), 200, "%s: only %d leaf paths" % (pkg_file, len(paths)))
+            expected_accepted = sorted(
+                ".".join(str(k) for k in p) for p in paths
+                if known_uncovered(".".join(str(k) for k in p)) is not None)
             accepted = []
             for path in paths:
                 report = av.verify_package(_tamper_leaf(pkg, path), trusted_keys=trusted)
                 if report["valid"]:
                     accepted.append(".".join(str(k) for k in path))
-            self.assertEqual(accepted, [], "%s: leaf flips accepted: %s" % (pkg_file, ", ".join(accepted)))
+            self.assertEqual(
+                sorted(accepted), expected_accepted,
+                "%s: accepted flips must be exactly the KNOWN_UNCOVERED leaves (%s); got: %s"
+                % (pkg_file,
+                   "; ".join("%s — %s" % (j, known_uncovered(j)) for j in expected_accepted),
+                   ", ".join(accepted)))
 
 
 if __name__ == "__main__":

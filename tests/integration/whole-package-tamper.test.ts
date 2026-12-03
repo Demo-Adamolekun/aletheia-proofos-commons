@@ -20,6 +20,22 @@
 // tolerance recorded in core/verify-core.js) and an ERROR under
 // --fail-closed. Both verifiers must produce exactly that split.
 //
+// KNOWN-UNCOVERED leaves: a small number of recorded leaf values are, by
+// design, not bound to anything the offline verifiers can recompute, so
+// flipping one cannot make verification fail. They are listed explicitly
+// in KNOWN_UNCOVERED below — each with the reason cited from the verifier
+// code — and the leaf tests assert that the accepted flips are EXACTLY
+// the known-uncovered leaves present in the fixture: any other accepted
+// flip fails the test, and a known-uncovered leaf that starts failing
+// (because a verifier begins checking it) also fails the test, so the
+// list cannot silently grow or go stale. This list is an honest record
+// of what the corpus does not cover, not an exemption for covered leaves:
+// every other leaf must still fail verification when flipped, in both
+// verifiers. (Two former entries — transparencyLog.leafHash and
+// timestamp.tstInfo.version — were genuine gaps: the values were recorded
+// but never compared. Both verifiers now compare them, so they are
+// covered leaves and no longer appear in the list.)
+//
 // No server, database or environment is involved: the fixtures are the
 // committed synthetic packages under tests/fixtures/.
 
@@ -78,6 +94,33 @@ const WARNING_REMOVALS: Record<string, string> = {
   "transparency-removed": "transparency",
 };
 
+// Leaves whose flipped value both verifiers accept BY DESIGN (see the
+// header comment). Patterns match the dot-joined leaf path.
+const KNOWN_UNCOVERED: { pattern: RegExp; reason: string }[] = [
+  {
+    pattern: /^timestamp\.cmsVerification(\.|$)/,
+    reason:
+      "the recorded CMS verification summary is informational only and is never trusted (core/verify-core.js §13b; verifier/python/aletheia_verify.py mirrors it) — the token is verified from its DER bytes, not from this record",
+  },
+  {
+    pattern: /^saltedCommitments\.\d+\.(salt|hash|length)$/,
+    reason:
+      "salted commitments receive a structural check only: the committed value is not in the package by design (core/verify-core.js §13e; mirrored in the Python verifier), so a well-formed alternative salt/hash/length cannot be refuted offline",
+  },
+  {
+    pattern: /^timestampUnavailableReason$/,
+    reason:
+      "read only when the package carries no timestamp (core/verify-core.js §13b); when a timestamp is present the value is never consulted, and when none is present it only feeds a warning message",
+  },
+  {
+    pattern: /^timestamp\.tstInfo\.tsa$/,
+    reason:
+      "a descriptive TSA name recorded alongside the token; it is outside the TSTInfo fields the verifiers compare against the token (version, policy, serial, genTime, nonce) and no trust decision reads it",
+  },
+];
+
+const knownUncoveredReason = (joined: string) => KNOWN_UNCOVERED.find((e) => e.pattern.test(joined))?.reason;
+
 for (const fixture of FIXTURES) {
   const pkg = load(fixture.pkgFile);
   const trustedKeys = load(fixture.keysFile);
@@ -129,21 +172,35 @@ for (const fixture of FIXTURES) {
     test("flipping any single leaf value fails verification (Node verifier)", async () => {
       const paths = mutations.leafPaths(pkg).filter((p) => p[0] !== "embeddedKeyset");
       assert.ok(paths.length > 200, `only ${paths.length} leaf paths`);
+      const expectedAccepted = paths.map((p) => p.join(".")).filter((j) => knownUncoveredReason(j) !== undefined).sort();
       const accepted: string[] = [];
       for (const p of paths) {
         const node = normalise(await verifyPackage(mutations.tamperLeaf(pkg, p), { trustedKeys }));
         if (node.valid) accepted.push(p.join("."));
       }
-      assert.deepEqual(accepted, [], `leaf flips accepted by the Node verifier: ${accepted.join(", ")}`);
+      assert.deepEqual(
+        [...accepted].sort(),
+        expectedAccepted,
+        `Node verifier accepted flips must be exactly the KNOWN_UNCOVERED leaves (${expectedAccepted
+          .map((j) => `${j} — ${knownUncoveredReason(j)}`)
+          .join("; ")}); got: ${accepted.join(", ")}`,
+      );
     });
 
     test("flipping any single leaf value fails verification (Python verifier)", async () => {
       const paths = mutations.leafPaths(pkg).filter((p) => p[0] !== "embeddedKeyset");
       assert.ok(paths.length > 200, `only ${paths.length} leaf paths`);
+      const expectedAccepted = paths.map((p) => p.join(".")).filter((j) => knownUncoveredReason(j) !== undefined).sort();
       const docs = paths.map((p) => mutations.tamperLeaf(pkg, p));
       const py = await pyBatch(docs.map((d) => ({ doc: d, opts: { trustedKeys } })));
       const accepted = paths.filter((_, i) => py[i]!.valid).map((p) => p.join("."));
-      assert.deepEqual(accepted, [], `leaf flips accepted by the Python verifier: ${accepted.join(", ")}`);
+      assert.deepEqual(
+        [...accepted].sort(),
+        expectedAccepted,
+        `Python verifier accepted flips must be exactly the KNOWN_UNCOVERED leaves (${expectedAccepted
+          .map((j) => `${j} — ${knownUncoveredReason(j)}`)
+          .join("; ")}); got: ${accepted.join(", ")}`,
+      );
     });
   });
 }
