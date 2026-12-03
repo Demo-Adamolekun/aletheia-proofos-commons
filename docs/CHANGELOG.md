@@ -12,10 +12,45 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
+## Unreleased — v23 pilot provisioning (2026-12-02)
+
+- **Pilot provisioning + SolomonAI advisor option (ADR 040).** New
+  `aletheia pilot-provision <institution> [--advisor template|solomonai]`:
+  per-institution database/keys/key service named in the provisioning
+  record, four named invite-only accounts, reviewer MFA recorded, the
+  three synthetic demo matters, no shared passwords. The SolomonAI
+  (Anthropic-backed) option resolves its key source before anything is
+  provisioned — the institution's `ANTHROPIC_API_KEY`, or the Replit AI
+  Integrations variables on Replit-hosted instances — and fails closed
+  with nothing created when no key source is present; key values never
+  enter the record, the repo, or logs. Accounts are issued through
+  single-use enrolment tokens (`enrolment_tokens`, migrations 010 /
+  pg 013) redeemed at `POST /api/auth/enrol`. Ported from the Phase 7
+  design (build-tree ADR 047) at the OWNER's direction; the
+  legal-review-gated Phase 7 pilot documents are not part of this change.
+
+## Unreleased — v23 Phase 1 (2026-12-01)
+
+- **F4 — key custody.** Signer seam extended: production guard at every
+  construction site (app startup, `signerFromConfig`, export-v2 log
+  default via `signerForKeyStore`); file keystore test-only; new real
+  `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
+  live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
+  config routes the demo through the key service with the production
+  guard active (no redeploy). ADR 037.
+- **F5 — root of trust.** Purpose-separated keys/domains (release /
+  checkpoint / keyset), root-signed keyset statements, both verifiers
+  accept `--root-fingerprint` + `--keyset` and reject uncertified keys
+  and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
+  root ceremony kit `docs/runbooks/root-ceremony.md` +
+  `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
+  `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
+  hardware-token ceremony pending. ADR 038.
+
 ## Unreleased — v23 proof objects (2026-12-02)
 
 - **Contradiction records (A1).** New sealed record type
-  (`aletheia.contradiction/v1`, migrations `010`/`pg 013`): a recorded
+  (`aletheia.contradiction/v1`, migrations `012`/`pg 015`): a recorded
   statement that two parts of a matter disagree, with a reviewer-set
   materiality. The release gate gains a conditional `contradictions`
   check: a material contradiction that is still open blocks release; a
@@ -55,24 +90,6 @@ agent's to record.
   the new records are recorded as remaining work in the
   interface-coverage test (the records are listed in the matter detail
   response today).
-
-## Unreleased — v23 Phase 1 (2026-12-01)
-
-- **F4 — key custody.** Signer seam extended: production guard at every
-  construction site (app startup, `signerFromConfig`, export-v2 log
-  default via `signerForKeyStore`); file keystore test-only; new real
-  `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
-  live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
-  config routes the demo through the key service with the production
-  guard active (no redeploy). ADR 037.
-- **F5 — root of trust.** Purpose-separated keys/domains (release /
-  checkpoint / keyset), root-signed keyset statements, both verifiers
-  accept `--root-fingerprint` + `--keyset` and reject uncertified keys
-  and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
-  root ceremony kit `docs/runbooks/root-ceremony.md` +
-  `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
-  `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
-  hardware-token ceremony pending. ADR 038.
 
 ## Unreleased — v23 Phase 0 (2026-12-01)
 

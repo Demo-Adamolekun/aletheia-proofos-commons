@@ -20,14 +20,11 @@
 //     retention tab covers policy + holds. A future purge UI would use it.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
-//   * POST /api/matters/:matterId/contradictions,
-//     POST /api/contradictions/:contradictionId/dispose,
-//     POST /api/matters/:matterId/manual-path and
-//     POST /api/matters/:matterId/dissent-overrides (WP1) — the records are
-//     listed inside GET /api/matters/:matterId, which the Matter page
-//     renders; the write entry points land with the console's
-//     proof-readiness checklist (work package 2, A10). Until then these are
-//     API-first records, exercised by the integration tests.
+//   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
+//     single-use enrolment link target: the person arrives from an
+//     out-of-band link issued at provisioning, not from a UI page. A
+//     dedicated enrol landing page in the client is recorded
+//     remaining work.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -38,6 +35,16 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Further documented exceptions:
+//   * POST /api/matters/:matterId/contradictions,
+//     POST /api/contradictions/:contradictionId/dispose,
+//     POST /api/matters/:matterId/manual-path and
+//     POST /api/matters/:matterId/dissent-overrides (WP1) — the records are
+//     listed inside GET /api/matters/:matterId, which the Matter page
+//     renders; the write entry points land with the console's
+//     proof-readiness checklist (work package 2, A10). Until then these are
+//     API-first records, exercised by the integration tests.
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -101,6 +108,10 @@ function uiCalls(): Set<string> {
 }
 
 const EXCEPTIONS = new Set([
+  "POST /api/matters/:p/contradictions",
+  "POST /api/contradictions/:p/dispose",
+  "POST /api/matters/:p/manual-path",
+  "POST /api/matters/:p/dissent-overrides",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",
@@ -108,10 +119,7 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/consents",
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
-  "POST /api/matters/:p/contradictions",
-  "POST /api/contradictions/:p/dispose",
-  "POST /api/matters/:p/manual-path",
-  "POST /api/matters/:p/dissent-overrides",
+  "POST /api/auth/enrol",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {

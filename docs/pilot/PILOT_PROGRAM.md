@@ -85,6 +85,14 @@ Successful design-partner programs begin with a charter, not a kickoff call. At 
 
 One page. If it cannot be said on one page, the pilot is not scoped tightly enough to run.
 
+## The advisor configuration — the institution's election
+
+Each pilot instance is provisioned for one institution, with its own database, keys and key service, and its own named people — no shared passwords (`aletheia pilot-provision`). By default the instance runs the deterministic template advisor: offline, advisory only, no commercial AI.
+
+An institution may instead elect the **SolomonAI Pilot** configuration, in which the live SolomonAI advisor (Anthropic-backed) drafts and recommends during the pilot, under the same Verdict Tests and the same gate — the configuration changes who drafts, never who authorizes. SolomonAI — the real-AI advisor, Anthropic-backed — is an advisory layer; it is not a model, and it cannot approve, release or sign.
+
+Plainly, what that election means: a pilot instance may run the real AI advisor at the institution's election; pilot data is synthetic only; the advisor sends matter facts to a third party (the model provider), so any later use with real data is the institution's own written decision, never a default; and call costs fall to the institution's own API key, or to the hosting account's credits where the instance is Replit-hosted. The public demo always uses the template advisor.
+
 ## The moment of truth
 
 The pilot is staged around one moment, in workflow 5 of the walkthrough: **the release gate says no.** A staged release is ready; the advisory agent has done good work; and the gate refuses — on screen, naming exactly what is missing (a human approval, a completed redaction review) — and keeps refusing until a named human supplies it. Everything before that moment is preparation. Everything after it — the manifest, the receipt, the finalized record, the independent verification — is proof. If the program produces nothing else, it produces that moment, in the participant's own hands, on the participant's own machine.
