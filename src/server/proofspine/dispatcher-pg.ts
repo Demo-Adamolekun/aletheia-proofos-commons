@@ -62,7 +62,23 @@ interface PgExecutionRow {
 export async function recheckDispatchPg(deps: PgGateDeps, executionId: string, requestId: string) {
   const evaluatedAt = (deps.now ?? (() => new Date()))().toISOString();
   return deps.pg.runGateTransaction(async (client) => {
-    const exe = (await client.query<PgExecutionRow>("SELECT * FROM executions WHERE id = $1", [executionId])).rows[0];
+    // F13 residual fix (owner decision 2026-12-03): resolve the RLS
+    // tenant context BEFORE the first read of the execution. Since
+    // migration 022 the executions policy is matter-keyed and an unset
+    // context matches no tenant, so reading the execution first (the
+    // old order) made every non-default tenant's execution "not found"
+    // here — the dispatcher is a cross-tenant worker, so, like the
+    // gate's P1-1 action probe, it discovers the tenant by probing:
+    // the tenants registry is not RLS-scoped, and only the execution's
+    // own tenant makes the row visible. No candidate revealing the row
+    // fails closed with the same not-found error as before.
+    let exe: PgExecutionRow | undefined;
+    const tenantIds = (await client.query<{ id: string }>("SELECT id FROM tenants ORDER BY id")).rows.map((r) => r.id);
+    for (const candidate of tenantIds) {
+      await setTenantContextPg(client, candidate);
+      exe = (await client.query<PgExecutionRow>("SELECT * FROM executions WHERE id = $1", [executionId])).rows[0];
+      if (exe) break;
+    }
     if (!exe) throw new Error(`execution ${executionId} not found in Postgres`);
     const authorizing = (
       await client.query<{ envelope_hash: string }>("SELECT envelope_hash FROM gate_evaluations WHERE id = $1", [exe.evaluation_id])

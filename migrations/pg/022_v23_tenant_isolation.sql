@@ -151,16 +151,32 @@ CREATE TABLE IF NOT EXISTS matter_purged_contents (
 -- matter's tenant is known (src/server/proofspine/snapshot-pg.ts,
 -- P1-1); an own-column policy makes that discovery impossible whenever
 -- the row's stamped tenant and the matter's tenant differ.
+--
+-- F13 residual fix (owner decision 2026-12-03): the same reasoning now
+-- applies to EVERY matter-child table, not just actions. A child row's
+-- stamped tenant_id is a denormalised copy made at insert/backfill
+-- time; when a matter's tenant changes (e.g. a tenant move by direct
+-- SQL), the stamps diverge from the matter's actual tenant and an
+-- own-column policy then hides the matter's own approvals, consents,
+-- evaluations and executions from the gate, which DENYs a legitimate
+-- member. The matter's tenant is the single authority: every child
+-- table below is keyed off its matter (EXISTS over matters), exactly
+-- like actions and matter_content_copies already were. The stamped
+-- tenant_id columns from section 1 stay — they are traceability and
+-- the backfill record — but they no longer decide visibility. Only
+-- 'matters' itself keeps an own-column policy: its tenant_id IS the
+-- authority the other policies consult.
 DO $$
 DECLARE
   t text;
-  scoped text[] := ARRAY[
-    'matters', 'action_revisions', 'release_authorizations',
-    'recommendations', 'approvals', 'approval_revocations', 'consents',
-    'consent_revocations', 'redaction_reviews', 'gate_evaluations',
-    'executions', 'export_receipts', 'replay_verifications',
-    'ledger_records', 'manifests', 'matter_acl', 'legal_holds',
-    'matter_data_keys', 'matter_purges'
+  scoped text[] := ARRAY['matters'];
+  matter_keyed text[] := ARRAY[
+    'release_authorizations', 'recommendations', 'approvals',
+    'approval_revocations', 'consents', 'consent_revocations',
+    'redaction_reviews', 'gate_evaluations', 'executions',
+    'export_receipts', 'replay_verifications', 'ledger_records',
+    'manifests', 'matter_acl', 'legal_holds', 'matter_data_keys',
+    'matter_purges'
   ];
 BEGIN
   FOREACH t IN ARRAY scoped LOOP
@@ -183,6 +199,57 @@ BEGIN
       EXECUTE format('CREATE POLICY %I ON %I FOR SELECT TO aletheia_auditor USING (true)', t || '_auditor_read', t);
     END IF;
   END LOOP;
+
+  -- Matter-child tables: the app policy keys off the owning matter's
+  -- tenant (see the section header). Policy names match the generic
+  -- loop's, so the app-role policy inventory stays uniform.
+  FOREACH t IN ARRAY matter_keyed LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_app') THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_tenant_isolation', t);
+      EXECUTE format(
+        'CREATE POLICY %I ON %I FOR ALL TO aletheia_app '
+        || 'USING (EXISTS (SELECT 1 FROM matters m WHERE m.id = %I.matter_id '
+        || 'AND m.tenant_id = NULLIF(current_setting(''aletheia.tenant_id'', true), ''''))) '
+        || 'WITH CHECK (EXISTS (SELECT 1 FROM matters m WHERE m.id = %I.matter_id '
+        || 'AND m.tenant_id = NULLIF(current_setting(''aletheia.tenant_id'', true), '''')))',
+        t || '_tenant_isolation', t, t, t);
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_migrator') THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_migrator_full', t);
+      EXECUTE format('CREATE POLICY %I ON %I FOR ALL TO aletheia_migrator USING (true) WITH CHECK (true)', t || '_migrator_full', t);
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_auditor') THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_auditor_read', t);
+      EXECUTE format('CREATE POLICY %I ON %I FOR SELECT TO aletheia_auditor USING (true)', t || '_auditor_read', t);
+    END IF;
+  END LOOP;
+
+  -- action_revisions has no matter_id of its own: it keys off its
+  -- action's matter, one hop further along the same principle.
+  EXECUTE 'ALTER TABLE action_revisions ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'ALTER TABLE action_revisions FORCE ROW LEVEL SECURITY';
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_app') THEN
+    EXECUTE 'DROP POLICY IF EXISTS action_revisions_tenant_isolation ON action_revisions';
+    EXECUTE $pol$
+      CREATE POLICY action_revisions_tenant_isolation ON action_revisions FOR ALL TO aletheia_app
+        USING (EXISTS (SELECT 1 FROM actions a JOIN matters m ON m.id = a.matter_id
+                       WHERE a.id = action_revisions.action_id
+                       AND m.tenant_id = NULLIF(current_setting('aletheia.tenant_id', true), '')))
+        WITH CHECK (EXISTS (SELECT 1 FROM actions a JOIN matters m ON m.id = a.matter_id
+                            WHERE a.id = action_revisions.action_id
+                            AND m.tenant_id = NULLIF(current_setting('aletheia.tenant_id', true), '')))
+    $pol$;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_migrator') THEN
+    EXECUTE 'DROP POLICY IF EXISTS action_revisions_migrator_full ON action_revisions';
+    EXECUTE 'CREATE POLICY action_revisions_migrator_full ON action_revisions FOR ALL TO aletheia_migrator USING (true) WITH CHECK (true)';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_auditor') THEN
+    EXECUTE 'DROP POLICY IF EXISTS action_revisions_auditor_read ON action_revisions';
+    EXECUTE 'CREATE POLICY action_revisions_auditor_read ON action_revisions FOR SELECT TO aletheia_auditor USING (true)';
+  END IF;
 
   -- actions: matter-keyed app policy (see the section header). The
   -- migrator/auditor policies match the generic loop's.
