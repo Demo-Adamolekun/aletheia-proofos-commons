@@ -997,7 +997,7 @@ IMPLEMENTED (v22, 2026-11-29).
 
 ### Context
 The tenth ChessmanOS review round grew the RFC corpus by design from
-46 to 51 documents (RFC-047–RFC-051, the SolomonAI Liaise advisory
+46 to 51 documents (RFC-047–RFC-051, the Aletheia AI Liaise advisory
 simulation round). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
 `tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
@@ -1181,7 +1181,7 @@ IMPLEMENTED (v22, 2026-11-29).
 ### Context
 The fourteenth ChessmanOS review round grew the RFC corpus by design
 from 60 to 61 documents (RFC-061, from the hardening layer of the
-SolomonAI extraction package — the advisory memory store, its
+Aletheia AI extraction package — the advisory memory store, its
 resolvers, and its retrieval snapshots, which no earlier round had
 specified). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
@@ -1390,6 +1390,21 @@ startup path, and the async key-service path remains the production route
 for event attestations. Moving those sync call sites to async remote
 signing is follow-up work, not claimed here.
 
+### Addendum (2026-12-02, WP2/WP3)
+
+As landed in cb28547, the app-startup guard in `app.ts` refused
+production startup unconditionally — it asserted on a freshly built
+file signer rather than on the signer the app would actually use —
+and Production CI #141 failed at the Docker health check; the
+synchronous record signers named in Consequences still signed release
+records with the file keystore, so "file keystore test-only" was not
+yet true of release records (CI #142 failed at the runtime smoke
+test's evidence export for the same reason). Fixes 9054b314 and
+dc4b089 brought main green (run #143). ADR 039 / PR #1 (merged
+2026-12-02 as b9e6111) completed this ADR: the file keystore opens
+verify-only in production, and startup asserts on the `releaseSigner`
+actually built. The original text above is unchanged.
+
 ## ADR 038: Purpose-separated keys under an offline root (v23 Phase 1, F5, 2026-12-01)
 
 ### Status
@@ -1424,6 +1439,17 @@ test-only.
   generated; `--test-mode` is labelled test-only).
 - The stewardship statement is prepared unsigned at `docs/STEWARDSHIP.md`
   for the OWNER's signature with Phase 1.
+
+### Addendum (2026-12-02, WP2/WP3)
+
+Two statements above need the deployment record attached. (1) Tree
+heads: as of ADR 039 / PR #1, tree heads are signed by the key
+service through the release signer with purpose `release`; a
+dedicated checkpoint-purpose key does not exist yet, and purpose
+separation for tree heads is not claimed. (2) Verifier trust: since
+PR #1, `--keyset` without `--root-fingerprint` is a hard error in
+both verifiers. The purpose model above stands as the certification
+design; the key service's working key is currently multi-purpose.
 
 ## ADR 039: Release records sign only through the async release signer; revocation and tree heads via the key service (v23 WP2, 2026-12-01)
 
@@ -1537,3 +1563,44 @@ tests/unit/phase1-f4-f5.test.ts), the TEST-ONLY software provider
 no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
 covers 4096-byte and ~8 KB signs against a real token (both failed
 before this change with the C_SignUpdate error above).
+
+## ADR 040: Pilot provisioning with the Aletheia AI (Anthropic-backed) advisor option (2026-12-02)
+
+Directed by the OWNER on 2026-12-02: the pilot provisioner designed in
+Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
+Phases 2–8 sequence, because Pilot 001 (Santa Barbara Legal Clinic as
+first user) runs with the real advisor.
+
+- `aletheia pilot-provision <institution> [--advisor template|aletheia-ai]`
+  provisions one institution's instance: separate database, keys and key
+  service per institution (named in the provisioning record), four named
+  accounts (1 caseworker, 2 reviewers, 1 auditor), reviewer MFA mandatory
+  in the record, the same three synthetic matters as the public demo, no
+  shared passwords anywhere.
+- Advisor selection: template is the default. The option presented to
+  the user as "Aletheia AI (Anthropic-backed)" maps to the internal
+  configuration `ALETHEIA_ADVISOR=anthropic`; the adapter id and the
+  AdvisorSource kind stay "anthropic" — neither is renamed — and
+  provenance keeps showing the actual provider and model. An instance
+  provisioned with that advisor is designated the "Aletheia AI Pilot"
+  configuration in its provisioning record.
+- The key source is resolved BEFORE anything is provisioned: the
+  institution's own `ANTHROPIC_API_KEY`, or, for Replit-hosted
+  instances, the Replit AI Integrations variables
+  (`AI_INTEGRATIONS_ANTHROPIC_API_KEY` / `AI_INTEGRATIONS_ANTHROPIC_BASE_URL`,
+  mapped to `ANTHROPIC_API_KEY` / `ALETHEIA_ANTHROPIC_BASE_URL`).
+  Anthropic selected with no key source FAILS CLOSED with a clear
+  message and creates nothing. A key value is never written into the
+  provisioning record, the repository, provisioning output, or logs;
+  the record states the advisor and the key-source KIND only.
+- Accounts are issued only through single-use enrolment tokens
+  (`enrolment_tokens`, migration 010 / pg 013; only the token's SHA-256
+  is stored), redeemed at `POST /api/auth/enrol` or the link the CLI
+  prints once; the account is created with an unusable random password
+  and the person sets their own.
+- Scope, stated plainly: this ports the provisioner and the enrolment
+  slice only. The Phase 7 pilot documents that wait on the OWNER's
+  legal review (rules of engagement, safe harbor) are not ported here,
+  and the Phase 7 dry-run suite — which exercises Phases 2–6 machinery
+  that is not on main — is not ported either. A focused integration
+  test covers provision → enrol → sign-in on this branch.

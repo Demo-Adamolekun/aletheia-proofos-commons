@@ -1,5 +1,12 @@
 # V21 development limitations and required commands
 
+> **VERSION SCOPE — READ FIRST (note added 2026-12-02):** This document
+> is a historical record for **version 20 (v20) and version 21 (v21)
+> only**. It is **not** the current limitations list for version 22
+> (v22). The authoritative, current v22 limitations are in
+> `docs/LIMITATIONS.md`. Do not cite this document as the current
+> state of the project.
+
 This document is updated for the v21 vertical-slice increment
 (2026-11-23). The v20 list below is preserved as the v20 record; where a
 v20 limitation was re-verified in v21 it says so in the v21 section, and

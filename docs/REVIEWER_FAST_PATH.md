@@ -71,6 +71,19 @@ python3 -I verifier/python/aletheia_verify.py /tmp/v2-package-cms-tampered.json 
 #   manifest.coverage, signatures, attestation, evaluations, receipts
 ```
 
+**Follow-on (v23): the same package, re-exported with a bound revocation
+list — and the fail-closed mode.** The package above is a v21-era export
+whose embedded revocation list is unbound, so both verifiers warn that a
+swapped list cannot be detected for it. Its re-export at
+`tests/fixtures/flagship/flagship-package.json` (same records, same list,
+manifest committing to the list via `revocationListHash`) verifies with
+the revocation claim fully verified, and altering or swapping its
+embedded list is rejected by both verifiers. Both verifiers also accept
+`--fail-closed`, which treats every such warning as a failure: the
+original package fails it (unbound list, unpinned timestamp authority),
+the re-export passes it once the test TSA root is pinned. Commands and
+observed results: `docs/VERIFICATION_DEMO.md`, final section.
+
 ## 4. Run the test suite on Postgres (10 minutes of your time, ~4 minutes of run)
 
 ```sh
