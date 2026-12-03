@@ -9,7 +9,7 @@ import { LanguageSwitcher, useLang } from "./i18n";
 import { MattersPage } from "./pages/Matters";
 import { MatterPage } from "./pages/Matter";
 import { ActionPage } from "./pages/Action";
-import { VerifyPage } from "./pages/Verify";
+import { VerificationLabPage, VerifyPage } from "./pages/Verify";
 import { AuditPage } from "./pages/Audit";
 import { AdminPage } from "./pages/Admin";
 import { PolicyPage } from "./pages/Policy";
@@ -238,6 +238,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
     ["/demo", t("nav.demo"), true],
     ["/policy", t("nav.policy"), true],
     ["/verify", t("nav.verify"), true],
+    ["/lab", t("nav.lab"), true],
     ["/specs", t("nav.specs"), true],
     ["/security", t("nav.security"), true],
     ["/audit", t("nav.audit"), can("audit.read") || can("jobs.read")],
@@ -350,6 +351,21 @@ export function App(): React.JSX.Element {
       </>
     );
   }
+  // The verification laboratory is public: it verifies the published
+  // flagship sample in the visitor's browser and lets them tamper with a
+  // copy. No session, no upload, nothing leaves the device.
+  if (path === "/lab") {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <main className="page" id="main" tabIndex={-1}>
+          <VerificationLabPage />
+        </main>
+      </>
+    );
+  }
   // Password reset is reachable without a session: the link arrives by email.
   if (path === "/reset-password") {
     const token = query.get("token");
@@ -387,6 +403,7 @@ export function App(): React.JSX.Element {
   if (parts[0] === "matters" && parts[1] && parts[2] === "actions" && parts[3]) page = <ActionPage user={user} matterId={parts[1]} actionId={parts[3]} />;
   else if (parts[0] === "matters" && parts[1]) page = <MatterPage user={user} meta={meta} matterId={parts[1]} />;
   else if (parts[0] === "verify") page = <VerifyPage />;
+  else if (parts[0] === "lab") page = <VerificationLabPage />;
   else if (parts[0] === "security") page = <SecurityPage user={user} meta={meta} />;
   else if (parts[0] === "audit") page = <AuditPage user={user} />;
   else if (parts[0] === "admin") page = <AdminPage user={user} />;

@@ -57,7 +57,13 @@ import { RFC_REGISTRY } from "./rfc-registry.js";
 import { computeLearningReport, assertCohortFloor, LearningSignalsError, SERIES_MINIMUM_COHORT, type CohortFloor } from "./learning/learning-signals.js";
 import { generateLearningReportSnapshot, getLearningReportSnapshot, listLearningReportSnapshots } from "./learning/learning-reports.js";
 
-export const VERSION = "17.0.0";
+import { PRODUCT_VERSION } from "./product-version.js";
+
+/** Product version (package.json, single-sourced via src/server/product-version.ts).
+ *  NOTE: this is the PRODUCT version served by /api/health and /api/meta. It is NOT the
+ *  release-gate ENGINE version (core/gate-decision.js ENGINE, "17.0.0"), which is a
+ *  decision-engine spec version embedded in signed gate-evaluation payloads. */
+export const VERSION = PRODUCT_VERSION;
 
 /** The demo account the public demo seeds and the login page may name in
  *  its demo hint (see GET /api/auth/demo-hint and cli.ts seed-demo). The
