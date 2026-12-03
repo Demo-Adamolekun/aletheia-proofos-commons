@@ -88,6 +88,14 @@ How the project is run, decided, and kept honest.
 | [`ROADMAP.md`](ROADMAP.md) | What is planned, and what is explicitly not on the roadmap |
 | [`../LICENSE`](../LICENSE) | Mozilla Public License 2.0 |
 | [`VERSION_HISTORY.md`](VERSION_HISTORY.md) | Version lineage and stewardship record |
+| [`../INDEPENDENT_ASSURANCE.md`](../INDEPENDENT_ASSURANCE.md) | The independent assurance register — no review commissioned or performed yet |
+| [`../REVIEWER_INDEPENDENCE.md`](../REVIEWER_INDEPENDENCE.md) / [`../ASSURANCE_SCOPE.md`](../ASSURANCE_SCOPE.md) / [`../RELEASE_ASSURANCE.md`](../RELEASE_ASSURANCE.md) | Reviewer standards, assurance limits, and the evidence required before release claims |
+| [`../REPRODUCIBILITY.md`](../REPRODUCIBILITY.md) / [`../AUDIT_FINDINGS.md`](../AUDIT_FINDINGS.md) | The open reproducibility challenge list (no independent entries yet) and the findings register |
+| [`../OPEN_SOURCE_CHARTER.md`](../OPEN_SOURCE_CHARTER.md) / [`../PROPRIETARY_BOUNDARY.md`](../PROPRIETARY_BOUNDARY.md) | The seven freedoms of the Commons, and the public/proprietary boundary |
+| [`../COMMONS_CHARTER.md`](../COMMONS_CHARTER.md) / [`../GOVERNANCE.md`](../GOVERNANCE.md) / [`../PUBLIC_BENEFIT_COVENANT.md`](../PUBLIC_BENEFIT_COVENANT.md) | Mission, decision authority (council proposed, not constituted), and the public benefit commitments |
+| [`../PUBLIC_BENEFIT_MEASUREMENT.md`](../PUBLIC_BENEFIT_MEASUREMENT.md) | The public benefit measurement framework — no results yet |
+| [`../FUNDING_TRANSPARENCY.md`](../FUNDING_TRANSPARENCY.md) / [`../CONFLICT_OF_INTEREST.md`](../CONFLICT_OF_INTEREST.md) / [`../INTELLECTUAL_PROPERTY_POLICY.md`](../INTELLECTUAL_PROPERTY_POLICY.md) / [`../STEWARDSHIP_SUCCESSION.md`](../STEWARDSHIP_SUCCESSION.md) | Funding firewall (no funding received), conflicts, IP and patent posture, succession direction |
+| [`../CONTRIBUTOR_PARTICIPATION.md`](../CONTRIBUTOR_PARTICIPATION.md) | Participation pathways, including non-code routes |
 
 ## Pilot — pathway to evaluation
 

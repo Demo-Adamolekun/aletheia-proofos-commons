@@ -88,6 +88,19 @@ cryptography document. The release decision is the gate in
 [`docs/VERIFICATION.md`](docs/VERIFICATION.md), not a pull-request
 approval.
 
+## Who can contribute — not only engineers
+
+Participation is not restricted to software developers. The
+[`CONTRIBUTOR_PARTICIPATION.md`](CONTRIBUTOR_PARTICIPATION.md) guide sets out
+six pathways — software engineers; security researchers; legal
+professionals; academic researchers; accessibility specialists; and civil
+society organizations — including ways to contribute without writing code:
+authorization and procedural review, accessibility findings, evaluation,
+and critique of the published design documents. Whether contributions will
+be taken under a Developer Certificate of Origin or a contributor license
+agreement is under consideration and undecided; neither is in force, and
+this file's existing terms govern until a decision is recorded.
+
 ## Conduct and security
 
 - Behave according to [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
