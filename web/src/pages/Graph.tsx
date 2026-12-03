@@ -10,6 +10,9 @@ import type {
   GraphNode,
   GraphNodeResponse,
   GraphResponse,
+  ImpactReview,
+  ImpactSimulation,
+  ImpactSimulationResponse,
   User,
 } from "../types";
 
@@ -64,6 +67,13 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const [supFrom, setSupFrom] = useState("");
   const [supTo, setSupTo] = useState("");
   const [supRationale, setSupRationale] = useState("");
+  // Clause impact (RFC-055)
+  const [impactClause, setImpactClause] = useState("");
+  const [impactChange, setImpactChange] = useState("");
+  const [simulation, setSimulation] = useState<ImpactSimulation | null>(null);
+  const [impactReviews, setImpactReviews] = useState<ImpactReview[]>([]);
+  const [reviewNote, setReviewNote] = useState("");
+  const [commitNodeId, setCommitNodeId] = useState("");
 
   if (graph.error) return <LoadError error={graph.error} onRetry={graph.reload} />;
   if (!graph.data) return <p className="muted">{t("graph.loading")}</p>;
@@ -168,6 +178,41 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
       () => t("graph.citationCreated"),
     );
     if (res) await loadAnchors();
+  };
+  const runSimulation = async (): Promise<void> => {
+    const res = await action.run(() =>
+      post<{ simulation: ImpactSimulation; created: boolean }>("/api/graph/clause-impact/simulations", {
+        clauseNodeId: impactClause,
+        proposedChange: impactChange,
+      }),
+    );
+    if (res) {
+      setSimulation(res.simulation);
+      const detail = await action.run(() => get<ImpactSimulationResponse>(`/api/graph/clause-impact/simulations/${encodeURIComponent(res.simulation.id)}`));
+      if (detail) setImpactReviews(detail.reviews);
+    }
+  };
+  const recordReview = async (): Promise<void> => {
+    if (!simulation) return;
+    const res = await action.run(
+      () => post<{ review: ImpactReview }>(`/api/graph/clause-impact/simulations/${encodeURIComponent(simulation.id)}/reviews`, { reviewerNote: reviewNote }),
+      () => t("graph.reviewRecorded"),
+    );
+    if (res) {
+      setImpactReviews((prev) => [...prev, res.review]);
+      setReviewNote("");
+    }
+  };
+  const commitSimulation = async (): Promise<void> => {
+    if (!simulation) return;
+    const res = await action.run(
+      () => post<{ simulation: ImpactSimulation; node: GraphNode }>(`/api/graph/clause-impact/simulations/${encodeURIComponent(simulation.id)}/commit`, { nodeId: commitNodeId }),
+      () => t("graph.committed"),
+    );
+    if (res) {
+      setSimulation(res.simulation);
+      graph.reload();
+    }
   };
   const createSupersession = async (): Promise<void> => {
     const res = await action.run(
@@ -360,6 +405,101 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
             {t("graph.createEdge")}
           </button>
         </form>
+      ) : null}
+
+      <h2>{t("graph.impactTitle")}</h2>
+      <p className="muted">{t("graph.impactIntro")}</p>
+      {canManage ? (
+        <form
+          className="card"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runSimulation();
+          }}
+        >
+          <h3>{t("graph.newSimulation")}</h3>
+          <label>
+            {t("graph.impactClause")} <input value={impactClause} onChange={(e) => setImpactClause(e.target.value)} required />
+          </label>
+          <label>
+            {t("graph.proposedChange")} <textarea value={impactChange} onChange={(e) => setImpactChange(e.target.value)} rows={3} required />
+          </label>
+          <button type="submit" disabled={action.busy}>
+            {t("graph.simulate")}
+          </button>
+        </form>
+      ) : null}
+      {simulation ? (
+        <div className="card">
+          <h3>
+            {t("graph.severity")}: {simulation.severity}
+          </h3>
+          {simulation.incomplete ? <p className="notice notice-info">{t("graph.incomplete")}</p> : null}
+          <p className="muted">
+            {t("graph.impactGraphVersion", { version: String(simulation.graphVersion) })} ·{" "}
+            {simulation.committedNodeId ? t("graph.committedAs", { node: simulation.committedNodeId }) : simulation.commitAllowed ? t("graph.commitAllowed") : t("graph.commitNeedsReview")}
+          </p>
+          {simulation.impacted.length === 0 ? (
+            <Empty>{t("graph.noImpacted")}</Empty>
+          ) : (
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t("graph.colNode")}</th>
+                  <th>{t("graph.colType")}</th>
+                  <th>{t("graph.colKind")}</th>
+                  <th>{t("graph.colDepth")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {simulation.impacted.map((i) => (
+                  <tr key={i.nodeId}>
+                    <td>{i.nodeId}</td>
+                    <td>{i.nodeType}</td>
+                    <td>{i.kind}</td>
+                    <td>{i.depth}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="muted">
+            {t("graph.impactedSetHash")} <Hash value={simulation.impactedHash} />
+          </p>
+          {canManage && !simulation.committedNodeId ? (
+            <>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void recordReview();
+                }}
+              >
+                <label>
+                  {t("graph.reviewNote")} <input value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} required />
+                </label>
+                <button type="submit" disabled={action.busy}>
+                  {t("graph.recordReview")}
+                </button>
+              </form>
+              <p className="muted">
+                {t("graph.reviewsCount", { count: String(impactReviews.length) })}
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void commitSimulation();
+                }}
+              >
+                <label>
+                  {t("graph.commitNodeId")} <input value={commitNodeId} onChange={(e) => setCommitNodeId(e.target.value)} required />
+                </label>
+                <button type="submit" disabled={action.busy}>
+                  {t("graph.commit")}
+                </button>
+              </form>
+            </>
+          ) : null}
+        </div>
       ) : null}
 
       <h2>{t("graph.anchorsTitle")}</h2>

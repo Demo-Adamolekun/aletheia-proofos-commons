@@ -83,6 +83,14 @@ import {
   SourceAnchorError,
   verifyAnchor,
 } from "./graph/source-anchors.js";
+import {
+  commitImpactSimulation,
+  getImpactSimulation,
+  ImpactSimulationError,
+  listImpactReviews,
+  recordImpactReview,
+  runImpactSimulation,
+} from "./graph/impact-simulation.js";
 
 import { PRODUCT_VERSION } from "./product-version.js";
 
@@ -621,7 +629,7 @@ export function buildRouter(): Router {
     return obj as Record<string, string>;
   };
   function graphError(err: unknown): never {
-    if (err instanceof IntegrityGraphError || err instanceof SourceAnchorError) throw badRequest(err.code, err.message);
+    if (err instanceof IntegrityGraphError || err instanceof SourceAnchorError || err instanceof ImpactSimulationError) throw badRequest(err.code, err.message);
     throw err;
   }
 
@@ -762,6 +770,98 @@ export function buildRouter(): Router {
       });
       if (!view) throw notFound(`Graph node ${ctx.params.nodeId} was not found.`);
       return { body: { node: view.node, redactedFields: view.redactedFields, receiptId: view.receiptId } };
+    },
+  });
+
+  // ------------------------------------- Clause change impact (RFC-055)
+  // Before a clause change is committed, show what it disturbs: a
+  // deterministic walk over the clause's recorded relations, a severity
+  // from the stated rule clause-impact-severity/v1, and a commit gate —
+  // critical never commits, high commits only after a recorded review of
+  // the exact impacted set, and any commit is refused when the graph has
+  // moved since the simulation ran.
+  r.add({
+    method: "POST",
+    path: "/api/graph/clause-impact/simulations",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object({
+          clauseNodeId: v.string({ min: 1, max: 200 }),
+          proposedChange: v.string({ min: 1, max: 5000 }),
+        }),
+        ctx.body,
+      );
+      try {
+        const { simulation, created } = await runImpactSimulation(ctx.app.store, {
+          tenantId,
+          clauseNodeId: body.clauseNodeId,
+          proposedChange: body.proposedChange,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: created ? 201 : 200, body: { simulation, created } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/graph/clause-impact/simulations/:simulationId",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const simulation = await getImpactSimulation(ctx.app.store, tenantId, ctx.params.simulationId!);
+      if (!simulation) throw notFound(`Simulation ${ctx.params.simulationId} was not found.`);
+      return { body: { simulation, reviews: await listImpactReviews(ctx.app.store, tenantId, simulation.id) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/graph/clause-impact/simulations/:simulationId/reviews",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(v.object({ reviewerNote: v.string({ min: 1, max: 2000 }) }), ctx.body);
+      try {
+        const review = await recordImpactReview(ctx.app.store, {
+          tenantId,
+          simulationId: ctx.params.simulationId!,
+          reviewerNote: body.reviewerNote,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { review } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/graph/clause-impact/simulations/:simulationId/commit",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object({ nodeId: v.string({ min: 1, max: 200 }), fields: jsonObject }, ["fields"]),
+        ctx.body,
+      );
+      try {
+        const { simulation, node } = await commitImpactSimulation(ctx.app.store, {
+          tenantId,
+          simulationId: ctx.params.simulationId!,
+          nodeId: body.nodeId,
+          fields: body.fields,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { simulation, node } };
+      } catch (err) {
+        return graphError(err);
+      }
     },
   });
 

@@ -306,6 +306,18 @@ async function allNodes(db: Db, tenantId: string): Promise<GraphNodeRecord[]> {
   return rows.map(toNode);
 }
 
+/** Every node version recorded for a tenant (shared with RFC-055's
+ *  impact walk, which resolves chains over the same rows). */
+export async function loadGraphNodes(db: Db, tenantId: string): Promise<GraphNodeRecord[]> {
+  return allNodes(db, tenantId);
+}
+
+/** Every edge recorded for a tenant. */
+export async function loadGraphEdges(db: Db, tenantId: string): Promise<GraphEdgeRecord[]> {
+  const rows = await db.all<EdgeRow>(`SELECT ${EDGE_COLUMNS} FROM graph_edges WHERE tenant_id = ? ORDER BY created_at, edge_id`, tenantId);
+  return rows.map(toEdge);
+}
+
 function assertSensitivity(value: string, what: string): SensitivityLevel {
   if (!(SENSITIVITY_LEVELS as readonly string[]).includes(value)) {
     refuse("GRAPH_SENSITIVITY_UNKNOWN", `${what} has an unknown sensitivity level: ${value}. Levels are ${SENSITIVITY_LEVELS.join(", ")}.`);
@@ -481,8 +493,7 @@ export async function listGraphEdgesForNode(db: Db, tenantId: string, nodeId: st
 }
 
 export async function listGraphEdges(db: Db, tenantId: string): Promise<GraphEdgeRecord[]> {
-  const rows = await db.all<EdgeRow>(`SELECT ${EDGE_COLUMNS} FROM graph_edges WHERE tenant_id = ? ORDER BY created_at, edge_id`, tenantId);
-  return rows.map(toEdge);
+  return loadGraphEdges(db, tenantId);
 }
 
 /** The tenant's graph version: node versions plus edges. Deterministic and

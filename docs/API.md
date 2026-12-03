@@ -49,6 +49,10 @@ The graph is a derived, rebuildable store over the signed record: it authorises 
 | POST | `/api/matters/:id/anchors/:anchorId/verify` | `graph.read` — record a verification (`match` / `mismatch` / `source_absent`) |
 | POST | `/api/matters/:id/citations` | `graph.manage` — record a citation (`CITATION_ANCHOR_REQUIRED`, `CITATION_ASSERTED_WITH_ANCHORS`, `CITATION_BASIS_REQUIRED`) |
 | POST | `/api/matters/:id/source-supersessions` | `graph.manage` — record a source replacement; anchors on the replaced version derive as stale |
+| POST | `/api/graph/clause-impact/simulations` | `graph.manage` — run (or re-find) an RFC-055 impact simulation: the deterministic walk over the clause's recorded relations, severity per `clause-impact-severity/v1`, the impacted set and its hash |
+| GET | `/api/graph/clause-impact/simulations/:simulationId` | `graph.read` — one simulation with its reviews |
+| POST | `/api/graph/clause-impact/simulations/:simulationId/reviews` | `graph.manage` — record a review of the exact impacted set (bound by hash) |
+| POST | `/api/graph/clause-impact/simulations/:simulationId/commit` | `graph.manage` — commit the change as a new clause version citing the simulation (`SIMULATION_STALE_GRAPH`, `SIMULATION_COMMIT_BLOCKED` at critical, `SIMULATION_REVIEW_REQUIRED` at high without a review) |
 
 ## Auth
 
