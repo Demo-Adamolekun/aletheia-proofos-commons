@@ -7,6 +7,14 @@
 //   aletheia keys list|rotate|revoke <keyId> --reason "..."|export-trusted [--out file]
 //   aletheia users list|add --email E --name N --roles r1,r2
 //   aletheia pilot-provision <institution> [--advisor template|solomonai]
+//                                 provision one institution's pilot instance (F14):
+//                                 separate database/keys/key service in the record,
+//                                 4 named accounts via single-use invite links only,
+//                                 reviewer MFA mandatory, 3 synthetic seed matters,
+//                                 no shared passwords. --advisor solomonai selects the
+//                                 "SolomonAI (Anthropic-backed)" advisor (the
+//                                 "SolomonAI Pilot" configuration) and fails closed
+//                                 with no key source present.
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia audit-log [--json]   list database records missing from the transparency log (F6)

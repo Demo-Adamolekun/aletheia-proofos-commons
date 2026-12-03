@@ -29,6 +29,42 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 7 (2026-12-01)
+
+Pilots that test the real thing (F14; ADR 049):
+
+- New `aletheia pilot-provision <institution> [--advisor template|solomonai]`:
+  per-institution tenant, separate database/keys/key service named in the
+  provisioning record, four named accounts (1 caseworker, 2 reviewers,
+  1 auditor) issued only through Phase 5 single-use enrolment invite links,
+  reviewer MFA mandatory (TOTP minimum, passkey preferred), the same three
+  synthetic seed matters as the public demo, charter-period lifetime then
+  export-and-destroy with a signed purge event. No shared passwords.
+- Advisor option (OWNER amendment, 2026-12-01): template (default) or
+  "SolomonAI (Anthropic-backed)" — internal `ALETHEIA_ADVISOR=anthropic`
+  unchanged, provenance still shows provider + model. Anthropic selected
+  with no key source (institution `ANTHROPIC_API_KEY`, or Replit AI
+  Integrations variables) fails closed at provision time; no
+  half-provisioned instance; key values are never recorded or printed.
+  An anthropic instance is designated the "SolomonAI Pilot" configuration
+  (OWNER decision, 2026-12-01) in its provisioning record.
+- Public sandbox: sign-in banner now states shared logins make separation
+  of duties untestable there; scheduled reset mechanism added
+  (`deploy/reset-public-demo.sh` + weekly systemd timer). The public demo
+  itself stays on the template advisor.
+- Pilot documents: `docs/pilot/RULES_OF_ENGAGEMENT.md` (DRAFT — pending
+  the OWNER's legal review; safe-harbor draft wording as approved
+  2026-12-01), `docs/pilot/RED_TEAM_CHECKLIST.md` (all 13 items with
+  steps / expected result / evidence to keep), `docs/pilot/FINDINGS_TEMPLATE.md`,
+  `docs/pilot/PILOT_SCORECARD.md` (the institution fills it in itself),
+  `docs/pilot/SAFE_HARBOR_LEGAL_REVIEW_MEMO.md`, and the dry-run report
+  `docs/pilot/DRY_RUN_REPORT_2026-12-01.md` (a dry run — not a pilot).
+  SECURITY.md reconciled in the same change-set with a pilot carve-out
+  that states it is not in effect until the legal review is complete.
+  PILOT_PROGRAM.md gains the advisor-configuration passage (SolomonAI
+  Pilot election; synthetic data only; third-party advisor disclosure;
+  costs to the institution's key or the hosting account's credits).
+
 ## Unreleased — v23 Phase 6 (2026-12-01)
 
 Isolation and data protection (F13; ADR 048):

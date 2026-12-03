@@ -129,7 +129,7 @@ Everything in this section is in the running software on the main branch today �
 
 ## Try it yourself — live demo or reproducible local demo
 
-**Live demo — try the console:** <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`. The hosted demo is the development build running on Replit as a Reserved VM, with synthetic data only; it is not production-ready. The local route below remains available if you would rather run it yourself.
+**Live demo — try the console:** <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`. The hosted demo is the development build running on Replit as a Reserved VM, with synthetic data only; it is not production-ready. It is a public sandbox for curiosity only: the shared logins make separation of duties untestable there, and the sandbox resets on a schedule. A real pilot uses a per-institution instance (`aletheia pilot-provision`, `docs/pilot/PILOT_PROGRAM.md`) with named accounts issued through single-use enrolment links. The local route below remains available if you would rather run it yourself.
 
 Prerequisites: Node.js ≥ 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). These are the exact steps from [`START_HERE.md`](START_HERE.md) — follow that file if anything here differs.
 

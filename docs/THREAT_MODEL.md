@@ -1,3 +1,27 @@
+**v23 Phase 7 addendum (2026-12-01, F14):** pilots now test the real
+thing instead of the shared demo. Threat: a pilot run on the public
+sandbox's shared password cannot test separation of duties at all —
+one person can draft and approve alone — and a pilot instance whose
+provisioner knows a usable credential repeats the F11 failure at
+instance scale. Mitigations: `aletheia pilot-provision` creates a
+per-institution tenant with its own database/keys/key-service named in
+the provisioning record, four named accounts with unusable random
+passwords completed only through Phase 5 single-use enrolment invites,
+reviewer MFA recorded as mandatory, and no shared passwords; the
+public sandbox is explicitly curiosity-only (banner + scheduled
+reset). Threat: the optional live advisor leaks credentials or is
+silently enabled — the Aletheia AI (Anthropic-backed) choice fails
+closed at provision time with no key source, key values never enter
+the record or logs, and provenance still names the real provider and
+model. Threat: inviting red-team testing while SECURITY.md forbade it
+— reconciled in this change-set, with the safe harbor published only
+as a DRAFT pending the OWNER's legal review and stated as not yet in
+effect. Residuals: reviewer MFA is a provisioning-record requirement
+plus the Phase 5 policy floor, not yet a hard enrolment-time block for
+credential-less reviewers (Phase 5 residual); the dry run's
+PostgreSQL-only execution paths were exercised as SQLite-harness
+gate-level equivalents (CI route for the Postgres suite).
+
 **v23 Phase 6 addendum (2026-12-01, F13):** tenant isolation no longer
 stops at the gate. Threat: a signed-in user of one tenant (up to and
 including an administrator of another tenant) reads or acts on another

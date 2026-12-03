@@ -71,6 +71,18 @@ security — is in [`docs/SECURITY.md`](docs/SECURITY.md).
   printed passwords against whatever database is configured — probing
   it against a shared database is misuse, not research.
 
+- **One carve-out (v23 Phase 7, F14):** an institution testing **its
+  own provisioned pilot instance** — and only that instance, with the
+  accounts issued to its named testers, against the Red-Team
+  Checklist, on synthetic data only — is authorised testing, not
+  misuse, under the Rules of Engagement
+  (`docs/pilot/RULES_OF_ENGAGEMENT.md`). That document is currently a
+  **DRAFT pending the OWNER's legal review**; until the review is
+  complete and it is published as final, this carve-out is not in
+  effect. It never applies to the public demo, to any other
+  institution's instance, to the hosting infrastructure, to
+  denial-of-service, or to social engineering.
+
 ## Scope
 
 In scope: the application server and its HTTP API (`src/server/`),
