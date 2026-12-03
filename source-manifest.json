@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_81eea39b52a005c44c6885e6334a4057",
+  "manifestId": "srcmanifest_c8b085b05ceddfec1596829c5f108ed0",
   "version": "22.0.0",
   "scope": {
     "include": [
@@ -623,7 +623,7 @@
     },
     {
       "path": "src/server/proofspine/export-v2.ts",
-      "sha256": "690e72a67dca6d8e70de8e85d331b9a63ea377f5dd9862c0a7a2ccb94c36d329"
+      "sha256": "71a028c8fa1473404f213e33451ecd5140c4098e1eacb6380c2eeea82c245474"
     },
     {
       "path": "src/server/proofspine/export.ts",
@@ -979,7 +979,7 @@
     },
     {
       "path": "tests/integration/evidence-export-v2.test.ts",
-      "sha256": "80120bc20ab51b0a0b3a1d2367c7290d2d4b69ea7aa998543963788ab3274bc3"
+      "sha256": "a47204cb679236be1af12b63e8f968540bdaa9861d8da8ad9116c19ab8ee42ac"
     },
     {
       "path": "tests/integration/evidence-tamper.test.ts",
@@ -1387,7 +1387,7 @@
     }
   ],
   "fileCount": 338,
-  "manifestHash": "sha256:81eea39b52a005c44c6885e6334a4057e7130e9ec411a36316195bc2a165699a",
-  "supersedesRef": "sha256:112e0c3b4b136195203f229f86748514a6f5975542f0d763929124e3da82945a",
-  "createdAt": "2026-12-02T19:51:42.987Z"
+  "manifestHash": "sha256:c8b085b05ceddfec1596829c5f108ed0330e0882f581150289d73cdb91ef10e8",
+  "supersedesRef": "sha256:81eea39b52a005c44c6885e6334a4057e7130e9ec411a36316195bc2a165699a",
+  "createdAt": "2026-12-03T02:11:15.268Z"
 }

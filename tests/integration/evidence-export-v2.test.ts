@@ -31,7 +31,7 @@ import { join } from "node:path";
 import { verifyPackage } from "../../core/verify-core.js";
 import { packageRoot } from "../../src/server/app.js";
 import { revocationListDigest, signRevocationList } from "../../src/server/crypto/revocation.js";
-import { preparedNotice, startTestEnv, type TestEnv } from "../helpers/harness.js";
+import { PASSWORD, preparedNotice, startTestEnv, type TestEnv } from "../helpers/harness.js";
 
 const PY = join(packageRoot(), "verifier", "python", "aletheia_verify.py");
 const scratch = mkdtempSync(join(tmpdir(), "aletheia-export-v2-"));
@@ -137,5 +137,58 @@ test("P1-2: HTTP evidence export serves v2 with the current revocation list boun
   } finally {
     await env.close();
     rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("RFC-066 regression: the v2 manifest lists correlation identifiers carried by included system-chain events", async () => {
+  // The v2 package includes the whole system chain. A system event can carry
+  // an edge-origin correlation identifier no matter event shares — e.g.
+  // user.password_changed, appended when the auditor whose account an admin
+  // set up chooses their own password (the browser e2e flow). The v1
+  // manifest's correlationIds span the matter chain only, so before the fix
+  // the verifier's correlation check errored on exactly such a package
+  // ("an included event carries correlation identifier ..., which the
+  // manifest does not list") and the in-browser verification could never
+  // show "Valid: 0 problems". The v2 upgrade now extends the signed list
+  // with every identifier the included system events carry.
+  const env = await startTestEnv();
+  try {
+    const { matterId } = await preparedNotice(env);
+    const caseworker2 = await env.as("caseworker2");
+    const changed = await caseworker2.post("/api/auth/password", { currentPassword: PASSWORD, newPassword: "new-password-12345" });
+    assert.equal(changed.status, 200, changed.text);
+
+    const trusted = await trustedKeysForV2(env);
+    const auditor = await env.as("auditor");
+    const res = await auditor.get(`/api/matters/${matterId}/evidence-package?mode=full`);
+    assert.equal(res.status, 200, res.text);
+    const pkg = res.body;
+
+    // Precondition: the package really does span a system-only identifier —
+    // without one, this test would prove nothing.
+    const matterCarried = new Set(
+      (pkg.records.events as { payload?: { correlation?: { correlationId?: string } } }[])
+        .map((e) => e.payload?.correlation?.correlationId)
+        .filter((x): x is string => typeof x === "string"),
+    );
+    const systemOnly = (pkg.systemChain.events as { payload?: { correlation?: { correlationId?: string } } }[])
+      .map((e) => e.payload?.correlation?.correlationId)
+      .filter((x): x is string => typeof x === "string" && !matterCarried.has(x));
+    assert.ok(systemOnly.length >= 1, "expected at least one system-only correlation identifier in the package");
+    for (const id of systemOnly) {
+      assert.ok(
+        (pkg.manifest.payload.correlationIds as string[]).includes(id),
+        `the signed v2 manifest must list the system-carried identifier ${id}`,
+      );
+    }
+
+    const report = await verifyPackage(structuredClone(pkg), { trustedKeys: trusted });
+    assert.equal(
+      report.valid,
+      true,
+      report.checks.filter((c) => c.severity === "error").map((c) => `${c.id}: ${c.message}`).join("\n"),
+    );
+  } finally {
+    await env.close();
   }
 });

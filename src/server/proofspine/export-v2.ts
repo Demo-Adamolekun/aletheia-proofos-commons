@@ -31,6 +31,7 @@ import { envelopeHash, signPayloadForPurposeAsync } from "../crypto/signing.js";
 import type { AsyncSigner } from "../crypto/signer.js";
 import { TsaClient, cmsTimestampTokenRecord, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
 import { listEventsAsync, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
+import { eventCorrelation } from "../correlation.js";
 import { buildEvidencePackageAsync, type EvidencePackage } from "./export.js";
 import { TransparencyLog, type SignedTreeHead } from "./transparency-log.js";
 import { resolveRevocationList, revocationListDigest, type RevocationList } from "../crypto/revocation.js";
@@ -78,10 +79,28 @@ export interface UpgradeOptions {
 /** Upgrade a v1 package to v2. Pure except for the TSA call and the log append. */
 export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): Promise<EvidencePackageV2> {
   const v1Manifest = pkg.manifest.payload as unknown as Record<string, unknown>;
+  // RFC-066: the v1 manifest's correlationIds span the matter chain only,
+  // but the v2 package also includes the system chain (below), whose events
+  // can carry correlation identifiers of their own (e.g. an edge-origin ID
+  // on a user.password_changed event that no matter event shares). The
+  // verifier's contract is that the manifest lists every correlation
+  // identifier its contents span, so the v2 manifest — re-signed here in
+  // any case — extends the list with every identifier the included system
+  // events carry. Listed-but-not-carried identifiers are explicitly not an
+  // error, so the union is safe for packages whose system chain adds none.
+  const correlationIds = [
+    ...new Set([
+      ...(Array.isArray(v1Manifest["correlationIds"]) ? (v1Manifest["correlationIds"] as string[]) : []),
+      ...(opts.systemEvents ?? [])
+        .map((e) => eventCorrelation(e)?.correlationId)
+        .filter((x): x is string => typeof x === "string"),
+    ]),
+  ].sort();
   const manifestV2Payload: Record<string, unknown> = {
     ...v1Manifest,
     schema: MANIFEST_SCHEMA_V2,
     formatVersion: 2,
+    correlationIds,
     // v22 (D1): the manifest commits to the embedded revocation list, so
     // a stale or tampered list cannot be swapped into this export without
     // breaking the manifest signature. Absent when no list is embedded.
