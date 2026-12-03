@@ -16,6 +16,7 @@
 
 import { canonicalize } from "./canonical.js";
 import { verifyCmsTimestampToken } from "./cms.js";
+import { SOURCE_MANIFEST_HASH_PATTERN, computeSourceManifestHash, sourceManifestProblems } from "./source-manifest.js";
 import { decide } from "./gate-decision.js";
 import { scanForEvidence } from "./redaction-scan.js";
 import { getSubtle } from "./subtle.js";
@@ -432,9 +433,75 @@ async function eventHash(e) {
 // ------------------------------------------------------------------------------------- main
 
 /**
+ * Operational Readiness Mirror (RFC-065): independently verify one
+ * readiness record envelope. The verifier recomputes the record hash,
+ * verifies the signature, enforces the closed vocabulary (two states,
+ * the ceiling definition carried verbatim, no score-like fields), and
+ * derives the state from the checks — at the record's computation time
+ * (which must equal the stated state) and at `options.atTime` (the
+ * read-time state, which legitimately degrades as checks age out).
+ * @param {any} envelope
+ * @param {{trustedKeys?: any, atTime?: string}} options
+ */
+export async function verifyReadinessRecord(envelope, options = {}) {
+  const READINESS_CHECK_IDS = ["restore_drill", "failover_drill", "anchoring_heartbeat", "key_service", "tsa_pair", "observability", "revocation_currency"];
+  const DEFINITION = "ready means ready to request Proof Spine evaluation — and nothing more";
+  const r = new Report();
+  /** @param {any} checks @param {string} atIso @returns {string} */
+  const derive = (checks, atIso) => {
+    const at = Date.parse(atIso);
+    if (!Array.isArray(checks) || checks.length !== READINESS_CHECK_IDS.length) return "not_ready";
+    for (const c of checks) {
+      if (c.result !== "pass") return "not_ready";
+      if (typeof c.evidenceRef !== "string" || c.evidenceRef.length === 0) return "not_ready";
+      const age = (at - Date.parse(c.checkedAt)) / 1000;
+      if (!Number.isFinite(age) || age < 0 || age > c.maxAgeSeconds) return "not_ready";
+    }
+    return "ready";
+  };
+  try {
+    const { keys } = await loadTrustedKeys(options.trustedKeys);
+    const envCheck = await verifyEnvelope(envelope, keys);
+    if (!envCheck.ok) r.error("readiness.signature", `envelope signature does not verify: ${envCheck.reason}`);
+    else r.pass("readiness.signature", "envelope signature verifies under a trusted key");
+    const p = envelope?.payload;
+    if (typeof p !== "object" || p === null) {
+      r.error("readiness.format", "envelope has no payload object");
+    } else {
+      if (p.schema !== "aletheia.operational-readiness/v1") r.error("readiness.format", "schema is not the readiness schema");
+      if (p.stateDefinition !== DEFINITION) r.error("readiness.vocabulary", "stateDefinition does not carry the ceiling definition verbatim");
+      if (p.state !== "not_ready" && p.state !== "ready") r.error("readiness.vocabulary", `state ${String(p.state)} is outside the closed vocabulary`);
+      for (const key of Object.keys(p)) if (/score|percent|grade|index/i.test(key)) r.error("readiness.vocabulary", `field ${key} is a score-like field; readiness has no scores`);
+      const seen = new Set();
+      for (const c of Array.isArray(p.checks) ? p.checks : []) {
+        if (!READINESS_CHECK_IDS.includes(c.checkId)) r.error("readiness.checks", `unknown checkId ${String(c.checkId)}`);
+        if (seen.has(c.checkId)) r.error("readiness.checks", `duplicate check ${String(c.checkId)}`);
+        seen.add(c.checkId);
+        if (c.result !== "pass" && c.result !== "fail") r.error("readiness.checks", `check ${String(c.checkId)} result is not binary`);
+      }
+      for (const id of READINESS_CHECK_IDS) if (!seen.has(id)) r.error("readiness.checks", `check ${id} is missing`);
+      const { recordHash, ...core } = p;
+      const recomputed = `sha256:${await hashOf(core)}`;
+      if (recomputed !== recordHash) r.error("readiness.hash", "recordHash does not recompute from the record's contents");
+      else r.pass("readiness.hash", "recordHash recomputes from the record's contents");
+      const atComputation = derive(p.checks, p.computedAt);
+      if (atComputation !== p.state) r.error("readiness.state", `stated state ${String(p.state)} does not equal the state derived at computation time (${atComputation})`);
+      else r.pass("readiness.state", `stated state equals the derived state at computation time (${atComputation})`);
+      const atTime = options.atTime ?? new Date().toISOString();
+      const current = derive(p.checks, atTime);
+      r.pass("readiness.current", `state derived at ${atTime}: ${current}`);
+      return { valid: r.errors.length === 0, checks: r.checks, derivedState: atComputation, currentState: current };
+    }
+  } catch (e) {
+    r.error("readiness.exception", `verification could not complete: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  return { valid: false, checks: r.checks, derivedState: "not_ready", currentState: "not_ready" };
+}
+
+/**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, failClosed?: boolean}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any, failClosed?: boolean}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -487,7 +554,7 @@ export async function verifyPackage(pkg, options = {}) {
 
 /**
  * @param {any} pkg
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any}} options
  * @param {Report} r
  * @param {Record<string, any>} summary
  */
@@ -704,6 +771,76 @@ async function run(pkg, options, r, summary) {
       const m = c === "events" ? String(item.scope) === `matter:${matterId}` : ENVELOPE_COLLECTIONS.includes(c) ? item.payload?.matterId === matterId : c === "policyVersions" ? true : (c === "matterCreation" ? item.id : item.matterId) === matterId;
       if (!m) r.error("matter.binding", `${c}/${itemId(c, item)} belongs to a different matter`);
     }
+  }
+
+  // 4d. Source-manifest citation (RFC-063) ------------------------------------------------------
+  // The manifest cites, by hash, the Source Manifest of the tree that built
+  // the producing code. The citation is checked for presence and
+  // well-formedness; when the manifest itself is supplied
+  // (options.sourceManifest) its hash is recomputed from its own file list
+  // — never trusted — and must equal the citation. A package with no
+  // citation predates adoption: reported as unchecked, never as passed. A
+  // package citing the manifest the supplied document supersedes verifies,
+  // reported as superseded with the successor named.
+  const citedSource = manifest.sourceManifestHash;
+  if (citedSource === undefined) {
+    r.warn("source-manifest", "manifest does not cite a source manifest (package predates RFC-063 adoption) — code binding unchecked");
+  } else if (typeof citedSource !== "string" || !SOURCE_MANIFEST_HASH_PATTERN.test(citedSource)) {
+    r.error("source-manifest", "manifest sourceManifestHash is malformed");
+  } else if (options.sourceManifest === undefined || options.sourceManifest === null) {
+    r.pass("source-manifest", `cites source manifest ${citedSource}; the manifest itself was not supplied, so only the citation's form is checked`);
+  } else {
+    const suppliedProblems = sourceManifestProblems(options.sourceManifest);
+    if (suppliedProblems.length > 0) {
+      r.error("source-manifest", `supplied source manifest is malformed: ${suppliedProblems[0]}`);
+    } else {
+      const recomputed = await computeSourceManifestHash(options.sourceManifest);
+      if (recomputed !== options.sourceManifest.manifestHash) {
+        r.error("source-manifest", "supplied source manifest's stated hash does not recompute from its file list");
+      } else if (recomputed === citedSource) {
+        r.pass("source-manifest", `source manifest ${citedSource} supplied; its hash recomputes from its ${options.sourceManifest.fileCount} file hashes`);
+      } else if (options.sourceManifest.supersedesRef === citedSource) {
+        r.warn("source-manifest", `package cites source manifest ${citedSource}, which the supplied manifest ${recomputed} supersedes`);
+      } else {
+        r.error("source-manifest", `supplied source manifest (${recomputed}) is not the source manifest this package cites (${citedSource})`);
+      }
+    }
+  }
+
+  // 4e. Deliberation-trace recomputation (RFC-064) ----------------------------------------------
+  // A recommendation may carry the reasoning its advisor presented, as a
+  // trace whose hash is recomputed here from the trace itself — the
+  // presented reasoning cannot have been quietly improved after the fact.
+  // Recomputation only: the verifier does not judge the reasoning. A
+  // recommendation with neither trace nor hash predates adoption (or is a
+  // human-authored entry, which is exempt and says so in its record).
+  {
+    let traceChecked = 0;
+    let traceMissing = 0;
+    let traceErrors = 0;
+    for (const rec of records.recommendations) {
+      const hasTrace = rec?.trace !== undefined && rec?.trace !== null;
+      const hasHash = typeof rec?.traceHash === "string";
+      if (hasTrace !== hasHash) {
+        r.error("trace", `recommendation ${rec?.id ?? "?"} carries ${hasTrace ? "a trace without its hash" : "a trace hash without its trace"}`);
+        traceErrors += 1;
+        continue;
+      }
+      if (!hasTrace) {
+        if (rec?.source?.kind !== "human") traceMissing += 1;
+        continue;
+      }
+      const { traceHash: _stated, ...core } = rec.trace;
+      const recomputed = `sha256:${await hashOf(core)}`;
+      if (recomputed !== rec.traceHash || recomputed !== rec.trace.traceHash) {
+        r.error("trace", `recommendation ${rec?.id ?? "?"}: deliberation trace does not recompute to its carried hash (presented reasoning altered after the fact)`);
+        traceErrors += 1;
+      } else {
+        traceChecked += 1;
+      }
+    }
+    if (traceErrors === 0 && traceChecked > 0) r.pass("trace", `${traceChecked} deliberation trace(s) recompute to the hash their recommendations carry`);
+    if (traceMissing > 0) r.warn("trace", `${traceMissing} advisor recommendation(s) carry no deliberation trace (predates RFC-064 adoption) — presented reasoning unchecked for those`);
   }
 
   // 5. Document contents -----------------------------------------------------------------------

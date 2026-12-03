@@ -24,7 +24,7 @@ import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
-import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { generateRecommendationAsync, getRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -50,7 +50,9 @@ import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
 import { publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
-import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
+import { signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "./crypto/signing.js";
+import { currentSourceManifest, verifySourceManifestDoc } from "./source-manifest.js";
+import { computeReadinessRecord, latestReadiness, readinessHistory, recordReadinessCheck, READINESS_STATE_DEFINITION, RECORDED_CHECK_IDS } from "./proofspine/readiness.js";
 import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
@@ -564,6 +566,92 @@ export function buildRouter(): Router {
     handler: () => ({ body: { registry: RFC_REGISTRY } }),
   });
 
+  // ------------------------------------------------------- source manifest (RFC-063)
+  // The running build's Source Manifest: every release-source file and its
+  // hash, committed at source-manifest.json and cited by hash in every
+  // evidence package this build produces. Served inside an envelope signed
+  // by the release signer, so the statement "this build is that source" is
+  // itself a signed record. The manifest authorises nothing and the gate
+  // never reads it.
+  r.add({
+    method: "GET",
+    path: "/api/source-manifest",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const doc = currentSourceManifest();
+      if (!doc) throw notFound("Source manifest");
+      const envelope = await signPayloadForPurposeAsync(ctx.app.releaseSigner, { schema: "aletheia.source-manifest-statement/v1", manifest: doc }, ctx.app.clock.now().toISOString());
+      return { body: { sourceManifest: envelope } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/source-manifest/:hash",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const doc = currentSourceManifest();
+      if (!doc || doc.manifestHash !== String(ctx.params["hash"])) throw notFound("Source manifest");
+      const envelope = await signPayloadForPurposeAsync(ctx.app.releaseSigner, { schema: "aletheia.source-manifest-statement/v1", manifest: doc }, ctx.app.clock.now().toISOString());
+      return { body: { sourceManifest: envelope } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/source-manifest/verify",
+    access: "session",
+    // A manifest is a whole-tree file list: larger than the default body
+    // limit by design, bounded here at 4 MB.
+    bodyLimit: 4 * 1024 * 1024,
+    handler: async (ctx: Ctx) => ({ body: { report: await verifySourceManifestDoc(ctx.body) } }),
+  });
+
+  // ------------------------------------------------- readiness mirror (RFC-065)
+  // The Operational Readiness Mirror: a signed, expiring statement of
+  // platform fitness computed from drill/check evidence. The state is
+  // recomputed at read time from check currency, the ceiling definition
+  // travels with every response, and the mirror authorises nothing —
+  // the gate never reads it.
+  r.add({
+    method: "GET",
+    path: "/api/readiness",
+    access: "audit.read",
+    handler: async (ctx: Ctx) => {
+      const latest = await latestReadiness(ctx.app);
+      return { body: { readiness: latest, stateDefinition: READINESS_STATE_DEFINITION } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/readiness/history",
+    access: "audit.read",
+    handler: async (ctx: Ctx) => ({ body: { history: await readinessHistory(ctx.app), stateDefinition: READINESS_STATE_DEFINITION } }),
+  });
+  r.add({
+    method: "POST",
+    path: "/api/readiness/recompute",
+    access: "admin.execute",
+    handler: async (ctx: Ctx) => {
+      await requireStepUpAsync(ctx.app, ctx.user);
+      parse(emptyBody, ctx.body);
+      const envelope = await computeReadinessRecord(ctx.app, actor(ctx.user));
+      return { status: 201, body: { readiness: envelope, stateDefinition: READINESS_STATE_DEFINITION } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/readiness/checks",
+    access: "admin.execute",
+    handler: async (ctx: Ctx) => {
+      await requireStepUpAsync(ctx.app, ctx.user);
+      const body = parse(
+        v.object({ checkId: v.oneOf(RECORDED_CHECK_IDS), result: v.oneOf(["pass", "fail"] as const), evidenceRef: v.string({ min: 1, max: 500 }) }),
+        ctx.body,
+      );
+      await recordReadinessCheck(ctx.app, actor(ctx.user), body);
+      return { status: 201, body: { recorded: body.checkId } };
+    },
+  });
+
   // ---------------------------------------------------------------- matters
   r.add({ method: "GET", path: "/api/matters", access: "matters.read", handler: async (ctx: Ctx) => ({ body: { matters: await listMattersForAsync(ctx.app.store, ctx.user) } }) });
   r.add({
@@ -692,6 +780,24 @@ export function buildRouter(): Router {
     handler: async (ctx: Ctx) => {
       await requireMatter(ctx, String(ctx.params["matterId"]));
       return { body: { recommendations: await listRecommendationsAsync(ctx.app, String(ctx.params["matterId"])) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recId/trace",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      // RFC-064: the recommendation's presented reasoning, steps in order,
+      // with its hash. Traces are written with the recommendation (advisor
+      // path only) and never attached afterwards — a trace that could be
+      // added later could be quietly improved, which is what the hash
+      // binding exists to prevent. Human-authored recommendations carry
+      // no trace; the record states the exemption.
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const rec = await getRecommendationAsync(ctx.app, String(ctx.params["recId"]));
+      if (rec.matterId !== matterId) throw notFound("Recommendation");
+      return { body: { trace: rec.trace, traceHash: rec.traceHash, traceExemption: rec.traceExemption } };
     },
   });
   r.add({

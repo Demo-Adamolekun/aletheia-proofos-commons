@@ -6,6 +6,7 @@
 // immutable record marked advisoryOnly.
 
 import type { MatterCategory } from "../domain/matters.js";
+import { checkTraceStepDrafts, type TraceStepDraft } from "./trace.js";
 
 export type ActionType = "send_client_notice" | "release_records_to_third_party" | "submit_agency_filing";
 export type RecipientKind = "client" | "third_party" | "agency";
@@ -25,6 +26,13 @@ export interface AdvisorOutput {
   proposedRecipientKind: RecipientKind | null;
   draftContent: string | null;
   risks: string[];
+  /**
+   * RFC-064: the advisor's presented reasoning steps, when it presents
+   * any. Validated by checkAdvisorOutput when present; when absent, the
+   * stored trace is the honest fallback (see advisor/trace.ts) — the
+   * absence is recorded, never papered over with invented grounding.
+   */
+  trace?: TraceStepDraft[] | null;
 }
 
 export interface AdvisorSource {
@@ -50,7 +58,7 @@ export const RECIPIENT_KIND_VALUES: readonly RecipientKind[] = ["client", "third
 export function checkAdvisorOutput(value: unknown): AdvisorOutput {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("advisor output must be an object");
   const v = value as Record<string, unknown>;
-  const allowed = ["summary", "rationale", "proposedActionType", "proposedRecipientKind", "draftContent", "risks"];
+  const allowed = ["summary", "rationale", "proposedActionType", "proposedRecipientKind", "draftContent", "risks", "trace"];
   for (const key of Object.keys(v)) if (!allowed.includes(key)) throw new Error(`advisor output has unexpected field ${key}`);
   const text = (key: string, max: number, nullable: boolean): string | null => {
     const x = v[key];
@@ -66,7 +74,7 @@ export function checkAdvisorOutput(value: unknown): AdvisorOutput {
   if (!Array.isArray(risks) || risks.length > 10 || risks.some((r) => typeof r !== "string" || r.length === 0 || r.length > 500)) {
     throw new Error("advisor output field risks is invalid");
   }
-  return {
+  const out: AdvisorOutput = {
     summary: text("summary", 1000, false) as string,
     rationale: text("rationale", 5000, false) as string,
     proposedActionType: actionType as ActionType | null,
@@ -74,4 +82,12 @@ export function checkAdvisorOutput(value: unknown): AdvisorOutput {
     draftContent: text("draftContent", 20000, true),
     risks: (risks as string[]).map((r) => r.trim()),
   };
+  // The trace field stays absent when the advisor presented none: the
+  // field is optional in AdvisorOutput, and materialising a null here
+  // would put words in the advisor's mouth — the absence is what the
+  // stored fallback trace records (see advisor/trace.ts).
+  if (v["trace"] !== undefined) {
+    out.trace = v["trace"] === null ? null : checkTraceStepDrafts(v["trace"]);
+  }
+  return out;
 }

@@ -166,6 +166,25 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
                 ))}
               </ul>
             ) : null}
+            {r.trace ? (
+              <details className="trace">
+                <summary>{t("matter.traceTitle")}</summary>
+                <p className="muted small">{t("matter.traceNote")}</p>
+                <ol className="trace-steps">
+                  {r.trace.steps.map((s) => (
+                    <li key={s.stepId}>
+                      <span className="etype">{t(`matter.traceKind.${s.kind}`)}</span> {s.statement}
+                      {s.sourceRefs.length > 0 ? <span className="muted small"> ({s.sourceRefs.join(", ")})</span> : null}
+                      {s.uncertainty ? (
+                        <div className="small">
+                          <strong>{t("matter.traceUncertainty")}</strong> {s.uncertainty}
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
             <footer>
               <span className="muted small">{when(r.createdAt)}</span>
               {r.draftContent && can("actions.create") && open ? (
