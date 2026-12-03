@@ -68,6 +68,11 @@ export interface UpgradeOptions {
   transparencyLog?: TransparencyLog | null;
   tsaClient?: TsaClient | null;
   revocationList?: RevocationList | null;
+  /** RFC-063: the committed Source Manifest hash this upgrade cites in the
+   * re-signed v2 manifest, stamped exactly like revocationListHash below.
+   * Supplied by the caller (the live export path reads the committed
+   * manifest itself); absent when the producing build carries none. */
+  sourceManifestHash?: string | null;
   systemEvents?: ChainEvent[] | null;
   systemAttestations?: Record<string, Envelope<Record<string, unknown>>> | null;
   migrationCheckpoint?: SignedMigrationCheckpoint | null;
@@ -86,6 +91,10 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
     // a stale or tampered list cannot be swapped into this export without
     // breaking the manifest signature. Absent when no list is embedded.
     ...(opts.revocationList ? { revocationListHash: revocationListDigest(opts.revocationList) } : {}),
+    // RFC-063: a re-export produced by a build that carries a committed
+    // Source Manifest cites it, so the upgraded package names the source
+    // tree that produced it — the same citation the live export path adds.
+    ...(opts.sourceManifestHash ? { sourceManifestHash: opts.sourceManifestHash } : {}),
   };
   const signedManifest = (await signPayloadForPurposeAsync(
     opts.releaseSigner,
