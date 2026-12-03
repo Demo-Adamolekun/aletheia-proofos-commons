@@ -64,6 +64,13 @@ export interface SessionUser extends PublicUser {
   authMethods: string[];
   /** How the account authenticates: local email/password, or OIDC-only. */
   authSource: "local" | "oidc";
+  /**
+   * F13 tenant memberships, resolved per request by the HTTP layer
+   * (src/server/tenancy.ts) from user_tenants. Absent until the HTTP
+   * layer attaches them; domain code that needs memberships and does
+   * not find them here loads them from user_tenants itself.
+   */
+  tenantIds?: string[];
 }
 
 function sessionAuthColumns(row: { last_auth_at?: string | null; auth_methods?: string }): { lastAuthAt: string | null; authMethods: string[] } {

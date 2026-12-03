@@ -199,8 +199,9 @@ SoftHSM2 token (9/9 + 5/5) and in the deployment test.
 - **TOTP secrets stored unencrypted at rest when no KEK is
   configured** (legacy plaintext rows persist even with a KEK).
 - **No retention delete/purge path in the UI beyond the drill** —
-  purge exists as a domain path proven in drills; there is no
-  matter-deletion path.
+  purge exists as a domain path (crypto-shredding since v23 Phase 6:
+  per-matter key destruction plus a signed, anchored purge event;
+  ADR 048); there is no matter-deletion path in the UI.
 - **Evidence provenance wrinkles (audit D30):** v21 evidence log
   headers still read `aletheia-proofos@20.0.0` (the version bump
   landed after the final runs) and `gate-invariant-pg.json` carries a

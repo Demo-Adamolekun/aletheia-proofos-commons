@@ -4,6 +4,7 @@ import { sealRecord } from "../crypto/hash.js";
 import { badRequest, conflict, newId, notFound } from "../util.js";
 import { randomInt } from "node:crypto";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
+import { DEFAULT_TENANT_ID, setTenantContextTxAsync, tenantOfMatterAsync, userTenantIdsAsync } from "../tenancy.js";
 
 export const MATTER_CATEGORIES = ["housing", "public_benefits", "immigration", "consumer", "family", "employment", "licensing", "other"] as const;
 export type MatterCategory = (typeof MATTER_CATEGORIES)[number];
@@ -93,24 +94,41 @@ export async function listMattersAsync(db: Store | TxStore): Promise<(MatterView
   );
   return rows.map((r) => ({ ...matterView(r), openActions: Number(r.open_actions), deliveredActions: Number(r.delivered_actions) }));
 }
-export async function canAccessMatterAsync(db: Store | TxStore, userId: string, roles: readonly string[], matterId: string): Promise<boolean> {
-  const row = await db.get<{ ethical_wall: number }>("SELECT ethical_wall FROM matters WHERE id = ?", matterId);
+export async function canAccessMatterAsync(
+  db: Store | TxStore,
+  userId: string,
+  roles: readonly string[],
+  matterId: string,
+  tenantIds?: readonly string[],
+): Promise<boolean> {
+  const row = await db.get<{ ethical_wall: number; tenant_id?: string }>("SELECT ethical_wall, tenant_id FROM matters WHERE id = ?", matterId);
   if (!row) return false;
+  // F13 tenant check (v23 Phase 6): the caller must be a member of the
+  // matter's tenant. Membership comes from user_tenants (resolved by
+  // the caller — the HTTP layer attaches it to every request — or
+  // loaded here); a user with no membership rows belongs to the
+  // 'default' tenant only. There is NO admin bypass for the tenant
+  // check: an administrator of another tenant is a stranger to this
+  // matter. (Admins still bypass the ethical WALL below, within their
+  // own tenant.)
+  const matterTenant = row.tenant_id ?? DEFAULT_TENANT_ID;
+  const memberships = tenantIds ?? (await userTenantIdsAsync(db, userId));
+  if (!memberships.includes(matterTenant)) return false;
   if (Number(row.ethical_wall) !== 1) return true;
   if (roles.includes("admin")) return true;
   return !!await db.get("SELECT 1 FROM matter_acl WHERE matter_id = ? AND user_id = ?", matterId, userId);
 }
-export async function assertMatterAccessAsync(db: Store | TxStore, user: { id: string; roles: readonly string[] }, matterId: string): Promise<void> {
-  if (!await canAccessMatterAsync(db, user.id, user.roles, matterId)) throw notFound("Matter");
+export async function assertMatterAccessAsync(db: Store | TxStore, user: { id: string; roles: readonly string[]; tenantIds?: readonly string[] }, matterId: string): Promise<void> {
+  if (!await canAccessMatterAsync(db, user.id, user.roles, matterId, user.tenantIds)) throw notFound("Matter");
 }
 export async function listMattersForAsync(
   db: Store | TxStore,
-  user: { id: string; roles: readonly string[] },
+  user: { id: string; roles: readonly string[]; tenantIds?: readonly string[] },
 ): Promise<(MatterView & { openActions: number; deliveredActions: number })[]> {
   const all = await listMattersAsync(db);
   const out = [];
   for (const m of all) {
-    if (await canAccessMatterAsync(db, user.id, user.roles, m.id)) out.push(m);
+    if (await canAccessMatterAsync(db, user.id, user.roles, m.id, user.tenantIds)) out.push(m);
   }
   return out;
 }
@@ -135,7 +153,7 @@ export async function setMatterWallAsync(
       const grants = [...new Set([row.created_by, ...(input.grantUserIds ?? [])])];
       for (const userId of grants) {
         if (!await tx.get("SELECT 1 FROM users WHERE id = ?", userId)) throw notFound("User");
-        await tx.run("INSERT OR IGNORE INTO matter_acl (matter_id, user_id, granted_by, granted_at) VALUES (?, ?, ?, ?)", matterId, userId, actor.userId, now);
+        await tx.run("INSERT OR IGNORE INTO matter_acl (matter_id, user_id, granted_by, granted_at, tenant_id) VALUES (?, ?, ?, ?, ?)", matterId, userId, actor.userId, now, await tenantOfMatterAsync(tx, matterId));
       }
     }
     await appendEventStore(tx, db.eventKeys, {
@@ -154,7 +172,7 @@ export async function grantMatterAccessAsync(app: AppContext, matterId: string, 
   await db.transaction(async (tx) => {
     await getMatterRowAsync(tx, matterId);
     if (!await tx.get("SELECT 1 FROM users WHERE id = ?", userId)) throw notFound("User");
-    await tx.run("INSERT OR IGNORE INTO matter_acl (matter_id, user_id, granted_by, granted_at) VALUES (?, ?, ?, ?)", matterId, userId, actor.userId, now);
+    await tx.run("INSERT OR IGNORE INTO matter_acl (matter_id, user_id, granted_by, granted_at, tenant_id) VALUES (?, ?, ?, ?, ?)", matterId, userId, actor.userId, now, await tenantOfMatterAsync(tx, matterId));
     await appendEventStore(tx, db.eventKeys, { scope: matterScope(matterId), type: "matter.access_granted", actor, occurredAt: now, payload: { matterId, userId } });
   });
 }
@@ -178,14 +196,21 @@ export async function createMatterAsync(
   const now = nowIso(app);
   const year = now.slice(0, 4);
   return await db.transaction(async (tx) => {
+    // F13: a new matter belongs to the creator's primary tenant (their
+    // first membership; 'default' when they have no membership rows),
+    // and the transaction's RLS context is bound to it before the
+    // insert so the WITH CHECK policy admits the row on Postgres.
+    const creatorTenants = await userTenantIdsAsync(tx, actor.userId);
+    const tenantId = creatorTenants[0] ?? DEFAULT_TENANT_ID;
+    await setTenantContextTxAsync(tx, tenantId);
     let reference = "";
     for (let attempt = 0; attempt < 10; attempt += 1) {
       reference = `M-${year}-${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
       if (!await tx.get("SELECT 1 FROM matters WHERE reference = ?", reference)) break;
     }
     await tx.run(
-      `INSERT INTO matters (id, reference, title, category, client_name, description, status, is_synthetic, created_by, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`,
+      `INSERT INTO matters (id, reference, title, category, client_name, description, status, is_synthetic, created_by, created_at, updated_at, tenant_id)
+       VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?, ?)`,
       id,
       reference,
       input.title.trim(),
@@ -196,10 +221,11 @@ export async function createMatterAsync(
       actor.userId,
       now,
       now,
+      tenantId,
     );
     // The creator is on the matter's access list from the start, so enabling the
     // ethical wall later never locks them out.
-    await tx.run("INSERT OR IGNORE INTO matter_acl (matter_id, user_id, granted_by, granted_at) VALUES (?, ?, ?, ?)", id, actor.userId, actor.userId, now);
+    await tx.run("INSERT OR IGNORE INTO matter_acl (matter_id, user_id, granted_by, granted_at, tenant_id) VALUES (?, ?, ?, ?, ?)", id, actor.userId, actor.userId, now, tenantId);
     const record = {
       schema: "aletheia.matter/v1",
       id,

@@ -84,6 +84,8 @@ export interface EvidencePackageV2 {
   migrationCheckpoint: SignedMigrationCheckpoint | null;
   saltedCommitments: SaltedCommitment[];
   anchoring: AnchoringBlock | null;
+  /** F13: per-hash "shown as purged" markers (present only when non-empty). */
+  purgedContents?: Record<string, unknown>;
 }
 
 export interface UpgradeOptions {
@@ -202,6 +204,7 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
     migrationCheckpoint: opts.migrationCheckpoint ?? null,
     saltedCommitments: opts.saltedCommitments ?? [],
     anchoring,
+    ...(pkg.purgedContents && Object.keys(pkg.purgedContents).length > 0 ? { purgedContents: pkg.purgedContents } : {}),
   };
 }
 

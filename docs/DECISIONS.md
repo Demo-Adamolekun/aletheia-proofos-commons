@@ -2002,3 +2002,120 @@ root-signed checksums.
   authenticator exists in this environment; a real-hardware passkey
   pass remains an OWNER human step and is not claimed here.
 
+
+## ADR 048: Tenant isolation at every layer; per-matter keys; crypto-shred purge (v23 Phase 6, F13, 2026-12-01)
+
+- **Tenant context on every request.** The HTTP layer resolves the
+  signed-in user's tenant memberships (`user_tenants`) on EVERY
+  authenticated request (`src/server/tenancy.ts`,
+  `resolveRequestTenancy`) and attaches them to the request context
+  and the session user — not only on gate/dispatcher paths as before.
+  A user with no membership rows belongs to the seeded `default`
+  tenant only (the semantics `snapshot-pg.ts` has always used; never
+  membership everywhere). New matters are stamped with the creator's
+  primary tenant, and writers stamp `tenant_id` on every tenant-scoped
+  insert.
+- **`canAccessMatterAsync` gains the tenant check.** The caller must
+  be a member of the matter's tenant, on top of the ethical-wall /
+  matter-ACL checks. There is NO administrator bypass for the tenant
+  check (an admin of another tenant is a stranger to the matter);
+  admins still bypass the ethical wall within their own tenant. Route
+  helpers that lacked any matter check (matter ACL changes, legal-hold
+  place/release) gained one, and the jobs list, admin holds list and
+  job cancellation are tenant-filtered / tenant-checked.
+- **Migration 015 (PG) / 011 (SQLite): `tenant_id` everywhere it was
+  missing, ENABLE + FORCE RLS on every tenant-scoped table.** Scoped
+  tables (24): matters, actions, action_revisions,
+  release_authorizations, recommendations, approvals,
+  approval_revocations, consents, consent_revocations,
+  redaction_reviews, gate_evaluations, executions, export_receipts,
+  replay_verifications, ledger_records, manifests, matter_acl,
+  legal_holds, matter_data_keys, matter_content_copies,
+  matter_purges, matter_purged_contents, contents, content_envelopes
+  (the last two are hash-addressed with no tenant column; their
+  app-role read policy keys off the referencing action's matter
+  tenant, and inserts are ungated because `putContent` writes the row
+  before the referencing action exists — an unreferenced contents row
+  is an orphan blob no read path can reach).
+- **The 012 fallback is REMOVED for the app role — stated explicitly.**
+  Migrations 011/012 used
+  `COALESCE(NULLIF(current_setting('aletheia.tenant_id', true), ''), 'default')`:
+  an unset context saw the `default` tenant. Migration 015 recreates
+  every app-role policy as
+  `tenant_id = NULLIF(current_setting('aletheia.tenant_id', true), '')`:
+  unset or empty context yields NULL, the comparison is never true,
+  and the app role reads ZERO rows. 011/012 themselves are immutable
+  (applied, checksum-recorded); 015 supersedes their policy bodies.
+  The migrator keeps a permissive policy (DDL/purge role) and the
+  auditor keeps read-all (independent verification spans tenants; it
+  cannot write). FORCE RLS binds the table owner too, so a deployment
+  whose application connects as the table owner (not `aletheia_app`)
+  must be given policies for that role before applying 015 — the
+  supported production shape is the `aletheia_app` role.
+- **Tables left unscoped, each with its justification.** Identity /
+  enrolment / administration plane — `tenants` (the registry itself),
+  `users`, `user_roles`, `sessions`, `user_tenants`, `oidc_accounts`,
+  `oidc_states`, `user_totp`, `webauthn_credentials`,
+  `webauthn_challenges`, `password_reset_tokens`, `enrolment_tokens`,
+  `pending_changes`: authentication must work before any tenant
+  context exists, and one person may belong to several tenants; these
+  rows hold no matter content. Policy plane — `policies`,
+  `policy_versions`, `policy_activations`: institution-wide, referenced
+  across tenants. Global configuration — `retention_policies` (one
+  `matter` row). Operational infrastructure — `rate_limit_counters`,
+  `security_log`, `mail_log`, `idempotency_records`: no matter
+  content; keyed by user/scope, enforced at the application layer.
+  Audit/transparency — `events`, `event_attestations`,
+  `transparency_log_entries`, `transparency_checkpoints`: one
+  hash-chained log per scope (the system scope included) and one
+  cross-tenant Merkle log are the design; tenant binding is carried in
+  the signed payloads and in the `events.tenant_id` audit column added
+  by 015. Work queues — `outbox`, `scheduled_jobs` (both gain a
+  `tenant_id` column for traceability but no app-role policy): a
+  worker must DISCOVER pending work across tenants before any tenant
+  is known; every downstream read/write re-derives and sets the
+  tenant context from the execution's matter (`dispatcher-pg.ts`),
+  and the user-facing lists are tenant-filtered at the route.
+- **Envelope encryption is mandatory in production.** Production
+  configuration refuses to start unless
+  `ALETHEIA_CONTENT_ENCRYPTION=envelope` with a KEK. New content
+  written for a matter also gets a copy sealed under a PER-MATTER data
+  key (`matter_data_keys`, wrapped under the KEK — the
+  `ContentKek` abstraction fed by the Phase 1 backend machinery's
+  configuration surface; tested with the local/test backend, live
+  cloud KMS is OWNER-account-blocked as in Phase 1).
+- **Legacy plaintext rows are REPORT-ONLY (OWNER decision item 7).**
+  `aletheia content-report` / `plaintextContentReportAsync` lists,
+  per matter, the content hashes whose only copy is the plaintext
+  `contents` row. NOTHING is deleted by the report, and no code in
+  this change-set bulk-deletes evidence-bearing rows.
+- **Retention purge is crypto-shredding.** `purgeMatterContentAsync`
+  destroys the matter's data key (wrapped material overwritten, row
+  marked destroyed), deletes the per-matter sealed copies, the legacy
+  per-content envelopes and the plaintext rows for the matter's
+  hashes, and keeps every hash and signed commitment. In the same
+  transaction it records a signed `matter.content_purged` system-chain
+  event, anchors that event in the Phase 2 transparency log (record
+  kind `purge_event`), and writes the `matter_purges` /
+  `matter_purged_contents` rows. Legal holds BLOCK the purge
+  (`LEGAL_HOLD_ACTIVE`), as do an unexpired retention window and
+  content shared with another matter. Evidence packages exported
+  after a purge carry a `purgedContents` marker per shredded hash,
+  bound by the signed manifest's `purgedContentHashes`; BOTH verifiers
+  (moved together in this change-set) verify such a package and
+  report the content as purged (`contents.purged`). Packages with no
+  purged content are unchanged in shape.
+- **Stated limits.** (1) The Postgres suite is not run locally (no
+  local Postgres server): migration 022, FORCE RLS and the zero-rows
+  property are covered by `tests/integration/phase6-f13-pg.test.ts`
+  for CI. (2) On Postgres, RLS is defence-in-depth behind the
+  application-layer check: the gate/dispatcher/record paths bind the
+  tenant context inside their transactions (and now also matter
+  creation and the export builder's writers stamp `tenant_id`), but
+  pooled non-transactional reads cannot carry a transaction-local
+  setting — the per-request tenancy the HTTP layer resolves is
+  enforced at the application layer on every route regardless of
+  database role. (3) The SQLite store has no RLS (documented since
+  migration 009); the same application-layer check is its enforcement,
+  and the purge/anchoring run there in the local tests.
+

@@ -12,6 +12,7 @@ import type { SessionUser } from "../auth/users.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 import { getActionRowAsync } from "./actions.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
 import { getContentAsync } from "./contents.js";
 import { assertionRequiredAsync, verifyDecisionAssertionAsync, type DecisionAssertion } from "../auth/approval-assertion.js";
 import { stepUpStateAsync } from "../auth/stepup.js";
@@ -131,8 +132,8 @@ export async function recordRedactionReviewAsync(
     };
     const sealed = sealRecord(record);
     await tx.run(
-      `INSERT INTO redaction_reviews (id, matter_id, action_id, action_revision, payload_hash, reviewer_id, decision, record_json, record_hash, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO redaction_reviews (id, matter_id, action_id, action_revision, payload_hash, reviewer_id, decision, record_json, record_hash, created_at, tenant_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       record.id,
       record.matterId,
       actionId,
@@ -143,6 +144,7 @@ export async function recordRedactionReviewAsync(
       sealed.json,
       sealed.hash,
       now,
+      await tenantOfMatterAsync(tx, record.matterId),
     );
     await appendRecordToLogStore(tx, { recordKind: "redaction_review", recordId: record.id, recordHash: sealed.hash, nowIso: now });
     await appendEventStore(tx, db.eventKeys, {

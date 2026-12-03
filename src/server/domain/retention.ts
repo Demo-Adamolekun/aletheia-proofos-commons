@@ -16,43 +16,62 @@
 // and the async event append (appendEventStore). The synchronous SQLite
 // variants were deleted in v21; there is no sync path left in this file.
 //
-// Purge / crypto-shredding (v21 prodops, V18-OPS-006):
-//   purgeMatterContentAsync() destroys a matter's CONTENT — the plaintext body in
-//   `contents` and the envelope in `content_envelopes`, which holds the only
-//   copy of the per-content data-encryption key (DEK, fresh random per item,
-//   wrapped under the operator KEK; see src/server/crypto/envelope.ts).
-//   Deleting the envelope row destroys the wrapped DEK, and deleting the
-//   contents row destroys the plaintext: without either, the bytes are
-//   unrecoverable (AES-256-GCM, no other copy is kept). The SIGNED HASHES
-//   are kept: actions.payload_hash, action_revisions / recommendations
-//   record hashes, event payload hashes and manifest entries all stay, so
-//   an evidence package exported BEFORE the purge still verifies afterwards
-//   (the verifier checks hashes and signatures, not live content rows).
+// Purge / crypto-shredding (v21 prodops; F13 per-matter keys, v23 Phase 6):
+//   purgeMatterContentAsync() destroys a matter's CONTENT by destroying
+//   its keys and copies:
+//     * the matter's per-matter data key (matter_data_keys, migration
+//       015/011): the wrapped key material is overwritten and the row is
+//       marked destroyed — every copy sealed under that key
+//       (matter_content_copies) becomes permanently undecryptable, and
+//       those copy rows are deleted with it;
+//     * the legacy per-content envelopes (content_envelopes), which hold
+//       the per-content DEKs wrapped under the operator KEK;
+//     * the plaintext `contents` rows (the legacy copy the OWNER
+//       decision governs — deleted ONLY here, per matter, through this
+//       authorised purge; never bulk-deleted, see ADR 046).
+//   The SIGNED HASHES are kept: actions.payload_hash, action_revisions /
+//   recommendations record hashes, event payload hashes and manifest
+//   entries all stay, so an evidence package exported BEFORE the purge
+//   still verifies afterwards, and a package exported AFTER the purge
+//   verifies with the purged hashes shown as purged (the export carries
+//   a purgedContents marker bound into the signed manifest).
+//   The purge records, in the SAME transaction: a signed
+//   `matter.content_purged` system-chain event (appendEventStore), its
+//   anchoring in the Phase 2 transparency log (appendRecordToLogStore,
+//   record kind "purge_event"), and the matter_purges /
+//   matter_purged_contents rows the export reads its markers from.
 //   What is NOT deleted: matters, actions, recommendations, revisions,
-//   approvals, consents, evaluations, receipts, ledger records, manifests
-//   and events — the evidence trail stays append-only.
+//   approvals, consents, evaluations, receipts, ledger records,
+//   manifests and events — the evidence trail stays append-only.
+//   Legal holds BLOCK the purge (LEGAL_HOLD_ACTIVE), as do an open
+//   matter / unexpired retention window (PURGE_NOT_ELIGIBLE) and
+//   content shared with another matter (CONTENT_SHARED).
 //
-//   Why the purge drops triggers: `contents` and `content_envelopes` are
-//   append-only by trigger in both trees (migrations 001/004), so a plain
-//   DELETE is refused by design. A purge is an exceptional, separately
-//   authorised operator action, not a normal write: the purge runs inside
-//   ONE transaction that drops the two no-change triggers, deletes the
-//   content rows, recreates the triggers VERBATIM from the migrations, and
-//   verifies they exist again before committing. Any failure rolls the
-//   whole transaction back, triggers included. The purge event is recorded
-//   in the same transaction. The trigger SQL is duplicated here
-//   deliberately (with its migration source cited) so the purge is
-//   self-contained and auditable; if a migration changes a trigger, this
-//   function MUST be updated with it — see the comment on the constants.
-//   On Postgres the purge MUST run as the migrator role (DDL + DELETE on
-//   append-only tables are revoked for aletheia_app by 008); as the app
-//   role it fails with 42501 and nothing changes.
-
+//   Why the purge drops triggers: `contents` and `content_envelopes`
+//   are append-only by trigger in both trees (migrations 001/004), so a
+//   plain DELETE is refused by design. A purge is an exceptional,
+//   separately authorised operator action, not a normal write: the
+//   purge runs inside ONE transaction that drops the two no-change
+//   triggers, deletes the content rows, recreates the triggers VERBATIM
+//   from the migrations, and verifies they exist again before
+//   committing. Any failure rolls the whole transaction back, triggers
+//   included. The trigger SQL is duplicated here deliberately (with its
+//   migration source cited) so the purge is self-contained and
+//   auditable; if a migration changes a trigger, this function MUST be
+//   updated with it — see the comment on the constants. On Postgres the
+//   purge MUST run as the migrator role (DDL + DELETE on append-only
+//   tables are revoked for aletheia_app by 008); as the app role it
+//   fails with 42501 and nothing changes. On the SQLite test store the
+//   same drop/delete/recreate runs with SQLite trigger syntax and the
+//   trigger presence check reads sqlite_master.
+//
 import type { AppContext } from "../context.js";
-import { appendEventStore, type Store, type TxStore } from "../db/store.js";
+import { appendEventStore, SqliteStore, type Store, type TxStore } from "../db/store.js";
 import { SYSTEM_SCOPE, type Actor } from "../events.js";
 import { AppError, badRequest, conflict, newId, notFound } from "../util.js";
 import { getMatterRowAsync } from "./matters.js";
+import { tenantOfMatterAsync } from "../tenancy.js";
+import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 
 export interface LegalHold {
   id: string;
@@ -107,7 +126,7 @@ export async function placeLegalHoldAsync(app: AppContext, matterId: string, rea
   await app.store.transaction(async (tx) => {
     if (await activeHoldAsync(tx, matterId)) throw conflict("LEGAL_HOLD_ACTIVE", "This matter is already under a legal hold.");
     const id = newId("hld");
-    await tx.run("INSERT INTO legal_holds (id, matter_id, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?)", id, matterId, reason.trim(), actor.userId, now);
+    await tx.run("INSERT INTO legal_holds (id, matter_id, reason, created_by, created_at, tenant_id) VALUES (?, ?, ?, ?, ?, ?)", id, matterId, reason.trim(), actor.userId, now, await tenantOfMatterAsync(tx, matterId));
     await appendEventStore(tx, app.store.eventKeys, { scope: SYSTEM_SCOPE, type: "matter.legal_hold_placed", actor, occurredAt: now, payload: { holdId: id, matterId, reason: reason.trim() } });
     hold = toHold({ id, matter_id: matterId, reason: reason.trim(), created_by: actor.userId ?? "", created_at: now, released_at: null, released_by: null });
   });
@@ -200,6 +219,19 @@ const PG_PURGE_TRIGGERS_CREATE = [
   "CREATE TRIGGER contents_no_change BEFORE UPDATE OR DELETE ON contents FOR EACH ROW EXECUTE FUNCTION forbid_change()",
   "CREATE TRIGGER content_envelopes_no_change BEFORE UPDATE OR DELETE ON content_envelopes FOR EACH ROW EXECUTE FUNCTION forbid_change()",
 ];
+/** SQLite twins, verbatim from migrations/001_initial.sql (contents) and migrations/004_ops_interface_v19.sql (content_envelopes). */
+const SQLITE_PURGE_TRIGGERS_DROP = [
+  "DROP TRIGGER IF EXISTS contents_no_update",
+  "DROP TRIGGER IF EXISTS contents_no_delete",
+  "DROP TRIGGER IF EXISTS content_envelopes_no_update",
+  "DROP TRIGGER IF EXISTS content_envelopes_no_delete",
+];
+const SQLITE_PURGE_TRIGGERS_CREATE = [
+  "CREATE TRIGGER contents_no_update BEFORE UPDATE ON contents BEGIN SELECT RAISE(ABORT, 'contents are append-only'); END",
+  "CREATE TRIGGER contents_no_delete BEFORE DELETE ON contents BEGIN SELECT RAISE(ABORT, 'contents are append-only'); END",
+  "CREATE TRIGGER content_envelopes_no_update BEFORE UPDATE ON content_envelopes BEGIN SELECT RAISE(ABORT, 'content envelopes are append-only'); END",
+  "CREATE TRIGGER content_envelopes_no_delete BEFORE DELETE ON content_envelopes BEGIN SELECT RAISE(ABORT, 'content envelopes are append-only'); END",
+];
 
 export interface PurgeResult {
   matterId: string;
@@ -208,6 +240,14 @@ export interface PurgeResult {
   contentRowsDeleted: number;
   purgedAt: string;
   purgedBy: string | null;
+  /** F13: id of the matter_purges row recording this purge. */
+  purgeId: string;
+  /** F13: hash of the signed `matter.content_purged` system-chain event. */
+  purgeEventHash: string | null;
+  /** F13: transparency-log leaf index anchoring the purge event (null when the log table is absent). */
+  logLeafIndex: number | null;
+  /** F13: true when the matter's per-matter data key was destroyed by this purge. */
+  matterKeyDestroyed: boolean;
 }
 
 /** Content hashes referenced by one matter: action payloads plus recommendation draft bodies (record JSON). */
@@ -257,23 +297,51 @@ export async function sharedContentHashesAsync(db: Store | TxStore, matterId: st
 }
 
 /**
- * Crypto-shred a matter's content on Postgres (async Store path).
- * Refuses (409) under a legal hold, when the matter is not purge-eligible,
- * or when any content hash is shared with another matter. Destroys the
- * plaintext body and the envelope (wrapped DEK) for each of the matter's
- * content hashes; keeps every signed hash and every evidence record.
- * Records a `matter.content_purged` system event in the same transaction.
- * The caller is responsible for the operator authorisation (admin only);
- * this function enforces the retention/hold/shared rules, not the role.
- * MUST run on a migrator-role connection: the app role has no DDL and no
- * DELETE on the append-only tables (008), so an app-role call fails with
- * 42501 and changes nothing. Requires migration 007 (the payload/envelope
- * FKs are dropped there); on a pre-007 database the DELETE fails with
- * 23503 instead of silently leaving content behind.
+ * Crypto-shred a matter's content (F13: per-matter key destruction).
+ * Refuses (409) under a legal hold, when the matter is not
+ * purge-eligible, or when any content hash is shared with another
+ * matter. Destroys, in ONE transaction:
+ *   * the matter's per-matter data key (wrapped material overwritten,
+ *     row marked destroyed) — the crypto-shred proper;
+ *   * the per-matter sealed copies (matter_content_copies);
+ *   * the legacy per-content envelopes (content_envelopes);
+ *   * the plaintext contents rows for the matter's hashes.
+ * Keeps every signed hash and every evidence record. Records the
+ * signed `matter.content_purged` system event, anchors it in the
+ * Phase 2 transparency log, and writes the matter_purges /
+ * matter_purged_contents rows, all in the same transaction.
+ * The caller is responsible for the operator authorisation (admin
+ * only); this function enforces the retention/hold/shared rules, not
+ * the role. On Postgres it MUST run as the migrator role (the app role
+ * has no DDL and no DELETE on the append-only tables, 008): an
+ * app-role call fails with 42501 and changes nothing.
  */
 export async function purgeMatterContentAsync(store: Store, matterId: string, actor: Actor, nowIso?: string): Promise<PurgeResult> {
   const now = nowIso ?? new Date().toISOString();
-  const matter = await store.get<{ id: string; status: string; updated_at: string }>("SELECT id, status, updated_at FROM matters WHERE id = ?", matterId);
+  if (store.kind === "postgres") {
+    // F13 residual fix (owner decision 2026-12-03): check the purge
+    // PRIVILEGE before any RLS-filtered read. Since migration 022 an
+    // unset tenant context matches NO tenant, so an app-role call
+    // could not even see the matter and failed "Matter not found" —
+    // the documented permission refusal (42501, nothing changes)
+    // never surfaced, because visibility was effectively checked
+    // before privilege. The purge's operative privileges are DELETE
+    // on the two content tables (revoked for aletheia_app by
+    // migration 008; the migrator owns them). Ask the database
+    // itself, and let the database itself raise
+    // insufficient_privilege (SQLSTATE 42501) when the connecting
+    // role lacks them: an app-role call now fails at the privilege
+    // check, before any row is read or changed, and the migrator
+    // path is untouched.
+    await store.exec(
+      "DO $$ BEGIN "
+      + "IF NOT has_table_privilege(current_user, 'contents', 'DELETE') "
+      + "OR NOT has_table_privilege(current_user, 'content_envelopes', 'DELETE') THEN "
+      + "RAISE EXCEPTION 'permission denied for table contents' USING ERRCODE = '42501'; "
+      + "END IF; END $$;",
+    );
+  }
+  const matter = await store.get<{ id: string; status: string; updated_at: string; tenant_id?: string }>("SELECT id, status, updated_at, tenant_id FROM matters WHERE id = ?", matterId);
   if (!matter) throw new AppError(404, "NOT_FOUND", "Matter not found.");
   const hold = await store.get("SELECT id FROM legal_holds WHERE matter_id = ? AND released_at IS NULL ORDER BY created_at DESC LIMIT 1", matterId);
   if (hold) throw new AppError(409, "LEGAL_HOLD_ACTIVE", "This matter is under a legal hold and cannot be deleted or purged.");
@@ -290,9 +358,35 @@ export async function purgeMatterContentAsync(store: Store, matterId: string, ac
   if (shared.length > 0) {
     throw new AppError(409, "CONTENT_SHARED", `Content is shared with another matter and cannot be purged: ${shared.join(", ")}.`);
   }
+  const tenantId = matter.tenant_id ?? "default";
   const eventKeys = store.eventKeys;
-  return store.transaction(async (tx) => {
-    for (const sql of PG_PURGE_TRIGGERS_DROP) await tx.exec(sql);
+  const isPg = store.kind === "postgres";
+  // SQLite keeps the actions.payload_hash -> contents(sha256) foreign
+  // key (Postgres dropped it in migration 007): deleting a purged
+  // contents row leaves that reference dangling BY DESIGN (the hash is
+  // the commitment and is kept), so FK enforcement must be off for the
+  // duration of the purge transaction. PRAGMA foreign_keys is a no-op
+  // inside a transaction, so it is toggled around it here and always
+  // restored. (The v21 runbook documents the resulting
+  // foreign_key_check dangling reference as expected, not hidden.)
+  const sqliteDb = store.kind === "sqlite" ? (store as SqliteStore).database : null;
+  if (sqliteDb) sqliteDb.exec("PRAGMA foreign_keys = OFF");
+  try {
+    return await store.transaction(async (tx) => {
+    for (const sql of isPg ? PG_PURGE_TRIGGERS_DROP : SQLITE_PURGE_TRIGGERS_DROP) await tx.exec(sql);
+    // 1. Crypto-shred: destroy the matter's data key FIRST (overwrite
+    // the wrapped material; the row stays as the destruction record).
+    let keyDestroyed = false;
+    const keyRow = await tx.get<{ destroyed_at: string | null }>("SELECT destroyed_at FROM matter_data_keys WHERE matter_id = ?", matterId);
+    if (keyRow && !keyRow.destroyed_at) {
+      await tx.run("UPDATE matter_data_keys SET wrapped_key = '', destroyed_at = ?, destroyed_by = ? WHERE matter_id = ?", now, actor.userId, matterId);
+      keyDestroyed = true;
+    } else if (keyRow?.destroyed_at) {
+      keyDestroyed = true;
+    }
+    // 2. Delete the sealed copies and the legacy envelopes + plaintext.
+    let copies = 0;
+    copies += (await tx.run("DELETE FROM matter_content_copies WHERE matter_id = ?", matterId)).changes;
     let envelopes = 0;
     let contents = 0;
     for (const hash of hashes) {
@@ -303,20 +397,54 @@ export async function purgeMatterContentAsync(store: Store, matterId: string, ac
       if (await tx.get("SELECT 1 FROM contents WHERE sha256 = ?", hash)) throw new Error(`purge failed: content row ${hash} still present`);
       if (await tx.get("SELECT 1 FROM content_envelopes WHERE sha256 = ?", hash)) throw new Error(`purge failed: envelope row ${hash} still present`);
     }
-    for (const sql of PG_PURGE_TRIGGERS_CREATE) await tx.exec(sql);
-    const triggers = await tx.all<{ trigger_name: string }>(
-      // DISTINCT: information_schema.triggers returns one row per (trigger,
-      // event) — each trigger fires on UPDATE OR DELETE, so 2 rows each.
-      "SELECT DISTINCT trigger_name FROM information_schema.triggers WHERE trigger_name IN ('contents_no_change', 'content_envelopes_no_change')",
-    );
-    if (triggers.length !== 2) throw new Error(`purge failed: only ${triggers.length}/2 append-only triggers restored`);
-    await appendEventStore(tx, eventKeys, {
+    // 3. Restore the append-only triggers verbatim and verify them.
+    for (const sql of isPg ? PG_PURGE_TRIGGERS_CREATE : SQLITE_PURGE_TRIGGERS_CREATE) await tx.exec(sql);
+    if (isPg) {
+      const triggers = await tx.all<{ trigger_name: string }>(
+        // DISTINCT: information_schema.triggers returns one row per (trigger,
+        // event) — each trigger fires on UPDATE OR DELETE, so 2 rows each.
+        "SELECT DISTINCT trigger_name FROM information_schema.triggers WHERE trigger_name IN ('contents_no_change', 'content_envelopes_no_change')",
+      );
+      if (triggers.length !== 2) throw new Error(`purge failed: only ${triggers.length}/2 append-only triggers restored`);
+    } else {
+      const triggers = await tx.all<{ name: string }>(
+        "SELECT name FROM sqlite_master WHERE type = 'trigger' AND name IN ('contents_no_update', 'contents_no_delete', 'content_envelopes_no_update', 'content_envelopes_no_delete')",
+      );
+      if (triggers.length !== 4) throw new Error(`purge failed: only ${triggers.length}/4 append-only triggers restored`);
+    }
+    // 4. Signed purge event (system chain) + Phase 2 anchoring + the
+    // purge record the evidence export reads its markers from.
+    const purgeId = newId("prg");
+    const event = await appendEventStore(tx, eventKeys, {
       scope: SYSTEM_SCOPE,
       type: "matter.content_purged",
       actor,
       occurredAt: now,
-      payload: { matterId, purgedHashes: hashes, envelopeRowsDeleted: envelopes, contentRowsDeleted: contents },
+      payload: { matterId, purgeId, purgedHashes: hashes, envelopeRowsDeleted: envelopes, contentRowsDeleted: contents, matterCopiesDeleted: copies, matterKeyDestroyed: keyDestroyed },
     });
-    return { matterId, purgedHashes: hashes, envelopeRowsDeleted: envelopes, contentRowsDeleted: contents, purgedAt: now, purgedBy: actor.userId ?? null };
-  });
+    const anchored = await appendRecordToLogStore(tx, { recordKind: "purge_event", recordId: purgeId, recordHash: event.eventHash, nowIso: now });
+    const logLeafIndex = "leafIndex" in anchored ? anchored.leafIndex : null;
+    await tx.run(
+      "INSERT INTO matter_purges (id, matter_id, tenant_id, purged_by, purged_at, event_id, event_hash, log_leaf_index, hashes_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      purgeId, matterId, tenantId, actor.userId, now, event.eventId, event.eventHash, logLeafIndex, JSON.stringify(hashes),
+    );
+    for (const hash of hashes) {
+      await tx.run("INSERT OR IGNORE INTO matter_purged_contents (matter_id, sha256, purge_id, purged_at) VALUES (?, ?, ?, ?)", matterId, hash, purgeId, now);
+    }
+    return {
+      matterId,
+      purgedHashes: hashes,
+      envelopeRowsDeleted: envelopes,
+      contentRowsDeleted: contents,
+      purgedAt: now,
+      purgedBy: actor.userId ?? null,
+      purgeId,
+      purgeEventHash: event.eventHash,
+      logLeafIndex,
+      matterKeyDestroyed: keyDestroyed,
+    };
+    });
+  } finally {
+    if (sqliteDb) sqliteDb.exec("PRAGMA foreign_keys = ON");
+  }
 }

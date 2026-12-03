@@ -1,3 +1,31 @@
+**v23 Phase 6 addendum (2026-12-01, F13):** tenant isolation no longer
+stops at the gate. Threat: a signed-in user of one tenant (up to and
+including an administrator of another tenant) reads or acts on another
+tenant's matters through ordinary routes, because only the gate and
+dispatcher ever set the tenant context and `canAccessMatterAsync` had
+no tenant check. Mitigations, in layers: the HTTP layer resolves the
+caller's tenant memberships on EVERY authenticated request
+(`src/server/tenancy.ts`); `canAccessMatterAsync` denies non-members
+with no administrator bypass; every tenant-scoped table (24, listed in
+ADR 048) carries `tenant_id` with ENABLE + FORCE row-level security,
+and the app role's policies no longer fall back to the `default`
+tenant — an unset or empty context reads ZERO rows (migration 022).
+Threat: content that can never be deleted because the evidence hashes
+must survive. Mitigation: per-matter data keys wrapped by the KEK
+(envelope encryption is mandatory in production — production refuses
+to start without it); retention purge is crypto-shredding (destroy
+the matter key, delete the sealed copies and the legacy plaintext
+rows for that matter only), with a signed, transparency-log-anchored
+purge event; legal holds block the purge. Legacy plaintext rows are
+reported, never bulk-deleted (OWNER decision item 7;
+`aletheia content-report`). Residuals: the Postgres RLS layer is
+defence-in-depth behind the application-layer check (pooled
+non-transactional reads cannot carry a transaction-local setting —
+see ADR 048); the identity/policy/infrastructure tables listed in
+ADR 048 are global by design; the live cloud KMS backend for the KEK
+remains OWNER-account-blocked (Phase 1), so the KEK path is tested
+with the local/test backend.
+
 **v23 Phase 5 addendum (2026-12-01, F10/F11/F12):** every "yes" is now
 traceable to a person, not to the server. Step-up authentication is
 never weaker than sign-in (TOTP enrolled means password AND code;

@@ -525,3 +525,29 @@ events only.) Failures:
 Approval and redaction-review records also carry `authMethods` (the
 authentication methods the decision was made with), which the gate's
 `approverMfaRequired` policy floor reads (ADR 043).
+
+## v23 Phase 6 addendum (2026-12-01, F13): purged content in v2 packages
+
+A retention purge (crypto-shredding, ADR 048) destroys a matter's
+content bodies while keeping their hashes. An evidence package
+exported AFTER such a purge represents each shredded hash as follows:
+
+- The hash STAYS in the signed manifest's `contentHashes` (the
+  commitment is retained and verified exactly as before).
+- The signed manifest additionally lists it in `purgedContentHashes`
+  (the field is absent when nothing was purged).
+- The package carries NO body for the hash in `contents`; instead the
+  v2 member `purgedContents` carries a marker:
+  `{ "status": "purged", "purgeId", "purgedAt", "purgeEventId",
+  "purgeEventHash", "logLeafIndex" }` — the purge id, the signed
+  system-chain purge event, and its Phase 2 transparency-log leaf.
+
+Verifier rule (both verifiers, same change-set, check id
+`contents.purged`): a hash named in the manifest's
+`purgedContentHashes` must have a well-formed marker, must NOT have a
+body in `contents`, and every `purgedContents` marker must be bound
+by the manifest list; a package satisfying this verifies, with the
+content reported as purged. A hash that is merely missing (no marker,
+not named purged) still fails the `contents` check exactly as before.
+Packages with no purged content are byte-identical in shape to
+pre-F13 packages.

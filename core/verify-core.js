@@ -329,7 +329,7 @@ export const PACKAGE_MEMBERS_V2 = Object.freeze([
   "migrationCheckpoint",
   "saltedCommitments",
   "envelopeEncryption",
-  "anchoring",
+  "anchoring", "purgedContents",
 ]);
 /** The only permitted values of the unsigned `notice` member (it must agree with manifest.isSyntheticData). */
 export const PACKAGE_NOTICES = Object.freeze({
@@ -1046,7 +1046,37 @@ async function run(pkg, options, r, summary) {
   const listed = Array.isArray(manifest.contentHashes) ? manifest.contentHashes : [];
   const present = Object.keys(pkg.contents);
   let contentErrors = 0;
+  // F13: a listed hash whose body was crypto-shredded is shown as
+  // purged instead of present: the signed manifest must name it in
+  // purgedContentHashes AND the package must carry a well-formed
+  // purgedContents marker for it. The hash itself stays listed, so the
+  // commitment is still verified; only the body is gone, by design.
+  const purgedListed = Array.isArray(manifest.purgedContentHashes) ? manifest.purgedContentHashes : [];
+  const purgedMarkers = isObj(pkg.purgedContents) ? pkg.purgedContents : {};
+  let purgedCount = 0;
+  for (const h of purgedListed) {
+    const marker = purgedMarkers[h];
+    if (!listed.includes(h)) {
+      r.error("contents.purged", `purged content ${h.slice(0, 12)}… is not listed in the manifest content hashes`);
+      contentErrors += 1;
+    } else if (!isObj(marker) || marker.status !== "purged" || typeof marker.purgeId !== "string" || typeof marker.purgedAt !== "string") {
+      r.error("contents.purged", `content ${h.slice(0, 12)}… is named purged in the manifest but has no valid purged marker`);
+      contentErrors += 1;
+    } else if (typeof pkg.contents[h] === "string") {
+      r.error("contents.purged", `content ${h.slice(0, 12)}… is named purged but its body is present in the package`);
+      contentErrors += 1;
+    } else {
+      purgedCount += 1;
+    }
+  }
+  for (const h of Object.keys(purgedMarkers)) {
+    if (!purgedListed.includes(h)) {
+      r.error("contents.purged", `purged marker for ${h.slice(0, 12)}… is not bound by the signed manifest (purgedContentHashes)`);
+      contentErrors += 1;
+    }
+  }
   for (const h of listed) {
+    if (purgedListed.includes(h)) continue;
     if (typeof pkg.contents[h] !== "string") {
       r.error("contents", `content ${h.slice(0, 12)}… is listed but missing`);
       contentErrors += 1;
@@ -1072,7 +1102,10 @@ async function run(pkg, options, r, summary) {
     r.error("contents", "a hashes-only export must not contain document bodies");
     contentErrors += 1;
   }
-  if (contentErrors === 0) r.pass("contents", manifest.exportMode === "full" ? `${listed.length} document(s) match their hashes` : "hashes-only export: document bodies withheld");
+  if (contentErrors === 0) {
+    r.pass("contents", manifest.exportMode === "full" ? `${listed.length - purgedCount} document(s) match their hashes` : "hashes-only export: document bodies withheld");
+    if (purgedCount > 0) r.pass("contents.purged", `${purgedCount} document(s) shown as purged (crypto-shredded): bodies destroyed, hashes and commitments retained and verified`);
+  }
 
   // 6. Signed records --------------------------------------------------------------------------
   let sigErrors = 0;

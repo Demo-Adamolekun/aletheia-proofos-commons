@@ -186,6 +186,14 @@ export function productionSecurityViolations(config: AppConfig, env: NodeJS.Proc
   if (!config.totpKekBase64 && !config.totpKekFile) {
     problems.push("no TOTP key-encryption key: set ALETHEIA_TOTP_KEK_BASE64 or ALETHEIA_TOTP_KEK_FILE — TOTP secrets are stored envelope-encrypted only (F11)");
   }
+  // F13: envelope encryption is MANDATORY in production — per-matter
+  // data keys wrapped by the KEK (held via the Phase 1 backend
+  // machinery's configuration) are what make crypto-shredding possible;
+  // running production with content encryption off means content exists
+  // only as plaintext rows that can never be shredded.
+  if (config.contentEncryption !== "envelope") {
+    problems.push("content encryption is off in production: set ALETHEIA_CONTENT_ENCRYPTION=envelope with a KEK (ALETHEIA_CONTENT_KEK_BASE64 or ALETHEIA_CONTENT_KEK_FILE) — per-matter envelope encryption is mandatory in production (F13)");
+  }
   if (config.oidcIssuer && !config.oidcClientSecret) {
     problems.push("OIDC issuer is set without ALETHEIA_OIDC_CLIENT_SECRET: the client secret is required");
   }

@@ -10,6 +10,7 @@
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia audit-log [--json]   list database records missing from the transparency log (F6)
+//   aletheia content-report [--json]  list legacy plaintext content rows per matter (F13, report-only)
 //   aletheia renew-package <package.json> --out <renewal.json> [--renewal <existing.json>] [--kind timestamp-renewal|hash-tree-renewal]
 //                                 add an RFC 3161 timestamp renewal layer over an unchanged archived package (F8)
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
@@ -44,6 +45,7 @@ import { TsaClient } from "./crypto/tsa.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { issueEnrolmentTokenTx } from "./auth/enrolment.js";
+import { plaintextContentReportAsync } from "./domain/matter-keys.js";
 import { appendRecordToLogStore } from "./proofspine/transparency-log-pg.js";
 import { createMatterAsync } from "./domain/matters.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
@@ -521,6 +523,29 @@ async function main(argv: string[]): Promise<number> {
           console.log(`audit-log: ${records.length} record(s) audited, ${logged.length} log entr(ies), ${missing.length} missing from the log`);
         }
         return missing.length === 0 ? 0 : 1;
+      } finally {
+        await app.close();
+      }
+    }
+    case "content-report": {
+      // F13: the legacy plaintext-row report (OWNER decision 2026-12-01
+      // item 7: REPORT-ONLY — this command deletes nothing; the
+      // per-matter crypto-shred purge is the deletion mechanism).
+      const app = await openCliApp(config);
+      try {
+        const report = await plaintextContentReportAsync(app.context.store, new Date().toISOString());
+        if (rest.includes("--json")) {
+          console.log(JSON.stringify(report, null, 2));
+        } else {
+          for (const m of report.matters) {
+            for (const h of m.plaintextHashes) console.log(`PLAINTEXT  ${m.tenantId}  ${m.matterId}  ${h}`);
+          }
+          console.log(
+            `content-report: ${report.totals.contentsRows} content row(s); ${report.totals.plaintextRows} plaintext-only (listed above), ` +
+              `${report.totals.envelopedRows} with an envelope copy. Report only — nothing was deleted.`,
+          );
+        }
+        return 0;
       } finally {
         await app.close();
       }

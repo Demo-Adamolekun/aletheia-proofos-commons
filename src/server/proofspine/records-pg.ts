@@ -54,8 +54,8 @@ export async function persistEvaluationPg(
   const envelope = await signPayloadForPurposeAsync(deps.releaseSigner, payload, s.evaluatedAt, "release");
   const hash = envelopeHash(envelope);
   await client.query(
-    "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
-    [payload.evaluationId, payload.matterId, payload.actionId, payload.phase, payload.origin, payload.decision, JSON.stringify(envelope), hash, payload.evaluatedAt],
+    "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at, tenant_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+    [payload.evaluationId, payload.matterId, payload.actionId, payload.phase, payload.origin, payload.decision, JSON.stringify(envelope), hash, payload.evaluatedAt, (await client.query<{ tenant_id?: string }>("SELECT tenant_id FROM matters WHERE id = $1", [payload.matterId])).rows[0]?.tenant_id ?? "default"],
   );
   // F6: the record's hash enters the transparency log in the SAME transaction.
   await appendRecordToLogPg(client, { recordKind: "gate_evaluation", recordId: payload.evaluationId, recordHash: hash, nowIso: payload.evaluatedAt });
@@ -80,8 +80,8 @@ export async function issueReceiptPg(
   const envelope = await signPayloadForPurposeAsync(deps.releaseSigner, payload, payload.completedAt, "release");
   const hash = envelopeHash(envelope);
   await client.query(
-    "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-    [payload.receiptId, payload.executionId, payload.matterId, payload.actionId, payload.outcome, JSON.stringify(envelope), hash, payload.completedAt],
+    "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at, tenant_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+    [payload.receiptId, payload.executionId, payload.matterId, payload.actionId, payload.outcome, JSON.stringify(envelope), hash, payload.completedAt, (await client.query<{ tenant_id?: string }>("SELECT tenant_id FROM matters WHERE id = $1", [payload.matterId])).rows[0]?.tenant_id ?? "default"],
   );
   await appendRecordToLogPg(client, { recordKind: "receipt", recordId: payload.receiptId, recordHash: hash, nowIso: payload.completedAt });
   await appendEventPg(client, deps.eventKeys, {
