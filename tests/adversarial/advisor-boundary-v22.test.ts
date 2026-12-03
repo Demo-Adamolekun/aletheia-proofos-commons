@@ -126,5 +126,8 @@ test("advisor-boundary: the template advisor's output passes the output check (n
     description: "SYNTHETIC DEMONSTRATION RECORD.",
   });
   assert.doesNotThrow(() => checkAdvisorOutput(output));
-  assert.deepEqual(Object.keys(output).sort(), ["draftContent", "proposedActionType", "proposedRecipientKind", "rationale", "risks", "summary"]);
+  // RFC-068: the template output also carries the contract-v2
+  // resolutionPaths field (one honestly framed path). The set stays
+  // pinned exactly — any further field fails this test.
+  assert.deepEqual(Object.keys(output).sort(), ["draftContent", "proposedActionType", "proposedRecipientKind", "rationale", "resolutionPaths", "risks", "summary"]);
 });

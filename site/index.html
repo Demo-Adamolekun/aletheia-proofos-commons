@@ -20,7 +20,7 @@
 <header class="site-head">
   <div class="wrap">
     <h1>Aletheia ProofOS Commons</h1>
-    <p class="version">Version 22.0.0 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by Santa Barbara Legal Clinic</p>
+    <p class="version">Version 22.0.1 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by Santa Barbara Legal Clinic</p>
     <p class="lede">An open-source reference implementation of proof infrastructure for consequential decisions. When a small organization approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
     <p class="lede"><strong>AI may recommend. People decide. The Proof Spine enforces the authorization and preserves the evidence.</strong></p>
     <p class="lede">Built for regulated institutions of every kind &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
@@ -154,6 +154,14 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p><strong>How the boundary works.</strong> New designs are drafted privately first and published selectively. Invention disclosures for the proprietary work are kept in a dated internal register. We publish what should become a shared standard and keep product-specific work private. Revenue from the commercial product is meant to sustain the open work beyond grant funding.</p>
   </section>
 
+  <section id="showcase">
+    <h2>Feature showcase</h2>
+    <p>The features below are the ones an institution evaluating ProofOS usually asks about first. Each entry describes something the software does today, in the build you can run from the public repository.</p>
+
+    <h3>Retrieval Snapshot — every recommendation carries its reading list</h3>
+    <p>When the console&rsquo;s adviser — a built-in template, an artificial intelligence (AI) model, or a person entering a recommendation by hand — produces a recommendation, ProofOS now writes down exactly what that adviser was given to read: the material included, the other records on the matter that were considered and left out (each with its reason), and any duplicates that were folded together. The list is sealed with a fingerprint (a hash: a short code that changes if anything in the list changes), and the recommendation carries that fingerprint, so a reviewer can later answer the supervision question &ldquo;did it even see the letter that contradicts this?&rdquo; instead of guessing. The snapshot travels inside the signed evidence package, and both independent verifiers — the JavaScript one and the Python one — recompute the fingerprint and check that every item the list names is actually in the package. The snapshot decides nothing and approves nothing: it is evidence about the advice, never a substitute for the release gate.</p>
+  </section>
+
   <section id="evidence">
     <h2>The evidence</h2>
     <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (November 29, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. Where a result comes from an earlier version, the table says so.</p>
@@ -255,7 +263,6 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
   <section id="verify">
     <h2>Verify it yourself</h2>
     <p>Nothing on this page asks for trust. The <a href="evidence.html">verification page</a> walks through the checks in order, starting with the independent-verifier tamper demo and then the test suite, coverage, mutation, Trivy and ZAP, with the exact commands and expected results. The <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">reviewer fast path</a> covers the same ground in about an hour, plus build and test time.</p>
-    <p>The <a href="https://aletheia-proofos-commons.replit.app/#/lab">verification laboratory</a> in the live demo runs the same verifier in your browser, with no sign-in: verify the flagship sample package, then change one character, swap a signature, remove an event or add a revocation entry, and watch the same checks reject the copy. Nothing is uploaded, and no server supplies the answer.</p>
     <p>The transparency log&rsquo;s signed checkpoints are published in the separate <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-checkpoints">checkpoints repository (Demo-Adamolekun/aletheia-proofos-checkpoints)</a>, where the project&rsquo;s continuous integration (CI) publishes them. Independent witness co-signing is the design goal, and witnesses are being recruited; no witness has co-signed a checkpoint yet.</p>
   </section>
 
@@ -281,7 +288,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
 <footer class="site-foot">
   <div class="wrap">
-    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by <a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Aletheia ProofOS Commons v22.0.1 &mdash; built by <a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
     <p>Santa Barbara Legal Clinic &middot; 3395 Padaro Lane, Carpinteria, CA 93013 &middot; (805) 888-2993 &middot; <a href="https://santa-barbara-legal-clinic.replit.app/">santa-barbara-legal-clinic.replit.app</a></p>
     <p>Figures on this page are as of November 29, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
