@@ -1,7 +1,7 @@
 # Pilot 001 — Week 0: Baseline & Calibration
 
 **Template source:** the founder's institutional pilot template — the Cathedral Key Six-Week Pilot (Questionnaire Program, Phase 1), with key performance indicators (KPIs) from the clinic's 90-Day Pilot Plan.
-**Rule:** Week 0 is completed *before* the first working session. The pilot's verdict is measured against this baseline, and nothing in it is filled in by anyone but the participant. Muse has drafted only what the record already states; the numbered answers are Damon's to give.
+**Rule:** Week 0 is completed *before* the first working session. The pilot's verdict is measured against this baseline, and nothing in it is filled in by anyone but the participant. Muse has drafted only what the record already states; the numbered answers are Demo's to give.
 
 ## The baseline in words (already on record in the charter)
 

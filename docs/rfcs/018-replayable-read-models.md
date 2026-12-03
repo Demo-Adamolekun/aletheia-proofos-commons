@@ -21,7 +21,7 @@ Adopts two linked rules. First, every console view is built only from checked pr
 
 ### Source concept
 
-Two ideas from the Santa Barbara Legal Clinic's proprietary ChessmanOS Integrity Engine material. First, the **Console Card** — the minimal auditable object every loop writes, linked to its underlying proofs and metrics "so any console view can be replayed later from the ledger alone" — together with the five graph **read models** (prepared views of the records, each made for one purpose) defined for the Console (Contradiction Map, OODA stream, Resolution Path Studio, KPI bar, Lineage explorer). Second, the **Verified Integrity Oracle** rule from the EdenBabel design: components that need to treat an action as verified must call the verification function and check membership, signatures, and flow consistency *before* updating any state that depends on that action.
+Two ideas from the Santa Barbara Legal Clinic's proprietary ChessmanOS Integrity Engine material. First, the **Console Card** — the minimal auditable object every loop writes, linked to its underlying proofs and metrics "so any console view can be replayed later from the ledger alone" — together with the five graph **read models** (prepared views of the records, each made for one purpose) defined for the Console (Contradiction Map, OODA stream, Resolution Path Studio, KPI bar, Lineage explorer). Second, the **Verified Integrity Oracle** rule from the Lineage Packets design: components that need to treat an action as verified must call the verification function and check membership, signatures, and flow consistency *before* updating any state that depends on that action.
 
 ### Problem
 

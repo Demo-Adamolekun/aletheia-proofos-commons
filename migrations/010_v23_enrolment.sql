@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: MPL-2.0
--- v23 pilot provisioning (SolomonAI Pilot port): single-use enrolment
+-- v23 pilot provisioning (Aletheia AI Pilot port): single-use enrolment
 -- tokens. New accounts are created with an unusable random password and
 -- issued one single-use enrolment token each; only the token's SHA-256
 -- is stored. (DDL identical to the Phase 5 design's enrolment_tokens
