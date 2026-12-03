@@ -33,7 +33,7 @@ caller's tenant memberships on EVERY authenticated request
 with no administrator bypass; every tenant-scoped table (24, listed in
 ADR 048) carries `tenant_id` with ENABLE + FORCE row-level security,
 and the app role's policies no longer fall back to the `default`
-tenant — an unset or empty context reads ZERO rows (migration 019).
+tenant — an unset or empty context reads ZERO rows (migration 022).
 Threat: content that can never be deleted because the evidence hashes
 must survive. Mitigation: per-matter data keys wrapped by the KEK
 (envelope encryption is mandatory in production — production refuses
@@ -124,7 +124,7 @@ demo-only, not an HSM.
 
 **v23 Phase 2 addendum (2026-12-01, F6):** every signed record's hash is
 appended to an append-only Postgres transparency log in the same
-transaction that writes it (migration 017); C2SP checkpoints are signed
+transaction that writes it (migration 020); C2SP checkpoints are signed
 every 5 minutes by default even when nothing changed (heartbeat), are
 timestamped by two RFC 3161 TSAs in production (fail-closed), and are
 published from CI to a separate public checkpoint repository

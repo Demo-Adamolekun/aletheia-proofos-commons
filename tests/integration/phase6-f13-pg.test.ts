@@ -7,7 +7,7 @@
 // NOT RUN LOCALLY in the build environment (no local Postgres server
 // exists) — no result is claimed for it here; CI supplies the verdict.
 //
-// What it proves against real PostgreSQL with migration 015 applied:
+// What it proves against real PostgreSQL with migration 022 applied:
 //   * every tenant-scoped table has RLS ENABLED and FORCED, with an
 //     app-role tenant policy (inventory checked against pg_class /
 //     pg_policies, not against the migration text);

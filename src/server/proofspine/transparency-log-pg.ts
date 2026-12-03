@@ -2,7 +2,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// Aletheia ProofOS v23 (F6) — Postgres transparency log (migration 017).
+// Aletheia ProofOS v23 (F6) — Postgres transparency log (migration 020).
 //
 // The log is an append-only Postgres table (triggers forbid UPDATE and
 // DELETE). Every signed record's hash is appended IN THE SAME
@@ -67,7 +67,7 @@ export async function appendRecordToLogPg(
 /**
  * Store-transaction variant (SQLite-style `?` placeholders, translated
  * by the store layer for Postgres). Used by the ledger and the domain
- * record writers. On a database where migration 017 has not been
+ * record writers. On a database where migration 020 has not been
  * applied (pre-v23 test fixtures), the append is skipped and reported
  * via the return value — production databases run migrations at
  * startup, so the table exists there; the skip is never silent in the
