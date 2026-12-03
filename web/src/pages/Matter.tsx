@@ -666,6 +666,7 @@ export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | 
           <span>{categoryLabel(matter.category)}</span>
           <span>{t("matter.clientPrefix")} {matter.clientName}</span>
           <span>{t("matter.openedPrefix")} {when(matter.createdAt)}</span>
+          {data.decisionLatencyHours !== null ? <span>{t("matter.decisionLatency", { hours: data.decisionLatencyHours.toFixed(2) })}</span> : null}
         </div>
         {editing ? (
           <form

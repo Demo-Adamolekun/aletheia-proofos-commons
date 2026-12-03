@@ -45,7 +45,7 @@ import { getActivePolicyAsync, getPolicyVersionAsync, listPolicyVersionsAsync } 
 import { executeProtectedActionAsync, previewGateAsync } from "./proofspine/execution.js";
 import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync } from "./proofspine/jobs.js";
 import { replayEvaluationAsync } from "./proofspine/replay.js";
-import { finalizeMatterAsync } from "./proofspine/ledger.js";
+import { decisionLatencyHours, finalizeMatterAsync } from "./proofspine/ledger.js";
 import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
 import { publishedTrustedKeys } from "./crypto/keystore.js";
@@ -115,8 +115,14 @@ const EVALUATION_ORDER = "evaluated_at, CASE phase WHEN 'execute' THEN 0 WHEN 'd
 
 async function matterDetail(app: AppContext, matterId: string) {
   const matter = matterView(await getMatterRowAsync(app.store, matterId));
+  // Decision latency (raw hours, intake → finalized draft) once the matter
+  // is finalized; the finalized endpoint is the signed ledger record's own
+  // creation time. Null while the matter is open — the measure is recorded,
+  // never estimated.
+  const ledgerRow = await app.store.get<{ created_at: string }>("SELECT created_at FROM ledger_records WHERE matter_id = ? ORDER BY created_at, rowid LIMIT 1", matterId);
   return {
     matter,
+    decisionLatencyHours: ledgerRow ? decisionLatencyHours(matter.createdAt, ledgerRow.created_at) : null,
     actions: await listActionsAsync(app.store, matterId),
     recommendations: await listRecommendationsAsync(app, matterId),
     consents: await listConsentsAsync(app, matterId),
