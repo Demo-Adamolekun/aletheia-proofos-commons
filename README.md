@@ -4,7 +4,7 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
+It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
 ## In 30 seconds
 
@@ -160,7 +160,8 @@ Everything in this section runs in the software on the main branch today; none o
 - **Contradictions and dissent are records, not conversations.** When two parts of a matter disagree — dates that conflict, a draft that overstates what the file shows, a rule that does not match the one cited — staff can record the contradiction as a signed, hash-chained record. A material contradiction blocks release until a named person disposes of it: resolved, preserved as a dissent, or overridden with the original wording kept word for word and a written reason stating who accepted the risk and why. The same discipline covers working without the advisor: choosing the manual path is itself a signed record that must name the source documents the human work rests on, and a manual path recorded without sources fails the release check. Advice can be disagreed with — but the disagreement, not just the decision, becomes part of the evidence.
 - **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
 - **A working demo, on synthetic data only.** Try the hosted console: [Live demo — try the console](https://aletheia-proofos-commons.replit.app). Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026` (synthetic data only). A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
-- **89 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
+- **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
+- **A public verification laboratory** in the web client (`#/lab`, no sign-in): verify the flagship sample evidence package in your browser, then tamper with a copy — one changed character, a swapped signature, a removed event, an added revocation entry — and watch the same verifier reject it, with the failed checks named. Verification runs locally; nothing is uploaded.
 
 ## Try it yourself — live demo or reproducible local demo
 
