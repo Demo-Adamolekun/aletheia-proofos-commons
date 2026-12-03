@@ -590,8 +590,21 @@ try {
   step("OIDC section shown (discovery fails, honestly); OIDC link approved");
   // Login with TOTP: sign out, sign in with password + a fresh TOTP code.
   // (Casey re-enrols first: TOTP was disabled above.)
+  // F10: the setup call behind "Set up authenticator app" needs a fresh
+  // authentication (requireStepUpAsync), and the password-only stepUp()
+  // helper can no longer refresh it here — with a passkey registered and
+  // TOTP disabled, step-up demands a passkey assertion
+  // (requiredStepUpFactorsAsync in src/server/auth/stepup.ts), which the
+  // Security page's form cannot produce. A fresh sign-in is the
+  // reachable refresh: TOTP is disabled at this point, so the password
+  // alone signs Casey in and records last_auth_at anew.
   await nav(cw, `${url}/#/security`);
-  await stepUp(cw);
+  await cw.getByRole("button", { name: "Sign out" }).click();
+  await cw.getByLabel("Email").waitFor();
+  await cw.getByLabel("Email").fill("casey@demo.invalid");
+  await cw.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await cw.getByRole("button", { name: "Sign in" }).click();
+  await cw.getByRole("heading", { name: "Matters" }).waitFor();
   await nav(cw, `${url}/#/security`);
   await cw.getByRole("button", { name: "Set up authenticator app" }).click();
   await cw.getByText(/Secret — enter it in your authenticator app/).waitFor();
