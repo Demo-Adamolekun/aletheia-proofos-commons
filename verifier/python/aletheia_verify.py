@@ -1832,6 +1832,68 @@ def parse_evidence_json(text):
     return value
 
 
+# ---------------------------------------------------------------------------
+# RFC-062 — Rule Template System: the citation check.
+#
+# Every template citation in a case must resolve to a registered,
+# non-draft version whose canonical hash matches the registered hash.
+# The lifecycle route is a pure function of the template's declared
+# class (rule_of_decision -> RFC-028, ordinary -> RFC-057). Hashes are
+# computed by each kind's own discipline; the registry stores and
+# resolves them and never recomputes them, so this check is equality
+# against the registered hash — the cross-check — never a second
+# derivation. Mirrored exactly by checkTemplateCitations in
+# core/rule-templates.js (exposed to JS callers as
+# checkRuleTemplateCitations in core/verify-core.js); the same vectors
+# run in both test suites and must produce the same problem strings.
+_TEMPLATE_ID_PATTERN = re.compile(r"^template_[A-Za-z0-9][A-Za-z0-9_-]*$")
+_TEMPLATE_HASH_PATTERN = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+def lifecycle_route_for_class(template_class):
+    if template_class == "rule_of_decision":
+        return "rfc028"
+    if template_class == "ordinary":
+        return "rfc057"
+    return None
+
+
+def _is_valid_template_citation(citation) -> bool:
+    return (
+        isinstance(citation, dict)
+        and isinstance(citation.get("templateId"), str)
+        and bool(_TEMPLATE_ID_PATTERN.match(citation["templateId"]))
+        and isinstance(citation.get("version"), str)
+        and 0 < len(citation["version"]) <= 100
+        and isinstance(citation.get("canonicalHash"), str)
+        and bool(_TEMPLATE_HASH_PATTERN.match(citation["canonicalHash"]))
+    )
+
+
+def check_template_citations(citations, registrations):
+    """Return the list of problems with a citation set (empty = conformant)."""
+    if not isinstance(citations, list):
+        return ["citations must be an array"]
+    problems = []
+    for i, citation in enumerate(citations):
+        if not _is_valid_template_citation(citation):
+            problems.append("citation %d: malformed template citation" % i)
+            continue
+        reg = None
+        for candidate in registrations or []:
+            if isinstance(candidate, dict) and candidate.get("templateId") == citation["templateId"] and candidate.get("version") == citation["version"]:
+                reg = candidate
+                break
+        label = "%s@%s" % (citation["templateId"], citation["version"])
+        if reg is None:
+            problems.append("citation %s: unregistered template version" % label)
+        elif reg.get("canonicalHash") != citation["canonicalHash"]:
+            problems.append("citation %s: canonical hash does not match the registered version" % label)
+        elif reg.get("status") == "draft":
+            problems.append("citation %s: cites a draft template version" % label)
+    return problems
+
+
 def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, fail_closed=False):
     r = Report()
     summary = {}

@@ -144,6 +144,22 @@ gate attached, protected actions return 503
 | POST | `/api/admin/keys/rotate` | `keys.manage` |
 | POST | `/api/admin/keys/:keyId/revoke` | `keys.manage` |
 
+## Rule templates (RFC-062)
+
+The Rule Template Registry: one register for every reusable rule template version, with the change lifecycle derived from each template's declared class, uniform template citations, and a per-matter citation set. The registry authorises nothing; the release gate decides and does not read it.
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/v1/rule-templates` | `policies.manage` — register a new template version (enters as a draft) |
+| GET | `/api/v1/rule-templates?kind=…&status=…` | `matters.read` |
+| POST | `/api/v1/rule-templates/resolve` | `matters.read` — resolution report for a set of template citations |
+| GET | `/api/v1/rule-templates/:templateId` | `matters.read` — all versions plus lifecycle and class history |
+| POST | `/api/v1/rule-templates/:templateId/activate` | `policies.manage` — requires the adoption reference of the class's lifecycle |
+| POST | `/api/v1/rule-templates/:templateId/retire` | `policies.manage` |
+| POST | `/api/v1/rule-templates/:templateId/reclassify` | `policies.manage` — a class change requires an RFC-028 adoption reference |
+| GET | `/api/v1/matters/:matterId/rule-citations` | `matters.read` — the matter's citation set, resolved |
+| POST | `/api/v1/matters/:matterId/rule-citations` | `matters.update` — record citations; only citations to active registered versions are accepted |
+
 ## Admin
 
 | Method | Path | Access |
