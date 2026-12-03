@@ -2,7 +2,7 @@
 //
 // POST /api/matters/:matterId/recommendations/generate is the one route that
 // calls an advisor's recommend(): with the Anthropic-backed advisor
-// (SolomonAI) every call is a paid AI-model request, so an uncapped public
+// (Aletheia AI) every call is a paid AI-model request, so an uncapped public
 // demo is an open wallet. This module caps generation per signed-in user and
 // per client IP over a fixed window (config: advisorRateLimit*).
 //
