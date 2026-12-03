@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_4c79ad809da2fc633e5b4bc87f80affb",
+  "manifestId": "srcmanifest_c1cf12f97374de1fb67936a4f5bc93b2",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/build.mjs",
-      "sha256": "aa04830ff86f7558f7195e37bb8c2e45bbb32120ed7fbf54a897a7c90f5b1b9a"
+      "sha256": "7118c2b25bd93c1e66b53f5f8c755abc7e3fb660c931c105f1897e35589137df"
     },
     {
       "path": "scripts/convert-client-coverage-branch.mjs",
@@ -763,7 +763,7 @@
     },
     {
       "path": "tests/e2e/v21-client-coverage.e2e.mjs",
-      "sha256": "1fc45772fb9c0ff0f79400234059de73a1af12572e892ff0b0e90e41bae1ea95"
+      "sha256": "ae471fa0b9975d6c0fd38d02a73dae5b871dbe0ab53dd546b4adc7dfe884062f"
     },
     {
       "path": "tests/e2e/v21-client-matter.e2e.mjs",
@@ -1322,6 +1322,10 @@
       "sha256": "6ec8027f028dd53d53a0a0fd73b0f07f007a06ed638964e4fad72b3034a7c940"
     },
     {
+      "path": "tests/unit/verify-lab.test.ts",
+      "sha256": "375e34178f4936b6bca44f07059c6f521936bc6042b5540ebe1081b294a91300"
+    },
+    {
       "path": "tests/unit/webauthn-v19.test.ts",
       "sha256": "c724a8504ff433f651262e25927b06e626777b18947187ba8261613d06844c56"
     },
@@ -1371,7 +1375,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "774b34ba3aa5f85621b96c11e23d43059bca193132bf3f57babf70d3abf27e1b"
+      "sha256": "a93cc645d9a3093493d6f6be8cd2802e5eb88f82d51a4429c6b84a34fc01724b"
     },
     {
       "path": "web/src/api.ts",
@@ -1379,7 +1383,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "b11ff686282fbaa532b0052331f8ba995ad71814efc0deb9bb100e53cd6a1c42"
+      "sha256": "90ea43a7e05376bdb5c77dde57b4a6c498d2565278e2689c1fa085a191e2d11b"
     },
     {
       "path": "web/src/main.tsx",
@@ -1435,7 +1439,7 @@
     },
     {
       "path": "web/src/pages/Verify.tsx",
-      "sha256": "63950329634b6e741a78ab75b14ae56d45695124c6bf4980e3304668cc91cc21"
+      "sha256": "1db6a4e8ab7599adc28c696062b5453182a5c47c1daf36b6e777f96dc20aba3e"
     },
     {
       "path": "web/src/styles.css",
@@ -1454,8 +1458,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 355,
-  "manifestHash": "sha256:4c79ad809da2fc633e5b4bc87f80affb0c614057932b7405fad912fa91689743",
-  "supersedesRef": "sha256:6418f722abc0e7f673ba13c63ccc95ae93641fda39533c34fc582f864abb491a",
-  "createdAt": "2026-12-03T14:19:08.891Z"
+  "fileCount": 356,
+  "manifestHash": "sha256:c1cf12f97374de1fb67936a4f5bc93b29e491bbddc12f99750e4b5b543a3fb7c",
+  "supersedesRef": "sha256:4c79ad809da2fc633e5b4bc87f80affb0c614057932b7405fad912fa91689743",
+  "createdAt": "2026-12-03T20:07:00.211Z"
 }
