@@ -15,6 +15,7 @@
 // Python lives in verifier/python/aletheia_verify.py.
 
 import { canonicalize } from "./canonical.js";
+import { REVEAL_CHECKPOINT_FIELDS, REVEAL_COMMITMENT_FIELDS, REVEAL_ENTRY_FIELDS, REVEAL_FIELDS, REVEAL_PROFILES, REVEAL_PROOF_FIELDS, REVEAL_SCHEMA } from "./reveal-fields.js";
 import { verifyCmsTimestampToken } from "./cms.js";
 import { decide } from "./gate-decision.js";
 import { scanForEvidence } from "./redaction-scan.js";
@@ -483,6 +484,292 @@ export async function verifyPackage(pkg, options = {}) {
     unverifiedClaims: claimIds((c) => !c.ok),
     warningClaims: claimIds((c) => c.severity === "warning"),
   };
+}
+
+// ------------------------------------------------------------------------------------- RFC-071 selective disclosure
+
+/**
+ * Verify a selective-disclosure reveal artefact (RFC-071). Mirrored exactly
+ * in verifier/python/aletheia_verify.py (verify_reveal); the parity vectors
+ * in tests/integration/selective-disclosure.test.ts run every vector
+ * through both implementations.
+ *
+ * Checks, in order (a check runs only when the checks it depends on
+ * passed): reveal.shape (the artefact matches its field allowlists exactly
+ * and carries at most one entry's salt — a second salt is malformed on its
+ * face, rejected before any cryptography), reveal.profile (the named
+ * profile accepts reveals of this kind; if not, the verdict is
+ * "unverifiable-by-policy", a statement about the profile, not the
+ * artefact), reveal.manifest (the carried manifest's signature verifies
+ * and its envelope hash is the one the reveal names), reveal.entry (the
+ * entry is in the manifest, and its content — or cited content hash —
+ * recomputes the manifest's hash for it), reveal.commitment (for a
+ * redacted entry: content plus this entry's salt recomputes the salted
+ * commitment, and the commitment is anchored in the supplied package),
+ * reveal.checkpoint (the carried checkpoint's signature verifies under
+ * the trusted keys), reveal.inclusion (the manifest's log leaf folds
+ * through the inclusion path to the checkpoint's root).
+ *
+ * @param {any} reveal parsed reveal JSON
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, profile?: string, pkg?: any}} options
+ * @returns {Promise<{valid: boolean, revealVerdict: string, checks: any[], errorCount: number, warningCount: number}>}
+ */
+export async function verifyReveal(reveal, options = {}) {
+  const r = new Report();
+  let verdict = "failed";
+  try {
+    verdict = await runReveal(reveal, options, r);
+  } catch (e) {
+    r.error("verifier.exception", `reveal verification could not complete: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  const errors = r.errors;
+  return {
+    valid: errors.length === 0,
+    revealVerdict: errors.length === 0 ? "verified" : verdict,
+    checks: r.checks,
+    errorCount: errors.length,
+    warningCount: r.checks.filter((c) => c.severity === "warning").length,
+  };
+}
+
+/** @param {any} value @param {string[]} allowed @returns {string[]} keys outside the allowlist */
+function extraKeys(value, allowed) {
+  if (!isObj(value)) return ["<not an object>"];
+  return Object.keys(value).filter((k) => !allowed.includes(k));
+}
+
+/** @param {any} value @param {string} path @param {string[]} found */
+function collectSaltKeys(value, path, found) {
+  if (Array.isArray(value)) {
+    value.forEach((v, i) => collectSaltKeys(v, `${path}[${i}]`, found));
+    return;
+  }
+  if (isObj(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (k === "salt") found.push(`${path}.salt`);
+      collectSaltKeys(v, `${path}.${k}`, found);
+    }
+  }
+}
+
+/**
+ * @param {any} reveal
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, profile?: string, pkg?: any}} options
+ * @param {Report} r
+ * @returns {Promise<string>} "failed" | "unverifiable-by-policy"
+ */
+async function runReveal(reveal, options, r) {
+  // Shape — the leakage boundary. Exact field sets at every level of the
+  // reveal's own shape, and at most one entry's salt anywhere in it.
+  if (!isObj(reveal) || reveal.type !== "selective_reveal" || reveal.schema !== REVEAL_SCHEMA) {
+    r.error("reveal.shape", `not a ${REVEAL_SCHEMA} document`);
+    return "failed";
+  }
+  const shapeProblems = [];
+  for (const k of extraKeys(reveal, /** @type {string[]} */ (/** @type {unknown} */ (REVEAL_FIELDS)))) shapeProblems.push(`unexpected field ${k}`);
+  for (const k of /** @type {string[]} */ (/** @type {unknown} */ (REVEAL_FIELDS))) if (!(k in reveal)) shapeProblems.push(`missing field ${k}`);
+  for (const k of extraKeys(reveal.entry, /** @type {string[]} */ (/** @type {unknown} */ (REVEAL_ENTRY_FIELDS)))) shapeProblems.push(`unexpected entry field ${k}`);
+  for (const k of extraKeys(reveal.inclusionProof, /** @type {string[]} */ (/** @type {unknown} */ (REVEAL_PROOF_FIELDS)))) shapeProblems.push(`unexpected inclusionProof field ${k}`);
+  for (const k of extraKeys(reveal.checkpoint, /** @type {string[]} */ (/** @type {unknown} */ (REVEAL_CHECKPOINT_FIELDS)))) shapeProblems.push(`unexpected checkpoint field ${k}`);
+  if (isObj(reveal.entry) && reveal.entry.commitment !== null && reveal.entry.commitment !== undefined) {
+    for (const k of extraKeys(reveal.entry.commitment, /** @type {string[]} */ (/** @type {unknown} */ (REVEAL_COMMITMENT_FIELDS)))) shapeProblems.push(`unexpected commitment field ${k}`);
+  }
+  /** @type {string[]} */
+  const saltPaths = [];
+  collectSaltKeys(reveal, "reveal", saltPaths);
+  const allowedSaltPaths = new Set(["reveal.entry.salt", "reveal.entry.commitment.salt"]);
+  for (const p of saltPaths) if (!allowedSaltPaths.has(p)) shapeProblems.push(`a salt appears at ${p} — a reveal carries at most one entry's salt`);
+  if (isObj(reveal.entry) && reveal.entry.salt !== null && reveal.entry.salt !== undefined && typeof reveal.entry.salt !== "string") {
+    shapeProblems.push("entry.salt is not a single salt value — a reveal carries at most one entry's salt");
+  }
+  if (shapeProblems.length > 0) {
+    r.error("reveal.shape", `malformed reveal: ${shapeProblems.join("; ")}`);
+    return "failed";
+  }
+  r.pass("reveal.shape", "artefact matches the reveal allowlist; at most one entry's salt");
+
+  // Profile governance — before any cryptography.
+  const profileName = options.profile ?? "";
+  const profile = /** @type {Record<string, { acceptsReveals: boolean, acceptsRedactedReveals: boolean }>} */ (/** @type {unknown} */ (REVEAL_PROFILES))[profileName];
+  if (!profile) {
+    r.error("reveal.profile", `unknown verification profile "${profileName}"`);
+    return "failed";
+  }
+  const isSalted = isObj(reveal.entry) && (reveal.entry.salt !== null || reveal.entry.commitment !== null);
+  if (!profile.acceptsReveals || (isSalted && !profile.acceptsRedactedReveals)) {
+    r.error("reveal.profile", `profile "${profileName}" does not accept ${isSalted ? "redacted-entry " : ""}reveals — unverifiable-by-policy`);
+    return "unverifiable-by-policy";
+  }
+  r.pass("reveal.profile", `profile "${profileName}" accepts ${isSalted ? "redacted-entry " : ""}reveals`);
+
+  // Trust anchors — the same sources as package verification; fingerprint
+  // and embedded modes read the keyset from the supplied package.
+  let keyset = options.trustedKeys;
+  if (!keyset && options.pkg && options.fingerprints && options.fingerprints.length > 0) {
+    const pinned = new Set(options.fingerprints.map((f) => f.toLowerCase()));
+    keyset = { ...options.pkg.embeddedKeyset, keys: (options.pkg.embeddedKeyset?.keys ?? []).filter((/** @type {any} */ k) => pinned.has(String(k.fingerprint).toLowerCase())) };
+  } else if (!keyset && options.pkg && options.allowEmbeddedKeys) {
+    keyset = options.pkg.embeddedKeyset;
+    r.warn("reveal.trust", "Using the keyset embedded in the package. This proves internal consistency only; supply trusted keys to establish authenticity.");
+  }
+  if (!keyset) {
+    r.error("reveal.trust", "No trusted keys supplied. Provide the institution's published trusted-keys file or a key fingerprint.");
+    return "failed";
+  }
+  const loaded = await loadTrustedKeys(keyset);
+  for (const p of loaded.problems) r.error("reveal.trust", p);
+  if (loaded.keys.size === 0) {
+    r.error("reveal.trust", "no usable trusted keys");
+    return "failed";
+  }
+  const keys = loaded.keys;
+  r.pass("reveal.trust", `${keys.size} trusted key(s) loaded`);
+
+  // Manifest — signature, envelope hash, package reference.
+  let manifestOk = false;
+  const manifestCheck = await verifyEnvelope(reveal.manifest, keys);
+  if (!manifestCheck.ok) {
+    r.error("reveal.manifest", `manifest signature invalid: ${manifestCheck.reason}`);
+  } else if ((await hashOf(reveal.manifest)) !== reveal.manifestHash) {
+    r.error("reveal.manifest", "manifestHash does not match the carried manifest's envelope hash");
+  } else if (!isObj(reveal.manifest.payload) || reveal.manifest.payload.manifestId !== reveal.packageRef) {
+    r.error("reveal.manifest", "packageRef does not match the carried manifest's manifestId");
+  } else {
+    manifestOk = true;
+    r.pass("reveal.manifest", "manifest signature verifies and its envelope hash matches");
+  }
+
+  // Entry — membership in the manifest, and content binding.
+  const entries = manifestOk && Array.isArray(reveal.manifest.payload.entries) ? reveal.manifest.payload.entries : [];
+  const found = entries.find((/** @type {any} */ e) => e.collection === reveal.entry.collection && e.id === reveal.entry.entryRef);
+  if (!manifestOk) {
+    // Skipped, not failed: the manifest error already names the fault, and
+    // a dependent check must not double-report it.
+  } else if (!found) {
+    r.error("reveal.entry", `entry ${reveal.entry.collection}:${reveal.entry.entryRef} is not in the manifest`);
+  } else if (reveal.inclusionProof.entrySha256 !== found.sha256) {
+    r.error("reveal.entry", "the inclusion proof's entry hash does not match the manifest's hash for this entry");
+  } else if (isSalted) {
+    // Content binding for a redacted entry is the commitment check, below.
+    r.pass("reveal.entry", "entry is in the manifest (content bound by its salted commitment)");
+  } else if (reveal.entry.content !== null && reveal.entry.content !== undefined) {
+    if ((await hashOf(reveal.entry.content)) === found.sha256) {
+      r.pass("reveal.entry", "entry is in the manifest and its content recomputes the manifest's hash");
+    } else {
+      r.error("reveal.entry", "the revealed content does not recompute the manifest's hash for this entry");
+    }
+  } else if (typeof reveal.entry.contentHash === "string") {
+    if (reveal.entry.contentHash === found.sha256) {
+      r.pass("reveal.entry", "entry is in the manifest and the cited content hash matches the manifest's hash");
+    } else {
+      r.error("reveal.entry", "the cited content hash does not match the manifest's hash for this entry");
+    }
+  } else {
+    r.error("reveal.entry", "the reveal carries neither the entry's content nor its content hash");
+  }
+
+  // Commitment — a redacted entry's content, bound by its salt.
+  if (isSalted) {
+    const c = reveal.entry.commitment;
+    if (!isObj(c) || c.alg !== "sha256-salted-v1" || typeof reveal.entry.salt !== "string" || c.salt !== reveal.entry.salt) {
+      r.error("reveal.commitment", "a salted reveal must carry the entry's salted commitment, and the entry's salt must be that commitment's salt");
+    } else if (reveal.entry.content === null || reveal.entry.content === undefined) {
+      r.error("reveal.commitment", "a salted reveal must carry the original content — a commitment cannot be recomputed from a hash");
+    } else {
+      const saltBytes = base64urlDecode(c.salt);
+      const canonicalBytes = new TextEncoder().encode(canonicalize(reveal.entry.content));
+      const preimage = new Uint8Array(saltBytes.length + 1 + canonicalBytes.length);
+      preimage.set(saltBytes, 0);
+      preimage[saltBytes.length] = 0;
+      preimage.set(canonicalBytes, saltBytes.length + 1);
+      const recomputed = await sha256Hex(preimage);
+      if (saltBytes.length !== 32 || recomputed !== c.hash || canonicalBytes.length !== c.length) {
+        r.error("reveal.commitment", "the revealed content plus its salt does not recompute the salted commitment");
+      } else if (!options.pkg) {
+        r.error("reveal.commitment", "the commitment is not anchored — supply the package so the commitment can be checked against the package's recorded commitments");
+      } else if (!Array.isArray(options.pkg.saltedCommitments) || !options.pkg.saltedCommitments.some((/** @type {any} */ x) => x.hash === c.hash)) {
+        r.error("reveal.commitment", "the commitment is not among the package's recorded salted commitments");
+      } else if ((await hashOf(options.pkg.manifest)) !== reveal.manifestHash) {
+        r.error("reveal.commitment", "the supplied package's manifest does not match the reveal's manifest");
+      } else {
+        r.pass("reveal.commitment", "content plus its salt recomputes the commitment recorded in the package");
+      }
+    }
+  }
+
+  // Checkpoint — the signed tree head, under the profile's trust.
+  const sth = reveal.checkpoint;
+  let checkpointOk = false;
+  if (!isObj(sth) || sth.schema !== STH_SCHEMA) {
+    r.error("reveal.checkpoint", "the carried checkpoint is not a signed tree head");
+  } else if (reveal.checkpointRef !== sth.rootHash) {
+    r.error("reveal.checkpoint", "checkpointRef does not name the carried checkpoint's root");
+  } else {
+    const sthCheck = await verifyEnvelope(
+      { payload: { schema: sth.schema, treeSize: sth.treeSize, rootHash: sth.rootHash, timestamp: sth.timestamp }, signature: sth.signature },
+      keys,
+    );
+    if (!sthCheck.ok) {
+      r.error("reveal.checkpoint", `checkpoint signature invalid: ${sthCheck.reason}`);
+    } else {
+      checkpointOk = true;
+      r.pass("reveal.checkpoint", "checkpoint signature verifies under the trusted keys");
+    }
+  }
+
+  // Inclusion — the manifest's log leaf folds to the checkpoint's root.
+  // Runs only against a verified checkpoint; when the checkpoint failed,
+  // its error already names the fault and this check is skipped rather
+  // than double-reporting it.
+  if (!checkpointOk) {
+    // skipped — see reveal.checkpoint
+  } else {
+    const proof = reveal.inclusionProof;
+    const leafBytes = new TextEncoder().encode(reveal.manifestHash);
+    const leafInput = new Uint8Array(leafBytes.length + 1);
+    leafInput[0] = 0;
+    leafInput.set(leafBytes, 1);
+    const leaf = await sha256Hex(leafInput);
+    let proofOk = Number.isSafeInteger(proof.leafIndex) && proof.leafIndex >= 0 && proof.leafIndex < sth.treeSize && proof.rootHash === sth.rootHash && proof.leafHash === leaf;
+    let fn = proof.leafIndex;
+    let sn = sth.treeSize - 1;
+    let cur = leaf;
+    const path = Array.isArray(proof.path) ? proof.path : [];
+    for (const siblingHex of path) {
+      if (!proofOk) break;
+      if (sn === 0 || typeof siblingHex !== "string" || !/^[0-9a-f]{64}$/.test(siblingHex)) {
+        proofOk = false;
+        break;
+      }
+      const sibling = new Uint8Array(32);
+      for (let i = 0; i < 32; i += 1) sibling[i] = parseInt(siblingHex.slice(i * 2, i * 2 + 2), 16);
+      const curBytes = new Uint8Array(32);
+      for (let i = 0; i < 32; i += 1) curBytes[i] = parseInt(cur.slice(i * 2, i * 2 + 2), 16);
+      const combined = new Uint8Array(65);
+      combined[0] = 1;
+      if (fn % 2 === 1 || fn === sn) {
+        combined.set(sibling, 1);
+        combined.set(curBytes, 33);
+        while (fn % 2 === 0 && fn !== 0) {
+          fn = Math.floor(fn / 2);
+          sn = Math.floor(sn / 2);
+        }
+      } else {
+        combined.set(curBytes, 1);
+        combined.set(sibling, 33);
+      }
+      cur = await sha256Hex(combined);
+      fn = Math.floor(fn / 2);
+      sn = Math.floor(sn / 2);
+    }
+    if (!proofOk || sn !== 0 || cur !== sth.rootHash) {
+      r.error("reveal.inclusion", "the inclusion proof does not establish the manifest in the checkpoint's log");
+    } else {
+      r.pass("reveal.inclusion", `manifest leaf ${proof.leafIndex} included in the checkpoint's tree (size ${sth.treeSize})`);
+    }
+  }
+
+  return "failed";
 }
 
 /**

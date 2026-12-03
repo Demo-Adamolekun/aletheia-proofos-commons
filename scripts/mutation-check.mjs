@@ -64,6 +64,10 @@ const INTEGRATION_SUITES = [
   // v21 mutation survivors (Postgres): kills the PG-path equivalents of the
   // SQLite mutants — snapshot-pg, dispatcher-pg and the PG PERMIT trigger.
   "dist/tests/integration/v21-mutation-survivors-pg.test.js",
+  // RFC-071: kills the reveal inclusion-proof mutant. The suite's negative
+  // vectors run the compiled core's verifyReveal directly (its CLI vectors
+  // load the source core, which a dist-planted mutant cannot reach).
+  "dist/tests/integration/selective-disclosure.test.js",
 ];
 
 const GATE = "dist/core/gate-decision.js";
@@ -122,7 +126,14 @@ const MUTANTS = [
   ["Sync password comparison always passes", "dist/src/server/crypto/passwords.js", "return actual.length === p.expected.length && timingSafeEqual(actual, p.expected);", "return true;"],
   ["Short passwords accepted", "dist/src/server/crypto/passwords.js", 'if (password.length < 12) throw new Error("Passwords must be at least 12 characters.");', ""],
   ["Policy floor: zero approvals allowed", "dist/core/policy.js", "minimumApprovals: 1,", "minimumApprovals: 0,"],
-  ["Verifier skips transparency inclusion proof", VERIFY, "if (!proofOk || sn !== 0 || cur !== sth.rootHash) {", "if (false) {"],
+  // The inclusion-proof condition exists TWICE in verify-core.js since
+  // RFC-071: once in verifyPackage (error "transparency") and once in
+  // verifyReveal (error "reveal.inclusion"). The matcher replaces only the
+  // first occurrence, so each mutant anchors on its site's error line to
+  // plant in exactly one copy; the unanchored pattern silently planted in
+  // the reveal copy and the package-check mutant survived (PR #26 CI).
+  ["Verifier skips transparency inclusion proof", VERIFY, "if (!proofOk || sn !== 0 || cur !== sth.rootHash) { r.error(\"transparency\",", "if (false) { r.error(\"transparency\","],
+  ["Verifier skips transparency inclusion proof (reveal)", VERIFY, "if (!proofOk || sn !== 0 || cur !== sth.rootHash) { r.error(\"reveal.inclusion\",", "if (false) { r.error(\"reveal.inclusion\","],
   ["Verifier accepts altered checkpoint note", VERIFY, "if (p.note !== CHECKPOINT_NOTE) {", "if (false) {"],
   ["Verifier ignores revocation lists", VERIFY, 'if (revokedKeyIds && revokedKeyIds.has(sig.keyId)) return { ok: false, reason: "KEY_REVOKED_BY_LIST" };', ""],
   ["Server verifier accepts non-Ed25519 signatures", "dist/src/server/crypto/signing.js", 'if (sig.alg !== "Ed25519") return { valid: false, reason: "UNSUPPORTED_ALGORITHM" };', ""],

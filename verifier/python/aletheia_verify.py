@@ -1832,6 +1832,252 @@ def parse_evidence_json(text):
     return value
 
 
+# --- RFC-071 selective disclosure (mirror of verifyReveal in core/verify-core.js) ---
+
+REVEAL_SCHEMA = "aletheia.selective-reveal/v1"
+REVEAL_FIELDS = ["type", "schema", "packageRef", "manifestHash", "manifest", "checkpointRef", "checkpoint", "entry", "inclusionProof", "revealedBy", "createdAt"]
+REVEAL_ENTRY_FIELDS = ["collection", "entryRef", "content", "contentHash", "salt", "commitment"]
+REVEAL_COMMITMENT_FIELDS = ["alg", "salt", "hash", "length"]
+REVEAL_PROOF_FIELDS = ["entrySha256", "leafHash", "leafIndex", "path", "rootHash"]
+REVEAL_CHECKPOINT_FIELDS = ["schema", "treeSize", "rootHash", "timestamp", "signature"]
+REVEAL_PROFILES = {
+    "standard": {"acceptsReveals": True, "acceptsRedactedReveals": True},
+    "public": {"acceptsReveals": False, "acceptsRedactedReveals": False},
+}
+
+
+def _extra_keys(value, allowed):
+    if not isinstance(value, dict):
+        return ["<not an object>"]
+    return [k for k in value.keys() if k not in allowed]
+
+
+def _collect_salt_keys(value, path, found):
+    if isinstance(value, list):
+        for i, v in enumerate(value):
+            _collect_salt_keys(v, "%s[%d]" % (path, i), found)
+        return
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if k == "salt":
+                found.append("%s.salt" % path)
+            _collect_salt_keys(v, "%s.%s" % (path, k), found)
+
+
+def verify_reveal(reveal, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, profile=None, pkg=None):
+    """Verify a selective-disclosure reveal artefact (RFC-071).
+
+    Mirror of verifyReveal in core/verify-core.js — same checks, same ids,
+    same order, same dependency rules. Returns a report dict with
+    revealVerdict: "verified" | "failed" | "unverifiable-by-policy".
+    """
+    r = Report()
+    verdict = "failed"
+    try:
+        verdict = _run_reveal(reveal, r, trusted_keys=trusted_keys, fingerprints=fingerprints,
+                              allow_embedded_keys=allow_embedded_keys, profile=profile, pkg=pkg)
+    except Exception as e:  # noqa: BLE001 — mirror of the JS verifier.exception guard
+        r.error("verifier.exception", "reveal verification could not complete: %s" % e)
+    errors = r.errors
+    return {
+        "valid": len(errors) == 0,
+        "revealVerdict": "verified" if len(errors) == 0 else verdict,
+        "checks": r.checks,
+        "errorCount": len(errors),
+        "warningCount": len([c for c in r.checks if c["severity"] == "warning"]),
+    }
+
+
+def _run_reveal(reveal, r, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, profile=None, pkg=None):
+    # Shape — the leakage boundary.
+    if not isinstance(reveal, dict) or reveal.get("type") != "selective_reveal" or reveal.get("schema") != REVEAL_SCHEMA:
+        r.error("reveal.shape", "not a %s document" % REVEAL_SCHEMA)
+        return "failed"
+    problems = []
+    for k in _extra_keys(reveal, REVEAL_FIELDS):
+        problems.append("unexpected field %s" % k)
+    for k in REVEAL_FIELDS:
+        if k not in reveal:
+            problems.append("missing field %s" % k)
+    for k in _extra_keys(reveal.get("entry"), REVEAL_ENTRY_FIELDS):
+        problems.append("unexpected entry field %s" % k)
+    for k in _extra_keys(reveal.get("inclusionProof"), REVEAL_PROOF_FIELDS):
+        problems.append("unexpected inclusionProof field %s" % k)
+    for k in _extra_keys(reveal.get("checkpoint"), REVEAL_CHECKPOINT_FIELDS):
+        problems.append("unexpected checkpoint field %s" % k)
+    entry = reveal.get("entry") if isinstance(reveal.get("entry"), dict) else {}
+    if isinstance(entry.get("commitment"), dict):
+        for k in _extra_keys(entry["commitment"], REVEAL_COMMITMENT_FIELDS):
+            problems.append("unexpected commitment field %s" % k)
+    salt_paths = []
+    _collect_salt_keys(reveal, "reveal", salt_paths)
+    for p in salt_paths:
+        if p not in ("reveal.entry.salt", "reveal.entry.commitment.salt"):
+            problems.append("a salt appears at %s — a reveal carries at most one entry's salt" % p)
+    if entry.get("salt") is not None and not isinstance(entry.get("salt"), str):
+        problems.append("entry.salt is not a single salt value — a reveal carries at most one entry's salt")
+    if problems:
+        r.error("reveal.shape", "malformed reveal: %s" % "; ".join(problems))
+        return "failed"
+    r.ok("reveal.shape", "artefact matches the reveal allowlist; at most one entry's salt")
+
+    # Profile governance — before any cryptography.
+    prof = REVEAL_PROFILES.get(profile or "")
+    if prof is None:
+        r.error("reveal.profile", "unknown verification profile \"%s\"" % (profile or ""))
+        return "failed"
+    is_salted = entry.get("salt") is not None or entry.get("commitment") is not None
+    if not prof["acceptsReveals"] or (is_salted and not prof["acceptsRedactedReveals"]):
+        r.error("reveal.profile", "profile \"%s\" does not accept %sreveals — unverifiable-by-policy" % (profile, "redacted-entry " if is_salted else ""))
+        return "unverifiable-by-policy"
+    r.ok("reveal.profile", "profile \"%s\" accepts %sreveals" % (profile, "redacted-entry " if is_salted else ""))
+
+    # Trust anchors — the same sources as package verification.
+    keyset = trusted_keys
+    if keyset is None and pkg is not None and fingerprints:
+        pinned = {f.lower() for f in fingerprints}
+        embedded = pkg.get("embeddedKeyset") or {}
+        keyset = dict(embedded, keys=[k for k in embedded.get("keys", []) if str(k.get("fingerprint")).lower() in pinned])
+    elif keyset is None and pkg is not None and allow_embedded_keys:
+        keyset = pkg.get("embeddedKeyset")
+        r.warn("reveal.trust", "Using the keyset embedded in the package. This proves internal consistency only; supply trusted keys to establish authenticity.")
+    if keyset is None:
+        r.error("reveal.trust", "No trusted keys supplied. Provide the institution's published trusted-keys file or a key fingerprint.")
+        return "failed"
+    keys, load_problems = load_trusted_keys(keyset)
+    for p in load_problems:
+        r.error("reveal.trust", p)
+    if len(keys) == 0:
+        r.error("reveal.trust", "no usable trusted keys")
+        return "failed"
+    r.ok("reveal.trust", "%d trusted key(s) loaded" % len(keys))
+
+    # Manifest — signature, envelope hash, package reference.
+    manifest_ok = False
+    ok_env, reason = verify_envelope(reveal.get("manifest"), keys)
+    if not ok_env:
+        r.error("reveal.manifest", "manifest signature invalid: %s" % reason)
+    elif hash_of(reveal["manifest"]) != reveal.get("manifestHash"):
+        r.error("reveal.manifest", "manifestHash does not match the carried manifest's envelope hash")
+    elif not isinstance(reveal["manifest"].get("payload"), dict) or reveal["manifest"]["payload"].get("manifestId") != reveal.get("packageRef"):
+        r.error("reveal.manifest", "packageRef does not match the carried manifest's manifestId")
+    else:
+        manifest_ok = True
+        r.ok("reveal.manifest", "manifest signature verifies and its envelope hash matches")
+
+    # Entry — membership in the manifest, and content binding.
+    entries = reveal["manifest"]["payload"].get("entries") if manifest_ok and isinstance(reveal["manifest"].get("payload"), dict) else []
+    if not isinstance(entries, list):
+        entries = []
+    found = None
+    for e in entries:
+        if isinstance(e, dict) and e.get("collection") == entry.get("collection") and e.get("id") == entry.get("entryRef"):
+            found = e
+            break
+    proof = reveal.get("inclusionProof") if isinstance(reveal.get("inclusionProof"), dict) else {}
+    if not manifest_ok:
+        pass  # skipped, not double-reported — the manifest error names the fault
+    elif found is None:
+        r.error("reveal.entry", "entry %s:%s is not in the manifest" % (entry.get("collection"), entry.get("entryRef")))
+    elif proof.get("entrySha256") != found.get("sha256"):
+        r.error("reveal.entry", "the inclusion proof's entry hash does not match the manifest's hash for this entry")
+    elif is_salted:
+        r.ok("reveal.entry", "entry is in the manifest (content bound by its salted commitment)")
+    elif entry.get("content") is not None:
+        if hash_of(entry["content"]) == found.get("sha256"):
+            r.ok("reveal.entry", "entry is in the manifest and its content recomputes the manifest's hash")
+        else:
+            r.error("reveal.entry", "the revealed content does not recompute the manifest's hash for this entry")
+    elif isinstance(entry.get("contentHash"), str):
+        if entry["contentHash"] == found.get("sha256"):
+            r.ok("reveal.entry", "entry is in the manifest and the cited content hash matches the manifest's hash")
+        else:
+            r.error("reveal.entry", "the cited content hash does not match the manifest's hash for this entry")
+    else:
+        r.error("reveal.entry", "the reveal carries neither the entry's content nor its content hash")
+
+    # Commitment — a redacted entry's content, bound by its salt.
+    if is_salted:
+        c = entry.get("commitment")
+        if not isinstance(c, dict) or c.get("alg") != "sha256-salted-v1" or not isinstance(entry.get("salt"), str) or c.get("salt") != entry.get("salt"):
+            r.error("reveal.commitment", "a salted reveal must carry the entry's salted commitment, and the entry's salt must be that commitment's salt")
+        elif entry.get("content") is None:
+            r.error("reveal.commitment", "a salted reveal must carry the original content — a commitment cannot be recomputed from a hash")
+        else:
+            salt_bytes = b64url_decode(c["salt"])
+            canonical_bytes = canonicalize(entry["content"]).encode("utf-8")
+            recomputed = sha256_hex(salt_bytes + b"\x00" + canonical_bytes)
+            if len(salt_bytes) != 32 or recomputed != c.get("hash") or len(canonical_bytes) != c.get("length"):
+                r.error("reveal.commitment", "the revealed content plus its salt does not recompute the salted commitment")
+            elif pkg is None:
+                r.error("reveal.commitment", "the commitment is not anchored — supply the package so the commitment can be checked against the package's recorded commitments")
+            elif not isinstance(pkg.get("saltedCommitments"), list) or not any(isinstance(x, dict) and x.get("hash") == c.get("hash") for x in pkg["saltedCommitments"]):
+                r.error("reveal.commitment", "the commitment is not among the package's recorded salted commitments")
+            elif hash_of(pkg.get("manifest")) != reveal.get("manifestHash"):
+                r.error("reveal.commitment", "the supplied package's manifest does not match the reveal's manifest")
+            else:
+                r.ok("reveal.commitment", "content plus its salt recomputes the commitment recorded in the package")
+
+    # Checkpoint — the signed tree head, under the profile's trust.
+    sth = reveal.get("checkpoint") if isinstance(reveal.get("checkpoint"), dict) else {}
+    checkpoint_ok = False
+    if sth.get("schema") != STH_SCHEMA:
+        r.error("reveal.checkpoint", "the carried checkpoint is not a signed tree head")
+    elif reveal.get("checkpointRef") != sth.get("rootHash"):
+        r.error("reveal.checkpoint", "checkpointRef does not name the carried checkpoint's root")
+    else:
+        ok_sth, sth_reason = verify_envelope(
+            {"payload": {"schema": sth.get("schema"), "treeSize": sth.get("treeSize"), "rootHash": sth.get("rootHash"), "timestamp": sth.get("timestamp")}, "signature": sth.get("signature")},
+            keys,
+        )
+        if not ok_sth:
+            r.error("reveal.checkpoint", "checkpoint signature invalid: %s" % sth_reason)
+        else:
+            checkpoint_ok = True
+            r.ok("reveal.checkpoint", "checkpoint signature verifies under the trusted keys")
+
+    # Inclusion — the manifest's log leaf folds to the checkpoint's root.
+    # Runs only against a verified checkpoint; when the checkpoint failed,
+    # its error already names the fault and this check is skipped.
+    if checkpoint_ok:
+        leaf = sha256_hex(b"\x00" + str(reveal.get("manifestHash")).encode("utf-8"))
+        tree_size = sth.get("treeSize")
+        leaf_index = proof.get("leafIndex")
+        proof_ok = (
+            isinstance(leaf_index, int) and not isinstance(leaf_index, bool)
+            and isinstance(tree_size, int) and 0 <= leaf_index < tree_size
+            and proof.get("rootHash") == sth.get("rootHash") and proof.get("leafHash") == leaf
+        )
+        fn = leaf_index if isinstance(leaf_index, int) else 0
+        sn = (tree_size - 1) if isinstance(tree_size, int) else 0
+        cur = leaf
+        path = proof.get("path") if isinstance(proof.get("path"), list) else []
+        for sibling_hex in path:
+            if not proof_ok:
+                break
+            if sn == 0 or not isinstance(sibling_hex, str) or len(sibling_hex) != 64 or any(ch not in "0123456789abcdef" for ch in sibling_hex):
+                proof_ok = False
+                break
+            sibling = bytes.fromhex(sibling_hex)
+            cur_bytes = bytes.fromhex(cur)
+            if fn % 2 == 1 or fn == sn:
+                combined = b"\x01" + sibling + cur_bytes
+                while fn % 2 == 0 and fn != 0:
+                    fn //= 2
+                    sn //= 2
+            else:
+                combined = b"\x01" + cur_bytes + sibling
+            cur = sha256_hex(combined)
+            fn //= 2
+            sn //= 2
+        if not proof_ok or sn != 0 or cur != sth.get("rootHash"):
+            r.error("reveal.inclusion", "the inclusion proof does not establish the manifest in the checkpoint's log")
+        else:
+            r.ok("reveal.inclusion", "manifest leaf %s included in the checkpoint's tree (size %s)" % (leaf_index, tree_size))
+
+    return "failed"
+
+
 def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, fail_closed=False):
     r = Report()
     summary = {}
@@ -2703,6 +2949,62 @@ def self_test() -> bool:
 def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
+    if argv and argv[0] == "reveal":
+        # RFC-071 selective disclosure — mirror of the JS verifier's reveal
+        # subcommand: identical arguments, verdicts, and exit codes
+        # (0 verified, 1 failed or unverifiable-by-policy, 2 usage).
+        rargs = argv[1:]
+        reveal_path, profile, pkg_path, keys_path, as_json, embedded = None, None, None, None, False, False
+        fps = []
+        i = 0
+        while i < len(rargs):
+            a = rargs[i]
+            if a == "--profile" and i + 1 < len(rargs):
+                profile = rargs[i + 1]; i += 1
+            elif a == "--package" and i + 1 < len(rargs):
+                pkg_path = rargs[i + 1]; i += 1
+            elif a == "--trusted-keys" and i + 1 < len(rargs):
+                keys_path = rargs[i + 1]; i += 1
+            elif a == "--fingerprint" and i + 1 < len(rargs):
+                fps.append(rargs[i + 1]); i += 1
+            elif a == "--allow-embedded-keys":
+                embedded = True
+            elif a == "--json":
+                as_json = True
+            elif reveal_path is None and not a.startswith("--"):
+                reveal_path = a
+            else:
+                print("usage: aletheia_verify.py reveal REVEAL.json --profile NAME [--package PACKAGE.json] (--trusted-keys FILE | --fingerprint HEX | --allow-embedded-keys) [--json]", file=sys.stderr)
+                return 2
+            i += 1
+        if reveal_path is None or profile is None:
+            print("usage: aletheia_verify.py reveal REVEAL.json --profile NAME [--package PACKAGE.json] (--trusted-keys FILE | --fingerprint HEX | --allow-embedded-keys) [--json]", file=sys.stderr)
+            return 2
+        try:
+            with open(reveal_path, "rb") as f:
+                reveal_doc = parse_evidence_json(decode_evidence_bytes(f.read()))
+            trusted = None
+            if keys_path:
+                with open(keys_path, "rb") as f:
+                    trusted = parse_evidence_json(decode_evidence_bytes(f.read()))
+            pkg_doc = None
+            if pkg_path:
+                with open(pkg_path, "rb") as f:
+                    pkg_doc = parse_evidence_json(decode_evidence_bytes(f.read()))
+        except (OSError, ValueError) as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        report = verify_reveal(reveal_doc, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, profile=profile, pkg=pkg_doc)
+        if as_json:
+            print(json.dumps(report, indent=2))
+        else:
+            print("Aletheia ProofOS selective-disclosure reveal [independent Python implementation]")
+            for c in report["checks"]:
+                tag = "FAIL" if c["severity"] == "error" else "WARN" if c["severity"] == "warning" else " ok "
+                print("%s  %-20s %s" % (tag, c["id"], c["message"]))
+            label = "VERIFIED" if report["revealVerdict"] == "verified" else "UNVERIFIABLE-BY-POLICY" if report["revealVerdict"] == "unverifiable-by-policy" else "FAILED"
+            print("\n%s: %d error(s), %d warning(s)" % (label, report["errorCount"], report["warningCount"]))
+        return 0 if report["valid"] else 1
     package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, fail_closed = None, None, [], False, False, True, None, None, None, None, False
     i = 0
     while i < len(argv):

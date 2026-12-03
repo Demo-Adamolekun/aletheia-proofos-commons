@@ -819,6 +819,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011",
       "file": "docs/rfcs/062-rule-template-system.md"
+    },
+    {
+      "id": "RFC-071",
+      "title": "Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest",
+      "description": "This proposes a selective-disclosure reveal protocol for evidence packages: the holder reveals a single entry with a Merkle inclusion proof tying it to the package's signed manifest and checkpoint, while unrevealed entries remain salted commitments",
+      "tier": 2,
+      "tierLabel": "Tier 2 — build under the 2026-12-02 build program",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-003, RFC-042",
+      "file": "docs/rfcs/071-selective-disclosure.md"
     }
   ],
   "concepts": [
