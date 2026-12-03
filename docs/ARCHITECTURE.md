@@ -20,7 +20,7 @@
 
 | Layer | Name in the product | Responsibility | Code |
 |---|---|---|---|
-| Advisory intelligence | SolomonAI | Suggests actions and drafts. Output is an immutable, `advisoryOnly` recommendation. Cannot approve, authorize or release. | `src/server/advisor/` |
+| Advisory intelligence | Aletheia AI | Suggests actions and drafts. Output is an immutable, `advisoryOnly` recommendation. Cannot approve, authorize or release. | `src/server/advisor/` |
 | Institutional application | AgentCounselor | People, roles, matters, drafting, consent, redaction review, approvals, evidence presentation | `src/server/domain/`, `src/server/auth/`, `web/` |
 | Authorization and verification | Aletheia ProofOS | Release gate, protected execution, dispatch, signed evidence, export, replay, ledger | `core/`, `src/server/proofspine/`, `src/server/crypto/`, `verifier/` |
 

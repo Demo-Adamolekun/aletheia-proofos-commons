@@ -56,7 +56,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="rfcs.html">Specifications (RFCs)</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
       <a href="#clinic">The Clinic</a>
-      <a href="https://santabarbaralegalclinic.com"><strong>Santa Barbara Legal Clinic &mdash; official website</strong></a>
+      <a href="https://santa-barbara-legal-clinic.replit.app/"><strong>Santa Barbara Legal Clinic &mdash; official website</strong></a>
     </nav>
   </div>
 </header>
@@ -65,10 +65,17 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="clinic">
     <h2>Santa Barbara Legal Clinic &mdash; official website</h2>
-    <p><strong><a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a></strong></p>
+    <p><strong><a href="https://santa-barbara-legal-clinic.replit.app/">santa-barbara-legal-clinic.replit.app</a></strong></p>
     <p>Aletheia ProofOS Commons is built by the <strong>Santa Barbara Legal Clinic</strong>, a legal clinic in Carpinteria, in Santa Barbara County, founded by Ademola Adamolekun to extend access to dispute resolution to people for whom the formal legal system was effectively inaccessible. The Clinic builds this software for regulated institutions generally &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
-    <p>Visit the Clinic&rsquo;s official website &mdash; <a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a> &mdash; for who the Clinic is, what it does, its pilot program, and how to reach it. The Clinic is at 3395 Padaro Lane, Carpinteria, CA 93013, and can be reached by phone at (805) 888-2993.</p>
-    <p class="fineprint">The Clinic&rsquo;s new official website has been built on Replit and is being connected to santabarbaralegalclinic.com.</p>
+    <p>The Clinic&rsquo;s official website is a dynamic web application, built and hosted on Replit &mdash; not a static page. On it you can:</p>
+    <ul>
+      <li><strong>Walk a decision through the gate, step by step.</strong> An interactive simulation follows a proposed action from advice to human review to the release gate, running the real decision logic: try to approve your own proposal and the approval is refused; withdraw an approval and the gate&rsquo;s answer becomes DENY.</li>
+      <li><strong>Send an intake enquiry</strong> through a working form, stored for the Clinic to review.</li>
+      <li><strong>See live status.</strong> A status panel reports the current state of the demonstration console and of this repository, fetched when the page loads &mdash; not a hard-coded snapshot.</li>
+      <li><strong>Read it in English or Spanish.</strong> A language toggle covers the whole site.</li>
+    </ul>
+    <p>Visit the Clinic&rsquo;s official website &mdash; <a href="https://santa-barbara-legal-clinic.replit.app/">santa-barbara-legal-clinic.replit.app</a> &mdash; for who the Clinic is, what it does, its pilot program, and how to reach it. The Clinic is at 3395 Padaro Lane, Carpinteria, CA 93013, and can be reached by phone at (805) 888-2993.</p>
+    <p class="fineprint">The website is being connected to the Clinic&rsquo;s own domain, santabarbaralegalclinic.com; until that connection is complete, the address above is the one that works.</p>
   </section>
 
   <section id="demo">
@@ -108,7 +115,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p><strong>Two independent verifiers, and a public surface that shows only what it should.</strong> A package can be checked offline by two verifiers written independently &mdash; one in JavaScript, one in Python &mdash; which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.</p>
 
     <h3>Supervised AI &mdash; the Advisory Layer</h3>
-    <p><strong>SolomonAI: advice that cannot authorize.</strong> The advisory layer &mdash; SolomonAI &mdash; reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation &mdash; an Advisory Layer that may improve, and a Proof Spine that alone authorizes &mdash; is the product&rsquo;s central design claim.</p>
+    <p><strong>Aletheia AI: advice that cannot authorize.</strong> The advisory layer &mdash; Aletheia AI &mdash; reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation &mdash; an Advisory Layer that may improve, and a Proof Spine that alone authorizes &mdash; is the product&rsquo;s central design claim.</p>
     <p><strong>The proof path works with no AI at all.</strong> If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.</p>
 
     <h3>Institutional readiness</h3>
@@ -236,7 +243,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
   <section id="links">
     <h2>Links</h2>
     <ul>
-      <li><a href="https://santabarbaralegalclinic.com">Santa Barbara Legal Clinic &mdash; official website (santabarbaralegalclinic.com)</a> &mdash; the builder of Aletheia ProofOS Commons</li>
+      <li><a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic &mdash; official website (santa-barbara-legal-clinic.replit.app)</a> &mdash; the builder of Aletheia ProofOS Commons; a dynamic web application with an interactive decision simulation, a working intake form and a live status panel</li>
       <li><a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a> &mdash; sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code> (synthetic data only)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository: Demo-Adamolekun/aletheia-proofos-commons</a></li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the readiness record</li>
@@ -251,8 +258,8 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
 <footer class="site-foot">
   <div class="wrap">
-    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by <a href="https://santabarbaralegalclinic.com">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
-    <p><a href="https://santabarbaralegalclinic.com">Santa Barbara Legal Clinic &mdash; official website: santabarbaralegalclinic.com</a> &middot; 3395 Padaro Lane, Carpinteria, CA 93013 &middot; (805) 888-2993</p>
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by <a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p><a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic &mdash; official website: santa-barbara-legal-clinic.replit.app</a> &middot; 3395 Padaro Lane, Carpinteria, CA 93013 &middot; (805) 888-2993</p>
     <p>Figures on this page are as of 29 November 2026 and are taken from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> in the repository. If any number here disagrees with those files, the files win.</p>
   </div>
 </footer>
