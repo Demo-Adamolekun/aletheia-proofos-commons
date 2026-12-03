@@ -120,7 +120,7 @@ NOT RUN (see `docs/KNOWN_LIMITATIONS.md`).
 
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
-| V18-DOC-001 | Requirement IDs and CI-generated evidence matrix | **PARTIAL** | `scripts/generate-evidence-matrix.mjs`: file present (69049 bytes)<br>`.github/workflows/production-ci.yml`: evidence-matrix. Generator extended with a --v21 mode in v21; this file is its v21 output. Full production CI still NOT RUN (see DEP-003). |
+| V18-DOC-001 | Requirement IDs and CI-generated evidence matrix | **PARTIAL** | `scripts/generate-evidence-matrix.mjs`: file present (69076 bytes)<br>`.github/workflows/production-ci.yml`: evidence-matrix. Generator extended with a --v21 mode in v21; this file is its v21 output. Full production CI still NOT RUN (see DEP-003). |
 | V18-DOC-002 | Reproducible development environment record | **NOT RUN** | `NOT RUN in v21 — not re-verified by the v21 interface/docs slice; the v20 result stands only as v20 evidence (docs/V20_EVIDENCE_MATRIX.md), not as a v21 verification.`: OT RUN in v21 — not re-verified by the v21 interface/docs slice; the v20 result stands only as v20 evidence (docs/V20_EVIDENCE_MATRIX.md), not as a v21 verification. ENVIRONMENT.md updated to v20 (Workstream D environment record + Workstream E interface record). Full production CI still NOT RUN (see DEP-003). |
 | V18-COMPAT-001 | v17 evidence package compatibility (both verifiers accept v17 packages) | **NOT RUN** | `NOT RUN in v21 — not re-verified by the v21 interface/docs slice; the v20 result stands only as v20 evidence (docs/V20_EVIDENCE_MATRIX.md), not as a v21 verification.`: OT RUN in v21 — not re-verified by the v21 interface/docs slice; the v20 result stands only as v20 evidence (docs/V20_EVIDENCE_MATRIX.md), not as a v21 verification. No v20 evidence file. |
 
@@ -160,7 +160,7 @@ NOT RUN (see `docs/KNOWN_LIMITATIONS.md`).
 
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
-| V20-DOC-004 | CI-generated evidence matrix with drift enforcement | **PARTIAL** | `scripts/generate-evidence-matrix.mjs`: file present (69049 bytes)<br>`.github/workflows/production-ci.yml`: evidence-matrix. Generator + --v21 mode delivered; matrix regenerated for v21 (this file, with the full-slice overrides added 2026-11-24). The v21 matrix is not yet wired into the CI drift job; full production CI still NOT RUN. |
+| V20-DOC-004 | CI-generated evidence matrix with drift enforcement | **PARTIAL** | `scripts/generate-evidence-matrix.mjs`: file present (69076 bytes)<br>`.github/workflows/production-ci.yml`: evidence-matrix. Generator + --v21 mode delivered; matrix regenerated for v21 (this file, with the full-slice overrides added 2026-11-24). The v21 matrix is not yet wired into the CI drift job; full production CI still NOT RUN. |
 
 ## Deployability (v20)
 

@@ -997,7 +997,7 @@ IMPLEMENTED (v22, 2026-11-29).
 
 ### Context
 The tenth ChessmanOS review round grew the RFC corpus by design from
-46 to 51 documents (RFC-047–RFC-051, the SolomonAI Liaise advisory
+46 to 51 documents (RFC-047–RFC-051, the Aletheia AI Liaise advisory
 simulation round). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
 `tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
@@ -1181,7 +1181,7 @@ IMPLEMENTED (v22, 2026-11-29).
 ### Context
 The fourteenth ChessmanOS review round grew the RFC corpus by design
 from 60 to 61 documents (RFC-061, from the hardening layer of the
-SolomonAI extraction package — the advisory memory store, its
+Aletheia AI extraction package — the advisory memory store, its
 resolvers, and its retrieval snapshots, which no earlier round had
 specified). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
@@ -1390,6 +1390,21 @@ startup path, and the async key-service path remains the production route
 for event attestations. Moving those sync call sites to async remote
 signing is follow-up work, not claimed here.
 
+### Addendum (2026-12-02, WP2/WP3)
+
+As landed in cb28547, the app-startup guard in `app.ts` refused
+production startup unconditionally — it asserted on a freshly built
+file signer rather than on the signer the app would actually use —
+and Production CI #141 failed at the Docker health check; the
+synchronous record signers named in Consequences still signed release
+records with the file keystore, so "file keystore test-only" was not
+yet true of release records (CI #142 failed at the runtime smoke
+test's evidence export for the same reason). Fixes 9054b314 and
+dc4b089 brought main green (run #143). ADR 039 / PR #1 (merged
+2026-12-02 as b9e6111) completed this ADR: the file keystore opens
+verify-only in production, and startup asserts on the `releaseSigner`
+actually built. The original text above is unchanged.
+
 ## ADR 038: Purpose-separated keys under an offline root (v23 Phase 1, F5, 2026-12-01)
 
 ### Status
@@ -1424,6 +1439,17 @@ test-only.
   generated; `--test-mode` is labelled test-only).
 - The stewardship statement is prepared unsigned at `docs/STEWARDSHIP.md`
   for the OWNER's signature with Phase 1.
+
+### Addendum (2026-12-02, WP2/WP3)
+
+Two statements above need the deployment record attached. (1) Tree
+heads: as of ADR 039 / PR #1, tree heads are signed by the key
+service through the release signer with purpose `release`; a
+dedicated checkpoint-purpose key does not exist yet, and purpose
+separation for tree heads is not claimed. (2) Verifier trust: since
+PR #1, `--keyset` without `--root-fingerprint` is a hard error in
+both verifiers. The purpose model above stands as the certification
+design; the key service's working key is currently multi-purpose.
 
 ## ADR 039: Release records sign only through the async release signer; revocation and tree heads via the key service (v23 WP2, 2026-12-01)
 
@@ -1538,25 +1564,25 @@ no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
 covers 4096-byte and ~8 KB signs against a real token (both failed
 before this change with the C_SignUpdate error above).
 
-## ADR 040: Pilot provisioning with the SolomonAI (Anthropic-backed) advisor option (2026-12-02)
+## ADR 040: Pilot provisioning with the Aletheia AI (Anthropic-backed) advisor option (2026-12-02)
 
 Directed by the OWNER on 2026-12-02: the pilot provisioner designed in
 Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
 Phases 2–8 sequence, because Pilot 001 (Santa Barbara Legal Clinic as
 first user) runs with the real advisor.
 
-- `aletheia pilot-provision <institution> [--advisor template|solomonai]`
+- `aletheia pilot-provision <institution> [--advisor template|aletheia-ai]`
   provisions one institution's instance: separate database, keys and key
   service per institution (named in the provisioning record), four named
   accounts (1 caseworker, 2 reviewers, 1 auditor), reviewer MFA mandatory
   in the record, the same three synthetic matters as the public demo, no
   shared passwords anywhere.
 - Advisor selection: template is the default. The option presented to
-  the user as "SolomonAI (Anthropic-backed)" maps to the internal
+  the user as "Aletheia AI (Anthropic-backed)" maps to the internal
   configuration `ALETHEIA_ADVISOR=anthropic`; the adapter id and the
   AdvisorSource kind stay "anthropic" — neither is renamed — and
   provenance keeps showing the actual provider and model. An instance
-  provisioned with that advisor is designated the "SolomonAI Pilot"
+  provisioned with that advisor is designated the "Aletheia AI Pilot"
   configuration in its provisioning record.
 - The key source is resolved BEFORE anything is provisioned: the
   institution's own `ANTHROPIC_API_KEY`, or, for Replit-hosted
@@ -2130,3 +2156,68 @@ root-signed checksums.
 - **Decision — safe harbor.** The OWNER-approved draft safe-harbor wording (decision item 4) is published in `docs/pilot/RULES_OF_ENGAGEMENT.md` as a **DRAFT marked PENDING LEGAL REVIEW** — the review has not happened and the carve-out in SECURITY.md states it is not in effect until it has. SECURITY.md was reconciled in this same change-set. A lawyer-facing memo (`docs/pilot/SAFE_HARBOR_LEGAL_REVIEW_MEMO.md`) accompanies the draft for the OWNER's review; the review/sign-off itself is the OWNER's.
 - **Dry run, not a pilot.** The done criterion was executed as a dry run (`tests/integration/phase7-f14.test.ts`, report at `docs/pilot/DRY_RUN_REPORT_2026-12-01.md`): a fresh provisioned instance, three distinct synthetic people with distinct passwords set through enrolment invites, all 13 checklist items producing their expected results (PostgreSQL-only execution paths run as SQLite-harness gate-level equivalents, recorded honestly). No institution has been contacted or has agreed to anything; the anthropic advisor path is config-verified in this phase, not live-run (live evidence is the F15 Replit run of 2026-12-01).
 
+
+## ADR 050: Engineering hygiene — no runtime SQLite file, reachability documented, supply chain pinned (v23 Phase 8, F15, 2026-12-01)
+
+- **Decision — the runtime SQLite path is removed (done criterion).**
+  `AppContext.db` is now `Database | null`: it is the test-only
+  SqliteStore's database in SQLite test mode, and `null` in Postgres
+  mode. `buildApp` and `initializeDeploymentAsync` no longer create or
+  migrate a SQLite file at `config.dbPath` on the Postgres path, so
+  production mode creates no SQLite file (proven by
+  `tests/unit/phase8-f15.test.ts`). Tests that read the former assertion
+  file were ported: SQLite-mode tests go through the harness `testDb()`
+  accessor (same database, typed honestly); Postgres-mode tests read the
+  supported store surface (`ctx.store`, `store.eventKeys`) or assert the
+  file's absence — the stronger form of the old SQLite-zero counters
+  (`tests/integration/v21-jobs-pg-gate.test.ts`,
+  `tests/integration/pg-http-wiring.test.ts`).
+- **Decision — `translateSqlForPostgres` stays, as an internal adapter
+  detail (recorded remainder).** The prompt asked to replace it with
+  plain Postgres SQL. The same SQL strings are executed by both store
+  implementations (Postgres in production, the test-only SqliteStore in
+  the harness), so removing the translation means forking every query
+  into two dialects or dropping the SQLite test store — a rewrite of
+  hundreds of call sites that this phase does not pretend to have done.
+  What F15's done criterion required — no SQLite file in production —
+  is done. The translator remains covered by
+  `tests/unit/pg-store-translate.test.ts` and is documented in
+  `src/server/db/store.ts` as the Postgres adapter's placeholder
+  translation, not a runtime SQLite path.
+- **Decision — all 11 authorization states stay, with reachability
+  documented.** Analysis (code + tests, 2026-12-01): production code
+  persists exactly four states — `authorized` and `denied` (minted by
+  the gate, `execution-pg.ts`), `executing` and `executed` (consumption,
+  same transaction). `draft` is in-memory only (persistence refuses a
+  record without an evaluation id). `evidence_pending`,
+  `evaluation_pending`, `released`, `verified`, `failed`, `revoked` are
+  model-only: no production setter exists, but the pure machine and both
+  DB trigger tables (migrations 009/011) mirror the full lifecycle, and
+  the machine is the normative spec a staged gate would persist.
+  Removing states would fork code from triggers and narrow the spec;
+  instead the classification is recorded in code
+  (`AUTHORIZATION_STATE_REACHABILITY`, pinned by tests) and here.
+- **Decision — supply chain.** Every GitHub Action in every workflow is
+  pinned to a commit SHA resolved with `git ls-remote` on 2026-12-01
+  (peeled commit for annotated tags; tag named in a trailing comment).
+  Dependabot (`.github/dependabot.yml`) proposes npm and Actions updates
+  weekly. OpenSSF Scorecard runs as `.github/workflows/scorecard.yml`.
+  The OpenSSF Best Practices badge is an application the OWNER submits;
+  prepared answers/evidence are in `docs/OPENSSF_BEST_PRACTICES.md` and
+  no badge is claimed.
+- **Decision — CI proves what never ran.** Three jobs join Production
+  CI: `compose-unmodified` (the shipped `docker-compose.yml`, no
+  generated override, no `COMPOSE_FILE`), `playwright-full` (every
+  script under `tests/e2e/` including the licensing slice and the
+  WebKit probes, via `scripts/run-playwright-full.mjs`), and `a11y`
+  (axe-core from the lockfile, `scripts/a11y-check-ci.mjs`). These are
+  CI-route deliverables: their first green CI run is the evidence.
+- **Decision — docs cut.** README reduced to about two screens with a
+  claims audit (`docs/CLAIMS_AND_EVIDENCE.md`, 2026-12-01 section);
+  dated status consolidated in `docs/STATUS.md`; v16–v21 reports/audits
+  moved to `docs/archive/` (exception: the CI-generated
+  `docs/V20_EVIDENCE_MATRIX.md` stays, because the CI `docs` job
+  regenerates it in place); Port note (2026-12-02): the build tree's
+  RFC-count correction (62 -> 31) and its `docs/rfcs/NOT_IMPLEMENTED.md`
+  were NOT adopted — the registry on main holds RFC-001–062 plus newer
+  package RFCs, so the correction was reversed for this port.

@@ -9,7 +9,7 @@
 //   --check   regenerate in memory and exit 1 if the committed matrix differs
 //             (CI drift gate). No file is written.
 //   --out     destination path (default: docs/V20_EVIDENCE_MATRIX.md).
-//   --v21     v21 mode: regenerate docs/V21_EVIDENCE_MATRIX.md from the v21
+//   --v21     v21 mode: regenerate docs/archive/V21_EVIDENCE_MATRIX.md from the v21
 //             evidence files. Rows not listed in V21_OVERRIDES are NOT RUN
 //             (the v20 result stands only as v20 evidence); a row is PARTIAL
 //             only when a dated v21 evidence file proves partial progress.
@@ -41,7 +41,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const EVIDENCE_DIR = join(ROOT, "evidence", "v20");
 const DEFAULT_OUT = join(ROOT, "docs", "V20_EVIDENCE_MATRIX.md");
-const V21_OUT = join(ROOT, "docs", "V21_EVIDENCE_MATRIX.md");
+const V21_OUT = join(ROOT, "docs", "archive", "V21_EVIDENCE_MATRIX.md");
 
 // ---------------------------------------------------------------------------
 // v21 mode (`node scripts/generate-evidence-matrix.mjs --v21`).
@@ -636,7 +636,7 @@ const ROWS = [
     notRunReason: "Compose file defines postgres/mailpit/keycloak profiles but was NOT run (no working container runtime in the validation environment).",
     note: "File reference only; never executed." },
   { id: "V19-DOC-003", section: "Documentation (v19)", req: "v19 docs match what was actually built",
-    evidence: [E("docs/V19_EVIDENCE_MATRIX.md", "exists")], cap: "DONE",
+    evidence: [E("docs/archive/V19_EVIDENCE_MATRIX.md", "exists")], cap: "DONE",
     note: "v19 docs delivered. Superseded in v20 by the updated GAP_ANALYSIS.md, KNOWN_LIMITATIONS.md, ENVIRONMENT.md and this generated matrix." },
 
   // New v20 IDs (Workstream E / cross-stream)

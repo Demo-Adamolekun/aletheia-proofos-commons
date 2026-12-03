@@ -66,6 +66,44 @@ export const AUTHORIZATION_TRANSITIONS: Readonly<Record<AuthorizationState, read
   revoked: Object.freeze([] as AuthorizationState[]),
 });
 
+/**
+ * Reachability analysis (v23 Phase 8, F15, ADR 050; evidence:
+ * tests/unit/phase8-f15.test.ts pins this classification).
+ *
+ * - "persisted": states a production code path actually writes to
+ *   `release_authorizations`. The gate (execution-pg.ts) mints
+ *   `authorized` directly from a PERMIT (deriveAuthorizationFromGateEvaluation)
+ *   or flips the minted record to `denied` on a DENY, and consumption moves
+ *   it `authorized -> executing -> executed` in the same transaction.
+ * - "in-memory": `draft` exists only via newDraftAuthorization;
+ *   insertAuthorizationPg refuses to persist a record without an
+ *   evaluation id, so a draft can never authorize anything.
+ * - "model-only": states no production code path sets today. They stay
+ *   because this module is the normative lifecycle the DB triggers in
+ *   migrations/pg/011 and migrations/009 mirror exactly: evidence_pending /
+ *   evaluation_pending name the pre-decision stages a future staged gate
+ *   would persist; released / verified name the post-execution stages the
+ *   export/verification records currently carry under their own types;
+ *   failed / revoked are the fail-closed terminal outcomes for a minted
+ *   authorization whose execution fails or whose key/policy is revoked
+ *   before consumption. Removing them would fork the code table from the
+ *   trigger tables and silently narrow the model; ADR 050 records the
+ *   decision to keep and document them instead.
+ */
+export const AUTHORIZATION_STATE_REACHABILITY: Readonly<Record<AuthorizationState, "persisted" | "in-memory" | "model-only">> = Object.freeze({
+  draft: "in-memory",
+  evidence_pending: "model-only",
+  evaluation_pending: "model-only",
+  denied: "persisted",
+  authorized: "persisted",
+  executing: "persisted",
+  executed: "persisted",
+  released: "model-only",
+  verified: "model-only",
+  failed: "model-only",
+  revoked: "model-only",
+});
+
 export const AUTHORIZATION_TERMINAL_STATES: ReadonlySet<AuthorizationState> = new Set([
   "denied",
   "failed",

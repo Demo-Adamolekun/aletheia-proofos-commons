@@ -56,7 +56,13 @@ import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
 
-export const VERSION = "17.0.0";
+import { PRODUCT_VERSION } from "./product-version.js";
+
+/** Product version (package.json, single-sourced via src/server/product-version.ts).
+ *  NOTE: this is the PRODUCT version served by /api/health and /api/meta. It is NOT the
+ *  release-gate ENGINE version (core/gate-decision.js ENGINE, "17.0.0"), which is a
+ *  decision-engine spec version embedded in signed gate-evaluation payloads. */
+export const VERSION = PRODUCT_VERSION;
 
 /** WebAuthn assertion body for decisions (F12): the four base64url parts. */
 const assertionBody = v.object(

@@ -14,11 +14,11 @@ agent's to record.
 
 ## Unreleased — v23 pilot provisioning (2026-12-02)
 
-- **Pilot provisioning + SolomonAI advisor option (ADR 040).** New
-  `aletheia pilot-provision <institution> [--advisor template|solomonai]`:
+- **Pilot provisioning + Aletheia AI advisor option (ADR 040).** New
+  `aletheia pilot-provision <institution> [--advisor template|aletheia-ai]`:
   per-institution database/keys/key service named in the provisioning
   record, four named invite-only accounts, reviewer MFA recorded, the
-  three synthetic demo matters, no shared passwords. The SolomonAI
+  three synthetic demo matters, no shared passwords. The Aletheia AI
   (Anthropic-backed) option resolves its key source before anything is
   provisioned — the institution's `ANTHROPIC_API_KEY`, or the Replit AI
   Integrations variables on Replit-hosted instances — and fails closed
@@ -28,6 +28,40 @@ agent's to record.
   pg 013) redeemed at `POST /api/auth/enrol`. Ported from the Phase 7
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
+
+## Unreleased — v23 Phase 8 (2026-12-01)
+
+Engineering hygiene (F15; ADR 050):
+
+- Runtime SQLite path removed: Postgres-mode startup creates NO SQLite
+  file (`AppContext.db` is null outside the test-only SqliteStore);
+  the ~30 direct `ctx.db` test reads were ported to the store surface,
+  the harness `testDb()` accessor, or file-absence assertions.
+  `translateSqlForPostgres` remains as the Postgres adapter's internal
+  placeholder translation (recorded remainder in ADR 050).
+- Authorization states: reachability analysis over the 11 states —
+  4 persisted by production code, `draft` in-memory only, 6 model-only
+  and kept with reasons (`AUTHORIZATION_STATE_REACHABILITY`, ADR 050).
+- CI: new jobs `compose-unmodified` (shipped `docker-compose.yml`, no
+  override), `playwright-full` (full suite as shipped incl. licensing
+  slice and WebKit probes), `a11y` (axe-core from the lockfile; local
+  run 2026-12-01: 0 violations on 6 scans). All GitHub Actions pinned
+  to commit SHAs; Dependabot added; OpenSSF Scorecard workflow added;
+  Best Practices badge answers prepared for the OWNER to submit
+  (`docs/OPENSSF_BEST_PRACTICES.md`) — no badge claimed.
+- Docs: claims audit section added to `docs/CLAIMS_AND_EVIDENCE.md`
+  (stale "never run" claims corrected); dated `docs/STATUS.md` added;
+  v16–v21 reports/audits moved to `docs/archive/`. Port note
+  (2026-12-02): the build tree's README rewrite and its RFC-count
+  correction (62 -> 31, `docs/rfcs/NOT_IMPLEMENTED.md`) were NOT
+  ported — main's README is newer and its registry holds RFC-001–062
+  plus newer package RFCs.
+- Aletheia AI live run recorded (2026-12-01, Replit AI Integrations
+  route; see `docs/CLAIMS_AND_EVIDENCE.md`): the stale "NOT been
+  exercised against the live API" header in
+  `src/server/advisor/anthropic-advisor.ts` is superseded in place. A
+  direct api.anthropic.com call with an owner-held key has not been
+  exercised; the public demo still runs the template advisor.
 
 ## Unreleased — v23 Phase 7 (2026-12-01)
 
@@ -211,21 +245,65 @@ Isolation and data protection (F13; ADR 048):
 
 ## Unreleased — v23 Phase 1 (2026-12-01)
 
-- **F4 — key custody.** Signer seam extended: production guard at every
-  construction site (app startup, `signerFromConfig`, export-v2 log
-  default via `signerForKeyStore`); file keystore test-only; new real
-  `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
-  live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
-  config routes the demo through the key service with the production
-  guard active (no redeploy). ADR 037.
+- **F4 — key custody (completed by WP2, PR #1, merged 2026-12-02).**
+  One `releaseSigner` is built once at startup on the app context; in
+  production it is the initialised key-service signer, and every
+  release record — gate evaluations, receipts, v1/v2 manifests,
+  ledger records, replay records — signs asynchronously through it
+  with purpose `release`. Tree heads sign through the same signer.
+  Production revocation lists come from the key service's own signed
+  list, never the file keystore. The file keystore opens verify-only
+  in production (its `sign()` throws), and startup asserts on the
+  signer actually built rather than on environment variables. The
+  PKCS#11 provider was fixed to sign inputs over 1024 bytes
+  (single-shot `C_Sign`; ADR 039 addendum). The AWS KMS Ed25519
+  adapter exists in code but is stub-tested only and does not count
+  as a production backend until it is live-tested. ADR 037, as
+  completed by ADR 039.
 - **F5 — root of trust.** Purpose-separated keys/domains (release /
-  checkpoint / keyset), root-signed keyset statements, both verifiers
-  accept `--root-fingerprint` + `--keyset` and reject uncertified keys
-  and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
-  root ceremony kit `docs/runbooks/root-ceremony.md` +
-  `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
-  `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
-  hardware-token ceremony pending. ADR 038.
+  checkpoint / keyset) as the certification model, root-signed keyset
+  statements, both verifiers accept `--root-fingerprint` + `--keyset`
+  and reject uncertified keys and purpose violations; since WP2,
+  `--keyset` without `--root-fingerprint` is a hard error in both
+  verifiers. `aletheia keys publish` now also certifies the
+  key-service public keys; `docs/KEYS.md`; root ceremony kit
+  `docs/runbooks/root-ceremony.md` + `scripts/root-ceremony.mjs`;
+  stewardship statement prepared UNSIGNED at `docs/STEWARDSHIP.md`.
+  Current limit, stated plainly: the key service's working key is
+  multi-purpose today — no dedicated checkpoint- or keyset-purpose
+  working key exists yet, and purpose separation for tree heads and
+  revocation lists is not claimed (ADR 039). **No real root key
+  exists yet** — OWNER hardware-token ceremony pending. ADR 038.
+
+> **Corrected (2026-12-02).** The original version of this entry,
+> written when Phase 1 first landed as commit cb28547, is preserved
+> verbatim below. It overstated what that commit did: at cb28547 the
+> release records were still signed with the file keystore in
+> production (only matter-event signing used the key service); the
+> production guard checked configuration — environment variables and
+> construction sites — not the signer actually built, and as landed
+> it refused production startup unconditionally; and the Phase 1 CI
+> runs failed — #141 at the Docker "Wait for app health" step and
+> #142 at the runtime smoke test's evidence export. Fixes 9054b314
+> and dc4b089 brought main green (run #143), and the completion
+> described above landed in PR #1 (merged 2026-12-02 as b9e6111,
+> Production CI green on the PR and on main). Original text:
+>
+> - **F4 — key custody.** Signer seam extended: production guard at every
+>   construction site (app startup, `signerFromConfig`, export-v2 log
+>   default via `signerForKeyStore`); file keystore test-only; new real
+>   `AwsKmsEd25519Signer` (KMS Sign API, `ED25519_SHA_512`, stub-tested —
+>   live AWS test blocked on OWNER AWS account); `deploy/replit-run.sh`
+>   config routes the demo through the key service with the production
+>   guard active (no redeploy). ADR 037.
+> - **F5 — root of trust.** Purpose-separated keys/domains (release /
+>   checkpoint / keyset), root-signed keyset statements, both verifiers
+>   accept `--root-fingerprint` + `--keyset` and reject uncertified keys
+>   and purpose violations; `aletheia keys publish`; `docs/KEYS.md`;
+>   root ceremony kit `docs/runbooks/root-ceremony.md` +
+>   `scripts/root-ceremony.mjs`; stewardship statement prepared UNSIGNED at
+>   `docs/STEWARDSHIP.md`. **No real root key exists yet** — OWNER
+>   hardware-token ceremony pending. ADR 038.
 
 ## Unreleased — v23 Phase 0 (2026-12-01)
 

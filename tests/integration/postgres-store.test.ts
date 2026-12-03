@@ -147,7 +147,7 @@ test("postgres store: domain flow on Postgres, then identically on SQLite", asyn
   const pgStore = new PostgresStore(url);
   await pgStore.connect();
   t.after(() => pgStore.close());
-  const eventKeys = env.app.context.db.signedEventKeyStore;
+  const eventKeys = env.app.context.store.eventKeys;
   assert.ok(eventKeys, "harness app must have a matter-event signer bound");
   pgStore.bindMatterEventSigner(eventKeys);
   const pgApp: AppContext = { ...env.app.context, store: pgStore };

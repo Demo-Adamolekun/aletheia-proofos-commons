@@ -13,7 +13,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdtempSync, writeFileSync, copyFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, copyFileSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startTestEnv, preparedNotice, Client, NOTICE_TEXT, PASSWORD } from "../helpers/harness.js";
@@ -158,7 +158,9 @@ async function pgJobEnv(t: { skip: (msg: string) => void }) {
   const kek = loadContentKek({ kekBase64: KEK_B64, kekFile: null });
   assert.ok(kek);
   assert.ok(ctx.pgGate, "openAppAsync must attach the production gate on Postgres");
-  const eventKeys = ctx.db.signedEventKeyStore;
+  // F15 (ADR 048): context.db is null in Postgres mode — the matter-event
+  // signer is read from the supported store surface instead.
+  const eventKeys = ctx.store.eventKeys;
   assert.ok(eventKeys, "matter-event signer bound");
   // NOTE: the app clock is pinned to wall time AFTER fixtures are seeded
   // (in each test): the fixture stamps rows with the wall clock, and a
@@ -374,7 +376,10 @@ test("scheduleExecutionAsync on Postgres: job row lands in Postgres, runner PERM
   assert.equal(scheduled.status, 201, `schedule: ${scheduled.text}`);
   const jobId: string = scheduled.body.job.id;
   assert.equal((await ctx.store.get<{ n: number }>("SELECT COUNT(*) AS n FROM scheduled_jobs WHERE id = ?", jobId))?.n, 1, "job row must be in Postgres");
-  assert.equal(ctx.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM scheduled_jobs WHERE id = ?", jobId)?.n, 0, "no job row may land in SQLite");
+  // F15 (ADR 048): the former SQLite-zero counter read the migrated
+  // assertion file; that file no longer exists in Postgres mode, which is
+  // the stronger form of the same claim — no SQLite file may exist at all.
+  assert.equal(existsSync(ctx.config.dbPath), false, "no SQLite file may be created in Postgres mode");
   // GET /api/jobs needs `jobs.read`, which the caseworker does not have;
   // the admin lists the scheduled job.
   const listed = await adm.get("/api/jobs");

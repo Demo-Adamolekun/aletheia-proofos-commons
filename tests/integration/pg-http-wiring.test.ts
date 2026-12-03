@@ -20,7 +20,7 @@
 
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -89,7 +89,14 @@ async function bootPgApp() {
 }
 
 const countPg = async (app: RunningApp, sql: string) => Number((await app.context.store.get<{ n: number }>(sql))?.n ?? 0);
-const countLite = (app: RunningApp, sql: string) => Number(app.context.db.get<{ n: number }>(sql)?.n ?? 0);
+// F15 (ADR 048): the former SQLite counter read the migrated assertion
+// file. Postgres mode no longer creates that file at all, so the count of
+// rows "in SQLite" is 0 by construction — and if a SQLite file ever
+// reappears at the configured path, that is itself the failure.
+const countLite = (app: RunningApp, _sql: string) => {
+  if (existsSync(app.context.config.dbPath)) throw new Error("SQLite file created in Postgres mode (F15 regression)");
+  return 0;
+};
 
 test("HTTP workflow on Postgres: domain writes land in Postgres, gate permits, delivery happens", async (t) => {
   if (!url) {

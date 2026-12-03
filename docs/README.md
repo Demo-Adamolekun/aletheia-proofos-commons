@@ -23,8 +23,7 @@ the project is worth your organisation's time.
 
 | Document | What it answers |
 | --- | --- |
-| [`FELLOWSHIP_BRIEF.md`](FELLOWSHIP_BRIEF.md) | The problem, the principle, what exists, and what is honestly not done — in one short brief |
-| [`MOZILLA_FELLOWSHIP_TECHNICAL_BRIEF.md`](MOZILLA_FELLOWSHIP_TECHNICAL_BRIEF.md) | The full technical brief: the accountability problem, the intellectual contribution, advisory vs authority |
+| [`REVIEWER_FAST_PATH.md`](REVIEWER_FAST_PATH.md) | The evaluator-facing brief: the problem, the principle, what exists, and what is honestly not done — with ten steps to verify it yourself (this is the document fellowship evaluators are pointed to; no separate fellowship brief exists) |
 | [`REVIEWER_FAST_PATH.md`](REVIEWER_FAST_PATH.md) | Ten steps to verify the claims yourself, in about an hour plus build/test time |
 | [`VERIFICATION_DEMO.md`](VERIFICATION_DEMO.md) | The independent-verifier tamper demonstration, with exact commands and observed results — no server needed |
 | [`VERIFICATION.md`](VERIFICATION.md) | The readiness gate: what is verified, what is blocked, and the exact re-run commands |
@@ -66,11 +65,11 @@ research step.
 | [`ROADMAP.md`](ROADMAP.md) | 12-month research plan; every item labelled Guaranteed or Aspirational |
 | [`GAP_ANALYSIS.md`](GAP_ANALYSIS.md) | The v20-to-v21 gap inventory |
 | [`CLAIMS_AND_EVIDENCE.md`](CLAIMS_AND_EVIDENCE.md) | Claims and executable evidence for the v21 and v18 increments |
-| [`V21_BASELINE_AUDIT.md`](V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
+| [`archive/V21_BASELINE_AUDIT.md`](archive/V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
 | [`../V21_TO_V22_ENGINEERING_AUDIT.md`](../V21_TO_V22_ENGINEERING_AUDIT.md) | What v22 changed, what it fixed, and what it did not verify |
-| [`V21_FINAL_REPORT.md`](V21_FINAL_REPORT.md) | The v21 final verification report (536 tests, mutation, coverage) |
-| [`V20_FINAL_REPORT.md`](V20_FINAL_REPORT.md) / [`V19_FINAL_REPORT.md`](V19_FINAL_REPORT.md) / [`V18_FINAL_REPORT.md`](V18_FINAL_REPORT.md) | The earlier increments' own reports, with their own stated limits |
-| [`V19_EVIDENCE_MATRIX.md`](V19_EVIDENCE_MATRIX.md) / [`V20_EVIDENCE_MATRIX.md`](V20_EVIDENCE_MATRIX.md) / [`V21_EVIDENCE_MATRIX.md`](V21_EVIDENCE_MATRIX.md) | Evidence matrices per version (note the slice-scope caveat in the v21 matrix) |
+| [`archive/V21_FINAL_REPORT.md`](archive/V21_FINAL_REPORT.md) | The v21 final verification report (536 tests, mutation, coverage) |
+| [`archive/V20_FINAL_REPORT.md`](archive/V20_FINAL_REPORT.md) / [`archive/V19_FINAL_REPORT.md`](archive/V19_FINAL_REPORT.md) / [`archive/V18_FINAL_REPORT.md`](archive/V18_FINAL_REPORT.md) | The earlier increments' own reports, with their own stated limits |
+| [`archive/V19_EVIDENCE_MATRIX.md`](archive/V19_EVIDENCE_MATRIX.md) / [`V20_EVIDENCE_MATRIX.md`](V20_EVIDENCE_MATRIX.md) (generated; CI drift-checked) / [`archive/V21_EVIDENCE_MATRIX.md`](archive/V21_EVIDENCE_MATRIX.md) | Evidence matrices per version (note the slice-scope caveat in the v21 matrix) |
 | [`VERSION_HISTORY.md`](VERSION_HISTORY.md) | The lineage from V1 to v22, with verified numbers per version |
 | [`SECURITY_REVIEW_PACK.md`](SECURITY_REVIEW_PACK.md) | The human penetration-test handoff pack |
 | [`human-gates/README.md`](human-gates/README.md) | The three pending human gates: pen test, screen-reader audit, crypto review |
@@ -101,7 +100,6 @@ file as the pilot guide.
 | Document | What it answers |
 | --- | --- |
 | [`REVIEWER_FAST_PATH.md`](REVIEWER_FAST_PATH.md) | The evaluation route that exists today: verify the software yourself first |
-| [`FELLOWSHIP_BRIEF.md`](FELLOWSHIP_BRIEF.md) | What a pilot would — and would not — involve, in plain language |
 | [`../examples/README.md`](../examples/README.md) | The synthetic scenarios a pilot evaluation walks through |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Why a pilot is synthetic-data-only: the Tier A gate and Tier B sign-off |
 | [`../README.md`](../README.md#founding-pilot-partners--an-invitation) | The founding-partner invitation (three partners) |
@@ -110,6 +108,10 @@ file as the pilot guide.
 
 - **Pilot framework** — in preparation; the Pilot section above lists
   the real documents to use meanwhile.
+- **Fellowship briefs** — no separate fellowship brief or Mozilla
+  fellowship technical brief exists. The evaluator-facing document is
+  [`REVIEWER_FAST_PATH.md`](REVIEWER_FAST_PATH.md); the fellowship
+  research plan is [`ROADMAP.md`](ROADMAP.md).
 - **Partners page** — the founding-partner page on the project website
   is being prepared; the invitation in the README links to it.
 - **Hosted live demo of the application** — there is none. The project

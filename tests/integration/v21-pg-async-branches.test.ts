@@ -12,7 +12,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
-import { startTestEnv, NOTICE_TEXT } from "../helpers/harness.js";
+import { startTestEnv, NOTICE_TEXT, testDb } from "../helpers/harness.js";
 import { AppError, newId } from "../../src/server/util.js";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 import { PostgresStore } from "../../src/server/db/store.js";
@@ -164,17 +164,17 @@ test("policies Async: install is idempotent; version create/activate/list/get", 
     // installs the default policy at init, so remove the activation for
     // this check (append-only guard dropped and restored in this
     // disposable database).
-    const activationRow = app.db.get<{ policy_id: string; version: number; activated_by: string | null; activated_at: string }>(
+    const activationRow = testDb(app).get<{ policy_id: string; version: number; activated_by: string | null; activated_at: string }>(
       "SELECT policy_id, version, activated_by, activated_at FROM policy_activations WHERE policy_id = 'release-policy' ORDER BY seq DESC LIMIT 1",
     );
     assert.ok(activationRow);
     try {
-      app.db.run("DROP TRIGGER policy_activations_no_delete");
-      app.db.run("DELETE FROM policy_activations WHERE policy_id = 'release-policy'");
+      testDb(app).run("DROP TRIGGER policy_activations_no_delete");
+      testDb(app).run("DELETE FROM policy_activations WHERE policy_id = 'release-policy'");
       await throwsCode(getActivePolicyAsync(db), "POLICY_UNAVAILABLE");
     } finally {
-      app.db.run("INSERT INTO policy_activations (policy_id, version, activated_by, activated_at) VALUES (?, ?, ?, ?)", activationRow.policy_id, activationRow.version, activationRow.activated_by, activationRow.activated_at);
-      app.db.run("CREATE TRIGGER policy_activations_no_delete BEFORE DELETE ON policy_activations BEGIN SELECT RAISE(ABORT, 'policy activations are append-only'); END;");
+      testDb(app).run("INSERT INTO policy_activations (policy_id, version, activated_by, activated_at) VALUES (?, ?, ?, ?)", activationRow.policy_id, activationRow.version, activationRow.activated_by, activationRow.activated_at);
+      testDb(app).run("CREATE TRIGGER policy_activations_no_delete BEFORE DELETE ON policy_activations BEGIN SELECT RAISE(ABORT, 'policy activations are append-only'); END;");
     }
     // Publish a v2 with a stricter floor and activate it. Note: the Async
     // installer always creates a NEW version and then re-activates version
@@ -386,7 +386,7 @@ test("async domain flow on PostgresStore, with error branches", async (t) => {
   const pgStore = new PostgresStore(PG_URL);
   await pgStore.connect();
   try {
-    const eventKeys = env.app.context.db.signedEventKeyStore;
+    const eventKeys = env.app.context.store.eventKeys;
     assert.ok(eventKeys);
     pgStore.bindMatterEventSigner(eventKeys);
     const pgApp: AppContext = { ...env.app.context, store: pgStore };

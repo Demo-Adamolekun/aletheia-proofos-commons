@@ -54,7 +54,14 @@ verify-chains (D2), key rotation, revocation, and backup
 
 - **`docker compose up` has never run.** Not in v21 (libnetwork
   `setns(2)` blocked) and not in v22 (Docker is kernel-blocked in this
-  VM; see below). The compose file validates (`docker compose config`
+  VM; see below). *(Correction 2026-12-01, v23 Phase 8 / F15: the base
+  compose stack does run in the CI Docker job — with a generated
+  override. A new CI job, `compose-unmodified`, is prepared to run the
+  shipped `docker-compose.yml` with no override (delivered by the
+  web-UI route with the Phase 8 workflow files, since the GitHub App
+  cannot write workflow files); its first run is a CI result, not a
+  local one. `docker compose up` on a normal operator host remains
+  unrun.)* The compose file validates (`docker compose config`
   rc=0 in v21) and the v21 deployment test passed 55/55 via containerd
   — neither proves compose-managed networking. The v22 image was built
   and run by hand via Podman instead (see next bullet), which proves

@@ -20,7 +20,7 @@ import { TransparencyLog, verifySignedTreeHead, logFilePath } from "../../src/se
 import { upgradeToV2 } from "../../src/server/proofspine/export-v2.js";
 import { createMigrationCheckpoint, verifyMigrationCheckpoint } from "../../src/server/proofspine/migration-checkpoint.js";
 import { finalizeMatterAsync } from "../../src/server/proofspine/ledger.js";
-import { startTestEnv, preparedNotice } from "../helpers/harness.js";
+import { startTestEnv, preparedNotice, testDb } from "../helpers/harness.js";
 import { sha256Hex } from "../../src/server/crypto/hash.js";
 
 /** Repo root, found by walking up to package.json (works from src/ and dist/, node and bun). */
@@ -140,7 +140,8 @@ test("ledger: finalizeMatterAsync refuses a matter with open actions (OPEN_ACTIO
       (e: unknown) => (e as { code?: string }).code === "OPEN_ACTIONS",
     );
     // The guard refused to close the matter, so it is still open.
-    const matter = ctx.db.get<{ status: string }>("SELECT status FROM matters WHERE id = ?", matterId);
+    // (F15 port: read through the supported store surface, not ctx.db.)
+    const matter = await ctx.store.get<{ status: string }>("SELECT status FROM matters WHERE id = ?", matterId);
     assert.equal(matter?.status, "open");
   } finally {
     await env.close();

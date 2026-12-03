@@ -1,6 +1,6 @@
 {
   "name": "aletheia-proofos-commons",
-  "version": "22.0.0",
+  "version": "22.0.1",
   "private": true,
   "description": "Aletheia ProofOS Commons v22 \u2014 MPL-2.0 public reference implementation of the Proof Spine release-gate model: an advisory layer that may suggest, and a verification layer that alone may authorize. Development build, NOT production-ready (see docs/VERIFICATION.md).",
   "type": "module",
@@ -12,16 +12,20 @@
     "aletheia": "dist/src/server/cli.js"
   },
   "scripts": {
+    "audit:airlock": "node --disable-warning=ExperimentalWarning scripts/audit-advisory-airlock.mjs",
     "build": "node scripts/build.mjs",
     "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",
+    "check:version": "node scripts/generate-version.mjs --check",
     "check:model": "node scripts/model-check-gate.mjs",
     "ci:install": "npm ci --no-audit --no-fund",
     "cli": "node --disable-warning=ExperimentalWarning dist/src/server/cli.js",
     "coverage:client": "node scripts/run-client-coverage.mjs",
     "coverage:server": "node scripts/coverage-server.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
+    "db:repair-migration-checksums": "node scripts/repair-migration-checksums.mjs",
     "db:seed": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js seed-demo",
+    "reexport:flagship": "node scripts/reexport-flagship-sample.mjs",
     "dev": "npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js serve",
     "lint:license": "node scripts/license-lint.mjs",
     "lint": "npm run lint:license && npm run lint:security && npm run lint:boundaries && npm run lint:dead-code",
@@ -38,7 +42,9 @@
     "test:unit": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/unit/**/*.test.js\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "validate": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:python && npm run test:security",
-    "verify-package": "node verifier/aletheia-verify.mjs"
+    "verify-package": "node verifier/aletheia-verify.mjs",
+    "test:a11y": "npm run build && node scripts/a11y-check-ci.mjs",
+    "test:e2e:full": "npm run build && node scripts/run-playwright-full.mjs"
   },
   "dependencies": {
     "react": "19.2.8",
@@ -53,7 +59,8 @@
     "knip": "6.48.0",
     "playwright": "1.63.0",
     "typescript": "6.0.3",
-    "v8-to-istanbul": "9.3.0"
+    "v8-to-istanbul": "9.3.0",
+    "axe-core": "^4.10.3"
   },
   "optionalDependencies": {
     "pg": "8.16.3"

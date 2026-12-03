@@ -32,17 +32,17 @@ export function jsonLogger(stream: NodeJS.WritableStream = process.stdout, silen
 export interface AppContext {
   readonly config: AppConfig;
   /**
-   * The SQLite database behind the store when the store is a test-only
-   * SqliteStore, or the migrated SQLite file kept as the test-assertion
-   * surface in Postgres mode. Production code must NOT read app.db after
-   * the v21 full cutover: the store (app.store) is the system of record.
-   * The field stays only because the integration tests read ctx.db
-   * directly (forged-event tests, effect counts, the PG wiring test's
-   * SQLite-zero counter); removing it entirely is follow-up work
-   * requiring test conversion. New code MUST use `store`. Do not add
-   * new `app.db` call sites.
+   * The SQLite database behind the store when — and only when — the store
+   * is a test-only SqliteStore. In Postgres mode this is `null` and NO
+   * SQLite file is created at startup (v23 Phase 8, F15, ADR 050: the
+   * former migrated-SQLite "test-assertion surface" file was removed from
+   * the runtime path; production mode creates no SQLite file). Tests that
+   * asserted against that file were ported to `store` (the supported
+   * surface) or to asserting the file's absence. Production code must NOT
+   * read app.db: the store (app.store) is the system of record. New code
+   * MUST use `store`. Do not add new `app.db` call sites.
    */
-  readonly db: Database;
+  readonly db: Database | null;
   /**
    * Async system-of-record store (v21 cutover, V18-OPS-001). Postgres by
    * default (see db/store.ts openStore — fail closed when Postgres is
