@@ -236,6 +236,11 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p>The transparency log&rsquo;s signed checkpoints are published in the separate <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-checkpoints">checkpoints repository (Demo-Adamolekun/aletheia-proofos-checkpoints)</a>, where the project&rsquo;s continuous integration (CI) publishes them. Independent witness co-signing is the design goal, and witnesses are being recruited; no witness has co-signed a checkpoint yet.</p>
   </section>
 
+  <section id="mobile">
+    <h2>Mobile app &mdash; in development</h2>
+    <p>An <strong>AgentCounselor mobile app</strong> is in development in the repository&rsquo;s <code>mobile/</code> tree. Its first phase is independent mobile verification: receive an evidence package, pin trust material you obtained independently, and learn &mdash; entirely on the phone, offline, with no account and no server &mdash; exactly which claims verify, which do not, and under what trust assumptions. The app verifies and replays recorded decisions; it never authorizes anything. The app shell and the shared, conformance-tested verification core exist today; verification inside the app is the next milestone, and there is no installable build or download yet. Development-stage software (Classification C), demonstrated with synthetic data only.</p>
+  </section>
+
   <section id="future">
     <h2>Where this is going</h2>
     <p>The future of this system is designed in the open, in 62 numbered design documents called <a href="rfcs.html">RFCs</a>. They are the design backlog for the future system: they are intended to be built, in the order they set out &mdash; some next, some first as careful trials, and some deliberately outside the core software. None of them is part of the running software today. Each one becomes part of the system only when it has been built, tested, and evidenced &mdash; until then it is a design on paper, and it is labelled that way.</p>
