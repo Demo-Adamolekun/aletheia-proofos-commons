@@ -36,7 +36,7 @@ run closed 2026-11-28 (20 clean data points — see `BUILD_VALIDATION.json`).
 The verdict is unchanged: **NOT production-ready, NO-GO.**
 
 **Added blockers from the v22 baseline audit
-(`docs/V21_BASELINE_AUDIT.md` §6, B5–B6) — FIXED in v22 code; pure-path
+(`docs/archive/V21_BASELINE_AUDIT.md` §6, B5–B6) — FIXED in v22 code; pure-path
 tests pass under bun, PG/CLI paths still unexecuted:**
 - **B5 (crypto correctness, HIGH):** revocation-list binding
   (audit D1), `verify-chains` attestation checking + signed-head
@@ -401,7 +401,7 @@ on npm + the committed `package-lock.json`; `npm ci
    OK (skipped=1)**. That re-proves the Python verifier's own
    self-tests in this tree; it does not re-prove the server, the JS
    verifier, or any deployment claim. Cited here from
-   `docs/V21_BASELINE_AUDIT.md` §0.2.
+   `docs/archive/V21_BASELINE_AUDIT.md` §0.2.
 - **Release provenance metadata: NOT RUN.** No release exists, no
   artifact was built, no signing key was available. Do not publish
   provenance for an unbuilt artifact.

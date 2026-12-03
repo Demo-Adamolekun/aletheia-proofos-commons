@@ -36,7 +36,7 @@ transactions at SERIALIZABLE with retry, and since the v21 full cutover (ADR 020
 roles (`aletheia_app` / `aletheia_migrator` / `aletheia_auditor`) are proven by
 `scripts/postgres-check.mjs` and by the v21 deployment test (55/55 via containerd), not by a production deployment — `docker compose up` has still never run.
 
-**v22 addendum (2026-11-27, baseline audit — `docs/V21_BASELINE_AUDIT.md`):** two
+**v22 addendum (2026-11-27, baseline audit — `docs/archive/V21_BASELINE_AUDIT.md`):** two
 threat-model rows below are now known to be weaker than stated, and one
 addendum above was corrected:
 - **T8 (evidence altered after the fact) — v22 update:** the D1/D2

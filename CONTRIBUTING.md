@@ -25,7 +25,7 @@ the pull request description and expect the strictest review.
    verified, what is blocked, and what is still open before you touch it.
 2. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — especially the
    module boundaries and the architecture tests that enforce them.
-3. Check the baseline audit ([`docs/V21_BASELINE_AUDIT.md`](docs/V21_BASELINE_AUDIT.md)
+3. Check the baseline audit ([`docs/archive/V21_BASELINE_AUDIT.md`](docs/archive/V21_BASELINE_AUDIT.md)
    §5–§6) and the v22 audit
    ([`V21_TO_V22_ENGINEERING_AUDIT.md`](V21_TO_V22_ENGINEERING_AUDIT.md)).
    If your change touches a listed defect, reference its ID.

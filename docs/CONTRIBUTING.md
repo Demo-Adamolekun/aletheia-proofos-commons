@@ -18,7 +18,7 @@ say so in the PR description and expect the strictest review.
    the architecture tests that enforce them
    (`tests/integration/architecture.test.ts`). A change that breaks a
    boundary test is a design discussion, not a test fix.
-3. Check `docs/V21_BASELINE_AUDIT.md` §5 (D1–D30) and §6 (B1–B8). If
+3. Check `docs/archive/V21_BASELINE_AUDIT.md` §5 (D1–D30) and §6 (B1–B8). If
    your change touches a listed deficiency, reference its ID.
 
 ## Workflow

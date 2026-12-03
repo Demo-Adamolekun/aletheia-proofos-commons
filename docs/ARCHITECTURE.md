@@ -3,7 +3,7 @@
 > **v22 note (2026-11-27).** This document describes the v21 full
 > cutover and is current for v22: PostgreSQL 16 is the system of record,
 > the gate is PG-only, the advisor cannot authorize. The v22 baseline
-> audit (`docs/V21_BASELINE_AUDIT.md` §1) confirmed this layering by
+> audit (`docs/archive/V21_BASELINE_AUDIT.md` §1) confirmed this layering by
 > code reading, with two qualifications that belong here: (1) there are
 > two execution worlds and only one is production — the `-pg` modules
 > (production) and the SQLite-backed dev/test path (`SqliteStore`, the
