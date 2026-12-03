@@ -159,9 +159,10 @@ Minimum manual check against a running instance:
 
 ```sh
 curl -fsS http://127.0.0.1:8080/api/health
-# expected: 200 {"status":"ok","version":"17.0.0","database":"ok","signing":"ok","policy":"ok"}
-# ("version" here is the release-gate ENGINE version (core/gate-decision.js),
-# a pre-existing constant — not the package version (22.0.0).)
+# expected: 200 {"status":"ok","version":"22.0.1","database":"ok","signing":"ok","policy":"ok"}
+# ("version" here is the PRODUCT version, single-sourced from package.json.
+# The release-gate ENGINE version (core/gate-decision.js) is a separate
+# decision-engine specification constant and is not what /api/health reports.)
 
 curl -s http://127.0.0.1:8080/ -o /dev/null -w "%{http_code}\n"
 # expected: 200, with a strict CSP (default-src 'self'; ... frame-ancestors 'none'; no 'unsafe')

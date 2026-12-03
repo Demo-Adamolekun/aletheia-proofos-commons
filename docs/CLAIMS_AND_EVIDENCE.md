@@ -1,3 +1,22 @@
+# Claims and executable evidence: Appendix C acceptance tests (package 2, 2026-12-02)
+
+**Scope: this section covers only the Appendix C acceptance tests executed
+or recorded by package 2 of the 2026-12-02 build programme. Every PASS is
+limited to what was actually executed.** The remaining Appendix C items are
+covered elsewhere: #2 by the retrieval-snapshot work, #4/#16 and #10–#12 by
+package 1, #5–#14 by the existing suites and the pilot tests.
+
+| Appendix C item | Claim | Exact code and test | Status |
+|---|---|---|---|
+| #1 "An advisory PCA package attempting to create a manifest must fail." | Raw advisor output carrying manifest-creation fields is rejected at the contract boundary; through the real pipeline the attempt records nothing; legitimate advice adopted and submitted by a human still creates zero manifests, receipts and executions. | `tests/integration/appendix-c.test.ts` (contract check in `src/server/advisor/types.ts`) | PASS (executed locally, SQLite mode) |
+| #3 "A high confidence advisory result must remain externalReleaseAllowed false." | The field is outside the advisor contract (output carrying it is rejected); a client asserting it on an action is refused with `AUTHORIZATION_ASSERTION_REJECTED`; a maximally confident advisory result is stored `advisoryOnly` and its adopted action is still DENIED at the gate with `APPROVAL_MISSING`. | `tests/integration/appendix-c.test.ts` | PASS (executed locally; gate half on PostgreSQL) |
+| #15 "Brain outage must not disable deterministic Proof Spine completion where manual policy allows." | With the AI advisor throwing on every call, and again with no advisor configured at all, generation fails cleanly and records nothing, while the manual path (staff-entered recommendation, human review, human approval) completes a full release to delivery. | `tests/integration/appendix-c.test.ts` | PASS (executed locally on PostgreSQL) |
+| #18 "A PCA dissent may be overridden only through an attributable human record where policy permits." | Covered by the companion package-2 PR based on PR #7, whose dissent/override fields the test requires. Not part of this change. | companion PR (base: `feat/proof-object-completeness`) | NOT RUN here |
+| #19 "Chronos to Kairos recommendation must not change deterministic policy without authorized configuration update." | **Invariant in waiting.** No risk-mode recommender exists in the codebase; none was invented to satisfy the test. The skipped test in `tests/integration/appendix-c.test.ts` is the record and states the activation condition. | `tests/integration/appendix-c.test.ts` | RECORDED, NOT RUN |
+| #20 "Post release learning must not mutate historical proof objects." | **Invariant in waiting.** No post-release learning subsystem exists in the codebase; none was invented to satisfy the test. The skipped test in `tests/integration/appendix-c.test.ts` is the record and states the activation condition. | `tests/integration/appendix-c.test.ts` | RECORDED, NOT RUN |
+
+---
+
 # Claims and executable evidence: v21 interface/docs slice
 
 **Scope: this section covers only what the v21 interface/docs slice
