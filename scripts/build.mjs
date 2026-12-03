@@ -21,7 +21,7 @@
 // LOUDLY if the bundle or its entry artifacts are missing after esbuild.
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,4 +113,19 @@ if (existsSync(join(root, "verifier", "aletheia-verify.mjs"))) {
   mustExist(join(web, "downloads", "aletheia-verify.mjs"), "downloadable JS verifier");
   mustExist(join(web, "downloads", "aletheia_verify.py"), "downloadable Python verifier");
 }
+// Verification laboratory samples (Phase 1): the public lab page verifies
+// and tampers with the flagship sample package entirely in the browser, so
+// the build serves the sample, its trusted-keys file and the test TSA root
+// pin alongside the app. The test fixtures remain the single source; these
+// are build outputs, copied fresh on every build, and the build fails
+// loudly if a fixture is missing rather than shipping a lab with no sample.
+console.log("[build] copy verification-laboratory samples");
+const flagshipDir = join(root, "tests", "fixtures", "flagship");
+copyFileSync(join(flagshipDir, "flagship-package.json"), join(web, "assets", "flagship-package.json"));
+copyFileSync(join(flagshipDir, "flagship-trusted-keys.json"), join(web, "assets", "flagship-trusted-keys.json"));
+const tsaManifest = JSON.parse(readFileSync(join(root, "tests", "fixtures", "tsa", "manifest.json"), "utf8"));
+writeFileSync(join(web, "assets", "flagship-tsa-pin.json"), `${JSON.stringify({ tsaRootFingerprint: tsaManifest.fingerprints.rootCa }, null, 2)}\n`);
+mustExist(join(web, "assets", "flagship-package.json"), "verification-laboratory sample package");
+mustExist(join(web, "assets", "flagship-trusted-keys.json"), "verification-laboratory trusted keys");
+mustExist(join(web, "assets", "flagship-tsa-pin.json"), "verification-laboratory TSA root pin");
 console.log("[build] done");

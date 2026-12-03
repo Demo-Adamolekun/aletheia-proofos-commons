@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidence dashboard — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="Transparent status for Aletheia ProofOS Commons v22 as of 29 November 2026: CI green three times, 573/574 tests, 55/55 mutation, server coverage 95.15%/85.11%, client coverage 86.9%, CI-gate-verified at &ge;80% in run #52. Every item labelled Verified, Implemented, Experimental, Planned, or Unsupported.">
+<meta name="description" content="Dated status for Aletheia ProofOS Commons v22: CI fully green 33 times on the main branch, 468 of 610 tests passing (142 PostgreSQL-gated skipped), 55 of 55 mutants killed, server coverage 95.15% / 85.11%, client coverage 86.9% branch. Every item is labeled Verified, Implemented, Experimental, Planned or Unsupported.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
-    An early development version: pilot use with made-up example data only.
-    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
   </div>
 </div>
 
 <header class="site-head">
   <div class="wrap">
     <h1>Evidence dashboard</h1>
-    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; <a href="index.html">&larr; Back to the landing page</a></p>
-    <p class="lede"><strong>Snapshot as of 29 November 2026.</strong> This page is a dated snapshot, not live data — this site is static and cannot fetch current results. For live CI status, see the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions page</a>. Every item carries a status label and a source. No adoption figures, user counts, or partner numbers appear here, because there are none to report.</p>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede"><strong>A dated snapshot, not live data.</strong> Test and CI figures are as of November 29, 2026; capability statuses were checked against the main branch on December 2, 2026. This site is static and cannot fetch current results; for live CI status, see the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions page</a>. Every item carries a status label and a source. No adoption figures, user counts or partner numbers appear here, because there are none to report.</p>
     <nav class="main-nav" aria-label="Main">
-      <a href="index.html">Landing page</a>
+      <a href="index.html">Home</a>
       <a href="evidence.html">Verify it yourself</a>
       <a href="explorer.html">Proof Explorer</a>
       <a href="partners.html">Founding partners</a>
@@ -40,24 +40,28 @@
   <section>
     <h2>How to read the labels</h2>
     <ul>
-      <li><strong>Verified</strong> — executed and recorded, with the result in a published source file.</li>
-      <li><strong>Implemented</strong> — built and covered by the test suite, but not independently verified beyond the project's own tests.</li>
-      <li><strong>Experimental</strong> — exists and works in a limited setting, with stated limits.</li>
-      <li><strong>Planned</strong> — described and intended, not yet built or not yet run.</li>
-      <li><strong>Unsupported</strong> — explicitly not supported in v22. Do not rely on it.</li>
+      <li><strong>Verified</strong>: run and recorded, with the result in a published source file.</li>
+      <li><strong>Implemented</strong>: built and covered by the test suite, but not checked beyond the project&rsquo;s own tests.</li>
+      <li><strong>Experimental</strong>: exists and works in a limited setting, with stated limits.</li>
+      <li><strong>Planned</strong>: described and intended, but not yet built or not yet run.</li>
+      <li><strong>Unsupported</strong>: explicitly not supported in v22. Do not rely on it.</li>
     </ul>
   </section>
 
   <section>
     <h2>Headline status</h2>
-    <div class="score-grid" role="group" aria-label="Headline scores">
+    <div class="score-grid" role="group" aria-label="Headline results">
       <div class="score-card">
         <div class="big">Pilot</div>
-        <div class="label">Status: an early development version — development-only / pilot with made-up example data only. Not approved for production use. <strong>Verified</strong> — docs/VERIFICATION.md.</div>
+        <div class="label">Status: development only. Pilot use with synthetic data; not approved for production. <strong>Verified</strong> in docs/VERIFICATION.md.</div>
       </div>
       <div class="score-card">
-        <div class="big">573 / 574</div>
-        <div class="label">Full test suite on Postgres: 573 pass, 0 fail, 1 skipped. <strong>Verified</strong>.</div>
+        <div class="big">468 / 610</div>
+        <div class="label">Full test suite: 468 pass, 0 fail, 142 skipped — the skipped tests are PostgreSQL-gated and did not run in the validation environment (December 2, 2026). <strong>Verified</strong>.</div>
+      </div>
+      <div class="score-card">
+        <div class="big">11 / 11</div>
+        <div class="label">Production CI jobs passed on run #252, the most recent of 33 fully green runs on the main branch. <strong>Verified</strong>.</div>
       </div>
     </div>
   </section>
@@ -70,59 +74,59 @@
       </thead>
       <tbody>
         <tr>
-          <td>Full test suite (Node, on Postgres)</td>
-          <td class="result">573 pass / 0 fail / 1 skipped</td>
-          <td><strong>Verified.</strong> The 1 skip is the Postgres-roles test, which passed 3/3 on a separate run.</td>
+          <td>Full test suite (on PostgreSQL)</td>
+          <td class="result">468 pass / 0 fail / 142 skipped</td>
+          <td><strong>Verified.</strong> 610 tests, December 2, 2026. The skipped tests are PostgreSQL-gated and did not run in the validation environment.</td>
         </tr>
         <tr>
           <td>Repeatability</td>
           <td class="result">20 clean runs</td>
-          <td><strong>Verified.</strong> 20-repeat full-suite run closed 28 Nov 2026: 573 pass / 0 fail each.</td>
+          <td><strong>Verified.</strong> The full suite ran 20 times in a row on November 28, 2026, on the 573-test baseline: 573 pass / 0 fail each time.</td>
         </tr>
         <tr>
           <td>Mutation testing</td>
           <td class="result">55 / 55 killed</td>
-          <td><strong>Verified.</strong> 0 survived, 0 not applied. Re-run in v22.</td>
+          <td><strong>Verified.</strong> 0 survived, 0 not applied. Re-run in v22, and confirmed again in CI run #54 after a timing fix.</td>
         </tr>
         <tr>
           <td>Server coverage</td>
           <td class="result">95.15% line / 85.11% branch</td>
-          <td><strong>Verified.</strong> Node built-in coverage; c8 measured 95.4% / 83.6%. Both pass the 90% / 80% targets.</td>
+          <td><strong>Verified.</strong> Node built-in coverage; c8 measured 95.4% / 83.6%. Both meet the 90% / 80% targets.</td>
         </tr>
         <tr>
           <td>Client coverage</td>
-          <td class="result">86.9% branch (1,191/1,371)</td>
-          <td><strong>Verified.</strong> Measured locally at 86.9% branch; CI-gate-verified at &ge;80% in run #52 (coverage-client passed; exact CI % not read from the log).</td>
+          <td class="result">86.9% branch (1,191 of 1,371)</td>
+          <td><strong>Verified.</strong> Measured locally. The CI gate (at least 80% branch) passed in runs #52 and #54, but the exact CI percentage was not read from the logs.</td>
         </tr>
         <tr>
           <td>Security tests</td>
           <td class="result">188 / 188 pass</td>
-          <td><strong>Verified.</strong> 24 suites, 0 fail, 0 skipped.</td>
+          <td><strong>Verified.</strong> 24 suites, 0 failed, 0 skipped.</td>
         </tr>
         <tr>
           <td>Independent verifiers</td>
           <td class="result">Agree exactly</td>
-          <td><strong>Verified.</strong> JavaScript and Python verifiers agree on 100 conformance vectors (50 positive / 50 negative), verified 100/100 by both. The 100-vector result is v19 evidence carried forward through v21 into v22.</td>
+          <td><strong>Verified.</strong> The JavaScript and Python verifiers agree on all 100 conformance vectors (50 valid, 50 invalid). This is version 19 evidence, carried forward through v21 into v22.</td>
         </tr>
         <tr>
           <td>Tamper demonstration</td>
           <td class="result">Rejected by both verifiers</td>
-          <td><strong>Verified.</strong> One-field change (PERMIT &rarr; DENY): valid=false, 5 claims unverified. Re-run for the <a href="explorer.html">Proof Explorer</a> on 29 Nov 2026 with the same result.</td>
+          <td><strong>Verified.</strong> A one-field change (PERMIT &rarr; DENY) gives <code>valid=false</code> with 5 claims unverified. Re-run for the <a href="explorer.html">Proof Explorer</a> on November 29, 2026, with the same result.</td>
         </tr>
         <tr>
           <td>Revocation</td>
           <td class="result">Revoked key rejected by both</td>
-          <td><strong>Verified.</strong> A key marked revoked makes every signature it ever made fail with KEY_REVOKED (Proof Explorer, case 3). The signed Ed25519 revocation list is committed to by the v2 manifest; both verifiers reject a swapped list.</td>
+          <td><strong>Verified.</strong> A key marked revoked makes every signature it ever made fail with <code>KEY_REVOKED</code> (Proof Explorer, case 3). The v2 manifest commits to the signed Ed25519 revocation list, and both verifiers reject a swapped list.</td>
         </tr>
         <tr>
           <td>Security scan (ZAP baseline)</td>
           <td class="result">0 fail / 1 warn / 61 pass</td>
-          <td><strong>Verified.</strong> Run 27 Nov 2026 against the running v22 image. The 1 warning is informational (rule 10109, an SPA-coverage note). Unauthenticated baseline only.</td>
+          <td><strong>Verified.</strong> Run on November 27, 2026, against the running v22 image. The warning is informational (rule 10109, a single-page-app coverage note). Unauthenticated baseline only.</td>
         </tr>
         <tr>
           <td>Dependency audit</td>
           <td class="result">0 vulnerabilities</td>
-          <td><strong>Verified.</strong> <code>npm audit --omit=dev</code>: 0 vulnerabilities. Trivy filesystem scan of the source: 0 vulnerabilities.</td>
+          <td><strong>Verified.</strong> <code>npm audit --omit=dev</code> and a Trivy filesystem scan of the source each found 0 vulnerabilities.</td>
         </tr>
       </tbody>
     </table>
@@ -137,28 +141,33 @@
       <tbody>
         <tr>
           <td>GitHub CI</td>
-          <td class="result">Green three times: runs #31 and #37, 10/10, and #52, 11/11</td>
-          <td><strong>Verified.</strong> Run #31 (29 Nov 2026) was the first fully green run; run #37 (29 Nov 2026, ~41 minutes) was the second, on the same head as the v22.0.0 tag; run #52 (29 Nov 2026) was the third, the first fully green run of the 11-job workflow. Live status: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a>.</td>
+          <td class="result">Fully green 33 times on main</td>
+          <td><strong>Verified.</strong> First fully green run #31 (November 29, 2026); most recent run #252 (December 2, 2026), all 11 jobs passing. Live status: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a>.</td>
         </tr>
         <tr>
           <td>Trivy image-scan gate</td>
-          <td class="result">Passed in CI runs #31, #37, and #52</td>
-          <td><strong>Verified.</strong> 0 fixable CRITICAL/HIGH in the freshly built image. The 49 CRITICAL/HIGH figure (1 CRITICAL + 48 HIGH) was the 27 Nov 2026 local scan of the pre-pin image; the libzstd1 pin cleared the single fixable finding from run #29's scan. No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed.</td>
+          <td class="result">Passed in CI since run #31</td>
+          <td><strong>Verified.</strong> No fixable critical or high findings in the freshly built image. The figure of 49 critical or high findings (1 critical, 48 high) is from the November 27, 2026, local scan of the pre-pin image; pinning libzstd1 cleared the single fixable finding from run #29&rsquo;s scan. No full scan table was read from the CI logs, so unfixed findings, if any, are unconfirmed.</td>
         </tr>
         <tr>
-          <td>Docker job (image build + smoke test)</td>
-          <td class="result">Green in runs #31, #37, and #52</td>
-          <td><strong>Verified.</strong> The image builds and passes its smoke test in CI.</td>
+          <td>Docker job (image build, base compose stack, smoke test)</td>
+          <td class="result">Green in every fully green run</td>
+          <td><strong>Verified.</strong> In CI, the image builds, the base compose stack starts and the smoke test passes.</td>
         </tr>
         <tr>
-          <td><code>docker compose up</code></td>
-          <td class="result">Never run anywhere</td>
-          <td><strong>Planned.</strong> The compose procedure is reviewed, not tested. Running it on a normal host is one of the remaining steps before this could be considered ready for real use.</td>
+          <td><code>docker compose up</code> on a normal host</td>
+          <td class="result">Not yet run</td>
+          <td><strong>Planned.</strong> Neither the demo-overlay stack nor any compose run on a normal host has happened. Running it on a normal host is one of the remaining steps before real use.</td>
+        </tr>
+        <tr>
+          <td>Browser end-to-end tests (Playwright)</td>
+          <td class="result">Run in CI on Chromium</td>
+          <td><strong>Verified.</strong> The browser end-to-end job passes in the fully green runs. The tests have not run locally, or on Firefox or WebKit.</td>
         </tr>
         <tr>
           <td>Client-coverage CI job</td>
-          <td class="result">Passed in CI run #52</td>
-          <td><strong>Verified.</strong> CI-gate-verified at &ge;80% in run #52.</td>
+          <td class="result">Passed in CI runs #52 and #54</td>
+          <td><strong>Verified.</strong> The gate requires at least 80% branch coverage.</td>
         </tr>
       </tbody>
     </table>
@@ -172,64 +181,79 @@
       </thead>
       <tbody>
         <tr>
-          <td>Authorization gate (single-use, tenant- and policy-bound)</td>
+          <td>Release gate (single-use authorization, bound to an institution and a policy)</td>
           <td class="result">Implemented</td>
-          <td>Covered by the test suite; exercised by the local demo.</td>
+          <td>Covered by the test suite and exercised by the demo. It fails closed: any internal error returns DENY.</td>
         </tr>
         <tr>
           <td>Two-person approval for protected changes</td>
           <td class="result">Implemented</td>
-          <td>Account, role, policy, and key changes.</td>
+          <td>Account, role, policy and key changes.</td>
         </tr>
         <tr>
           <td>Evidence packages (format v2)</td>
           <td class="result">Implemented</td>
-          <td>Signed chains, Merkle transparency log, signed revocation list. Verified offline by both independent verifiers.</td>
+          <td>Signed event chains, a Merkle transparency log and a signed revocation list, verified offline by both independent verifiers.</td>
+        </tr>
+        <tr>
+          <td>Advisor</td>
+          <td class="result">Implemented</td>
+          <td>A deterministic template advisor by default; the public demo always uses it. Aletheia AI, an Anthropic-backed advisor, can be enabled per deployment. Neither can approve, release or sign.</td>
+        </tr>
+        <tr>
+          <td>Hosted public demo</td>
+          <td class="result">Implemented</td>
+          <td>Live on Replit as a Reserved VM: the development build, with synthetic data only. Sign-in details are on the <a href="index.html#demo">home page</a>.</td>
         </tr>
         <tr>
           <td>Local demo (host route)</td>
           <td class="result">Verified</td>
-          <td>Verified running locally on synthetic data (init, seed, serve, login, matters). Not hosted anywhere.</td>
+          <td>Verified running locally on synthetic data (init, seed, serve, sign-in, matters).</td>
         </tr>
         <tr>
-          <td>Hosted public demo</td>
-          <td class="result">Planned</td>
-          <td>No hosted demo exists. A link will appear on the landing page once one is live and verified.</td>
-        </tr>
-        <tr>
-          <td>File keystores (signing backend)</td>
+          <td>Pilot instance provisioning</td>
           <td class="result">Implemented</td>
-          <td>The only production signing backend in v22.</td>
+          <td>One command per institution: a separate database, keys and key service; accounts by single-use invitation only; multi-factor authentication required for reviewers.</td>
         </tr>
         <tr>
-          <td>HSM / cloud KMS adapters</td>
+          <td>Key service signing (PKCS#11)</td>
+          <td class="result">Verified</td>
+          <td>On SoftHSM2, a software token, only (key service 5 of 5). Production refuses a file keystore. No hardware security module has been used.</td>
+        </tr>
+        <tr>
+          <td>File keystore</td>
+          <td class="result">Implemented</td>
+          <td>For development. In production it can only verify signatures, never create them.</td>
+        </tr>
+        <tr>
+          <td>Cloud KMS adapter</td>
           <td class="result">Experimental</td>
-          <td>Interfaces with test backends only. No real HSM or cloud KMS was used.</td>
+          <td>Tested only against a mock KMS server. No real cloud KMS has been used.</td>
         </tr>
         <tr>
           <td>Production TSA tokens</td>
           <td class="result">Unsupported</td>
-          <td>Reported as unsupported in v22; the fixture's CMS token is a test token.</td>
+          <td>No production timestamp token has been fetched. Timestamps come from a local test authority, and the fixture&rsquo;s CMS token is a test token.</td>
         </tr>
         <tr>
           <td>TOTP secrets encrypted at rest</td>
-          <td class="result">Unsupported</td>
-          <td>TOTP secrets are stored unencrypted at rest in v22. A known limitation.</td>
+          <td class="result">Implemented (optional)</td>
+          <td>Encrypted only when an operator configures a key-encryption key; otherwise stored unencrypted. Envelopes created before v22 stay unbound to their owner until re-enrollment.</td>
         </tr>
         <tr>
-          <td>Playwright end-to-end tests</td>
+          <td>Outside reviews (penetration test, screen-reader audit, authentication and cryptography review)</td>
           <td class="result">Planned</td>
-          <td>Never run — no browsers in the validation environment.</td>
+          <td>All three pending. The review packs are ready; none has been run.</td>
         </tr>
         <tr>
-          <td>Human gates (penetration test, screen-reader audit, auth/crypto review)</td>
+          <td>Rolling-out console features</td>
           <td class="result">Planned</td>
-          <td>All three pending. Packs are ready; none has been run.</td>
+          <td>Guided tours, Design Lineage, worked dispute cases and advisory depth exist only in open pull requests, build branches or specifications. None is live.</td>
         </tr>
         <tr>
           <td>Pilot partners</td>
           <td class="result">Planned</td>
-          <td>Invitation published on the <a href="partners.html">founding partners page</a>; no partners exist. Participation is never presented as adoption.</td>
+          <td>The Clinic itself is the first user (<a href="pilot-001.html">Pilot 001</a>). The invitation to three external partners is on the <a href="partners.html">founding partners page</a>; none has joined. Participation is never presented as adoption.</td>
         </tr>
       </tbody>
     </table>
@@ -238,20 +262,21 @@
   <section>
     <h2>What would change this status</h2>
     <ul>
-      <li><code>docker compose up</code> green on a normal host. (CI green — now met three times — and the Trivy gate passing in CI were the other conditions.)</li>
-      <li>The three human gates passed.</li>
-      <li>None of that has happened yet. This stays an early development version, not ready for real use, until the evidence earns otherwise.</li>
+      <li><code>docker compose up</code> succeeding on a normal host.</li>
+      <li>The Trivy exceptions accepted, or the base image fixed.</li>
+      <li>The three outside reviews passed.</li>
     </ul>
-    <p class="fineprint">Sources: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION_DEMO.md">docs/VERIFICATION_DEMO.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EXPLORER.md">docs/EXPLORER.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a>. If any number here disagrees with those files, the files win. The full dashboard document is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DASHBOARD.md">docs/DASHBOARD.md</a>.</p>
-    <p><a href="index.html">&larr; Back to the landing page</a></p>
+    <p>Green CI and the client-coverage gate are already met. None of the remaining steps has happened yet, so this stays an early development version, not ready for real use, until the evidence says otherwise.</p>
+    <p class="fineprint">Sources: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION_DEMO.md">docs/VERIFICATION_DEMO.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EXPLORER.md">docs/EXPLORER.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a>. If a number here disagrees with those files, the files win. The full dashboard document is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/DASHBOARD.md">docs/DASHBOARD.md</a>.</p>
+    <p><a href="index.html">&larr; Back to the home page</a></p>
   </section>
 
 </main>
 
 <footer class="site-foot">
   <div class="wrap">
-    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
-    <p>Snapshot as of 29 November 2026. This page does not update itself; check the sources above and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions page</a> for anything newer.</p>
+    <p>Aletheia ProofOS Commons v22.0.1 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Test and CI figures as of November 29, 2026; capability statuses checked on December 2, 2026. This page does not update itself; check the sources above and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions page</a> for anything newer.</p>
   </div>
 </footer>
 

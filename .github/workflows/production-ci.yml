@@ -78,6 +78,8 @@ jobs:
         run: npm run typecheck
       - name: Security lint
         run: npm run lint:security
+      - name: License lint
+        run: npm run lint:license
       - name: Module-boundary check
         run: npm run lint:boundaries
       - name: Dead-code check
