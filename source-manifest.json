@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c5b9b9630706004be329007f05f12adb",
+  "manifestId": "srcmanifest_c62b82b88739c6b6353fe1c733e8a787",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/build.mjs",
-      "sha256": "aa04830ff86f7558f7195e37bb8c2e45bbb32120ed7fbf54a897a7c90f5b1b9a"
+      "sha256": "7118c2b25bd93c1e66b53f5f8c755abc7e3fb660c931c105f1897e35589137df"
     },
     {
       "path": "scripts/convert-client-coverage-branch.mjs",
@@ -771,7 +771,7 @@
     },
     {
       "path": "tests/e2e/v21-client-coverage.e2e.mjs",
-      "sha256": "1fc45772fb9c0ff0f79400234059de73a1af12572e892ff0b0e90e41bae1ea95"
+      "sha256": "ae471fa0b9975d6c0fd38d02a73dae5b871dbe0ab53dd546b4adc7dfe884062f"
     },
     {
       "path": "tests/e2e/v21-client-matter.e2e.mjs",
@@ -846,16 +846,8 @@
       "sha256": "9de8f63d69b0c12764150e2b9451c027c6a49fabc9491daef462cf1ce6903164"
     },
     {
-      "path": "tests/fixtures/tsa/expired-token.der",
-      "sha256": "3371d0f258afa7e1cc885e47ab719d88695abe724494937963354dd4869053a7"
-    },
-    {
       "path": "tests/fixtures/tsa/expired-token.der.b64",
       "sha256": "2e2d17d2cc9fa190092f16af574f3d9ce917b42e7017d20a215154032f9e5979"
-    },
-    {
-      "path": "tests/fixtures/tsa/expired.tsr",
-      "sha256": "6fa101f16eef9416ce329ce0372aeeea5e87d0f5e72cf070e120de112d302949"
     },
     {
       "path": "tests/fixtures/tsa/expired.tsr.b64",
@@ -866,16 +858,8 @@
       "sha256": "29913dffc0338fc70cd68c999a4d3997087addfae8ae0fae56530d03a003ab76"
     },
     {
-      "path": "tests/fixtures/tsa/noeku-token.der",
-      "sha256": "6b96f6af5bb542cac6ba24cd48054774f90040ddfdecdd3f309d54d5682aa3c9"
-    },
-    {
       "path": "tests/fixtures/tsa/noeku-token.der.b64",
       "sha256": "6560db7968d68279e985a09363b7278b2a1678af5570a0cd5c3a1cbb410ec1c4"
-    },
-    {
-      "path": "tests/fixtures/tsa/noeku.tsr",
-      "sha256": "12ae2d207fd01ff0128c6eacecd7d591fa63d8dd2e0afcde21036cc0512cbf63"
     },
     {
       "path": "tests/fixtures/tsa/noeku.tsr.b64",
@@ -890,16 +874,8 @@
       "sha256": "3bc5628da34788221e94cd6a5c7d0e91b1b2242878ff84fd3cb8450d2993e266"
     },
     {
-      "path": "tests/fixtures/tsa/tampered-content.tsr",
-      "sha256": "9643929edd2eb5581c2679e5baea678d1adb041b3b53f55a35616164dfbdca43"
-    },
-    {
       "path": "tests/fixtures/tsa/tampered-content.tsr.b64",
       "sha256": "b39e346249040a65df17e56778dd0ba66d079fb93f54e6ab51923f3763f1dd1e"
-    },
-    {
-      "path": "tests/fixtures/tsa/tampered-signature.tsr",
-      "sha256": "8637e9a65bcebdf737151313836764a6bc98033f5fee28a2fcea071aa10a5a95"
     },
     {
       "path": "tests/fixtures/tsa/tampered-signature.tsr.b64",
@@ -922,16 +898,8 @@
       "sha256": "d878e76fcc4573bdaa99e32d22daa8f4d98513074d5116ee51ed8954a8eb93a5"
     },
     {
-      "path": "tests/fixtures/tsa/untrusted-token.der",
-      "sha256": "e1b2f57a2e86a21381f2f24abd8679731f90ca41afcdad699d670c4f207116c5"
-    },
-    {
       "path": "tests/fixtures/tsa/untrusted-token.der.b64",
       "sha256": "bc8c567ccae728c6568361b8309553ee00c0cb0550811702a547108df84c0c75"
-    },
-    {
-      "path": "tests/fixtures/tsa/untrusted.tsr",
-      "sha256": "63cc7e6972f3e9c5fa9c502953849ab49b55f77e2dfc4fde03e5694101fd1c94"
     },
     {
       "path": "tests/fixtures/tsa/untrusted.tsr.b64",
@@ -946,48 +914,24 @@
       "sha256": "a48f5c419dea0d4c79affe1e2fe81a82cba715d2a6a3851ae27a5c9b820a20bd"
     },
     {
-      "path": "tests/fixtures/tsa/valid-ecdsa-token.der",
-      "sha256": "91a9fd5590a396c73f96409549d450d0fbf9f9bfd5d18f689b2819d0d68288b7"
-    },
-    {
       "path": "tests/fixtures/tsa/valid-ecdsa-token.der.b64",
       "sha256": "4212afe52eb7b9b6e9d831ca006df9ca26072201699a504392d99b50b5c60b7c"
-    },
-    {
-      "path": "tests/fixtures/tsa/valid-ecdsa.tsr",
-      "sha256": "ff371d646e4c5410345812079778f31a058e4c444456e85af585542ce9ce6fb7"
     },
     {
       "path": "tests/fixtures/tsa/valid-ecdsa.tsr.b64",
       "sha256": "3ee961486f3d29040ea1ce8bd80191e9b93fe9379e795af60c2229b0d2180354"
     },
     {
-      "path": "tests/fixtures/tsa/valid-token.der",
-      "sha256": "d5eb7106bb87068b7634a6bbcadfcde58b87a27324ad10002065579331861bcb"
-    },
-    {
       "path": "tests/fixtures/tsa/valid-token.der.b64",
       "sha256": "950128558fa3dd03b90c7738bfa2238adb45952dafaae230b8cdfeb932298495"
-    },
-    {
-      "path": "tests/fixtures/tsa/valid.tsr",
-      "sha256": "fe32ec49ac6d7a760bd5f99b0afa06cf937868dd2588aaedd850f9f708a03eac"
     },
     {
       "path": "tests/fixtures/tsa/valid.tsr.b64",
       "sha256": "a902128a99c402bca9cc37e1a930dde590837f1fbebdda7f816721edf5802201"
     },
     {
-      "path": "tests/fixtures/tsa/wrong-nonce-token.der",
-      "sha256": "9752d19cf93c2f05ecd29203d59b58677c95dfa4d943d3521950d02960eb3cfd"
-    },
-    {
       "path": "tests/fixtures/tsa/wrong-nonce-token.der.b64",
       "sha256": "0b039ac5f3f7b633154ed301193058ac99ce8fdb9fb5d3dfd800a6be3999bf6d"
-    },
-    {
-      "path": "tests/fixtures/tsa/wrong-nonce.tsr",
-      "sha256": "376536a3c6475b79455fef8e25dcd3c729e6fb89c326ca80755f286e43bde25c"
     },
     {
       "path": "tests/fixtures/tsa/wrong-nonce.tsr.b64",
@@ -1346,6 +1290,10 @@
       "sha256": "5324499dc4be013cc57ca24ab6028633ad75abc1c51f26bfdd7c0c209d380f07"
     },
     {
+      "path": "tests/unit/verify-lab.test.ts",
+      "sha256": "375e34178f4936b6bca44f07059c6f521936bc6042b5540ebe1081b294a91300"
+    },
+    {
       "path": "tests/unit/webauthn-v19.test.ts",
       "sha256": "c724a8504ff433f651262e25927b06e626777b18947187ba8261613d06844c56"
     },
@@ -1395,7 +1343,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "774b34ba3aa5f85621b96c11e23d43059bca193132bf3f57babf70d3abf27e1b"
+      "sha256": "a93cc645d9a3093493d6f6be8cd2802e5eb88f82d51a4429c6b84a34fc01724b"
     },
     {
       "path": "web/src/api.ts",
@@ -1403,7 +1351,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "20f0e8b176e16bff37ed0efc05949f96c0dc16420f4d227ddca6ca88cbd4b184"
+      "sha256": "9ba3b9473763d17a2c0b535b91360df2204ec33a88e6a3a13d218559ffcdaa52"
     },
     {
       "path": "web/src/main.tsx",
@@ -1459,7 +1407,7 @@
     },
     {
       "path": "web/src/pages/Verify.tsx",
-      "sha256": "63950329634b6e741a78ab75b14ae56d45695124c6bf4980e3304668cc91cc21"
+      "sha256": "1db6a4e8ab7599adc28c696062b5453182a5c47c1daf36b6e777f96dc20aba3e"
     },
     {
       "path": "web/src/styles.css",
@@ -1478,8 +1426,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 361,
-  "manifestHash": "sha256:c5b9b9630706004be329007f05f12adbda76fa176be1b0bd3fd964a27f97894f",
-  "supersedesRef": "sha256:3a46734ce1dd1c1afa997eb43f14240476e1efcf1c670577a6e8544bbbd5825c",
-  "createdAt": "2026-12-03T14:44:22.106Z"
+  "fileCount": 348,
+  "manifestHash": "sha256:c62b82b88739c6b6353fe1c733e8a787ccf277d84a9d3ff890543228efd4c634",
+  "supersedesRef": "sha256:c5b9b9630706004be329007f05f12adbda76fa176be1b0bd3fd964a27f97894f",
+  "createdAt": "2026-12-03T20:07:33.597Z"
 }
