@@ -29,7 +29,7 @@
 
 Pilot data is **synthetic only**. No real client, patient, customer or case data may be entered, uploaded or tested with, at any point. **Stop a test that reaches real data and report it within one business day** (see §5).
 
-A note on the advisor: a pilot instance may run the real AI advisor at the institution's election — the SolomonAI Pilot configuration, in which SolomonAI — the real-AI advisor, Anthropic-backed — drafts and recommends. The advisor sends matter facts to a third party (the model provider), so any later real-data use is the institution's written decision, never a default; call costs fall to the institution's key or the hosting account's credits. None of that changes the synthetic-data rule for the pilot itself.
+A note on the advisor: a pilot instance may run the real AI advisor at the institution's election — the Aletheia AI Pilot configuration, in which Aletheia AI — the real-AI advisor, Anthropic-backed — drafts and recommends. The advisor sends matter facts to a third party (the model provider), so any later real-data use is the institution's written decision, never a default; call costs fall to the institution's key or the hosting account's credits. None of that changes the synthetic-data rule for the pilot itself.
 
 ## 5. Reporting channel
 
