@@ -166,6 +166,25 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
                 ))}
               </ul>
             ) : null}
+            {r.trace ? (
+              <details className="trace">
+                <summary>{t("matter.traceTitle")}</summary>
+                <p className="muted small">{t("matter.traceNote")}</p>
+                <ol className="trace-steps">
+                  {r.trace.steps.map((s) => (
+                    <li key={s.stepId}>
+                      <span className="etype">{t(`matter.traceKind.${s.kind}`)}</span> {s.statement}
+                      {s.sourceRefs.length > 0 ? <span className="muted small"> ({s.sourceRefs.join(", ")})</span> : null}
+                      {s.uncertainty ? (
+                        <div className="small">
+                          <strong>{t("matter.traceUncertainty")}</strong> {s.uncertainty}
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
             <footer>
               <span className="muted small">{when(r.createdAt)}</span>
               {r.draftContent && can("actions.create") && open ? (
@@ -524,6 +543,11 @@ function EvidenceTab({ user, matter, reload }: { user: User; matter: MatterView;
 function TimelineTab({ matter }: { matter: MatterView }): React.JSX.Element {
   const { t: tr } = useLang();
   const t = useLoad(() => get<{ events: MatterEvent[]; chain: { valid: boolean; errors: string[] } }>(`/api/matters/${matter.id}/events`), [matter.id]);
+  const cov = useLoad(
+    () =>
+      get<{ coverage: { total: number; withCorrelation: number; correlationIds: string[] } }>(`/api/matters/${matter.id}/correlation-coverage`).catch(() => null),
+    [matter.id],
+  );
   if (t.error) return <LoadError error={t.error} onRetry={t.reload} />;
   if (!t.data) return <p className="muted">{tr("matter.loadingTimeline")}</p>;
   return (
@@ -531,6 +555,14 @@ function TimelineTab({ matter }: { matter: MatterView }): React.JSX.Element {
       <p className={t.data.chain.valid ? "chain-ok" : "chain-bad"}>
         {t.data.chain.valid ? tr("matter.chainIntact", { count: String(t.data.events.length) }) : tr("matter.chainBroken", { error: t.data.chain.errors[0] ?? "" })}
       </p>
+      {cov.data ? (
+        <p className="small muted">
+          {tr("matter.correlationCoverage", { with: String(cov.data.coverage.withCorrelation), total: String(cov.data.coverage.total) })}
+          {cov.data.coverage.correlationIds.length > 0 ? ` ${cov.data.coverage.correlationIds.join(", ")}` : ""}
+        </p>
+      ) : (
+        <p className="small muted">{tr("matter.correlationUnavailable")}</p>
+      )}
       <ol className="timeline">
         {t.data.events.map((e) => (
           <li key={e.eventId}>

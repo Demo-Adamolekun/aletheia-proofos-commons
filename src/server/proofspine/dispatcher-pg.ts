@@ -25,6 +25,8 @@ import type { AppContext } from "../context.js";
 import type { PgTxClient } from "../db/postgres.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { appendEventPg } from "./events-pg.js";
+import { findInheritedScope, withCorrelation, type CorrelationScope } from "../correlation.js";
+import { matterScope } from "../events.js";
 import { buildSnapshotPg, getContentPg, setTenantContextPg } from "./snapshot-pg.js";
 import { persistEvaluationPg, issueReceiptPg } from "./records-pg.js";
 import type { PgGateDeps } from "./execution-pg.js";
@@ -487,7 +489,32 @@ export async function runPgOutbox(
     // held, so there is nothing to release. The claim transaction keeps
     // its SERIALIZABLE isolation: it is load-bearing.
     try {
-      await processPgOutbox(app, deps, claimed, hooks);
+      // RFC-066: inherit the correlation identifier of the record this
+      // background step acts on (the execution's action), as the SQLite
+      // dispatcher does. Pre-adoption records inherit nothing.
+      const inherited = await deps.pg.transaction(async (client) => {
+        const exe = (
+          await client.query<{ matter_id: string; action_id: string }>("SELECT matter_id, action_id FROM executions WHERE id = $1", [claimed.execution_id])
+        ).rows[0];
+        if (!exe) return null;
+        const rows = (
+          await client.query<{ payload_json: string; event_id: string }>(
+            "SELECT payload_json, event_id FROM events WHERE scope = $1 ORDER BY seq DESC LIMIT 500",
+            [matterScope(exe.matter_id)],
+          )
+        ).rows;
+        const parsed: { payload: Record<string, unknown>; eventId: string }[] = [];
+        for (const row of rows) {
+          try {
+            parsed.push({ payload: JSON.parse(row.payload_json) as Record<string, unknown>, eventId: row.event_id });
+          } catch {
+            continue;
+          }
+        }
+        return findInheritedScope(parsed, exe.action_id, ["actionId"]) ?? findInheritedScope(parsed, claimed.execution_id, ["executionId"]);
+      });
+      if (inherited) await withCorrelation(inherited as CorrelationScope, () => processPgOutbox(app, deps, claimed, hooks));
+      else await processPgOutbox(app, deps, claimed, hooks);
     } catch (error) {
       const failedAt = (deps.now ?? (() => new Date()))().toISOString();
       const message = error instanceof Error ? error.message : String(error);

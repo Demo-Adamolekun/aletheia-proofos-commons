@@ -27,7 +27,8 @@
 //   * the manifest is re-signed by a FRESH synthetic release key (created
 //     in a temporary keystore by this script; its private half never
 //     leaves the temp dir and is never committed), with the payload
-//     identical except for the added revocationListHash. Signing times
+//     identical except for the added revocationListHash and, since
+//     RFC-063, the sourceManifestHash citation of the producing tree. Signing times
 //     reuse the original export's generatedAt so the package's internal
 //     timeline is unchanged;
 //   * the transparency log is a fresh one-leaf log whose tree head is
@@ -76,6 +77,7 @@ const { verifyCmsTimestampToken } = await import("../dist/src/server/crypto/tsa.
 const { revocationListDigest } = await import("../dist/src/server/crypto/revocation.js");
 const { TransparencyLog } = await import("../dist/src/server/proofspine/transparency-log.js");
 const { upgradeToV2 } = await import("../dist/src/server/proofspine/export-v2.js");
+const { currentSourceManifestHash } = await import("../dist/src/server/source-manifest.js");
 
 function fail(message) {
   process.stderr.write(`reexport-flagship-sample: ${message}\n`);
@@ -119,6 +121,11 @@ try {
     transparencyLog: log,
     tsaClient: null,
     revocationList: flagship.revocationList,
+    // RFC-063: the v1 input predates the Source Manifest, so its manifest
+    // carries no citation; the re-export is produced by THIS tree, so it
+    // cites this tree's committed manifest (regenerate the manifest after
+    // re-exporting — the fixture files are themselves in manifest scope).
+    sourceManifestHash: currentSourceManifestHash(),
     systemEvents: flagship.systemChain?.events ?? null,
     systemAttestations: flagship.systemChain?.attestations ?? null,
     migrationCheckpoint: flagship.migrationCheckpoint ?? null,

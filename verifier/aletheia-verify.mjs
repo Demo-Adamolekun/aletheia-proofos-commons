@@ -18,6 +18,8 @@
 //   consistency only and the verifier warns that the root is unpinned.
 //   --revocation-list <file> supplies a current external revocation list; it is UNIONED with
 //   the embedded list (v22, D1) — it never replaces it, so a stale list cannot downgrade.
+//   --source-manifest <file> supplies the Source Manifest (RFC-063) the package cites;
+//   its hash is recomputed from its file list and must equal the citation.
 // Exit status: 0 valid, 1 invalid, 2 usage or I/O error.
 
 import { readFileSync } from "node:fs";
@@ -44,6 +46,7 @@ let tsaRootFingerprint = null;
 let revocationListPath = null;
 let rootFingerprint = null;
 let keysetPath = null;
+let sourceManifestPath = null;
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--trusted-keys") trustedKeysPath = args[++i] ?? usage("--trusted-keys needs a file");
@@ -51,6 +54,7 @@ for (let i = 0; i < args.length; i += 1) {
   else if (a === "--fingerprint") fingerprints.push(args[++i] ?? usage("--fingerprint needs a value"));
   else if (a === "--root-fingerprint") rootFingerprint = args[++i] ?? usage("--root-fingerprint needs a hex value");
   else if (a === "--keyset") keysetPath = args[++i] ?? usage("--keyset needs a file");
+  else if (a === "--source-manifest") sourceManifestPath = args[++i] ?? usage("--source-manifest needs a file");
   else if (a === "--tsa-root-fingerprint") tsaRootFingerprint = args[++i] ?? usage("--tsa-root-fingerprint needs a hex value");
   else if (a === "--json") json = true;
   else if (a === "--fail-closed") failClosed = true;
@@ -67,11 +71,13 @@ let packageBytes;
 let trustedKeys;
 let revocationList;
 let keysetStatement;
+let sourceManifest;
 try {
   packageBytes = readFileSync(packagePath);
   if (trustedKeysPath) trustedKeys = parseEvidenceJson(decodeEvidenceBytes(readFileSync(trustedKeysPath)));
   if (revocationListPath) revocationList = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revocationListPath)));
   if (keysetPath) keysetStatement = parseEvidenceJson(decodeEvidenceBytes(readFileSync(keysetPath)));
+  if (sourceManifestPath) sourceManifest = parseEvidenceJson(decodeEvidenceBytes(readFileSync(sourceManifestPath)));
 } catch (e) {
   usage(e instanceof Error ? e.message : String(e));
 }
@@ -89,7 +95,7 @@ try {
   process.exit(1);
 }
 
-const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, failClosed, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}) });
+const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, failClosed, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(sourceManifest ? { sourceManifest } : {}) });
 
 if (json) {
   process.stdout.write(`${JSON.stringify({ ...report, limits: RESULT_LIMITS }, null, 2)}\n`);

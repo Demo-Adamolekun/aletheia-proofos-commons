@@ -15,14 +15,7 @@ Usage:
     python3 aletheia_verify.py PACKAGE.json --fingerprint SHA256_HEX_OF_PUBLIC_KEY
     python3 aletheia_verify.py PACKAGE.json --allow-embedded-keys      # consistency only, NOT authenticity
     python3 aletheia_verify.py PACKAGE.json --trusted-keys TRUSTED_KEYS.json --tsa-root-fingerprint SHA256_HEX_OF_TSA_ROOT_CERT
-    python3 aletheia_verify.py PACKAGE.json --trusted-keys TRUSTED_KEYS.json --fail-closed
     python3 aletheia_verify.py --self-test
-
---fail-closed treats every warning as a failure (exit 1 / valid=false): warnings are the trust
-gaps the default mode tolerates for legacy packages — an unbound or missing revocation list, an
-unpinned or self-asserted timestamp authority, a missing transparency log entry or system chain,
-trust taken from the package itself. The synthetic-data notice is a content classification, not
-a verification gap, and stays a warning in both modes.
 
 Exit status: 0 valid, 1 invalid, 2 usage or I/O error.
 
@@ -1832,11 +1825,167 @@ def parse_evidence_json(text):
     return value
 
 
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, fail_closed=False):
+SOURCE_MANIFEST_HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _source_manifest_core(doc):
+    files = [
+        {"path": str(f.get("path", "")), "sha256": str(f.get("sha256", ""))}
+        for f in (doc.get("files") or []) if isinstance(f, dict)
+    ]
+    files.sort(key=lambda f: f["path"])
+    return {
+        "type": "source_manifest",
+        "version": doc.get("version") if isinstance(doc.get("version"), str) else "",
+        "scope": doc.get("scope"),
+        "files": files,
+    }
+
+
+def _source_manifest_hash(doc):
+    return "sha256:" + hashlib.sha256(canonicalize(_source_manifest_core(doc)).encode("utf-8")).hexdigest()
+
+
+def _source_manifest_problems(doc):
+    problems = []
+    if not isinstance(doc, dict):
+        return ["manifest is not an object"]
+    if doc.get("type") != "source_manifest":
+        problems.append("type is not source_manifest")
+    if not isinstance(doc.get("version"), str) or not doc.get("version"):
+        problems.append("version is missing")
+    scope = doc.get("scope")
+    if not isinstance(scope, dict) or not isinstance(scope.get("include"), list) or not scope.get("include"):
+        problems.append("scope.include is missing or empty (the declared scope is part of the record)")
+    files = doc.get("files")
+    if not isinstance(files, list) or not files:
+        problems.append("files is missing or empty")
+        return problems
+    seen = set()
+    prev = None
+    for f in files:
+        path = f.get("path") if isinstance(f, dict) else None
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in path:
+            problems.append("file entry has an invalid path: %s" % (path,))
+            continue
+        if not isinstance(f.get("sha256"), str) or not _SHA256_HEX_RE.match(f["sha256"]):
+            problems.append("file %s has a malformed sha256" % path)
+        if path in seen:
+            problems.append("duplicate file entry: %s" % path)
+        seen.add(path)
+        if prev is not None and path < prev:
+            problems.append("files are not sorted by path (at %s)" % path)
+        prev = path
+    if doc.get("fileCount") != len(files):
+        problems.append("fileCount %s does not equal the file list length %d" % (doc.get("fileCount"), len(files)))
+    if not isinstance(doc.get("manifestHash"), str) or not SOURCE_MANIFEST_HASH_RE.match(doc.get("manifestHash") or ""):
+        problems.append("manifestHash is missing or malformed")
+    if not isinstance(doc.get("manifestId"), str) or not doc.get("manifestId"):
+        problems.append("manifestId is missing")
+    return problems
+
+
+READINESS_CHECK_IDS = ["restore_drill", "failover_drill", "anchoring_heartbeat", "key_service", "tsa_pair", "observability", "revocation_currency"]
+READINESS_DEFINITION = "ready means ready to request Proof Spine evaluation — and nothing more"
+
+
+def _readiness_derive(checks, at_iso):
+    from datetime import datetime, timezone
+
+    def _parse(s):
+        return datetime.fromisoformat(s.replace("Z", "+00:00")) if isinstance(s, str) else None
+
+    at = _parse(at_iso)
+    if at is None or not isinstance(checks, list) or len(checks) != len(READINESS_CHECK_IDS):
+        return "not_ready"
+    for c in checks:
+        if not isinstance(c, dict) or c.get("result") != "pass":
+            return "not_ready"
+        ref = c.get("evidenceRef")
+        if not isinstance(ref, str) or not ref:
+            return "not_ready"
+        checked = _parse(c.get("checkedAt"))
+        max_age = c.get("maxAgeSeconds")
+        if checked is None or not isinstance(max_age, (int, float)):
+            return "not_ready"
+        age = (at - checked).total_seconds()
+        if age < 0 or age > max_age:
+            return "not_ready"
+    return "ready"
+
+
+def verify_readiness_record(envelope, trusted_keys=None, at_time=None):
+    """RFC-065: independently verify one Operational Readiness Record
+    envelope — signature, record hash, the closed state vocabulary (the
+    ceiling definition carried verbatim, no score-like fields), and the
+    derived state at computation time and at `at_time`."""
+    checks = []
+
+    def add(cid, status, detail):
+        checks.append({"id": cid, "status": status, "detail": detail})
+
+    try:
+        keys, _key_problems = load_trusted_keys(trusted_keys) if trusted_keys is not None else ({}, [])
+        ok, reason = verify_envelope(envelope, keys)
+        if ok:
+            add("readiness.signature", "pass", "envelope signature verifies under a trusted key")
+        else:
+            add("readiness.signature", "error", f"envelope signature does not verify: {reason}")
+        p = envelope.get("payload") if isinstance(envelope, dict) else None
+        if not isinstance(p, dict):
+            add("readiness.format", "error", "envelope has no payload object")
+            return {"valid": False, "checks": checks, "derivedState": "not_ready", "currentState": "not_ready"}
+        if p.get("schema") != "aletheia.operational-readiness/v1":
+            add("readiness.format", "error", "schema is not the readiness schema")
+        if p.get("stateDefinition") != READINESS_DEFINITION:
+            add("readiness.vocabulary", "error", "stateDefinition does not carry the ceiling definition verbatim")
+        if p.get("state") not in ("not_ready", "ready"):
+            add("readiness.vocabulary", "error", f"state {p.get('state')!r} is outside the closed vocabulary")
+        for key in p.keys():
+            if re.search(r"score|percent|grade|index", key, re.IGNORECASE):
+                add("readiness.vocabulary", "error", f"field {key} is a score-like field; readiness has no scores")
+        seen = set()
+        for c in p.get("checks") or []:
+            if not isinstance(c, dict):
+                continue
+            if c.get("checkId") not in READINESS_CHECK_IDS:
+                add("readiness.checks", "error", f"unknown checkId {c.get('checkId')!r}")
+            if c.get("checkId") in seen:
+                add("readiness.checks", "error", f"duplicate check {c.get('checkId')!r}")
+            seen.add(c.get("checkId"))
+            if c.get("result") not in ("pass", "fail"):
+                add("readiness.checks", "error", f"check {c.get('checkId')!r} result is not binary")
+        for cid in READINESS_CHECK_IDS:
+            if cid not in seen:
+                add("readiness.checks", "error", f"check {cid} is missing")
+        core = {k: v for k, v in p.items() if k != "recordHash"}
+        if "sha256:" + hash_of(core) != p.get("recordHash"):
+            add("readiness.hash", "error", "recordHash does not recompute from the record's contents")
+        else:
+            add("readiness.hash", "pass", "recordHash recomputes from the record's contents")
+        at_computation = _readiness_derive(p.get("checks"), p.get("computedAt"))
+        if at_computation != p.get("state"):
+            add("readiness.state", "error", f"stated state {p.get('state')!r} does not equal the state derived at computation time ({at_computation})")
+        else:
+            add("readiness.state", "pass", f"stated state equals the derived state at computation time ({at_computation})")
+        from datetime import datetime, timezone
+
+        current_at = at_time or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        current = _readiness_derive(p.get("checks"), current_at)
+        add("readiness.current", "pass", f"state derived at {current_at}: {current}")
+        valid = all(c["status"] != "error" for c in checks)
+        return {"valid": valid, "checks": checks, "derivedState": at_computation, "currentState": current}
+    except Exception as e:  # noqa: BLE001
+        add("readiness.exception", "error", f"verification could not complete: {e}")
+        return {"valid": False, "checks": checks, "derivedState": "not_ready", "currentState": "not_ready"}
+
+
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, source_manifest=None, fail_closed=False):
     r = Report()
     summary = {}
     try:
-        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint)
+        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, source_manifest)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
     # Fail-closed mode (v23, Plan-to-10 task 17): every warning is a trust
@@ -1875,7 +2024,7 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             "warningClaims": claim_ids(lambda c: c["severity"] == "warning")}
 
 
-def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
+def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, source_manifest=None):
     is_v2 = pkg.get("format") == PACKAGE_FORMAT_V2
     allowed_members = PACKAGE_MEMBERS_V2 if is_v2 else PACKAGE_MEMBERS
     if not isinstance(pkg, dict) or pkg.get("format") not in (PACKAGE_FORMAT, PACKAGE_FORMAT_V2) or not isinstance(pkg.get("manifest"), dict) \
@@ -2066,6 +2215,92 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 same = item.get("matterId") == matter_id
             if not same:
                 r.error("matter.binding", "%s/%s belongs to a different matter" % (c, item_id(c, item)))
+
+    # Source-manifest citation (RFC-063): presence and well-formedness;
+    # with the manifest supplied, its hash is recomputed from its own file
+    # list — never trusted — and must equal the citation. No citation:
+    # pre-adoption, reported as unchecked, never as passed.
+    cited_source = manifest.get("sourceManifestHash")
+    if cited_source is None:
+        r.warn("source-manifest", "manifest does not cite a source manifest (package predates RFC-063 adoption) — code binding unchecked")
+    elif not isinstance(cited_source, str) or not SOURCE_MANIFEST_HASH_RE.match(cited_source):
+        r.error("source-manifest", "manifest sourceManifestHash is malformed")
+    elif source_manifest is None:
+        r.ok("source-manifest", "cites source manifest %s; the manifest itself was not supplied, so only the citation's form is checked" % cited_source)
+    else:
+        supplied_problems = _source_manifest_problems(source_manifest)
+        if supplied_problems:
+            r.error("source-manifest", "supplied source manifest is malformed: %s" % supplied_problems[0])
+        else:
+            recomputed = _source_manifest_hash(source_manifest)
+            if recomputed != source_manifest.get("manifestHash"):
+                r.error("source-manifest", "supplied source manifest's stated hash does not recompute from its file list")
+            elif recomputed == cited_source:
+                r.ok("source-manifest", "source manifest %s supplied; its hash recomputes from its %s file hashes" % (cited_source, source_manifest.get("fileCount")))
+            elif source_manifest.get("supersedesRef") == cited_source:
+                r.warn("source-manifest", "package cites source manifest %s, which the supplied manifest %s supersedes" % (cited_source, recomputed))
+            else:
+                r.error("source-manifest", "supplied source manifest (%s) is not the source manifest this package cites (%s)" % (recomputed, cited_source))
+
+    # Deliberation-trace recomputation (RFC-064): the trace hash
+    # recomputes from the trace itself; recomputation only — the verifier
+    # does not judge the reasoning. Neither trace nor hash: pre-adoption,
+    # or a human-authored entry (exempt, and its record says so).
+    trace_checked = 0
+    trace_missing = 0
+    trace_errors = 0
+    for rec in records["recommendations"]:
+        has_trace = isinstance(rec, dict) and rec.get("trace") is not None
+        has_hash = isinstance(rec, dict) and isinstance(rec.get("traceHash"), str)
+        if has_trace != has_hash:
+            r.error("trace", "recommendation %s carries %s" % ((rec.get("id") if isinstance(rec, dict) else "?"), "a trace without its hash" if has_trace else "a trace hash without its trace"))
+            trace_errors += 1
+            continue
+        if not has_trace:
+            if not (isinstance(rec, dict) and (rec.get("source") or {}).get("kind") == "human"):
+                trace_missing += 1
+            continue
+        core = {k: v for k, v in rec["trace"].items() if k != "traceHash"}
+        recomputed = "sha256:" + hashlib.sha256(canonicalize(core).encode("utf-8")).hexdigest()
+        if recomputed != rec.get("traceHash") or recomputed != rec["trace"].get("traceHash"):
+            r.error("trace", "recommendation %s: deliberation trace does not recompute to its carried hash (presented reasoning altered after the fact)" % rec.get("id"))
+            trace_errors += 1
+        else:
+            trace_checked += 1
+    if trace_errors == 0 and trace_checked > 0:
+        r.ok("trace", "%d deliberation trace(s) recompute to the hash their recommendations carry" % trace_checked)
+    if trace_missing > 0:
+        r.warn("trace", "%d advisor recommendation(s) carry no deliberation trace (predates RFC-064 adoption) — presented reasoning unchecked for those" % trace_missing)
+    # Correlation enumeration (RFC-066): the manifest lists every
+    # correlation identifier its contents span; every identifier carried by
+    # an included event must be listed. A manifest with no list predates
+    # correlation adoption: reported as unchecked, never as passed.
+    import re as _re
+    if "correlationIds" not in manifest:
+        r.warn("correlation", "manifest does not list correlation identifiers (package predates RFC-066 adoption) — correlation coverage unchecked")
+    elif not isinstance(manifest.get("correlationIds"), list) or any(
+        not isinstance(x, str) or not _re.match(r"^corr_[A-Za-z0-9_-]{8,}$", x) for x in manifest["correlationIds"]
+    ):
+        r.error("correlation", "manifest correlationIds is malformed")
+    else:
+        listed_ids = set(manifest["correlationIds"])
+        carried = set()
+        def _collect(ev):
+            c = (ev.get("payload") or {}).get("correlation")
+            if isinstance(c, dict) and isinstance(c.get("correlationId"), str):
+                carried.add(c["correlationId"])
+        for item in records["events"]:
+            _collect(item)
+        if is_v2 and isinstance(pkg.get("systemChain"), dict) and isinstance(pkg["systemChain"].get("events"), list):
+            for item in pkg["systemChain"]["events"]:
+                _collect(item)
+        missing = 0
+        for cid in carried:
+            if cid not in listed_ids:
+                r.error("correlation", "an included event carries correlation identifier %s, which the manifest does not list" % cid)
+                missing += 1
+        if missing == 0:
+            r.ok("correlation", "%d correlation identifier(s) listed; every included event's identifier is among them (%d carried by included events)" % (len(listed_ids), len(carried)))
 
     listed = manifest.get("contentHashes") or []
     contents = pkg["contents"]
@@ -2703,7 +2938,7 @@ def self_test() -> bool:
 def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
-    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, fail_closed = None, None, [], False, False, True, None, None, None, None, False
+    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, source_manifest_path, fail_closed = None, None, [], False, False, True, None, None, None, None, None, False
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -2719,6 +2954,8 @@ def main(argv) -> int:
             root_fp = argv[i + 1]; i += 1
         elif a == "--keyset" and i + 1 < len(argv):
             keyset_path = argv[i + 1]; i += 1
+        elif a == "--source-manifest" and i + 1 < len(argv):
+            source_manifest_path = argv[i + 1]; i += 1
         elif a == "--tsa-root-fingerprint" and i + 1 < len(argv):
             tsa_root_fp = argv[i + 1]; i += 1
         elif a == "--json":
@@ -2752,6 +2989,10 @@ def main(argv) -> int:
                 trusted = parse_evidence_json(decode_evidence_bytes(f.read()))
         revocation_list = None
         keyset_statement = None
+        source_manifest = None
+        if source_manifest_path:
+            with open(source_manifest_path, "rb") as f:
+                source_manifest = parse_evidence_json(decode_evidence_bytes(f.read()))
         if keyset_path:
             with open(keyset_path, "rb") as f:
                 keyset_statement = parse_evidence_json(decode_evidence_bytes(f.read()))
@@ -2772,7 +3013,7 @@ def main(argv) -> int:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, fail_closed=fail_closed)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, source_manifest=source_manifest, fail_closed=fail_closed)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:

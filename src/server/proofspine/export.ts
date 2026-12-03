@@ -10,6 +10,7 @@ import { canonicalize } from "../../../core/canonical.js";
 import { PACKAGE_NOTICES } from "../../../core/verify-core.js";
 import type { AppContext } from "../context.js";
 import { appendEventAsync, chainHeadAsync, listEventsAsync, matterScope, type ChainEvent } from "../events.js";
+import { eventCorrelation } from "../correlation.js";
 import { sha256Hex } from "../crypto/hash.js";
 import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
 import type { TrustedKeySet } from "../crypto/keystore.js";
@@ -17,6 +18,7 @@ import { newId } from "../util.js";
 import { getMatterRowAsync, matterView } from "../domain/matters.js";
 import { getContentAsync } from "../domain/contents.js";
 import { getPolicyVersionAsync, type PolicyVersionRecord } from "../domain/policies.js";
+import { currentSourceManifestHash } from "../source-manifest.js";
 
 export const PACKAGE_FORMAT = "aletheia.evidence-package/v1";
 
@@ -33,6 +35,15 @@ export interface VerificationManifest {
   chainHead: { scope: string; seq: number; eventHash: string | null };
   entries: { collection: string; id: string; sha256: string }[];
   contentHashes: string[];
+  /**
+   * RFC-063: the hash of the Source Manifest of the tree that built the
+   * running code, cited the way the chain head is cited. Absent when the
+   * build carries no committed manifest — a deployment finding the
+   * verifiers report as "unchecked", never as passed or failed.
+   */
+  sourceManifestHash?: string;
+  /** RFC-066: every correlation identifier the package's contents span. */
+  correlationIds: string[];
 }
 
 export interface EvidencePackage {
@@ -142,6 +153,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
     }
     const now = app.clock.now().toISOString();
     const view = matterView(matter);
+    const correlationIds = [...new Set(events.map((e) => eventCorrelation(e)?.correlationId).filter((x): x is string => typeof x === "string"))].sort();
     const manifest: VerificationManifest = {
       schema: "aletheia.verification-manifest/v1",
       manifestId: newId("man"),
@@ -155,6 +167,8 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
       chainHead: { scope, seq: head.seq, eventHash: head.eventHash },
       entries,
       contentHashes: Object.keys(contents).sort(),
+      ...(currentSourceManifestHash() ? { sourceManifestHash: currentSourceManifestHash()! } : {}),
+      correlationIds,
     };
     const signed = await signPayloadForPurposeAsync(app.releaseSigner, manifest, now, "release");
     const hash = envelopeHash(signed);
