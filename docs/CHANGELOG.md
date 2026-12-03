@@ -14,11 +14,11 @@ agent's to record.
 
 ## Unreleased — v23 pilot provisioning (2026-12-02)
 
-- **Pilot provisioning + SolomonAI advisor option (ADR 040).** New
+- **Pilot provisioning + Aletheia AI advisor option (ADR 040).** New
   `aletheia pilot-provision <institution> [--advisor template|solomonai]`:
   per-institution database/keys/key service named in the provisioning
   record, four named invite-only accounts, reviewer MFA recorded, the
-  three synthetic demo matters, no shared passwords. The SolomonAI
+  three synthetic demo matters, no shared passwords. The Aletheia AI
   (Anthropic-backed) option resolves its key source before anything is
   provisioned — the institution's `ANTHROPIC_API_KEY`, or the Replit AI
   Integrations variables on Replit-hosted instances — and fails closed

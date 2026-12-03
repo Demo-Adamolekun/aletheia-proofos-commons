@@ -1564,7 +1564,7 @@ no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
 covers 4096-byte and ~8 KB signs against a real token (both failed
 before this change with the C_SignUpdate error above).
 
-## ADR 040: Pilot provisioning with the SolomonAI (Anthropic-backed) advisor option (2026-12-02)
+## ADR 040: Pilot provisioning with the Aletheia AI (Anthropic-backed) advisor option (2026-12-02)
 
 Directed by the OWNER on 2026-12-02: the pilot provisioner designed in
 Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
@@ -1578,11 +1578,11 @@ first user) runs with the real advisor.
   in the record, the same three synthetic matters as the public demo, no
   shared passwords anywhere.
 - Advisor selection: template is the default. The option presented to
-  the user as "SolomonAI (Anthropic-backed)" maps to the internal
+  the user as "Aletheia AI (Anthropic-backed)" maps to the internal
   configuration `ALETHEIA_ADVISOR=anthropic`; the adapter id and the
   AdvisorSource kind stay "anthropic" — neither is renamed — and
   provenance keeps showing the actual provider and model. An instance
-  provisioned with that advisor is designated the "SolomonAI Pilot"
+  provisioned with that advisor is designated the "Aletheia AI Pilot"
   configuration in its provisioning record.
 - The key source is resolved BEFORE anything is provisioned: the
   institution's own `ANTHROPIC_API_KEY`, or, for Replit-hosted

@@ -1,4 +1,4 @@
-// SolomonAI advisory layer.
+// Aletheia AI advisory layer.
 //
 // An advisor produces a *recommendation*: text for a human to read and, optionally, a draft action
 // a caseworker may adopt. An advisor cannot create an action, approve anything, or influence the
