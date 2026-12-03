@@ -17,6 +17,7 @@ import { SpecsPage } from "./pages/Specs";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
 import { SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
+import { GraphPage } from "./pages/Graph";
 
 function useHashRoute(): { path: string; query: URLSearchParams } {
   const read = (): { path: string; query: URLSearchParams } => {
@@ -241,6 +242,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
     ["/specs", t("nav.specs"), true],
     ["/security", t("nav.security"), true],
     ["/audit", t("nav.audit"), can("audit.read") || can("jobs.read")],
+    ["/graph", t("nav.graph"), can("graph.read")],
     ["/admin", t("nav.admin"), can("users.manage") || can("policies.manage") || can("keys.read")],
   ];
   return (
@@ -407,6 +409,7 @@ export function App(): React.JSX.Element {
   else if (parts[0] === "admin") page = <AdminPage user={user} />;
   else if (parts[0] === "policy") page = <PolicyPage />;
   else if (parts[0] === "specs") page = <SpecsPage />;
+  else if (parts[0] === "graph") page = <GraphPage user={user} />;
   else if (parts[0] === "account") page = <ChangePassword user={user} forced={false} onChanged={passwordChanged} onSignOut={signOut} />;
   else page = <MattersPage user={user} meta={meta} />;
 
