@@ -15,7 +15,7 @@ agent's to record.
 ## Unreleased — v23 pilot provisioning (2026-12-02)
 
 - **Pilot provisioning + Aletheia AI advisor option (ADR 040).** New
-  `aletheia pilot-provision <institution> [--advisor template|solomonai]`:
+  `aletheia pilot-provision <institution> [--advisor template|aletheia-ai]`:
   per-institution database/keys/key service named in the provisioning
   record, four named invite-only accounts, reviewer MFA recorded, the
   three synthetic demo matters, no shared passwords. The Aletheia AI
