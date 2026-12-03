@@ -33,7 +33,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync, sign as cryptoSign } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { PASSWORD, preparedNotice, startTestEnv, type Client, type TestEnv, testDb } from "../helpers/harness.js";
+import { PASSWORD, preparedNotice, startTestEnv, type Client, type TestEnv } from "../helpers/harness.js";
 
 // The three tests converted below execute protected actions, so they run in
 // Postgres mode: the release gate is PG-only and returns 503 without it.
@@ -241,7 +241,7 @@ async function oidcCallback(env: TestEnv, mock: MockOidc) {
   const start = await env.client().get("/api/auth/oidc/start");
   assert.equal(start.status, 200, start.text);
   const state = String(start.body.state);
-  const nonce = testDb(env.app.context).get<{ nonce: string }>("SELECT nonce FROM oidc_states WHERE state = ?", state)?.nonce;
+  const nonce = env.app.context.db.get<{ nonce: string }>("SELECT nonce FROM oidc_states WHERE state = ?", state)?.nonce;
   assert.ok(nonce, "server stored the login nonce");
   mock.nonce = nonce;
   return env.client().get(`/api/auth/oidc/callback?code=mock-code&state=${encodeURIComponent(state)}`);
@@ -259,7 +259,7 @@ describe("adversarial: role checks", () => {
       const matterId = String(matter.body.matter.id);
       const cases: [keyof TestEnv["users"], string, string, unknown][] = [
         ["caseworker", "GET", "/api/admin/users", undefined],
-        ["caseworker", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["reviewer"] }],
+        ["caseworker", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["reviewer"], password: PASSWORD }],
         ["caseworker", "GET", "/api/admin/pending-changes", undefined],
         ["caseworker", "POST", "/api/admin/keys/rotate", {}],
         ["caseworker", "POST", "/api/admin/policies/release-policy/versions", { definition: {} }],
@@ -268,9 +268,9 @@ describe("adversarial: role checks", () => {
         ["caseworker", "POST", `/api/matters/${matterId}/acl/grant`, { userId: env.users.reviewer1.id }],
         ["caseworker", "GET", "/api/audit/security-log", undefined],
         ["caseworker", "GET", "/api/metrics", undefined],
-        ["reviewer1", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["reviewer"] }],
+        ["reviewer1", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["reviewer"], password: PASSWORD }],
         ["reviewer1", "GET", "/api/admin/keys", undefined],
-        ["auditor", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["reviewer"] }],
+        ["auditor", "POST", "/api/admin/users", { email: "x@test.invalid", displayName: "x", roles: ["reviewer"], password: PASSWORD }],
         ["auditor", "POST", "/api/matters", { title: "t", category: "other", clientName: "c", description: "d" }],
         ["auditor", "POST", `/api/matters/${matterId}/finalize`, { closingNote: "done" }],
       ];
@@ -376,7 +376,7 @@ describe("adversarial: two-person rule and self-approval", () => {
     const env = await startTestEnv();
     try {
       const admin = await env.as("admin");
-      const req = await admin.post("/api/admin/users", { email: "late2@test.invalid", displayName: "Late Two", roles: ["reviewer"] });
+      const req = await admin.post("/api/admin/users", { email: "late2@test.invalid", displayName: "Late Two", roles: ["reviewer"], password: PASSWORD });
       assert.equal(req.status, 202, req.text);
       const pendingId = String(req.body.pendingChange.id);
       const admin2 = await env.as("admin2");
@@ -479,7 +479,7 @@ describe("adversarial: session and CSRF", () => {
       const cw = await env.as("caseworker");
       assert.equal((await cw.get(`/api/actions/${actionId}/execute`)).status, 405);
       assert.equal((await cw.get(`/api/actions/${actionId}/cancel`)).status, 405);
-      assert.equal(testDb(env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM executions")?.n, 0);
+      assert.equal(env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM executions")?.n, 0);
       assert.equal((await cw.get(`/api/actions/${actionId}`)).body.action.status, "submitted");
     } finally {
       await env.close();
@@ -574,9 +574,8 @@ describe("adversarial: TOTP", () => {
       session.csrf = loginRes.body.csrfToken;
       env.clock.advanceSeconds(6 * 60);
       const stepCode = totpCode(secret, env.clock.now().getTime());
-      // F10: step-up requires password AND code; the replayed code is refused.
-      assert.equal((await session.post("/api/auth/step-up", { password: PASSWORD, totpCode: stepCode })).status, 200);
-      const replay = await session.post("/api/auth/step-up", { password: PASSWORD, totpCode: stepCode });
+      assert.equal((await session.post("/api/auth/step-up", { totpCode: stepCode })).status, 200);
+      const replay = await session.post("/api/auth/step-up", { totpCode: stepCode });
       assert.equal(replay.status, 401, replay.text);
       assert.equal(replay.body.error.code, "TOTP_REUSED");
     } finally {
@@ -607,8 +606,8 @@ describe("adversarial: TOTP", () => {
       // There is no userId parameter: setup always targets the caller.
       const setup = await c.post("/api/auth/totp/setup", { userId: env.users.reviewer2.id });
       assert.equal(setup.status, 200, setup.text);
-      assert.equal(testDb(env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM user_totp WHERE user_id = ?", env.users.reviewer2.id)?.n, 0, "no TOTP row for the other user");
-      assert.equal(testDb(env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM user_totp WHERE user_id = ?", env.users.reviewer3.id)?.n, 1);
+      assert.equal(env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM user_totp WHERE user_id = ?", env.users.reviewer2.id)?.n, 0, "no TOTP row for the other user");
+      assert.equal(env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM user_totp WHERE user_id = ?", env.users.reviewer3.id)?.n, 1);
       const secret = String(setup.body.secret);
       assert.equal((await c.post("/api/auth/totp/verify", { code: totpCode(secret, env.clock.now().getTime()) })).status, 200);
       assert.equal((await c.post("/api/auth/totp/disable", { code: "000000" })).status, 401);
@@ -618,11 +617,7 @@ describe("adversarial: TOTP", () => {
       assert.equal(stale.status, 403, stale.text);
       assert.equal(stale.body.error.code, "STEP_UP_REQUIRED");
       assert.deepEqual((await c.get("/api/auth/totp/status")).body, { enrolled: true, enabled: true }, "stale disable took no effect");
-      // F10: step-up requires password AND code (never less than sign-in);
-      // the step-up consumes this step's code, so disable uses the next.
-      assert.equal((await c.post("/api/auth/step-up", { password: PASSWORD })).status, 400, "password alone is not enough with TOTP enrolled");
-      assert.equal((await c.post("/api/auth/step-up", { password: PASSWORD, totpCode: totpCode(secret, env.clock.now().getTime()) })).status, 200);
-      env.clock.advanceSeconds(31);
+      assert.equal((await c.post("/api/auth/step-up", { password: PASSWORD })).status, 200);
       assert.equal((await c.post("/api/auth/totp/disable", { code: totpCode(secret, env.clock.now().getTime()) })).status, 200);
       assert.deepEqual((await c.get("/api/auth/totp/status")).body, { enrolled: false, enabled: false });
     } finally {
@@ -811,7 +806,7 @@ describe("adversarial: OIDC", () => {
       assert.equal(cb.status, 400, cb.text);
       assert.equal(cb.body.error.code, "OIDC_EMAIL_UNVERIFIED");
       assert.ok(!cb.headers.get("set-cookie"), "no session was issued");
-      assert.equal(testDb(env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM oidc_accounts WHERE subject = 'attacker-sub-1'")?.n, 0, "no link was created");
+      assert.equal(env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM oidc_accounts WHERE subject = 'attacker-sub-1'")?.n, 0, "no link was created");
       // The victim can still sign in locally; the attacker gained nothing.
       assert.equal((await env.client().login("caseworker@test.invalid")).status, 200);
     } finally {
@@ -830,7 +825,7 @@ describe("adversarial: OIDC", () => {
       assert.equal(cb.status, 400, cb.text);
       assert.equal(cb.body.error.code, "OIDC_EMAIL_UNVERIFIED");
       assert.ok(!cb.headers.get("set-cookie"), "no session was issued");
-      assert.equal(testDb(env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM oidc_accounts WHERE subject = 'attacker-sub-omitted'")?.n, 0, "no link was created");
+      assert.equal(env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM oidc_accounts WHERE subject = 'attacker-sub-omitted'")?.n, 0, "no link was created");
     } finally {
       await env.close();
       await mock.stop();

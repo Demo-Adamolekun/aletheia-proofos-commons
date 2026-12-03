@@ -220,7 +220,6 @@ export async function buildSnapshotPg(
       const { record, valid } = openRecord<{
         id: string; matterId: string; actionId: string; actionRevision: number; payloadHash: string;
         policyId: string; policyVersion: number; reviewerId: string; decision: string; expiresAt: string; createdAt: string;
-        authMethods?: string[];
       }>(row.record_json, row.record_hash);
       const columnsMatch =
         record.id === row.id &&
@@ -246,7 +245,6 @@ export async function buildSnapshotPg(
         reviewerId: row.reviewer_id,
         reviewerActive: reviewer.active,
         reviewerRoles: reviewer.roles,
-        authMethods: Array.isArray(record.authMethods) ? record.authMethods : [],
         decision: row.decision === "reject" ? ("reject" as const) : ("approve" as const),
         createdAt: record.createdAt ?? row.created_at,
         expiresAt: row.expires_at,

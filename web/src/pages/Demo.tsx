@@ -1,8 +1,8 @@
 // Public demo-environment page (no sign-in required): the entry point for the
 // licensing-decision walkthrough. It explains the scenario, states plainly that
 // every person, policy and piece of evidence is fictional, and links into the
-// app. It never shows a password: on the public demo the accounts are
-// pre-seeded and the sign-in page carries the demo sign-in box.
+// app. It never shows a password: demo accounts are created by the operator with
+// `aletheia seed-demo`, which prints each account's password.
 import { useLang } from "../i18n";
 
 export function DemoPage(): React.JSX.Element {

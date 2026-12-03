@@ -8,7 +8,6 @@ import { sha256Hex } from "../crypto/hash.js";
 import { AppError, badRequest, conflict, forbidden, newId, notFound, randomToken } from "../util.js";
 import { isRole, type Role } from "./permissions.js";
 import { securityLogAsync } from "./security-log.js";
-import { rateLimitBlockedAsync, rateLimitHitAsync } from "../http/pg-rate-limit.js";
 
 export interface PublicUser {
   id: string;
@@ -312,12 +311,6 @@ export async function loginAsync(
 ): Promise<{ user: SessionUser; token: string; expiresAt: string }> {
   const email = emailInput.trim().toLowerCase();
   const started = app.clock.now();
-  // F10: distributed limiter (Postgres-backed, on by default) — per-IP and
-  // per-account scopes, in addition to the per-process address counter.
-  if ((await rateLimitBlockedAsync(app, "login:ip", meta.ip)) || (await rateLimitBlockedAsync(app, "login:account", email))) {
-    await securityLogAsync(app, "login.throttled", null, meta.ip, { scope: "distributed" });
-    throw new AppError(429, "TOO_MANY_SIGN_IN_ATTEMPTS", "Too many failed sign-in attempts. Try again later.");
-  }
   const throttle = addressFailuresAsync(app).get(meta.ip);
   if (throttle && throttle.resetAt > started.getTime() && throttle.count >= ADDRESS_FAILURE_LIMIT) {
     await securityLogAsync(app, "login.throttled", null, meta.ip, {});
@@ -327,8 +320,6 @@ export async function loginAsync(
   if (!found) {
     cachedDummy ??= dummyHash(app.config.passwordHash);
     await verifyPasswordAsync(password, cachedDummy);
-    await rateLimitHitAsync(app, "login:ip", meta.ip, started.getTime());
-    await rateLimitHitAsync(app, "login:account", email, started.getTime());
     noteAddressFailureAsync(app, meta.ip, started.getTime());
     await securityLogAsync(app, "login.failed", null, meta.ip, { reason: "unknown_email" });
     throw new AppError(401, "INVALID_CREDENTIALS", GENERIC_LOGIN_FAILURE);
@@ -351,8 +342,6 @@ export async function loginAsync(
   if (!row) throw new AppError(401, "INVALID_CREDENTIALS", GENERIC_LOGIN_FAILURE);
   const now = app.clock.now();
   const recordAccountFailure = async (target: UserRow): Promise<void> => {
-    await rateLimitHitAsync(app, "login:ip", meta.ip, now.getTime());
-    await rateLimitHitAsync(app, "login:account", email, now.getTime());
     const failures = Number(target.failed_logins) + 1;
     if (failures >= app.config.loginMaxFailures) {
       const until = new Date(now.getTime() + app.config.loginLockMinutes * 60_000).toISOString();
@@ -380,7 +369,6 @@ export async function loginAsync(
       await consumeTotpStepAsync(app, row.id, totp.secret, meta.totpCode, now.getTime());
     } catch (error) {
       noteAddressFailureAsync(app, meta.ip, now.getTime());
-      await rateLimitHitAsync(app, "totp:user", row.id, now.getTime());
       await recordAccountFailure(row);
       await securityLogAsync(app, "login.mfa_failed", row.id, meta.ip, {});
       throw error;

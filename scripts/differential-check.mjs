@@ -1,11 +1,7 @@
 #!/usr/bin/env node
 // V18-TEST-002: seeded, reproducible 10,000-case cross-language DIFFERENTIAL
 // check of the independent Python verifier's gate, scan and canonicalization primitives.
-// F9 (v23 Phase 4): extended with structure-aware WHOLE-PACKAGE fuzzing —
-// seeded mutations of a real evidence package run through BOTH verifiers
-// (verifyPackage in-process; the Python verifier via
-// scripts/python-package-driver.py); any disagreement on valid/errors
-// fails this check, and CI runs this script (check:differential).
+// This is NOT 10,000 whole-package verification cases (the requirement remains pending).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -93,71 +89,3 @@ const report={tool:'scripts/differential-check.mjs',status:'PASS',seed,total:cas
   limitations:['tests independent verifier primitives rather than 10,000 complete evidence packages','does not run against an HTTP API']};
 if(process.argv[2]==='--out'){if(!process.argv[3])throw new Error('--out needs file');writeFileSync(process.argv[3],JSON.stringify(report,null,2)+'\n');}
 console.log(JSON.stringify(report,null,2));
-
-
-// ---------------------------------------------------------------------------
-// F9 whole-package fuzzing: mutate the v19 v2-001 package structurally.
-import { readFileSync as _rf } from 'node:fs';
-import { verifyPackage } from '../core/verify-core.js';
-const basePkg = JSON.parse(_rf(new URL('../evidence/v19/conformance/v2-001.json', import.meta.url), 'utf8'));
-const baseKeys = JSON.parse(_rf(new URL('../evidence/v19/conformance/trusted-keys.json', import.meta.url), 'utf8'));
-let fr = 0x9f9;
-function fnext(){fr^=fr<<13;fr^=fr>>>17;fr^=fr<<5;return fr>>>0;}
-function fpick(a){return a[fnext()%a.length];}
-const fclone=(o)=>JSON.parse(JSON.stringify(o));
-function allPaths(o, prefix, out){
-  if (Array.isArray(o)) { o.forEach((v,i)=>allPaths(v, `${prefix}[${i}]`, out)); }
-  else if (o && typeof o === 'object') { for (const k of Object.keys(o)) allPaths(o[k], prefix ? `${prefix}.${k}` : k, out); }
-  else out.push(prefix);
-  return out;
-}
-function getPath(o, path){
-  const parts = path.replace(/\[(\d+)\]/g, '.$1').split('.');
-  let cur = o; for (const p of parts) cur = cur[p]; return { parent: null, cur };
-}
-function setPath(o, path, value){
-  const parts = path.replace(/\[(\d+)\]/g, '.$1').split('.');
-  let cur = o; for (let i=0;i<parts.length-1;i++) cur = cur[parts[i]];
-  cur[parts[parts.length-1]] = value;
-}
-function delPath(o, path){
-  const parts = path.replace(/\[(\d+)\]/g, '.$1').split('.');
-  let cur = o; for (let i=0;i<parts.length-1;i++) cur = cur[parts[i]];
-  if (Array.isArray(cur)) cur.splice(Number(parts[parts.length-1]),1); else delete cur[parts[parts.length-1]];
-}
-const leafPaths = allPaths(basePkg, '', []);
-const fuzzCases = [];
-const FUZZ_N = Number(process.env.ALETHEIA_FUZZ_CASES ?? 300);
-for (let i=0;i<FUZZ_N;i++){
-  const pkg = fclone(basePkg);
-  const nMut = 1 + (fnext()%3);
-  for (let j=0;j<nMut;j++){
-    const path = fpick(leafPaths);
-    const kind = fnext()%4;
-    try {
-      if (kind===0) setPath(pkg, path, fpick([null, 0, 1, "tampered", true, [], {}]));
-      else if (kind===1) { const v = getPath(pkg, path).cur; if (typeof v === 'string' && v.length>1) setPath(pkg, path, (v[0]==='A'?'B':'A')+v.slice(1)); else if (typeof v === 'number') setPath(pkg, path, v+1); else setPath(pkg, path, "tampered"); }
-      else if (kind===2) delPath(pkg, path);
-      else setPath(pkg, path, fpick(["ed25519:00000000000000000000000000000000", "Ed448", "0".repeat(64)]));
-    } catch { /* path vanished after an earlier mutation in this case */ }
-  }
-  fuzzCases.push({ package: pkg, trustedKeys: baseKeys });
-}
-const jsResults = [];
-for (const c of fuzzCases) {
-  const rep = await verifyPackage(fclone(c.package), { trustedKeys: fclone(c.trustedKeys) });
-  jsResults.push({ valid: rep.valid, errors: [...new Set(rep.checks.filter((x)=>!x.ok).map((x)=>x.id))].sort() });
-}
-const fuzzPayload = fuzzCases.map((c)=>JSON.stringify(c)).join('\n')+'\n';
-const frun = spawnSync('python3', ['-I', 'scripts/python-package-driver.py'], { input: fuzzPayload, encoding: 'utf8', maxBuffer: 256*1024*1024, timeout: 600000 });
-if (frun.error) throw frun.error;
-assert.equal(frun.status, 0, (frun.stderr||'').slice(-5000));
-const pyResults = frun.stdout.trimEnd().split('\n').map((l)=>JSON.parse(l));
-assert.equal(pyResults.length, fuzzCases.length, 'Python package driver did not return one result per fuzz case');
-let disagreements = 0;
-for (let i=0;i<fuzzCases.length;i++){
-  try { assert.deepEqual(pyResults[i], jsResults[i]); }
-  catch (e) { disagreements++; if (disagreements<=3) console.error(`Whole-package disagreement at fuzz case ${i}: ${e.message}`); }
-}
-assert.equal(disagreements, 0, `${disagreements} whole-package disagreement(s) between the verifiers`);
-console.log(JSON.stringify({ tool: 'scripts/differential-check.mjs (whole-package section)', status: 'PASS', cases: fuzzCases.length, disagreements }, null, 2));

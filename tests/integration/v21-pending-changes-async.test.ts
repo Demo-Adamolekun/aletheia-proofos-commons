@@ -16,6 +16,7 @@ import { decidePendingChangeAsync, getPendingChangeAsync, listPendingChangesAsyn
 import { createSessionAsync, loadUserAsync } from "../../src/server/auth/users.js";
 import { performStepUpAsync } from "../../src/server/auth/stepup.js";
 import { getActivePolicyAsync, listPolicyVersionsAsync } from "../../src/server/domain/policies.js";
+import { hashPassword } from "../../src/server/crypto/passwords.js";
 import { defaultPolicyDefinition } from "../../core/policy.js";
 import { AppError } from "../../src/server/util.js";
 import type { SessionUser } from "../../src/server/auth/users.js";
@@ -119,7 +120,7 @@ test("approve applies a policy version and then activates it", async () => {
   }
 });
 
-test("approve creates the account; the new user enrols and can sign in (F11)", async () => {
+test("approve creates the account; the new user can sign in", async () => {
   const env = await startTestEnv();
   try {
     const app = env.app.context;
@@ -127,21 +128,16 @@ test("approve creates the account; the new user enrols and can sign in (F11)", a
     const admin2 = await sessionFor(env, env.users.admin2.id);
     const pending = await requestPendingChangeAsync(app, admin, {
       kind: "account", action: "account/create",
-      payload: { email: "newbie@test.invalid", displayName: "New Person", roles: ["reviewer"], authSource: "local" },
+      payload: { email: "newbie@test.invalid", displayName: "New Person", roles: ["reviewer"], passwordHash: hashPassword(PASSWORD, env.config.passwordHash), authSource: "local" },
     });
     assert.equal((await env.client().login("newbie@test.invalid", PASSWORD)).status, 401, "user does not exist before approval");
     const applied = await decidePendingChangeAsync(app, admin2, pending.id, "approve");
     assert.equal(applied.status, "applied");
-    // F11: approval issues a single-use enrolment link; no admin-chosen
-    // credential exists. The person sets their own password via the link.
-    assert.ok(applied.enrolment?.token, "an enrolment token must be returned once to the decider");
     const byEmail = await app.store.get<{ id: string }>("SELECT id FROM users WHERE email = ?", "newbie@test.invalid");
     assert.ok(byEmail, "user row must exist after approval");
     const created = await loadUserAsync(app, byEmail.id);
     assert.deepEqual(created?.roles, ["reviewer"]);
     assert.equal(created?.passwordChangeRequired, true);
-    const enrol = await env.client().request("POST", "/api/auth/enrol", { token: applied.enrolment.token, newPassword: PASSWORD });
-    assert.equal(enrol.status, 200, enrol.text);
     const login = await env.client().login("newbie@test.invalid", PASSWORD);
     assert.equal(login.status, 200, login.text);
   } finally {
@@ -149,7 +145,7 @@ test("approve creates the account; the new user enrols and can sign in (F11)", a
   }
 });
 
-test("approve updates the account; a reset issues an enrolment link (F11)", async () => {
+test("approve updates the account and sets the password", async () => {
   const env = await startTestEnv();
   try {
     const app = env.app.context;
@@ -170,16 +166,11 @@ test("approve updates the account; a reset issues an enrolment link (F11)", asyn
     await decidePendingChangeAsync(app, admin2, enable.id, "approve");
     const pw = await requestPendingChangeAsync(app, admin, {
       kind: "account", action: "account/password", targetUserId: env.users.reviewer2.id,
-      payload: { userId: env.users.reviewer2.id },
+      payload: { userId: env.users.reviewer2.id, passwordHash: hashPassword("admin-chosen-password-1", env.config.passwordHash) },
     });
-    const pwApplied = await decidePendingChangeAsync(app, admin2, pw.id, "approve");
-    assert.ok(pwApplied.enrolment?.token, "a reset must issue a single-use enrolment token");
-    // The old password keeps working until the person enrols (no admin
-    // credential is ever installed); after enrolment only theirs works.
-    const enrol = await env.client().request("POST", "/api/auth/enrol", { token: pwApplied.enrolment.token, newPassword: "self-chosen-password-1" });
-    assert.equal(enrol.status, 200, enrol.text);
-    assert.equal((await env.client().login(env.users.reviewer2.email, PASSWORD)).status, 401, "old password stops working after enrolment");
-    assert.equal((await env.client().login(env.users.reviewer2.email, "self-chosen-password-1")).status, 200);
+    await decidePendingChangeAsync(app, admin2, pw.id, "approve");
+    assert.equal((await env.client().login(env.users.reviewer2.email, PASSWORD)).status, 401, "old password stops working after approval");
+    assert.equal((await env.client().login(env.users.reviewer2.email, "admin-chosen-password-1")).status, 200);
   } finally {
     await env.close();
   }
@@ -276,7 +267,7 @@ test("a tampered payload fails closed and leaves the row pending", async () => {
     const admin2 = await sessionFor(env, env.users.admin2.id);
     const pending = await requestPendingChangeAsync(app, admin, {
       kind: "account", action: "account/create",
-      payload: { email: "tampered@test.invalid", displayName: "Tampered", roles: ["reviewer"], authSource: "local" },
+      payload: { email: "tampered@test.invalid", displayName: "Tampered", roles: ["reviewer"], passwordHash: hashPassword(PASSWORD, env.config.passwordHash), authSource: "local" },
     });
     await app.store.run("UPDATE pending_changes SET payload_json = ? WHERE id = ?", '{"email":"attacker@test.invalid"}', pending.id);
     await assert.rejects(
@@ -301,7 +292,7 @@ test("a failed apply rolls the decision back: row stays pending, no side effect"
     // inside the decide transaction, which must roll everything back.
     const pending = await requestPendingChangeAsync(app, admin, {
       kind: "account", action: "account/create",
-      payload: { email: env.users.reviewer2.email, displayName: "Duplicate", roles: ["reviewer"], authSource: "local" },
+      payload: { email: env.users.reviewer2.email, displayName: "Duplicate", roles: ["reviewer"], passwordHash: hashPassword(PASSWORD, env.config.passwordHash), authSource: "local" },
     });
     const versionsBefore = (await listPolicyVersionsAsync(app.store, "release-policy")).length;
     await assert.rejects(
@@ -330,15 +321,12 @@ test("HTTP: request and approve a policy version and an account through the rout
     assert.equal(approved.body.pendingChange.status, "applied");
     assert.ok(((await admin.get("/api/policies")).body.versions as { version: number }[]).some((v) => v.version === 2));
     // Account creation over HTTP, approved by the second admin.
-    const req = await admin.post("/api/admin/users", { email: "http-newbie@test.invalid", displayName: "HTTP Newbie", roles: ["reviewer"] });
+    const req = await admin.post("/api/admin/users", { email: "http-newbie@test.invalid", displayName: "HTTP Newbie", roles: ["reviewer"], password: PASSWORD });
     assert.equal(req.status, 202, req.text);
     assert.equal((await env.client().login("http-newbie@test.invalid", PASSWORD)).status, 401, "user does not exist before approval");
     const applied = await admin2.post(`/api/admin/pending-changes/${req.body.pendingChange.id}/approve`, { reason: "Second-admin approval (test)." });
     assert.equal(applied.status, 200, applied.text);
     assert.equal(applied.body.pendingChange.status, "applied");
-    // F11: the new person enrols with the single-use link, then signs in.
-    const enrol = await env.client().request("POST", "/api/auth/enrol", { token: applied.body.pendingChange.enrolment.token, newPassword: PASSWORD });
-    assert.equal(enrol.status, 200, enrol.text);
     assert.equal((await env.client().login("http-newbie@test.invalid", PASSWORD)).status, 200);
   } finally {
     await env.close();

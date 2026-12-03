@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Aletheia ProofOS v22 — offline evidence verifier (command line). Product version: see ./product-version.mjs (generated from package.json).
+// Aletheia ProofOS v17 — offline evidence verifier (command line).
 //
 // Needs only Node.js 22 or later (tested on 22.23.5 and 24.22.3). No npm install, no network, no access to the Aletheia server.
 //
@@ -22,7 +22,6 @@
 
 import { readFileSync } from "node:fs";
 import { EvidenceJsonError, RESULT_LIMITS, decodeEvidenceBytes, parseEvidenceJson, verifyPackage } from "../core/verify-core.js";
-import { PRODUCT_VERSION } from "./product-version.mjs";
 
 function usage(message) {
   if (message) process.stderr.write(`error: ${message}\n`);
@@ -44,8 +43,6 @@ let tsaRootFingerprint = null;
 let revocationListPath = null;
 let rootFingerprint = null;
 let keysetPath = null;
-const witnessVkeys = [];
-let publishedCheckpointPath = null;
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--trusted-keys") trustedKeysPath = args[++i] ?? usage("--trusted-keys needs a file");
@@ -54,8 +51,6 @@ for (let i = 0; i < args.length; i += 1) {
   else if (a === "--root-fingerprint") rootFingerprint = args[++i] ?? usage("--root-fingerprint needs a hex value");
   else if (a === "--keyset") keysetPath = args[++i] ?? usage("--keyset needs a file");
   else if (a === "--tsa-root-fingerprint") tsaRootFingerprint = args[++i] ?? usage("--tsa-root-fingerprint needs a hex value");
-  else if (a === "--witness-vkey") witnessVkeys.push(args[++i] ?? usage("--witness-vkey needs a vkey"));
-  else if (a === "--published-checkpoint") publishedCheckpointPath = args[++i] ?? usage("--published-checkpoint needs a file");
   else if (a === "--json") json = true;
   else if (a === "--fail-closed") failClosed = true;
   else if (a === "--allow-embedded-keys") allowEmbeddedKeys = true;
@@ -71,13 +66,11 @@ let packageBytes;
 let trustedKeys;
 let revocationList;
 let keysetStatement;
-let publishedCheckpointNote;
 try {
   packageBytes = readFileSync(packagePath);
   if (trustedKeysPath) trustedKeys = parseEvidenceJson(decodeEvidenceBytes(readFileSync(trustedKeysPath)));
   if (revocationListPath) revocationList = parseEvidenceJson(decodeEvidenceBytes(readFileSync(revocationListPath)));
   if (keysetPath) keysetStatement = parseEvidenceJson(decodeEvidenceBytes(readFileSync(keysetPath)));
-  if (publishedCheckpointPath) publishedCheckpointNote = readFileSync(publishedCheckpointPath, "utf8");
 } catch (e) {
   usage(e instanceof Error ? e.message : String(e));
 }
@@ -95,14 +88,14 @@ try {
   process.exit(1);
 }
 
-const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, failClosed, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}), ...(witnessVkeys.length ? { witnessVkeys } : {}), ...(publishedCheckpointNote ? { publishedCheckpointNote } : {}) });
+const report = await verifyPackage(pkg, { trustedKeys, fingerprints, allowEmbeddedKeys, replay, failClosed, ...(revocationList ? { revocationList } : {}), ...(tsaRootFingerprint ? { tsaRootFingerprint } : {}), ...(rootFingerprint ? { rootFingerprint } : {}), ...(keysetStatement ? { keysetStatement } : {}) });
 
 if (json) {
   process.stdout.write(`${JSON.stringify({ ...report, limits: RESULT_LIMITS }, null, 2)}\n`);
 } else {
   const s = report.summary;
   const line = (c) => `${c.severity === "error" ? "FAIL" : c.severity === "warning" ? "WARN" : " ok "}  ${c.id.padEnd(20)} ${c.message}`;
-  process.stdout.write(`Aletheia ProofOS evidence package (verifier v${PRODUCT_VERSION})\n`);
+  process.stdout.write(`Aletheia ProofOS evidence package\n`);
   if (s.matterReference) process.stdout.write(`  matter     ${s.matterReference} (${s.matterId})\n  institution ${s.institution}\n  exported   ${s.generatedAt} (${s.exportMode})\n  trust      ${report.trust}\n`);
   if (failClosed) process.stdout.write(`  mode       fail-closed (warnings treated as failures)\n`);
   if (s.matterReference || failClosed) process.stdout.write(`\n`);

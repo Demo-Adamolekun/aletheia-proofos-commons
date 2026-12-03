@@ -59,7 +59,6 @@ export const CHECK_IDS = Object.freeze([
  * @property {string} reviewerId
  * @property {boolean} reviewerActive
  * @property {string[]} reviewerRoles
- * @property {string[]} [authMethods]
  * @property {"approve"|"reject"} decision
  * @property {string} createdAt
  * @property {string} expiresAt
@@ -270,11 +269,6 @@ function evaluate(s, policyDefinition) {
     if (!a.reviewerActive) return "REVIEWER_INACTIVE";
     if (!intersects(a.reviewerRoles, rule.approverRoles)) return "REVIEWER_NOT_AUTHORIZED";
     if (a.reviewerId === s.action.proposedBy) return "SELF_APPROVAL";
-    // F10 policy floor: when the rule requires MFA for approvers, an
-    // approval recorded without a second factor in its auth methods does
-    // not count. Snapshots from before F10 carry no authMethods and are
-    // treated as password-only (fail closed under an MFA floor).
-    if (rule.approverMfaRequired === true && !(a.authMethods ?? []).some((m) => m === "totp" || m === "webauthn")) return "MFA_REQUIRED";
     return "VALID";
   };
   const approvalResults = s.approvals.map((a) => ({ id: a.id, reviewerId: a.reviewerId, decision: a.decision, status: decisionStatus(a) }));
@@ -307,7 +301,6 @@ function evaluate(s, policyDefinition) {
           REVIEWER_INACTIVE: "APPROVER_INACTIVE",
           REVIEWER_NOT_AUTHORIZED: "APPROVER_NOT_AUTHORIZED",
           SELF_APPROVAL: "APPROVAL_SELF_APPROVAL",
-          MFA_REQUIRED: "APPROVAL_MFA_REQUIRED",
         },
         "INSUFFICIENT_VALID_APPROVALS",
       );

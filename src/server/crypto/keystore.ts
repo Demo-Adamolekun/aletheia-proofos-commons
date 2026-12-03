@@ -41,10 +41,6 @@ export interface KeyMetadata {
   revocationReason: string | null;
   /** F5: certified purpose when this metadata comes from a root-signed keyset. */
   purpose?: string;
-  /** F7 (v23 Phase 3): earliest moment the key may have been exposed, when
-   * known. Carried into revocation statements so signatures proven to
-   * predate it can survive revocation. Null/absent = no time dimension. */
-  compromisedAfter?: string | null;
 }
 
 interface KeysetFile {
@@ -284,10 +280,8 @@ export class KeyStore {
     return { newKeyId: created.keyId, retiredKeyId: current?.keyId ?? null };
   }
 
-  /** Mark a key as compromised. F7: `compromisedAfter` (optional) records
-   * the earliest moment the key may have been exposed; signatures with
-   * independent proof of existence before it survive (see revocation.ts). */
-  revoke(keyId: string, reason: string, nowIso: string, compromisedAfter?: string | null): KeyMetadata {
+  /** Mark a key as compromised. Verifiers reject every signature made with a revoked key. */
+  revoke(keyId: string, reason: string, nowIso: string): KeyMetadata {
     if (this.verifyOnly) throw new Error("keystore is verify-only: key administration requires KeyStore.openForAdministration");
     this.reload();
     const meta = this.keyset.keys.find((k) => k.keyId === keyId);
@@ -295,7 +289,6 @@ export class KeyStore {
     meta.status = "revoked";
     meta.revokedAt = nowIso;
     meta.revocationReason = reason;
-    meta.compromisedAfter = compromisedAfter ?? null;
     if (meta.validUntil === null) meta.validUntil = nowIso;
     this.persist();
     rmSync(this.privatePath(keyId), { force: true });

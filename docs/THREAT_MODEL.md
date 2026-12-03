@@ -1,65 +1,3 @@
-**v23 Phase 5 addendum (2026-12-01, F10/F11/F12):** every "yes" is now
-traceable to a person, not to the server. Step-up authentication is
-never weaker than sign-in (TOTP enrolled means password AND code;
-passkey-only means an assertion), failed step-ups are security-logged
-and count toward the account lockout, and rate limiting is
-database-backed with per-surface, per-key scopes (`login:ip`,
-`login:account`, `stepup:user`, `totp:user`, `reset:ip`, `reset:email`)
-so one session cannot starve everyone's sign-ins — the earlier
-"per-process, not distributed" residual gap is closed (ADR 045).
-Administrators can no longer know another person's credential: account
-creation and resets issue single-use enrolment links, pending changes
-refuse any password/hash payload, CLI account/key commands are behind
-the two-administrator flow or a break-glass flag that writes a signed,
-anchored system event, and TOTP secrets are envelope-encrypted only
-(legacy plaintext rows migrated; production refuses to start without a
-KEK) (ADR 046). Approvals, rejections and redaction reviews carry the
-reviewer's own WebAuthn assertion over the decision digest; credential
-registration is a signed system-chain event; BOTH offline verifiers
-check assertions, so an approval inserted straight into the database
-fails verification in both (ADR 047). Residuals: `tpm` and
-`android-safetynet` attestation are not verified (refused, stated in
-the server); all Phase 5 tests use software P-256 keys — no hardware
-authenticator has been tested, and a real-hardware passkey pass is an
-OWNER human step; a reviewer with NO registered credential can still
-approve without an assertion unless the deployment sets
-`ALETHEIA_REQUIRE_APPROVER_ASSERTIONS` or the policy floor
-(`approverMfaRequired`) — passkeys are the default for reviewers, not
-yet a hard requirement for credential-less accounts.
-
-**v23 Phase 4 addendum (2026-12-01, F9):** the spec is now normative and
-frozen (`docs/spec/EVIDENCE_FORMAT_V3.md`, ADR 044), so verifier behaviour
-can no longer drift silently from a document nobody can implement from:
-313 conformance vectors pin the behaviour, and structure-aware
-whole-package fuzzing (300 seeded mutations through both verifiers, in
-CI via `scripts/differential-check.mjs`) fails the build on any
-disagreement — its first run found and fixed 32 real divergences where
-malformed packages aborted one verifier instead of failing cleanly.
-Strict profile removes the "valid with warnings" ambiguity for
-high-assurance use (root pin + fresh revocation statement + anchor,
-PASS/FAIL only). Residuals: "a stranger can implement it" is NOT yet
-proven — the third-verifier human gate has not happened; verifier
-release checksums are signed only by a test root until the OWNER
-hardware-token ceremony produces a real root.
-
-**v23 Phase 3 addendum (2026-12-01, F7/F8):** revocation no longer
-erases honest history. Root-signed revocation statements carry
-`compromisedAfter`; both verifiers report three outcomes and accept
-"valid before compromise" only on independent proof (a pinned TSA
-token, or inclusion in a checkpoint from before that time) — a
-self-asserted `signedAt` is never proof, so a compromised key cannot
-backdate its way back to validity (ADR 042). Residuals: records with
-no pre-compromise proof fail closed even if honest; the statement is
-only as trustworthy as the root, and no real root key exists yet
-(OWNER hardware-token ceremony pending). Evidence longevity: renewal
-layers (RFC 4998 model) re-timestamp the unchanged package — renewal
-never alters or re-signs the original, and an untimestamped or
-unpinned renewal layer is not proof (ADR 043). ML-DSA is design-only
-(`docs/ML_DSA_DESIGN_NOTE.md`); Ed25519 remains the only implemented
-signature algorithm, so the quantum-adversary threat to long-lived
-evidence is mitigated by the hybrid design plan and by renewal, not
-yet by an implemented post-quantum signature.
-
 **v23 Phase 1 addendum (2026-12-01, F4/F5):** signing now routes through
 the signer seam with a production guard at every construction site (file
 keystore test-only; ADR 037), and keys are purpose-separated under an
@@ -70,20 +8,6 @@ the AWS KMS adapter is stub-tested only (live test blocked on the OWNER's
 AWS account); the demo's SoftHSM key service is software, labelled
 demo-only, not an HSM.
 
-**v23 Phase 2 addendum (2026-12-01, F6):** every signed record's hash is
-appended to an append-only Postgres transparency log in the same
-transaction that writes it (migration 020); C2SP checkpoints are signed
-every 5 minutes by default even when nothing changed (heartbeat), are
-timestamped by two RFC 3161 TSAs in production (fail-closed), and are
-published from CI to a separate public checkpoint repository
-(operator-adjacent — ADR 041). A history rewrite is therefore caught by
-any verifier holding an earlier published checkpoint, even if the log
-is rebuilt and re-signed. Residuals, stated plainly: **no independent
-witness operators exist yet** (format + verification built; Phase 7
-recruits them), so a fully compromised operator who also controls the
-checkpoint repo could fork undetected; the free DigiCert/Sectigo TSA
-endpoints are **not eIDAS-qualified** and carry no SLA; the Postgres
-log parts are CI-tested, not run locally (no local Postgres server).
 **Correction (2026-12-02, WP2/WP3):** the Phase 1 addendum above
 described the guard's placement, not where release records were
 signed. As landed (cb28547), release records were still signed with

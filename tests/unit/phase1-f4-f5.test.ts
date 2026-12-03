@@ -12,8 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { AwsKmsEd25519Signer, FileKeyStoreAsyncSigner, FileKeyStoreSigner, signerForKeyStore, signerFromConfig } from "../../src/server/crypto/signer.js";
-import { startTestTsaServer, TsaClient } from "../../src/server/crypto/tsa.js";
+import { AwsKmsEd25519Signer, FileKeyStoreAsyncSigner, signerForKeyStore, signerFromConfig } from "../../src/server/crypto/signer.js";
 import { KeyStore } from "../../src/server/crypto/keystore.js";
 import { KeyServiceSigner, startKeyService, type KeyServiceHandle } from "../../src/server/crypto/key-service.js";
 import { TestRootSigner, entryFor, signKeysetStatement, verifyKeysetStatement } from "../../src/server/crypto/keyset.js";
@@ -196,30 +195,6 @@ after(async () => {
   delete process.env["SOFTHSM2_CONF"];
 });
 
-/**
- * F6 (v23 Phase 2): a production export fails closed without a verified
- * dual-TSA timestamp and a signed checkpoint with per-record inclusion
- * proofs, so production export tests supply both — two local test TSAs
- * and an in-memory checkpoint leaf appender signed by the file keystore
- * (the same pattern as tests/unit/phase2-f6.test.ts).
- */
-async function productionExportInputs(keystore: KeyStore) {
-  const tsa1 = await startTestTsaServer();
-  const tsa2 = await startTestTsaServer();
-  const tsaClients = [
-    new TsaClient({ url: tsa1.url, tsaPublicKeyB64u: tsa1.tsaPublicKeyB64u }),
-    new TsaClient({ url: tsa2.url, tsaPublicKeyB64u: tsa2.tsaPublicKeyB64u }),
-  ];
-  const leaves: Uint8Array[] = [];
-  const checkpoint = {
-    signer: new FileKeyStoreSigner(keystore),
-    leaves,
-    appendLeaf: (leaf: Uint8Array) => { leaves.push(new Uint8Array(leaf)); return leaves.length - 1; },
-    tsaClients,
-  };
-  return { tsaClients, checkpoint, close: async () => { await tsa1.close(); await tsa2.close(); } };
-}
-
 /** Production mode with the test key service configured; returns a restore function. */
 function useProductionKeyService(svc: KeyServiceHandle | null = ksService): () => void {
   assert.ok(svc, "key service not started");
@@ -327,8 +302,7 @@ test("F4: production + key service configured -> evidence-package export succeed
       const prodClient = new KeyServiceSigner({ url: ksService!.url, authToken: KS_AUTH, keyId: ksService!.keyId });
       assert.equal(await prodClient.initialize(), true);
       (app as { releaseSigner: unknown }).releaseSigner = prodClient;
-      const f6 = await productionExportInputs(keystore);
-      const pkg = await buildEvidencePackageV2(app, matter.id, "full", "usr_cw_phase1", { tsaClients: f6.tsaClients, checkpoint: f6.checkpoint }).finally(() => f6.close());
+      const pkg = await buildEvidencePackageV2(app, matter.id, "full", "usr_cw_phase1", {});
       assert.ok(pkg.transparencyLog, "export must carry a transparency log entry");
       assert.equal(pkg.transparencyLog.sth.signature.keyId, ksService!.keyId, "tree head must be signed by the key service key, not the file keystore");
       const client = new KeyServiceSigner({ url: ksService!.url, authToken: KS_AUTH, keyId: ksService!.keyId });

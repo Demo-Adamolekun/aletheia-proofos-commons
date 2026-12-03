@@ -11,17 +11,6 @@ and not ready for real use: development-only / pilot with synthetic
 (made-up example) data only. Not approved for production. These vectors use synthetic
 demonstration data only; every person, key, and document in them is fictional.
 
-**Update (2026-12-01, v23 Phase 4 / F9):** the normative spec is now
-`docs/spec/EVIDENCE_FORMAT_V3.md` (frozen) with JSON Schemas in
-`docs/spec/schemas/`. The conformance corpus additionally includes
-`docs/spec/vectors/v3-conformance-vectors.json` — 313 cases covering
-every Phase 1–3 case family, passing in BOTH verifiers (see the Phase 4
-report) — plus the strict-profile demo `f9-strict-demo.json`.
-`scripts/differential-check.mjs` now also fuzzes whole packages
-(300 seeded structural mutations, both verifiers, 0 disagreements on
-the final run) and runs in CI. The v19 corpus statement below remains
-accurate for that corpus.
-
 ## 1. The reference verifiers
 
 Two independent verifiers exist, written from `docs/EVIDENCE_FORMAT.md`, sharing

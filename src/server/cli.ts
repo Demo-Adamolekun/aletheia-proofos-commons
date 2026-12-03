@@ -9,9 +9,6 @@
 //   aletheia pilot-provision <institution> [--advisor template|aletheia-ai]
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
-//   aletheia audit-log [--json]   list database records missing from the transparency log (F6)
-//   aletheia renew-package <package.json> --out <renewal.json> [--renewal <existing.json>] [--kind timestamp-renewal|hash-tree-renewal]
-//                                 add an RFC 3161 timestamp renewal layer over an unchanged archived package (F8)
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
 //
@@ -38,13 +35,8 @@ import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { entryFor, signKeysetStatement, verifyKeysetStatement, type RootSignerLike } from "./crypto/keyset.js";
 import { Pkcs11Signer } from "./crypto/signer.js";
 import type { MatterLedgerRecord } from "./proofspine/ledger.js";
-import { AUDITED_TABLES, findUnloggedRecords, type AuditableRecord } from "./proofspine/transparency-log-pg.js";
-import { appendRenewalLayer, createRenewalRecord, type RenewalRecord } from "./proofspine/renewal.js";
-import { TsaClient } from "./crypto/tsa.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
-import { issueEnrolmentTokenTx } from "./auth/enrolment.js";
-import { appendRecordToLogStore } from "./proofspine/transparency-log-pg.js";
 import { createMatterAsync } from "./domain/matters.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
@@ -63,26 +55,6 @@ function generatedPassword(): string {
 async function openCliApp(config: AppConfig) {
   const logger = jsonLogger(process.stderr, true);
   return openAppAsync({ config, worker: false, logger });
-}
-
-/**
- * F11 (v23): after bootstrap, CLI account/role/key mutations bypass the
- * two-administrator flow, so in production they are REFUSED unless
- * --break-glass is passed. A break-glass run is loud: a banner on stderr
- * and a signed, transparency-log-anchored system event
- * (`cli.break_glass`) naming the command. Bootstrap itself (no users yet,
- * `aletheia init`) is unaffected — init is not routed through this guard.
- */
-function cliBreakGlass(rest: string[], commandLabel: string): boolean {
-  if (process.env["NODE_ENV"] !== "production") return false;
-  if (!rest.includes("--break-glass")) {
-    throw new Error(
-      `${commandLabel}: refused in production (F11). Account, role and key changes go through the two-administrator pending-change flow. ` +
-        `If this is a genuine emergency, re-run with --break-glass: the run is recorded as a signed, anchored system event.`,
-    );
-  }
-  console.error(`*** BREAK-GLASS: ${commandLabel} running outside the two-administrator flow. This run is being recorded as a signed, anchored system event. ***`);
-  return true;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -238,7 +210,6 @@ async function main(argv: string[]): Promise<number> {
         return 0;
       }
       if (sub !== "rotate" && sub !== "revoke") throw new Error("usage: aletheia keys list|rotate|revoke|export-trusted|publish");
-      const keysBreakGlass = cliBreakGlass(rest, `aletheia keys ${sub}`);
       // rotate/revoke append signed system events, so they need the store
       // (Postgres — openStore fails closed with no URL; there is no SQLite
       // path) and the matter-event signer, resolved BEFORE the keystore
@@ -253,12 +224,6 @@ async function main(argv: string[]): Promise<number> {
       try {
         if (process.env["ALETHEIA_PG_AUTO_MIGRATE"] !== "0") {
           await migratePostgres((store as PostgresStore).adapter, join(packageRoot(), "migrations", "pg"), now);
-        }
-        if (keysBreakGlass) {
-          await store.transaction(async (tx) => {
-            const ev = await appendEventStore(tx, eventKeys, { scope: SYSTEM_SCOPE, type: "cli.break_glass", actor: { kind: "system", userId: null }, occurredAt: now, payload: { command: `keys ${sub}` } }, { asyncSigner });
-            await appendRecordToLogStore(tx, { recordKind: "system_event", recordId: ev.eventId, recordHash: ev.eventHash, nowIso: now });
-          });
         }
         if (sub === "rotate") {
           const res = ks.rotate(now);
@@ -293,25 +258,13 @@ async function main(argv: string[]): Promise<number> {
           const email = arg(rest, "--email");
           const name = arg(rest, "--name");
           const roles = (arg(rest, "--roles") ?? "").split(",").filter(Boolean);
-          if (!email || !name || roles.length === 0 || !roles.every(isRole)) throw new Error("usage: aletheia users add --email E --name N --roles caseworker,reviewer [--break-glass]");
-          // F11: after bootstrap (any user exists), production refuses
-          // direct account creation without --break-glass.
-          const existing = await listUsersAsync(app.context);
-          const breakGlass = existing.length > 0 ? cliBreakGlass(rest, "aletheia users add") : false;
-          if (breakGlass) {
-            await app.context.store.transaction(async (tx) => {
-              const ev = await appendEventStore(tx, app.context.store.eventKeys, { scope: SYSTEM_SCOPE, type: "cli.break_glass", actor: { kind: "system", userId: null }, occurredAt: new Date().toISOString(), payload: { command: "users add", email } });
-              await appendRecordToLogStore(tx, { recordKind: "system_event", recordId: ev.eventId, recordHash: ev.eventHash, nowIso: new Date().toISOString() });
-            });
-          }
-          // F11: no CLI-chosen password. The account is created with an
-          // unusable random password and a single-use enrolment link is
-          // printed once; the person sets their own password or passkey.
-          const user = await createUserAsync(app.context, { email, displayName: name, roles: roles as Role[], password: generatedPassword() + generatedPassword(), passwordChangeRequired: true }, { kind: "system", userId: null });
-          const issued = await app.context.store.transaction(async (tx) => issueEnrolmentTokenTx(tx, user.id, "invite", new Date()));
+          if (!email || !name || roles.length === 0 || !roles.every(isRole)) throw new Error("usage: aletheia users add --email E --name N --roles caseworker,reviewer");
+          const supplied = process.env["ALETHEIA_NEW_USER_PASSWORD"] ?? null;
+          const password = supplied ?? generatedPassword();
+          const user = await createUserAsync(app.context, { email, displayName: name, roles: roles as Role[], password, passwordChangeRequired: true }, { kind: "system", userId: null });
           console.log(`Created ${user.email} (${user.roles.join(", ")})`);
-          console.log(`Enrolment link (single-use, expires ${issued.expiresAt}): ${config.publicUrl}/#/enrol?token=${issued.token}`);
-          console.log("Give the link to the person; they set their own password. It is shown once and never stored in plaintext.");
+          if (!supplied) console.log(`Initial password: ${password}   <- shown once`);
+          console.log("The user must choose a new password at first sign-in.");
         } else throw new Error("usage: aletheia users list|add");
       } finally {
         await app.close();
@@ -491,74 +444,6 @@ async function main(argv: string[]): Promise<number> {
         await app.close();
       }
       return bad === 0 ? 0 : 1;
-    }
-    case "audit-log": {
-      // F6: list every database record whose hash is missing from the
-      // Postgres transparency log (migration 020). A record inserted
-      // directly into the database — bypassing the application writers,
-      // which append in the same transaction — is caught here.
-      const app = await openCliApp(config);
-      try {
-        const logged = await app.context.store.all<{ record_kind: string; record_id: string; record_hash: string }>(
-          "SELECT record_kind, record_id, record_hash FROM transparency_log_entries ORDER BY leaf_index",
-        ).catch(() => null);
-        if (logged === null) {
-          console.error("audit-log: transparency_log_entries does not exist — run migrations (017) first");
-          return 1;
-        }
-        const records: AuditableRecord[] = [];
-        for (const t of AUDITED_TABLES) {
-          const rows = await app.context.store.all<Record<string, string>>(
-            `SELECT ${t.idColumn} AS rid, ${t.hashColumn} AS rhash FROM ${t.table}`,
-          );
-          for (const row of rows) records.push({ recordKind: t.kind, recordId: String(row["rid"]), recordHash: String(row["rhash"]) });
-        }
-        const missing = findUnloggedRecords(records, logged.map((l) => ({ recordKind: l.record_kind, recordId: l.record_id, recordHash: l.record_hash })));
-        if (rest.includes("--json")) {
-          console.log(JSON.stringify({ audited: records.length, logged: logged.length, missing }, null, 2));
-        } else {
-          for (const m of missing) console.log(`MISSING  ${m.recordKind}  ${m.recordId}  ${m.recordHash}`);
-          console.log(`audit-log: ${records.length} record(s) audited, ${logged.length} log entr(ies), ${missing.length} missing from the log`);
-        }
-        return missing.length === 0 ? 0 : 1;
-      } finally {
-        await app.close();
-      }
-    }
-    case "renew-package": {
-      // F8: evidence renewal (RFC 4998 model). Adds a timestamp layer
-      // over the UNCHANGED archived package and writes a renewal record
-      // sidecar; the package file itself is never written, altered or
-      // re-signed. Usage:
-      //   aletheia renew-package <package.json> --out <renewal.json>
-      //     [--renewal <existing-record.json>] [--kind timestamp-renewal|hash-tree-renewal]
-      // Timestamps come from the configured TSAs (ALETHEIA_TSA_URLS);
-      // with none configured the layer records NO_TSA_CONFIGURED
-      // explicitly and verifiers will not count it as proof.
-      const [pkgPath] = rest;
-      const outPath = arg(rest, "--out");
-      if (!pkgPath || !outPath) throw new Error("usage: aletheia renew-package <package.json> --out <renewal.json> [--renewal <existing.json>] [--kind timestamp-renewal|hash-tree-renewal]");
-      const pkgBytes = readFileSync(pkgPath, "utf8");
-      const kind = (arg(rest, "--kind") ?? "timestamp-renewal") as "timestamp-renewal" | "hash-tree-renewal";
-      if (kind !== "timestamp-renewal" && kind !== "hash-tree-renewal") throw new Error(`renew-package: unknown --kind ${kind}`);
-      const tsaClient = config.tsaUrls.length > 0
-        ? new TsaClient({
-            url: config.tsaUrls[0] as string,
-            tsaPublicKeyB64u: "",
-            ...(config.tsaPinnedCertFiles[0] ? { cmsPinnedCertPath: config.tsaPinnedCertFiles[0] } : {}),
-            ...(config.tsaPinnedRootFingerprints[0] ? { cmsPinnedCertFingerprint: config.tsaPinnedRootFingerprints[0] } : {}),
-          })
-        : null;
-      const nowIso = new Date().toISOString();
-      const existingPath = arg(rest, "--renewal");
-      const record: RenewalRecord = existingPath
-        ? await appendRenewalLayer(JSON.parse(readFileSync(existingPath, "utf8")) as RenewalRecord, pkgBytes, { tsaClient, nowIso, kind })
-        : await createRenewalRecord(pkgBytes, { tsaClient, nowIso, kind });
-      writeFileSync(outPath, `${JSON.stringify(record, null, 2)}\n`);
-      const layer = record.layers[record.layers.length - 1] as RenewalRecord["layers"][number];
-      console.log(`renew-package: layer ${record.layers.length} (${layer.kind}) written to ${outPath}; original package hash ${record.originalPackageHash.value} — the package file was not modified`);
-      if (!layer.timestamp) console.log(`renew-package: WARNING no timestamp obtained (${layer.timestampUnavailableReason}); this layer is not proof until re-issued with a TSA configured`);
-      return 0;
     }
     case "backup": {
       const [target] = rest;

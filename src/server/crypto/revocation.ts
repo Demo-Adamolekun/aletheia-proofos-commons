@@ -36,14 +36,6 @@ export interface RevocationEntry {
   keyId: string;
   revokedAt: string; // ISO-8601 UTC ms
   reason: string;
-  /** F7 (v23 Phase 3): earliest moment the key may have been exposed.
-   * Optional for v1-list compatibility: an entry WITHOUT it has no time
-   * dimension and revokes every signature the key ever made, as before.
-   * An entry WITH it lets a signature survive when the verifier has
-   * independent proof the record existed before this moment (a pinned
-   * TSA token, or inclusion in a checkpoint from before that time) —
-   * the signature's own self-asserted signedAt is never such proof. */
-  compromisedAfter?: string | null;
 }
 
 export interface RevocationListPayload {
@@ -101,7 +93,7 @@ export function currentRevocationList(
   const entries: RevocationEntry[] = keystore
     .list()
     .filter((k) => k.status === "revoked")
-    .map((k) => ({ keyId: k.keyId, revokedAt: k.revokedAt ?? k.validUntil ?? issuedAt, reason: k.revocationReason ?? "revoked", compromisedAfter: k.compromisedAfter ?? null }));
+    .map((k) => ({ keyId: k.keyId, revokedAt: k.revokedAt ?? k.validUntil ?? issuedAt, reason: k.revocationReason ?? "revoked" }));
   return signRevocationList(keystore, { issuer, issuedAt, entries });
 }
 
@@ -188,102 +180,4 @@ export function revocationSigningInput(list: RevocationList): Uint8Array {
         signedAt: list.signature.signedAt,
       }),
   );
-}
-
-// ---------------------------------------------------------------------------
-// F7 (v23 Phase 3): ROOT-SIGNED revocation statements.
-//
-// A revocation statement is signed by the offline institution root (the
-// Phase 1 root/keyset machinery: same keyset purpose domain, same
-// envelope shape as a keyset statement), NOT by a working key — a
-// compromised working key must not be able to author its own
-// compromisedAfter. Each entry carries compromisedAfter (the earliest
-// moment the key may have been exposed) plus a reason. Verifiers report
-// three outcomes for a signature from a revoked key: valid (not
-// revoked); "valid before compromise" — only with independent proof the
-// record existed before compromisedAfter (a pinned TSA token, or
-// inclusion in a checkpoint from before that time), naming the proof;
-// invalid (revoked, no such proof). A self-asserted signedAt is NOT
-// proof. No real root key exists yet: the OWNER hardware-token ceremony
-// is pending; test roots are generated at test time, labelled test-only.
-
-import { verify as edVerify } from "node:crypto";
-import { rootFingerprintFor, type RootSignerLike } from "./keyset.js";
-import { domainForPurpose, type Signature as Sig } from "./signing.js";
-import { publicKeyFromRaw } from "./keystore.js";
-
-export const REVOCATION_STATEMENT_FORMAT = "aletheia.revocation-statement/v1";
-export const REVOCATION_STATEMENT_SCHEMA = "aletheia.revocation-statement/v1";
-
-export interface RootRevocationEntry {
-  keyId: string;
-  compromisedAfter: string | null; // ISO-8601 UTC ms, or null = no time dimension
-  revokedAt: string;
-  reason: string;
-}
-export interface RevocationStatementPayload {
-  schema: typeof REVOCATION_STATEMENT_SCHEMA;
-  format: typeof REVOCATION_STATEMENT_FORMAT;
-  issuer: string;
-  issuedAt: string;
-  rootPublicKey: string;
-  entries: RootRevocationEntry[];
-}
-export interface RevocationStatement {
-  format: typeof REVOCATION_STATEMENT_FORMAT;
-  issuer: string;
-  issuedAt: string;
-  rootFingerprint: string;
-  rootPublicKey: string;
-  entries: RootRevocationEntry[];
-  signature: Sig;
-}
-
-export function signRootRevocationStatement(
-  root: RootSignerLike,
-  input: { issuer: string; issuedAt: string; entries: RootRevocationEntry[] },
-): RevocationStatement {
-  const rootMeta = root.activeKeyMetadata();
-  const payload: RevocationStatementPayload = {
-    schema: REVOCATION_STATEMENT_SCHEMA, format: REVOCATION_STATEMENT_FORMAT,
-    issuer: input.issuer, issuedAt: input.issuedAt, rootPublicKey: rootMeta.publicKey, entries: input.entries,
-  };
-  const message = new TextEncoder().encode(
-    domainForPurpose("keyset") + canonicalize({ alg: "Ed25519", keyId: rootMeta.keyId, payload, purpose: "keyset", signedAt: input.issuedAt }),
-  );
-  const { signature } = root.sign(message);
-  return {
-    format: REVOCATION_STATEMENT_FORMAT, issuer: input.issuer, issuedAt: input.issuedAt,
-    rootFingerprint: rootFingerprintFor(rootMeta.publicKey), rootPublicKey: rootMeta.publicKey,
-    entries: input.entries,
-    signature: { alg: "Ed25519", keyId: rootMeta.keyId, signedAt: input.issuedAt, value: signature.toString("base64url"), purpose: "keyset" },
-  };
-}
-
-export function verifyRootRevocationStatement(
-  stmt: RevocationStatement,
-  pinnedRootFingerprint?: string,
-): { valid: boolean; reason: string } {
-  if (!stmt || stmt.format !== REVOCATION_STATEMENT_FORMAT || !Array.isArray(stmt.entries)) {
-    return { valid: false, reason: "MALFORMED_REVOCATION_STATEMENT" };
-  }
-  const fp = rootFingerprintFor(stmt.rootPublicKey);
-  if (fp !== stmt.rootFingerprint) return { valid: false, reason: "ROOT_FINGERPRINT_MISMATCH" };
-  if (pinnedRootFingerprint && pinnedRootFingerprint.toLowerCase() !== fp.toLowerCase()) {
-    return { valid: false, reason: "ROOT_FINGERPRINT_MISMATCH" };
-  }
-  for (const e of stmt.entries) {
-    if (typeof e.keyId !== "string" || typeof e.reason !== "string" || (e.compromisedAfter !== null && typeof e.compromisedAfter !== "string")) {
-      return { valid: false, reason: "MALFORMED_REVOCATION_STATEMENT" };
-    }
-  }
-  const payload: RevocationStatementPayload = {
-    schema: REVOCATION_STATEMENT_SCHEMA, format: REVOCATION_STATEMENT_FORMAT,
-    issuer: stmt.issuer, issuedAt: stmt.issuedAt, rootPublicKey: stmt.rootPublicKey, entries: stmt.entries,
-  };
-  const message = new TextEncoder().encode(
-    domainForPurpose("keyset") + canonicalize({ alg: "Ed25519", keyId: stmt.signature.keyId, payload, purpose: "keyset", signedAt: stmt.signature.signedAt }),
-  );
-  const ok = edVerify(null, message, publicKeyFromRaw(stmt.rootPublicKey), Buffer.from(stmt.signature.value, "base64url"));
-  return ok ? { valid: true, reason: "OK" } : { valid: false, reason: "BAD_REVOCATION_STATEMENT_SIGNATURE" };
 }

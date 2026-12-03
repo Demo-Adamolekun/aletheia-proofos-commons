@@ -849,38 +849,3 @@ export async function startTestTsaServer(): Promise<TestTsaServer> {
 export function sha256Hex(data: string | Uint8Array): string {
   return createHash("sha256").update(data).digest("hex");
 }
-
-// -------------------------------------------------------------------------------- v23 (F6) dual-TSA policy
-
-/**
- * The two OWNER-approved RFC 3161 TSAs for v23 (owner-decisions item 2,
- * 2026-12-01): DigiCert and Sectigo free public endpoints (endpoint URLs
- * are operator configuration via ALETHEIA_TSA_URLS — no remote URL is
- * embedded in source, per the security lint). Their roots
- * MUST be pinned in configuration (ALETHEIA_TSA_PINNED_ROOTS /
- * ALETHEIA_TSA_CERT_FILES) AND in both verifiers. Neither free endpoint
- * is an eIDAS-qualified timestamp service, and neither carries an SLA;
- * a paid qualified TSA is a later, separately-budgeted step and no
- * production claim may be made on the free endpoints alone.
- */
-export const APPROVED_TSA_NAMES = ["DigiCert", "Sectigo"] as const;
-
-/**
- * Timestamp `hashHex` with EVERY configured TSA client. Production
- * anchoring requires all of them to verify (two independent TSAs);
- * any failure makes the whole result unverified so callers fail closed.
- */
-export async function timestampWithAllTsas(
-  clients: TsaClient[],
-  hashHex: string,
-): Promise<{ verified: boolean; reason: string; tokens: (TimestampToken | CmsTimestampToken)[] }> {
-  if (clients.length === 0) return { verified: false, reason: "NO_TSA_CONFIGURED", tokens: [] };
-  const tokens: (TimestampToken | CmsTimestampToken)[] = [];
-  for (const client of clients) {
-    const result = await client.timestamp(hashHex);
-    if (result.verified && result.token) tokens.push(result.token);
-    else if (result.verified && result.cms) tokens.push(cmsTimestampTokenRecord(result.cms));
-    else return { verified: false, reason: result.reason, tokens };
-  }
-  return { verified: true, reason: "OK", tokens };
-}

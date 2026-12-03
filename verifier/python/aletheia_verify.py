@@ -3,7 +3,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-"""Aletheia ProofOS v22 -- independent offline verifier (Python, standard library only).
+"""Aletheia ProofOS v17 -- independent offline verifier (Python, standard library only).
 
 This is a second, independent implementation of docs/EVIDENCE_FORMAT.md. It shares no code with the
 JavaScript verifier: canonical JSON, Ed25519 (RFC 8032, pure Python), the hash chain, the release-gate
@@ -32,10 +32,6 @@ used to sign with secret keys.
 
 from __future__ import annotations
 
-# BEGIN GENERATED PRODUCT VERSION (scripts/generate-version.mjs) — do not edit by hand.
-PRODUCT_VERSION = "22.0.1"
-# END GENERATED PRODUCT VERSION
-
 import base64
 import hashlib
 import json
@@ -60,7 +56,7 @@ SECRET_ENVELOPE_FORMAT = "aletheia.totp-secret-envelope/v1"
 ENVELOPE_ENCRYPTION_FORMAT = "aletheia.envelope-encryption/v1"
 TRUSTED_KEYS_FORMAT = "aletheia.trusted-keys/v1"
 PACKAGE_MEMBERS = ["format", "notice", "manifest", "records", "contents", "embeddedKeyset"]
-PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption", "anchoring"]
+PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption"]
 PACKAGE_NOTICES = {
     "real": "Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
     "synthetic": "SYNTHETIC DEMONSTRATION DATA. Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
@@ -1526,11 +1522,6 @@ def _evaluate(s, policy_definition):
             return "REVIEWER_NOT_AUTHORIZED"
         if a["reviewerId"] == act["proposedBy"]:
             return "SELF_APPROVAL"
-        # F10 policy floor (mirror of core/gate-decision.js): under an MFA
-        # floor, an approval without a second factor in its recorded auth
-        # methods does not count; pre-F10 snapshots count as password-only.
-        if rule.get("approverMfaRequired") is True and not any(m in ("totp", "webauthn") for m in a.get("authMethods") or []):
-            return "MFA_REQUIRED"
         return "VALID"
 
     approval_results = [{"id": a["id"], "reviewerId": a["reviewerId"], "decision": a["decision"], "status": decision_status(a)} for a in s["approvals"]]
@@ -1559,7 +1550,6 @@ def _evaluate(s, policy_definition):
                 "NOT_YET_VALID": "APPROVAL_NOT_YET_VALID",
                 "EXPIRED": "APPROVAL_EXPIRED", "REVIEWER_INACTIVE": "APPROVER_INACTIVE",
                 "REVIEWER_NOT_AUTHORIZED": "APPROVER_NOT_AUTHORIZED", "SELF_APPROVAL": "APPROVAL_SELF_APPROVAL",
-                "MFA_REQUIRED": "APPROVAL_MFA_REQUIRED",
             }, "INSUFFICIENT_VALID_APPROVALS")
         fail("approvals", code, approval_detail)
 
@@ -1732,266 +1722,6 @@ def load_trusted_keys(keyset):
     return keys, problems
 
 
-# --------------------------------------------------------------------------------------
-# F7 (v23 Phase 3): root-signed revocation statements + three outcomes.
-# Mirror of core/verify-core.js: an entry with compromisedAfter lets a
-# signature survive ONLY with independent proof the record existed
-# before that moment (a pinned TSA token, or inclusion in a checkpoint
-# from before that time), naming the proof. signedAt is self-asserted
-# and is never proof. An entry without compromisedAfter keeps the
-# legacy semantics (every signature invalid).
-REVOCATION_STATEMENT_FORMAT = "aletheia.revocation-statement/v1"
-
-
-def load_revocation_statement(stmt, pinned_root_fingerprint=None):
-    problems, entries = [], {}
-    if not isinstance(stmt, dict) or stmt.get("format") != REVOCATION_STATEMENT_FORMAT or not isinstance(stmt.get("entries"), list) or not isinstance(stmt.get("signature"), dict):
-        return entries, ["revocation statement malformed"]
-    try:
-        raw_root = b64url_decode(stmt["rootPublicKey"])
-        fp = sha256_hex(raw_root)
-    except Exception:
-        return entries, ["revocation statement malformed"]
-    if fp != stmt.get("rootFingerprint"):
-        problems.append("revocation statement rootFingerprint does not match rootPublicKey")
-    if pinned_root_fingerprint and pinned_root_fingerprint.lower() != fp.lower():
-        problems.append("revocation statement root fingerprint does not match --root-fingerprint pin")
-    payload = {"schema": REVOCATION_STATEMENT_FORMAT, "format": REVOCATION_STATEMENT_FORMAT, "issuer": stmt.get("issuer"), "issuedAt": stmt.get("issuedAt"), "rootPublicKey": stmt.get("rootPublicKey"), "entries": stmt.get("entries")}
-    sig = stmt["signature"]
-    try:
-        msg = (PURPOSE_DOMAINS["keyset"] + canonicalize({"alg": "Ed25519", "keyId": sig["keyId"], "payload": payload, "purpose": "keyset", "signedAt": sig["signedAt"]})).encode("utf-8")
-        if not ed25519_verify(raw_root, msg, b64url_decode(sig.get("value", ""))):
-            problems.append("revocation statement signature does not verify under the root key")
-    except Exception:
-        problems.append("revocation statement signature does not verify under the root key")
-    if not problems:
-        for e in stmt["entries"]:
-            if not isinstance(e, dict) or not isinstance(e.get("keyId"), str) or not isinstance(e.get("reason"), str) or (e.get("compromisedAfter") is not None and not isinstance(e.get("compromisedAfter"), str)):
-                problems.append("revocation statement entry malformed")
-                continue
-            entries[e["keyId"]] = {"keyId": e["keyId"], "compromisedAfter": e.get("compromisedAfter"), "revokedAt": e.get("revokedAt"), "reason": e.get("reason"), "source": "root-statement"}
-    return entries, problems
-
-
-def _parse_checkpoint_note_top(note):
-    if not isinstance(note, str) or not note.endswith("\n"):
-        return None
-    sep = note.rfind("\n\n")
-    if sep < 0:
-        return None
-    text = note[:sep + 1]
-    lines = text[:-1].split("\n")
-    if len(lines) < 3 or any(len(l) == 0 for l in lines):
-        return None
-    if not re.fullmatch(r"0|[1-9][0-9]*", lines[1]):
-        return None
-    try:
-        root = base64.b64decode(lines[2], validate=True)
-    except Exception:
-        return None
-    if len(root) != 32 or base64.b64encode(root).decode() != lines[2]:
-        return None
-    sigs = []
-    for line in note[sep + 2:-1].split("\n"):
-        if not line.startswith("— "):
-            return None
-        rest = line[2:]
-        sp = rest.rfind(" ")
-        if sp < 1:
-            return None
-        try:
-            decoded = base64.b64decode(rest[sp + 1:], validate=True)
-        except Exception:
-            return None
-        if len(decoded) < 5:
-            return None
-        sigs.append({"name": rest[:sp], "keyId": decoded[:4], "signature": decoded[4:]})
-    ts_line = next((l for l in lines[3:] if l.startswith("aletheia-timestamp ")), None)
-    return {"text": text, "origin": lines[0], "treeSize": int(lines[1]), "rootHash": root.hex(), "signatures": sigs,
-            "timestampIso": ts_line[len("aletheia-timestamp "):] if ts_line else None}
-
-
-def _fold_inclusion_top(leaf_bytes, index, tree_size, proof):
-    if not isinstance(proof, list) or not isinstance(index, int) or index < 0 or index >= tree_size:
-        return None
-    fn, sn = index, tree_size - 1
-    cur = hashlib.sha256(b"\x00" + leaf_bytes).digest()
-    for sibling_hex in proof:
-        if sn == 0 or not isinstance(sibling_hex, str) or not re.fullmatch(r"[0-9a-f]{64}", sibling_hex):
-            return None
-        sibling = bytes.fromhex(sibling_hex)
-        if fn % 2 == 1 or fn == sn:
-            cur = hashlib.sha256(b"\x01" + sibling + cur).digest()
-            while fn % 2 == 0 and fn != 0:
-                fn //= 2; sn //= 2
-        else:
-            cur = hashlib.sha256(b"\x01" + cur + sibling).digest()
-        fn //= 2; sn //= 2
-    return cur.hex() if sn == 0 else None
-
-
-def validate_revocation_proof(env, proof, keys):
-    """Independent pre-compromise proof → {"time", "name"} or None.
-    TSA proofs require the TSA key pinned out of band by the caller;
-    checkpoint proofs require the log signature + inclusion to verify."""
-    if not isinstance(proof, dict):
-        return None
-    if proof.get("type") == "tsa":
-        tok = proof.get("token")
-        pinned = proof.get("pinnedTsaPublicKeyB64u")
-        if not isinstance(tok, dict) or not isinstance(pinned, str) or tok.get("tsaPublicKeyB64u") != pinned or tok.get("tokenFormat") != "aletheia-json-token/v1":
-            return None
-        tst = tok.get("tstInfo") or {}
-        gen_time = tst.get("genTime")
-        if not isinstance(gen_time, str) or (tst.get("messageImprint") or {}).get("hashAlgorithm") != TSA_SHA256_OID:
-            return None
-        try:
-            if (tst.get("messageImprint") or {}).get("hashedMessage") != hash_of(env):
-                return None
-            raw = b64url_decode(pinned)
-            if len(raw) != 32 or tok.get("tsaKeyId") != "ed25519:" + sha256_hex(raw)[:32]:
-                return None
-            if not ed25519_verify(raw, canonicalize(tst).encode("utf-8"), b64url_decode(tok.get("signatureB64u", ""))):
-                return None
-        except Exception:
-            return None
-        return {"time": gen_time, "name": "pinned RFC 3161 TSA token (genTime %s)" % gen_time}
-    if proof.get("type") == "checkpoint":
-        cp = _parse_checkpoint_note_top(proof.get("checkpointNote"))
-        if cp is None or not cp["timestampIso"]:
-            return None
-        log_ok = False
-        for key in keys.values():
-            try:
-                pub = b64url_decode(key["publicKey"])
-            except Exception:
-                continue
-            kid = hashlib.sha256(cp["origin"].encode("utf-8") + b"\n" + bytes([0x01]) + pub).digest()[:4]
-            line = next((sg for sg in cp["signatures"] if sg["name"] == cp["origin"] and sg["keyId"] == kid), None)
-            if line is not None and ed25519_verify(pub, cp["text"].encode("utf-8"), line["signature"]):
-                log_ok = True
-                break
-        if not log_ok:
-            return None
-        try:
-            if proof.get("recordHash") != hash_of(env):
-                return None
-            leaf = canonicalize({"recordHash": proof["recordHash"], "recordId": proof.get("recordId"), "recordKind": proof.get("recordKind")}).encode("utf-8")
-            if _fold_inclusion_top(leaf, proof.get("leafIndex"), cp["treeSize"], proof.get("inclusionProof")) != cp["rootHash"]:
-                return None
-        except Exception:
-            return None
-        return {"time": cp["timestampIso"], "name": "checkpoint inclusion (checkpoint at %s, tree size %d)" % (cp["timestampIso"], cp["treeSize"])}
-    return None
-
-
-def revocation_outcome(env, keys, entries, proofs=None):
-    """The F7 three-outcome verdict for one envelope (mirror of JS)."""
-    key_id = ((env or {}).get("signature") or {}).get("keyId") if isinstance(env, dict) else None
-    orig_key = keys.get(key_id) if isinstance(key_id, str) else None
-    crypto_keys = keys
-    if orig_key is not None and orig_key.get("status") == "revoked":
-        crypto_keys = dict(keys)
-        crypto_keys[key_id] = dict(orig_key, status="active")
-    ok, reason = verify_envelope(env, crypto_keys)
-    if not ok:
-        return {"outcome": "invalid", "reason": reason}
-    entry = None
-    if isinstance(entries, dict):
-        entry = entries.get(key_id)
-    elif isinstance(entries, (set, frozenset)) and key_id in entries:
-        entry = {"compromisedAfter": None}
-    revoked_by_status = orig_key is not None and orig_key.get("status") == "revoked"
-    if entry is None and not revoked_by_status:
-        return {"outcome": "valid", "reason": "OK"}
-    compromised_after = entry.get("compromisedAfter") if entry else None
-    if not compromised_after:
-        return {"outcome": "invalid", "reason": "KEY_REVOKED_BY_LIST" if entry else "KEY_REVOKED"}
-    for proof in proofs or []:
-        v = validate_revocation_proof(env, proof, keys)
-        if v is not None and v["time"] < compromised_after:
-            return {"outcome": "valid-before-compromise", "reason": "VALID_BEFORE_COMPROMISE", "proof": v["name"]}
-    return {"outcome": "invalid", "reason": "KEY_REVOKED_NO_PRE_COMPROMISE_PROOF"}
-
-
-# --------------------------------------------------------------------------------------
-# F8 (v23 Phase 3): evidence renewal verification (RFC 4998 model).
-# Mirror of verifyRenewal in core/verify-core.js.
-RENEWAL_RECORD_FORMAT = "aletheia.evidence-renewal-record/v1"
-RENEWAL_LAYER_FORMAT = "aletheia.evidence-renewal/v1"
-
-
-def _renewal_layer_core(layer):
-    return {"format": layer.get("format"), "kind": layer.get("kind"), "renewedAt": layer.get("renewedAt"),
-            "originalPackageHash": layer.get("originalPackageHash"), "originalCanonicalHash": layer.get("originalCanonicalHash"),
-            "previousRenewalHash": layer.get("previousRenewalHash"), "newCanonicalHash": layer.get("newCanonicalHash")}
-
-
-def verify_renewal(pkg, record, pinned_tsa_public_keys=None, tsa_root_fingerprint=None):
-    checks = []
-    if not isinstance(record, dict) or record.get("format") != RENEWAL_RECORD_FORMAT or not isinstance(record.get("layers"), list) or not record["layers"]:
-        return {"ok": False, "checks": [{"ok": False, "message": "renewal record is malformed"}]}
-    canonical_hash = hash_of(pkg)
-    prev_core_hash = None
-    for i, layer in enumerate(record["layers"]):
-        label = "renewal layer %d" % (i + 1)
-        if not isinstance(layer, dict) or layer.get("format") != RENEWAL_LAYER_FORMAT or layer.get("kind") not in ("timestamp-renewal", "hash-tree-renewal"):
-            checks.append({"ok": False, "message": "%s is malformed" % label})
-            continue
-        if (layer.get("originalCanonicalHash") or {}).get("alg") != "SHA-256" or (layer.get("originalCanonicalHash") or {}).get("value") != canonical_hash:
-            checks.append({"ok": False, "message": "%s does not bind this package (canonical hash mismatch — the package was altered after renewal)" % label})
-        if (layer.get("originalPackageHash") or {}).get("value") != (record.get("originalPackageHash") or {}).get("value") or (layer.get("originalPackageHash") or {}).get("alg") != "SHA-256":
-            checks.append({"ok": False, "message": "%s original package hash does not match the renewal record" % label})
-        expected_prev = None if i == 0 else prev_core_hash
-        prev_value = layer.get("previousRenewalHash", {}).get("value") if isinstance(layer.get("previousRenewalHash"), dict) else None
-        if prev_value != expected_prev:
-            checks.append({"ok": False, "message": "%s does not link to the previous renewal layer (chain broken)" % label})
-        if layer.get("kind") == "hash-tree-renewal":
-            alg = (layer.get("newCanonicalHash") or {}).get("alg")
-            if alg not in ("SHA-384", "SHA-512"):
-                checks.append({"ok": False, "message": "%s hash-tree renewal names no new hash algorithm" % label})
-            elif hashlib.new(alg.lower().replace("-", ""), canonicalize(pkg).encode("utf-8")).hexdigest() != layer["newCanonicalHash"].get("value"):
-                checks.append({"ok": False, "message": "%s hash-tree renewal hash does not match the package under %s" % (label, alg)})
-        elif layer.get("newCanonicalHash") is not None:
-            checks.append({"ok": False, "message": "%s is a timestamp renewal but carries a re-hash (that is a hash-tree renewal)" % label})
-        core_hash = hash_of(_renewal_layer_core(layer))
-        prev_core_hash = core_hash
-        tok = layer.get("timestamp")
-        if not isinstance(tok, dict):
-            checks.append({"ok": False, "message": "%s carries no timestamp (%s) — an untimestamped renewal proves nothing" % (label, layer.get("timestampUnavailableReason") or "no reason recorded")})
-            continue
-        if tok.get("tokenFormat") == "aletheia-cms-token/v1" and isinstance(tok.get("tokenDerB64u"), str):
-            if not tsa_root_fingerprint:
-                checks.append({"ok": False, "message": "%s CMS timestamp is not pinned out of band (--tsa-root-fingerprint required)" % label})
-                continue
-            try:
-                cms_res = verify_cms_timestamp_token(b64url_decode(tok["tokenDerB64u"]), core_hash, pinned_root_fingerprint)
-                if not cms_res["verified"]:
-                    checks.append({"ok": False, "message": "%s CMS timestamp failed verification: %s" % (label, cms_res["reason"])})
-            except Exception as e:  # noqa: BLE001
-                checks.append({"ok": False, "message": "%s CMS timestamp verification could not run: %s" % (label, e)})
-        elif tok.get("tokenFormat") == "aletheia-json-token/v1":
-            if tok.get("tsaPublicKeyB64u") not in (pinned_tsa_public_keys or []):
-                checks.append({"ok": False, "message": "%s timestamp TSA key is not pinned out of band (--pinned-tsa-key required)" % label})
-                continue
-            tst = tok.get("tstInfo") or {}
-            if (tst.get("messageImprint") or {}).get("hashedMessage") != core_hash:
-                checks.append({"ok": False, "message": "%s timestamp imprint does not match the renewal layer hash" % label})
-                continue
-            try:
-                raw = b64url_decode(tok["tsaPublicKeyB64u"])
-                if len(raw) != 32 or tok.get("tsaKeyId") != "ed25519:" + sha256_hex(raw)[:32]:
-                    checks.append({"ok": False, "message": "%s timestamp tsaKeyId does not match its TSA public key" % label})
-                elif not ed25519_verify(raw, canonicalize(tst).encode("utf-8"), b64url_decode(tok.get("signatureB64u", ""))):
-                    checks.append({"ok": False, "message": "%s timestamp signature does not verify against the pinned TSA key" % label})
-            except Exception:
-                checks.append({"ok": False, "message": "%s timestamp signature could not be verified" % label})
-        else:
-            checks.append({"ok": False, "message": "%s timestamp token has an unknown format" % label})
-    if not checks:
-        checks.append({"ok": True, "message": "renewal record verified (%d layer(s)) over the unchanged package" % len(record["layers"])})
-    return {"ok": all(c["ok"] for c in checks), "checks": checks}
-
 def verify_envelope(env, keys, revoked=None):
     if not isinstance(env, dict) or not isinstance(env.get("payload"), dict) or not isinstance(env.get("signature"), dict):
         return False, "MALFORMED_ENVELOPE"
@@ -2007,21 +1737,6 @@ def verify_envelope(env, keys, revoked=None):
         return False, "KEY_PURPOSE_VIOLATION"
     if key.get("purpose") and key.get("purpose") != expected_purpose:
         return False, "KEY_PURPOSE_VIOLATION"
-    # F7: a revocation CONTEXT dict ({entries, proofsByHash, outcomes})
-    # replaces the flat revoked set: the three-outcome verdict applies.
-    if isinstance(revoked, dict) and isinstance(revoked.get("entries"), dict):
-        proofs = []
-        try:
-            proofs = (revoked.get("proofsByHash") or {}).get(hash_of(env), [])
-        except Exception:
-            proofs = []
-        res = revocation_outcome(env, keys, revoked["entries"], proofs)
-        if isinstance(revoked.get("outcomes"), list):
-            entry = {"keyId": sig.get("keyId"), "outcome": res["outcome"], "reason": res["reason"]}
-            if res.get("proof"):
-                entry["proof"] = res["proof"]
-            revoked["outcomes"].append(entry)
-        return res["outcome"] != "invalid", res["reason"]
     if key.get("status") == "revoked":
         return False, "KEY_REVOKED"
     if revoked is not None and sig.get("keyId") in revoked:
@@ -2113,113 +1828,11 @@ def parse_evidence_json(text):
     return value
 
 
-
-# --- F12: pure-Python ECDSA P-256 verification (standard library only) ----
-_P256_P = 2**256 - 2**224 + 2**192 + 2**96 - 1
-_P256_B = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B
-_P256_G = (0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,
-           0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5)
-_P256_N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
-
-
-def _p256_verify(jwk, data: bytes, sig: bytes) -> bool:
-    # Uses the shared general EC helpers above (the CMS section's
-    # _ec_add/_ec_mul with explicit curve parameters); P-256 a = p - 3.
-    try:
-        if len(sig) != 64:
-            return False
-        q = (int.from_bytes(b64url_decode(jwk["x"]), "big"), int.from_bytes(b64url_decode(jwk["y"]), "big"))
-        # The public point must lie on the curve.
-        if (q[1] * q[1] - (q[0] ** 3 - 3 * q[0] + _P256_B)) % _P256_P != 0:
-            return False
-        r_ = int.from_bytes(sig[:32], "big")
-        s_ = int.from_bytes(sig[32:], "big")
-        if not (1 <= r_ < _P256_N and 1 <= s_ < _P256_N):
-            return False
-        z = int.from_bytes(hashlib.sha256(data).digest(), "big")
-        w = pow(s_, -1, _P256_N)
-        a = _P256_P - 3
-        point = _ec_add(_ec_mul(z * w % _P256_N, _P256_G, _P256_P, a), _ec_mul(r_ * w % _P256_N, q, _P256_P, a), _P256_P, a)
-        return point is not None and point[0] % _P256_N == r_
-    except Exception:
-        return False
-
-
-def _assertions_section(r, pkg, profile):
-    sc = pkg.get("systemChain") if isinstance(pkg, dict) else None
-    events = sc.get("events") if isinstance(sc, dict) and isinstance(sc.get("events"), list) else []
-    creds = {}
-    for e in events:
-        if isinstance(e, dict) and e.get("type") == "webauthn.credential_registered":
-            p = e.get("payload") or {}
-            if isinstance(p.get("credentialId"), str) and isinstance(p.get("publicKeyJwk"), dict):
-                creds[p["credentialId"]] = p
-    required = len(creds) > 0
-    records = pkg.get("records") or {}
-    errors = 0
-    checked = 0
-
-    def check(rec, kind):
-        nonlocal errors, checked
-        label = "%s %s" % (kind, rec.get("id"))
-        a = rec.get("assertion")
-        if not a:
-            if required:
-                r.error("approval.assertions", "%s: APPROVAL_ASSERTION_MISSING — no WebAuthn assertion by the reviewer; a record without one cannot be attributed to a person" % label)
-                errors += 1
-            return
-        checked += 1
-
-        def fail(msg):
-            nonlocal errors
-            r.error("approval.assertions", "%s: %s" % (label, msg))
-            errors += 1
-
-        if not isinstance(a, dict) or not all(isinstance(a.get(k), str) for k in ("credentialId", "authenticatorData", "clientDataJson", "signature", "rpId")):
-            return fail("APPROVAL_ASSERTION_MALFORMED")
-        cred = creds.get(a["credentialId"])
-        if cred is None:
-            return fail("APPROVAL_ASSERTION_UNKNOWN_CREDENTIAL — the signing credential is not in the package's signed registration events")
-        if cred.get("userId") != rec.get("reviewerId"):
-            return fail("APPROVAL_ASSERTION_WRONG_REVIEWER — the credential belongs to a different user than the reviewer")
-        digest = base64.urlsafe_b64encode(hashlib.sha256(canonicalize({
-            "schema": "aletheia.decision-assertion/v1", "kind": kind, "actionId": rec.get("actionId"),
-            "actionRevision": rec.get("actionRevision"), "payloadHash": rec.get("payloadHash"),
-            "decision": rec.get("decision"), "reviewerId": rec.get("reviewerId"),
-        }).encode("utf-8")).digest()).rstrip(b"=").decode("ascii")
-        try:
-            client_data = json.loads(b64url_decode(a["clientDataJson"]).decode("utf-8"))
-            auth_data = b64url_decode(a["authenticatorData"])
-            sig = b64url_decode(a["signature"])
-        except Exception:
-            return fail("APPROVAL_ASSERTION_MALFORMED — assertion fields are not valid base64url/JSON")
-        if not isinstance(client_data, dict) or client_data.get("type") != "webauthn.get":
-            return fail("APPROVAL_ASSERTION_INVALID — clientData type is not webauthn.get")
-        if client_data.get("challenge") != digest:
-            return fail("APPROVAL_ASSERTION_INVALID — the assertion is not bound to this decision (challenge != decision digest)")
-        if len(auth_data) < 37:
-            return fail("APPROVAL_ASSERTION_INVALID — authenticator data too short")
-        if auth_data[:32] != hashlib.sha256(a["rpId"].encode("utf-8")).digest():
-            return fail("APPROVAL_ASSERTION_INVALID — rpIdHash does not match the assertion rpId")
-        if auth_data[32] & 0x01 == 0:
-            return fail("APPROVAL_ASSERTION_INVALID — user-presence flag not set")
-        signed = auth_data + hashlib.sha256(b64url_decode(a["clientDataJson"])).digest()
-        if not _p256_verify(cred["publicKeyJwk"], signed, sig):
-            return fail("APPROVAL_ASSERTION_INVALID — assertion signature does not verify against the registered credential key")
-
-    for rec in records.get("approvals") or []:
-        check(rec, "approval")
-    for rec in records.get("redactionReviews") or []:
-        check(rec, "redaction-review")
-    if errors == 0 and (checked > 0 or required):
-        r.ok("approval.assertions", "%d decision assertion(s) verified against registered credentials" % checked)
-
-
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, fail_closed=False, profile="standard", max_revocation_age_days=30, now_ms=None):
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, fail_closed=False):
     r = Report()
     summary = {}
     try:
-        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, witness_vkeys, published_checkpoint_note, revocation_statement, pinned_tsa_public_keys, renewals, profile=profile)
+        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
     # Fail-closed mode (v23, Plan-to-10 task 17): every warning is a trust
@@ -2240,31 +1853,6 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             if c["severity"] == "warning" and c["id"] != "synthetic":
                 c["severity"] = "error"
                 c["ok"] = False
-    # F9 (v23 Phase 4): verifier profiles — mirror of core/verify-core.js.
-    if profile not in ("strict", "standard", "legacy"):
-        profile = "standard"
-    summary["profile"] = profile
-    if profile == "strict":
-        if summary.get("trust") != "root-keyset":
-            r.error("profile.strict", "strict profile requires a root pin: supply --root-fingerprint with a root-signed --keyset statement")
-        anch = pkg.get("anchoring") if isinstance(pkg, dict) else None
-        if not isinstance(anch, dict) or not isinstance(anch.get("checkpointNote"), str) or not anch.get("checkpointNote"):
-            r.error("profile.strict", "strict profile requires an outside anchor: the package has no anchoring checkpoint note")
-        if not isinstance(revocation_statement, dict):
-            r.error("profile.strict", "strict profile requires a root-signed revocation statement (--revocation-statement)")
-        else:
-            import time as _time
-            issued_raw = revocation_statement.get("issuedAt") or (revocation_statement.get("signature") or {}).get("signedAt")
-            issued = parse_ts(issued_raw) if isinstance(issued_raw, str) else None
-            now_val = now_ms if isinstance(now_ms, (int, float)) else int(_time.time() * 1000)
-            if issued is None or now_val - issued > max_revocation_age_days * 86400000 or issued > now_val + 300000:
-                r.error("profile.strict", "strict profile requires a revocation statement no older than %s day(s)" % max_revocation_age_days)
-        for c in r.checks:
-            if c["id"] == "synthetic" and c["severity"] == "warning":
-                c["severity"] = "info"
-        for c in r.checks:
-            if c["severity"] == "warning":
-                c["severity"] = "error"; c["ok"] = False
     errs = r.errors
     # Invariant F (v22): exactly which claims were verified vs unverified.
     # A passed check (severity "info") is a verified claim; a failed check
@@ -2276,26 +1864,14 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             if pred(c) and c["id"] not in seen:
                 seen.append(c["id"])
         return seen
-    valid_now = not errs
-    warn_count = len([c for c in r.checks if c["severity"] == "warning"])
-    verdict = ("PASS WITH WARNINGS" if profile == "legacy" and warn_count else "PASS") if valid_now else "FAIL"
-    trust_now = summary.get("trust", "none")
-    one_line = "VERDICT: %s \u2014 profile=%s, %d error(s), %d warning(s), trust=%s." % (verdict, profile, len(errs), warn_count, trust_now)
-    fail_lines = ["  - FAILED: %s: %s" % (c["id"], c["message"]) for c in r.checks if not c["ok"]]
-    warn_lines = ["  - WARNING: %s: %s" % (c["id"], c["message"]) for c in r.checks if c["severity"] == "warning"]
-    plain_lines = ["This evidence package passed verification." if valid_now else "This evidence package FAILED verification and must not be relied on.",
-                   "Profile used: %s. Trust basis: %s. Checks passed: %d; failed: %d; warnings: %d." % (profile, trust_now, len([c for c in r.checks if c["ok"]]), len(fail_lines), warn_count)]
-    if fail_lines: plain_lines += ["What failed:"] + fail_lines
-    if warn_lines: plain_lines += ["What is missing or weaker than ideal (warnings):"] + warn_lines
-    if profile == "legacy": plain_lines.append("Legacy profile note: this is an older-format package. Warnings above name exactly what it lacks compared with the current format.")
-    return {"valid": valid_now, "failClosed": bool(fail_closed), "trust": trust_now, "profile": profile, "verdict": verdict, "oneLineVerdict": one_line, "plainReport": "\n".join(plain_lines), "summary": summary, "checks": r.checks,
-            "errorCount": len(errs), "warningCount": warn_count,
+    return {"valid": not errs, "failClosed": bool(fail_closed), "trust": summary.get("trust", "none"), "summary": summary, "checks": r.checks,
+            "errorCount": len(errs), "warningCount": len([c for c in r.checks if c["severity"] == "warning"]),
             "verifiedClaims": claim_ids(lambda c: c["ok"] and c["severity"] == "info"),
             "unverifiedClaims": claim_ids(lambda c: not c["ok"]),
             "warningClaims": claim_ids(lambda c: c["severity"] == "warning")}
 
 
-def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, profile="standard"):
+def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
     is_v2 = pkg.get("format") == PACKAGE_FORMAT_V2
     allowed_members = PACKAGE_MEMBERS_V2 if is_v2 else PACKAGE_MEMBERS
     if not isinstance(pkg, dict) or pkg.get("format") not in (PACKAGE_FORMAT, PACKAGE_FORMAT_V2) or not isinstance(pkg.get("manifest"), dict) \
@@ -2318,7 +1894,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         if c not in ALL_COLLECTIONS:
             r.error("format.collections", "unexpected collection records.%s" % c)
 
-    if keyset_statement is not None or (root_fingerprint and revocation_statement is None):
+    if keyset_statement is not None or root_fingerprint:
         if keyset_statement is None:
             r.error("trust.keyset", "a --root-fingerprint pin requires a root-signed keyset statement (--keyset)"); return
         # WP2.9: mirror of the rule above — a keyset statement without the
@@ -2335,7 +1911,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     elif fingerprints and trusted_keys is not None:
         r.error("trust", "Use either a trusted-keys file or fingerprints, not both.")
         return
-    if keyset_statement is not None or (root_fingerprint and revocation_statement is None):
+    if keyset_statement is not None or root_fingerprint:
         pass
     elif fingerprints:
         pinned = {f.lower() for f in fingerprints}
@@ -2381,11 +1957,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     #     (a swapped list cannot be detected — re-export to bind it).
     #     (v1 manifests have no such field by design.)
     #   * no list at all: a warning, not an error.
-    # F7: revocation context of ENTRIES (with compromisedAfter where
-    # carried), not a flat set; v1 entries without it keep legacy
-    # semantics through the same machinery.
-    revoked = {"entries": {}, "proofsByHash": {}, "outcomes": []}
-    summary["revocationOutcomes"] = revoked["outcomes"]
+    revoked = set()
     lists_applied = []
 
     def apply_revocation_list(lst, source):
@@ -2400,7 +1972,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             r.error("revocation", "%s revocation list signature invalid: %s" % (source, reason))
             return
         for e in lst["entries"]:
-            revoked["entries"][str(e.get("keyId"))] = {"keyId": str(e.get("keyId")), "compromisedAfter": e.get("compromisedAfter"), "revokedAt": e.get("revokedAt"), "reason": e.get("reason"), "source": source}
+            revoked.add(str(e.get("keyId")))
         lists_applied.append({"source": source, "issuedAt": lst.get("issuedAt"), "entries": len(lst["entries"])})
         r.ok("revocation", "%s revocation list verified (%d entries, issued %s)" % (source, len(lst["entries"]), lst.get("issuedAt")))
 
@@ -2419,57 +1991,10 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             apply_revocation_list(embedded_list, "embedded")
     if revocation_list is not None:
         apply_revocation_list(revocation_list, "external")
-    # F7: root-signed revocation statement (--revocation-statement);
-    # a bad statement is an error, never a silent downgrade.
-    if revocation_statement is not None:
-        stmt_entries, stmt_problems = load_revocation_statement(revocation_statement, root_fingerprint)
-        for prob in stmt_problems:
-            r.error("revocation.statement", prob)
-        if not stmt_problems:
-            revoked["entries"].update(stmt_entries)
-            lists_applied.append({"source": "root-statement", "issuedAt": revocation_statement.get("issuedAt"), "entries": len(stmt_entries)})
-            r.ok("revocation", "root-signed revocation statement verified (%d entries, issued %s)" % (len(stmt_entries), revocation_statement.get("issuedAt")))
     if not lists_applied and not r.errors:
         r.warn("revocation", "no revocation list was supplied or embedded — a revoked key cannot be detected")
-    summary["revokedKeyIds"] = sorted(revoked["entries"].keys())
+    summary["revokedKeyIds"] = sorted(revoked)
     summary["revocationLists"] = lists_applied
-
-    # F7: independent pre-compromise proofs available in this package:
-    # (a) the manifest's RFC 3161 timestamp, only when its TSA key is
-    # pinned out of band; (b) per-record C2SP checkpoint inclusions.
-    ts_tok = pkg.get("timestamp") or {}
-    if ts_tok.get("tokenFormat") == "aletheia-json-token/v1" and ts_tok.get("tsaPublicKeyB64u") in (pinned_tsa_public_keys or []):
-        try:
-            revoked["proofsByHash"][hash_of(pkg["manifest"])] = [{"type": "tsa", "token": ts_tok, "pinnedTsaPublicKeyB64u": ts_tok.get("tsaPublicKeyB64u")}]
-        except Exception:
-            pass
-    anch = pkg.get("anchoring")
-    if isinstance(anch, dict) and isinstance(anch.get("recordInclusions"), list):
-        kind_map_p = {"gate_evaluation": ("evaluations", "evaluationId"), "receipt": ("exportReceipts", "receiptId"),
-                      "replay_verification": ("replayVerifications", "replayId"), "ledger_record": ("ledgerRecords", "ledgerRecordId")}
-        for inc in anch["recordInclusions"]:
-            mapping = kind_map_p.get(inc.get("recordKind")) if isinstance(inc, dict) else None
-            if mapping is None:
-                continue
-            env = next((e for e in (records.get(mapping[0]) or []) if isinstance(e, dict) and (e.get("payload") or {}).get(mapping[1]) == inc.get("recordId")), None)
-            if env is None:
-                continue
-            try:
-                h = hash_of(env)
-                revoked["proofsByHash"].setdefault(h, []).append({"type": "checkpoint", "checkpointNote": anch.get("checkpointNote"), "recordKind": inc.get("recordKind"), "recordId": inc.get("recordId"), "recordHash": inc.get("recordHash"), "leafIndex": inc.get("leafIndex"), "inclusionProof": inc.get("inclusionProof")})
-            except Exception:
-                pass
-
-    # F8: renewal records supplied out of band (--renewal).
-    if renewals:
-        for record in renewals:
-            res = verify_renewal(pkg, record, pinned_tsa_public_keys=pinned_tsa_public_keys, tsa_root_fingerprint=tsa_root_fingerprint)
-            if res["ok"]:
-                r.ok("renewal", "renewal record verified (%d layer(s)) over the unchanged package; nothing was re-signed" % len(record.get("layers", [])))
-            else:
-                for c in res["checks"]:
-                    if not c["ok"]:
-                        r.error("renewal", c["message"])
 
     ok, reason = verify_envelope(pkg["manifest"], keys, revoked)
     manifest = pkg["manifest"].get("payload") or {}
@@ -2488,19 +2013,9 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
     if pkg.get("notice") != (PACKAGE_NOTICES["synthetic"] if manifest.get("isSyntheticData") is True else PACKAGE_NOTICES["real"]):
         r.error("format", "the package notice is not the standard text for this kind of export (it is not signed, so it must not be edited)")
 
-    def _js_str(v):
-        # JS template-string coercion, so manifest keys match the JS verifier.
-        if v is None: return "null"
-        if v is True: return "true"
-        if v is False: return "false"
-        if isinstance(v, dict): return "[object Object]"
-        if isinstance(v, list): return ",".join(_js_str(x) for x in v)
-        return str(v)
-
     expected = {}
     for e in manifest.get("entries") or []:
-        if not isinstance(e, dict): continue
-        key = (_js_str(e.get("collection")), _js_str(e.get("id")))
+        key = (e.get("collection"), e.get("id"))
         if key in expected:
             r.error("manifest.entries", "duplicate manifest entry %s/%s" % key)
         expected[key] = e.get("sha256")
@@ -2653,17 +2168,16 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             if rv.get(field) != target_id:
                 continue
             att = attestation(item_hashes.get((collection, rv.get("id")), ""), [ATTESTATION_TYPES[collection][0]])
-            if att is not None and isinstance(att.get("seq"), (int, float)) and att["seq"] < ev_seq:
+            if att is not None and att["seq"] < ev_seq:
                 return True
         return False
 
-    def _check_evaluation(env):
-        nonlocal ref_errors, replay_matches
+    for env in records["evaluations"]:
         ev = env["payload"]
         ev_hash = envelope_hashes.get(("evaluations", ev["evaluationId"]))
         evaluations[ev["evaluationId"]] = (ev, ev_hash)
         ev_event = attestation(ev_hash, ["gate.evaluated"]) if ev_hash else None
-        ev_seq = ev_event["seq"] if ev_event and isinstance(ev_event.get("seq"), (int, float)) else float("inf")
+        ev_seq = ev_event["seq"] if ev_event else float("inf")
         snap = ev["inputSnapshot"]
         errs = []
         if hash_of(snap) != ev.get("inputSnapshotHash"):
@@ -2687,7 +2201,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 if h != ref["recordHash"]:
                     errs.append("%s differs from the record that was evaluated" % ref["id"])
                 att = attestation(h, [rtype])
-                if att is None or (isinstance(att.get("seq"), (int, float)) and att["seq"] > ev_seq):
+                if att is None or att["seq"] > ev_seq:
                     errs.append("%s was not recorded before the evaluation" % ref["id"])
         for a in snap["approvals"]:
             rec = approvals.get(a["id"])
@@ -2721,20 +2235,11 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         for m in errs:
             r.error("evaluations", "%s: %s" % (ev["evaluationId"], m))
         ref_errors += len(errs)
-    for env in records["evaluations"]:
-        try:
-            _check_evaluation(env)
-        except (KeyError, TypeError, IndexError, AttributeError) as _e:
-            # F9: a malformed evaluation is an evaluations error, not an
-            # abort of the whole verification (JS verifier behaviour).
-            r.error("evaluations", "evaluation cross-check could not complete: %s" % _e)
-            ref_errors += 1
     if ref_errors == 0:
         r.ok("evaluations", "%d evaluation(s) consistent; %d replayed independently" % (len(records["evaluations"]), replay_matches))
 
     rcp_errors = 0
-    def _check_receipt(env):
-        nonlocal rcp_errors
+    for env in records["exportReceipts"]:
         rc = env["payload"]
         errs = []
         auth = evaluations.get(rc["authorization"]["evaluationId"])
@@ -2770,12 +2275,6 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         for m in errs:
             r.error("receipts", "%s: %s" % (rc["receiptId"], m))
         rcp_errors += len(errs)
-    for env in records["exportReceipts"]:
-        try:
-            _check_receipt(env)
-        except (KeyError, TypeError, IndexError, AttributeError) as _e:
-            r.error("receipts", "receipt cross-check could not complete: %s" % _e)
-            rcp_errors += 1
     if rcp_errors == 0:
         r.ok("receipts", "%d receipt(s) consistent with their authorizations" % len(records["exportReceipts"]))
 
@@ -2902,218 +2401,6 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         else:
             r.warn("transparency", "v2 package has no transparency log entry")
 
-
-
-        # 13a2. F6 anchoring (v23): C2SP checkpoint + per-record inclusions +
-        # witness cosignatures + later published checkpoint. Mirror of
-        # core/verify-core.js 13a2 (formats: C2SP signed-note /
-        # tlog-checkpoint / tlog-cosignature v1.1.0). Standard library only.
-        anch = pkg.get("anchoring")
-        if anch is not None:
-            a_errors = 0
-            def _parse_note(note):
-                if not isinstance(note, str) or not note.endswith("\n"):
-                    return None
-                sep = note.rfind("\n\n")
-                if sep < 0:
-                    return None
-                text = note[:sep + 1]
-                lines = text[:-1].split("\n")
-                if len(lines) < 3 or any(len(l) == 0 for l in lines):
-                    return None
-                if not re.fullmatch(r"0|[1-9][0-9]*", lines[1]):
-                    return None
-                try:
-                    root = base64.b64decode(lines[2], validate=True)
-                except Exception:
-                    return None
-                if len(root) != 32 or base64.b64encode(root).decode() != lines[2]:
-                    return None
-                sigs = []
-                for line in note[sep + 2:-1].split("\n"):
-                    if not line.startswith("— "):
-                        return None
-                    rest = line[2:]
-                    sp = rest.rfind(" ")
-                    if sp < 1:
-                        return None
-                    try:
-                        decoded = base64.b64decode(rest[sp + 1:], validate=True)
-                    except Exception:
-                        return None
-                    if len(decoded) < 5:
-                        return None
-                    sigs.append({"name": rest[:sp], "keyId": decoded[:4], "signature": decoded[4:]})
-                return {"text": text, "origin": lines[0], "treeSize": int(lines[1]), "rootHash": root.hex(), "signatures": sigs}
-            def _note_key_id(name, typ, pub):
-                return hashlib.sha256(name.encode("utf-8") + b"\n" + bytes([typ]) + pub).digest()[:4]
-            def _fold_inclusion(leaf_bytes, index, tree_size, proof):
-                if not isinstance(proof, list) or not isinstance(index, int) or index < 0 or index >= tree_size:
-                    return None
-                fn, sn = index, tree_size - 1
-                cur = hashlib.sha256(b"\x00" + leaf_bytes).digest()
-                for sibling_hex in proof:
-                    if sn == 0 or not isinstance(sibling_hex, str) or not re.fullmatch(r"[0-9a-f]{64}", sibling_hex):
-                        return None
-                    sibling = bytes.fromhex(sibling_hex)
-                    if fn % 2 == 1 or fn == sn:
-                        cur = hashlib.sha256(b"\x01" + sibling + cur).digest()
-                        while fn % 2 == 0 and fn != 0:
-                            fn //= 2; sn //= 2
-                    else:
-                        cur = hashlib.sha256(b"\x01" + cur + sibling).digest()
-                    fn //= 2; sn //= 2
-                return cur.hex() if sn == 0 else None
-            if not isinstance(anch, dict) or not isinstance(anch.get("checkpointNote"), str) or not isinstance(anch.get("recordInclusions"), list):
-                r.error("anchoring", "anchoring block is malformed")
-                a_errors += 1
-            else:
-                cp = _parse_note(anch["checkpointNote"])
-                if cp is None:
-                    r.error("anchoring", "checkpoint note does not parse as a C2SP checkpoint")
-                    a_errors += 1
-                else:
-                    log_ok = False
-                    for key in keys.values():
-                        try:
-                            pub = b64url_decode(key["publicKey"])
-                        except Exception:
-                            continue
-                        kid = _note_key_id(cp["origin"], 0x01, pub)
-                        line = next((sg for sg in cp["signatures"] if sg["name"] == cp["origin"] and sg["keyId"] == kid), None)
-                        if line is not None and ed25519_verify(pub, cp["text"].encode("utf-8"), line["signature"]):
-                            log_ok = True
-                            break
-                    if not log_ok:
-                        r.error("anchoring", "checkpoint log signature does not verify against any trusted key")
-                        a_errors += 1
-                    kind_map = {"gate_evaluation": ("evaluations", "evaluationId"), "receipt": ("exportReceipts", "receiptId"),
-                                "replay_verification": ("replayVerifications", "replayId"), "ledger_record": ("ledgerRecords", "ledgerRecordId")}
-                    for inc in anch["recordInclusions"]:
-                        mapping = kind_map.get(inc.get("recordKind")) if isinstance(inc, dict) else None
-                        if mapping is None:
-                            r.error("anchoring", "inclusion entry has unknown record kind %s" % (inc.get("recordKind") if isinstance(inc, dict) else "?"))
-                            a_errors += 1
-                            continue
-                        env = next((e for e in (pkg["records"].get(mapping[0]) or []) if isinstance(e, dict) and (e.get("payload") or {}).get(mapping[1]) == inc.get("recordId")), None)
-                        if env is None:
-                            r.error("anchoring", "inclusion entry refers to a record not in the package: %s %s" % (inc.get("recordKind"), inc.get("recordId")))
-                            a_errors += 1
-                            continue
-                        if hash_of(env) != inc.get("recordHash"):
-                            r.error("anchoring", "inclusion entry record hash does not match the package record: %s" % inc.get("recordId"))
-                            a_errors += 1
-                            continue
-                        leaf = canonicalize({"recordHash": inc["recordHash"], "recordId": inc["recordId"], "recordKind": inc["recordKind"]}).encode("utf-8")
-                        if _fold_inclusion(leaf, inc.get("leafIndex"), cp["treeSize"], inc.get("inclusionProof")) != cp["rootHash"]:
-                            r.error("anchoring", "inclusion proof does not establish record %s in the checkpoint tree" % inc.get("recordId"))
-                            a_errors += 1
-                    for tok in anch.get("checkpointTimestamps") or []:
-                        if not isinstance(tok, dict) or (tok.get("tstInfo") or {}).get("messageImprint", {}).get("hashedMessage") != cp["rootHash"]:
-                            r.error("anchoring", "checkpoint timestamp imprint does not match the checkpoint root hash")
-                            a_errors += 1
-                        elif tok.get("tokenFormat") == "aletheia-json-token/v1":
-                            try:
-                                pub = b64url_decode(tok["tsaPublicKeyB64u"])
-                                if not ed25519_verify(pub, canonicalize(tok["tstInfo"]).encode("utf-8"), b64url_decode(tok["signatureB64u"])):
-                                    r.error("anchoring", "checkpoint timestamp token signature does not verify")
-                                    a_errors += 1
-                            except Exception:
-                                r.error("anchoring", "checkpoint timestamp token signature could not be verified")
-                                a_errors += 1
-                        elif tok.get("tokenFormat") == "aletheia-cms-token/v1" and isinstance(tok.get("tokenDerB64u"), str):
-                            try:
-                                cms_res = verify_cms_timestamp_token(b64url_decode(tok["tokenDerB64u"]), cp["rootHash"], pinned_root_fingerprint=tsa_root_fingerprint)
-                                if not cms_res.get("verified"):
-                                    r.error("anchoring", "checkpoint CMS timestamp failed verification: %s" % cms_res.get("reason"))
-                                    a_errors += 1
-                            except Exception as e:
-                                r.error("anchoring", "checkpoint CMS timestamp verification could not run: %s" % e)
-                                a_errors += 1
-                    vkeys = witness_vkeys or []
-                    if not vkeys:
-                        r.warn("anchoring", "no witness vkeys supplied (--witness-vkey): checkpoint cosignatures were not checked. No independent witness operators exist yet; the published checkpoint repo is operator-adjacent.")
-                    for vkey in vkeys:
-                        try:
-                            f = vkey.index("+")
-                            if vkey[f + 9] != "+":
-                                raise ValueError("bad vkey")
-                            material = base64.b64decode(vkey[f + 10:], validate=True)
-                            wname = vkey[:f]
-                            if material[0] != 0x04 or len(material) != 33:
-                                raise ValueError("not a cosignature vkey")
-                            pub = material[1:]
-                        except Exception:
-                            r.error("anchoring", "witness vkey is not an Ed25519 cosignature vkey (type 0x04)")
-                            a_errors += 1
-                            continue
-                        kid = _note_key_id(wname, 0x04, pub)
-                        line = next((sg for sg in cp["signatures"] if sg["name"] == wname and sg["keyId"] == kid), None)
-                        if line is None:
-                            r.error("anchoring", "checkpoint carries no cosignature from witness %s" % wname)
-                            a_errors += 1
-                            continue
-                        if len(line["signature"]) != 72:
-                            r.error("anchoring", "witness %s cosignature has a bad format" % wname)
-                            a_errors += 1
-                            continue
-                        ts = int.from_bytes(line["signature"][:8], "big")
-                        msg = ("cosignature/v1\ntime %d\n" % ts + cp["text"]).encode("utf-8")
-                        if not ed25519_verify(pub, msg, line["signature"][8:]):
-                            r.error("anchoring", "witness %s cosignature does not verify" % wname)
-                            a_errors += 1
-                    pub_block = anch.get("publishedCheckpoint") if isinstance(anch.get("publishedCheckpoint"), dict) else None
-                    later_text = (pub_block or {}).get("note") if pub_block else published_checkpoint_note
-                    if later_text is not None:
-                        later = _parse_note(later_text)
-                        proof = (pub_block or {}).get("consistencyProof")
-                        if later is None:
-                            r.error("anchoring", "published checkpoint note does not parse")
-                            a_errors += 1
-                        elif later["treeSize"] < cp["treeSize"]:
-                            r.error("anchoring", "published checkpoint is smaller than the package checkpoint")
-                            a_errors += 1
-                        elif later["treeSize"] == cp["treeSize"]:
-                            if later["rootHash"] != cp["rootHash"]:
-                                r.error("anchoring", "published checkpoint has the same size but a different root: history was rewritten")
-                                a_errors += 1
-                        elif (not isinstance(proof, dict) or proof.get("first") != cp["treeSize"] or proof.get("second") != later["treeSize"]
-                                or proof.get("firstRootHash") != cp["rootHash"] or not isinstance(proof.get("nodes"), list)):
-                            r.error("anchoring", "no valid consistency proof from the package checkpoint to the published checkpoint")
-                            a_errors += 1
-                        else:
-                            def _fold(blocks):
-                                stack = []
-                                for h, size in blocks:
-                                    stack.append((h, size))
-                                    while len(stack) >= 2 and stack[-1][1] == stack[-2][1]:
-                                        rh, rs = stack.pop(); lh, ls = stack.pop()
-                                        stack.append((hashlib.sha256(b"\x01" + lh + rh).digest(), ls * 2))
-                                acc = stack[-1][0]
-                                for h, _sz in reversed(stack[:-1]):
-                                    acc = hashlib.sha256(b"\x01" + h + acc).digest()
-                                return acc
-                            expect, boundary, struct_ok = 0, -1, True
-                            for i, n in enumerate(proof["nodes"]):
-                                if (not isinstance(n, dict) or n.get("start") != expect or not isinstance(n.get("size"), int)
-                                        or n["size"] < 1 or (n["size"] & (n["size"] - 1)) != 0
-                                        or not isinstance(n.get("hash"), str) or not re.fullmatch(r"[0-9a-f]{64}", n.get("hash", ""))):
-                                    struct_ok = False
-                                    break
-                                expect += n["size"]
-                                if expect == proof["first"]:
-                                    boundary = i + 1
-                            if not struct_ok or expect != proof["second"] or boundary < 1:
-                                r.error("anchoring", "consistency proof to the published checkpoint is malformed")
-                                a_errors += 1
-                            else:
-                                blocks = [(bytes.fromhex(n["hash"]), n["size"]) for n in proof["nodes"]]
-                                if _fold(blocks[:boundary]).hex() != cp["rootHash"] or _fold(blocks).hex() != later["rootHash"]:
-                                    r.error("anchoring", "consistency proof does not connect the package checkpoint to the published checkpoint: history was rewritten or the log forked")
-                                    a_errors += 1
-                    if a_errors == 0:
-                        r.ok("anchoring", "every record included in C2SP checkpoint (size %s); checkpoint anchored" % cp["treeSize"])
-
         # 13b. RFC 3161 timestamp over the manifest envelope hash (optional; absence must be explicit).
         tok = pkg.get("timestamp")
         if tok is not None:
@@ -3206,8 +2493,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 else:
                     if tok.get("tokenFormat") != "aletheia-json-token/v1":
                         r.warn("timestamp", "timestamp token is not the aletheia JSON token format; CMS tokens are not verified by this verifier")
-                    if not (pinned_tsa_public_keys and tok.get("tsaPublicKeyB64u") in pinned_tsa_public_keys):
-                        r.warn("timestamp", "The TSA public key comes from the token itself: this check proves the token was signed by that key, not that the key belongs to a TSA you trust. Pin the TSA key out-of-band when timestamp trust matters.")
+                    r.warn("timestamp", "The TSA public key comes from the token itself: this check proves the token was signed by that key, not that the key belongs to a TSA you trust. Pin the TSA key out-of-band when timestamp trust matters.")
                     # The token names its TSA key twice: tsaKeyId and
                     # tsaPublicKeyB64u. They must agree — the server's
                     # verifyTimestampToken rejects a mismatch (BAD_TSA_KEY),
@@ -3281,15 +2567,6 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 r.ok("system-chain", "%d system event(s) linked and attested" % len(sc["events"]))
         else:
             r.warn("system-chain", "v2 package has no system chain")
-
-        # 13c2. F12 (v23 Phase 5): WebAuthn decision assertions — mirror of
-        # core/verify-core.js. Credentials come ONLY from signed system-chain
-        # registration events. Required when any registration is present or
-        # under the strict profile; a present assertion is always verified.
-        # ECDSA P-256 verification is implemented in pure Python (standard
-        # library only) below.
-        _assertions_section(r, pkg, profile)
-
 
         # 13d. Migration checkpoint: signature, hash, exact note, head vs the matter chain.
         cp = pkg.get("migrationCheckpoint")
@@ -3423,9 +2700,6 @@ def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
     package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, fail_closed = None, None, [], False, False, True, None, None, None, None, False
-    witness_vkeys, published_checkpoint_path = [], None
-    revocation_statement_path, pinned_tsa_keys, renewal_paths = None, [], []
-    profile, max_rev_age = "standard", 30
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -3443,20 +2717,6 @@ def main(argv) -> int:
             keyset_path = argv[i + 1]; i += 1
         elif a == "--tsa-root-fingerprint" and i + 1 < len(argv):
             tsa_root_fp = argv[i + 1]; i += 1
-        elif a == "--witness-vkey" and i + 1 < len(argv):
-            witness_vkeys.append(argv[i + 1]); i += 1
-        elif a == "--published-checkpoint" and i + 1 < len(argv):
-            published_checkpoint_path = argv[i + 1]; i += 1
-        elif a == "--revocation-statement" and i + 1 < len(argv):
-            revocation_statement_path = argv[i + 1]; i += 1
-        elif a == "--pinned-tsa-key" and i + 1 < len(argv):
-            pinned_tsa_keys.append(argv[i + 1]); i += 1
-        elif a == "--renewal" and i + 1 < len(argv):
-            renewal_paths.append(argv[i + 1]); i += 1
-        elif a == "--profile" and i + 1 < len(argv):
-            profile = argv[i + 1]; i += 1
-        elif a == "--max-revocation-age-days" and i + 1 < len(argv):
-            max_rev_age = int(argv[i + 1]); i += 1
         elif a == "--json":
             as_json = True
         elif a == "--fail-closed":
@@ -3488,18 +2748,6 @@ def main(argv) -> int:
                 trusted = parse_evidence_json(decode_evidence_bytes(f.read()))
         revocation_list = None
         keyset_statement = None
-        published_checkpoint_note = None
-        revocation_statement = None
-        renewals = []
-        if published_checkpoint_path:
-            with open(published_checkpoint_path, "rb") as f:
-                published_checkpoint_note = f.read().decode("utf-8")
-        if revocation_statement_path:
-            with open(revocation_statement_path, "rb") as f:
-                revocation_statement = parse_evidence_json(decode_evidence_bytes(f.read()))
-        for rp in renewal_paths:
-            with open(rp, "rb") as f:
-                renewals.append(parse_evidence_json(decode_evidence_bytes(f.read())))
         if keyset_path:
             with open(keyset_path, "rb") as f:
                 keyset_statement = parse_evidence_json(decode_evidence_bytes(f.read()))
@@ -3520,7 +2768,7 @@ def main(argv) -> int:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, witness_vkeys=witness_vkeys, published_checkpoint_note=published_checkpoint_note, revocation_statement=revocation_statement, pinned_tsa_public_keys=pinned_tsa_keys, renewals=renewals, fail_closed=fail_closed, profile=profile, max_revocation_age_days=max_rev_age)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, fail_closed=fail_closed)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:
@@ -3528,8 +2776,6 @@ def main(argv) -> int:
             tag = "FAIL" if c["severity"] == "error" else "WARN" if c["severity"] == "warning" else " ok "
             print("%s  %-20s %s" % (tag, c["id"], c["message"]))
         print("\n%s: %d error(s), %d warning(s) [independent Python implementation]%s" % ("VALID" if report["valid"] else "INVALID", report["errorCount"], report["warningCount"], " [fail-closed: warnings treated as failures]" if fail_closed else ""))
-        print(report.get("oneLineVerdict", ""))
-        print(report.get("plainReport", ""))
         print("\n" + RESULT_LIMITS)
     return 0 if report["valid"] else 1
 

@@ -12,8 +12,9 @@ function Users({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const u = useLoad(() => get<{ users: AdminUser[] }>("/api/admin/users"), []);
   const act = useAction();
-  const [form, setForm] = useState({ email: "", displayName: "", roles: ["caseworker"] });
+  const [form, setForm] = useState({ email: "", displayName: "", roles: ["caseworker"], password: "" });
   const [resetFor, setResetFor] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
   if (u.error) return <LoadError error={u.error} onRetry={u.reload} />;
   if (!u.data) return <p className="muted">{t("admin.loadingUsers")}</p>;
   const toggle = (r: string): void => setForm({ ...form, roles: form.roles.includes(r) ? form.roles.filter((x) => x !== r) : [...form.roles, r] });
@@ -63,7 +64,7 @@ function Users({ user }: { user: User }): React.JSX.Element {
                     >
                       {x.status === "active" ? t("admin.disable") : t("admin.enable")}
                     </button>{" "}
-                    <button type="button" disabled={act.busy} onClick={() => setResetFor(resetFor === x.id ? null : x.id)}>
+                    <button type="button" disabled={act.busy} onClick={() => (setResetFor(resetFor === x.id ? null : x.id), setResetPassword(""))}>
                       {t("admin.resetPassword")}
                     </button>
                   </>
@@ -81,18 +82,22 @@ function Users({ user }: { user: User }): React.JSX.Element {
             const target = u.data?.users.find((y) => y.id === resetFor);
             if (!target) return;
             const res = await act.run(
-              () => post(`/api/admin/users/${target.id}/password`, {}),
+              () => post(`/api/admin/users/${target.id}/password`, { password: resetPassword }),
               () => t("admin.passwordResetRequested", { name: target.displayName }),
             );
             if (res) {
               setResetFor(null);
+              setResetPassword("");
             }
           }}
         >
           <h3>{t("admin.resetPasswordFor", { name: u.data?.users.find((y) => y.id === resetFor)?.displayName ?? "" })}</h3>
           <p className="small muted">{t("admin.resetNote")}</p>
+          <Field label={t("admin.newPassword")} id="reset-pw" hint={t("admin.newPasswordHint")}>
+            <input id="reset-pw" type="password" autoComplete="new-password" value={resetPassword} onChange={(e) => setResetPassword(e.target.value)} required minLength={12} />
+          </Field>
           <div className="actions">
-            <button type="submit" className="primary" disabled={act.busy}>
+            <button type="submit" className="primary" disabled={act.busy || resetPassword.length < 12}>
               {t("admin.requestReset")}
             </button>
             <button
@@ -100,6 +105,7 @@ function Users({ user }: { user: User }): React.JSX.Element {
               className="link"
               onClick={() => {
                 setResetFor(null);
+                setResetPassword("");
               }}
             >
               {t("common.cancel")}
@@ -115,7 +121,7 @@ function Users({ user }: { user: User }): React.JSX.Element {
           e.preventDefault();
           const res = await act.run(() => post("/api/admin/users", form), t("admin.accountCreated"));
           if (res) {
-            setForm({ email: "", displayName: "", roles: ["caseworker"] });
+            setForm({ email: "", displayName: "", roles: ["caseworker"], password: "" });
             u.reload();
           }
         }}
@@ -127,6 +133,9 @@ function Users({ user }: { user: User }): React.JSX.Element {
           </Field>
           <Field label={t("admin.email")} id="u-email">
             <input id="u-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+          </Field>
+          <Field label={t("admin.initialPassword")} id="u-pass" hint={t("admin.initialPasswordHint")}>
+            <input id="u-pass" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={12} />
           </Field>
         </div>
         <fieldset>

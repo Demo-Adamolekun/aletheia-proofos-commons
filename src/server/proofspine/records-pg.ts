@@ -13,7 +13,6 @@ import { recordHash } from "../crypto/hash.js";
 import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
 import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
-import { appendRecordToLogPg } from "./transparency-log-pg.js";
 import type { ReleaseGateEvaluation, EvaluationOrigin, ExportReceipt } from "./records.js";
 
 export interface PgPersistDeps {
@@ -57,8 +56,6 @@ export async function persistEvaluationPg(
     "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
     [payload.evaluationId, payload.matterId, payload.actionId, payload.phase, payload.origin, payload.decision, JSON.stringify(envelope), hash, payload.evaluatedAt],
   );
-  // F6: the record's hash enters the transparency log in the SAME transaction.
-  await appendRecordToLogPg(client, { recordKind: "gate_evaluation", recordId: payload.evaluationId, recordHash: hash, nowIso: payload.evaluatedAt });
   await appendEventPg(client, deps.eventKeys, {
     scope: `matter:${payload.matterId}`,
     type: "gate.evaluated",
@@ -83,7 +80,6 @@ export async function issueReceiptPg(
     "INSERT INTO export_receipts (id, execution_id, matter_id, action_id, outcome, envelope_json, envelope_hash, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
     [payload.receiptId, payload.executionId, payload.matterId, payload.actionId, payload.outcome, JSON.stringify(envelope), hash, payload.completedAt],
   );
-  await appendRecordToLogPg(client, { recordKind: "receipt", recordId: payload.receiptId, recordHash: hash, nowIso: payload.completedAt });
   await appendEventPg(client, deps.eventKeys, {
     scope: `matter:${payload.matterId}`,
     type: "receipt.issued",

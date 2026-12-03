@@ -62,33 +62,6 @@ export interface AppConfig {
       envelope-wrapped; when unset, secrets are stored as before (legacy). */
   readonly totpKekBase64: string | null;
   readonly totpKekFile: string | null;
-  // --- v23 Phase 2 (F6, continuous outside anchoring) ---------------------
-  /** C2SP checkpoint origin line for the transparency log. */
-  readonly checkpointOrigin: string;
-  /** Checkpoint heartbeat interval (ms); default 5 minutes. */
-  readonly checkpointIntervalMs: number;
-  /** Configurable publication target repo for signed checkpoints (CI). */
-  readonly checkpointRepo: string;
-  /** RFC 3161 TSA endpoints (production requires exactly the two approved
-   *  independent TSAs: DigiCert and Sectigo — see ADR 041). */
-  readonly tsaUrls: string[];
-  /** Pinned TSA root fingerprints (hex SHA-256), parallel to tsaUrls. */
-  readonly tsaPinnedRootFingerprints: string[];
-  /** Pinned TSA root certificate PEM files, parallel to tsaUrls (CMS tokens). */
-  readonly tsaPinnedCertFiles: string[];
-  /** C2SP witness vkeys (type 0x04) the deployment trusts, if any. No
-   *  independent witness operators exist yet; empty is the honest default. */
-  readonly witnessVkeys: string[];
-  // --- v23 Phase 5 (F10/F11/F12) ------------------------------------------
-  /** Distributed (Postgres-backed) rate limiting for sign-in, step-up,
-   *  TOTP and password reset (src/server/http/pg-rate-limit.ts). ON by
-   *  default; production refuses to start with it disabled. */
-  readonly rateLimitEnabled: boolean;
-  /** When true, approvals/rejections/redaction reviews REQUIRE a WebAuthn
-   *  assertion from the reviewer. Independently of this flag, a reviewer
-   *  who has a registered passkey must assert (passkeys are the default
-   *  for reviewers — see ADR 047). */
-  readonly requireApproverAssertions: boolean;
   // --- public demo sign-in hint -------------------------------------------
   /** Demo seeding enabled for this deployment (ALETHEIA_ALLOW_DEMO_SEED=1,
    *  the same flag the seed-demo CLI gate checks in cli.ts). Only a
@@ -167,25 +140,6 @@ export function productionSecurityViolations(config: AppConfig, env: NodeJS.Proc
   if (config.contentEncryption === "envelope" && !config.contentKekBase64 && !config.contentKekFile) {
     problems.push("contentEncryption=envelope without a content KEK: set ALETHEIA_CONTENT_KEK_BASE64 or ALETHEIA_CONTENT_KEK_FILE");
   }
-  // F6: production anchoring fails closed. RFC 3161 timestamps from TWO
-  // independent TSAs with pinned roots are mandatory for every checkpoint
-  // and manifest; a missing/unpinned TSA must block startup rather than
-  // degrade to NO_TSA_CONFIGURED (the v22 export behaviour).
-  if (config.tsaUrls.length < 2) {
-    problems.push("production requires two independent RFC 3161 TSAs: set ALETHEIA_TSA_URLS to the DigiCert and Sectigo endpoints (free endpoints are NOT eIDAS-qualified; a paid qualified TSA is required before any production claim — ADR 041)");
-  }
-  if (config.tsaPinnedRootFingerprints.length < config.tsaUrls.length && config.tsaPinnedCertFiles.length < config.tsaUrls.length) {
-    problems.push("every production TSA root must be pinned: set ALETHEIA_TSA_PINNED_ROOTS (fingerprints) or ALETHEIA_TSA_CERT_FILES for each TSA in ALETHEIA_TSA_URLS");
-  }
-  // F10/F11: the distributed rate limiter is ON by default in production,
-  // and TOTP secrets are envelope-encrypted under an explicit KEK (the
-  // ephemeral in-process KEK used elsewhere must never serve production).
-  if (!config.rateLimitEnabled) {
-    problems.push("rate limiting is disabled: the Postgres-backed rate limiter (sign-in, step-up, TOTP, password reset) must be on in production — unset ALETHEIA_RATE_LIMIT");
-  }
-  if (!config.totpKekBase64 && !config.totpKekFile) {
-    problems.push("no TOTP key-encryption key: set ALETHEIA_TOTP_KEK_BASE64 or ALETHEIA_TOTP_KEK_FILE — TOTP secrets are stored envelope-encrypted only (F11)");
-  }
   if (config.oidcIssuer && !config.oidcClientSecret) {
     problems.push("OIDC issuer is set without ALETHEIA_OIDC_CLIENT_SECRET: the client secret is required");
   }
@@ -243,15 +197,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     oidcRedirectUri: str(env, "ALETHEIA_OIDC_REDIRECT_URI"),
     webauthnRpId: env["ALETHEIA_WEBAUTHN_RP_ID"] ?? "localhost",
     webauthnOrigin: str(env, "ALETHEIA_WEBAUTHN_ORIGIN"),
-    checkpointOrigin: env["ALETHEIA_CHECKPOINT_ORIGIN"] ?? "aletheia-proofos/transparency-log",
-    checkpointIntervalMs: int(env, "ALETHEIA_CHECKPOINT_INTERVAL_MS", 5 * 60 * 1000, 1000, 24 * 60 * 60 * 1000),
-    checkpointRepo: env["ALETHEIA_CHECKPOINT_REPO"] ?? "Demo-Adamolekun/aletheia-proofos-checkpoints",
-    tsaUrls: (env["ALETHEIA_TSA_URLS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
-    tsaPinnedRootFingerprints: (env["ALETHEIA_TSA_PINNED_ROOTS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
-    tsaPinnedCertFiles: (env["ALETHEIA_TSA_CERT_FILES"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
-    witnessVkeys: (env["ALETHEIA_WITNESS_VKEYS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
-    rateLimitEnabled: env["ALETHEIA_RATE_LIMIT"] !== "off",
-    requireApproverAssertions: bool(env, "ALETHEIA_REQUIRE_APPROVER_ASSERTIONS", false),
     allowDemoSeed: bool(env, "ALETHEIA_ALLOW_DEMO_SEED", false),
     demoPassword: str(env, "ALETHEIA_DEMO_PASSWORD"),
     // v19 Workstream 5 (Interface / Ops)

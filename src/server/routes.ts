@@ -12,7 +12,6 @@ import { permissionsFor, ROLE_LIST, type Role } from "./auth/permissions.js";
 import { changeOwnPasswordAsync, checkRoleCombination, createSessionAsync, listUsersAsync, loadUserAsync, loadUserByEmailAsync, loginAsync, logoutAsync, type SessionUser } from "./auth/users.js";
 import { consumePasswordResetAsync, requestPasswordResetAsync } from "./auth/password-reset.js";
 import { consumeEnrolmentAsync } from "./auth/enrolment.js";
-import { decisionDigest, type DecisionAssertion } from "./auth/approval-assertion.js";
 import { getRetentionPolicyAsync, listLegalHoldsAsync, placeLegalHoldAsync, releaseLegalHoldAsync, retentionStatusAsync, setRetentionPolicyAsync } from "./domain/retention.js";
 import { hashPassword } from "./crypto/passwords.js";
 import { buildAuthorizationUrl, consumeOidcStateAsync, createOidcStateAsync, exchangeCode, fetchDiscovery, findOrCreateOidcUserAsync, oidcConfig, verifyIdToken } from "./auth/oidc.js";
@@ -23,7 +22,7 @@ import { performStepUpAsync, requireStepUpAsync } from "./auth/stepup.js";
 import { decidePendingChangeAsync, getPendingChangeAsync, listPendingChangesAsync, requestPendingChangeAsync } from "./domain/pending-changes.js";
 import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
-import { AppError, badRequest, conflict, forbidden, notFound } from "./util.js";
+import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import {
@@ -56,27 +55,7 @@ import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
 
-import { PRODUCT_VERSION } from "./product-version.js";
-
-/** Product version (package.json, single-sourced via src/server/product-version.ts).
- *  NOTE: this is the PRODUCT version served by /api/health and /api/meta. It is NOT the
- *  release-gate ENGINE version (core/gate-decision.js ENGINE, "17.0.0"), which is a
- *  decision-engine spec version embedded in signed gate-evaluation payloads. */
-export const VERSION = PRODUCT_VERSION;
-
-/** WebAuthn assertion body for decisions (F12): the four base64url parts. */
-const assertionBody = v.object(
-  {
-    credentialId: v.string({ min: 10, max: 2000, trim: false }),
-    authenticatorData: v.string({ min: 10, max: 20000, trim: false }),
-    clientDataJson: v.string({ min: 10, max: 20000, trim: false }),
-    signature: v.string({ min: 10, max: 20000, trim: false }),
-  },
-);
-
-function toDecisionAssertion(body: { credentialId: string; authenticatorData: string; clientDataJson: string; signature: string }, rpId: string): DecisionAssertion {
-  return { credentialId: body.credentialId, authenticatorData: body.authenticatorData, clientDataJson: body.clientDataJson, signature: body.signature, rpId };
-}
+export const VERSION = "17.0.0";
 
 /** The demo account the public demo seeds and the login page may name in
  *  its demo hint (see GET /api/auth/demo-hint and cli.ts seed-demo). The
@@ -318,18 +297,9 @@ export function buildRouter(): Router {
     access: "session",
     handler: async (ctx: Ctx) => {
       const body = parse(
-v.object(
-          {
-            password: v.string({ min: 1, max: 1000, trim: false }),
-            totpCode: v.string({ min: 6, max: 6, trim: false }),
-            assertion: v.object({
-              credentialIdB64: v.string({ min: 10, max: 2000, trim: false }),
-              authenticatorDataB64: v.string({ min: 10, max: 20000, trim: false }),
-              clientDataJsonB64: v.string({ min: 10, max: 20000, trim: false }),
-              signatureB64: v.string({ min: 10, max: 20000, trim: false }),
-            }),
-          },
-          ["password", "totpCode", "assertion"],
+        v.object(
+          { password: v.string({ min: 1, max: 1000, trim: false }), totpCode: v.string({ min: 6, max: 6, trim: false }) },
+          ["password", "totpCode"],
         ),
         ctx.body,
       );
@@ -844,19 +814,15 @@ v.object(
     handler: async (ctx: Ctx) => {
       await requireActionMatter(ctx, String(ctx.params["actionId"]));
       const body = parse(
-v.object(
-          {
-            expectedRevision: revisionField,
-            decision: v.oneOf(["cleared", "changes_required"] as const),
-            acknowledgedFingerprints: v.array(v.string({ min: 3, max: 60 }), { max: 500 }),
-            notes: v.string({ max: 2000 }),
-            assertion: assertionBody,
-          },
-          ["assertion"],
-        ),
+        v.object({
+          expectedRevision: revisionField,
+          decision: v.oneOf(["cleared", "changes_required"] as const),
+          acknowledgedFingerprints: v.array(v.string({ min: 3, max: 60 }), { max: 500 }),
+          notes: v.string({ max: 2000 }),
+        }),
         ctx.body,
       );
-      return { status: 201, body: { review: await recordRedactionReviewAsync(ctx.app, String(ctx.params["actionId"]), { ...body, assertion: body.assertion ? toDecisionAssertion(body.assertion, ctx.app.config.webauthnRpId) : undefined }, ctx.user) } };
+      return { status: 201, body: { review: await recordRedactionReviewAsync(ctx.app, String(ctx.params["actionId"]), body, ctx.user) } };
     },
   });
   r.add({
@@ -866,34 +832,12 @@ v.object(
     handler: async (ctx: Ctx) => {
       await requireActionMatter(ctx, String(ctx.params["actionId"]));
       const body = parse(
-v.object(
-          { expectedRevision: revisionField, decision: v.oneOf(["approve", "reject"] as const), rationale: v.string({ min: 3, max: 5000 }), assertion: assertionBody },
-          ["assertion"],
-        ),
+        v.object({ expectedRevision: revisionField, decision: v.oneOf(["approve", "reject"] as const), rationale: v.string({ min: 3, max: 5000 }) }),
         ctx.body,
       );
-      return { status: 201, body: { approval: await recordApprovalAsync(ctx.app, String(ctx.params["actionId"]), { ...body, assertion: body.assertion ? toDecisionAssertion(body.assertion, ctx.app.config.webauthnRpId) : undefined }, ctx.user) } };
+      return { status: 201, body: { approval: await recordApprovalAsync(ctx.app, String(ctx.params["actionId"]), body, ctx.user) } };
     },
   });
-  // F12: the decision digest a reviewer's passkey must sign (the WebAuthn
-  // challenge for the approval / redaction-review assertion).
-  r.add({
-    method: "POST",
-    path: "/api/actions/:actionId/decision-challenge",
-    access: "actions.approve",
-    handler: async (ctx: Ctx) => {
-      await requireActionMatter(ctx, String(ctx.params["actionId"]));
-      const body = parse(
-        v.object({ kind: v.oneOf(["approval", "redaction-review"] as const), decision: v.string({ min: 1, max: 40 }), expectedRevision: revisionField }),
-        ctx.body,
-      );
-      const action = await getActionRowAsync(ctx.app.store, String(ctx.params["actionId"]));
-      if (action.revision !== body.expectedRevision) throw conflict("STALE_REVISION", "Review the current version before deciding.");
-      const challenge = decisionDigest({ kind: body.kind, actionId: action.id, actionRevision: action.revision, payloadHash: action.payload_hash, decision: body.decision, reviewerId: ctx.user.id });
-      return { body: { challenge, rpId: ctx.app.config.webauthnRpId } };
-    },
-  });
-
   r.add({
     method: "POST",
     path: "/api/approvals/:approvalId/revoke",
@@ -1257,25 +1201,30 @@ v.object(
   // Account changes take effect only after a second administrator approves
   // them (two-person rule). These requests file a pending change (202) and
   // return it; nothing about the target account changes until approval.
-  // F11: no password is accepted here at all — on approval the account is
-  // created and a single-use enrolment link is issued; the person sets
-  // their own password or passkey.
+  // Passwords are hashed at request time — only the scrypt hash is stored in
+  // the pending row, never the plaintext.
   r.add({
     method: "POST",
     path: "/api/admin/users",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
       const body = parse(
-        v.object({ email: v.string({ min: 3, max: 320 }), displayName: v.string({ min: 1, max: 200 }), roles: rolesSchema }),
+        v.object({ email: v.string({ min: 3, max: 320 }), displayName: v.string({ min: 1, max: 200 }), roles: rolesSchema, password: v.string({ min: 12, max: 1000, trim: false }) }),
         ctx.body,
       );
       const email = body.email.trim().toLowerCase();
       checkRoleCombination(body.roles as Role[], "local");
       if (await ctx.app.store.get("SELECT 1 FROM users WHERE email = ?", email)) throw new AppError(409, "EMAIL_IN_USE", "A user with that email already exists.");
+      let passwordHash: string;
+      try {
+        passwordHash = hashPassword(body.password, ctx.app.config.passwordHash);
+      } catch (error) {
+        throw badRequest("WEAK_PASSWORD", error instanceof Error ? error.message : "Password rejected.");
+      }
       const pending = await requestPendingChangeAsync(ctx.app, ctx.user, {
         kind: "account",
         action: "account/create",
-        payload: { email, displayName: body.displayName.trim(), roles: [...new Set(body.roles as Role[])].sort(), authSource: "local" },
+        payload: { email, displayName: body.displayName.trim(), roles: [...new Set(body.roles as Role[])].sort(), passwordHash, authSource: "local" },
       });
       return { status: 202, body: { pendingChange: pending } };
     },
@@ -1308,16 +1257,20 @@ v.object(
     path: "/api/admin/users/:userId/password",
     access: "users.manage",
     handler: async (ctx: Ctx) => {
-      parse(emptyBody, ctx.body);
-      // F11: an admin reset carries NO credential; on approval a single-use
-      // enrolment (reset) link is issued for the person.
+      const body = parse(v.object({ password: v.string({ min: 12, max: 1000, trim: false }) }), ctx.body);
       if (String(ctx.params["userId"]) === ctx.user.id) throw forbidden("Use Change password to set your own password; it asks for the current one.");
       if (!(await ctx.app.store.get("SELECT 1 FROM users WHERE id = ?", String(ctx.params["userId"])))) throw notFound("User");
+      let passwordHash: string;
+      try {
+        passwordHash = hashPassword(body.password, ctx.app.config.passwordHash);
+      } catch (error) {
+        throw badRequest("WEAK_PASSWORD", error instanceof Error ? error.message : "Password rejected.");
+      }
       const pending = await requestPendingChangeAsync(ctx.app, ctx.user, {
         kind: "account",
         action: "account/password",
         targetUserId: String(ctx.params["userId"]),
-        payload: { userId: String(ctx.params["userId"]) },
+        payload: { userId: String(ctx.params["userId"]), passwordHash },
       });
       return { status: 202, body: { pendingChange: pending } };
     },

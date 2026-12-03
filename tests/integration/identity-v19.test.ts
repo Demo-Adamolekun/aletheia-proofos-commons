@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, randomBytes, sign as cryptoSign } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { PASSWORD, preparedNotice, startTestEnv, type Client, type TestEnv, testDb } from "../helpers/harness.js";
+import { PASSWORD, preparedNotice, startTestEnv, type Client, type TestEnv } from "../helpers/harness.js";
 
 // The step-up test below executes a protected action, so it runs in Postgres
 // mode: the release gate is PG-only and returns 503 without it. The rest of
@@ -232,7 +232,7 @@ describe("OIDC (local mock issuer; no real Keycloak)", () => {
       mock.tamper = true;
       const start2 = await env.client().get("/api/auth/oidc/start");
       const state2 = String(start2.body.state);
-      mock.nonce = testDb(env.app.context).get<{ nonce: string }>("SELECT nonce FROM oidc_states WHERE state = ?", state2)?.nonce as string;
+      mock.nonce = env.app.context.db.get<{ nonce: string }>("SELECT nonce FROM oidc_states WHERE state = ?", state2)?.nonce as string;
       const tampered = await env.client().get(`/api/auth/oidc/callback?code=mock-code&state=${encodeURIComponent(state2)}`);
       assert.equal(tampered.status, 401);
       assert.equal(tampered.body.error.code, "OIDC_TOKEN_INVALID");
@@ -244,7 +244,7 @@ describe("OIDC (local mock issuer; no real Keycloak)", () => {
       // Reused state is refused.
       const start3 = await env.client().get("/api/auth/oidc/start");
       const state3 = String(start3.body.state);
-      mock.nonce = testDb(env.app.context).get<{ nonce: string }>("SELECT nonce FROM oidc_states WHERE state = ?", state3)?.nonce as string;
+      mock.nonce = env.app.context.db.get<{ nonce: string }>("SELECT nonce FROM oidc_states WHERE state = ?", state3)?.nonce as string;
       assert.equal((await env.client().get(`/api/auth/oidc/callback?code=mock-code&state=${encodeURIComponent(state3)}`)).status, 200);
       assert.equal((await env.client().get(`/api/auth/oidc/callback?code=mock-code&state=${encodeURIComponent(state3)}`)).status, 400);
     } finally {
@@ -301,10 +301,7 @@ describe("TOTP MFA", () => {
       // disable now requires step-up; the code itself is the step-up).
       env.clock.advanceSeconds(6 * 60);
       assert.equal((await session.post("/api/auth/totp/disable", { code: totpCode(secret, env.clock.now().getTime()) })).status, 403, "stale session cannot disable without step-up");
-      // F10: step-up requires password AND code (never less than sign-in).
-      assert.equal((await session.post("/api/auth/step-up", { totpCode: totpCode(secret, env.clock.now().getTime()) })).status, 400, "code alone is not enough");
-      assert.equal((await session.post("/api/auth/step-up", { password: PASSWORD })).status, 400, "password alone is not enough with TOTP enrolled");
-      assert.equal((await session.post("/api/auth/step-up", { password: PASSWORD, totpCode: totpCode(secret, env.clock.now().getTime()) })).status, 200);
+      assert.equal((await session.post("/api/auth/step-up", { totpCode: totpCode(secret, env.clock.now().getTime()) })).status, 200);
       // The step-up consumed this TOTP step; disable with the next step's code.
       env.clock.advanceSeconds(31);
       assert.equal((await session.post("/api/auth/totp/disable", { code: totpCode(secret, env.clock.now().getTime()) })).status, 200, "disable works after step-up");
@@ -426,11 +423,11 @@ describe("step-up authentication (<5 min)", () => {
     try {
       const admin = await env.as("admin");
       env.clock.advanceSeconds(6 * 60);
-      const req = await admin.post("/api/admin/users", { email: "late@test.invalid", displayName: "Late", roles: ["reviewer"] });
+      const req = await admin.post("/api/admin/users", { email: "late@test.invalid", displayName: "Late", roles: ["reviewer"], password: PASSWORD });
       assert.equal(req.status, 403);
       assert.equal(req.body.error.code, "STEP_UP_REQUIRED");
       assert.equal((await admin.post("/api/auth/step-up", { password: PASSWORD })).status, 200);
-      const req2 = await admin.post("/api/admin/users", { email: "late@test.invalid", displayName: "Late", roles: ["reviewer"] });
+      const req2 = await admin.post("/api/admin/users", { email: "late@test.invalid", displayName: "Late", roles: ["reviewer"], password: PASSWORD });
       assert.equal(req2.status, 202, req2.text);
     } finally {
       await env.close();
@@ -447,7 +444,7 @@ describe("two-person administrative approval", () => {
     const env = await startTestEnv();
     try {
       const admin = await env.as("admin");
-      const req = await admin.post("/api/admin/users", { email: "newbie@test.invalid", displayName: "New Person", roles: ["reviewer"] });
+      const req = await admin.post("/api/admin/users", { email: "newbie@test.invalid", displayName: "New Person", roles: ["reviewer"], password: PASSWORD });
       assert.equal(req.status, 202, req.text);
       const pendingId = String(req.body.pendingChange.id);
       assert.equal(req.body.pendingChange.status, "pending");
@@ -465,15 +462,9 @@ describe("two-person administrative approval", () => {
       const created = users.find((u) => u.email === "newbie@test.invalid");
       assert.ok(created, "user exists after second-admin approval");
       assert.deepEqual(created.roles, ["reviewer"]);
-      // F11: no admin-chosen password exists. The decider's response carries
-      // a single-use enrolment token; the person sets their OWN password.
-      assert.ok(applied.enrolment?.token, "apply returns a single-use enrolment token to the decider");
-      assert.equal((await env.client().login("newbie@test.invalid", PASSWORD)).status, 401, "no admin-chosen password can sign in");
-      const enrol = await env.client().post("/api/auth/enrol", { token: applied.enrolment.token, newPassword: "Newbie-chosen-passphrase-9" });
-      assert.equal(enrol.status, 200, enrol.text);
-      const login = await env.client().login("newbie@test.invalid", "Newbie-chosen-passphrase-9");
+      const login = await env.client().login("newbie@test.invalid", PASSWORD);
       assert.equal(login.status, 200);
-      assert.equal(login.body.user.passwordChangeRequired, false);
+      assert.equal(login.body.user.passwordChangeRequired, true);
       // An approved change cannot be decided again.
       const admin2 = await env.as("admin2");
       assert.equal((await admin2.post(`/api/admin/pending-changes/${pendingId}/approve`, {})).status, 409);
@@ -495,16 +486,16 @@ describe("two-person administrative approval", () => {
       assert.equal(rejected.body.pendingChange.status, "rejected");
       assert.equal((await env.client().login("reviewer2@test.invalid", PASSWORD)).status, 200, "rejected disable never took effect");
       // Expiry path.
-      const req2 = await admin.post("/api/admin/users", { email: "expired@test.invalid", displayName: "Expired", roles: ["reviewer"] });
+      const req2 = await admin.post("/api/admin/users", { email: "expired@test.invalid", displayName: "Expired", roles: ["reviewer"], password: PASSWORD });
       assert.equal(req2.status, 202);
       env.clock.advanceSeconds(7 * 24 * 3600 + 1);
       const late = await (await env.as("admin2")).post(`/api/admin/pending-changes/${req2.body.pendingChange.id}/approve`, {});
       assert.equal(late.status, 409);
       assert.equal(late.body.error.code, "PENDING_CHANGE_EXPIRED");
       // Tamper path: rewrite the payload in the database, then approve.
-      const req3 = await (await env.as("admin")).post("/api/admin/users", { email: "tampered@test.invalid", displayName: "Tampered", roles: ["reviewer"] });
+      const req3 = await (await env.as("admin")).post("/api/admin/users", { email: "tampered@test.invalid", displayName: "Tampered", roles: ["reviewer"], password: PASSWORD });
       assert.equal(req3.status, 202);
-      testDb(env.app.context).run("UPDATE pending_changes SET payload_json = '{\"email\":\"attacker@test.invalid\"}' WHERE id = ?", req3.body.pendingChange.id);
+      env.app.context.db.run("UPDATE pending_changes SET payload_json = '{\"email\":\"attacker@test.invalid\"}' WHERE id = ?", req3.body.pendingChange.id);
       const tampered = await (await env.as("admin2")).post(`/api/admin/pending-changes/${req3.body.pendingChange.id}/approve`, {});
       assert.equal(tampered.status, 500);
       assert.equal(tampered.body.error.code, "PENDING_CHANGE_TAMPERED");
@@ -545,27 +536,19 @@ describe("two-person administrative approval", () => {
     }
   });
 
-  test("password reset needs a second admin and issues an enrolment link (F11)", async () => {
+  test("password reset needs a second admin and still forces a password change", async () => {
     const env = await startTestEnv();
     try {
       const admin = await env.as("admin");
-      const req = await admin.post(`/api/admin/users/${env.users.reviewer2.id}/password`, {});
+      const req = await admin.post(`/api/admin/users/${env.users.reviewer2.id}/password`, { password: "admin-chosen-password-1" });
       assert.equal(req.status, 202, req.text);
+      assert.equal((await env.client().login(env.users.reviewer2.email, "admin-chosen-password-1")).status, 401, "reset has not taken effect yet");
       assert.equal((await env.client().login(env.users.reviewer2.email, PASSWORD)).status, 200, "old password still works before approval");
-      const applied = await approvePending(env, req.body.pendingChange.id);
-      assert.ok(applied.enrolment?.token, "approval must issue a single-use enrolment token");
-      // No administrator-chosen credential exists: the person enrols with
-      // their own choice, and only then does the old password stop working.
-      const enrol = await env.client().request("POST", "/api/auth/enrol", { token: applied.enrolment.token, newPassword: "self-chosen-password-1" });
-      assert.equal(enrol.status, 200, enrol.text);
-      assert.equal((await env.client().login(env.users.reviewer2.email, PASSWORD)).status, 401, "old password stops working after enrolment");
+      await approvePending(env, req.body.pendingChange.id);
+      assert.equal((await env.client().login(env.users.reviewer2.email, PASSWORD)).status, 401, "old password stops working after approval");
       const holder = env.client();
-      const login = await holder.login(env.users.reviewer2.email, "self-chosen-password-1");
-      assert.equal(login.status, 200);
-      assert.equal(login.body.user.passwordChangeRequired, false, "a self-chosen password needs no forced change");
-      assert.equal((await holder.get("/api/matters")).status, 200);
-      // The link is single-use.
-      assert.equal((await env.client().request("POST", "/api/auth/enrol", { token: applied.enrolment.token, newPassword: "another-password-123" })).status, 400);
+      assert.equal((await holder.login(env.users.reviewer2.email, "admin-chosen-password-1")).status, 200);
+      assert.equal((await holder.get("/api/matters")).body.error.code, "PASSWORD_CHANGE_REQUIRED");
     } finally {
       await env.close();
     }

@@ -553,12 +553,7 @@ try {
   await nav(pResetStale, `${url}/#/admin`);
   await pResetStale.getByRole("tab", { name: "People and roles" }).click();
   await pResetStale.locator("tr", { hasText: "Casey Caseworker" }).getByRole("button", { name: "Reset password" }).click();
-  // F11: the reset form has no password input (the pre-F11 #reset-pw is
-  // gone) — the admin only files the request, so the form's submit
-  // button is the anchor. It is unique on the page (the create form's
-  // submit reads "Create account"), and it stays reachable after the
-  // intercept blanks the form's heading by removing Casey from the list.
-  await pResetStale.getByRole("button", { name: "Request password reset", exact: true }).waitFor();
+  await pResetStale.locator("#reset-pw").waitFor();
   await patchJson(pResetStale, "**/api/admin/users", (body) => {
     body.users = (body.users ?? []).filter((u) => u.email !== "casey@demo.invalid");
   });
@@ -566,7 +561,8 @@ try {
   // so the open reset form's target is gone when it submits.
   await pResetStale.locator("tr", { hasText: "Sam Dual" }).locator("label", { hasText: "Auditor" }).locator("input").click();
   await pResetStale.getByText("Roles updated for Sam Dual.").waitFor();
-  await pResetStale.getByRole("button", { name: "Request password reset", exact: true }).click();
+  await pResetStale.locator("#reset-pw").fill("e2e-reset-password-123");
+  await pResetStale.locator("form", { has: pResetStale.locator("#reset-pw") }).getByRole("button", { name: "Request password reset", exact: true }).click();
   await pResetStale.locator("h3", { hasText: "Reset password for" }).waitFor();
   step("reset submit with a target that left the list returns early (page ends on the still-open form)");
 
