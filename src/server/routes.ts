@@ -25,6 +25,7 @@ import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -722,6 +723,30 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { recommendation: await recordHumanRecommendationAsync(ctx.app, String(ctx.params["matterId"]), body, actor(ctx.user)) } };
+    },
+  });
+
+  // ------------------------------------------------- retrieval snapshots (RFC-067, advisory only)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recommendationId/snapshot",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const snapshot = await getSnapshotForRecommendationAsync(ctx.app.store, String(ctx.params["recommendationId"]));
+      if (!snapshot || snapshot.matterId !== String(ctx.params["matterId"])) throw notFound("Retrieval snapshot was not found.");
+      return { body: { snapshot } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/snapshots/:snapshotId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const snapshot = await getSnapshotByIdAsync(ctx.app.store, String(ctx.params["snapshotId"]));
+      if (!snapshot) throw notFound("Retrieval snapshot was not found.");
+      await requireMatter(ctx, snapshot.matterId);
+      return { body: { snapshot } };
     },
   });
 
