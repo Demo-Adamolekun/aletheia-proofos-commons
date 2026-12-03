@@ -5,7 +5,7 @@
 
 **Institution:** ______________________
 **Evaluation period:** ______________________
-**Configuration:** ☐ Standard (template advisor)  ☐ SolomonAI Pilot (SolomonAI — the real-AI advisor, Anthropic-backed)
+**Configuration:** ☐ Standard (template advisor)  ☐ Aletheia AI Pilot (Aletheia AI — the real-AI advisor, Anthropic-backed)
 **Software evaluated:** Aletheia ProofOS Commons (development build — pilot with synthetic data only)
 
 ## Part 1 — The Red-Team Checklist (13 items)

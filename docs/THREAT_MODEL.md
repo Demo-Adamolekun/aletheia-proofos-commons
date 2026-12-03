@@ -10,7 +10,7 @@ passwords completed only through Phase 5 single-use enrolment invites,
 reviewer MFA recorded as mandatory, and no shared passwords; the
 public sandbox is explicitly curiosity-only (banner + scheduled
 reset). Threat: the optional live advisor leaks credentials or is
-silently enabled — the SolomonAI (Anthropic-backed) choice fails
+silently enabled — the Aletheia AI (Anthropic-backed) choice fails
 closed at provision time with no key source, key values never enter
 the record or logs, and provenance still names the real provider and
 model. Threat: inviting red-team testing while SECURITY.md forbade it
