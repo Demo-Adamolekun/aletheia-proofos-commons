@@ -14,11 +14,11 @@
 //
 // Advisor option (OWNER amendment, 2026-12-01): the provisioner accepts
 // template (the default, unchanged behaviour) or the option presented to
-// the user as "SolomonAI (Anthropic-backed)". The internal configuration
+// the user as "Aletheia AI (Anthropic-backed)". The internal configuration
 // stays ALETHEIA_ADVISOR=anthropic and the AdvisorSource kind stays
 // "anthropic" — neither is renamed — and provenance keeps showing the
 // actual provider and model. An instance provisioned with that advisor
-// is designated the "SolomonAI Pilot" configuration (OWNER decision,
+// is designated the "Aletheia AI Pilot" configuration (OWNER decision,
 // 2026-12-01). The anthropic choice FAILS CLOSED at provision time when
 // no key source is present: the institution's own ANTHROPIC_API_KEY, or,
 // for Replit-hosted instances, the Replit AI Integrations variables
@@ -42,9 +42,9 @@ export interface PilotAdvisorResolution {
   /** Internal adapter id — never renamed ("template" | "anthropic"). */
   advisor: PilotAdvisorChoice;
   /** How the provisioning record states the advisor. */
-  advisorLabel: "template" | "SolomonAI (Anthropic-backed)";
+  advisorLabel: "template" | "Aletheia AI (Anthropic-backed)";
   /** Configuration name, or null for the standard configuration. */
-  configurationName: "SolomonAI Pilot" | null;
+  configurationName: "Aletheia AI Pilot" | null;
   keySourceKind: PilotKeySourceKind | null;
   /** Environment for the instance. Contains the key VALUE only when a
    *  key source was resolved; callers must never print or persist it in
@@ -53,7 +53,7 @@ export interface PilotAdvisorResolution {
 }
 
 export const PILOT_ADVISOR_FAILURE_MESSAGE =
-  "pilot-provision: the SolomonAI (Anthropic-backed) advisor was selected but no key source is present. " +
+  "pilot-provision: the Aletheia AI (Anthropic-backed) advisor was selected but no key source is present. " +
   "Set the institution's ANTHROPIC_API_KEY (environment/secret store), or, for a Replit-hosted instance, " +
   "the Replit AI Integrations variables AI_INTEGRATIONS_ANTHROPIC_API_KEY / AI_INTEGRATIONS_ANTHROPIC_BASE_URL. " +
   "Provisioning has stopped and no instance was created.";
@@ -72,8 +72,8 @@ export function resolvePilotAdvisor(choice: PilotAdvisorChoice, env: NodeJS.Proc
   if (own) {
     return {
       advisor: "anthropic",
-      advisorLabel: "SolomonAI (Anthropic-backed)",
-      configurationName: "SolomonAI Pilot",
+      advisorLabel: "Aletheia AI (Anthropic-backed)",
+      configurationName: "Aletheia AI Pilot",
       keySourceKind: "institution-api-key",
       instanceEnv: { ALETHEIA_ADVISOR: "anthropic", ANTHROPIC_API_KEY: own },
     };
@@ -85,8 +85,8 @@ export function resolvePilotAdvisor(choice: PilotAdvisorChoice, env: NodeJS.Proc
     if (base) instanceEnv["ALETHEIA_ANTHROPIC_BASE_URL"] = base;
     return {
       advisor: "anthropic",
-      advisorLabel: "SolomonAI (Anthropic-backed)",
-      configurationName: "SolomonAI Pilot",
+      advisorLabel: "Aletheia AI (Anthropic-backed)",
+      configurationName: "Aletheia AI Pilot",
       keySourceKind: "replit-ai-integrations",
       instanceEnv,
     };
@@ -178,7 +178,7 @@ export function buildPilotProvisionPlan(institution: string, advisor: PilotAdvis
 
 /**
  * The provisioning record. States which advisor the instance runs and,
- * for the SolomonAI Pilot configuration, the key-source KIND — never a
+ * for the Aletheia AI Pilot configuration, the key-source KIND — never a
  * key value, never an enrolment token.
  */
 export function pilotProvisionRecord(plan: PilotProvisionPlan, provisionedAt: string) {
