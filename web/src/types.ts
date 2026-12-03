@@ -96,6 +96,15 @@ export interface AdvisorSource {
   model: string | null;
 }
 
+/** RFC-064: one step of the reasoning an advisor presented. */
+export interface DeliberationStep {
+  stepId: string;
+  kind: "considered_source" | "weighed_options" | "identified_risk" | "noted_uncertainty" | "drafted" | "concluded";
+  statement: string;
+  sourceRefs: string[];
+  uncertainty: string | null;
+}
+
 export interface Recommendation {
   id: string;
   matterId: string;
@@ -106,6 +115,9 @@ export interface Recommendation {
   proposedRecipientKind: string | null;
   draftContent: string | null;
   risks: string[];
+  /** RFC-064: presented reasoning, hash-bound to the record; null for human-authored entries. */
+  trace?: { steps: DeliberationStep[]; traceHash: string } | null;
+  traceHash?: string | null;
   requestedBy: string;
   createdAt: string;
 }
@@ -351,6 +363,23 @@ export interface RfcRegistry {
 
 export interface RfcRegistryResponse {
   registry: RfcRegistry;
+}
+
+/** RFC-063: the signed statement of the running build's Source Manifest. */
+export interface SourceManifestStatement {
+  sourceManifest: {
+    payload: {
+      schema: string;
+      manifest: {
+        manifestId: string;
+        version: string;
+        fileCount: number;
+        manifestHash: string;
+        createdAt: string;
+      };
+    };
+    signature: { keyId: string; signedAt: string };
+  };
 }
 
 export interface AdminUser {

@@ -140,6 +140,14 @@ A package is **valid** only if every step passes. Both reference verifiers repor
    versions; `actionId#revision` for action revisions; otherwise `id`. No `(collection, id)` may occur
    twice in the package, and each must appear exactly once in `manifest.entries` with an equal `sha256`;
    every manifest entry must correspond to an item. Every record must name the manifest's `matterId`.
+3b. **Source-manifest citation** (RFC-063): the manifest may carry `sourceManifestHash`, the hash of
+   the Source Manifest of the source tree that built the producing code. When present it must be
+   `sha256:` followed by 64 lower-case hex digits. When the verifier is also given the Source
+   Manifest (`--source-manifest`), the manifest's hash is recomputed from its own file list and
+   must equal the citation; a supplied manifest whose `supersedesRef` equals the citation is
+   reported as the citation's successor, and the package still verifies. When the field is absent
+   the package predates the citation: the verifiers report the code binding as *unchecked* — never
+   as passed, and not as a failure.
 4. **Contents**: each hash in `manifest.contentHashes` must be a key of `contents` whose value hashes
    (plain SHA-256 of the UTF-8 text) to that key. There must be no extra keys. In `full` mode, every
    action revision's `payloadHash` must be included. In `hashes-only` mode, `contents` is empty.

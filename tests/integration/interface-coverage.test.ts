@@ -100,6 +100,20 @@ function uiCalls(): Set<string> {
 const EXCEPTIONS = new Set([
   "GET /api/health",
   "GET /api/auth/oidc/callback",
+  // RFC-063: the by-hash manifest fetch and the manifest recompute check
+  // are verifier/operator paths; the console's Specifications page calls
+  // GET /api/source-manifest for the running build's manifest.
+  "GET /api/source-manifest/:p",
+  "POST /api/source-manifest/verify",
+  // RFC-065: the readiness write paths are operator acts driven through
+  // the API (recompute, and recording a drill/probe run); the console's
+  // Readiness tab covers both readiness GET routes.
+  "POST /api/readiness/recompute",
+  "POST /api/readiness/checks",
+  // RFC-064: the per-recommendation trace endpoint is the verifier /
+  // supervision path; the console displays the trace from the
+  // recommendation record itself, which carries it.
+  "GET /api/matters/:p/recommendations/:p/trace",
   "GET /api/matters/:p/recommendations",
   "POST /api/matters/:p/recommendations",
   "GET /api/matters/:p/consents",
