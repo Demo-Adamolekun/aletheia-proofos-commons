@@ -353,6 +353,27 @@ async function main(argv: string[]): Promise<number> {
               clientName: "Alexandra Fictional",
               description: "SYNTHETIC DEMONSTRATION RECORD. Fictional applicant Alexandra Fictional asked the fictional Meridian State Board of Professional Licensing for extra time on its licensing examination, supported by a fictional evaluation summary (processing speed at the 2nd percentile). The board's staff must send her a written decision letter. Applicant phone 555-014-2287 (fictional).",
             },
+            {
+              title: "SYNTHETIC: Credit dispute — identity-theft account block",
+              category: "consumer" as const,
+              clientName: "Jamie Example",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional consumer Jamie Example disputes a charged-off revolving account (fictional balance $1,840, account ending 4021) reported by the fictional Harborline Card Services to the fictional Continental Credit Reporting bureau; the consumer states the account is not theirs and has filed a fictional identity-theft report (fictional reference IT-2026-0117). Dispute letter, identity-theft report and identity-verification summary are on file. Staff must decide whether to release the block-request packet to the bureau: the dispute letter, the identity-theft report and the verification summary go out; the consumer's full identity document stays withheld. Consumer phone 555-013-4471 (fictional).",
+            },
+            {
+              title: "SYNTHETIC: Hotel billing dispute — folio and chargeback",
+              category: "consumer" as const,
+              clientName: "Quinn Fictional",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional guest Quinn Fictional disputes a folio from the fictional Harborview Grand Hotel: a two-night stay billed at $612.48, of which $238.00 is disputed — a minibar charge and a parking fee the guest states were never incurred, and one night billed at a higher rate than the confirmed reservation. The card network has opened a chargeback inquiry. Folio, reservation confirmation, registration record and door-lock log summary are on file. Staff must decide what documentation to release to the guest and the card network: the folio, the reservation confirmation and the lock-log summary go out; other guests' records and internal security notes stay withheld. Guest phone 555-017-9023 (fictional).",
+            },
+            {
+              title: "SYNTHETIC: Workers' compensation dispute — claim documentation release",
+              category: "employment" as const,
+              clientName: "Jesse Sample",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional warehouse worker Jesse Sample disputes the denial of a workers' compensation claim for a back injury reported during a shift at the fictional Northgate Logistics depot; the fictional claims administrator, Cascade Mutual Assurance, denied the claim as not work-related. Incident report, shift roster, supervisor statement and treating-clinic visit summary are on file. Staff must decide what records to release to the insurer and to the employee: the incident report, the roster and the clinic summary go out; coworkers' medical details and the employee's unrelated prior records stay withheld. Employee phone 555-012-6650 (fictional).",
+            },
           ];
           for (const m of synthetic) {
             const matter = await createMatterAsync(app.context, { ...m, isSynthetic: true }, { kind: "user", userId: caseworker.id });
