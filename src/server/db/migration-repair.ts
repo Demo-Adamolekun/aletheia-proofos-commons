@@ -33,8 +33,24 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Database } from "./database.js";
 import type { PostgresDatabase } from "./postgres.js";
+
+/**
+ * The slice of the SQLite database surface the repair uses, declared
+ * structurally on purpose. This module is a standalone operator tool —
+ * scripts/repair-migration-checksums.mjs drives it against a database
+ * file, outside the running server — and it must not become a new
+ * importer of the synchronous SQLite layer (db/database.ts): the
+ * architecture boundary reserves that layer to the store module, app
+ * and context, so no new sync-SQLite path grows here. The real Database
+ * class satisfies this shape and is what the script and tests pass in.
+ */
+export interface SqliteMigrationDatabase {
+  exec(sql: string): void;
+  get<T>(sql: string, ...params: unknown[]): T | undefined;
+  run(sql: string, ...params: unknown[]): { changes: number };
+  transaction<T>(fn: () => T): T;
+}
 
 export interface MigrationChecksumRepairTarget {
   version: number;
@@ -107,7 +123,7 @@ function wrongNameError(dialect: string, target: MigrationChecksumRepairTarget, 
  * the UPDATE itself is guarded by the pre-rename checksum, so the stored
  * value cannot change between the check and the write.
  */
-export function repairSqliteMigrationChecksum(db: Database, migrationsDir: string): MigrationRepairOutcome {
+export function repairSqliteMigrationChecksum(db: SqliteMigrationDatabase, migrationsDir: string): MigrationRepairOutcome {
   const target = SQLITE_ENROLMENT_CHECKSUM_REPAIR;
   assertRenamedFileOnDisk(migrationsDir, target);
   db.exec(
