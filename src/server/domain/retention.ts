@@ -318,6 +318,29 @@ export async function sharedContentHashesAsync(db: Store | TxStore, matterId: st
  */
 export async function purgeMatterContentAsync(store: Store, matterId: string, actor: Actor, nowIso?: string): Promise<PurgeResult> {
   const now = nowIso ?? new Date().toISOString();
+  if (store.kind === "postgres") {
+    // F13 residual fix (owner decision 2026-12-03): check the purge
+    // PRIVILEGE before any RLS-filtered read. Since migration 022 an
+    // unset tenant context matches NO tenant, so an app-role call
+    // could not even see the matter and failed "Matter not found" —
+    // the documented permission refusal (42501, nothing changes)
+    // never surfaced, because visibility was effectively checked
+    // before privilege. The purge's operative privileges are DELETE
+    // on the two content tables (revoked for aletheia_app by
+    // migration 008; the migrator owns them). Ask the database
+    // itself, and let the database itself raise
+    // insufficient_privilege (SQLSTATE 42501) when the connecting
+    // role lacks them: an app-role call now fails at the privilege
+    // check, before any row is read or changed, and the migrator
+    // path is untouched.
+    await store.exec(
+      "DO $$ BEGIN "
+      + "IF NOT has_table_privilege(current_user, 'contents', 'DELETE') "
+      + "OR NOT has_table_privilege(current_user, 'content_envelopes', 'DELETE') THEN "
+      + "RAISE EXCEPTION 'permission denied for table contents' USING ERRCODE = '42501'; "
+      + "END IF; END $$;",
+    );
+  }
   const matter = await store.get<{ id: string; status: string; updated_at: string; tenant_id?: string }>("SELECT id, status, updated_at, tenant_id FROM matters WHERE id = ?", matterId);
   if (!matter) throw new AppError(404, "NOT_FOUND", "Matter not found.");
   const hold = await store.get("SELECT id FROM legal_holds WHERE matter_id = ? AND released_at IS NULL ORDER BY created_at DESC LIMIT 1", matterId);
