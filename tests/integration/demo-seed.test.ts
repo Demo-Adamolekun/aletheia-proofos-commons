@@ -122,6 +122,17 @@ test("seed-demo seeds six synthetic matters: the original three plus the dispute
       assert.equal(byTitle.get(NEW_TITLES[0] as string), "consumer", "credit dispute is a consumer matter");
       assert.equal(byTitle.get(NEW_TITLES[1] as string), "consumer", "hotel billing dispute is a consumer matter");
       assert.equal(byTitle.get(NEW_TITLES[2] as string), "employment", "workers' compensation dispute is an employment matter");
+      const actions = await pg.query<{ matter_title: string; action_type: string; status: string }>(
+        "SELECT m.title AS matter_title, a.action_type, a.status FROM actions a JOIN matters m ON m.id = a.matter_id ORDER BY m.title",
+      );
+      assert.equal(actions.length, 3, "exactly three seeded draft actions, one per dispute matter");
+      assert.ok(actions.every((a) => a.action_type === "release_records_to_third_party"), "every seeded draft action is a records release");
+      assert.ok(actions.every((a) => a.status === "draft"), "every seeded draft action is in draft status");
+      assert.deepEqual(
+        actions.map((a) => a.matter_title).sort(),
+        [...NEW_TITLES].sort(),
+        "the draft release actions sit on the three dispute matters",
+      );
     } finally {
       await pg.close();
     }

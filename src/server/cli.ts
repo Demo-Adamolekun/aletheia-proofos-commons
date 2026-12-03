@@ -38,6 +38,7 @@ import type { MatterLedgerRecord } from "./proofspine/ledger.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { createMatterAsync } from "./domain/matters.js";
+import { createActionAsync } from "./domain/actions.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
 
@@ -359,6 +360,12 @@ async function main(argv: string[]): Promise<number> {
               clientName: "Jamie Example",
               description:
                 "SYNTHETIC DEMONSTRATION RECORD. Fictional consumer Jamie Example disputes a charged-off revolving account (fictional balance $1,840, account ending 4021) reported by the fictional Harborline Card Services to the fictional Continental Credit Reporting bureau; the consumer states the account is not theirs and has filed a fictional identity-theft report (fictional reference IT-2026-0117). Dispute letter, identity-theft report and identity-verification summary are on file. Staff must decide whether to release the block-request packet to the bureau: the dispute letter, the identity-theft report and the verification summary go out; the consumer's full identity document stays withheld. Consumer phone 555-013-4471 (fictional).",
+              draftRelease: {
+                recipientName: "Continental Credit Reporting (fictional)",
+                recipientAddress: "Fictional bureau address on file",
+                released: ["Dispute letter", "Identity-theft report (fictional reference IT-2026-0117)", "Identity-verification summary"],
+                withheld: ["Consumer's full identity document"],
+              },
             },
             {
               title: "SYNTHETIC: Hotel billing dispute — folio and chargeback",
@@ -366,6 +373,12 @@ async function main(argv: string[]): Promise<number> {
               clientName: "Quinn Fictional",
               description:
                 "SYNTHETIC DEMONSTRATION RECORD. Fictional guest Quinn Fictional disputes a folio from the fictional Harborview Grand Hotel: a two-night stay billed at $612.48, of which $238.00 is disputed — a minibar charge and a parking fee the guest states were never incurred, and one night billed at a higher rate than the confirmed reservation. The card network has opened a chargeback inquiry. Folio, reservation confirmation, registration record and door-lock log summary are on file. Staff must decide what documentation to release to the guest and the card network: the folio, the reservation confirmation and the lock-log summary go out; other guests' records and internal security notes stay withheld. Guest phone 555-017-9023 (fictional).",
+              draftRelease: {
+                recipientName: "Card network chargeback inquiry (fictional)",
+                recipientAddress: "Fictional card network address on file",
+                released: ["Folio", "Reservation confirmation", "Door-lock log summary"],
+                withheld: ["Other guests' records", "Internal security notes"],
+              },
             },
             {
               title: "SYNTHETIC: Workers' compensation dispute — claim documentation release",
@@ -373,11 +386,36 @@ async function main(argv: string[]): Promise<number> {
               clientName: "Jesse Sample",
               description:
                 "SYNTHETIC DEMONSTRATION RECORD. Fictional warehouse worker Jesse Sample disputes the denial of a workers' compensation claim for a back injury reported during a shift at the fictional Northgate Logistics depot; the fictional claims administrator, Cascade Mutual Assurance, denied the claim as not work-related. Incident report, shift roster, supervisor statement and treating-clinic visit summary are on file. Staff must decide what records to release to the insurer and to the employee: the incident report, the roster and the clinic summary go out; coworkers' medical details and the employee's unrelated prior records stay withheld. Employee phone 555-012-6650 (fictional).",
+              draftRelease: {
+                recipientName: "Cascade Mutual Assurance (fictional)",
+                recipientAddress: "Fictional claims administrator address on file",
+                released: ["Incident report", "Shift roster", "Treating-clinic visit summary"],
+                withheld: ["Coworkers' medical details", "Employee's unrelated prior records"],
+              },
             },
           ];
           for (const m of synthetic) {
-            const matter = await createMatterAsync(app.context, { ...m, isSynthetic: true }, { kind: "user", userId: caseworker.id });
+            const { draftRelease, ...matterInput } = m as typeof m & {
+              draftRelease?: { recipientName: string; recipientAddress: string; released: string[]; withheld: string[] };
+            };
+            const matter = await createMatterAsync(app.context, { ...matterInput, isSynthetic: true }, { kind: "user", userId: caseworker.id });
             console.log(`matter   ${matter.reference}  ${matter.title}`);
+            if (draftRelease) {
+              const action = await createActionAsync(
+                app.context,
+                matter.id,
+                {
+                  type: "release_records_to_third_party",
+                  title: `Draft release packet — ${matter.title.replace(/^SYNTHETIC: /, "")}`,
+                  recipient: { kind: "organization", name: draftRelease.recipientName, address: draftRelease.recipientAddress },
+                  content:
+                    `SYNTHETIC DRAFT — not sent. Release packet for ${draftRelease.recipientName}.\n\nReleased records:\n${draftRelease.released.map((r) => `- ${r}`).join("\n")}\n\nWithheld records (not included):\n${draftRelease.withheld.map((r) => `- ${r}`).join("\n")}`,
+                  recommendationId: null,
+                },
+                { kind: "user", userId: caseworker.id },
+              );
+              console.log(`action   ${action.id}  draft release packet for ${matter.reference}`);
+            }
           }
         }
         console.log("All demo records are flagged as synthetic and labelled as such in the interface and in evidence exports.");
