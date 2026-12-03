@@ -90,7 +90,7 @@ function ApprovalsPanel({ user, data, reload }: { user: User; data: ActionDetail
   const already = data.approvals.some((a) => a.reviewerId === user.id && a.actionRevision === action.revision && !a.revocation);
   const now = new Date().toISOString();
   return (
-    <section className="side-section">
+    <section className="side-section" data-tour="action-approvals">
       <h3>{t("action.approvals")}</h3>
       {data.approvals.length === 0 ? <p className="muted small">{t("action.noneRecorded")}</p> : null}
       <ul className="decisions">
@@ -259,7 +259,7 @@ function ReleasePanel({ user, data, reload }: { user: User; data: ActionDetail; 
     const [tone, headline] = settledText[action.status] ?? ["block", action.status];
     const authorizing = data.evaluations.find((e) => e.phase === "execute" && e.decision === "PERMIT");
     return (
-      <section className="release">
+      <section className="release" data-tour="action-release">
         <h2>{t("action.release")}</h2>
         <p className={`decision decision-${tone}`}>{headline}</p>
         {authorizing ? (
@@ -274,7 +274,7 @@ function ReleasePanel({ user, data, reload }: { user: User; data: ActionDetail; 
 
   const shown = result ?? preview.data;
   return (
-    <section className="release">
+    <section className="release" data-tour="action-release">
       <h2>{t("action.release")}</h2>
       {action.status === "draft" ? <p className="small">{t("action.draftNote")}</p> : null}
       {shown ? (

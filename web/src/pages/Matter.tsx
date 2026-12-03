@@ -129,7 +129,7 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
         </ul>
       </section>
 
-      <section>
+      <section data-tour="advisor">
         <div className="section-head">
           <h2>{t("matter.advisorSuggestions")}</h2>
           {can("recommendations.create") && open ? (
@@ -403,7 +403,7 @@ function EvidenceTab({ user, matter, reload }: { user: User; matter: MatterView;
   if (!ev.data) return <p className="muted">{t("matter.loadingEvidence")}</p>;
   const [{ evaluations }, { receipts, replays, ledger }] = ev.data;
   return (
-    <div>
+    <div data-tour="evidence-tab">
       {can("evidence.export") ? (
         <section className="panel">
           <h3>{t("matter.evidencePackage")}</h3>
@@ -707,17 +707,19 @@ export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | 
           </p>
         )}
       </div>
-      <Tabs
-        current={tab}
-        onChange={setTab}
-        tabs={[
-          { id: "work", label: t("matter.work"), count: data.actions.length },
-          { id: "consent", label: t("matter.consent"), count: data.consents.length },
-          { id: "evidence", label: t("matter.evidence") },
-          { id: "timeline", label: t("matter.timeline") },
-          { id: "access", label: t("matter.access") },
-        ]}
-      />
+      <div data-tour="matter-tabs">
+        <Tabs
+          current={tab}
+          onChange={setTab}
+          tabs={[
+            { id: "work", label: t("matter.work"), count: data.actions.length },
+            { id: "consent", label: t("matter.consent"), count: data.consents.length },
+            { id: "evidence", label: t("matter.evidence") },
+            { id: "timeline", label: t("matter.timeline") },
+            { id: "access", label: t("matter.access") },
+          ]}
+        />
+      </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "work" ? <WorkTab user={user} meta={meta} detail={data} reload={reload} /> : null}
         {tab === "consent" ? <ConsentTab user={user} meta={meta} detail={data} reload={reload} /> : null}

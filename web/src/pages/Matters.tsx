@@ -66,8 +66,11 @@ export function MattersPage({ user, meta }: { user: User; meta: Meta | null }): 
   const { data, error, loading, reload } = useLoad(() => get<{ matters: MatterSummary[] }>("/api/matters"), []);
   const [showForm, setShowForm] = useState(false);
   const canCreate = user.permissions.includes("matters.create");
+  // The guided tour's "open a matter" step marks the seeded licensing
+  // matter when it is in the list, and the first matter otherwise.
+  const tourMatterId = data ? (data.matters.find((m) => m.reference === "M-2026-841701")?.id ?? data.matters[0]?.id) : undefined;
   return (
-    <section>
+    <section data-tour="matters-list">
       <div className="page-head">
         <h1>{t("matters.title")}</h1>
         {canCreate ? (
@@ -109,7 +112,7 @@ export function MattersPage({ user, meta }: { user: User; meta: Meta | null }): 
                   <a href={`#/matters/${m.id}`}>{m.reference}</a>
                 </td>
                 <td>
-                  <a href={`#/matters/${m.id}`} className="matter-title">
+                  <a href={`#/matters/${m.id}`} className="matter-title" data-tour={m.id === tourMatterId ? "matter-row" : undefined}>
                     {m.title}
                   </a>
                   {m.isSynthetic ? <SyntheticTag /> : null}

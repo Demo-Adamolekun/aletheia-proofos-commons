@@ -971,3 +971,121 @@ summary {
 .manifest-preview p {
   margin-bottom: 0.4rem;
 }
+
+/* Guided tour (web/src/tour): spotlight, marker and step card.
+   The spotlight is a ring with a dimming shadow — pointer-events: none,
+   so the highlighted element stays clickable (several steps ask the
+   visitor to act: sign in, open a matter). The card is non-modal for the
+   same reason. Z-index sits above the topbar and page content. */
+.tour-spotlight {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border: 2px solid var(--docket);
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(24, 43, 54, 0.55);
+}
+.tour-marker {
+  position: fixed;
+  z-index: 61;
+  transform: translate(50%, -50%);
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--docket);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--step-0);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(24, 43, 54, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-marker {
+    animation: tour-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes tour-pulse {
+    0%,
+    100% {
+      box-shadow: 0 2px 8px rgba(24, 43, 54, 0.45);
+    }
+    50% {
+      box-shadow: 0 2px 8px rgba(24, 43, 54, 0.45), 0 0 0 8px rgba(37, 84, 142, 0.25);
+    }
+  }
+}
+.tour-card {
+  position: fixed;
+  z-index: 62;
+  max-width: min(360px, calc(100vw - 24px));
+  /* A long step on a short screen scrolls inside the card; the card
+     itself never extends past the viewport, so the controls are
+     always reachable. */
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--docket);
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(24, 43, 54, 0.28);
+  padding: 1rem 1.1rem;
+}
+.tour-card-centered {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tour-card h2 {
+  font-size: var(--step-1);
+  margin: 0.15rem 0 0.5rem;
+}
+.tour-card h2:focus-visible {
+  outline: 2px solid var(--docket);
+  outline-offset: 2px;
+}
+.tour-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--step--1);
+  color: var(--docket);
+  font-weight: 700;
+  margin: 0;
+}
+.tour-note {
+  background: var(--warn-wash);
+  color: var(--warn);
+  border-radius: 4px;
+  padding: 0.5rem 0.65rem;
+  font-size: var(--step--1);
+}
+.tour-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+.tour-progress-text {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.tour-progress {
+  flex: 1;
+  height: 0.45rem;
+  background: var(--rule-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.tour-progress-fill {
+  height: 100%;
+  background: var(--docket);
+  border-radius: 999px;
+}
+.tour-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

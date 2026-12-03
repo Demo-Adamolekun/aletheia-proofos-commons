@@ -1,4 +1,4 @@
-// Client-coverage runner: collect V8 JS coverage from the ten coverage
+// Client-coverage runner: collect V8 JS coverage from the coverage
 // e2e scripts and convert it to the web/src branch summary with the >=80%
 // gate. This is the single command the CI client-coverage job runs.
 //
@@ -28,6 +28,12 @@
 // coverage-client/ is gitignored scratch output, not evidence; CI uploads
 // it as an artifact. No test is added or altered here and no coverage is
 // excluded: the gate measures the same ten scripts reviewers already ran.
+//
+// Added 2026-12-02, with the guided-tour feature (same pattern as the
+// gap scripts above): an eleventh script, "tour", walks the in-product
+// tour end to end so web/src/tour is measured like everything else. The
+// gate itself — the converter's >=80% web/src branch threshold — is
+// unchanged.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
@@ -48,6 +54,7 @@ const SCRIPTS = [
   ["gap3", "tests/e2e/v22-client-gap3.e2e.mjs"],
   ["gap4", "tests/e2e/v22-client-gap4.e2e.mjs"],
   ["gap5", "tests/e2e/v22-client-gap5.e2e.mjs"],
+  ["tour", "tests/e2e/v23-client-tour.e2e.mjs"],
 ];
 
 if (!existsSync(join(root, "dist", "web", "assets", "app.js.map"))) {
@@ -84,7 +91,7 @@ for (const [name, script] of SCRIPTS) {
   outputs.push(out);
 }
 
-console.log("[coverage:client] converting ten V8 outputs (branch gate: web/src >= 80%)");
+console.log("[coverage:client] converting V8 outputs (branch gate: web/src >= 80%)");
 try {
   execFileSync(
     process.execPath,
