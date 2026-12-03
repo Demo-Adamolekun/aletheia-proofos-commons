@@ -20,11 +20,6 @@
 //     retention tab covers policy + holds. A future purge UI would use it.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
-//   * GET /api/matters/:matterId/recommendations/:recommendationId/snapshot
-//     and GET /api/snapshots/:snapshotId — RFC-067 retrieval snapshots:
-//     read-only supervision reads served by the API in this build; console
-//     rendering of the reading list beside each recommendation is recorded
-//     rollout work in the RFC, as with the retention read above.
 //   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
 //     single-use enrolment link target: the person arrives from an
 //     out-of-band link issued at provisioning, not from a UI page. A
@@ -40,6 +35,13 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Further documented exceptions:
+//   * GET /api/matters/:matterId/recommendations/:recommendationId/snapshot
+//     and GET /api/snapshots/:snapshotId — RFC-067 retrieval snapshots:
+//     read-only supervision reads served by the API in this build; console
+//     rendering of the reading list beside each recommendation is recorded
+//     rollout work in the RFC, as with the retention read above.
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -103,6 +105,8 @@ function uiCalls(): Set<string> {
 }
 
 const EXCEPTIONS = new Set([
+  "GET /api/matters/:p/recommendations/:p/snapshot",
+  "GET /api/snapshots/:p",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",
@@ -110,8 +114,6 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/consents",
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
-  "GET /api/matters/:p/recommendations/:p/snapshot",
-  "GET /api/snapshots/:p",
   "POST /api/auth/enrol",
 ]);
 
