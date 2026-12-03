@@ -598,3 +598,41 @@ export interface AnchorsResponse {
   supersessions: SourceSupersession[];
   stale: { anchors: SourceAnchor[]; citations: AnchorCitation[] };
 }
+
+export interface ImpactedNode {
+  nodeId: string;
+  nodeType: string;
+  kind: "definition_dependency" | "condition_altered" | "adjacent";
+  depth: number;
+}
+
+export interface ImpactSimulation {
+  id: string;
+  tenantId: string;
+  clauseNodeId: string;
+  proposedChange: string;
+  graphVersion: number;
+  severity: "none" | "low" | "medium" | "high" | "critical";
+  impacted: ImpactedNode[];
+  impactedHash: string;
+  incomplete: boolean;
+  commitAllowed: boolean;
+  committedNodeId: string | null;
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface ImpactReview {
+  id: string;
+  tenantId: string;
+  simulationId: string;
+  impactedHash: string;
+  reviewerNote: string;
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface ImpactSimulationResponse {
+  simulation: ImpactSimulation;
+  reviews: ImpactReview[];
+}
