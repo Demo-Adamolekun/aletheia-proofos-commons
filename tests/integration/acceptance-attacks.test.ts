@@ -289,12 +289,15 @@ describe("4. unauthorized reviewer", () => {
       const admin = await env.as("admin");
       const dual = await admin.post("/api/admin/users", { email: "dual@test.invalid", displayName: "Dual Role", roles: ["caseworker", "reviewer"] });
       assert.equal(dual.status, 202, dual.text);
-      await approvePending(env, dual.body.pendingChange.id);
+      const appliedDual = await approvePending(env, dual.body.pendingChange.id);
       const d = env.client();
-      await d.login("dual@test.invalid");
-      // An administrator chose this password, so the person must choose their own first.
-      assert.equal((await d.get("/api/matters")).body.error.code, "PASSWORD_CHANGE_REQUIRED");
-      assert.equal((await d.post("/api/auth/password", { currentPassword: PASSWORD, newPassword: `${PASSWORD}-own` })).status, 200);
+      // F11 (v23 Phase 5): no administrator-chosen password exists, so the
+      // pre-F11 setup (sign in with the admin's password, then change it)
+      // no longer applies. The approval issued a single-use enrolment
+      // link; the person sets their OWN password through it, then signs in.
+      assert.ok(appliedDual.enrolment?.token, "account approval must issue an enrolment token");
+      const enrol = await d.post("/api/auth/enrol", { token: appliedDual.enrolment.token, newPassword: `${PASSWORD}-own` });
+      assert.equal(enrol.status, 200, enrol.text);
       assert.equal((await d.login("dual@test.invalid", `${PASSWORD}-own`)).status, 200);
       const m = await d.post("/api/matters", { title: "SYNTHETIC", category: "other", clientName: "X", description: "Y", isSynthetic: true });
       const a = await d.post(`/api/matters/${m.body.matter.id}/actions`, { type: "send_client_notice", title: "t", recipient: { kind: "client", name: "X", address: "x@example.invalid" }, content: "Hello.", recommendationId: null });
