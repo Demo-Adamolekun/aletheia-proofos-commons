@@ -117,6 +117,8 @@ Everything in this section is in the running software on the main branch today �
 
 **The AgentCounselor console.** All of this sits behind a working web console — Santa Barbara Legal Clinic's AgentCounselor Console — where staff do intake, work matters, review, approve, and see release readiness. The proof machinery is not a separate audit tool bolted on afterwards; it is the path the everyday work already travels.
 
+**Worked cases across the disputes institutions actually handle.** The demonstration is seeded with worked cases, not empty shells: a housing habitability dispute, a public-benefits reduction, a professional-licensing accommodation decision, a credit-reporting dispute built on an identity-theft block request, a hotel folio and chargeback dispute, and a workers' compensation documentation dispute. Every party, document, and amount in them is fictional. Each case is ready to work end to end in the console: draft the protected action, generate the advisor's recommendation, submit it for review, and let the gate decide the release — including what is deliberately withheld, and why.
+
 **Honest operational measurement.** In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product's position is that claims are what the evidence is for.
 
 ## What v22 can do
