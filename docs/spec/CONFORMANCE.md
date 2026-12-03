@@ -18,7 +18,7 @@ no code:
 
 | Verifier | Command | Notes |
 |---|---|---|
-| JavaScript | `node verifier/aletheia-verify.mjs <package.json> --trusted-keys <keys.json>` | Node.js 22+, no dependencies, WebCrypto Ed25519. Also supports `--fingerprint <hex>`, `--allow-embedded-keys` (consistency only, not authenticity), `--json`, `--no-replay`, `--tsa-root-fingerprint <hex>`, `--revocation-list <file>`. Exit 0 valid, 1 invalid, 2 usage/IO error. |
+| JavaScript | `node verifier/aletheia-verify.mjs <package.json> --trusted-keys <keys.json>` | Node.js 22+, no dependencies, WebCrypto Ed25519. Also supports `--fingerprint <hex>`, `--allow-embedded-keys` (consistency only, not authenticity), `--json`, `--no-replay`, `--fail-closed` (every warning except the synthetic-data notice is treated as a failure; see `docs/EVIDENCE_FORMAT.md` §6), `--tsa-root-fingerprint <hex>`, `--revocation-list <file>`. Exit 0 valid, 1 invalid, 2 usage/IO error. |
 | Python | `python3 verifier/python/aletheia_verify.py <package.json> --trusted-keys <keys.json>` | Python 3 standard library only; its own Ed25519, canonical JSON, gate decision function, and redaction scan. Same options and exit codes. |
 
 Agreement between the two is checked in `tests/integration/cross-implementation.test.ts`

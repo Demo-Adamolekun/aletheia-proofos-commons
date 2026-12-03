@@ -2,12 +2,12 @@
 
 **Release name:** Aletheia ProofOS Commons v22.
 **License:** MPL-2.0 (see `LICENSE`; `package.json` agrees).
-**Status: DEVELOPMENT BUILD, NOT PRODUCTION-READY (NO-GO).**
-The v21 verdict carries forward unchanged into v22: see
-[`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the gate table and
-[`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for what this build cannot
-do. Do not put real client data in it. Pilot / synthetic data only, in
-the configuration that was actually tested.
+**Status: DEVELOPMENT BUILD, NOT PRODUCTION-READY.**
+It carries the same verdict as the release before it: see
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the checks behind
+that verdict and [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for what
+this build cannot do. Do not put real client data in it. Pilot /
+synthetic data only, in the configuration that was actually tested.
 
 **Governing principle: "Brain may improve; Proof Spine must authorize."**
 The advisory layer (template or AI) may suggest. Only the Proof Spine —
@@ -111,22 +111,21 @@ the v21 numbers is in [`docs/V21_FINAL_REPORT.md`](docs/V21_FINAL_REPORT.md).
 
 | Doc | Contents |
 |---|---|
-| `docs/VERIFICATION.md` | The v22 go / no-go gate: what is verified, what is blocked, exact re-run commands |
+| `docs/VERIFICATION.md` | What has been verified, what is still blocked, and the exact commands to re-run every check |
 | `docs/ARCHITECTURE.md` | Layers, module boundaries, the five Proof Spine records, request lifecycle |
 | `docs/DEPLOYMENT.md` | Systemd, container, first-day checklist, operations, upgrades |
 | `docs/API.md` | All 83 HTTP routes with method and required permission |
 | `docs/DATA_MODEL.md` | PostgreSQL schema, roles, migrations, hash chains |
 | `docs/THREAT_MODEL.md` | Threats T1–T17, controls, and what is explicitly not defended |
 | `docs/SECURITY.md` | How to report a vulnerability; what not to do |
-| `docs/LIMITATIONS.md` | Honest boundaries, including every v21 gap carried into v22 |
 | `docs/CHANGELOG.md` | What actually changed in v22 (only verified changes) |
-| `docs/ROADMAP.md` | 12-month fellowship research roadmap (aspirational vs guaranteed) |
+| `docs/ROADMAP.md` | The 12-month research and development roadmap: committed work vs exploratory directions |
 | `docs/CONTRIBUTING.md` | How to contribute without breaking the verification story |
 | `docs/CODE_OF_CONDUCT.md` | Community standards |
 
-## What has been executed here, and what has NOT (2026-11-27)
+## Project status: what has been run, and what has not
 
-**Executed in this environment (see `BUILD_VALIDATION.json` and
+**Run and recorded (see `BUILD_VALIDATION.json` and
 `docs/VERIFICATION.md` §4):**
 `npm ci` (91 packages), typecheck server + web (exit 0), `npm run
 build` (exit 0), full test suite on Postgres (574 tests, 573 pass /
@@ -142,7 +141,8 @@ running image, Trivy scan of the built image (49 CRITICAL/HIGH — see
 warn, 61 pass). The 20-repeat suite run closed 2026-11-28 (20 clean
 data points, 573 pass / 0 fail each — see `BUILD_VALIDATION.json`).
 
-**NOT executed anywhere — this file is not proof of them:**
+**Not run anywhere yet — nothing here should be read as proof of
+these:**
 `docker build` (kernel-blocked in the validation environment: iptables NAT denied,
 overlay mount invalid argument, "network bridge not found", runc
 `setns: operation not permitted` — 4 attempts by the validator, 4
@@ -156,9 +156,18 @@ and the 20-repeat run have since closed — see `BUILD_VALIDATION.json`.
 `npm run validate` as a single command was not run; its components
 were executed individually.
 
-The phase-agent text below is preserved as a record of the environment
-at the time it was written; it is superseded by the executed record
-above wherever they disagree.
+**Update (2026-12-02):** since the note above was written, GitHub CI
+has gone green repeatedly — most recently Production CI run #148 on
+the current `main`, all 11 jobs — and its Docker job runs
+`docker compose up` on a standard host while its browser job runs the
+end-to-end suite. The human gates (pen test, screen-reader audit,
+crypto review) remain open. See `docs/VERIFICATION.md` for the
+current state of every check.
+
+The note below is preserved from the original build validation, when
+the work was done in an environment without the standard toolchain.
+It is part of the project record; where it disagrees with the status
+above, the status above governs.
 
 > This environment has **no `node` binary, no Docker daemon/binary, no
 > `psql`, no `pnpm`, no `trivy`** (all `command not found`, exit 127;
