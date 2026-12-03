@@ -91,7 +91,7 @@ approval.
 ## Who can contribute — not only engineers
 
 Participation is not restricted to software developers. The
-[`CONTRIBUTOR_PARTICIPATION.md`](CONTRIBUTOR_PARTICIPATION.md) guide sets out
+[`docs/CONTRIBUTOR_COMMUNITY.md`](docs/CONTRIBUTOR_COMMUNITY.md) guide sets out
 six pathways — software engineers; security researchers; legal
 professionals; academic researchers; accessibility specialists; and civil
 society organizations — including ways to contribute without writing code:

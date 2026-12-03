@@ -152,3 +152,29 @@ passage of time. Each requires an explicit, recorded steward decision:
 describe how things actually work today are recorded as fact. Changes that
 propose something new are labelled proposed until the thing exists. A proposal
 does not become established by being written here.
+
+## 7. The Commons Governance Council (proposed — not established; added 2026-12-03)
+
+**Proposed.** Under the Institutional Credibility and Public Interest
+Assurance Framework adopted 2026-12-03, the adopted direction is a five-seat
+Commons Governance Council:
+
+| Seat | Responsibility | Status |
+|---|---|---|
+| Santa Barbara Legal Clinic representative | Institutional stewardship | **Proposed — not occupied** |
+| Independent software engineer | Technical architecture | **Proposed — not occupied** |
+| Public interest organization representative | Community needs | **Proposed — not occupied** |
+| Security or cryptography specialist | Technical assurance | **Proposed — not occupied** |
+| Digital rights or accessibility representative | Human rights and inclusion | **Proposed — not occupied** |
+
+**No seat is occupied. No individual has been invited, and no one has
+accepted any role.** A seat is described as occupied only when an individual
+has formally accepted the responsibility, and the register of members will
+be published here when that happens. When constituted, the council's
+intended authority covers public specification changes, roadmap priorities,
+contribution standards, release policies, conflicts of interest, and
+proposed changes to licensing; meeting minutes, voting procedures,
+membership terms, and conflict disclosures will be published. Until then,
+those decisions rest with the steward, as §§1–2 describe. Per §6, this
+section records a proposal; it does not establish the council by being
+written here.

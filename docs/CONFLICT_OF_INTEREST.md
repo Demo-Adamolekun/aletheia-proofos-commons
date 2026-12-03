@@ -118,3 +118,17 @@ guarantee that no conflict will occur. It creates a rule (disclose), a default
 proportionate control. If the project grows to the point where paid assessments
 and sponsorships are routine, this framework should be reviewed and, if needed,
 replaced by a fuller policy — by a recorded steward decision, not by drift.
+
+## 7. The steward's structural conflict (established fact; added 2026-12-03)
+
+Santa Barbara Legal Clinic builds the Commons, stewards it, runs the first
+pilot of it, and develops a related commercial product. That concentration
+is a structural conflict of the kind §1 describes, and it is named here
+rather than left implicit. It is the reason the Institutional Credibility
+and Public Interest Assurance Framework (adopted 2026-12-03) separates
+evidence production (the Clinic) from credibility judgment (independent
+reviewers working under `REVIEWER_INDEPENDENCE.md`), documents the
+proprietary boundary (`PROPRIETARY_BOUNDARY.md`), and adopts a funding
+firewall (`FUNDING_TRANSPARENCY.md`). No disclosure is recorded under §5
+today, because the paid relationships this framework governs do not yet
+exist.
