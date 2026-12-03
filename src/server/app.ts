@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -188,20 +188,25 @@ export async function openAppAsync(options: AppOptions): Promise<RunningApp> {
   return running;
 }
 
-function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServiceSigner | null = null): RunningApp {
+/**
+ * Assemble a RunningApp around an already-open store. Exported for the
+ * Phase 8 (F15) tests, which prove the Postgres-mode startup creates no
+ * SQLite file; production entry points use openAppAsync.
+ */
+export function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServiceSigner | null = null): RunningApp {
   const { config } = options;
   const clock = options.clock ?? systemClock;
   const log = options.logger ?? jsonLogger();
-  mkdirSync(dirname(config.dbPath), { recursive: true });
-  // context.db: the SQLite database behind the store when the store is a
-  // test-only SqliteStore (its Database, already migrated by the caller);
-  // otherwise a migrated SQLite file kept ONLY as the test-assertion
-  // surface (no production code reads app.db after the v21 full cutover —
-  // the store is the system of record). Removing the field entirely is
-  // follow-up work: ~30 tests read ctx.db directly (forged-event tests,
-  // effect counts, the PG wiring test's SQLite-zero counter).
-  const db = store.kind === "sqlite" ? (store as SqliteStore).database : new Database(config.dbPath, config.dbBusyTimeoutMs);
-  migrate(db, join(packageRoot(), "migrations"), clock.now().toISOString());
+  // context.db (v23 Phase 8, F15, ADR 050): the SQLite database behind
+  // the store when the store is a test-only SqliteStore (its Database,
+  // already migrated by the caller); otherwise null — Postgres mode
+  // creates NO SQLite file. The former migrated-SQLite test-assertion
+  // file is gone: no production code read it after the v21 full cutover,
+  // and the tests that did were ported to the store surface (or, for the
+  // PG wiring test's SQLite-zero counter, to asserting this file's
+  // absence).
+  const db: Database | null = store.kind === "sqlite" ? (store as SqliteStore).database : null;
+  if (db) migrate(db, join(packageRoot(), "migrations"), clock.now().toISOString());
   // WP2 (finish F4, Build 7): the env-presence guard is REPLACED by an
   // assertion on the signer actually built. The file keystore is opened
   // verify-only in production (Build 6: public-key/list/verify duties
@@ -247,7 +252,7 @@ function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServic
     // the ability to authenticate historical matter-event signatures.
     const matterEventKeys = KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, clock.now().toISOString()).store;
     void signerFromConfig({ backend: "file", fileStore: matterEventKeys });
-    db.bindMatterEventSigner(matterEventKeys);
+    if (db) db.bindMatterEventSigner(matterEventKeys);
     if (store.kind === "postgres") store.bindMatterEventSigner(matterEventKeys);
     return buildAppWithStore(options, config, clock, log, db, keystore, store, releaseSigner);
   }
@@ -259,7 +264,7 @@ function buildAppWithStore(
   config: AppConfig,
   clock: Clock,
   log: Logger,
-  db: Database,
+  db: Database | null,
   keystore: KeyStore,
   store: Store,
   releaseSigner: AsyncSigner,
@@ -313,8 +318,9 @@ function buildAppWithStore(
       server.closeAllConnections?.();
       await store.close().catch(() => undefined);
       // In test-only SqliteStore mode db IS the store's database, already
-      // closed by store.close() above; closing it twice throws.
-      if (!(store.kind === "sqlite" && (store as SqliteStore).database === db)) db.close();
+      // closed by store.close() above; closing it twice throws. In
+      // Postgres mode db is null (no SQLite file exists to close).
+      if (db && !(store.kind === "sqlite" && (store as SqliteStore).database === db)) db.close();
     },
   };
 }
@@ -346,18 +352,17 @@ export async function initializeDeploymentAsync(
   opts: { storeOverride?: Store } = {},
 ): Promise<InitResult> {
   mkdirSync(config.dataDir, { recursive: true, mode: 0o700 });
-  mkdirSync(dirname(resolve(config.dbPath)), { recursive: true });
   const now = clock.now().toISOString();
   // Test-only override: the harness passes its SqliteStore in, and init
   // works on that store's database (which init must NOT close: the caller
-  // still owns it). Otherwise init opens its own SQLite database for the
-  // context (test-assertion surface only; production code never reads it).
+  // still owns it). Otherwise (the Postgres production path) there is NO
+  // SQLite database at all (v23 Phase 8, F15, ADR 050): context.db is null
+  // and no SQLite file is created; the context runs entirely on the store.
   const overrideSqlite = opts.storeOverride?.kind === "sqlite" ? (opts.storeOverride as SqliteStore) : null;
-  const db = overrideSqlite ? overrideSqlite.database : new Database(config.dbPath, config.dbBusyTimeoutMs);
-  const ownsDb = overrideSqlite === null;
+  const db: Database | null = overrideSqlite ? overrideSqlite.database : null;
   let pgStore: Store | null = null;
   try {
-    migrate(db, join(packageRoot(), "migrations"), now);
+    if (db) migrate(db, join(packageRoot(), "migrations"), now);
     const { store, created } = KeyStore.initialize(config.keyDir, config.keyPassphrase, now);
     // A3 key-service cutover (ADR 009/020): when KEY_SERVICE_URL is set,
     // the key service is the matter-event signer — do NOT create a file
@@ -372,7 +377,7 @@ export async function initializeDeploymentAsync(
     const matterEventKeys = keyServiceSelected
       ? null
       : KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, now).store;
-    if (matterEventKeys) db.bindMatterEventSigner(matterEventKeys);
+    if (matterEventKeys && db) db.bindMatterEventSigner(matterEventKeys);
     let appStore: Store;
     if (opts.storeOverride) {
       appStore = opts.storeOverride;
@@ -450,6 +455,7 @@ export async function initializeDeploymentAsync(
     return { keyCreated: created, activeKeyId: store.activeKeyId, policyInstalled, admin: adminResult };
   } finally {
     if (pgStore) await pgStore.close().catch(() => undefined);
-    if (ownsDb) db.close();
+    // The test-only override database is owned by the caller and is never
+    // closed here; the Postgres path has no SQLite database to close.
   }
 }

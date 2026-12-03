@@ -66,11 +66,11 @@ research step.
 | [`ROADMAP.md`](ROADMAP.md) | 12-month research plan; every item labelled Guaranteed or Aspirational |
 | [`GAP_ANALYSIS.md`](GAP_ANALYSIS.md) | The v20-to-v21 gap inventory |
 | [`CLAIMS_AND_EVIDENCE.md`](CLAIMS_AND_EVIDENCE.md) | Claims and executable evidence for the v21 and v18 increments |
-| [`V21_BASELINE_AUDIT.md`](V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
+| [`archive/V21_BASELINE_AUDIT.md`](archive/V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
 | [`../V21_TO_V22_ENGINEERING_AUDIT.md`](../V21_TO_V22_ENGINEERING_AUDIT.md) | What v22 changed, what it fixed, and what it did not verify |
-| [`V21_FINAL_REPORT.md`](V21_FINAL_REPORT.md) | The v21 final verification report (536 tests, mutation, coverage) |
-| [`V20_FINAL_REPORT.md`](V20_FINAL_REPORT.md) / [`V19_FINAL_REPORT.md`](V19_FINAL_REPORT.md) / [`V18_FINAL_REPORT.md`](V18_FINAL_REPORT.md) | The earlier increments' own reports, with their own stated limits |
-| [`V19_EVIDENCE_MATRIX.md`](V19_EVIDENCE_MATRIX.md) / [`V20_EVIDENCE_MATRIX.md`](V20_EVIDENCE_MATRIX.md) / [`V21_EVIDENCE_MATRIX.md`](V21_EVIDENCE_MATRIX.md) | Evidence matrices per version (note the slice-scope caveat in the v21 matrix) |
+| [`archive/V21_FINAL_REPORT.md`](archive/V21_FINAL_REPORT.md) | The v21 final verification report (536 tests, mutation, coverage) |
+| [`archive/V20_FINAL_REPORT.md`](archive/V20_FINAL_REPORT.md) / [`archive/V19_FINAL_REPORT.md`](archive/V19_FINAL_REPORT.md) / [`archive/V18_FINAL_REPORT.md`](archive/V18_FINAL_REPORT.md) | The earlier increments' own reports, with their own stated limits |
+| [`archive/V19_EVIDENCE_MATRIX.md`](archive/V19_EVIDENCE_MATRIX.md) / [`V20_EVIDENCE_MATRIX.md`](V20_EVIDENCE_MATRIX.md) (generated; CI drift-checked) / [`archive/V21_EVIDENCE_MATRIX.md`](archive/V21_EVIDENCE_MATRIX.md) | Evidence matrices per version (note the slice-scope caveat in the v21 matrix) |
 | [`VERSION_HISTORY.md`](VERSION_HISTORY.md) | The lineage from V1 to v22, with verified numbers per version |
 | [`SECURITY_REVIEW_PACK.md`](SECURITY_REVIEW_PACK.md) | The human penetration-test handoff pack |
 | [`human-gates/README.md`](human-gates/README.md) | The three pending human gates: pen test, screen-reader audit, crypto review |

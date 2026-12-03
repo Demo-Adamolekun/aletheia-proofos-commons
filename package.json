@@ -38,7 +38,9 @@
     "test:unit": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/unit/**/*.test.js\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "validate": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:python && npm run test:security",
-    "verify-package": "node verifier/aletheia-verify.mjs"
+    "verify-package": "node verifier/aletheia-verify.mjs",
+    "test:a11y": "npm run build && node scripts/a11y-check-ci.mjs",
+    "test:e2e:full": "npm run build && node scripts/run-playwright-full.mjs"
   },
   "dependencies": {
     "react": "19.2.8",
@@ -53,7 +55,8 @@
     "knip": "6.48.0",
     "playwright": "1.63.0",
     "typescript": "6.0.3",
-    "v8-to-istanbul": "9.3.0"
+    "v8-to-istanbul": "9.3.0",
+    "axe-core": "^4.10.3"
   },
   "optionalDependencies": {
     "pg": "8.16.3"

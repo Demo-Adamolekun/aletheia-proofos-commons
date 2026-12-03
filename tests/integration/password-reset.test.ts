@@ -5,7 +5,7 @@
 
 import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { PASSWORD, startTestEnv, type TestEnv } from "../helpers/harness.js";
+import { PASSWORD, startTestEnv, type TestEnv, testDb } from "../helpers/harness.js";
 import type { Mailer, MailReceipt, OutgoingMail } from "../../src/server/mail/mailer.js";
 import { liveTokenCountAsync } from "../../src/server/auth/password-reset.js";
 
@@ -111,7 +111,7 @@ describe("password reset", () => {
   });
 
   test("reset mail is logged in mail_log", async () => {
-    const rows = env.app.context.db.all<{ to_address: string; status: string }>("SELECT to_address, status FROM mail_log WHERE to_address = 'caseworker@test.invalid'");
+    const rows = testDb(env.app.context).all<{ to_address: string; status: string }>("SELECT to_address, status FROM mail_log WHERE to_address = 'caseworker@test.invalid'");
     assert.ok(rows.length >= 1);
     assert.ok(rows.every((r) => r.status === "sent"));
   });

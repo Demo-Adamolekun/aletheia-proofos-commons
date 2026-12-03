@@ -2,7 +2,7 @@
 //
 // Problem: v17 matter events were never signed. A migration must NOT
 // retroactively sign them — a signature would imply provenance the migration
-// cannot establish (docs/V18_FINAL_REPORT.md; GAP V18-EVID-001).
+// cannot establish (docs/archive/V18_FINAL_REPORT.md; GAP V18-EVID-001).
 //
 // What a checkpoint IS: an administrator-signed statement, made at migration
 // time, that a legacy chain was observed with a given head and length:

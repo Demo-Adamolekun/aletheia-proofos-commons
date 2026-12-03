@@ -253,7 +253,11 @@ export async function startTestEnv(
  * tests must use `effectCountsAsync` instead — it reads the same rows from
  * `ctx.store`, which is correct in both modes. */
 export function effectCounts(env: TestEnv) {
-  const n = (sql: string) => Number(env.app.context.db.get<{ n: number }>(sql)?.n ?? 0);
+  // context.db is null in Postgres mode (F15, ADR 050: no SQLite file is
+  // created); the counts below then read 0, as this function's doc has
+  // always stated for Postgres-mode envs — use effectCountsAsync there.
+  const db = env.app.context.db;
+  const n = (sql: string) => (db ? Number(db.get<{ n: number }>(sql)?.n ?? 0) : 0);
   return {
     executions: n("SELECT COUNT(*) AS n FROM executions"),
     outbox: n("SELECT COUNT(*) AS n FROM outbox"),

@@ -31,7 +31,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
-import { startTestEnv, preparedNotice, type TestEnv } from "../helpers/harness.js";
+import { startTestEnv, preparedNotice, type TestEnv, testDb } from "../helpers/harness.js";
 import { PostgresDatabase } from "../../src/server/db/postgres.js";
 import { attachPostgresGate, detachPostgresGate } from "../../src/server/db/pg-gate.js";
 import { loadContentKek, encryptContent, type ContentKek } from "../../src/server/crypto/envelope.js";
@@ -92,7 +92,7 @@ after(async () => {
  * the Postgres chains authenticate; content is envelope-only.
  */
 async function mirrorScenarioToPg(s: Shared, matterId: string, actionId: string): Promise<void> {
-  const db = s.env.app.context.db;
+  const db = testDb(s.env.app.context);
   const pg = s.pgDeps.pg;
   const eventKeys = s.pgDeps.keys.eventKeys;
   const matter = db.get<Record<string, unknown>>("SELECT * FROM matters WHERE id = ?", matterId);
@@ -236,7 +236,7 @@ async function mirrorScenarioToPg(s: Shared, matterId: string, actionId: string)
 }
 
 function sqliteExecutions(s: Shared, actionId: string): number {
-  return Number(s.env.app.context.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM executions WHERE action_id = ?", actionId)?.n ?? -1);
+  return Number(testDb(s.env.app.context).get<{ n: number }>("SELECT COUNT(*) AS n FROM executions WHERE action_id = ?", actionId)?.n ?? -1);
 }
 
 test("http execute + gate-preview run on Postgres when the gate is attached", async (t) => {
@@ -400,7 +400,7 @@ test("scheduled job executes through the Postgres gate", async (t) => {
   // already delivered by the time we look — the full job -> gate ->
   // dispatch chain ran on Postgres.
   assert.equal(pgExec[0]?.status, "delivered");
-  const jobRow = s.env.app.context.db.get<{ status: string }>("SELECT status FROM scheduled_jobs WHERE id = ?", jobId);
+  const jobRow = testDb(s.env.app.context).get<{ status: string }>("SELECT status FROM scheduled_jobs WHERE id = ?", jobId);
   assert.equal(jobRow?.status, "completed");
   assert.equal(sqliteExecutions(s, actionId), 0);
 });

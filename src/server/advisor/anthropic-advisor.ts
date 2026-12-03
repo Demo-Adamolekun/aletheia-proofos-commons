@@ -4,8 +4,12 @@
 // third-party service. An institution must decide whether that is permitted before turning it on.
 //
 // Verification status: exercised in tests against a local HTTP stub that returns the documented
-// Messages API response shape. It has NOT been exercised against the live API in this build
-// environment (no network access). See docs/CLAIMS_AND_EVIDENCE.md.
+// Messages API response shape. SUPERSEDED 2026-12-01 (v23 Phase 8, F15): the earlier statement
+// that it had NOT been exercised against the live API is no longer true. The Aletheia AI advisory
+// layer was exercised live on 2026-12-01 through its Anthropic adapter (Replit AI Integrations
+// route), model claude-sonnet-5-5, provider request id msg_011ChbWmfqu4eJnPf8qntaBY,
+// contract-valid output; a direct api.anthropic.com call with an owner-held key has not been
+// exercised. See docs/CLAIMS_AND_EVIDENCE.md (2026-12-01 live-run record).
 //
 // API details (checked against platform.claude.com/docs/en/api/overview and /versioning, Nov 2026):
 //   POST {base}/v1/messages, headers: Authorization: Bearer <key>, anthropic-version, content-type.

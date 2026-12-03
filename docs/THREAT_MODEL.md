@@ -1,3 +1,17 @@
+**Addendum 2026-12-01 (v23 Phase 8, F15, ADR 050).** The last SQLite
+artifact on the runtime path is removed: earlier builds created and
+migrated a SQLite file at `config.dbPath` even with Postgres as the
+system of record (kept, by its own comment, only as a test-assertion
+surface). A stray writable database file beside the real system of
+record is a confusion hazard — tooling or an operator could read or
+seed the wrong store — so production startup now creates no SQLite
+file at all (`AppContext.db` is null in Postgres mode; the SQLite
+store survives only as a test-harness implementation, never built by a
+production path). No threat-model claim changes: the gate, the stores,
+and the trust boundaries above are unaffected.
+
+---
+
 **v23 Phase 7 addendum (2026-12-01, F14):** pilots now test the real
 thing instead of the shared demo. Threat: a pilot run on the public
 sandbox's shared password cannot test separation of duties at all —

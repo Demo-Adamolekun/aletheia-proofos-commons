@@ -29,6 +29,40 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 8 (2026-12-01)
+
+Engineering hygiene (F15; ADR 050):
+
+- Runtime SQLite path removed: Postgres-mode startup creates NO SQLite
+  file (`AppContext.db` is null outside the test-only SqliteStore);
+  the ~30 direct `ctx.db` test reads were ported to the store surface,
+  the harness `testDb()` accessor, or file-absence assertions.
+  `translateSqlForPostgres` remains as the Postgres adapter's internal
+  placeholder translation (recorded remainder in ADR 050).
+- Authorization states: reachability analysis over the 11 states —
+  4 persisted by production code, `draft` in-memory only, 6 model-only
+  and kept with reasons (`AUTHORIZATION_STATE_REACHABILITY`, ADR 050).
+- CI: new jobs `compose-unmodified` (shipped `docker-compose.yml`, no
+  override), `playwright-full` (full suite as shipped incl. licensing
+  slice and WebKit probes), `a11y` (axe-core from the lockfile; local
+  run 2026-12-01: 0 violations on 6 scans). All GitHub Actions pinned
+  to commit SHAs; Dependabot added; OpenSSF Scorecard workflow added;
+  Best Practices badge answers prepared for the OWNER to submit
+  (`docs/OPENSSF_BEST_PRACTICES.md`) — no badge claimed.
+- Docs: claims audit section added to `docs/CLAIMS_AND_EVIDENCE.md`
+  (stale "never run" claims corrected); dated `docs/STATUS.md` added;
+  v16–v21 reports/audits moved to `docs/archive/`. Port note
+  (2026-12-02): the build tree's README rewrite and its RFC-count
+  correction (62 -> 31, `docs/rfcs/NOT_IMPLEMENTED.md`) were NOT
+  ported — main's README is newer and its registry holds RFC-001–062
+  plus newer package RFCs.
+- Aletheia AI live run recorded (2026-12-01, Replit AI Integrations
+  route; see `docs/CLAIMS_AND_EVIDENCE.md`): the stale "NOT been
+  exercised against the live API" header in
+  `src/server/advisor/anthropic-advisor.ts` is superseded in place. A
+  direct api.anthropic.com call with an owner-held key has not been
+  exercised; the public demo still runs the template advisor.
+
 ## Unreleased — v23 Phase 7 (2026-12-01)
 
 Pilots that test the real thing (F14; ADR 049):

@@ -2130,3 +2130,68 @@ root-signed checksums.
 - **Decision — safe harbor.** The OWNER-approved draft safe-harbor wording (decision item 4) is published in `docs/pilot/RULES_OF_ENGAGEMENT.md` as a **DRAFT marked PENDING LEGAL REVIEW** — the review has not happened and the carve-out in SECURITY.md states it is not in effect until it has. SECURITY.md was reconciled in this same change-set. A lawyer-facing memo (`docs/pilot/SAFE_HARBOR_LEGAL_REVIEW_MEMO.md`) accompanies the draft for the OWNER's review; the review/sign-off itself is the OWNER's.
 - **Dry run, not a pilot.** The done criterion was executed as a dry run (`tests/integration/phase7-f14.test.ts`, report at `docs/pilot/DRY_RUN_REPORT_2026-12-01.md`): a fresh provisioned instance, three distinct synthetic people with distinct passwords set through enrolment invites, all 13 checklist items producing their expected results (PostgreSQL-only execution paths run as SQLite-harness gate-level equivalents, recorded honestly). No institution has been contacted or has agreed to anything; the anthropic advisor path is config-verified in this phase, not live-run (live evidence is the F15 Replit run of 2026-12-01).
 
+
+## ADR 050: Engineering hygiene — no runtime SQLite file, reachability documented, supply chain pinned (v23 Phase 8, F15, 2026-12-01)
+
+- **Decision — the runtime SQLite path is removed (done criterion).**
+  `AppContext.db` is now `Database | null`: it is the test-only
+  SqliteStore's database in SQLite test mode, and `null` in Postgres
+  mode. `buildApp` and `initializeDeploymentAsync` no longer create or
+  migrate a SQLite file at `config.dbPath` on the Postgres path, so
+  production mode creates no SQLite file (proven by
+  `tests/unit/phase8-f15.test.ts`). Tests that read the former assertion
+  file were ported: SQLite-mode tests go through the harness `testDb()`
+  accessor (same database, typed honestly); Postgres-mode tests read the
+  supported store surface (`ctx.store`, `store.eventKeys`) or assert the
+  file's absence — the stronger form of the old SQLite-zero counters
+  (`tests/integration/v21-jobs-pg-gate.test.ts`,
+  `tests/integration/pg-http-wiring.test.ts`).
+- **Decision — `translateSqlForPostgres` stays, as an internal adapter
+  detail (recorded remainder).** The prompt asked to replace it with
+  plain Postgres SQL. The same SQL strings are executed by both store
+  implementations (Postgres in production, the test-only SqliteStore in
+  the harness), so removing the translation means forking every query
+  into two dialects or dropping the SQLite test store — a rewrite of
+  hundreds of call sites that this phase does not pretend to have done.
+  What F15's done criterion required — no SQLite file in production —
+  is done. The translator remains covered by
+  `tests/unit/pg-store-translate.test.ts` and is documented in
+  `src/server/db/store.ts` as the Postgres adapter's placeholder
+  translation, not a runtime SQLite path.
+- **Decision — all 11 authorization states stay, with reachability
+  documented.** Analysis (code + tests, 2026-12-01): production code
+  persists exactly four states — `authorized` and `denied` (minted by
+  the gate, `execution-pg.ts`), `executing` and `executed` (consumption,
+  same transaction). `draft` is in-memory only (persistence refuses a
+  record without an evaluation id). `evidence_pending`,
+  `evaluation_pending`, `released`, `verified`, `failed`, `revoked` are
+  model-only: no production setter exists, but the pure machine and both
+  DB trigger tables (migrations 009/011) mirror the full lifecycle, and
+  the machine is the normative spec a staged gate would persist.
+  Removing states would fork code from triggers and narrow the spec;
+  instead the classification is recorded in code
+  (`AUTHORIZATION_STATE_REACHABILITY`, pinned by tests) and here.
+- **Decision — supply chain.** Every GitHub Action in every workflow is
+  pinned to a commit SHA resolved with `git ls-remote` on 2026-12-01
+  (peeled commit for annotated tags; tag named in a trailing comment).
+  Dependabot (`.github/dependabot.yml`) proposes npm and Actions updates
+  weekly. OpenSSF Scorecard runs as `.github/workflows/scorecard.yml`.
+  The OpenSSF Best Practices badge is an application the OWNER submits;
+  prepared answers/evidence are in `docs/OPENSSF_BEST_PRACTICES.md` and
+  no badge is claimed.
+- **Decision — CI proves what never ran.** Three jobs join Production
+  CI: `compose-unmodified` (the shipped `docker-compose.yml`, no
+  generated override, no `COMPOSE_FILE`), `playwright-full` (every
+  script under `tests/e2e/` including the licensing slice and the
+  WebKit probes, via `scripts/run-playwright-full.mjs`), and `a11y`
+  (axe-core from the lockfile, `scripts/a11y-check-ci.mjs`). These are
+  CI-route deliverables: their first green CI run is the evidence.
+- **Decision — docs cut.** README reduced to about two screens with a
+  claims audit (`docs/CLAIMS_AND_EVIDENCE.md`, 2026-12-01 section);
+  dated status consolidated in `docs/STATUS.md`; v16–v21 reports/audits
+  moved to `docs/archive/` (exception: the CI-generated
+  `docs/V20_EVIDENCE_MATRIX.md` stays, because the CI `docs` job
+  regenerates it in place); Port note (2026-12-02): the build tree's
+  RFC-count correction (62 -> 31) and its `docs/rfcs/NOT_IMPLEMENTED.md`
+  were NOT adopted — the registry on main holds RFC-001–062 plus newer
+  package RFCs, so the correction was reversed for this port.

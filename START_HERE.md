@@ -105,7 +105,7 @@ node verifier/aletheia-verify.mjs   # offline Node verifier (verify-package)
 
 A release is only as good as its verification. The full gate table is
 in [`docs/VERIFICATION.md`](docs/VERIFICATION.md); the evidence behind
-the v21 numbers is in [`docs/V21_FINAL_REPORT.md`](docs/V21_FINAL_REPORT.md).
+the v21 numbers is in [`docs/archive/V21_FINAL_REPORT.md`](docs/archive/V21_FINAL_REPORT.md).
 
 ## What each doc is
 
