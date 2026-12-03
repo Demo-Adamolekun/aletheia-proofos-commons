@@ -115,7 +115,7 @@ export function VerifyPage(): React.JSX.Element {
     <section className="narrow">
       <h1>{t("verify.title")}</h1>
       <p>{t("verify.lede")}</p>
-      <form className="panel form-grid" onSubmit={run}>
+      <form className="panel form-grid" onSubmit={run} data-tour="verify-form">
         <div className="field">
           <label htmlFor="v-pkg">{t("verify.packageFile")}</label>
           <input id="v-pkg" type="file" accept="application/json,.json" onChange={(e) => setPkgFile(e.target.files?.[0] ?? null)} required />
