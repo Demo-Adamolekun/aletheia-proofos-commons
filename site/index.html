@@ -233,6 +233,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
   <section id="verify">
     <h2>Verify it yourself</h2>
     <p>Nothing on this page asks for trust. The <a href="evidence.html">verification page</a> walks through the checks in order &mdash; the independent-verifier tamper demo first, then the test suite, coverage, mutation, Trivy, and ZAP &mdash; with the exact commands and expected results. The <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">reviewer fast path</a> in the repository does the same in about an hour, plus build and test time.</p>
+    <p>The <a href="https://aletheia-proofos-commons.replit.app/#/lab">verification laboratory</a> in the live demo runs the same verifier in your browser, with no sign-in: verify the flagship sample package, then change one character, swap a signature, remove an event or add a revocation entry, and watch the same checks reject the copy. Nothing is uploaded, and no server supplies the answer.</p>
     <p>The transparency log&rsquo;s signed checkpoints are published in the separate <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-checkpoints">checkpoints repository (Demo-Adamolekun/aletheia-proofos-checkpoints)</a>, where the project&rsquo;s continuous integration (CI) publishes them. Independent witness co-signing is the design goal, and witnesses are being recruited; no witness has co-signed a checkpoint yet.</p>
   </section>
 
