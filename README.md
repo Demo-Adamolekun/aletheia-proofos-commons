@@ -41,11 +41,11 @@ The full evidence is in docs/VERIFICATION.md, and everything this build can't ye
 
 ## What's open, what's not
 
-**Open — and staying open.** This repository is the open layer. The reference implementation and the 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.
+**Open, and staying open.** This repository is the open layer. The reference implementation and all 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
 
-**Proprietary — deliberately.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology — ChessmanOS — that is not part of this repository and is not open source. Product development there continues in private, alongside the public RFC process.
+**Proprietary, by design.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology called ChessmanOS. That work is not part of this repository and is not open source; it continues privately, alongside the public RFC process.
 
-**How the boundary is run.** New designs are staged privately first and published selectively, on our schedule. Invention disclosures for the proprietary work are documented in a dated internal register. What is public is what we have chosen to make a standard; what compounds as product value stays private. The commercial layer is how the open work sustains itself beyond grant funding.
+**How the boundary works.** New designs are drafted privately first and published selectively. Invention disclosures for the proprietary work are kept in a dated internal register. We publish what should become a shared standard and keep product-specific work private. Revenue from the commercial product is meant to sustain the open work beyond grant funding.
 
 ## The problem
 
@@ -88,43 +88,43 @@ The diagram shows the implemented 11-state authorization state machine (`src/ser
 
 ## Feature showcase — what is running today
 
-Everything in this section is in the running software on the main branch today — not a roadmap item and not a design document. Each entry says what the feature does, why it matters, and what makes it different. New features are appended here, in this format, as they are merged.
+Everything in this section runs in the software on the main branch today; none of it is a roadmap item or a design document. The last entry is the exception: it describes how the pilot program measures results. Each entry says what the feature does and why it matters. New features are added here, in this format, as they are merged.
 
 ### Proof and verification
 
-**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a row in a database. Aletheia ProofOS instead issues a set of signed records for every matter: the matter's ledger record, the release gate's evaluation, the approval of the exact version that was released, the consent the release rests on, the redaction review, the verification manifest, and the export receipt. Each record is canonical, bound to the others by hash, and signed. Months later, the question "who approved this, on what evidence, under which policy?" is answered by documents that can be checked one by one — not by asking the database to vouch for itself.
+**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a database row. Aletheia ProofOS issues a set of signed records for every matter: the ledger record, the gate's evaluation, the approval of the exact version released, the consent the release rests on, the redaction review, the verification manifest and the export receipt. Each record is canonical, bound to the others by hash and signed. Months later, "who approved this, on what evidence, under which policy?" is answered by records anyone can check one by one, not by trusting the database.
 
-**A deterministic release gate.** The decision to release is made by a fixed rule — not by a person clicking "approve", and not by an AI model. The gate checks, in a fixed order, that the required number of *different* approvers approved the exact version, that nobody approved their own work, that approvers completed multi-factor authentication (MFA), that consent is valid, and that the redaction check passed. The same inputs always produce the same decision, and every check leaves its own signed evaluation. An approval of a different version — or a valid approval resting on invalid consent — fails.
+**A fail-closed human gate.** People approve; a fixed rule decides whether their approvals are enough. The gate checks that the policy is active and intact, that a rule permits this kind of action, that the matter is open, and that the action has not changed since approval or already run. It also checks that enough different people approved this exact version, none of them its proposer, and that consent and redaction review are in order. Any failure, including an internal error, returns DENY with the failed check named. The same inputs always produce the same decision.
 
-**Key Service signing for production releases.** In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface — the standard interface to hardware security modules and protected key stores — not by a key file sitting next to the application. The application's own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed.
+**Signing keys the application cannot hold.** In production, the application refuses to start with a file signing key. Signing goes through a separate key service using PKCS#11, the standard interface to hardware security modules, so the application process never holds a private key; its own file keystore can only verify. Revoking a key invalidates everything it signed. So far the key service has run against SoftHSM2, a software token, not a hardware module.
 
-**A transparency log with signed checkpoints and independent witnesses.** Every event in a matter is appended to a hash-chained log, and the log's state is published as signed checkpoints (C2SP, an open specification for transparency-log checkpoints) that independent witnesses can co-sign. An operator who quietly rewrote history would have to forge not just the log, but every checkpoint others already hold.
+**A transparency log with signed tree heads.** Every evidence hash is appended to a Merkle transparency log, and each append produces a signed tree head. Both verifiers check that a record is in the log and that the log has only grown. Independent witnesses and external anchoring are not built yet.
 
-**Replay: the record can be re-derived, not just re-read.** The system can replay a matter's event chain from the beginning and check that it arrives at exactly the final record on file. A chain that has been altered anywhere fails replay. Verification is therefore not "the record looks plausible" but "the record is the only outcome this history produces".
+**Replay: decisions can be re-run, not just re-read.** Every gate decision is stored with the exact inputs it saw. The server and both verifiers can re-run the same decision function on those inputs, so a recorded decision that the rule would not reproduce is caught.
 
-**Evidence packages that prove inclusion without exposing content.** When evidence is exported, the package carries a Merkle tree — a hash structure that can prove a single item belongs to a set without revealing the rest of the set — over its contents, so any single record can be proven to be inside the signed package with a short inclusion proof. Material that was redacted is represented by a salted commitment: a hash that commits to the content without revealing it. A checker can confirm the redacted item existed and was accounted for, without seeing it.
+**Evidence packages that prove inclusion without exposing content.** Each package carries a Merkle tree over its contents, so any single record can be proven to belong to the signed package with a short inclusion proof. Redacted material is represented by a salted commitment: a hash that commits to the content without revealing it. A hashes-only export carries no document bodies at all.
 
-**Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it.
+**RFC 3161 timestamps.** Evidence packages carry RFC 3161 time-stamp tokens, which the verifiers check against timestamp-authority roots you pin. So far only a local test timestamp authority has issued them; no production timestamp token has been fetched.
 
-**Two independent verifiers, and a public surface that shows only what it should.** A package can be checked offline by two verifiers written independently — one in JavaScript, one in Python — which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.
+**Two independent verifiers that must agree.** A package can be checked offline by two verifiers written separately, one in JavaScript and one in Python (standard library only), which must agree exactly on what passes and what fails. Neither needs the server, the database or a private key. You choose which keys to trust, and a fail-closed mode turns any gap in the evidence into a failure.
 
-### Supervised AI — the Advisory Layer
+### Supervised AI — the advisory layer
 
-**Aletheia AI: advice that cannot authorize.** The advisory layer — Aletheia AI — reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation — an Advisory Layer that may improve, and a Proof Spine that alone authorizes — is the product's central design claim.
+**Aletheia AI: advice that cannot authorize.** The advisory layer reads a matter and recommends. It cannot approve, release, sign or change any record that matters. That boundary is architectural, not a policy promise: advisory code has no path to the gate or to the code that carries out actions, and tests fail if it reaches for either. A recommendation affects the record only when a person adopts it through the same approval path as any other decision. This separation, between an advisory layer that may improve the work and a Proof Spine that alone authorizes its release, is the system's central design claim.
 
-**The proof path works with no AI at all.** If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.
+**The proof path works with no AI at all.** Without an AI advisor, the system runs end to end on a deterministic template advisor, with the same gate, records and exports; the public demo always uses it. An institution can switch the AI off without losing its ability to prove decisions.
 
 ### Institutional readiness
 
-**Tenant isolation by construction.** Every request runs inside a tenant boundary: records are bound to their institution, database access is role-separated, and row-level security in PostgreSQL means a query that forgets its tenant filter returns nothing rather than another institution's matters. In production, envelope encryption with a key-encryption key is required, so stored content is encrypted under keys the database alone does not hold.
+**Tenant isolation by construction.** Every request runs inside one institution's boundary. Records are bound to their institution, database access is role-separated, and PostgreSQL row-level security means a query that forgets its tenant filter returns nothing rather than another institution's matters. Stored content can also be envelope-encrypted under a key-encryption key that the database does not hold.
 
-**Approvals a person can prove were theirs.** Approvals can be bound to WebAuthn assertions — the web standard behind passkeys and security keys — and those assertions are verified offline by both verifiers, as part of the evidence package. "A named person approved this version" becomes a cryptographic fact inside the package, not a line in a server log.
+**Strong sign-in for the people who approve.** Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication, and adding or removing a second factor is itself a protected change.
 
-**A pilot instance per institution, provisioned in one command.** Each institution in the pilot programme gets its own instance: separate database, separate keys, separate Key Service, invite-only accounts — created by a single provisioning command with the same three synthetic matters, so evaluations are comparable and no institution's data can touch another's. A pilot is a real deployment shape, run on fictional data.
+**A pilot instance per institution, provisioned in one command.** Each institution in the pilot program gets its own instance, with a separate database, keys and key service. Accounts are issued only through single-use invitation links, reviewers must use multi-factor authentication, and no shared passwords are used. Every instance starts with the same three synthetic matters, so evaluations are comparable and no institution's data can touch another's.
 
-**The AgentCounselor console.** All of this sits behind a working web console — Santa Barbara Legal Clinic's AgentCounselor Console — where staff do intake, work matters, review, approve, and see release readiness. The proof machinery is not a separate audit tool bolted on afterwards; it is the path the everyday work already travels.
+**The AgentCounselor Console.** All of this sits behind a working web console, Santa Barbara Legal Clinic's AgentCounselor Console, where staff take in matters, work them, review, approve and check release readiness. The proof machinery is not an audit tool bolted on afterward; it is the path everyday work already takes.
 
-**Honest operational measurement.** In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product's position is that claims are what the evidence is for.
+**Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
 
 ## What v22 can do
 
@@ -165,7 +165,7 @@ npm run db:seed             # synthetic demo users + matters, labelled synthetic
 
 Check it is alive: `curl -fsS http://127.0.0.1:8080/api/health`.
 
-**Container route — honest status.** The intended route is `docker compose up` on a normal host, but it has **never run anywhere** — that is the first thing still to prove, and it is tracked as an open item in [`docs/VERIFICATION.md`](docs/VERIFICATION.md). The Dockerfile itself *has* been built and run (via Podman: image `aletheia-proofos-commons:22.0.0`, 246 MB, health and smoke checks passed). Do not treat the container route as verified until `docker compose up` has run on a standard host.
+**Container route — current status.** The intended route is `docker compose up` on a normal host, and it has **not yet run on one**. The base compose stack starts inside the CI Docker job, but the demo-overlay stack has never run; a run on a standard host is the first thing still to prove, and it is tracked as an open item in [`docs/VERIFICATION.md`](docs/VERIFICATION.md). The Dockerfile itself *has* been built and run (via Podman: image `aletheia-proofos-commons:22.0.0`, 246 MB, health and smoke checks passed). Do not treat the container route as verified until `docker compose up` has run on a standard host.
 
 ## Verify it independently — no server needed
 
@@ -217,14 +217,14 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 ## Current Limitations
 
 - **Not production-ready.** An early development version. No real client data, ever, in this build.
-- **`docker compose up` has never run anywhere.** The Dockerfile builds and runs; the compose route is unproven.
+- **`docker compose up` has not run on a normal host.** The base compose stack starts inside the CI Docker job; the demo-overlay stack and any run on a standard host remain unproven.
 - **No independent human gates yet.** No independent penetration test, no human screen-reader audit, no separate human auth/crypto review. The review packs are ready in [`docs/human-gates/`](docs/human-gates/) and all three gates are pending.
 - **The client coverage percentage is a local measurement.** The ≥80% branch gate passed in CI (runs #52 and #54), but the exact CI percentage was not read from the logs; 86.9% branch (1,191/1,371) is the locally measured figure.
-- **Playwright end-to-end tests have never run** (no browsers in the validation environment); the licensing demo page and its end-to-end test are written but unexecuted.
+- **Browser end-to-end tests run in CI on Chromium only.** The Playwright tests pass in the CI browser job but have not run in the local validation environment (no browsers there), or on Firefox or WebKit; the licensing demo page and its end-to-end test are written but unexecuted.
 - **No pilot partners yet.** Nobody is using this in production or in a live pilot. Any pilot would run on synthetic data only.
 - **A hosted live demo exists, with strict limits.** The application is hosted on Replit as a Reserved VM at <https://aletheia-proofos-commons.replit.app>, using synthetic data only. It remains a development build and is not production-ready. The project website is a separate static site, and the local-checkout route above remains available.
 - **Trust boundaries are explicit.** A verifier cannot prove recorded statements are factually true, or that every consequential event was captured. A compromised server operator, a dishonest administrator, or anyone with database write access is explicitly **not defended** against — see [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
-- **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+- **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest unless an operator configures a key-encryption key; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
 ## Founding pilot partners — an invitation
 
