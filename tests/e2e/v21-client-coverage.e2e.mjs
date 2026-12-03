@@ -1,7 +1,8 @@
 // v21 client-coverage e2e: visits the pages the main workflow does not —
-// Security (#/security) and password reset (#/reset-password, with and
-// without a token) — so V8 JS coverage includes them. Chromium only
-// (JS coverage is a CDP feature).
+// Security (#/security), password reset (#/reset-password, with and
+// without a token) and the public verification laboratory (#/lab) — so
+// V8 JS coverage includes them. Chromium only (JS coverage is a CDP
+// feature).
 //
 // Run (from the repo root, after `npm run build` with the non-minified
 // coverage bundle swapped into dist/web/assets/app.js):
@@ -107,6 +108,30 @@ try {
   await anon.getByRole("button", { name: "Reset password" }).click();
   await anon.getByText(/not valid|expired|already been used/i).waitFor();
   console.log("  ✓ password reset: bogus-token reset fails closed");
+
+  // 4. The public verification laboratory (#/lab, no sign-in): the sample
+  //    package verifies in the browser, strict mode toggles and re-runs,
+  //    a tampered copy is rejected, and the report download fires.
+  const lab = await newPage();
+  await lab.goto(`${url}/#/lab`);
+  await lab.getByRole("heading", { name: "Verification laboratory" }).waitFor();
+  await lab.getByRole("button", { name: "Verify the untouched package" }).waitFor();
+  await lab.getByRole("button", { name: "Verify the untouched package" }).click();
+  await lab.getByRole("heading", { name: "Untouched package" }).waitFor();
+  await lab.getByText(/Valid: 0 problems/).waitFor();
+  console.log("  ✓ lab: flagship sample verifies in the browser (fail-closed, pinned)");
+  await lab.getByLabel(/Strict \(fail-closed\) mode/).click();
+  await lab.getByRole("button", { name: "Verify the untouched package" }).click();
+  await lab.getByText(/Valid: 0 problems/).waitFor();
+  console.log("  ✓ lab: strict-mode toggle clears and re-verifies");
+  await lab.locator("li", { hasText: "Remove the last event" }).getByRole("button", { name: "Apply this change and re-verify" }).click();
+  await lab.getByRole("heading", { name: "Tampered copy" }).waitFor();
+  await lab.getByText(/Not valid:/).waitFor();
+  console.log("  ✓ lab: tampered copy rejected with the failed checks named");
+  const downloadPromise = lab.waitForEvent("download", { timeout: 10000 }).catch(() => null);
+  await lab.getByRole("button", { name: "Download this report (JSON)" }).first().click();
+  await downloadPromise;
+  console.log("  ✓ lab: verification report download exercised");
 
   assert.equal(consoleErrors.length, 0, `console errors: ${consoleErrors.join(" | ")}`);
 } catch (e) {

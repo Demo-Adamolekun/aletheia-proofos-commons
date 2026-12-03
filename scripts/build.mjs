@@ -21,16 +21,13 @@
 // LOUDLY if the bundle or its entry artifacts are missing after esbuild.
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeTsaFixtures } from "./decode-tsa-fixtures.mjs";
-import { readFileSync as _readPkg } from "node:fs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PRODUCT_VERSION = JSON.parse(_readPkg(join(root, "package.json"), "utf8")).version;
-const PRODUCT_VERSION_MAJOR = PRODUCT_VERSION.split(".")[0];
 const require = createRequire(import.meta.url);
 
 // The binary CMS TSA fixtures (.der/.tsr) are not committed (the push
@@ -109,11 +106,26 @@ if (existsSync(join(root, "verifier", "aletheia-verify.mjs"))) {
     format: "esm",
     target: ["node20"],
     outfile: join(web, "downloads", "aletheia-verify.mjs"),
-    banner: { js: `// Aletheia ProofOS v${PRODUCT_VERSION_MAJOR} offline verifier v${PRODUCT_VERSION} (bundled, zero dependencies). Source: verifier/ in the repository.` },
+    banner: { js: "// Aletheia ProofOS v20 offline verifier (bundled, zero dependencies). Source: verifier/ in the repository." },
     logLevel: "warning",
   });
   copyFileSync(join(root, "verifier", "python", "aletheia_verify.py"), join(web, "downloads", "aletheia_verify.py"));
   mustExist(join(web, "downloads", "aletheia-verify.mjs"), "downloadable JS verifier");
   mustExist(join(web, "downloads", "aletheia_verify.py"), "downloadable Python verifier");
 }
+// Verification laboratory samples (Phase 1): the public lab page verifies
+// and tampers with the flagship sample package entirely in the browser, so
+// the build serves the sample, its trusted-keys file and the test TSA root
+// pin alongside the app. The test fixtures remain the single source; these
+// are build outputs, copied fresh on every build, and the build fails
+// loudly if a fixture is missing rather than shipping a lab with no sample.
+console.log("[build] copy verification-laboratory samples");
+const flagshipDir = join(root, "tests", "fixtures", "flagship");
+copyFileSync(join(flagshipDir, "flagship-package.json"), join(web, "assets", "flagship-package.json"));
+copyFileSync(join(flagshipDir, "flagship-trusted-keys.json"), join(web, "assets", "flagship-trusted-keys.json"));
+const tsaManifest = JSON.parse(readFileSync(join(root, "tests", "fixtures", "tsa", "manifest.json"), "utf8"));
+writeFileSync(join(web, "assets", "flagship-tsa-pin.json"), `${JSON.stringify({ tsaRootFingerprint: tsaManifest.fingerprints.rootCa }, null, 2)}\n`);
+mustExist(join(web, "assets", "flagship-package.json"), "verification-laboratory sample package");
+mustExist(join(web, "assets", "flagship-trusted-keys.json"), "verification-laboratory trusted keys");
+mustExist(join(web, "assets", "flagship-tsa-pin.json"), "verification-laboratory TSA root pin");
 console.log("[build] done");
