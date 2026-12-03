@@ -26,8 +26,11 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeTsaFixtures } from "./decode-tsa-fixtures.mjs";
+import { readFileSync as _readPkg } from "node:fs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PRODUCT_VERSION = JSON.parse(_readPkg(join(root, "package.json"), "utf8")).version;
+const PRODUCT_VERSION_MAJOR = PRODUCT_VERSION.split(".")[0];
 const require = createRequire(import.meta.url);
 
 // The binary CMS TSA fixtures (.der/.tsr) are not committed (the push
@@ -106,7 +109,7 @@ if (existsSync(join(root, "verifier", "aletheia-verify.mjs"))) {
     format: "esm",
     target: ["node20"],
     outfile: join(web, "downloads", "aletheia-verify.mjs"),
-    banner: { js: "// Aletheia ProofOS v20 offline verifier (bundled, zero dependencies). Source: verifier/ in the repository." },
+    banner: { js: `// Aletheia ProofOS v${PRODUCT_VERSION_MAJOR} offline verifier v${PRODUCT_VERSION} (bundled, zero dependencies). Source: verifier/ in the repository.` },
     logLevel: "warning",
   });
   copyFileSync(join(root, "verifier", "python", "aletheia_verify.py"), join(web, "downloads", "aletheia_verify.py"));
