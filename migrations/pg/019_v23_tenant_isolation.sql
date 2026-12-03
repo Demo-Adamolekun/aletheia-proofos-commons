@@ -4,7 +4,7 @@
 -- Before this migration, RLS covered exactly 3 of 47 tables (matters,
 -- actions, release_authorizations; migrations 011/012) and every policy
 -- fell back to the 'default' tenant when the session context was unset:
---   tenant_id = COALESCE(NULLIF(current_setting('aletheia.tenant_id', true), ''), 'default')
+--   tenant_id = NULLIF(current_setting('aletheia.tenant_id', true), '')
 -- An unset context therefore still SAW the default tenant's data.
 --
 -- This migration (011/012 themselves are immutable — already applied
@@ -141,18 +141,26 @@ CREATE TABLE IF NOT EXISTS matter_purged_contents (
   PRIMARY KEY (matter_id, sha256)
 );
 
--- 3. ENABLE + FORCE RLS with the no-fallback policy ----------------------------
+-- 3. ENABLE + FORCE RLS -------------------------------------------------------
+-- App-role policy expressions keep migration 019's no-fallback rule:
+-- an unset/empty tenant context matches NO tenant (fail closed), which
+-- supersedes migration 012's default-tenant resolution for the tables
+-- this migration re-policies. 'actions' is NOT in the generic loop: like migration
+-- 011/012, its policy keys off the MATTER's tenant (EXISTS), because the
+-- release gate resolves a tenant BY probing the action before the
+-- matter's tenant is known (src/server/proofspine/snapshot-pg.ts,
+-- P1-1); an own-column policy makes that discovery impossible whenever
+-- the row's stamped tenant and the matter's tenant differ.
 DO $$
 DECLARE
   t text;
   scoped text[] := ARRAY[
-    'matters', 'actions', 'action_revisions', 'release_authorizations',
+    'matters', 'action_revisions', 'release_authorizations',
     'recommendations', 'approvals', 'approval_revocations', 'consents',
     'consent_revocations', 'redaction_reviews', 'gate_evaluations',
     'executions', 'export_receipts', 'replay_verifications',
     'ledger_records', 'manifests', 'matter_acl', 'legal_holds',
-    'matter_data_keys', 'matter_content_copies', 'matter_purges',
-    'matter_purged_contents'
+    'matter_data_keys', 'matter_purges'
   ];
 BEGIN
   FOREACH t IN ARRAY scoped LOOP
@@ -176,6 +184,29 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- actions: matter-keyed app policy (see the section header). The
+  -- migrator/auditor policies match the generic loop's.
+  EXECUTE 'ALTER TABLE actions ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'ALTER TABLE actions FORCE ROW LEVEL SECURITY';
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_app') THEN
+    EXECUTE 'DROP POLICY IF EXISTS actions_tenant_isolation ON actions';
+    EXECUTE $pol$
+      CREATE POLICY actions_tenant_isolation ON actions FOR ALL TO aletheia_app
+        USING (EXISTS (SELECT 1 FROM matters m WHERE m.id = actions.matter_id
+                       AND m.tenant_id = NULLIF(current_setting('aletheia.tenant_id', true), '')))
+        WITH CHECK (EXISTS (SELECT 1 FROM matters m WHERE m.id = actions.matter_id
+                            AND m.tenant_id = NULLIF(current_setting('aletheia.tenant_id', true), '')))
+    $pol$;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_migrator') THEN
+    EXECUTE 'DROP POLICY IF EXISTS actions_migrator_full ON actions';
+    EXECUTE 'CREATE POLICY actions_migrator_full ON actions FOR ALL TO aletheia_migrator USING (true) WITH CHECK (true)';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_auditor') THEN
+    EXECUTE 'DROP POLICY IF EXISTS actions_auditor_read ON actions';
+    EXECUTE 'CREATE POLICY actions_auditor_read ON actions FOR SELECT TO aletheia_auditor USING (true)';
+  END IF;
+
   -- contents / content_envelopes: hash-addressed, no tenant column —
   -- the policy keys off the referencing action's matter tenant.
   FOREACH t IN ARRAY ARRAY['contents', 'content_envelopes'] LOOP
@@ -192,11 +223,44 @@ BEGIN
       EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_tenant_read', t);
       EXECUTE format(
         'CREATE POLICY %I ON %I FOR SELECT TO aletheia_app '
-        || 'USING (EXISTS (SELECT 1 FROM actions a WHERE a.payload_hash = %I.sha256 '
-        || 'AND a.tenant_id = NULLIF(current_setting(''aletheia.tenant_id'', true), '''')))',
+        || 'USING (EXISTS (SELECT 1 FROM actions a JOIN matters m ON m.id = a.matter_id WHERE a.payload_hash = %I.sha256 '
+        || 'AND m.tenant_id = NULLIF(current_setting(''aletheia.tenant_id'', true), '''')))',
         t || '_tenant_read', t, t);
       EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_insert', t);
       EXECUTE format('CREATE POLICY %I ON %I FOR INSERT TO aletheia_app WITH CHECK (true)', t || '_insert', t);
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_migrator') THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_migrator_full', t);
+      EXECUTE format('CREATE POLICY %I ON %I FOR ALL TO aletheia_migrator USING (true) WITH CHECK (true)', t || '_migrator_full', t);
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_auditor') THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_auditor_read', t);
+      EXECUTE format('CREATE POLICY %I ON %I FOR SELECT TO aletheia_auditor USING (true)', t || '_auditor_read', t);
+    END IF;
+  END LOOP;
+
+  -- matter_content_copies / matter_purged_contents: no tenant_id column
+  -- (section 2 creates them in the same shape as the SQLite twin,
+  -- migrations/015) — they are keyed through their matter, so their
+  -- tenant policies key off the matter's tenant: the pattern migration
+  -- 011 used for actions before actions gained its own tenant_id.
+  -- Policy names match the generic loop's, so the app-role policy
+  -- inventory stays uniform. (The generic loop cannot include these
+  -- tables: its policy expression references a tenant_id column they
+  -- do not have, and CREATE POLICY validates the expression — the
+  -- migration failed on exactly that.)
+  FOREACH t IN ARRAY ARRAY['matter_content_copies', 'matter_purged_contents'] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_app') THEN
+      EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_tenant_isolation', t);
+      EXECUTE format(
+        'CREATE POLICY %I ON %I FOR ALL TO aletheia_app '
+        || 'USING (EXISTS (SELECT 1 FROM matters m WHERE m.id = %I.matter_id '
+        || 'AND m.tenant_id = NULLIF(current_setting(''aletheia.tenant_id'', true), ''''))) '
+        || 'WITH CHECK (EXISTS (SELECT 1 FROM matters m WHERE m.id = %I.matter_id '
+        || 'AND m.tenant_id = NULLIF(current_setting(''aletheia.tenant_id'', true), '''')))',
+        t || '_tenant_isolation', t, t, t);
     END IF;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_migrator') THEN
       EXECUTE format('DROP POLICY IF EXISTS %I ON %I', t || '_migrator_full', t);
