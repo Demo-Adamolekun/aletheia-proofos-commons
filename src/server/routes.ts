@@ -25,6 +25,7 @@ import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { MatterRiskModeController, RISK_SIGNAL_TYPES } from "./domain/matter-risk-mode.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -90,6 +91,13 @@ async function requireActionMatter(ctx: Ctx, actionId: string): Promise<string> 
   return row.matter_id;
 }
 
+const riskSignalSchema = v.object({
+  signalType: v.oneOf(RISK_SIGNAL_TYPES),
+  observedValue: v.int({ min: 0, max: 1_000_000 }),
+  threshold: v.int({ min: 1, max: 1_000_000 }),
+  windowStart: v.isoDate(),
+  windowEnd: v.isoDate(),
+});
 const recipientSchema = v.object({
   kind: v.oneOf(RECIPIENT_KINDS),
   name: v.string({ min: 1, max: 200 }),
@@ -722,6 +730,75 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { recommendation: await recordHumanRecommendationAsync(ctx.app, String(ctx.params["matterId"]), body, actor(ctx.user)) } };
+    },
+  });
+
+  // ---------------------------------------------------------------- matter risk mode (RFC-056)
+  // Heightened-scrutiny state. Entry and stabilisation are supervisor acts enforced in the
+  // domain (reviewer or admin role); an adviser has no session and no route — it can only be
+  // the recorded source of a proposal through the domain, never the actor that enters a mode.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/risk-mode",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      return { body: { riskMode: await MatterRiskModeController.getState(ctx.app.store, matterId) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/risk-mode/proposals",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const body = parse(
+        v.object({ signals: v.array(riskSignalSchema, { min: 1, max: 20 }), rationale: v.string({ min: 3, max: 5000 }) }),
+        ctx.body,
+      );
+      return { status: 201, body: { proposal: await MatterRiskModeController.recordProposal(ctx.app, matterId, body, { kind: "user", user: ctx.user }) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/risk-mode/enter",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const body = parse(
+        v.object({
+          basisKind: v.oneOf(["signal_threshold", "supervisor_act"] as const),
+          signals: v.array(riskSignalSchema, { min: 1, max: 20 }),
+          modePolicyRef: v.object({ profileId: v.string({ min: 1, max: 200 }), version: v.int({ min: 0, max: 1_000_000 }) }),
+        }),
+        ctx.body,
+      );
+      return { status: 201, body: { riskMode: await MatterRiskModeController.enter(ctx.app, matterId, body, { kind: "user", user: ctx.user }) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/risk-mode/stabilisation-reviews",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const body = parse(
+        v.object({
+          signalValuesAtReview: v.array(riskSignalSchema, { min: 1, max: 20 }),
+          dispositions: v.array(v.string({ min: 1, max: 1000 }), { max: 50 }),
+          judgement: v.oneOf(["stable", "not_stable"] as const),
+          reasons: v.string({ min: 3, max: 5000 }),
+          acceptedResidualRisk: v.array(v.oneOf(RISK_SIGNAL_TYPES), { max: 20 }),
+          heldWorkDisposition: v.oneOf(["resume", "discard", "redo", "none_held"] as const),
+        }),
+        ctx.body,
+      );
+      const result = await MatterRiskModeController.stabilisationReview(ctx.app, matterId, body, { kind: "user", user: ctx.user });
+      return { status: 201, body: result };
     },
   });
 
