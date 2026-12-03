@@ -1,3 +1,32 @@
+**v23 Phase 5 addendum (2026-12-01, F10/F11/F12):** every "yes" is now
+traceable to a person, not to the server. Step-up authentication is
+never weaker than sign-in (TOTP enrolled means password AND code;
+passkey-only means an assertion), failed step-ups are security-logged
+and count toward the account lockout, and rate limiting is
+database-backed with per-surface, per-key scopes (`login:ip`,
+`login:account`, `stepup:user`, `totp:user`, `reset:ip`, `reset:email`)
+so one session cannot starve everyone's sign-ins — the earlier
+"per-process, not distributed" residual gap is closed (ADR 045).
+Administrators can no longer know another person's credential: account
+creation and resets issue single-use enrolment links, pending changes
+refuse any password/hash payload, CLI account/key commands are behind
+the two-administrator flow or a break-glass flag that writes a signed,
+anchored system event, and TOTP secrets are envelope-encrypted only
+(legacy plaintext rows migrated; production refuses to start without a
+KEK) (ADR 046). Approvals, rejections and redaction reviews carry the
+reviewer's own WebAuthn assertion over the decision digest; credential
+registration is a signed system-chain event; BOTH offline verifiers
+check assertions, so an approval inserted straight into the database
+fails verification in both (ADR 047). Residuals: `tpm` and
+`android-safetynet` attestation are not verified (refused, stated in
+the server); all Phase 5 tests use software P-256 keys — no hardware
+authenticator has been tested, and a real-hardware passkey pass is an
+OWNER human step; a reviewer with NO registered credential can still
+approve without an assertion unless the deployment sets
+`ALETHEIA_REQUIRE_APPROVER_ASSERTIONS` or the policy floor
+(`approverMfaRequired`) — passkeys are the default for reviewers, not
+yet a hard requirement for credential-less accounts.
+
 **v23 Phase 4 addendum (2026-12-01, F9):** the spec is now normative and
 frozen (`docs/spec/EVIDENCE_FORMAT_V3.md`, ADR 044), so verifier behaviour
 can no longer drift silently from a document nobody can implement from:

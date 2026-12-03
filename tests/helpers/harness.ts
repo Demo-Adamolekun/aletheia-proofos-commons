@@ -13,7 +13,7 @@ import { Database, migrate } from "../../src/server/db/database.js";
 import { SqliteStore } from "../../src/server/db/store.js";
 import { PostgresDatabase } from "../../src/server/db/postgres.js";
 import { detachPostgresGate } from "../../src/server/db/pg-gate.js";
-import { jsonLogger } from "../../src/server/context.js";
+import { jsonLogger, type AppContext } from "../../src/server/context.js";
 import { createUserAsync } from "../../src/server/auth/users.js";
 import { ManualClock } from "../../src/server/util.js";
 import type { Role } from "../../src/server/auth/permissions.js";
@@ -21,6 +21,17 @@ import type { Delivery, Transport } from "../../src/server/transports/types.js";
 import type { Mailer } from "../../src/server/mail/mailer.js";
 
 export const PASSWORD = "correct-horse-battery-staple";
+
+/**
+ * The SQLite database behind a test context, for tests that forge or
+ * inspect rows directly. Fails loudly if the context has no SQLite
+ * database (Postgres mode creates no SQLite file — read ctx.store
+ * instead).
+ */
+export function testDb(ctx: AppContext): Database {
+  if (!ctx.db) throw new Error("testDb: context has no SQLite database (Postgres mode creates no SQLite file — read ctx.store instead)");
+  return ctx.db;
+}
 
 export interface TestUser {
   id: string;

@@ -79,6 +79,16 @@ export interface AppConfig {
   /** C2SP witness vkeys (type 0x04) the deployment trusts, if any. No
    *  independent witness operators exist yet; empty is the honest default. */
   readonly witnessVkeys: string[];
+  // --- v23 Phase 5 (F10/F11/F12) ------------------------------------------
+  /** Distributed (Postgres-backed) rate limiting for sign-in, step-up,
+   *  TOTP and password reset (src/server/http/pg-rate-limit.ts). ON by
+   *  default; production refuses to start with it disabled. */
+  readonly rateLimitEnabled: boolean;
+  /** When true, approvals/rejections/redaction reviews REQUIRE a WebAuthn
+   *  assertion from the reviewer. Independently of this flag, a reviewer
+   *  who has a registered passkey must assert (passkeys are the default
+   *  for reviewers — see ADR 047). */
+  readonly requireApproverAssertions: boolean;
   // --- public demo sign-in hint -------------------------------------------
   /** Demo seeding enabled for this deployment (ALETHEIA_ALLOW_DEMO_SEED=1,
    *  the same flag the seed-demo CLI gate checks in cli.ts). Only a
@@ -167,6 +177,15 @@ export function productionSecurityViolations(config: AppConfig, env: NodeJS.Proc
   if (config.tsaPinnedRootFingerprints.length < config.tsaUrls.length && config.tsaPinnedCertFiles.length < config.tsaUrls.length) {
     problems.push("every production TSA root must be pinned: set ALETHEIA_TSA_PINNED_ROOTS (fingerprints) or ALETHEIA_TSA_CERT_FILES for each TSA in ALETHEIA_TSA_URLS");
   }
+  // F10/F11: the distributed rate limiter is ON by default in production,
+  // and TOTP secrets are envelope-encrypted under an explicit KEK (the
+  // ephemeral in-process KEK used elsewhere must never serve production).
+  if (!config.rateLimitEnabled) {
+    problems.push("rate limiting is disabled: the Postgres-backed rate limiter (sign-in, step-up, TOTP, password reset) must be on in production — unset ALETHEIA_RATE_LIMIT");
+  }
+  if (!config.totpKekBase64 && !config.totpKekFile) {
+    problems.push("no TOTP key-encryption key: set ALETHEIA_TOTP_KEK_BASE64 or ALETHEIA_TOTP_KEK_FILE — TOTP secrets are stored envelope-encrypted only (F11)");
+  }
   if (config.oidcIssuer && !config.oidcClientSecret) {
     problems.push("OIDC issuer is set without ALETHEIA_OIDC_CLIENT_SECRET: the client secret is required");
   }
@@ -231,6 +250,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     tsaPinnedRootFingerprints: (env["ALETHEIA_TSA_PINNED_ROOTS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
     tsaPinnedCertFiles: (env["ALETHEIA_TSA_CERT_FILES"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
     witnessVkeys: (env["ALETHEIA_WITNESS_VKEYS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
+    rateLimitEnabled: env["ALETHEIA_RATE_LIMIT"] !== "off",
+    requireApproverAssertions: bool(env, "ALETHEIA_REQUIRE_APPROVER_ASSERTIONS", false),
     allowDemoSeed: bool(env, "ALETHEIA_ALLOW_DEMO_SEED", false),
     demoPassword: str(env, "ALETHEIA_DEMO_PASSWORD"),
     // v19 Workstream 5 (Interface / Ops)

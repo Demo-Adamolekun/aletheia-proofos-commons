@@ -34,6 +34,7 @@ export const HARD_FLOORS = Object.freeze({
  * @property {{required: boolean, mustCoverRecipient: boolean}} consent
  * @property {{reviewRequired: boolean, reviewerRoles: string[], blockingCategories: string[]}} redaction
  * @property {string[]} allowedRecipientKinds
+ * @property {boolean} [approverMfaRequired]
  */
 
 /**
@@ -94,8 +95,17 @@ export function validateRule(rule, path = "rule") {
   /** @type {string[]} */
   const errors = [];
   if (!isPlainObject(rule)) return [`${path} must be an object`];
+  // F10 policy floor (OPTIONAL key): when true, an approval counts at the
+  // gate only if the reviewer's recorded auth methods include a second
+  // factor (totp/webauthn). checkKeys treats its list as required, so the
+  // optional key is validated separately and excluded from that call.
+  if ("approverMfaRequired" in rule && typeof rule["approverMfaRequired"] !== "boolean") {
+    errors.push(`${path}.approverMfaRequired must be a boolean`);
+  }
+  const requiredShape = { ...rule };
+  delete requiredShape["approverMfaRequired"];
   checkKeys(
-    rule,
+    requiredShape,
     ["requiredApprovals", "approverRoles", "executorRoles", "approvalTtlSeconds", "consent", "redaction", "allowedRecipientKinds"],
     path,
     errors,

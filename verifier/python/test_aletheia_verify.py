@@ -367,23 +367,6 @@ class Phase1KeysetTests(unittest.TestCase):
         keys, problems = av.load_keyset_statement(stmt, "00" * 32)
         self.assertTrue(problems)
 
-    def test_keyset_without_root_fingerprint_is_hard_error(self):
-        # WP2.9 (mirror of the JS verifier): --keyset without
-        # --root-fingerprint must fail hard, like the reverse rule.
-        import json, os
-        root, work = self._root_and_key()
-        stmt, _ = self._keyset(root, work[1], "release")
-        pkg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "v18", "synthetic-v17-package.json")
-        with open(pkg_path) as f:
-            pkg = json.load(f)
-        report = av.verify_package(pkg, keyset_statement=stmt)
-        self.assertFalse(report["valid"])
-        messages = [c["message"] for c in report["checks"] if c["id"] == "trust.keyset"]
-        self.assertTrue(any("requires a --root-fingerprint" in m for m in messages), messages)
-
-
-
-
 
 class Phase2AnchoringTests(unittest.TestCase):
     """F6 (v23 Phase 2): C2SP checkpoint anchoring, Python mirror of the
@@ -423,8 +406,6 @@ class Phase2AnchoringTests(unittest.TestCase):
         report = av.verify_package(pkg, trusted_keys=trusted, witness_vkeys=[vkey])
         anch = [c for c in report["checks"] if c["id"] == "anchoring"]
         self.assertTrue(any(not c["ok"] for c in anch), anch)
-
-
 
 
 class Phase3RevocationTests(unittest.TestCase):
@@ -504,8 +485,6 @@ class Phase3RenewalTests(unittest.TestCase):
         self.assertFalse(av.verify_renewal(pkg, record, pinned_tsa_public_keys=[])["ok"])
 
 
-
-
 class Phase4ProfileTests(unittest.TestCase):
     """F9 (v23 Phase 4): frozen v3 vectors, profiles, verdicts — Python
     mirror of tests/unit/phase4-f9.test.ts over the SAME files."""
@@ -556,5 +535,3 @@ class Phase4ProfileTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)

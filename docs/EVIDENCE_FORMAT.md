@@ -481,3 +481,47 @@ document remains the v1/v2 reference; where it and the v3 spec differ,
 the v3 spec governs v3 and the profiles/verdict fields it defines
 (strict/standard/legacy, `oneLineVerdict`, `plainReport`) apply to all
 versions. See ADR 044.
+
+## v23 Phase 5 addendum (2026-12-01, F12) — decision assertions
+
+This addendum extends the v1/v2 format described above and is noted
+here, per the Phase 4 freeze discipline, instead of editing the frozen
+`docs/spec/EVIDENCE_FORMAT_V3.md`; a future spec revision should fold
+it in. Approval and redaction-review records may carry an optional
+`assertion` field — the reviewer's own WebAuthn assertion over the
+decision:
+
+```json
+"assertion": {
+  "credentialId": "<base64url>",
+  "authenticatorData": "<base64url>",
+  "clientDataJson": "<base64url>",
+  "signature": "<base64url>",
+  "rpId": "<rp id the assertion was made for>"
+}
+```
+
+The assertion's WebAuthn challenge MUST be the decision digest:
+base64url(SHA-256(canonical({schema: "aletheia.decision-assertion/v1",
+kind, actionId, actionRevision, payloadHash, decision, reviewerId}))),
+where `kind` is "approval" or "redaction-review" and the remaining
+fields are the record's own. The clientData type MUST be
+"webauthn.get"; the authenticator data MUST carry the user-presence
+flag and an rpIdHash matching SHA-256 of the stated `rpId`; the
+signature is ES256 over authenticatorData || SHA-256(clientDataJSON).
+
+Verifier rule (both verifiers, check id `approval.assertions`):
+credential public keys are taken ONLY from the package's signed
+system-chain `webauthn.credential_registered` events (payload:
+`userId`, `credentialId`, `publicKeyJwk`). Assertions are REQUIRED
+when the package carries any such registration event; a present
+assertion is always verified. (An earlier draft also required them
+under the strict profile; that broke the Phase 4 strict contract for
+pre-assertion v1/v2 packages, so the requirement keys on registration
+events only.) Failures:
+`APPROVAL_ASSERTION_MISSING`, `APPROVAL_ASSERTION_MALFORMED`,
+`APPROVAL_ASSERTION_UNKNOWN_CREDENTIAL`,
+`APPROVAL_ASSERTION_WRONG_REVIEWER`, `APPROVAL_ASSERTION_INVALID`.
+Approval and redaction-review records also carry `authMethods` (the
+authentication methods the decision was made with), which the gate's
+`approverMfaRequired` policy floor reads (ADR 043).

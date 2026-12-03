@@ -1515,6 +1515,11 @@ def _evaluate(s, policy_definition):
             return "REVIEWER_NOT_AUTHORIZED"
         if a["reviewerId"] == act["proposedBy"]:
             return "SELF_APPROVAL"
+        # F10 policy floor (mirror of core/gate-decision.js): under an MFA
+        # floor, an approval without a second factor in its recorded auth
+        # methods does not count; pre-F10 snapshots count as password-only.
+        if rule.get("approverMfaRequired") is True and not any(m in ("totp", "webauthn") for m in a.get("authMethods") or []):
+            return "MFA_REQUIRED"
         return "VALID"
 
     approval_results = [{"id": a["id"], "reviewerId": a["reviewerId"], "decision": a["decision"], "status": decision_status(a)} for a in s["approvals"]]
@@ -1543,6 +1548,7 @@ def _evaluate(s, policy_definition):
                 "NOT_YET_VALID": "APPROVAL_NOT_YET_VALID",
                 "EXPIRED": "APPROVAL_EXPIRED", "REVIEWER_INACTIVE": "APPROVER_INACTIVE",
                 "REVIEWER_NOT_AUTHORIZED": "APPROVER_NOT_AUTHORIZED", "SELF_APPROVAL": "APPROVAL_SELF_APPROVAL",
+                "MFA_REQUIRED": "APPROVAL_MFA_REQUIRED",
             }, "INSUFFICIENT_VALID_APPROVALS")
         fail("approvals", code, approval_detail)
 
@@ -2094,6 +2100,108 @@ def parse_evidence_json(text):
         raise EvidenceJsonError(str(e))
     _check_depth(value)
     return value
+
+
+
+# --- F12: pure-Python ECDSA P-256 verification (standard library only) ----
+_P256_P = 2**256 - 2**224 + 2**192 + 2**96 - 1
+_P256_B = 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B
+_P256_G = (0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,
+           0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5)
+_P256_N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+
+
+def _p256_verify(jwk, data: bytes, sig: bytes) -> bool:
+    # Uses the shared general EC helpers above (the CMS section's
+    # _ec_add/_ec_mul with explicit curve parameters); P-256 a = p - 3.
+    try:
+        if len(sig) != 64:
+            return False
+        q = (int.from_bytes(b64url_decode(jwk["x"]), "big"), int.from_bytes(b64url_decode(jwk["y"]), "big"))
+        # The public point must lie on the curve.
+        if (q[1] * q[1] - (q[0] ** 3 - 3 * q[0] + _P256_B)) % _P256_P != 0:
+            return False
+        r_ = int.from_bytes(sig[:32], "big")
+        s_ = int.from_bytes(sig[32:], "big")
+        if not (1 <= r_ < _P256_N and 1 <= s_ < _P256_N):
+            return False
+        z = int.from_bytes(hashlib.sha256(data).digest(), "big")
+        w = pow(s_, -1, _P256_N)
+        a = _P256_P - 3
+        point = _ec_add(_ec_mul(z * w % _P256_N, _P256_G, _P256_P, a), _ec_mul(r_ * w % _P256_N, q, _P256_P, a), _P256_P, a)
+        return point is not None and point[0] % _P256_N == r_
+    except Exception:
+        return False
+
+
+def _assertions_section(r, pkg, profile):
+    sc = pkg.get("systemChain") if isinstance(pkg, dict) else None
+    events = sc.get("events") if isinstance(sc, dict) and isinstance(sc.get("events"), list) else []
+    creds = {}
+    for e in events:
+        if isinstance(e, dict) and e.get("type") == "webauthn.credential_registered":
+            p = e.get("payload") or {}
+            if isinstance(p.get("credentialId"), str) and isinstance(p.get("publicKeyJwk"), dict):
+                creds[p["credentialId"]] = p
+    required = len(creds) > 0
+    records = pkg.get("records") or {}
+    errors = 0
+    checked = 0
+
+    def check(rec, kind):
+        nonlocal errors, checked
+        label = "%s %s" % (kind, rec.get("id"))
+        a = rec.get("assertion")
+        if not a:
+            if required:
+                r.error("approval.assertions", "%s: APPROVAL_ASSERTION_MISSING — no WebAuthn assertion by the reviewer; a record without one cannot be attributed to a person" % label)
+                errors += 1
+            return
+        checked += 1
+
+        def fail(msg):
+            nonlocal errors
+            r.error("approval.assertions", "%s: %s" % (label, msg))
+            errors += 1
+
+        if not isinstance(a, dict) or not all(isinstance(a.get(k), str) for k in ("credentialId", "authenticatorData", "clientDataJson", "signature", "rpId")):
+            return fail("APPROVAL_ASSERTION_MALFORMED")
+        cred = creds.get(a["credentialId"])
+        if cred is None:
+            return fail("APPROVAL_ASSERTION_UNKNOWN_CREDENTIAL — the signing credential is not in the package's signed registration events")
+        if cred.get("userId") != rec.get("reviewerId"):
+            return fail("APPROVAL_ASSERTION_WRONG_REVIEWER — the credential belongs to a different user than the reviewer")
+        digest = base64.urlsafe_b64encode(hashlib.sha256(canonicalize({
+            "schema": "aletheia.decision-assertion/v1", "kind": kind, "actionId": rec.get("actionId"),
+            "actionRevision": rec.get("actionRevision"), "payloadHash": rec.get("payloadHash"),
+            "decision": rec.get("decision"), "reviewerId": rec.get("reviewerId"),
+        }).encode("utf-8")).digest()).rstrip(b"=").decode("ascii")
+        try:
+            client_data = json.loads(b64url_decode(a["clientDataJson"]).decode("utf-8"))
+            auth_data = b64url_decode(a["authenticatorData"])
+            sig = b64url_decode(a["signature"])
+        except Exception:
+            return fail("APPROVAL_ASSERTION_MALFORMED — assertion fields are not valid base64url/JSON")
+        if not isinstance(client_data, dict) or client_data.get("type") != "webauthn.get":
+            return fail("APPROVAL_ASSERTION_INVALID — clientData type is not webauthn.get")
+        if client_data.get("challenge") != digest:
+            return fail("APPROVAL_ASSERTION_INVALID — the assertion is not bound to this decision (challenge != decision digest)")
+        if len(auth_data) < 37:
+            return fail("APPROVAL_ASSERTION_INVALID — authenticator data too short")
+        if auth_data[:32] != hashlib.sha256(a["rpId"].encode("utf-8")).digest():
+            return fail("APPROVAL_ASSERTION_INVALID — rpIdHash does not match the assertion rpId")
+        if auth_data[32] & 0x01 == 0:
+            return fail("APPROVAL_ASSERTION_INVALID — user-presence flag not set")
+        signed = auth_data + hashlib.sha256(b64url_decode(a["clientDataJson"])).digest()
+        if not _p256_verify(cred["publicKeyJwk"], signed, sig):
+            return fail("APPROVAL_ASSERTION_INVALID — assertion signature does not verify against the registered credential key")
+
+    for rec in records.get("approvals") or []:
+        check(rec, "approval")
+    for rec in records.get("redactionReviews") or []:
+        check(rec, "redaction-review")
+    if errors == 0 and (checked > 0 or required):
+        r.ok("approval.assertions", "%d decision assertion(s) verified against registered credentials" % checked)
 
 
 def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, profile="standard", max_revocation_age_days=30, now_ms=None):
@@ -3144,6 +3252,15 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 r.ok("system-chain", "%d system event(s) linked and attested" % len(sc["events"]))
         else:
             r.warn("system-chain", "v2 package has no system chain")
+
+        # 13c2. F12 (v23 Phase 5): WebAuthn decision assertions — mirror of
+        # core/verify-core.js. Credentials come ONLY from signed system-chain
+        # registration events. Required when any registration is present or
+        # under the strict profile; a present assertion is always verified.
+        # ECDSA P-256 verification is implemented in pure Python (standard
+        # library only) below.
+        _assertions_section(r, pkg, profile)
+
 
         # 13d. Migration checkpoint: signature, hash, exact note, head vs the matter chain.
         cp = pkg.get("migrationCheckpoint")

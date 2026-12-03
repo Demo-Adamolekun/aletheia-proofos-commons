@@ -29,6 +29,43 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 5 (2026-12-01)
+
+- **F10 — step-up is never weaker than sign-in.** Step-up now requires
+  the strongest enrolled factor (TOTP enrolled → password AND code;
+  passkey-only → assertion); failed step-ups hit the security log and
+  the account lockout. The Postgres-backed rate limiter the prompt
+  cited now exists (`src/server/http/pg-rate-limit.ts`,
+  `rate_limit_counters` from migration 007): scopes `login:ip`,
+  `login:account`, `stepup:user`, `totp:user`, `reset:ip`,
+  `reset:email`, on by default, production refuses it disabled.
+  Approvals record `authMethods`; a new optional policy floor
+  `approverMfaRequired` makes the gate deny password-only approvals
+  (both gate implementations). ADR 045.
+- **F11 — no admin-chosen credentials.** Pending changes refuse any
+  password/hash payload (`CREDENTIAL_IN_PENDING_CHANGE`); account
+  creation and admin resets issue single-use enrolment links (token
+  returned only to the deciding admin's response); the CLI creates
+  accounts the same way and, after bootstrap, refuses account/key
+  commands in production without `--break-glass` (signed, anchored
+  `cli.break_glass` system event). TOTP secrets are envelope-encrypted
+  only — legacy plaintext rows migrated, production refuses to start
+  without a KEK; the README's stale "unencrypted at rest" claim is
+  corrected. ADR 046.
+- **F12 — approvals carry the approver's assertion.** WebAuthn
+  attestation verification completed per Level 3 §8 for `none`,
+  `packed` (self + x5c with §8.2.1 checks), `fido-u2f`, `apple`,
+  `android-key` (`tpm`/`android-safetynet` refused as unsupported);
+  credential registration is a signed system-chain event. Approvals,
+  rejections and redaction reviews carry the reviewer's WebAuthn
+  assertion over the decision digest (required when the reviewer has a
+  credential); BOTH verifiers gained the `approval.assertions` check —
+  an assertion-less approval in a package with a registration event
+  fails both with `APPROVAL_ASSERTION_MISSING` (tested). Assertion
+  field specified as an addendum in `docs/EVIDENCE_FORMAT.md` (frozen
+  v3 spec untouched). All tests use software P-256 keys; no hardware
+  authenticator has been tested. ADR 047.
+
 ## Unreleased — v23 Phase 4 (2026-12-01)
 
 - **F9 — a spec strangers can implement.** New normative frozen spec

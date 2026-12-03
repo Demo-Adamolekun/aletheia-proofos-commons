@@ -1856,6 +1856,64 @@ async function run(pkg, options, r, summary) {
       r.warn("system-chain", "v2 package has no system chain");
     }
 
+    // 13c2. F12 (v23 Phase 5): WebAuthn decision assertions. Registered
+    // credentials are taken ONLY from signed system-chain registration
+    // events (webauthn.credential_registered). When the package carries
+    // any registration, every approval and
+    // redaction review MUST carry the reviewer's assertion over its
+    // decision digest; an assertion that is present is always verified.
+    // An approval inserted straight into the database has no assertion
+    // and fails here. See docs/EVIDENCE_FORMAT.md (Phase 5 addendum).
+    {
+      const credEvents = (pkg.systemChain && Array.isArray(pkg.systemChain.events) ? pkg.systemChain.events : []).filter((/** @type {any} */ e) => e && e.type === "webauthn.credential_registered");
+      const creds = new Map();
+      for (const e of credEvents) {
+        const p = e.payload ?? {};
+        if (typeof p.credentialId === "string" && isObj(p.publicKeyJwk)) creds.set(p.credentialId, p);
+      }
+      const assertionsRequired = creds.size > 0;
+      let aErr = 0;
+      let checked = 0;
+      const verifyDecision = async (/** @type {any} */ rec, /** @type {string} */ kind) => {
+        const label = `${kind} ${rec.id}`;
+        const a = rec.assertion;
+        if (!a) {
+          if (assertionsRequired) { r.error("approval.assertions", `${label}: APPROVAL_ASSERTION_MISSING — no WebAuthn assertion by the reviewer; a record without one cannot be attributed to a person`); aErr += 1; }
+          return;
+        }
+        checked += 1;
+        const failA = (/** @type {string} */ msg) => { r.error("approval.assertions", `${label}: ${msg}`); aErr += 1; };
+        if (!isObj(a) || typeof a.credentialId !== "string" || typeof a.authenticatorData !== "string" || typeof a.clientDataJson !== "string" || typeof a.signature !== "string" || typeof a.rpId !== "string") return failA("APPROVAL_ASSERTION_MALFORMED");
+        const cred = creds.get(a.credentialId);
+        if (!cred) return failA("APPROVAL_ASSERTION_UNKNOWN_CREDENTIAL — the signing credential is not in the package's signed registration events");
+        if (cred.userId !== rec.reviewerId) return failA("APPROVAL_ASSERTION_WRONG_REVIEWER — the credential belongs to a different user than the reviewer");
+        const digestBytes = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalize({ schema: "aletheia.decision-assertion/v1", kind, actionId: rec.actionId, actionRevision: rec.actionRevision, payloadHash: rec.payloadHash, decision: rec.decision, reviewerId: rec.reviewerId })));
+        const digest = Buffer.from(digestBytes).toString("base64url");
+        let clientData; let authData; let sigBytes;
+        try {
+          clientData = JSON.parse(Buffer.from(base64urlDecode(a.clientDataJson)).toString("utf8"));
+          authData = Buffer.from(base64urlDecode(a.authenticatorData));
+          sigBytes = Buffer.from(base64urlDecode(a.signature));
+        } catch { return failA("APPROVAL_ASSERTION_MALFORMED — assertion fields are not valid base64url/JSON"); }
+        if (!isObj(clientData) || clientData.type !== "webauthn.get") return failA("APPROVAL_ASSERTION_INVALID — clientData type is not webauthn.get");
+        if (clientData.challenge !== digest) return failA("APPROVAL_ASSERTION_INVALID — the assertion is not bound to this decision (challenge != decision digest)");
+        if (authData.length < 37) return failA("APPROVAL_ASSERTION_INVALID — authenticator data too short");
+        const rpHash = Buffer.from(await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(a.rpId)));
+        if (!authData.subarray(0, 32).equals(rpHash)) return failA("APPROVAL_ASSERTION_INVALID — rpIdHash does not match the assertion rpId");
+        if (((authData[32] ?? 0) & 0x01) === 0) return failA("APPROVAL_ASSERTION_INVALID — user-presence flag not set");
+        try {
+          const key = await globalThis.crypto.subtle.importKey("jwk", cred.publicKeyJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          const clientHash = await globalThis.crypto.subtle.digest("SHA-256", Buffer.from(base64urlDecode(a.clientDataJson)));
+          const signed = Buffer.concat([authData, Buffer.from(clientHash)]);
+          const ok = await globalThis.crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, sigBytes, signed);
+          if (!ok) return failA("APPROVAL_ASSERTION_INVALID — assertion signature does not verify against the registered credential key");
+        } catch { return failA("APPROVAL_ASSERTION_INVALID — assertion signature could not be verified"); }
+      };
+      for (const rec of records.approvals ?? []) await verifyDecision(rec, "approval");
+      for (const rec of records.redactionReviews ?? []) await verifyDecision(rec, "redaction-review");
+      if (aErr === 0 && (checked > 0 || assertionsRequired)) r.pass("approval.assertions", `${checked} decision assertion(s) verified against registered credentials`);
+    }
+
     // 13d. Migration checkpoint: signature, hash, exact note, and head vs the matter chain.
     if (pkg.migrationCheckpoint !== null && pkg.migrationCheckpoint !== undefined) {
       const cp = pkg.migrationCheckpoint;

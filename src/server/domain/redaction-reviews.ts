@@ -10,9 +10,12 @@ import { badRequest, conflict, forbidden, newId, notFound } from "../util.js";
 import { getActivePolicyAsync } from "./policies.js";
 import type { SessionUser } from "../auth/users.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
+import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 import { getActionRowAsync } from "./actions.js";
 import { getContentAsync } from "./contents.js";
-import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
+import { assertionRequiredAsync, verifyDecisionAssertionAsync, type DecisionAssertion } from "../auth/approval-assertion.js";
+import { stepUpStateAsync } from "../auth/stepup.js";
+import { AppError } from "../util.js";
 
 export interface RedactionReviewRecord {
   schema: "aletheia.redaction-review/v1";
@@ -28,6 +31,10 @@ export interface RedactionReviewRecord {
   acknowledgedFingerprints: string[];
   notes: string;
   createdAt: string;
+  /** Authentication methods the reviewer's session had used (F10). */
+  authMethods?: string[];
+  /** The reviewer's own WebAuthn assertion over this review (F12). */
+  assertion?: DecisionAssertion;
 }
 
 /** Async mirror of listRedactionReviews on the v21 store (Postgres by default). */
@@ -62,11 +69,16 @@ export async function findingsForActionAsync(app: AppContext, actionId: string) 
 export async function recordRedactionReviewAsync(
   app: AppContext,
   actionId: string,
-  input: { expectedRevision: number; decision: "cleared" | "changes_required"; acknowledgedFingerprints: string[]; notes: string },
+  input: { expectedRevision: number; decision: "cleared" | "changes_required"; acknowledgedFingerprints: string[]; notes: string; assertion?: DecisionAssertion },
   user: SessionUser,
 ): Promise<RedactionReviewRecord & { recordHash: string }> {
   const db = app.store;
   const now = nowIso(app);
+  const sessionMethods = (await stepUpStateAsync(app, user.sessionId)).authMethods;
+  // F10+F12: the record's auth methods are the session's methods PLUS the
+  // decision's own assertion when one was carried — the assertion IS a
+  // webauthn authentication for this decision.
+  const authMethods = input.assertion ? [...new Set([...sessionMethods, "webauthn"])] : sessionMethods;
   return await db.transaction(async (tx) => {
     const action = await getActionRowAsync(tx, actionId);
     if (action.status !== "draft" && action.status !== "submitted") throw conflict("ACTION_NOT_REVIEWABLE", "Only draft or submitted actions can be reviewed.");
@@ -93,6 +105,13 @@ export async function recordRedactionReviewAsync(
       const missing = fingerprints.filter((fp) => !acknowledged.includes(fp));
       if (missing.length > 0) throw badRequest("FINDINGS_NOT_ACKNOWLEDGED", "Acknowledge every finding before clearing the document.", { missing });
     }
+    // F12: verify (or require) the reviewer's assertion over THIS review.
+    const binding = { kind: "redaction-review" as const, actionId, actionRevision: action.revision, payloadHash: action.payload_hash, decision: input.decision, reviewerId: user.id };
+    if (input.assertion) {
+      await verifyDecisionAssertionAsync(app, binding, input.assertion);
+    } else if (await assertionRequiredAsync(app, user.id)) {
+      throw new AppError(400, "APPROVER_ASSERTION_REQUIRED", "This reviewer has a passkey (or policy requires one): the review must carry the reviewer's WebAuthn assertion over the decision digest.");
+    }
     const record: RedactionReviewRecord = {
       schema: "aletheia.redaction-review/v1",
       id: newId("rdr"),
@@ -107,6 +126,8 @@ export async function recordRedactionReviewAsync(
       acknowledgedFingerprints: acknowledged,
       notes: input.notes.trim().slice(0, 2000),
       createdAt: now,
+      authMethods: [...authMethods].sort(),
+      ...(input.assertion ? { assertion: input.assertion } : {}),
     };
     const sealed = sealRecord(record);
     await tx.run(

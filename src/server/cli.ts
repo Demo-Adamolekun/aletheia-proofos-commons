@@ -43,6 +43,8 @@ import { appendRenewalLayer, createRenewalRecord, type RenewalRecord } from "./p
 import { TsaClient } from "./crypto/tsa.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
+import { issueEnrolmentTokenTx } from "./auth/enrolment.js";
+import { appendRecordToLogStore } from "./proofspine/transparency-log-pg.js";
 import { createMatterAsync } from "./domain/matters.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
@@ -61,6 +63,26 @@ function generatedPassword(): string {
 async function openCliApp(config: AppConfig) {
   const logger = jsonLogger(process.stderr, true);
   return openAppAsync({ config, worker: false, logger });
+}
+
+/**
+ * F11 (v23): after bootstrap, CLI account/role/key mutations bypass the
+ * two-administrator flow, so in production they are REFUSED unless
+ * --break-glass is passed. A break-glass run is loud: a banner on stderr
+ * and a signed, transparency-log-anchored system event
+ * (`cli.break_glass`) naming the command. Bootstrap itself (no users yet,
+ * `aletheia init`) is unaffected — init is not routed through this guard.
+ */
+function cliBreakGlass(rest: string[], commandLabel: string): boolean {
+  if (process.env["NODE_ENV"] !== "production") return false;
+  if (!rest.includes("--break-glass")) {
+    throw new Error(
+      `${commandLabel}: refused in production (F11). Account, role and key changes go through the two-administrator pending-change flow. ` +
+        `If this is a genuine emergency, re-run with --break-glass: the run is recorded as a signed, anchored system event.`,
+    );
+  }
+  console.error(`*** BREAK-GLASS: ${commandLabel} running outside the two-administrator flow. This run is being recorded as a signed, anchored system event. ***`);
+  return true;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -216,6 +238,7 @@ async function main(argv: string[]): Promise<number> {
         return 0;
       }
       if (sub !== "rotate" && sub !== "revoke") throw new Error("usage: aletheia keys list|rotate|revoke|export-trusted|publish");
+      const keysBreakGlass = cliBreakGlass(rest, `aletheia keys ${sub}`);
       // rotate/revoke append signed system events, so they need the store
       // (Postgres — openStore fails closed with no URL; there is no SQLite
       // path) and the matter-event signer, resolved BEFORE the keystore
@@ -230,6 +253,12 @@ async function main(argv: string[]): Promise<number> {
       try {
         if (process.env["ALETHEIA_PG_AUTO_MIGRATE"] !== "0") {
           await migratePostgres((store as PostgresStore).adapter, join(packageRoot(), "migrations", "pg"), now);
+        }
+        if (keysBreakGlass) {
+          await store.transaction(async (tx) => {
+            const ev = await appendEventStore(tx, eventKeys, { scope: SYSTEM_SCOPE, type: "cli.break_glass", actor: { kind: "system", userId: null }, occurredAt: now, payload: { command: `keys ${sub}` } }, { asyncSigner });
+            await appendRecordToLogStore(tx, { recordKind: "system_event", recordId: ev.eventId, recordHash: ev.eventHash, nowIso: now });
+          });
         }
         if (sub === "rotate") {
           const res = ks.rotate(now);
@@ -264,13 +293,25 @@ async function main(argv: string[]): Promise<number> {
           const email = arg(rest, "--email");
           const name = arg(rest, "--name");
           const roles = (arg(rest, "--roles") ?? "").split(",").filter(Boolean);
-          if (!email || !name || roles.length === 0 || !roles.every(isRole)) throw new Error("usage: aletheia users add --email E --name N --roles caseworker,reviewer");
-          const supplied = process.env["ALETHEIA_NEW_USER_PASSWORD"] ?? null;
-          const password = supplied ?? generatedPassword();
-          const user = await createUserAsync(app.context, { email, displayName: name, roles: roles as Role[], password, passwordChangeRequired: true }, { kind: "system", userId: null });
+          if (!email || !name || roles.length === 0 || !roles.every(isRole)) throw new Error("usage: aletheia users add --email E --name N --roles caseworker,reviewer [--break-glass]");
+          // F11: after bootstrap (any user exists), production refuses
+          // direct account creation without --break-glass.
+          const existing = await listUsersAsync(app.context);
+          const breakGlass = existing.length > 0 ? cliBreakGlass(rest, "aletheia users add") : false;
+          if (breakGlass) {
+            await app.context.store.transaction(async (tx) => {
+              const ev = await appendEventStore(tx, app.context.store.eventKeys, { scope: SYSTEM_SCOPE, type: "cli.break_glass", actor: { kind: "system", userId: null }, occurredAt: new Date().toISOString(), payload: { command: "users add", email } });
+              await appendRecordToLogStore(tx, { recordKind: "system_event", recordId: ev.eventId, recordHash: ev.eventHash, nowIso: new Date().toISOString() });
+            });
+          }
+          // F11: no CLI-chosen password. The account is created with an
+          // unusable random password and a single-use enrolment link is
+          // printed once; the person sets their own password or passkey.
+          const user = await createUserAsync(app.context, { email, displayName: name, roles: roles as Role[], password: generatedPassword() + generatedPassword(), passwordChangeRequired: true }, { kind: "system", userId: null });
+          const issued = await app.context.store.transaction(async (tx) => issueEnrolmentTokenTx(tx, user.id, "invite", new Date()));
           console.log(`Created ${user.email} (${user.roles.join(", ")})`);
-          if (!supplied) console.log(`Initial password: ${password}   <- shown once`);
-          console.log("The user must choose a new password at first sign-in.");
+          console.log(`Enrolment link (single-use, expires ${issued.expiresAt}): ${config.publicUrl}/#/enrol?token=${issued.token}`);
+          console.log("Give the link to the person; they set their own password. It is shown once and never stored in plaintext.");
         } else throw new Error("usage: aletheia users list|add");
       } finally {
         await app.close();

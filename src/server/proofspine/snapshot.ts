@@ -152,6 +152,7 @@ export async function buildSnapshotAsync(
         reviewerId: row.reviewer_id,
         reviewerActive: reviewer.active,
         reviewerRoles: reviewer.roles,
+        authMethods: Array.isArray(record.authMethods) ? record.authMethods : [],
         decision: row.decision === "reject" ? ("reject" as const) : ("approve" as const),
         createdAt: record.createdAt ?? row.created_at,
         expiresAt: row.expires_at,
