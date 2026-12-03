@@ -38,7 +38,7 @@ Today, when someone asks the clinic "who approved this, on what evidence, and un
 
 ## Advisor configuration
 
-Default: the deterministic **template advisor** (offline, advisory only), as on the public demo. If the clinic elects the live advisor configuration for this pilot, that election is recorded in the pilot log and the pilot is then a **SolomonAI Pilot** (Anthropic-backed advisor; advisory only — it cannot approve, release, or sign). The election changes who drafts, never who authorizes.
+Default: the deterministic **template advisor** (offline, advisory only), as on the public demo. If the clinic elects the live advisor configuration for this pilot, that election is recorded in the pilot log and the pilot is then a **Aletheia AI Pilot** (Anthropic-backed advisor; advisory only — it cannot approve, release, or sign). The election changes who drafts, never who authorizes.
 
 ## The Verdict Tests — agreed before the pilot runs
 

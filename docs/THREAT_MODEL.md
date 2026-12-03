@@ -22,6 +22,17 @@ recruits them), so a fully compromised operator who also controls the
 checkpoint repo could fork undetected; the free DigiCert/Sectigo TSA
 endpoints are **not eIDAS-qualified** and carry no SLA; the Postgres
 log parts are CI-tested, not run locally (no local Postgres server).
+**Correction (2026-12-02, WP2/WP3):** the Phase 1 addendum above
+described the guard's placement, not where release records were
+signed. As landed (cb28547), release records were still signed with
+the file keystore in production and Production CI runs #141/#142
+failed. Since PR #1 (merged 2026-12-02, ADR 039): all release records
+sign through the key service via the startup-built `releaseSigner`;
+the file keystore opens verify-only in production; startup asserts on
+the signer actually built. Purpose separation is the certification
+model (ADR 038) but is **not** claimed for tree heads or revocation
+lists today — the key service's working key is multi-purpose, and no
+dedicated checkpoint- or keyset-purpose working key exists yet.
 
 **v18 development addendum:** The v17 threat model below describes the pre-v18 design. This increment now signs matter-chain events with a distinct file-based Ed25519 key and checks them before release and dispatch. Thus a database writer **without access to the event-signing private key** cannot create convincing new matter events. The v17 system scope, host compromise, local identity takeover and lack of external anchoring remain exposed. See `docs/EVENT_ATTESTATIONS_V18.md`.
 
@@ -65,7 +76,10 @@ addendum above was corrected:
 - **T10 note:** the matter-event key-service cutover is DONE (ADR 020/021);
   the release-signature keystore is still file-based by design and outside
   the production guard. The v19 addendum's SQLite sentence above was
-  corrected in v22.
+  corrected in v22. **Update (2026-12-02):** the file-based sentence is
+  superseded — since PR #1 (ADR 039), release signatures in production
+  come from the key service through the `releaseSigner`, and the file
+  keystore is verify-only in production.
 
 # Threat model
 
