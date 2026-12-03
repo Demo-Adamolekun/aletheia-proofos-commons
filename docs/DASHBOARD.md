@@ -70,7 +70,7 @@ Every number comes from `BUILD_VALIDATION.json`, `docs/VERIFICATION.md`, or `doc
 | Independent penetration test | Planned | Human gate pending. Pack ready; not run. |
 | Human screen-reader audit | Planned | Human gate pending. Pack ready; not run. |
 | Human auth/crypto code review | Planned | Human gate pending. Pack ready; not run. |
-| Pilot partners | Planned | Invitation published (`site/partners.html`); no partners exist. Participation is never presented as adoption. |
+| Pilot partners | Planned | Invitation published (`site/partners.html`); the first founding partner, Brightfield, has joined — its evaluation has not yet run. Participation is never presented as adoption. |
 
 ## What would change this status
 
