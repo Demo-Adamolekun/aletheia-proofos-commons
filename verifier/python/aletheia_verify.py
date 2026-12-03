@@ -3,7 +3,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-"""Aletheia ProofOS v17 -- independent offline verifier (Python, standard library only).
+"""Aletheia ProofOS v22 -- independent offline verifier (Python, standard library only).
 
 This is a second, independent implementation of docs/EVIDENCE_FORMAT.md. It shares no code with the
 JavaScript verifier: canonical JSON, Ed25519 (RFC 8032, pure Python), the hash chain, the release-gate
@@ -24,6 +24,10 @@ used to sign with secret keys.
 """
 
 from __future__ import annotations
+
+# BEGIN GENERATED PRODUCT VERSION (scripts/generate-version.mjs) — do not edit by hand.
+PRODUCT_VERSION = "22.0.1"
+# END GENERATED PRODUCT VERSION
 
 import base64
 import hashlib

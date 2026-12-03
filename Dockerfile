@@ -85,7 +85,7 @@ RUN node scripts/build.mjs \
 
 FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
 LABEL org.opencontainers.image.title="Aletheia ProofOS Commons"
-LABEL org.opencontainers.image.version="22.0.0"
+LABEL org.opencontainers.image.version="22.0.1"
 LABEL org.opencontainers.image.licenses="MPL-2.0"
 LABEL org.opencontainers.image.description="Proof Spine release-gate reference implementation. Development build, NOT production-ready — see docs/VERIFICATION.md."
 ENV NODE_ENV=production \

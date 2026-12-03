@@ -4,7 +4,7 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santabarbaralegalclinic.com) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+It is built by [Santa Barbara Legal Clinic](https://santabarbaralegalclinic.com) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
 
 ## Santa Barbara Legal Clinic — official website
 

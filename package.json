@@ -1,6 +1,6 @@
 {
   "name": "aletheia-proofos-commons",
-  "version": "22.0.0",
+  "version": "22.0.1",
   "private": true,
   "description": "Aletheia ProofOS Commons v22 \u2014 MPL-2.0 public reference implementation of the Proof Spine release-gate model: an advisory layer that may suggest, and a verification layer that alone may authorize. Development build, NOT production-ready (see docs/VERIFICATION.md).",
   "type": "module",
@@ -15,6 +15,7 @@
     "build": "node scripts/build.mjs",
     "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",
+    "check:version": "node scripts/generate-version.mjs --check",
     "check:model": "node scripts/model-check-gate.mjs",
     "ci:install": "npm ci --no-audit --no-fund",
     "cli": "node --disable-warning=ExperimentalWarning dist/src/server/cli.js",
