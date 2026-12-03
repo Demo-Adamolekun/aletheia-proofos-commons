@@ -127,6 +127,16 @@ gate attached, protected actions return 503
 | GET | `/api/matters/:matterId/evidence-package` | `evidence.export` |
 | GET | `/api/audit/chains` | `audit.read` |
 | GET | `/api/audit/events` | `audit.read` |
+| GET | `/api/matters/:matterId/recommendations/:recId/trace` | `matters.read` |
+| GET | `/api/source-manifest` | session |
+| GET | `/api/source-manifest/:hash` | session |
+| POST | `/api/source-manifest/verify` | session |
+| GET | `/api/readiness` | `audit.read` |
+| GET | `/api/readiness/history` | `audit.read` |
+| POST | `/api/readiness/recompute` | `admin.execute` + step-up |
+| POST | `/api/readiness/checks` | `admin.execute` + step-up |
+| GET | `/api/matters/:matterId/correlation-coverage` | `matters.read` |
+| GET | `/api/audit/correlation/:correlationId` | `audit.read` |
 | GET | `/api/audit/security-log` | `audit.read` |
 
 ## Policies, jobs, keys

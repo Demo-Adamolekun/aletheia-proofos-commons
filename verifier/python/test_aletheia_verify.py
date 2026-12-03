@@ -382,6 +382,68 @@ class Phase1KeysetTests(unittest.TestCase):
         self.assertTrue(any("requires a --root-fingerprint" in m for m in messages), messages)
 
 
+class SourceManifestCitationTests(unittest.TestCase):
+    """RFC-063: the VerificationManifest cites the Source Manifest of the
+    producing code by hash. Mirror of the JS core vectors in
+    tests/unit/rfc-063-source-manifest.test.ts."""
+
+    def _load(self):
+        import copy, json, os
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "v18")
+        with open(os.path.join(base, "synthetic-v17-package.json")) as f:
+            pkg = json.load(f)
+        with open(os.path.join(base, "synthetic-v17-public-keys.json")) as f:
+            keys = json.load(f)
+        return copy.deepcopy(pkg), keys
+
+    def _doc(self, files, supersedes=None):
+        draft = {"type": "source_manifest", "version": "22.0.0",
+                 "scope": {"include": ["src/"], "exclude": []}, "files": files}
+        h = av._source_manifest_hash(draft)
+        return dict(draft, manifestId="srcmanifest_" + h[len("sha256:"):][:32],
+                    fileCount=len(files), manifestHash=h, supersedesRef=supersedes,
+                    createdAt="2026-12-02T00:00:00.000Z")
+
+    def _checks(self, report):
+        return [c for c in report["checks"] if c["id"] == "source-manifest"]
+
+    def test_absent_citation_is_unchecked_and_malformed_is_an_error(self):
+        pkg, keys = self._load()
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._checks(report)
+        self.assertEqual(len(corr), 1)
+        self.assertEqual(corr[0]["severity"], "warning")
+        self.assertIn("unchecked", corr[0]["message"])
+
+        pkg2, keys2 = self._load()
+        pkg2["manifest"]["payload"]["sourceManifestHash"] = "not-a-hash"
+        report2 = av.verify_package(pkg2, trusted_keys=keys2)
+        self.assertTrue(any(c["severity"] == "error" and "malformed" in c["message"] for c in self._checks(report2)))
+
+    def test_supplied_manifest_must_recompute_to_the_citation(self):
+        doc = self._doc([{"path": "src/a.ts", "sha256": "a" * 64}])
+        pkg, keys = self._load()
+        pkg["manifest"]["payload"]["sourceManifestHash"] = doc["manifestHash"]
+        report = av.verify_package(pkg, trusted_keys=keys, source_manifest=doc)
+        corr = self._checks(report)
+        self.assertTrue(any(c["severity"] == "info" for c in corr), corr)
+        self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
+
+        other = self._doc([{"path": "src/z.ts", "sha256": "f" * 64}])
+        report2 = av.verify_package(pkg, trusted_keys=keys, source_manifest=other)
+        self.assertTrue(any(c["severity"] == "error" for c in self._checks(report2)))
+
+    def test_superseded_citation_verifies_with_a_warning(self):
+        doc = self._doc([{"path": "src/a.ts", "sha256": "a" * 64}])
+        successor = self._doc([{"path": "src/a.ts", "sha256": "d" * 64}], supersedes=doc["manifestHash"])
+        pkg, keys = self._load()
+        pkg["manifest"]["payload"]["sourceManifestHash"] = doc["manifestHash"]
+        report = av.verify_package(pkg, trusted_keys=keys, source_manifest=successor)
+        corr = self._checks(report)
+        self.assertTrue(any(c["severity"] == "warning" and "supersedes" in c["message"] for c in corr), corr)
+        self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
+
+
 class FlagshipBoundRevocationTests(unittest.TestCase):
     """Plan-to-10 task 17a (v23): the flagship sample re-exported with a bound
     revocation list (tests/fixtures/flagship/). The original fixture
@@ -454,16 +516,16 @@ class FailClosedTests(unittest.TestCase):
         report = av.verify_package(copy.deepcopy(self.original), trusted_keys=copy.deepcopy(self.original_keys))
         self.assertTrue(report["valid"])
         self.assertFalse(report["failClosed"])
-        self.assertEqual(report["warningClaims"], ["revocation", "synthetic", "timestamp"])
+        self.assertEqual(report["warningClaims"], ["revocation", "synthetic", "source-manifest", "correlation", "timestamp"])
         self.assertEqual(report["unverifiedClaims"], [])
 
-    def test_fail_closed_legacy_flagship_fails_on_revocation_and_timestamp(self):
+    def test_fail_closed_legacy_flagship_fails_on_revocation_source_manifest_and_timestamp(self):
         import copy
         report = av.verify_package(copy.deepcopy(self.original), trusted_keys=copy.deepcopy(self.original_keys),
                                    fail_closed=True)
         self.assertFalse(report["valid"])
         self.assertTrue(report["failClosed"])
-        self.assertEqual(report["unverifiedClaims"], ["revocation", "timestamp"])
+        self.assertEqual(report["unverifiedClaims"], ["revocation", "source-manifest", "correlation", "timestamp"])
         self.assertEqual(report["warningClaims"], ["synthetic"],
                          "the synthetic-data notice stays a warning in fail-closed mode")
 
@@ -489,6 +551,57 @@ class FailClosedTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(av.main([reexport_path, "--trusted-keys", reexport_keys_path, "--json",
                                       "--fail-closed", "--tsa-root-fingerprint", self.pin]), 0)
+
+
+class CorrelationEnumerationTests(unittest.TestCase):
+    """RFC-066: the manifest enumerates the correlation identifiers its
+    contents span. Mirror of the JS core vectors in
+    tests/unit/rfc-066-correlation.test.ts."""
+
+    def _load(self):
+        import copy, json, os
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "evidence", "v18")
+        with open(os.path.join(base, "synthetic-v17-package.json")) as f:
+            pkg = json.load(f)
+        with open(os.path.join(base, "synthetic-v17-public-keys.json")) as f:
+            keys = json.load(f)
+        return copy.deepcopy(pkg), keys
+
+    def _corr_checks(self, report):
+        return [c for c in report["checks"] if c["id"] == "correlation"]
+
+    def test_pre_adoption_package_reports_unchecked(self):
+        pkg, keys = self._load()
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._corr_checks(report)
+        self.assertEqual(len(corr), 1)
+        self.assertEqual(corr[0]["severity"], "warning")
+        self.assertIn("unchecked", corr[0]["message"])
+
+    def test_unlisted_carried_identifier_is_an_error(self):
+        pkg, keys = self._load()
+        pkg["records"]["events"][0]["payload"]["correlation"] = {
+            "correlationId": "corr_verifier066aa", "origin": "edge",
+            "parentCorrelationId": None, "originatingRecordRef": None}
+        pkg["manifest"]["payload"]["correlationIds"] = []
+        report = av.verify_package(pkg, trusted_keys=keys)
+        self.assertTrue(any(c["severity"] == "error" for c in self._corr_checks(report)))
+
+    def test_listed_identifier_passes_and_malformed_list_errors(self):
+        pkg, keys = self._load()
+        pkg["records"]["events"][0]["payload"]["correlation"] = {
+            "correlationId": "corr_verifier066aa", "origin": "edge",
+            "parentCorrelationId": None, "originatingRecordRef": None}
+        pkg["manifest"]["payload"]["correlationIds"] = ["corr_verifier066aa"]
+        report = av.verify_package(pkg, trusted_keys=keys)
+        corr = self._corr_checks(report)
+        self.assertTrue(any(c["severity"] == "info" for c in corr), corr)
+        self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
+
+        pkg2, keys2 = self._load()
+        pkg2["manifest"]["payload"]["correlationIds"] = ["not-an-id"]
+        report2 = av.verify_package(pkg2, trusted_keys=keys2)
+        self.assertTrue(any(c["severity"] == "error" and "malformed" in c["message"] for c in self._corr_checks(report2)))
 
 
 if __name__ == "__main__":

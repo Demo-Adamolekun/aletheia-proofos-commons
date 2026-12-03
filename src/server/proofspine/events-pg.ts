@@ -11,6 +11,7 @@
 import { canonicalize } from "../../../core/canonical.js";
 import type { PgTxClient } from "../db/postgres.js";
 import { sha256Hex } from "../crypto/hash.js";
+import { currentCorrelation, stampCorrelation, type CorrelationScope } from "../correlation.js";
 import { newId, ServiceUnavailableError } from "../util.js";
 import { signPayload, signPayloadAsync, verifyEnvelope, type Envelope } from "../crypto/signing.js";
 import { type KeyStore } from "../crypto/keystore.js";
@@ -67,14 +68,18 @@ function fromRow(r: EventRow): ChainEvent {
 export async function appendEventPg(
   client: PgTxClient,
   signer: KeyStore | AsyncSigner,
-  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string },
+  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string; correlation?: CorrelationScope | null },
 ): Promise<ChainEvent> {
   const headRows = await client.query<{ seq: number; event_hash: string }>(
     "SELECT seq, event_hash FROM events WHERE scope = $1 ORDER BY seq DESC LIMIT 1",
     [input.scope],
   );
   const head = headRows.rows[0];
-  const payloadJson = canonicalize(input.payload);
+  // RFC-066: stamp the correlation scope into the payload before hashing,
+  // exactly as the store paths do (events.ts computeEvent).
+  const correlation = input.correlation ?? currentCorrelation();
+  const payload = correlation ? stampCorrelation(input.payload, correlation) : input.payload;
+  const payloadJson = canonicalize(payload);
   const base = {
     scope: input.scope,
     seq: head ? Number(head.seq) + 1 : 1,
@@ -86,7 +91,7 @@ export async function appendEventPg(
     subjectHash: input.subjectHash ?? null,
     prevHash: head ? head.event_hash : null,
   };
-  const event: ChainEvent = { ...base, payload: input.payload, eventHash: computeEventHash(base) };
+  const event: ChainEvent = { ...base, payload, eventHash: computeEventHash(base) };
   // Matter and system events carry a detached Ed25519 attestation, exactly as
   // in the SQLite path. If signing fails, no event or protected effect commits.
   let attestation: Envelope<EventAttestation> | null = null;

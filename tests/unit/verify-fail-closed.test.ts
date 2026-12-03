@@ -59,7 +59,7 @@ test("fail-closed: default mode is unchanged for the legacy flagship (warnings s
   const report = await verifyPackage(structuredClone(original), { trustedKeys: structuredClone(originalKeys) });
   assert.equal(report.valid, true);
   assert.equal(report.failClosed, false);
-  assert.deepEqual(report.warningClaims, ["revocation", "synthetic", "timestamp"]);
+  assert.deepEqual(report.warningClaims, ["revocation", "synthetic", "source-manifest", "correlation", "timestamp"]);
   assert.deepEqual(report.unverifiedClaims, []);
 });
 
@@ -67,16 +67,16 @@ test("fail-closed: the legacy flagship fails — unbound list and unpinned TSA b
   const report = await verifyPackage(structuredClone(original), { trustedKeys: structuredClone(originalKeys), failClosed: true });
   assert.equal(report.valid, false);
   assert.equal(report.failClosed, true);
-  assert.deepEqual(report.unverifiedClaims, ["revocation", "timestamp"]);
+  assert.deepEqual(report.unverifiedClaims, ["revocation", "source-manifest", "correlation", "timestamp"]);
   assert.deepEqual(report.warningClaims, ["synthetic"], "the synthetic-data notice stays a warning");
-  assert.equal(report.errorCount, 2);
+  assert.equal(report.errorCount, 4);
   assert.equal(report.warningCount, 1);
 });
 
-test("fail-closed: pinning the TSA root leaves only the unbound revocation list", async () => {
+test("fail-closed: pinning the TSA root leaves the unbound revocation list and the missing source-manifest citation", async () => {
   const report = await verifyPackage(structuredClone(original), { trustedKeys: structuredClone(originalKeys), tsaRootFingerprint: PIN, failClosed: true });
   assert.equal(report.valid, false);
-  assert.deepEqual(report.unverifiedClaims, ["revocation"]);
+  assert.deepEqual(report.unverifiedClaims, ["revocation", "source-manifest", "correlation"]);
   assert.deepEqual(report.warningClaims, ["synthetic"]);
 });
 

@@ -4,7 +4,7 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
 
 ## In 30 seconds
 
@@ -137,9 +137,13 @@ Everything in this section runs in the software on the main branch today; none o
 
 ### Supervised AI — the advisory layer
 
+**Every release names the exact code that produced it (Source Manifest).** The project keeps one signed-over list of every source file and the fingerprint (a SHA-256 hash) of its exact contents, and the build re-checks that list on every run, so the source that was reviewed is provably the source that was built. Every evidence package carries the fingerprint of that list, so when a defect is found in a past version, "which of our releases did that version touch?" is a lookup, not a reconstruction from deployment memory — and anyone checking a package years later can recompute the list's fingerprint from the list itself and match it against the package. The list decides nothing and approves nothing: it is a record of what the software *was*, kept to the same standard as the records of what the software *did*.
+
 **Aletheia AI: advice that cannot authorize.** The advisory layer reads a matter and recommends. It cannot approve, release, sign or change any record that matters. That boundary is architectural, not a policy promise: advisory code has no path to the gate or to the code that carries out actions, and tests fail if it reaches for either. A recommendation affects the record only when a person adopts it through the same approval path as any other decision. This separation, between an advisory layer that may improve the work and a Proof Spine that alone authorizes its release, is the system's central design claim.
 
 **The proof path works with no AI at all.** Without an AI advisor, the system runs end to end on a deterministic template advisor, with the same gate, records and exports; the public demo always uses it. An institution can switch the AI off without losing its ability to prove decisions.
+
+**Advisors show their working (Deliberation Trace).** Every suggestion from an advisor — the deterministic template or the AI model — is stored with the reasoning it presented, written as a short list of ordered steps: what it considered and which recorded source it relied on, what it weighed, the risks it identified, and an explicit statement of what it does not know and what would change its conclusion. The steps are sealed with a fingerprint (a SHA-256 hash) carried in the recommendation itself, so the reasoning cannot be quietly improved after the fact — edit a step and the fingerprint no longer matches, which both independent verifiers detect. Reviewers supervise advice they can actually inspect, step by step, instead of trusting a fluent paragraph; and the trace is labelled for what it is — the reasoning the advisor *presented*, not a readout of any internal process, and never a release condition: a beautiful trace under a bad recommendation changes nothing about the recommendation's standing.
 
 ### Institutional readiness
 
@@ -153,6 +157,8 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
 
+**The platform reports its own fitness — with a ceiling (Operational Readiness Mirror).** Backups are only worth having if a restore has actually been rehearsed, and monitoring only counts if it is awake. The readiness mirror turns those operational facts into a signed, expiring record: named checks (a backup restore drill, a failover drill, the transparency log's anchoring heartbeat, the key service, the timestamp-authority pair, the observability pipeline, the currency of the revocation list), each pass or fail against recorded evidence — a check with no evidence behind it is a failed check, never an assumed pass. The record has exactly two states, and the better one is defined in the record itself as "ready to request Proof Spine evaluation" — it can never say approved, certified, or safe, and it is never a score. Because the state is recomputed from how old each check is every time it is read, a drill that ages out degrades the record on its own; nobody has to remember to downgrade it, and nobody can quietly leave a stale "ready" on display. It authorises nothing: releases are decided by the Proof Spine on matter records exactly as before, whether the mirror says ready or not.
+
 ## What v22 can do
 
 - **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
@@ -160,7 +166,6 @@ Everything in this section runs in the software on the main branch today; none o
 - **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
 - **A working demo, on synthetic data only.** Try the hosted console: [Live demo — try the console](https://aletheia-proofos-commons.replit.app). Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026` (synthetic data only). A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
 - **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
-- **A public verification laboratory** in the web client (`#/lab`, no sign-in): verify the flagship sample evidence package in your browser, then tamper with a copy — one changed character, a swapped signature, a removed event, an added revocation entry — and watch the same verifier reject it, with the failed checks named. Verification runs locally; nothing is uploaded.
 
 ## Try it yourself — live demo or reproducible local demo
 

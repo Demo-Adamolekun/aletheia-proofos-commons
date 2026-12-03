@@ -56,6 +56,7 @@
 
 import { canonicalize } from "../../../core/canonical.js";
 import { computeEventHash, resolveAsyncEventSigner, SYSTEM_SCOPE, type Actor, type AsyncSigner, type ChainEvent, type EventAttestation } from "../events.js";
+import { currentCorrelation, stampCorrelation, type CorrelationScope } from "../correlation.js";
 import { sha256Hex } from "../crypto/hash.js";
 import { signPayload, signPayloadAsync, type Envelope } from "../crypto/signing.js";
 import type { KeyStore } from "../crypto/keystore.js";
@@ -490,7 +491,7 @@ export async function openStore(
 export async function appendEventStore(
   db: Store | TxStore,
   eventKeys: KeyStore | null,
-  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string },
+  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string; correlation?: CorrelationScope | null },
   opts: { asyncSigner?: AsyncSigner | null; env?: NodeJS.ProcessEnv } = {},
 ): Promise<ChainEvent> {
   if (!db.inTransaction) throw new Error("appendEventStore must run inside a transaction");
@@ -498,7 +499,11 @@ export async function appendEventStore(
     "SELECT seq, event_hash FROM events WHERE scope = ? ORDER BY seq DESC LIMIT 1",
     input.scope,
   );
-  const payloadJson = canonicalize(input.payload);
+  // RFC-066: stamp the correlation scope into the payload before hashing,
+  // exactly as appendEventAsync does (see events.ts computeEvent).
+  const correlation = input.correlation ?? currentCorrelation();
+  const payload = correlation ? stampCorrelation(input.payload, correlation) : input.payload;
+  const payloadJson = canonicalize(payload);
   const base = {
     scope: input.scope,
     seq: head ? Number(head.seq) + 1 : 1,
@@ -510,7 +515,7 @@ export async function appendEventStore(
     subjectHash: input.subjectHash ?? null,
     prevHash: head ? head.event_hash : null,
   };
-  const event: ChainEvent = { ...base, payload: input.payload, eventHash: computeEventHash(base) };
+  const event: ChainEvent = { ...base, payload, eventHash: computeEventHash(base) };
   let attestation: Envelope<EventAttestation> | null = null;
   if (event.scope.startsWith("matter:") || event.scope === SYSTEM_SCOPE) {
     const payload = {

@@ -775,6 +775,54 @@
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011",
       "file": "docs/rfcs/062-rule-template-system.md"
+    },
+    {
+      "id": "RFC-063",
+      "title": "Source Manifest and Code-Bound Evidence",
+      "description": "This proposes a signed Source Manifest — one record listing the hash of every file in the release source tree — verified in CI on every build, and bound by hash into every VerificationManifest, so each evidence package identifies the exact source tree that produced it and both offline verifiers can check that binding.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-015, RFC-026; baseline signed VerificationManifest",
+      "file": "docs/rfcs/063-source-manifest-code-bound-evidence.md"
+    },
+    {
+      "id": "RFC-064",
+      "title": "Deliberation Trace: Hash-Committed Advisory Reasoning",
+      "description": "This proposes a Deliberation Trace: an ordered, hash-committed record of an advisory run's reasoning steps — each step naming its inputs, its cited sources, and its stated uncertainties — bound by hash into the recommendation it supports, so the reasoning behind advice is supervisable and replayable instead of a single undivided rationale.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-011, RFC-052, RFC-061; RFC-039",
+      "file": "docs/rfcs/064-deliberation-trace.md"
+    },
+    {
+      "id": "RFC-065",
+      "title": "Operational Readiness Mirror",
+      "description": "This proposes an Operational Readiness Mirror: a signed, expiring record computed from the platform's own operational checks — restore drills, failover drills, observability, key-service health, anchoring heartbeat — whose highest attainable state is \"ready to request Proof Spine evaluation,\" and which authorises nothing, blocks nothing by itself, and is never a score of any person or matter.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-026, RFC-058; RFC-046",
+      "file": "docs/rfcs/065-operational-readiness-mirror.md"
+    },
+    {
+      "id": "RFC-066",
+      "title": "Correlation Identifiers Across the Custody Chain",
+      "description": "This proposes a correlation identifier issued at the edge when a unit of work begins, propagated through chain events, logs, asynchronous jobs and exports, with a coverage audit that fails on any record in the chain that lacks one — completing the scoping requirement (tenant, matter, actor, correlation identifier) that the rest of the system already meets.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-013; baseline signed chain, request provenance at the edge",
+      "file": "docs/rfcs/066-correlation-identifiers.md"
     }
   ],
   "concepts": [
