@@ -1,4 +1,4 @@
-// SolomonAI advisory layer. The Anthropic adapter is exercised against a local HTTP stub returning the
+// Aletheia AI advisory layer. The Anthropic adapter is exercised against a local HTTP stub returning the
 // documented Messages API response shape; it is NOT exercised against the live API here.
 
 import { test } from "node:test";

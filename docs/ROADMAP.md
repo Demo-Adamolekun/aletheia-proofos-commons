@@ -1,4 +1,4 @@
-# Roadmap — Aletheia ProofOS Commons v22 (12-month fellowship research)
+# Roadmap — Aletheia ProofOS Commons v22 (12-month research and development)
 
 **How to read this file.** Every item is labelled **Guaranteed** or
 **Aspirational**, and the labels mean something specific:
@@ -18,10 +18,8 @@ Nothing here is a promise that the software will be production-ready
 by a date. Production-readiness is a property of the gate in
 `docs/VERIFICATION.md`, not of this calendar.
 
-**Status note (2026-11-27):** written before the proposed
-fellowship year starts — the twelve months of funded work this
-roadmap describes, which would run under a Mozilla Foundation
-fellowship if it is awarded. The
+**Status note (2026-11-27):** written before the twelve months of
+work this roadmap describes begin. The
 v22 rebuild already closed several Months 1–3 items — **R1** (D1/D2/D4
 fixed in code, tests flipped, PG/CLI paths executed), **R2** (D5–D8
 closed, PG suite green), **R6** (`seed-demo` production guard) are
@@ -29,8 +27,8 @@ closed, PG suite green), **R6** (`seed-demo` production guard) are
 Trivy scan 49 findings with written exceptions; `docker compose up`
 still never ran); **R8 is partial** (ZAP baseline ran: 0 fail, 1
 informational warn, 61 pass; 20-repeat closed 2026-11-28, 20/20 clean).
-A fellowship plan built from this file should start from that state,
-not re-fund R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
+Planning that builds on this file should start from that state,
+not redo R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
 
 **Update 2026-11-29:** GitHub CI has now gone fully green twice —
 runs #31 and #37, both 10/10 (29 November 2026) — so **R5 is done**.
@@ -80,7 +78,7 @@ up` has still never run anywhere.
 | R18 | Envelope-encryption cutover decision: remove the plaintext `contents` row, or document permanent defence-in-depth status with the exact residual risk | Aspirational | Gate + snapshot path changes; migration plan |
 | R19 | Soak test + Alertmanager paging run; load re-baseline on Postgres | Guaranteed | Runner time; Alertmanager setup |
 | R20 | v23 release: full Tier A re-verification from the final tree, matrix regenerated, version recorded *before* the final runs (audit D30), publishable package (`"private"` removed only if the gate is green) | Guaranteed | All of R1–R11 + R16 done |
-| R21 | Fellowship final report: what was proven, what was downgraded, what remains open — with evidence files, not adjectives | Guaranteed | The year's evidence |
+| R21 | Final report for the year: what was proven, what was downgraded, what remains open — with evidence files, not adjectives | Guaranteed | The year's evidence |
 
 ## Explicitly not on this roadmap
 

@@ -1,5 +1,10 @@
 # Contributing to Aletheia ProofOS Commons
 
+> **Precedence note (2026-12-02):** This file is a summary and entry
+> point only. The detailed guide in `docs/CONTRIBUTING.md` is
+> authoritative and governs any contribution. If the two disagree,
+> `docs/CONTRIBUTING.md` wins.
+
 Thank you for considering a contribution. This file is the entry point.
 The detailed guide — the rules that actually govern a change — is
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Read it before you open

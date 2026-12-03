@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-// Pilot provisioning port (SolomonAI Pilot): provision an instance with
-// the SolomonAI (Anthropic-backed) advisor resolution, verify the
+// Pilot provisioning port (Aletheia AI Pilot): provision an instance with
+// the Aletheia AI (Anthropic-backed) advisor resolution, verify the
 // provisioning record states the advisor + key-source KIND and never a
 // key value, and verify the enrolment path end to end over HTTP — an
 // invite token sets the person's own password exactly once, and the
@@ -22,7 +22,7 @@ import {
 const DUMMY_KEY = "dummy-institution-key-for-tests-only";
 const ENROL_PASSWORD = "pilot-enrol-password-1";
 
-describe("pilot-provision (SolomonAI Pilot configuration)", () => {
+describe("pilot-provision (Aletheia AI Pilot configuration)", () => {
   let env: TestEnv;
   let result: PilotProvisionResult;
 
@@ -37,9 +37,9 @@ describe("pilot-provision (SolomonAI Pilot configuration)", () => {
     await env.close();
   });
 
-  test("record states the SolomonAI Pilot configuration and never a key value", () => {
-    assert.equal(result.record.advisor, "SolomonAI (Anthropic-backed)");
-    assert.equal(result.record.configurationName, "SolomonAI Pilot");
+  test("record states the Aletheia AI Pilot configuration and never a key value", () => {
+    assert.equal(result.record.advisor, "Aletheia AI (Anthropic-backed)");
+    assert.equal(result.record.configurationName, "Aletheia AI Pilot");
     assert.equal(result.record.keySourceKind, "institution-api-key");
     assert.equal(result.record.sharedPasswords, false);
     assert.ok(!JSON.stringify(result.record).includes(DUMMY_KEY), "provisioning record must not contain the key value");

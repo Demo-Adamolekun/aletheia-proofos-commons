@@ -47,6 +47,7 @@ const TAGGED_FILES = [
   "core/policy.js",
   "core/redaction-scan.js",
   "core/rule-templates.js",
+  "core/subtle.js",
   "core/verify-core.js",
   "scripts/license-lint.mjs",
   "scripts/pkcs11-sign-helper.py",
