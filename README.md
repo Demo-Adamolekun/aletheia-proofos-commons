@@ -98,7 +98,7 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Signing keys the application cannot hold.** In production, the application refuses to start with a file signing key. Signing goes through a separate key service using PKCS#11, the standard interface to hardware security modules, so the application process never holds a private key; its own file keystore can only verify. Revoking a key invalidates everything it signed. So far the key service has run against SoftHSM2, a software token, not a hardware module.
 
-**A transparency log with signed tree heads.** Every evidence hash is appended to a Merkle transparency log, and each append produces a signed tree head. Both verifiers check that a record is in the log and that the log has only grown. Independent witnesses and external anchoring are not built yet.
+**A transparency log with signed tree heads.** Every evidence hash is appended to a Merkle transparency log, and each append produces a signed tree head. Both verifiers check that a record is in the log and that the log has only grown. The log's signed checkpoints are published by the project's continuous integration (CI) in the separate [checkpoints repository](https://github.com/Demo-Adamolekun/aletheia-proofos-checkpoints); independent witness co-signing is the design goal, and witnesses are being recruited — no witness has co-signed a checkpoint yet.
 
 **Replay: decisions can be re-run, not just re-read.** Every gate decision is stored with the exact inputs it saw. The server and both verifiers can re-run the same decision function on those inputs, so a recorded decision that the rule would not reproduce is caught.
 

@@ -64,7 +64,7 @@ function render(registry) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 31 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: ${registry.rfcs.length} specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -82,6 +82,7 @@ function render(registry) {
     <h1>Specifications (RFCs)</h1>
     <p class="version">Aletheia ProofOS Commons v22 &middot; Steward: Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the home page</a></p>
     <p class="lede">The RFC series specifies proposed extensions to the Proof Spine. <strong>Every RFC below is a specification at maturity M1 — Specified, not implemented in v22</strong> (the maturity system is itself <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/rfcs/031-abstraction-maturity-levels.md">RFC-031</a>). Nothing on this page is running functionality, and a specification's presence here is not a feature claim. These documents are the design backlog for the future system: they are intended to be built, in the order their tiers set out — some next, some first as careful trials, one deliberately outside the core software — and each one becomes part of the system only when it has been built, tested, and evidenced. This page is generated from the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/docs/rfcs">RFC documents in the repository</a>; the same registry is served by the application itself at <code>GET /api/rfcs</code> and shown in the app's Specifications view.</p>
+    <p class="lede"><strong>What sits behind these specifications:</strong> the RFCs are the designs Santa Barbara Legal Clinic has chosen to publish. Product development continues privately alongside them &mdash; the commercial product, Aletheia ProofOS AgentCounselor, is built on proprietary ChessmanOS technology that is not open source and is not described here beyond what each published RFC states. New designs are staged privately and published selectively, on the clinic&rsquo;s schedule; invention disclosures for the proprietary work are recorded in a dated internal register.</p>
     <nav class="main-nav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="evidence.html">Verify it yourself</a>
