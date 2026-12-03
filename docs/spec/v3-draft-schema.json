@@ -1,0 +1,95 @@
+{
+  "algorithmIdentifiers": {
+    "hashAlgorithms": [
+      "SHA-256",
+      "SHA-384",
+      "SHA-512"
+    ],
+    "rule": "Every hash field is an object {alg, value} naming its hash algorithm. Every signature field carries alg naming its signature algorithm. A bare hex/base64 hash or signature without an algorithm identifier is not valid v3.",
+    "signatureAlgorithms": [
+      "Ed25519",
+      "ML-DSA-65 (reserved, design note only \u2014 not implemented)"
+    ]
+  },
+  "examplePackage": {
+    "anchoring": {
+      "checkpointRootHash": {
+        "alg": "SHA-256",
+        "value": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    "format": "aletheia.evidence-package/v3",
+    "formatVersion": 3,
+    "manifest": {
+      "payload": {
+        "chainHeadHash": {
+          "alg": "SHA-256",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "revocationListHash": {
+          "alg": "SHA-256",
+          "value": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "schema": "aletheia.verification-manifest/v3"
+      },
+      "signature": {
+        "alg": "Ed25519",
+        "keyId": "ed25519:00000000000000000000000000000000",
+        "purpose": "release",
+        "signedAt": "2026-12-01T00:00:00.000Z",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    "records": {
+      "evaluations": [
+        {
+          "payload": {
+            "evaluationId": "gev_example",
+            "recordHash": {
+              "alg": "SHA-256",
+              "value": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "schema": "aletheia.release-gate-evaluation/v3"
+          },
+          "signature": {
+            "alg": "Ed25519",
+            "keyId": "ed25519:00000000000000000000000000000000",
+            "purpose": "release",
+            "signedAt": "2026-12-01T00:00:00.000Z",
+            "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          }
+        }
+      ]
+    }
+  },
+  "format": "aletheia.evidence-format/v3-draft-schema",
+  "formatVersion": 3,
+  "hashField": {
+    "alg": "SHA-256",
+    "value": "<hex, length implied by alg>"
+  },
+  "note": "Frozen successor: docs/spec/EVIDENCE_FORMAT_V3.md (normative) + docs/spec/schemas/. Do not implement against this draft.",
+  "renewalLayer": {
+    "format": "aletheia.evidence-renewal/v1",
+    "kind": "timestamp-renewal | hash-tree-renewal",
+    "model": "RFC 4998 Archive Timestamp chains/sequences; a layer adds a timestamp over the unchanged package and never alters or re-signs the original"
+  },
+  "revocationStatement": {
+    "entry": {
+      "compromisedAfter": "<ISO-8601 UTC ms or null>",
+      "keyId": "<key id>",
+      "reason": "<text>",
+      "revokedAt": "<ISO-8601 UTC ms>"
+    },
+    "format": "aletheia.revocation-statement/v1",
+    "signedBy": "the offline institution root, under the keyset purpose domain"
+  },
+  "signatureField": {
+    "alg": "Ed25519",
+    "keyId": "ed25519:<first 32 hex of SHA-256(public key)>",
+    "purpose": "release | checkpoint | keyset",
+    "signedAt": "<ISO-8601 UTC ms>",
+    "value": "<base64url>"
+  },
+  "status": "SUPERSEDED \u2014 frozen 2026-12-01 by F9 (v23 Phase 4) into docs/spec/EVIDENCE_FORMAT_V3.md and docs/spec/schemas/*.schema.json; this draft is retained for provenance only"
+}
