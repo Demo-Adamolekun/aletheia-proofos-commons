@@ -412,3 +412,10 @@ signatures carry `signature.purpose`; verifiers derive the expected
 purpose from the record schema and reject mismatches with
 `KEY_PURPOSE_VIOLATION`. v1/v2 packages (legacy domain, no purpose) are
 grandfathered. See `docs/KEYS.md`.
+
+> **Deployment note (2026-12-02, WP2):** the purpose model above is
+> the format's certification design, and the verifiers enforce it.
+> The key service's working key currently signs across purposes —
+> release records and tree heads both carry purpose `release` — and
+> dedicated checkpoint- and keyset-purpose working keys do not exist
+> yet; purpose separation for tree heads is not claimed (ADR 039).
