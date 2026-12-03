@@ -32,6 +32,13 @@ import { getActionRowAsync, type Recipient } from "../domain/actions.js";
 import { getMatterRowAsync } from "../domain/matters.js";
 import { getContentAsync } from "../domain/contents.js";
 import { getActivePolicyAsync, type ActivePolicy } from "../domain/policies.js";
+import {
+  buildContradictionEntries,
+  buildManualPathBlock,
+  type ContradictionSnapshotRow,
+  type DispositionSnapshotRow,
+  type ManualPathSnapshotRow,
+} from "./snapshot-proof-objects.js";
 import type { ApprovalRecord } from "../domain/approvals.js";
 import type { ConsentRecord } from "../domain/consents.js";
 import type { RedactionReviewRecord } from "../domain/redaction-reviews.js";
@@ -224,6 +231,26 @@ export async function buildSnapshotAsync(
   const execution = await db.get<{ id: string; status: string }>("SELECT id, status FROM executions WHERE action_id = ?", action.id);
   const payloadIntact = !!content && content.intact;
 
+  // WP1 proof objects: contradiction records (A1/A3) and manual path
+  // selections (A2) for this matter, re-verified from their stored rows.
+  // Both fields are always present on snapshots built from now on; snapshots
+  // recorded before these objects existed carry neither and replay exactly.
+  const attested = (type: string, recordHash: string) => hasAttestationAsync(db, scope, type, recordHash);
+  const contradictionRows = await db.all<ContradictionSnapshotRow>(
+    "SELECT id, matter_id, action_id, kind, materiality, record_json, record_hash FROM contradiction_records WHERE matter_id = ? ORDER BY created_at, rowid",
+    matter.id,
+  );
+  const dispositionRows = await db.all<DispositionSnapshotRow>(
+    "SELECT id, contradiction_id, record_json, record_hash, created_at FROM contradiction_dispositions WHERE matter_id = ? ORDER BY created_at, rowid",
+    matter.id,
+  );
+  const contradictions = await buildContradictionEntries(contradictionRows, dispositionRows, attested);
+  const manualPathRows = await db.all<ManualPathSnapshotRow>(
+    "SELECT id, matter_id, record_json, record_hash FROM manual_path_selections WHERE matter_id = ? ORDER BY created_at, rowid",
+    matter.id,
+  );
+  const manualPath = await buildManualPathBlock(manualPathRows, attested);
+
   const snapshot: GateSnapshot = {
     schema: GATE_INPUT_SCHEMA,
     phase: input.phase,
@@ -252,6 +279,8 @@ export async function buildSnapshotAsync(
     consents,
     redaction: { findings: payloadIntact && content ? scanForEvidence(content.body) : [], reviews },
     execution: { executionId: execution?.id ?? null, status: execution?.status ?? null },
+    contradictions,
+    manualPath,
   };
   return { snapshot, policy };
 }
