@@ -153,6 +153,8 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
 
+**Design Lineage — the design map, in the console.** A dedicated console view records the five design families behind the system — Clause Integrity Graph, Constitutional Deliberation Engine, Lineage Packets, Privacy-Preserving Learning Signals, and Matter Risk Mode Controller — which of the 62 Requests for Comments (RFCs) carries each family's substance and why, the most-referenced designs the rest of the series leans on, and the full cross-reference table between RFCs. Every RFC and every family carries a truthful implementation status — implemented in the shipped baseline, in build, design-only, or rejected or quarantined with its reason recorded — so the view is the build programme's public scoreboard, never a claim ahead of the code.
+
 ## What v22 can do
 
 - **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
