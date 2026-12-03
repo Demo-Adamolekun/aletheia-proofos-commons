@@ -54,6 +54,35 @@ import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
+import {
+  createGraphEdge,
+  createGraphNode,
+  getGraphNode,
+  getGraphNodeAt,
+  getGraphNodeModelView,
+  getGraphVersion,
+  IntegrityGraphError,
+  listGraphEdges,
+  listGraphEdgesForNode,
+  listGraphNodes,
+  listGraphNodeVersions,
+  GRAPH_EDGE_TYPES,
+  GRAPH_NODE_TYPES,
+  SENSITIVITY_LEVELS,
+} from "./graph/integrity-graph.js";
+import {
+  createAnchor,
+  getAnchor,
+  listAnchorStale,
+  listAnchors,
+  listAnchorVerifications,
+  listCitations,
+  listSourceSupersessions,
+  recordCitation,
+  recordSourceSupersession,
+  SourceAnchorError,
+  verifyAnchor,
+} from "./graph/source-anchors.js";
 
 import { PRODUCT_VERSION } from "./product-version.js";
 
@@ -562,6 +591,342 @@ export function buildRouter(): Router {
     path: "/api/rfcs",
     access: "session",
     handler: () => ({ body: { registry: RFC_REGISTRY } }),
+  });
+
+  // ------------------------------------------- Clause Integrity Graph
+  // RFC-014 (the graph store) and RFC-052 (source lineage anchors). The
+  // graph is a derived, rebuildable store over the signed record: it
+  // authorises nothing, and every relationship must cite the Proof Packets
+  // behind it (enforced at write time in the module). Anchors pin extracted
+  // text to the exact source version it came from. Both surfaces are
+  // scoped to the caller's tenant memberships, like every tenant surface.
+  async function graphTenant(ctx: Ctx): Promise<string> {
+    const rows = await ctx.app.store.all<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ?", ctx.user.id);
+    const allowed = rows.length > 0 ? rows.map((r) => r.tenant_id) : ["default"];
+    const requested = ctx.url.searchParams.get("tenant") ?? allowed[0]!;
+    if (!allowed.includes(requested)) throw forbidden(`Tenant ${requested} is not one of your memberships.`);
+    return requested;
+  }
+  const jsonObject: (value: unknown, path: string) => Record<string, unknown> = (value, path) => {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) throw badRequest("INVALID_FIELD", `${path} must be an object`);
+    return value as Record<string, unknown>;
+  };
+  const confidenceValue: (value: unknown, path: string) => number = (value, path) => {
+    if (typeof value !== "number" || Number.isNaN(value) || value < 0 || value > 1) throw badRequest("INVALID_FIELD", `${path} must be a number between 0 and 1`);
+    return value;
+  };
+  const stringRecord: (value: unknown, path: string) => Record<string, string> = (value, path) => {
+    const obj = jsonObject(value, path);
+    for (const [key, val] of Object.entries(obj)) if (typeof val !== "string") throw badRequest("INVALID_FIELD", `${path}.${key} must be a string`);
+    return obj as Record<string, string>;
+  };
+  function graphError(err: unknown): never {
+    if (err instanceof IntegrityGraphError || err instanceof SourceAnchorError) throw badRequest(err.code, err.message);
+    throw err;
+  }
+
+  r.add({
+    method: "GET",
+    path: "/api/graph",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const nodeType = ctx.url.searchParams.get("nodeType") ?? undefined;
+      return {
+        body: {
+          tenantId,
+          graphVersion: await getGraphVersion(ctx.app.store, tenantId),
+          nodeTypes: GRAPH_NODE_TYPES,
+          edgeTypes: GRAPH_EDGE_TYPES,
+          sensitivityLevels: SENSITIVITY_LEVELS,
+          nodes: await listGraphNodes(ctx.app.store, tenantId, nodeType),
+          edges: await listGraphEdges(ctx.app.store, tenantId),
+        },
+      };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/graph/nodes",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object(
+          {
+            nodeId: v.string({ min: 1, max: 200 }),
+            nodeType: v.string({ min: 1, max: 60 }),
+            versionId: v.int({ min: 1, max: 1000000 }),
+            lineageParent: v.nullable(v.string({ min: 1, max: 200 })),
+            sensitivity: v.string({ min: 1, max: 20 }),
+            tags: v.array(v.string({ min: 1, max: 100 }), { max: 50 }),
+            fields: jsonObject,
+            fieldSensitivity: stringRecord,
+          },
+          ["versionId", "lineageParent", "sensitivity", "tags", "fields", "fieldSensitivity"],
+        ),
+        ctx.body,
+      );
+      try {
+        const node = await createGraphNode(ctx.app.store, {
+          tenantId,
+          nodeId: body.nodeId,
+          nodeType: body.nodeType,
+          versionId: body.versionId,
+          lineageParent: body.lineageParent ?? null,
+          sensitivity: body.sensitivity,
+          tags: body.tags,
+          fields: body.fields,
+          fieldSensitivity: body.fieldSensitivity,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { node } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/graph/nodes/:nodeId",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const nodeId = ctx.params.nodeId!;
+      const at = ctx.url.searchParams.get("at");
+      const node = at ? await getGraphNodeAt(ctx.app.store, tenantId, nodeId, at) : await getGraphNode(ctx.app.store, tenantId, nodeId);
+      if (!node) throw notFound(at ? `No version of ${nodeId} existed at ${at}.` : `Graph node ${nodeId} was not found.`);
+      return {
+        body: {
+          node,
+          versions: await listGraphNodeVersions(ctx.app.store, tenantId, nodeId),
+          edges: await listGraphEdgesForNode(ctx.app.store, tenantId, nodeId, ctx.url.searchParams.get("edgeType") ?? undefined),
+        },
+      };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/graph/edges",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object(
+          {
+            edgeId: v.string({ min: 1, max: 200 }),
+            fromId: v.string({ min: 1, max: 200 }),
+            toId: v.string({ min: 1, max: 200 }),
+            edgeType: v.string({ min: 1, max: 60 }),
+            evidence: v.array(v.string({ min: 1, max: 200 }), { min: 0, max: 50 }),
+            confidence: v.nullable(confidenceValue),
+            inferred: v.bool(),
+          },
+          ["edgeId", "confidence", "inferred"],
+        ),
+        ctx.body,
+      );
+      try {
+        const edge = await createGraphEdge(ctx.app.store, {
+          tenantId,
+          edgeId: body.edgeId,
+          fromId: body.fromId,
+          toId: body.toId,
+          edgeType: body.edgeType,
+          evidence: body.evidence,
+          confidence: body.confidence ?? null,
+          inferred: body.inferred ?? false,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { edge } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/graph/nodes/:nodeId/model-view",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(v.object({ purpose: v.string({ min: 1, max: 500 }) }), ctx.body);
+      const view = await getGraphNodeModelView(ctx.app.store, {
+        tenantId,
+        nodeId: ctx.params.nodeId!,
+        purpose: body.purpose,
+        recordedBy: ctx.user.id,
+        nowIso: nowIso(ctx.app),
+      });
+      if (!view) throw notFound(`Graph node ${ctx.params.nodeId} was not found.`);
+      return { body: { node: view.node, redactedFields: view.redactedFields, receiptId: view.receiptId } };
+    },
+  });
+
+  // ------------------------------------------------- Source anchors
+  r.add({
+    method: "GET",
+    path: "/api/matters/:id/anchors",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const matterId = ctx.params.id!;
+      return {
+        body: {
+          anchors: await listAnchors(ctx.app.store, tenantId, matterId, ctx.url.searchParams.get("sourceId") ?? undefined),
+          citations: await listCitations(ctx.app.store, tenantId, matterId),
+          supersessions: await listSourceSupersessions(ctx.app.store, tenantId, matterId),
+          stale: await listAnchorStale(ctx.app.store, tenantId, matterId),
+        },
+      };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:id/anchors",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object(
+          {
+            sourceId: v.string({ min: 1, max: 200 }),
+            sourceContentHash: v.string({ min: 64, max: 64 }),
+            location: jsonObject,
+            extractedText: v.string({ min: 1, max: 100000, trim: false }),
+            extractionMethod: v.string({ min: 1, max: 20 }),
+            extractedByActorId: v.nullable(v.string({ min: 1, max: 200 })),
+            modelRunId: v.nullable(v.string({ min: 1, max: 200 })),
+            packetId: v.string({ min: 1, max: 200 }),
+          },
+          ["extractedByActorId", "modelRunId"],
+        ),
+        ctx.body,
+      );
+      try {
+        const anchor = await createAnchor(ctx.app.store, {
+          tenantId,
+          matterId: ctx.params.id!,
+          sourceId: body.sourceId,
+          sourceContentHash: body.sourceContentHash,
+          location: body.location as { charStart?: number; charEnd?: number; lineStart?: number; lineEnd?: number; selector?: string },
+          extractedText: body.extractedText,
+          extractionMethod: body.extractionMethod,
+          extractedByActorId: body.extractedByActorId ?? null,
+          modelRunId: body.modelRunId ?? null,
+          packetId: body.packetId,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { anchor } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:id/anchors/:anchorId",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const anchor = await getAnchor(ctx.app.store, tenantId, ctx.params.anchorId!);
+      if (!anchor || anchor.matterId !== ctx.params.id) throw notFound(`Anchor ${ctx.params.anchorId} was not found on this matter.`);
+      return { body: { anchor, verifications: await listAnchorVerifications(ctx.app.store, anchor.id) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:id/anchors/:anchorId/verify",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      parse(emptyBody, ctx.body);
+      const anchor = await getAnchor(ctx.app.store, tenantId, ctx.params.anchorId!);
+      if (!anchor || anchor.matterId !== ctx.params.id) throw notFound(`Anchor ${ctx.params.anchorId} was not found on this matter.`);
+      try {
+        const { verification } = await verifyAnchor(ctx.app.store, {
+          tenantId,
+          anchorId: anchor.id,
+          verifiedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { verification } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:id/citations",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object(
+          {
+            subjectKind: v.string({ min: 1, max: 20 }),
+            subjectId: v.string({ min: 1, max: 200 }),
+            basis: v.string({ min: 1, max: 20 }),
+            assertedBasis: v.nullable(v.string({ min: 1, max: 1000 })),
+            anchorIds: v.array(v.string({ min: 1, max: 200 }), { min: 0, max: 50 }),
+          },
+          ["assertedBasis", "anchorIds"],
+        ),
+        ctx.body,
+      );
+      try {
+        const citation = await recordCitation(ctx.app.store, {
+          tenantId,
+          matterId: ctx.params.id!,
+          subjectKind: body.subjectKind,
+          subjectId: body.subjectId,
+          basis: body.basis,
+          assertedBasis: body.assertedBasis ?? null,
+          anchorIds: body.anchorIds ?? [],
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { citation } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:id/source-supersessions",
+    access: "graph.manage",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx);
+      const body = parse(
+        v.object({
+          sourceId: v.string({ min: 1, max: 200 }),
+          fromHash: v.string({ min: 64, max: 64 }),
+          toHash: v.string({ min: 64, max: 64 }),
+          rationale: v.string({ min: 1, max: 2000 }),
+        }),
+        ctx.body,
+      );
+      try {
+        const supersession = await recordSourceSupersession(ctx.app.store, {
+          tenantId,
+          matterId: ctx.params.id!,
+          sourceId: body.sourceId,
+          fromHash: body.fromHash,
+          toHash: body.toHash,
+          rationale: body.rationale,
+          recordedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { supersession } };
+      } catch (err) {
+        return graphError(err);
+      }
+    },
   });
 
   // ---------------------------------------------------------------- matters

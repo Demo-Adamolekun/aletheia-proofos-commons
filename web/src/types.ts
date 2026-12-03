@@ -482,3 +482,119 @@ export interface LegalHold {
   releasedAt: string | null;
   releasedBy: string | null;
 }
+
+// ---- Clause Integrity Graph (RFC-014) and Source Anchors (RFC-052) ----
+
+export interface GraphNode {
+  tenantId: string;
+  nodeId: string;
+  versionId: number;
+  nodeType: string;
+  lineageParent: string | null;
+  sensitivity: string;
+  tags: string[];
+  fields: Record<string, unknown>;
+  fieldSensitivity: Record<string, string>;
+  recordedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GraphEdge {
+  tenantId: string;
+  edgeId: string;
+  fromId: string;
+  toId: string;
+  edgeType: string;
+  evidence: string[];
+  confidence: number | null;
+  inferred: boolean;
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface GraphResponse {
+  tenantId: string;
+  graphVersion: number;
+  nodeTypes: string[];
+  edgeTypes: string[];
+  sensitivityLevels: string[];
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+export interface GraphNodeResponse {
+  node: GraphNode;
+  versions: GraphNode[];
+  edges: GraphEdge[];
+}
+
+export interface GraphModelViewResponse {
+  node: GraphNode;
+  redactedFields: string[];
+  receiptId: string;
+}
+
+export interface AnchorLocation {
+  charStart?: number;
+  charEnd?: number;
+  lineStart?: number;
+  lineEnd?: number;
+  selector?: string;
+}
+
+export interface SourceAnchor {
+  id: string;
+  tenantId: string;
+  matterId: string;
+  sourceId: string;
+  sourceContentHash: string;
+  location: AnchorLocation;
+  extractedTextHash: string;
+  extractionMethod: string;
+  extractedByActorId: string | null;
+  modelRunId: string | null;
+  packetId: string;
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface AnchorVerification {
+  id: string;
+  anchorId: string;
+  result: "match" | "mismatch" | "source_absent";
+  verifiedBy: string;
+  createdAt: string;
+}
+
+export interface AnchorCitation {
+  id: string;
+  tenantId: string;
+  matterId: string;
+  subjectKind: string;
+  subjectId: string;
+  basis: "extracted" | "asserted";
+  assertedBasis: string | null;
+  anchorIds: string[];
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface SourceSupersession {
+  id: string;
+  tenantId: string;
+  matterId: string;
+  sourceId: string;
+  fromHash: string;
+  toHash: string;
+  rationale: string;
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface AnchorsResponse {
+  anchors: SourceAnchor[];
+  citations: AnchorCitation[];
+  supersessions: SourceSupersession[];
+  stale: { anchors: SourceAnchor[]; citations: AnchorCitation[] };
+}

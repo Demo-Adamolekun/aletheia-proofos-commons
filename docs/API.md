@@ -32,6 +32,24 @@
 | GET | `/api/rfcs` | session — the RFC specification registry generated from `docs/rfcs/` (`{registry}`: 31 RFCs, all at maturity M1 — Specified, not implemented, per RFC-031 — plus the M0 concept records) |
 | GET | `/api/metrics` | `audit.read` — Prometheus text; 503 `METRICS_DISABLED` when disabled |
 
+## Clause Integrity Graph (RFC-014) and source anchors (RFC-052)
+
+The graph is a derived, rebuildable store over the signed record: it authorises nothing. Every edge must cite at least one Proof Packet ID resolving to a `proof_packet` node in the same tenant, enforced at write time; an inferred edge must carry a confidence. Node changes are new versions in a lineage chain; reads resolve the latest version deterministically, or the version current at `?at=`. The model view redacts fields whose effective sensitivity (the stricter of the node ceiling and the field label) is confidential or restricted, and records a receipt. Anchors pin extracted text to an exact source version (a content hash) and coordinates; verification recomputes the span hash and records `match`, `mismatch`, or `source_absent`. A citation with basis `extracted` must cite anchors on the same matter; basis `asserted` must record its basis in words and carries no anchors. Tenant scope resolves from the caller's tenant memberships (`?tenant=`).
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/graph` | `graph.read` — current nodes (latest per chain), all edges, the graph version, and the closed taxonomies |
+| POST | `/api/graph/nodes` | `graph.manage` — record a node version (`GRAPH_NODE_EXISTS`, `GRAPH_LINEAGE_PARENT_MISSING`, `GRAPH_VERSION_CONFLICT`, `GRAPH_NODE_TYPE_UNKNOWN`) |
+| GET | `/api/graph/nodes/:nodeId` | `graph.read` — resolved node, its version chain, and its edges (`?at=`, `?edgeType=`) |
+| POST | `/api/graph/edges` | `graph.manage` — record a relationship (`GRAPH_EVIDENCE_REQUIRED`, `GRAPH_EVIDENCE_UNRESOLVED`, `GRAPH_CONFIDENCE_REQUIRED`) |
+| POST | `/api/graph/nodes/:nodeId/model-view` | `graph.read` — the redacted model view plus its redaction receipt id |
+| GET | `/api/matters/:id/anchors` | `graph.read` — anchors, citations, source supersessions, and the derived anchor-stale set |
+| POST | `/api/matters/:id/anchors` | `graph.manage` — record an anchor (`ANCHOR_SOURCE_NOT_FOUND`, `ANCHOR_LOCATION_OUT_OF_RANGE`, `ANCHOR_METHOD_RUN_MISMATCH`, `ANCHOR_MODEL_RUN_REQUIRED`) |
+| GET | `/api/matters/:id/anchors/:anchorId` | `graph.read` — one anchor and its verification records |
+| POST | `/api/matters/:id/anchors/:anchorId/verify` | `graph.read` — record a verification (`match` / `mismatch` / `source_absent`) |
+| POST | `/api/matters/:id/citations` | `graph.manage` — record a citation (`CITATION_ANCHOR_REQUIRED`, `CITATION_ASSERTED_WITH_ANCHORS`, `CITATION_BASIS_REQUIRED`) |
+| POST | `/api/matters/:id/source-supersessions` | `graph.manage` — record a source replacement; anchors on the replaced version derive as stale |
+
 ## Auth
 
 | Method | Path | Access |
