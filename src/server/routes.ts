@@ -54,6 +54,8 @@ import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
+import { computeLearningReport, assertCohortFloor, LearningSignalsError, SERIES_MINIMUM_COHORT, type CohortFloor } from "./learning/learning-signals.js";
+import { generateLearningReportSnapshot, getLearningReportSnapshot, listLearningReportSnapshots } from "./learning/learning-reports.js";
 
 import { PRODUCT_VERSION } from "./product-version.js";
 
@@ -562,6 +564,101 @@ export function buildRouter(): Router {
     path: "/api/rfcs",
     access: "session",
     handler: () => ({ body: { registry: RFC_REGISTRY } }),
+  });
+
+  // ------------------------------------------------- learning signals
+  // Privacy-Preserving Learning Signals (RFC-046): aggregate patterns over
+  // matters and processes, computed under a minimum-cohort rule. Reports
+  // name no person and no matter; a group below the cohort floor is
+  // reported as suppressed, never partially shown. The report recommends
+  // actions to process owners and changes nothing itself.
+  const learningPeriod = (rawStart: string | null, rawEnd: string | null, now: string): { periodStart: string; periodEnd: string } => {
+    const periodStart = rawStart ? new Date(rawStart).toISOString() : "1970-01-01T00:00:00.000Z";
+    const periodEnd = rawEnd ? new Date(rawEnd).toISOString() : now;
+    if (Number.isNaN(Date.parse(periodStart)) || Number.isNaN(Date.parse(periodEnd)) || periodStart >= periodEnd) {
+      throw badRequest("INVALID_PERIOD", "periodStart must be before periodEnd, both ISO-8601 dates.");
+    }
+    return { periodStart, periodEnd };
+  };
+  const learningTenant = async (ctx: Ctx, requested: string | null): Promise<string> => {
+    const memberships = await ctx.app.store.all<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ? ORDER BY tenant_id", ctx.user.id);
+    const tenantIds = memberships.length > 0 ? memberships.map((m) => m.tenant_id) : ["default"];
+    if (requested) {
+      if (!tenantIds.includes(requested)) throw forbidden("You do not belong to that institution; its learning reports are not yours to read.");
+      return requested;
+    }
+    return tenantIds[0]!;
+  };
+  const learningFloor = (raw: { minMatters: number; minContributors: number } | undefined): CohortFloor => {
+    const floor = raw ?? { ...SERIES_MINIMUM_COHORT };
+    try {
+      assertCohortFloor(floor);
+    } catch (error) {
+      if (error instanceof LearningSignalsError) throw badRequest(error.code, error.message);
+      throw error;
+    }
+    return floor;
+  };
+  r.add({
+    method: "GET",
+    path: "/api/learning/report",
+    access: "learning.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await learningTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const { periodStart, periodEnd } = learningPeriod(ctx.url.searchParams.get("periodStart"), ctx.url.searchParams.get("periodEnd"), nowIso(ctx.app));
+      const report = await computeLearningReport(ctx.app.store, { tenantId, periodStart, periodEnd, cohortFloor: { ...SERIES_MINIMUM_COHORT }, generatedAt: nowIso(ctx.app) });
+      return { body: { report } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/learning/reports",
+    access: "learning.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await learningTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      return { body: { reports: await listLearningReportSnapshots(ctx.app.store, tenantId) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/learning/reports",
+    access: "learning.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            periodStart: v.isoDate(),
+            periodEnd: v.isoDate(),
+            cohortFloor: v.object({ minMatters: v.int({ min: 0, max: 10000 }), minContributors: v.int({ min: 0, max: 10000 }) }),
+          },
+          ["tenantId", "periodStart", "periodEnd", "cohortFloor"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await learningTenant(ctx, body.tenantId ?? null);
+      const { periodStart, periodEnd } = learningPeriod(body.periodStart ?? null, body.periodEnd ?? null, nowIso(ctx.app));
+      const { report, created } = await generateLearningReportSnapshot(ctx.app.store, {
+        tenantId,
+        periodStart,
+        periodEnd,
+        cohortFloor: learningFloor(body.cohortFloor),
+        actorUserId: ctx.user.id,
+        nowIso: nowIso(ctx.app),
+      });
+      return { status: created ? 201 : 200, body: { report, created } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/learning/reports/:reportId",
+    access: "learning.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await learningTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const report = await getLearningReportSnapshot(ctx.app.store, tenantId, String(ctx.params["reportId"]));
+      if (!report) throw notFound("Learning report");
+      return { body: { report } };
+    },
   });
 
   // ---------------------------------------------------------------- matters
