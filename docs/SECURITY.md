@@ -1,5 +1,10 @@
 # Security — Aletheia ProofOS Commons v22
 
+> **Precedence note (2026-12-02):** The repository-root `SECURITY.md` is
+> the authoritative reporting route for this project. This file is the
+> detailed supporting policy. If the two disagree, the root
+> `SECURITY.md` governs.
+
 ## Status
 
 This is a **development build, NOT production-ready (NO-GO)**. Do not
