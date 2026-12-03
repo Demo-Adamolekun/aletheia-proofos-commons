@@ -85,7 +85,9 @@ test("a provider returning wrong digests fails verification (seam moves executio
     subtle: {
       digest: async (_alg: unknown, data: ArrayBuffer) => {
         const real = new Uint8Array(await platform.digest("SHA-256", data));
-        real[0] ^= 0xff;
+        const first = real[0];
+        if (first === undefined) throw new Error("SHA-256 digest must not be empty");
+        real[0] = first ^ 0xff;
         return real.buffer;
       },
       importKey: (...args: unknown[]) =>

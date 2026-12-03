@@ -169,9 +169,13 @@ export async function sha256Hex(data) {
 
 /** @returns {SubtleCrypto} */
 export function webCryptoSubtle() {
-  const subtle = getSubtle();
-  if (!subtle) throw new Error("CMS_WEBCRYPTO_UNAVAILABLE: WebCrypto is not available in this environment");
-  return subtle;
+  try {
+    return getSubtle();
+  } catch {
+    // getSubtle() throws when no SubtleCrypto exists anywhere; translate
+    // that into this module's coded error, unchanged from before the seam.
+    throw new Error("CMS_WEBCRYPTO_UNAVAILABLE: WebCrypto is not available in this environment");
+  }
 }
 
 /**

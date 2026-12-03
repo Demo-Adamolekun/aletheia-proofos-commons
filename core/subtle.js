@@ -51,14 +51,21 @@ export function setSubtleProvider(provider) {
 /**
  * The SubtleCrypto implementation the core should use right now: the
  * injected provider's subtle when one is set, otherwise the platform's
- * globalThis.crypto.subtle. May return undefined when neither exists;
- * callers decide how to fail (cms.js throws its coded
- * CMS_WEBCRYPTO_UNAVAILABLE error; verify-core.js's direct uses throw
- * the same TypeError they threw before this seam existed).
+ * globalThis.crypto.subtle. Throws when neither exists: a verifier with
+ * no cryptography available must fail closed with an explicit error,
+ * never proceed. (cms.js catches this throw and rethrows its own coded
+ * CMS_WEBCRYPTO_UNAVAILABLE error, preserving its existing contract.)
  *
- * @returns {SubtleCrypto | undefined}
+ * @returns {SubtleCrypto}
  */
 export function getSubtle() {
   if (injectedProvider !== null) return injectedProvider.subtle;
-  return globalThis.crypto?.subtle;
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle === undefined) {
+    throw new Error(
+      "WEBCRYPTO_UNAVAILABLE: no SubtleCrypto implementation is available " +
+        "(no provider injected via setSubtleProvider, and globalThis.crypto.subtle is missing)",
+    );
+  }
+  return subtle;
 }
