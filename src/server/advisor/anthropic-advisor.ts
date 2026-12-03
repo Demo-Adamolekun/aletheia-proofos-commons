@@ -24,7 +24,13 @@ const SYSTEM_PROMPT = [
   '  "proposedActionType": one of "send_client_notice", "release_records_to_third_party", "submit_agency_filing", or null,',
   '  "proposedRecipientKind": one of "client", "third_party", "agency", or null,',
   '  "draftContent": string with a draft document for that action, or null,',
-  '  "risks": array of short strings (at most 10).',
+  '  "risks": array of short strings (at most 10),',
+  '  "trace": array of the reasoning steps you present, in order. Each step is an object with exactly these keys:',
+  '    "kind": one of "considered_source", "weighed_options", "identified_risk", "noted_uncertainty", "drafted", "concluded",',
+  '    "statement": short string saying what the step did or found,',
+  '    "sourceRefs": array of short strings naming the records the step relied on (for the matter itself, "matter:<its reference>"),',
+  '    "uncertainty": string saying what is not known and what would change the step\'s conclusion, or null.',
+  "  Present the steps you actually worked through. State uncertainty explicitly in at least one step: what you do not know, and what would change your conclusion. The trace is the reasoning you present; it is recorded and hash-bound to the recommendation, and reviewers judge it as presented reasoning.",
   "Do not include Social Security numbers, account numbers, or dates of birth in draftContent.",
 ].join("\n");
 
@@ -73,7 +79,10 @@ export class AnthropicAdvisor implements Advisor {
         },
         body: JSON.stringify({
           model: this.options.model,
-          max_tokens: 2000,
+          // 4000 (raised from 2000 with RFC-064): the response now also
+          // carries the presented reasoning trace; a truncated JSON body
+          // would fail the whole recommendation.
+          max_tokens: 4000,
           system: SYSTEM_PROMPT,
           messages: [{ role: "user", content: userMessage }],
         }),
