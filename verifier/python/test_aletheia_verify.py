@@ -444,5 +444,114 @@ class SourceManifestCitationTests(unittest.TestCase):
         self.assertFalse(any(c["severity"] == "error" for c in corr), corr)
 
 
+class FlagshipBoundRevocationTests(unittest.TestCase):
+    """Plan-to-10 task 17a (v23): the flagship sample re-exported with a bound
+    revocation list (tests/fixtures/flagship/). The original fixture
+    (tests/fixtures/tsa/v2-package-cms.json) is a v21-era export whose list is
+    unbound; the re-export commits the list's digest into its signed manifest
+    (revocationListHash, audit D1). Mirrors tests/unit/flagship-reexport.test.ts.
+    """
+
+    TSA_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
+    FLAGSHIP_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "flagship")
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        with open(os.path.join(cls.TSA_FIXTURES, "manifest.json")) as f:
+            cls.pin = json.load(f)["fingerprints"]["rootCa"]
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-package.json")) as f:
+            cls.pkg = json.load(f)
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-trusted-keys.json")) as f:
+            cls.trusted = json.load(f)
+
+    def test_reexport_verifies_and_revocation_is_a_verified_claim(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.pkg), trusted_keys=copy.deepcopy(self.trusted),
+                                   tsa_root_fingerprint=self.pin)
+        self.assertTrue(report["valid"], [c for c in report["checks"] if c["severity"] == "error"])
+        self.assertIn("revocation", report["verifiedClaims"])
+        self.assertEqual(report["warningClaims"], ["synthetic"])
+
+    def test_altered_embedded_list_is_rejected_with_binding_error(self):
+        import copy
+        bad = copy.deepcopy(self.pkg)
+        bad["revocationList"] = dict(bad["revocationList"], entries=[
+            {"keyId": "ed25519:00000000000000000000000000000000",
+             "revokedAt": "2026-11-21T12:00:00.000Z", "reason": "altered after export"}])
+        report = av.verify_package(bad, trusted_keys=copy.deepcopy(self.trusted),
+                                   tsa_root_fingerprint=self.pin)
+        self.assertFalse(report["valid"], "an altered revocation list must be rejected")
+        self.assertTrue(any(c["severity"] == "error" and c["id"] == "revocation.binding"
+                            for c in report["checks"]), "the binding error must be reported")
+
+
+class FailClosedTests(unittest.TestCase):
+    """Plan-to-10 task 17b (v23): fail-closed mode. Every warning the default
+    mode tolerates (unbound/missing revocation list, unpinned timestamp
+    authority, missing transparency entry or system chain, embedded-key
+    trust) becomes an error; the synthetic-data notice stays a warning.
+    Mirrors tests/unit/verify-fail-closed.test.ts.
+    """
+
+    TSA_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
+    FLAGSHIP_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "flagship")
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        with open(os.path.join(cls.TSA_FIXTURES, "manifest.json")) as f:
+            cls.pin = json.load(f)["fingerprints"]["rootCa"]
+        with open(os.path.join(cls.TSA_FIXTURES, "v2-package-cms.json")) as f:
+            cls.original = json.load(f)
+        with open(os.path.join(cls.TSA_FIXTURES, "v2-package-cms-trusted-keys.json")) as f:
+            cls.original_keys = json.load(f)
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-package.json")) as f:
+            cls.reexport = json.load(f)
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-trusted-keys.json")) as f:
+            cls.reexport_keys = json.load(f)
+
+    def test_default_mode_unchanged_for_legacy_flagship(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.original), trusted_keys=copy.deepcopy(self.original_keys))
+        self.assertTrue(report["valid"])
+        self.assertFalse(report["failClosed"])
+        self.assertEqual(report["warningClaims"], ["revocation", "synthetic", "source-manifest", "timestamp"])
+        self.assertEqual(report["unverifiedClaims"], [])
+
+    def test_fail_closed_legacy_flagship_fails_on_revocation_source_manifest_and_timestamp(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.original), trusted_keys=copy.deepcopy(self.original_keys),
+                                   fail_closed=True)
+        self.assertFalse(report["valid"])
+        self.assertTrue(report["failClosed"])
+        self.assertEqual(report["unverifiedClaims"], ["revocation", "source-manifest", "timestamp"])
+        self.assertEqual(report["warningClaims"], ["synthetic"],
+                         "the synthetic-data notice stays a warning in fail-closed mode")
+
+    def test_fail_closed_bound_reexport_passes_under_the_pin(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.reexport), trusted_keys=copy.deepcopy(self.reexport_keys),
+                                   tsa_root_fingerprint=self.pin, fail_closed=True)
+        self.assertTrue(report["valid"], [c for c in report["checks"] if c["severity"] == "error"])
+        unpinned = av.verify_package(copy.deepcopy(self.reexport), trusted_keys=copy.deepcopy(self.reexport_keys),
+                                     fail_closed=True)
+        self.assertFalse(unpinned["valid"])
+        self.assertEqual(unpinned["unverifiedClaims"], ["timestamp"])
+
+    def test_cli_exit_status_reflects_the_mode(self):
+        import contextlib, io
+        original_path = os.path.join(self.TSA_FIXTURES, "v2-package-cms.json")
+        original_keys_path = os.path.join(self.TSA_FIXTURES, "v2-package-cms-trusted-keys.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(av.main([original_path, "--trusted-keys", original_keys_path, "--json"]), 0)
+            self.assertEqual(av.main([original_path, "--trusted-keys", original_keys_path, "--json", "--fail-closed"]), 1)
+        reexport_path = os.path.join(self.FLAGSHIP_FIXTURES, "flagship-package.json")
+        reexport_keys_path = os.path.join(self.FLAGSHIP_FIXTURES, "flagship-trusted-keys.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(av.main([reexport_path, "--trusted-keys", reexport_keys_path, "--json",
+                                      "--fail-closed", "--tsa-root-fingerprint", self.pin]), 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

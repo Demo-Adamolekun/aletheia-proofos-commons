@@ -19,6 +19,7 @@ import { verifyCmsTimestampToken } from "./cms.js";
 import { SOURCE_MANIFEST_HASH_PATTERN, computeSourceManifestHash, sourceManifestProblems } from "./source-manifest.js";
 import { decide } from "./gate-decision.js";
 import { scanForEvidence } from "./redaction-scan.js";
+import { getSubtle } from "./subtle.js";
 
 export const PACKAGE_FORMAT = "aletheia.evidence-package/v1";
 export const PACKAGE_FORMAT_V2 = "aletheia.evidence-package/v2";
@@ -279,7 +280,7 @@ export function base64urlDecode(s) {
 /** @param {string | Uint8Array<ArrayBuffer>} data */
 export async function sha256Hex(data) {
   const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
-  return toHex(await globalThis.crypto.subtle.digest("SHA-256", bytes));
+  return toHex(await getSubtle().digest("SHA-256", bytes));
 }
 
 /** @param {unknown} value */
@@ -294,8 +295,9 @@ async function ed25519Verify(publicKeyB64u, signatureB64u, message) {
   const raw = base64urlDecode(publicKeyB64u);
   const sig = base64urlDecode(signatureB64u);
   if (raw.length !== 32 || sig.length !== 64) return false;
-  const key = await globalThis.crypto.subtle.importKey("raw", raw, { name: "Ed25519" }, false, ["verify"]);
-  return globalThis.crypto.subtle.verify({ name: "Ed25519" }, key, sig, message);
+  const subtle = getSubtle();
+  const key = await subtle.importKey("raw", raw, { name: "Ed25519" }, false, ["verify"]);
+  return subtle.verify({ name: "Ed25519" }, key, sig, message);
 }
 
 // ------------------------------------------------------------------------------------- report
@@ -433,7 +435,7 @@ async function eventHash(e) {
 /**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, sourceManifest?: any, failClosed?: boolean}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -442,6 +444,26 @@ export async function verifyPackage(pkg, options = {}) {
     await run(pkg, options, r, summary);
   } catch (e) {
     r.error("verifier.exception", `verification could not complete: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // Fail-closed mode (v23, Plan-to-10 task 17): every warning is a trust
+  // gap the default mode tolerates for legacy packages — an unbound or
+  // missing revocation list, an unpinned or self-asserted timestamp
+  // authority, a missing transparency-log entry or system chain, trust
+  // taken from the package itself. In fail-closed mode each such warning
+  // is re-issued as an error, so the verdict is INVALID and the claim is
+  // unverified. The run itself is identical: no check is added, removed
+  // or loosened — only the severity of warnings changes. The single
+  // exception is the "synthetic" notice: it classifies the package's
+  // contents (demonstration data), it is not a verification gap, and it
+  // stays a warning in both modes (the summary still reports
+  // isSyntheticData). The Python verifier implements the identical rule.
+  if (options.failClosed) {
+    for (const c of r.checks) {
+      if (c.severity === "warning" && c.id !== "synthetic") {
+        c.severity = "error";
+        c.ok = false;
+      }
+    }
   }
   const errors = r.errors;
   // Invariant F (v22): the report says exactly which claims were verified
@@ -452,6 +474,7 @@ export async function verifyPackage(pkg, options = {}) {
   const claimIds = (/** @type {(c: any) => boolean} */ predicate) => [...new Set(r.checks.filter(predicate).map((c) => c.id))];
   return {
     valid: errors.length === 0,
+    failClosed: !!options.failClosed,
     trust: /** @type {any} */ (summary).trust ?? "none",
     summary,
     checks: r.checks,
