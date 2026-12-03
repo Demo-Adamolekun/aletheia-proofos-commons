@@ -6,6 +6,33 @@ A small organisation approves a consequential action — releasing a document, g
 
 It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
+## In 30 seconds
+
+Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that anyone can check later, offline, without trusting the system that made the decision. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
+
+**Check a package yourself — three commands.** From a checkout of this repository; no server, database, or network needed:
+
+```sh
+# 1. A valid signed package verifies under the JavaScript verifier:
+node verifier/aletheia-verify.mjs tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true
+
+# 2. The independent Python verifier agrees, claim for claim:
+python3 -I verifier/python/aletheia_verify.py tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true; identical claims
+
+# 3. Tamper with one recorded decision, and both verifiers reject the copy:
+python3 examples/licensing-decision/tamper-evidence.py \
+  tests/fixtures/tsa/v2-package-cms.json /tmp/v2-package-cms-tampered.json
+node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 1; valid=false
+```
+
+**What is and is not proven.** Proven: the checks in the Validation results section below, each tied to a recorded run. Not proven: this is a development-stage build, exercised on synthetic data only; it is not production-ready, and the independent penetration test, screen-reader accessibility audit, and cryptography review are still pending.
+
 ## Santa Barbara Legal Clinic — official website
 
 **Official website: [santa-barbara-legal-clinic.replit.app](https://santa-barbara-legal-clinic.replit.app/)**
@@ -96,15 +123,15 @@ Everything in this section is in the running software on the main branch today �
 
 **A deterministic release gate.** The decision to release is made by a fixed rule — not by a person clicking "approve", and not by an AI model. The gate checks, in a fixed order, that the required number of *different* approvers approved the exact version, that nobody approved their own work, that approvers completed multi-factor authentication (MFA), that consent is valid, and that the redaction check passed. The same inputs always produce the same decision, and every check leaves its own signed evaluation. An approval of a different version — or a valid approval resting on invalid consent — fails.
 
-**Key Service signing for production releases.** In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface — the standard interface to hardware security modules and protected key stores — not by a key file sitting next to the application. The application's own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed.
+**Key Service signing for production releases.** In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface — the standard interface to hardware security modules and protected key stores — not by a key file sitting next to the application. The application's own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed. One limit, stated plainly: today the Key Service runs on SoftHSM, a software implementation of a hardware token, as a test backend. No physical hardware security module and no cloud key service is connected, and every key in use is a test key — the interface is the production shape; the backing store is not yet production hardware.
 
-**A transparency log with signed checkpoints and independent witnesses.** Every event in a matter is appended to a hash-chained log, and the log's state is published as signed checkpoints (C2SP, an open specification for transparency-log checkpoints) that independent witnesses can co-sign. An operator who quietly rewrote history would have to forge not just the log, but every checkpoint others already hold.
+**A transparency log with signed checkpoints — witness co-signing not yet in effect.** Every event in a matter is appended to a hash-chained log, and the log's state is published as signed checkpoints (signed tree heads), so anyone holding an earlier checkpoint can detect a quietly rewritten history. No independent witness co-signs those checkpoints yet — no outside witness exists — and the log itself is a development-scale store: a single file on the server, not a production log service. Witness co-signing is the designed next step, not a running feature.
 
 **Replay: the record can be re-derived, not just re-read.** The system can replay a matter's event chain from the beginning and check that it arrives at exactly the final record on file. A chain that has been altered anywhere fails replay. Verification is therefore not "the record looks plausible" but "the record is the only outcome this history produces".
 
 **Evidence packages that prove inclusion without exposing content.** When evidence is exported, the package carries a Merkle tree — a hash structure that can prove a single item belongs to a set without revealing the rest of the set — over its contents, so any single record can be proven to be inside the signed package with a short inclusion proof. Material that was redacted is represented by a salted commitment: a hash that commits to the content without revealing it. A checker can confirm the redacted item existed and was accounted for, without seeing it.
 
-**Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it.
+**Trusted timestamps and evidence renewal.** Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it. One limit, stated plainly: the timestamps exercised today are issued by a local test timestamp authority using test-only keys — no production timestamp authority has ever issued a token for this system. A token from a real authority is trusted only when the operator has pinned its root certificate in advance; an unpinned production token is reported as unsupported, so verification fails closed instead of trusting whatever a package carries.
 
 **Two independent verifiers, and a public surface that shows only what it should.** A package can be checked offline by two verifiers written independently — one in JavaScript, one in Python — which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.
 
@@ -221,7 +248,7 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 - **No independent human gates yet.** No independent penetration test, no human screen-reader audit, no separate human auth/crypto review. The review packs are ready in [`docs/human-gates/`](docs/human-gates/) and all three gates are pending.
 - **The client coverage percentage is a local measurement.** The ≥80% branch gate passed in CI (runs #52 and #54), but the exact CI percentage was not read from the logs; 86.9% branch (1,191/1,371) is the locally measured figure.
 - **Playwright end-to-end tests have never run** (no browsers in the validation environment); the licensing demo page and its end-to-end test are written but unexecuted.
-- **No pilot partners yet.** Nobody is using this in production or in a live pilot. Any pilot would run on synthetic data only.
+- **No pilot partners yet, and no production use.** Nobody is using this in production. Pilot 001 is established (charter dated 1 December 2026) with Santa Barbara Legal Clinic itself as the participant — the Clinic evaluating its own software, not an independent pilot partner — and no pilot sessions have run yet. Any pilot would run on synthetic data only.
 - **A hosted live demo exists, with strict limits.** The application is hosted on Replit as a Reserved VM at <https://aletheia-proofos-commons.replit.app>, using synthetic data only. It remains a development build and is not production-ready. The project website is a separate static site, and the local-checkout route above remains available.
 - **Trust boundaries are explicit.** A verifier cannot prove recorded statements are factually true, or that every consequential event was captured. A compromised server operator, a dishonest administrator, or anyone with database write access is explicitly **not defended** against — see [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 - **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).

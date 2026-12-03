@@ -432,7 +432,7 @@ async function eventHash(e) {
 /**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, failClosed?: boolean}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -441,6 +441,26 @@ export async function verifyPackage(pkg, options = {}) {
     await run(pkg, options, r, summary);
   } catch (e) {
     r.error("verifier.exception", `verification could not complete: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  // Fail-closed mode (v23, Plan-to-10 task 17): every warning is a trust
+  // gap the default mode tolerates for legacy packages — an unbound or
+  // missing revocation list, an unpinned or self-asserted timestamp
+  // authority, a missing transparency-log entry or system chain, trust
+  // taken from the package itself. In fail-closed mode each such warning
+  // is re-issued as an error, so the verdict is INVALID and the claim is
+  // unverified. The run itself is identical: no check is added, removed
+  // or loosened — only the severity of warnings changes. The single
+  // exception is the "synthetic" notice: it classifies the package's
+  // contents (demonstration data), it is not a verification gap, and it
+  // stays a warning in both modes (the summary still reports
+  // isSyntheticData). The Python verifier implements the identical rule.
+  if (options.failClosed) {
+    for (const c of r.checks) {
+      if (c.severity === "warning" && c.id !== "synthetic") {
+        c.severity = "error";
+        c.ok = false;
+      }
+    }
   }
   const errors = r.errors;
   // Invariant F (v22): the report says exactly which claims were verified
@@ -451,6 +471,7 @@ export async function verifyPackage(pkg, options = {}) {
   const claimIds = (/** @type {(c: any) => boolean} */ predicate) => [...new Set(r.checks.filter(predicate).map((c) => c.id))];
   return {
     valid: errors.length === 0,
+    failClosed: !!options.failClosed,
     trust: /** @type {any} */ (summary).trust ?? "none",
     summary,
     checks: r.checks,

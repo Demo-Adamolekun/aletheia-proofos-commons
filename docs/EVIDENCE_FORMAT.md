@@ -180,7 +180,17 @@ A package is **valid** only if every step passes. Both reference verifiers repor
     and receipt it lists is present with the listed envelope hash.
 
 Warnings, which do not make a package invalid: synthetic demonstration data; embedded (untrusted) keys;
-fingerprint mode (revocation status unchecked).
+fingerprint mode (revocation status unchecked). The v2 checks add more: an unbound or missing revocation
+list (§11.3), an unpinned or self-asserted timestamp authority (§11.2), a missing transparency log entry
+(§11.1) or system chain (§11.4).
+
+**Fail-closed mode** (`--fail-closed`, added in v23): every warning above except the synthetic-data
+notice is reported as an error instead — the package is invalid and the warned claim is unverified.
+The verification itself is unchanged: no step is added, removed or loosened; only the severity of
+warnings changes. The synthetic-data notice stays a warning in both modes because it classifies the
+package's contents rather than reporting a verification gap (the report's summary still carries
+`isSyntheticData`). Both reference verifiers implement the identical rule and agree on the resulting
+claim lists; the report records the mode in its `failClosed` field.
 
 ## 7. The decision function
 
