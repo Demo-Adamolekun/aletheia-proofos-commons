@@ -30,7 +30,8 @@ const TAGGED = join("core", "canonical.js");
 const TAGGED_FILES = [
   "core/canonical.js", "core/cms.js", "core/gate-decision.js", "core/merkle-log.js",
   "core/policy.js", "core/redaction-scan.js", "core/subtle.js", "core/verify-core.js",
-  "scripts/license-lint.mjs", "scripts/pkcs11-sign-helper.py", "verifier/python/aletheia_verify.py",
+  "scripts/license-lint.mjs", "scripts/pkcs11-sign-helper.py", "src/server/domain/constitution.ts",
+  "verifier/python/aletheia_verify.py",
   "verifier/python/merkle_log.py", "verifier/python/test_merkle_log.py",
 ];
 

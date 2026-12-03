@@ -49,6 +49,7 @@ const TAGGED_FILES = [
   "core/subtle.js",
   "core/verify-core.js",
   "scripts/license-lint.mjs",
+  "src/server/domain/constitution.ts",
   "scripts/pkcs11-sign-helper.py",
   "verifier/python/aletheia_verify.py",
   "verifier/python/merkle_log.py",
