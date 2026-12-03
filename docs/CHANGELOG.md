@@ -116,7 +116,7 @@ agent's to record.
 ## Unreleased — v23 Phase 2 (2026-12-01)
 
 - **F6 — continuous outside anchoring.** Transparency log moved into
-  Postgres (migration 017, append-only triggers); every signed record's
+  Postgres (migration 020, append-only triggers); every signed record's
   hash appended in the same transaction that writes it; C2SP
   signed-note checkpoints (tlog-checkpoint / tlog-cosignature v1.1.0)
   signed by the checkpoint-purpose key every 5 minutes by default,

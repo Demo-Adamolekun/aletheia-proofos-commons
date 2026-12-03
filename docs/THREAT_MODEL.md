@@ -72,7 +72,7 @@ demo-only, not an HSM.
 
 **v23 Phase 2 addendum (2026-12-01, F6):** every signed record's hash is
 appended to an append-only Postgres transparency log in the same
-transaction that writes it (migration 017); C2SP checkpoints are signed
+transaction that writes it (migration 020); C2SP checkpoints are signed
 every 5 minutes by default even when nothing changed (heartbeat), are
 timestamped by two RFC 3161 TSAs in production (fail-closed), and are
 published from CI to a separate public checkpoint repository
