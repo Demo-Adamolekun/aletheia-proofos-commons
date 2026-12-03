@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verify it yourself — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="Step-by-step checks for Aletheia ProofOS Commons v22: the independent-verifier tamper demo, the test suite, coverage, mutation, Trivy, and ZAP. Every claim points at executed evidence or a command you can run.">
+<meta name="description" content="Step-by-step checks for Aletheia ProofOS Commons v22: the independent-verifier tamper demo, the test suite, coverage, mutation, Trivy and ZAP. Every claim points to recorded evidence or a command you can run.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
-    An early development version: pilot use with made-up example data only.
-    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
   </div>
 </div>
 
 <header class="site-head">
   <div class="wrap">
     <h1>Verify it yourself</h1>
-    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; <a href="index.html">&larr; Back to the landing page</a></p>
-    <p class="lede">Nothing on the landing page asks for trust. Every claim points at executed evidence or a command you can run. Work from a fresh clone of <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">Demo-Adamolekun/aletheia-proofos-commons</a>. If any step below disagrees with what is written here, the step wins.</p>
+    <p class="version">Aletheia ProofOS Commons v22.0.0 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">Nothing on the home page asks for trust. Every claim points to recorded evidence or a command you can run. Work from a fresh clone of <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">Demo-Adamolekun/aletheia-proofos-commons</a>. If a step below disagrees with what this page says, the step wins.</p>
     <nav class="main-nav" aria-label="Main">
-      <a href="index.html">Landing page</a>
+      <a href="index.html">Home</a>
       <a href="index.html#evidence">Evidence</a>
       <a href="index.html#limits">Limits</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path</a>
@@ -37,12 +37,12 @@
 
   <section>
     <h2>The checks, in order</h2>
-    <p>Read the verdict first: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> is the readiness gate. Expected verdict: <strong>NOT production-ready — not approved for real use</strong>. Open Tier A items are A4 (client coverage 86.9% branch, CI-gate-verified at &ge;80% in run #52) and A6 (<code>docker compose up</code> never run; the Trivy gate passed in CI runs #31, #37, and #52). The 20-repeat run (A11) closed 28 November 2026 and the ZAP baseline (A18) closed 27 November 2026. The three human gates (pen test, screen-reader audit, crypto review) are pending. GitHub CI has gone fully green three times (runs #31 and #37, 10/10, and #52, 11/11).</p>
+    <p>Start with the verdict. <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> is the readiness gate, and its verdict is <strong>not production ready: not approved for real use</strong>. The only open Tier A item is A6: <code>docker compose up</code> has not run on a normal host, although the Trivy gate has passed in CI. Client coverage (A4) is now CI-verified above 80% branch, the 20-repeat run (A11) closed on November 28, 2026, and the ZAP baseline (A18) closed on November 27, 2026. The three outside reviews (penetration test, screen-reader audit, cryptography review) are pending. GitHub CI has been fully green 33 times on the main branch, most recently run #252 (December 2, 2026).</p>
 
     <ol class="steps">
       <li>
-        <h3>The tamper demo — no server, no database (5 minutes)</h3>
-        <p>The single most informative check. A valid evidence package verifies under two independent verifiers; a tampered one fails under both. Full procedure: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION_DEMO.md">docs/VERIFICATION_DEMO.md</a>.</p>
+        <h3>The tamper demo: no server, no database (5 minutes)</h3>
+        <p>The most informative single check. A valid evidence package verifies under two independent verifiers, and a tampered one fails under both. Full procedure: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION_DEMO.md">docs/VERIFICATION_DEMO.md</a>.</p>
 <pre><code>node verifier/aletheia-verify.mjs tests/fixtures/tsa/v2-package-cms.json \
   --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
 # expected: exit 0; valid=true; trust=trusted-keys-file
@@ -66,44 +66,44 @@ python3 -I verifier/python/aletheia_verify.py /tmp/v2-package-cms-tampered.json 
       </li>
 
       <li>
-        <h3>Run the test suite on Postgres</h3>
-        <p>Prerequisites: Node.js &ge; 22.13.0, PostgreSQL 16, Python 3.11+ for the independent verifier.</p>
+        <h3>Run the test suite on PostgreSQL</h3>
+        <p>Prerequisites: Node.js &ge; 22.13.0, PostgreSQL 16, and Python 3.11 or later for the independent verifier.</p>
 <pre><code>cp .env.example .env        # then set the Postgres URLs and secrets
 npm ci --no-audit --no-fund
 npm run build               # strict type-check + React bundle + offline verifiers
 npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposable DB</code></pre>
-        <p>Expected: <strong>574 tests, 573 pass, 0 fail, 1 skipped, exit 0</strong>. The 1 skip is the Postgres-roles test (needs <code>ALETHEIA_TEST_POSTGRES_APP_URL</code>); run it separately after <code>migrations/pg/roles.sql</code> pass 2 &mdash; expected <strong>3/3 pass</strong>. <code>npm run validate</code> was not run as a single command; the validator ran its components individually, and that is what <code>BUILD_VALIDATION.json</code> records.</p>
+        <p>Expect <strong>0 failures</strong>. The last recorded full validation (December 2, 2026, <code>npm run validate</code>) ran <strong>610 tests: 468 passed, 0 failed, 142 skipped</strong>; the skipped tests are PostgreSQL-gated and did not run in that environment. Later commits may add tests. The PostgreSQL roles test needs <code>ALETHEIA_TEST_POSTGRES_APP_URL</code>; run it separately after the second pass of <code>migrations/pg/roles.sql</code>; expect 3 of 3 to pass.</p>
       </li>
 
       <li>
         <h3>Check the recorded results</h3>
-        <p>In <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, the executed command log records:</p>
+        <p>The command log in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> records:</p>
         <ul>
-          <li>Server coverage: Node built-in <strong>95.15% line / 85.11% branch</strong>; c8 95.4% / 83.6%. Both pass the 90% / 80% targets.</li>
-          <li>Mutation: <strong>55/55 killed</strong>, 0 survived, 0 not applied (~29.5 min run).</li>
-          <li>Security tests: <strong>188/188 pass</strong> across 24 suites.</li>
-          <li>20-repeat run: <strong>20 clean data points</strong>, 573 pass / 0 fail each.</li>
-          <li>Conformance: <strong>100/100</strong> vectors verified by both the JavaScript and Python verifiers (v19 corpus, carried forward).</li>
+          <li>Server coverage: Node built-in <strong>95.15% line / 85.11% branch</strong>; c8 95.4% / 83.6%. Both meet the 90% / 80% targets.</li>
+          <li>Mutation: <strong>55 of 55 killed</strong>, 0 survived, 0 not applied (a run of about 29.5 minutes).</li>
+          <li>Security tests: <strong>188 of 188 pass</strong> across 24 suites.</li>
+          <li>20-repeat run: <strong>20 clean runs</strong>, 573 pass / 0 fail each, on the 573-test baseline.</li>
+          <li>Conformance: <strong>all 100</strong> vectors verified by both the JavaScript and Python verifiers (version 19 corpus, carried forward).</li>
         </ul>
-        <p class="fineprint">The validation run logs and the full <code>evidence/v21/</code> and <code>evidence/v22/</code> archives are held back from the public repository for size; the executed results are recorded in <code>BUILD_VALIDATION.json</code> and the underlying logs are retained by the maintainer.</p>
+        <p class="fineprint">The validation run logs and the full <code>evidence/v21/</code> and <code>evidence/v22/</code> archives are held back from the public repository because of their size. The results are recorded in <code>BUILD_VALIDATION.json</code>, and the maintainer keeps the underlying logs.</p>
       </li>
 
       <li>
         <h3>Re-run Trivy and compare with the exceptions document</h3>
-        <p>Recorded state: the Trivy image-scan gate <strong>PASSED in GitHub CI runs #31, #37, and #52</strong> (0 fixable CRITICAL/HIGH in the freshly built image; the libzstd1 pin cleared CVE-2026-124851, the single fixable finding in run #29's scan). The <strong>49 CRITICAL/HIGH (1 CRITICAL + 48 HIGH)</strong> figure was the 27 November 2026 local scan of the pre-pin image (Trivy 0.76.2), app layer adds zero findings &mdash; see <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/TRIVY_EXCEPTIONS.md">docs/TRIVY_EXCEPTIONS.md</a>, one row per finding with the exposure assessment and close condition. No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed. Report the count you actually measure.</p>
+        <p>Recorded state: the Trivy image-scan gate <strong>has passed in GitHub CI</strong>, first in run #31: no fixable critical or high findings in the freshly built image. Pinning libzstd1 cleared CVE-2026-124851, the only fixable finding in run #29&rsquo;s scan. The figure of <strong>49 critical or high findings (1 critical, 48 high)</strong> comes from the November 27, 2026, local scan of the pre-pin image (Trivy 0.76.2); the application layer added no findings. <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/TRIVY_EXCEPTIONS.md">docs/TRIVY_EXCEPTIONS.md</a> has one row per finding, with its exposure assessment and closing condition. No full scan table was read from the CI logs, so unfixed findings, if any, are unconfirmed. Report the count you measure.</p>
       </li>
 
       <li>
-        <h3>Check the ZAP result — or re-run it</h3>
-        <p>Recorded result (27 November 2026, against the running Podman-built v22 image): <strong>FAIL-NEW 0, WARN-NEW 1, PASS 61, 6 URLs crawled</strong>. The single warning is rule 10109 &ldquo;Modern Web Application&rdquo; (informational) &mdash; an SPA-coverage note, not a vulnerability. Caveat: unauthenticated baseline only; React SPA routes and authenticated flows were not crawled.</p>
+        <h3>Check the ZAP result, or re-run it</h3>
+        <p>Recorded result (November 27, 2026, against the running Podman-built v22 image): <strong>0 new failures, 1 new warning, 61 passes, 6 URLs crawled</strong>. The warning is rule 10109, &ldquo;Modern Web Application&rdquo;: an informational note about single-page-app coverage, not a vulnerability. Caveat: this is an unauthenticated baseline only; the React app&rsquo;s routes and signed-in flows were not crawled.</p>
       </li>
 
       <li>
         <h3>Read what is still open</h3>
         <ul>
-          <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> &sect;&sect;4&ndash;10 and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> &sect;4: what never ran (<code>docker compose up</code>, Playwright e2e), what was re-run in v22, what is simulated (Keycloak, cloud KMS, Anthropic advisor, production TSA). GitHub CI has now gone fully green three times (runs #31 and #37, 10/10, and #52, 11/11).</li>
-          <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a>: the full ten-step reviewer path this page summarizes.</li>
-          <li>GitHub CI: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">Actions page</a>. Latest verified runs #31 and #37 (29 November 2026): 10/10 green both times; run #52 (29 November 2026): 11/11 green. Run #32 failed on the multiprocess flake; the fix (commit 53d486d7) was verified by run #37.</li>
+          <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> &sect;&sect;4&ndash;10 and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a> &sect;4: what has never run (<code>docker compose up</code> on a normal host), what was re-run in v22, and what is simulated (Keycloak, cloud KMS, the Aletheia AI advisor, a production timestamp authority).</li>
+          <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a>: the full ten-step reviewer path that this page summarizes.</li>
+          <li>GitHub CI: the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">Actions page</a>. Fully green 33 times on the main branch, most recently run #252 (December 2, 2026).</li>
         </ul>
       </li>
     </ol>
@@ -111,8 +111,8 @@ npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposab
 
   <section>
     <h2>What the numbers do not prove</h2>
-    <p>A verifier can establish that recorded statements are internally consistent and properly signed. It cannot establish that recorded statements are factually true, or that every consequential event was captured. The human gates &mdash; independent penetration test, human screen-reader audit, separate human auth/crypto review &mdash; are the checks this project has not yet had, and closing all three is necessary, not sufficient, for real client data.</p>
-    <p><a href="index.html">&larr; Back to the landing page</a></p>
+    <p>A verifier can show that recorded statements are internally consistent and properly signed. It cannot show that they are true, or that every consequential event was recorded. The outside reviews (an independent penetration test, a screen-reader audit by a person, and a separate review of the authentication and cryptography code) are the checks this project has not yet had. Passing all three is necessary, but not sufficient, before real client data.</p>
+    <p><a href="index.html">&larr; Back to the home page</a></p>
   </section>
 
 </main>
@@ -120,7 +120,7 @@ npm test                    # needs ALETHEIA_TEST_POSTGRES_URL set to a disposab
 <footer class="site-foot">
   <div class="wrap">
     <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
-    <p>Figures on this page are as of 29 November 2026 and are taken from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> in the repository. If any number here disagrees with those files, the files win.</p>
+    <p>Figures on this page are as of November 29, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
 </footer>
 
