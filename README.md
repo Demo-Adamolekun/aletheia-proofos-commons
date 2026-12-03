@@ -117,7 +117,7 @@ Everything in this section is in the running software on the main branch today �
 
 **The AgentCounselor console.** All of this sits behind a working web console — Santa Barbara Legal Clinic's AgentCounselor Console — where staff do intake, work matters, review, approve, and see release readiness. The proof machinery is not a separate audit tool bolted on afterwards; it is the path the everyday work already travels.
 
-**Honest operational measurement.** In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product's position is that claims are what the evidence is for.
+**Honest operational measurement.** In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product's position is that claims are what the evidence is for. The console records it per matter: every finalized matter shows its decision latency — the raw hours from intake to the finalized draft — computed from the recorded timestamps, never entered by hand.
 
 ## What v22 can do
 
