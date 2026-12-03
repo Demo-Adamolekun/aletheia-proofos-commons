@@ -5,6 +5,10 @@
 
 Proposal. Tier 2 — prototype behind a feature flag.
 
+**Implementation note (2026-12-02).** A first prototype of this specification has been built behind a feature flag (the `ALETHEIA_SHADOW_REVIEW_MODE` setting: off, warn, or block; off by default). It implements the record layer (the three ShadowReviewPass records and the ShadowEscalationResolution, with the citation and confidence-effect validity rules), the umbrella output record described in the naming note below, the escalation and version-binding invariants, divergence routing to RFC-003, and the gate enforcement point: the release gate refuses a Commit on a path version with an open escalation, in both the JavaScript (JavaScript) and Python gate simulations. It does not yet include the ResolutionPath store or the Commit endpoint — Requests for Comments (RFC) 001 and RFC-012 objects are not built in this codebase — so the HTTP (Hypertext Transfer Protocol) routes in the API sketch remain unbuilt, and simulation quality under RFC-050 is carried only as presentation and reliance governance, without any computed scores.
+
+**Naming note (2026-12-02).** The built feature bears the professional product name **Pre-Execution Stress Testing**; its umbrella output record is the `StressTestRecord`, whose constituent records are this RFC's ShadowReviewPass records and any ShadowEscalationResolution. The source name "Glitchwright" survives only as provenance in the Source concept section below and in the published version history, which is a record of what earlier versions were called and is not rewritten.
+
 ### In plain words
 
 Before a clinic acts on a plan — say, a new way of handling a client's matter — people may praise it and suggest improvements, but nobody's job is to try to break it. Yet the worst failures are the ones nobody looked for: the plan clashes with a promise already on record, a bad actor could use it as a weapon while the cost falls on the person least able to object, or it rests on data the model has never seen.

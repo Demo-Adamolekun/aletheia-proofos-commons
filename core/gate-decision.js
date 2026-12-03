@@ -101,6 +101,7 @@ export const CHECK_IDS = Object.freeze([
  * @property {SnapshotConsent[]} consents
  * @property {{findings: {category: string, fingerprint: string}[], reviews: SnapshotRedactionReview[]}} redaction
  * @property {{executionId: string|null, status: string|null}} execution
+ * @property {{status: string, pathVersion: number, reviewedVersion: number|null}} [shadowReview]  RFC-016 (v23, optional): the server-built shadow review state for the path version being committed. Absent on pre-v23 snapshots, which replay exactly as recorded; when present, an open escalation or an incomplete review denies, and a clear review must bind to the exact path version.
  *
  * @typedef {Object} Check
  * @property {string} id
@@ -405,6 +406,21 @@ function evaluate(s, policyDefinition) {
   if (rule.allowedRecipientKinds.includes(s.action.recipient.kind)) pass("recipient", { kind: s.action.recipient.kind });
   else fail("recipient", "RECIPIENT_NOT_PERMITTED", { kind: s.action.recipient.kind, permittedKinds: rule.allowedRecipientKinds });
 
+  // 12. RFC-016 Pre-Execution Shadow Review (v23, optional field). Enforced only when the
+  //     snapshot carries shadowReview state, so pre-v23 snapshots replay exactly as recorded
+  //     (the same backwards-compatibility discipline as the v22 tenant binding in check 7).
+  //     The gate enforces the block, never a reviewer: an unresolved escalation on the exact
+  //     path version denies; so does an incomplete review or a review bound to another version.
+  if (s.shadowReview !== undefined && s.shadowReview !== null) {
+    const sr = s.shadowReview;
+    const detail = { status: sr.status, pathVersion: sr.pathVersion, reviewedVersion: sr.reviewedVersion };
+    if (sr.status === "open_escalation") fail("shadow.review", "SHADOW_REVIEW_OPEN_ESCALATION", detail);
+    else if (sr.status === "incomplete") fail("shadow.review", "SHADOW_REVIEW_INCOMPLETE", detail);
+    else if (sr.status !== "clear") fail("shadow.review", "SHADOW_REVIEW_STATUS_INVALID", detail);
+    else if (sr.reviewedVersion !== sr.pathVersion) fail("shadow.review", "SHADOW_REVIEW_VERSION_MISMATCH", detail);
+    else pass("shadow.review", detail);
+  }
+
   return finish(checks);
 }
 
@@ -414,7 +430,11 @@ function evaluate(s, policyDefinition) {
  */
 function finish(checks) {
   const reasons = checks.filter((c) => !c.passed).map((c) => c.code);
-  const complete = CHECK_IDS.every((id, i) => checks[i]?.id === id) && checks.length === CHECK_IDS.length;
+  // Complete = the fixed CHECK_IDS in order, optionally followed by the single
+  // RFC-016 "shadow.review" check (present only on snapshots that carry the field).
+  const baseComplete = CHECK_IDS.every((id, i) => checks[i]?.id === id);
+  const complete =
+    baseComplete && (checks.length === CHECK_IDS.length || (checks.length === CHECK_IDS.length + 1 && checks[CHECK_IDS.length]?.id === "shadow.review"));
   const permit = reasons.length === 0 && complete;
   if (reasons.length === 0 && !complete) reasons.push("INCOMPLETE_EVALUATION");
   return { decision: permit ? "PERMIT" : "DENY", checks, reasons };
