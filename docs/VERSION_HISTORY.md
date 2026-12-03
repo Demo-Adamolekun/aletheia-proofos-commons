@@ -228,7 +228,7 @@ AgentCounselor with the Santa Barbara Legal Clinic Legal Draft Agent.
 Contributions: Human Authority API, legal category governance,
 verified reviewer identity, review queue claims, human decision
 attribution, citation validation, risk evaluation, dissent
-preservation, redaction disposition, EdenBabel lineage. AgentCounselor
+preservation, redaction disposition, Lineage Packets lineage. AgentCounselor
 could facilitate human review and submit governed requests to the
 Proof Spine, but could not independently authorize release.
 Historical significance: converted human supervision from a general
@@ -334,8 +334,8 @@ mathematical, architectural, product, security and operational
 research. Contributions: constitutional laws, canonical eight-module
 architecture, Proof Spine authority kernel, Brain Spine advisory
 airlock, Brain-to-Proof promotion ladder, Smallest Lawful Test,
-Clause Scene Graph, Kanon Atlas, Krypt Vault, Babel Syntax,
-EdenBabel, OuroborOS. The governing architectural rule prohibited
+Clause Integrity Graph, Kanon Atlas, Krypt Vault, Babel Syntax,
+Lineage Packets, OuroborOS. The governing architectural rule prohibited
 integrated subsystems from creating additional release authority
 stages. Historical significance: a comprehensive architectural canon
 governing how historical research could be integrated without
@@ -446,12 +446,12 @@ integrates five protectable kernels into one Draft-to-Release Proof
 Loop while preserving exactly one institutional authority plane
 (source: `docs/COMMERCIAL_NEXUS.md`; codeseed
 `Aletheia_ProofOS_Commercial_Nexus_v15.0.0_Codeseed.md`, 611 files).
-The five kernels: (1) Clause Scene Graph — a consequence-aware
-document graph; (2) Parliamentary Planner — a structured advisory
+The five kernels: (1) Clause Integrity Graph — a consequence-aware
+document graph; (2) Constitutional Deliberation Engine — a structured advisory
 parliament with proposer, critic, witness, compliance and red-team
 roles, dissent preserved; (3) LiquidIT — a supervisory readiness
 engine (READY means ready to request independent Proof Spine
-evaluation, never authorized to release); (4) EdenBabel — a lineage
+evaluation, never authorized to release); (4) Lineage Packets — a lineage
 packet hash-binding prompt, reasoning trace commitment, source
 commitments, candidate output, policy version and attributable human
 decision; (5) Aletheia Proof Spine — the sole authority kernel. The
