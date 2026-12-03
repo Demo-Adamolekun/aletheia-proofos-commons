@@ -62,6 +62,23 @@ export interface AppConfig {
       envelope-wrapped; when unset, secrets are stored as before (legacy). */
   readonly totpKekBase64: string | null;
   readonly totpKekFile: string | null;
+  // --- v23 Phase 2 (F6, continuous outside anchoring) ---------------------
+  /** C2SP checkpoint origin line for the transparency log. */
+  readonly checkpointOrigin: string;
+  /** Checkpoint heartbeat interval (ms); default 5 minutes. */
+  readonly checkpointIntervalMs: number;
+  /** Configurable publication target repo for signed checkpoints (CI). */
+  readonly checkpointRepo: string;
+  /** RFC 3161 TSA endpoints (production requires exactly the two approved
+   *  independent TSAs: DigiCert and Sectigo — see ADR 041). */
+  readonly tsaUrls: string[];
+  /** Pinned TSA root fingerprints (hex SHA-256), parallel to tsaUrls. */
+  readonly tsaPinnedRootFingerprints: string[];
+  /** Pinned TSA root certificate PEM files, parallel to tsaUrls (CMS tokens). */
+  readonly tsaPinnedCertFiles: string[];
+  /** C2SP witness vkeys (type 0x04) the deployment trusts, if any. No
+   *  independent witness operators exist yet; empty is the honest default. */
+  readonly witnessVkeys: string[];
   // --- public demo sign-in hint -------------------------------------------
   /** Demo seeding enabled for this deployment (ALETHEIA_ALLOW_DEMO_SEED=1,
    *  the same flag the seed-demo CLI gate checks in cli.ts). Only a
@@ -140,6 +157,16 @@ export function productionSecurityViolations(config: AppConfig, env: NodeJS.Proc
   if (config.contentEncryption === "envelope" && !config.contentKekBase64 && !config.contentKekFile) {
     problems.push("contentEncryption=envelope without a content KEK: set ALETHEIA_CONTENT_KEK_BASE64 or ALETHEIA_CONTENT_KEK_FILE");
   }
+  // F6: production anchoring fails closed. RFC 3161 timestamps from TWO
+  // independent TSAs with pinned roots are mandatory for every checkpoint
+  // and manifest; a missing/unpinned TSA must block startup rather than
+  // degrade to NO_TSA_CONFIGURED (the v22 export behaviour).
+  if (config.tsaUrls.length < 2) {
+    problems.push("production requires two independent RFC 3161 TSAs: set ALETHEIA_TSA_URLS to the DigiCert and Sectigo endpoints (free endpoints are NOT eIDAS-qualified; a paid qualified TSA is required before any production claim — ADR 041)");
+  }
+  if (config.tsaPinnedRootFingerprints.length < config.tsaUrls.length && config.tsaPinnedCertFiles.length < config.tsaUrls.length) {
+    problems.push("every production TSA root must be pinned: set ALETHEIA_TSA_PINNED_ROOTS (fingerprints) or ALETHEIA_TSA_CERT_FILES for each TSA in ALETHEIA_TSA_URLS");
+  }
   if (config.oidcIssuer && !config.oidcClientSecret) {
     problems.push("OIDC issuer is set without ALETHEIA_OIDC_CLIENT_SECRET: the client secret is required");
   }
@@ -197,6 +224,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     oidcRedirectUri: str(env, "ALETHEIA_OIDC_REDIRECT_URI"),
     webauthnRpId: env["ALETHEIA_WEBAUTHN_RP_ID"] ?? "localhost",
     webauthnOrigin: str(env, "ALETHEIA_WEBAUTHN_ORIGIN"),
+    checkpointOrigin: env["ALETHEIA_CHECKPOINT_ORIGIN"] ?? "aletheia-proofos/transparency-log",
+    checkpointIntervalMs: int(env, "ALETHEIA_CHECKPOINT_INTERVAL_MS", 5 * 60 * 1000, 1000, 24 * 60 * 60 * 1000),
+    checkpointRepo: env["ALETHEIA_CHECKPOINT_REPO"] ?? "Demo-Adamolekun/aletheia-proofos-checkpoints",
+    tsaUrls: (env["ALETHEIA_TSA_URLS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
+    tsaPinnedRootFingerprints: (env["ALETHEIA_TSA_PINNED_ROOTS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
+    tsaPinnedCertFiles: (env["ALETHEIA_TSA_CERT_FILES"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
+    witnessVkeys: (env["ALETHEIA_WITNESS_VKEYS"] ?? "").split(",").map((v) => v.trim()).filter(Boolean),
     allowDemoSeed: bool(env, "ALETHEIA_ALLOW_DEMO_SEED", false),
     demoPassword: str(env, "ALETHEIA_DEMO_PASSWORD"),
     // v19 Workstream 5 (Interface / Ops)

@@ -29,7 +29,12 @@ import { canonicalize } from "../../../core/canonical.js";
 import type { AppContext } from "../context.js";
 import { envelopeHash, signPayloadForPurposeAsync } from "../crypto/signing.js";
 import type { AsyncSigner } from "../crypto/signer.js";
-import { TsaClient, cmsTimestampTokenRecord, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
+import { TsaClient, cmsTimestampTokenRecord, timestampWithAllTsas, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
+import type { Signer } from "../crypto/signer.js";
+import { leafBytesForRecord, inclusionProofHex } from "./transparency-log-pg.js";
+import { signCheckpointNote, DEFAULT_CHECKPOINT_ORIGIN } from "./checkpoint.js";
+import { merkleRoot, toHex } from "../../../core/merkle-log.js";
+import { sha256Bytes } from "./transparency-log.js";
 import { listEventsAsync, SYSTEM_SCOPE, type ChainEvent } from "../events.js";
 import { buildEvidencePackageAsync, type EvidencePackage } from "./export.js";
 import { TransparencyLog, type SignedTreeHead } from "./transparency-log.js";
@@ -37,6 +42,24 @@ import { resolveRevocationList, revocationListDigest, type RevocationList } from
 import type { SignedMigrationCheckpoint } from "./migration-checkpoint.js";
 import type { SaltedCommitment } from "../crypto/commitments.js";
 import type { Envelope } from "../crypto/signing.js";
+
+/** F6 anchoring block: per-record inclusion proofs to a C2SP checkpoint. */
+export interface AnchoringBlock {
+  checkpointNote: string;
+  checkpointTimestamps: (TimestampToken | CmsTimestampToken)[];
+  recordInclusions: { recordKind: string; recordId: string; recordHash: string; leafIndex: number; inclusionProof: string[] }[];
+  publishedCheckpoint: { note: string; consistencyProof: { first: number; second: number; firstRootHash: string; nodes: { start: number; size: number; hash: string }[] } } | null;
+}
+
+/** Caller-supplied log state for building the anchoring block. */
+export interface CheckpointInput {
+  signer: Signer;
+  origin?: string;
+  leaves: Uint8Array[];
+  appendLeaf: (leaf: Uint8Array) => number;
+  tsaClients?: TsaClient[];
+  publishedCheckpoint?: AnchoringBlock["publishedCheckpoint"];
+}
 
 export const PACKAGE_FORMAT_V2 = "aletheia.evidence-package/v2";
 export const MANIFEST_SCHEMA_V2 = "aletheia.verification-manifest/v2";
@@ -60,6 +83,7 @@ export interface EvidencePackageV2 {
   systemChain: { events: ChainEvent[]; attestations: Record<string, Envelope<Record<string, unknown>>> } | null;
   migrationCheckpoint: SignedMigrationCheckpoint | null;
   saltedCommitments: SaltedCommitment[];
+  anchoring: AnchoringBlock | null;
 }
 
 export interface UpgradeOptions {
@@ -72,6 +96,11 @@ export interface UpgradeOptions {
   systemAttestations?: Record<string, Envelope<Record<string, unknown>>> | null;
   migrationCheckpoint?: SignedMigrationCheckpoint | null;
   saltedCommitments?: SaltedCommitment[];
+  /** F6: build the per-record anchoring block (checkpoint + inclusions). */
+  checkpoint?: CheckpointInput | null;
+  /** F6: production mode — timestamps are MANDATORY; fail closed. */
+  production?: boolean;
+  tsaClients?: TsaClient[];
   nowIso: string;
 }
 
@@ -103,13 +132,56 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
 
   let timestamp: TimestampToken | CmsTimestampToken | null = null;
   let timestampUnavailableReason: string | null = null;
-  if (opts.tsaClient) {
-    const result = await opts.tsaClient.timestamp(manifestEnvelopeHash);
-    if (result.verified && result.token) timestamp = result.token;
-    else if (result.verified && result.cms) timestamp = cmsTimestampTokenRecord(result.cms);
-    else timestampUnavailableReason = result.reason;
+  const manifestTsaClients = opts.tsaClients ?? (opts.tsaClient ? [opts.tsaClient] : []);
+  if (manifestTsaClients.length > 0) {
+    const dual = await timestampWithAllTsas(manifestTsaClients, manifestEnvelopeHash);
+    if (dual.verified && dual.tokens[0]) timestamp = dual.tokens[0];
+    else timestampUnavailableReason = dual.reason;
   } else {
     timestampUnavailableReason = "NO_TSA_CONFIGURED";
+  }
+
+  // F6: production fails closed — no silent NO_TSA_CONFIGURED degradation.
+  if (opts.production && !timestamp) {
+    throw new Error(`production export blocked: no verified RFC 3161 timestamp for the manifest (${timestampUnavailableReason ?? "no TSA configured"}). Configure the two approved TSAs with pinned roots (ADR 041).`);
+  }
+
+  // F6: per-record inclusion proofs to a signed C2SP checkpoint.
+  let anchoring: AnchoringBlock | null = null;
+  if (opts.checkpoint) {
+    const cp = opts.checkpoint;
+    const recordArrays: [string, Record<string, unknown>[], string][] = [
+      ["gate_evaluation", (pkg.records["evaluations"] ?? []) as Record<string, unknown>[], "evaluationId"],
+      ["receipt", (pkg.records["exportReceipts"] ?? []) as Record<string, unknown>[], "receiptId"],
+      ["replay_verification", (pkg.records["replayVerifications"] ?? []) as Record<string, unknown>[], "replayId"],
+      ["ledger_record", (pkg.records["ledgerRecords"] ?? []) as Record<string, unknown>[], "ledgerRecordId"],
+    ];
+    const appended: AnchoringBlock["recordInclusions"] = [];
+    for (const [kind, arr, idField] of recordArrays) {
+      for (const env of arr) {
+        const payload = (env as { payload?: Record<string, unknown> }).payload ?? {};
+        const recordId = String(payload[idField] ?? "");
+        const recordHash = envelopeHash(env as unknown as Envelope<unknown>);
+        const leafIndex = cp.appendLeaf(leafBytesForRecord({ recordKind: kind, recordId, recordHash }));
+        appended.push({ recordKind: kind, recordId, recordHash, leafIndex, inclusionProof: [] });
+      }
+    }
+    const treeSize = cp.leaves.length;
+    for (const inc of appended) inc.inclusionProof = inclusionProofHex(cp.leaves, inc.leafIndex, treeSize);
+    const rootHashHex = toHex(merkleRoot(cp.leaves, sha256Bytes));
+    const note = signCheckpointNote(cp.signer, { origin: cp.origin ?? DEFAULT_CHECKPOINT_ORIGIN, treeSize, rootHashHex, nowIso: opts.nowIso });
+    let checkpointTimestamps: (TimestampToken | CmsTimestampToken)[] = [];
+    const cpTsaClients = cp.tsaClients ?? manifestTsaClients;
+    if (cpTsaClients.length > 0) {
+      const dual = await timestampWithAllTsas(cpTsaClients, rootHashHex);
+      if (dual.verified) checkpointTimestamps = dual.tokens;
+      else if (opts.production) throw new Error(`production export blocked: checkpoint timestamp failed (${dual.reason})`);
+    } else if (opts.production) {
+      throw new Error("production export blocked: no TSA configured for the checkpoint timestamp");
+    }
+    anchoring = { checkpointNote: note, checkpointTimestamps, recordInclusions: appended, publishedCheckpoint: cp.publishedCheckpoint ?? null };
+  } else if (opts.production) {
+    throw new Error("production export blocked: no checkpoint input supplied — every production package must carry per-record inclusion proofs to a signed checkpoint (F6)");
   }
 
   return {
@@ -129,6 +201,7 @@ export async function upgradeToV2(pkg: EvidencePackage, opts: UpgradeOptions): P
         : null,
     migrationCheckpoint: opts.migrationCheckpoint ?? null,
     saltedCommitments: opts.saltedCommitments ?? [],
+    anchoring,
   };
 }
 
@@ -163,6 +236,9 @@ export async function buildEvidencePackageV2(
     revocationList?: RevocationList | null;
     migrationCheckpoint?: SignedMigrationCheckpoint | null;
     saltedCommitments?: SaltedCommitment[];
+    checkpoint?: CheckpointInput | null;
+    tsaClients?: TsaClient[];
+    production?: boolean;
   } = {},
 ): Promise<EvidencePackageV2> {
   const pkg = await buildEvidencePackageAsync(app, matterId, mode, userId);
@@ -186,6 +262,9 @@ export async function buildEvidencePackageV2(
     systemAttestations: attestations,
     migrationCheckpoint: opts.migrationCheckpoint ?? null,
     saltedCommitments: opts.saltedCommitments ?? [],
+    checkpoint: opts.checkpoint ?? null,
+    tsaClients: opts.tsaClients,
+    production: opts.production ?? process.env["NODE_ENV"] === "production",
     nowIso,
   });
   // System (and matter) event attestations are signed by the separate

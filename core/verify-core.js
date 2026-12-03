@@ -69,6 +69,61 @@ export async function loadKeysetStatement(stmt, pinnedRootFingerprint) {
   return { keys, problems };
 }
 
+// -------------------------------------------------------------------------------------
+// F6 (v23 Phase 2): C2SP checkpoint notes — parsing and inclusion folding
+// for the anchoring check (section 13a2 below) and the top-level parser
+// the server-side checkpoint code mirrors (core/checkpoint-note.js).
+/** @param {Uint8Array} bytes */
+function bytesToHexTop(bytes) { return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+/** @param {Uint8Array} bytes */
+function bytesToB64uTop(bytes) { let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+/** @param {string} t */
+function stdB64DecodeTop(t) {
+  if (typeof t !== "string" || t.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(t)) return null;
+  try { const bin = atob(t); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i); return out; } catch { return null; }
+}
+/** Parse a C2SP checkpoint note (top-level twin of the anchoring parser). @param {any} note */
+export function parseCheckpointNoteText(note) {
+  if (typeof note !== "string" || !note.endsWith("\n")) return null;
+  const sep = note.lastIndexOf("\n\n");
+  if (sep < 0) return null;
+  const text = note.slice(0, sep + 1);
+  const lines = text.slice(0, -1).split("\n");
+  if (lines.length < 3 || lines.some((l) => l.length === 0)) return null;
+  if (!/^(0|[1-9][0-9]*)$/.test(/** @type {string} */ (lines[1]))) return null;
+  const rootBytes = stdB64DecodeTop(/** @type {string} */ (lines[2]));
+  if (!rootBytes || rootBytes.length !== 32) return null;
+  const signatures = [];
+  for (const line of note.slice(sep + 2, -1).split("\n")) {
+    if (!line.startsWith("— ")) return null;
+    const rest = line.slice(2); const sp = rest.lastIndexOf(" ");
+    if (sp < 1) return null;
+    const decoded = stdB64DecodeTop(rest.slice(sp + 1));
+    if (!decoded || decoded.length < 5) return null;
+    signatures.push({ name: rest.slice(0, sp), keyId: decoded.slice(0, 4), signature: decoded.slice(4) });
+  }
+  const tsLine = lines.slice(3).find((l) => l.startsWith("aletheia-timestamp "));
+  return { text, origin: /** @type {string} */ (lines[0]), treeSize: Number(lines[1]), rootHash: bytesToHexTop(rootBytes), signatures, timestampIso: tsLine ? tsLine.slice("aletheia-timestamp ".length) : null };
+}
+/** @param {Uint8Array} leafBytes @param {number} index @param {number} treeSize @param {any} proof */
+async function foldInclusionTop(leafBytes, index, treeSize, proof) {
+  const leafInput = new Uint8Array(leafBytes.length + 1);
+  leafInput[0] = 0x00; leafInput.set(leafBytes, 1);
+  let fn = index; let sn = treeSize - 1;
+  let cur = await sha256Hex(leafInput);
+  if (!Array.isArray(proof) || !Number.isSafeInteger(index) || index < 0 || index >= treeSize) return null;
+  for (const siblingHex of proof) {
+    if (sn === 0 || typeof siblingHex !== "string" || !/^[0-9a-f]{64}$/.test(siblingHex)) return null;
+    const sibling = new Uint8Array(32); for (let i = 0; i < 32; i += 1) sibling[i] = parseInt(siblingHex.slice(i * 2, i * 2 + 2), 16);
+    const curBytes = new Uint8Array(32); for (let i = 0; i < 32; i += 1) curBytes[i] = parseInt(cur.slice(i * 2, i * 2 + 2), 16);
+    const combined = new Uint8Array(65); combined[0] = 0x01;
+    if (fn % 2 === 1 || fn === sn) { combined.set(sibling, 1); combined.set(curBytes, 33); while (fn % 2 === 0 && fn !== 0) { fn = Math.floor(fn / 2); sn = Math.floor(sn / 2); } }
+    else { combined.set(curBytes, 1); combined.set(sibling, 33); }
+    cur = await sha256Hex(combined);
+    fn = Math.floor(fn / 2); sn = Math.floor(sn / 2);
+  }
+  return sn === 0 ? cur : null;
+}
 /** The package's top-level members, exactly (v1). */
 export const PACKAGE_MEMBERS = Object.freeze(["format", "notice", "manifest", "records", "contents", "embeddedKeyset"]);
 /** v2 adds eight optional top-level members; all other members are still forbidden. */
@@ -82,6 +137,7 @@ export const PACKAGE_MEMBERS_V2 = Object.freeze([
   "migrationCheckpoint",
   "saltedCommitments",
   "envelopeEncryption",
+  "anchoring",
 ]);
 /** The only permitted values of the unsigned `notice` member (it must agree with manifest.isSyntheticData). */
 export const PACKAGE_NOTICES = Object.freeze({
@@ -434,7 +490,7 @@ async function eventHash(e) {
 /**
  * Verify an evidence package.
  * @param {any} pkg parsed package JSON
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, failClosed?: boolean}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, witnessVkeys?: string[], publishedCheckpointNote?: string, failClosed?: boolean}} options
  */
 export async function verifyPackage(pkg, options = {}) {
   const r = new Report();
@@ -487,7 +543,7 @@ export async function verifyPackage(pkg, options = {}) {
 
 /**
  * @param {any} pkg
- * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string}} options
+ * @param {{trustedKeys?: any, fingerprints?: string[], allowEmbeddedKeys?: boolean, replay?: boolean, revocationList?: any, tsaRootFingerprint?: string, keysetStatement?: any, rootFingerprint?: string, witnessVkeys?: string[], publishedCheckpointNote?: string}} options
  * @param {Report} r
  * @param {Record<string, any>} summary
  */
@@ -1095,6 +1151,223 @@ async function run(pkg, options, r, summary) {
       if (tlErrors === 0) r.pass("transparency", `manifest leaf ${tl.leafIndex} included in signed tree head (size ${sth.treeSize})`);
     } else {
       r.warn("transparency", "v2 package has no transparency log entry");
+    }
+
+    // 13a2. F6 anchoring (v23): C2SP checkpoint note + per-record inclusion
+    // proofs + witness cosignatures + later published checkpoint.
+    // Formats: C2SP signed-note / tlog-checkpoint / tlog-cosignature
+    // v1.1.0 (see core/checkpoint-note.js). The log signature is a raw
+    // Ed25519 signature over the note text by a trusted checkpoint key;
+    // witness cosignatures (type 0x04) verify only against witness vkeys
+    // supplied out of band (--witness-vkey). No independent witness
+    // operators exist yet: without vkeys the cosignature check warns.
+    if (pkg.anchoring !== null && pkg.anchoring !== undefined) {
+      const anch = pkg.anchoring;
+      let aErrors = 0;
+      const stdB64Decode = (/** @type {string} */ t) => {
+        if (typeof t !== "string" || t.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(t)) return null;
+        try {
+          const bin = atob(t);
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+          return out;
+        } catch { return null; }
+      };
+      const stdB64Encode = (/** @type {Uint8Array} */ bytes) => {
+        let bin = "";
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      };
+      const bytesToHex = (/** @type {Uint8Array} */ bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const bytesToB64u = (/** @type {Uint8Array} */ bytes) => {
+        let bin = "";
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      };
+      const parseNote = (/** @type {any} */ note) => {
+        if (typeof note !== "string" || !note.endsWith("\n")) return null;
+        const sep = note.lastIndexOf("\n\n");
+        if (sep < 0) return null;
+        const text = note.slice(0, sep + 1);
+        const lines = text.slice(0, -1).split("\n");
+        if (lines.length < 3 || lines.some((/** @type {string} */ l) => l.length === 0)) return null;
+        if (!/^(0|[1-9][0-9]*)$/.test(/** @type {string} */ (lines[1]))) return null;
+        const rootBytes = stdB64Decode(/** @type {string} */ (lines[2]));
+        if (!rootBytes || rootBytes.length !== 32) return null;
+        const signatures = [];
+        for (const line of note.slice(sep + 2, -1).split("\n")) {
+          if (!line.startsWith("— ")) return null;
+          const rest = line.slice(2);
+          const sp = rest.lastIndexOf(" ");
+          if (sp < 1) return null;
+          const decoded = stdB64Decode(rest.slice(sp + 1));
+          if (!decoded || decoded.length < 5) return null;
+          signatures.push({ name: rest.slice(0, sp), keyId: decoded.slice(0, 4), signature: decoded.slice(4) });
+        }
+        return { text, origin: /** @type {string} */ (lines[0]), treeSize: Number(lines[1]), rootHash: bytesToHex(rootBytes), signatures };
+      };
+      const noteKeyIdHex = async (/** @type {string} */ name, /** @type {number} */ type, /** @type {Uint8Array} */ pub) => {
+        const nameBytes = new TextEncoder().encode(name);
+        const pre = new Uint8Array(nameBytes.length + 2 + pub.length);
+        pre.set(nameBytes, 0); pre[nameBytes.length] = 0x0a; pre[nameBytes.length + 1] = type; pre.set(pub, nameBytes.length + 2);
+        return (await sha256Hex(pre)).slice(0, 8);
+      };
+      const foldInclusion = async (/** @type {Uint8Array} */ leafBytes, /** @type {number} */ index, /** @type {number} */ treeSize, /** @type {any} */ proof) => {
+        const leafInput = new Uint8Array(leafBytes.length + 1);
+        leafInput[0] = 0x00; leafInput.set(leafBytes, 1);
+        let fn = index; let sn = treeSize - 1;
+        let cur = await sha256Hex(leafInput);
+        if (!Array.isArray(proof) || !Number.isSafeInteger(index) || index < 0 || index >= treeSize) return null;
+        for (const siblingHex of proof) {
+          if (sn === 0 || typeof siblingHex !== "string" || !/^[0-9a-f]{64}$/.test(siblingHex)) return null;
+          const sibling = new Uint8Array(32);
+          for (let i = 0; i < 32; i += 1) sibling[i] = parseInt(siblingHex.slice(i * 2, i * 2 + 2), 16);
+          const curBytes = new Uint8Array(32);
+          for (let i = 0; i < 32; i += 1) curBytes[i] = parseInt(cur.slice(i * 2, i * 2 + 2), 16);
+          const combined = new Uint8Array(65); combined[0] = 0x01;
+          if (fn % 2 === 1 || fn === sn) {
+            combined.set(sibling, 1); combined.set(curBytes, 33);
+            while (fn % 2 === 0 && fn !== 0) { fn = Math.floor(fn / 2); sn = Math.floor(sn / 2); }
+          } else { combined.set(curBytes, 1); combined.set(sibling, 33); }
+          cur = await sha256Hex(combined);
+          fn = Math.floor(fn / 2); sn = Math.floor(sn / 2);
+        }
+        return sn === 0 ? cur : null;
+      };
+      if (!isObj(anch) || typeof anch.checkpointNote !== "string" || !Array.isArray(anch.recordInclusions)) {
+        r.error("anchoring", "anchoring block is malformed");
+        aErrors += 1;
+      } else {
+        const cp = parseNote(anch.checkpointNote);
+        if (!cp) {
+          r.error("anchoring", "checkpoint note does not parse as a C2SP checkpoint");
+          aErrors += 1;
+        } else {
+          // Log signature: raw Ed25519 over the note text, by a trusted key
+          // whose C2SP key ID (type 0x01, name = origin) matches the line.
+          let logOk = false;
+          for (const key of keys.values()) {
+            try {
+              const pub = base64urlDecode(key.publicKey);
+              const idHex = await noteKeyIdHex(cp.origin, 0x01, pub);
+              const line = cp.signatures.find((/** @type {any} */ sg) => sg.name === cp.origin && bytesToHex(sg.keyId) === idHex);
+              if (line && (await ed25519Verify(key.publicKey, bytesToB64u(line.signature), new TextEncoder().encode(cp.text)))) { logOk = true; break; }
+            } catch { /* try next key */ }
+          }
+          if (!logOk) { r.error("anchoring", "checkpoint log signature does not verify against any trusted key"); aErrors += 1; }
+          // Per-record inclusion proofs to this checkpoint.
+          const kindToCollection = { gate_evaluation: ["evaluations", "evaluationId"], receipt: ["exportReceipts", "receiptId"], replay_verification: ["replayVerifications", "replayId"], ledger_record: ["ledgerRecords", "ledgerRecordId"] };
+          for (const inc of anch.recordInclusions) {
+            const mapping = kindToCollection[/** @type {keyof typeof kindToCollection} */ (inc.recordKind)];
+            if (!mapping) { r.error("anchoring", `inclusion entry has unknown record kind ${inc.recordKind}`); aErrors += 1; continue; }
+            const arr = records[/** @type {string} */ (mapping[0])] ?? [];
+            const env = arr.find((/** @type {any} */ e) => e?.payload?.[/** @type {string} */ (mapping[1])] === inc.recordId);
+            if (!env) { r.error("anchoring", `inclusion entry refers to a record not in the package: ${inc.recordKind} ${inc.recordId}`); aErrors += 1; continue; }
+            if ((await hashOf(env)) !== inc.recordHash) { r.error("anchoring", `inclusion entry record hash does not match the package record: ${inc.recordId}`); aErrors += 1; continue; }
+            const leafBytes = new TextEncoder().encode(canonicalize({ recordHash: inc.recordHash, recordId: inc.recordId, recordKind: inc.recordKind }));
+            const folded = await foldInclusion(leafBytes, inc.leafIndex, cp.treeSize, inc.inclusionProof);
+            if (folded !== cp.rootHash) { r.error("anchoring", `inclusion proof does not establish record ${inc.recordId} in the checkpoint tree`); aErrors += 1; }
+          }
+          // Checkpoint RFC 3161 timestamps: imprint must be the root hash.
+          for (const tok of Array.isArray(anch.checkpointTimestamps) ? anch.checkpointTimestamps : []) {
+            if (!isObj(tok) || tok.tstInfo?.messageImprint?.hashedMessage !== cp.rootHash) {
+              r.error("anchoring", "checkpoint timestamp imprint does not match the checkpoint root hash");
+              aErrors += 1;
+            } else if (tok.tokenFormat === "aletheia-json-token/v1") {
+              try {
+                const msg = new TextEncoder().encode(canonicalize(tok.tstInfo));
+                if (!(await ed25519Verify(tok.tsaPublicKeyB64u, tok.signatureB64u, msg))) { r.error("anchoring", "checkpoint timestamp token signature does not verify"); aErrors += 1; }
+              } catch { r.error("anchoring", "checkpoint timestamp token signature could not be verified"); aErrors += 1; }
+            } else if (tok.tokenFormat === "aletheia-cms-token/v1" && typeof tok.tokenDerB64u === "string") {
+              const pin = typeof options.tsaRootFingerprint === "string" && options.tsaRootFingerprint.length > 0 ? options.tsaRootFingerprint : null;
+              try {
+                const cmsRes = await verifyCmsTimestampToken(base64urlDecode(tok.tokenDerB64u), cp.rootHash, pin === null ? {} : { pinnedRootFingerprint: pin });
+                if (!cmsRes.verified) { r.error("anchoring", `checkpoint CMS timestamp failed verification: ${cmsRes.reason}`); aErrors += 1; }
+              } catch (e) { r.error("anchoring", `checkpoint CMS timestamp verification could not run: ${e instanceof Error ? e.message : String(e)}`); aErrors += 1; }
+            }
+          }
+          // Witness cosignatures (type 0x04) against out-of-band vkeys.
+          const vkeys = Array.isArray(options.witnessVkeys) ? options.witnessVkeys : [];
+          if (vkeys.length === 0) {
+            r.warn("anchoring", "no witness vkeys supplied (--witness-vkey): checkpoint cosignatures were not checked. No independent witness operators exist yet; the published checkpoint repo is operator-adjacent.");
+          }
+          for (const vkey of vkeys) {
+            const f = typeof vkey === "string" ? vkey.indexOf("+") : -1;
+            const material = f > 0 && vkey[f + 9] === "+" ? stdB64Decode(vkey.slice(f + 10)) : null;
+            if (!material || material[0] !== 0x04 || material.length !== 33) { r.error("anchoring", "witness vkey is not an Ed25519 cosignature vkey (type 0x04)"); aErrors += 1; continue; }
+            const wname = vkey.slice(0, f);
+            const pub = material.slice(1);
+            const idHex = await noteKeyIdHex(wname, 0x04, pub);
+            const line = cp.signatures.find((/** @type {any} */ sg) => sg.name === wname && bytesToHex(sg.keyId) === idHex);
+            if (!line) { r.error("anchoring", `checkpoint carries no cosignature from witness ${wname}`); aErrors += 1; continue; }
+            if (line.signature.length !== 72) { r.error("anchoring", `witness ${wname} cosignature has a bad format`); aErrors += 1; continue; }
+            let ts = 0;
+            for (let i = 0; i < 8; i += 1) ts = ts * 256 + /** @type {number} */ (line.signature[i]);
+            const msg = new TextEncoder().encode(`cosignature/v1\ntime ${ts}\n${cp.text}`);
+            if (!(await ed25519Verify(bytesToB64u(pub), bytesToB64u(line.signature.slice(8)), msg))) { r.error("anchoring", `witness ${wname} cosignature does not verify`); aErrors += 1; }
+          }
+          // Later published checkpoint: consistency with this package's
+          // checkpoint. Accepts anch.publishedCheckpoint or the verifier's
+          // --published-checkpoint note; the consistency proof must fold
+          // the earlier root (prefix) and the later root (all blocks).
+          const pub_ = isObj(anch.publishedCheckpoint) ? anch.publishedCheckpoint : null;
+          const laterNoteText = pub_?.note ?? options.publishedCheckpointNote ?? null;
+          if (laterNoteText !== null && laterNoteText !== undefined) {
+            const later = parseNote(laterNoteText);
+            const proof = pub_?.consistencyProof;
+            if (!later) { r.error("anchoring", "published checkpoint note does not parse"); aErrors += 1; }
+            else if (later.treeSize < cp.treeSize) { r.error("anchoring", "published checkpoint is smaller than the package checkpoint"); aErrors += 1; }
+            else if (later.treeSize === cp.treeSize) {
+              if (later.rootHash !== cp.rootHash) { r.error("anchoring", "published checkpoint has the same size but a different root: history was rewritten"); aErrors += 1; }
+            } else if (!isObj(proof) || proof.first !== cp.treeSize || proof.second !== later.treeSize || proof.firstRootHash !== cp.rootHash || !Array.isArray(proof.nodes)) {
+              r.error("anchoring", "no valid consistency proof from the package checkpoint to the published checkpoint"); aErrors += 1;
+            } else {
+              const hexToBytes = (/** @type {string} */ h) => { const b = new Uint8Array(32); for (let i = 0; i < 32; i += 1) b[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16); return b; };
+              const fold = async (/** @type {{hash: Uint8Array, size: number}[]} */ blocks) => {
+                const stack = [];
+                for (const b of blocks) {
+                  stack.push({ hash: b.hash, size: b.size });
+                  for (;;) {
+                    const top = stack[stack.length - 1]; const prev = stack[stack.length - 2];
+                    if (top === undefined || prev === undefined || top.size !== prev.size) break;
+                    const right = stack.pop(); const left = stack.pop();
+                    if (right === undefined || left === undefined) break;
+                    const combined = new Uint8Array(65); combined[0] = 0x01;
+                    combined.set(left.hash, 1); combined.set(right.hash, 33);
+                    stack.push({ hash: hexToBytes(await sha256Hex(combined)), size: left.size * 2 });
+                  }
+                }
+                const last = stack[stack.length - 1];
+                if (last === undefined) throw new Error("empty fold");
+                let acc = last.hash;
+                for (let i = stack.length - 2; i >= 0; i -= 1) {
+                  const entry = stack[i];
+                  if (entry === undefined) throw new Error("missing block");
+                  const combined = new Uint8Array(65); combined[0] = 0x01;
+                  combined.set(entry.hash, 1); combined.set(acc, 33);
+                  acc = hexToBytes(await sha256Hex(combined));
+                }
+                return acc;
+              };
+              let expect = 0; let boundary = -1; let structOk = true;
+              for (let i = 0; i < proof.nodes.length; i += 1) {
+                const n = proof.nodes[i];
+                if (!isObj(n) || n.start !== expect || !Number.isSafeInteger(n.size) || n.size < 1 || (n.size & (n.size - 1)) !== 0 || typeof n.hash !== "string" || !/^[0-9a-f]{64}$/.test(n.hash)) { structOk = false; break; }
+                expect += n.size;
+                if (expect === proof.first) boundary = i + 1;
+              }
+              if (!structOk || expect !== proof.second || boundary < 1) { r.error("anchoring", "consistency proof to the published checkpoint is malformed"); aErrors += 1; }
+              else {
+                const blocks = proof.nodes.map((/** @type {any} */ n) => ({ hash: hexToBytes(n.hash), size: n.size }));
+                const firstRoot = bytesToHex(await fold(blocks.slice(0, boundary)));
+                const secondRoot = bytesToHex(await fold(blocks));
+                if (firstRoot !== cp.rootHash || secondRoot !== later.rootHash) { r.error("anchoring", "consistency proof does not connect the package checkpoint to the published checkpoint: history was rewritten or the log forked"); aErrors += 1; }
+              }
+            }
+          }
+          if (aErrors === 0) r.pass("anchoring", `every record included in C2SP checkpoint (size ${cp.treeSize}); checkpoint anchored`);
+        }
+      }
     }
 
     // 13b. RFC 3161 timestamp over the manifest envelope hash (optional; absence must be explicit).
