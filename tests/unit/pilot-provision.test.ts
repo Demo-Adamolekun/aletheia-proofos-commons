@@ -31,8 +31,8 @@ describe("F14 pilot-provision advisor resolution", () => {
   test("anthropic + dummy institution key: generated config loads and names the anthropic advisor", () => {
     const r = resolvePilotAdvisor("anthropic", { ANTHROPIC_API_KEY: DUMMY_KEY });
     assert.equal(r.advisor, "anthropic");
-    assert.equal(r.advisorLabel, "SolomonAI (Anthropic-backed)");
-    assert.equal(r.configurationName, "SolomonAI Pilot");
+    assert.equal(r.advisorLabel, "Aletheia AI (Anthropic-backed)");
+    assert.equal(r.configurationName, "Aletheia AI Pilot");
     assert.equal(r.keySourceKind, "institution-api-key");
     const cfg = loadConfig({ NODE_ENV: "test", ...r.instanceEnv });
     assert.equal(cfg.advisor, "anthropic");
@@ -61,8 +61,8 @@ describe("F14 pilot-provision advisor resolution", () => {
   test("the provisioning record states advisor + configuration + key-source kind, never the key value", () => {
     const plan = buildPilotProvisionPlan("Example Institute", resolvePilotAdvisor("anthropic", { ANTHROPIC_API_KEY: DUMMY_KEY }));
     const record = pilotProvisionRecord(plan, "2026-12-01T00:00:00.000Z");
-    assert.equal(record.advisor, "SolomonAI (Anthropic-backed)");
-    assert.equal(record.configurationName, "SolomonAI Pilot");
+    assert.equal(record.advisor, "Aletheia AI (Anthropic-backed)");
+    assert.equal(record.configurationName, "Aletheia AI Pilot");
     assert.equal(record.keySourceKind, "institution-api-key");
     assert.ok(!JSON.stringify(record).includes(DUMMY_KEY), "record must never contain the key value");
     const tpl = pilotProvisionRecord(buildPilotProvisionPlan("Example Institute", resolvePilotAdvisor("template", {})), "2026-12-01T00:00:00.000Z");
