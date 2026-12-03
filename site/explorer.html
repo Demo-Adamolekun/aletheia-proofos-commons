@@ -11,19 +11,19 @@
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
-    An early development version: pilot use with made-up example data only.
-    <a href="index.html#limits">Read the limits</a> before using this software.</p>
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
   </div>
 </div>
 
 <header class="site-head">
   <div class="wrap">
     <h1>Proof Explorer</h1>
-    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the landing page</a></p>
-    <p class="lede">Three real evidence records, checked by the project's two independent verifiers — one in JavaScript, one in Python. The results below are <strong>pre-computed evidence from real verifier runs executed on 29 November 2026</strong>. Nothing on this page verifies anything in your browser: this site is static pages with no JavaScript. A hosted demo app does exist, separately: the <a href="https://aletheia-proofos-commons.replit.app">live demo</a> is the hosted development demo (synthetic data only, not production ready); it does not verify the records on this page. Every record, command, and full output is published so you can re-run the checks yourself.</p>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">Three real evidence records, checked by the project's two independent verifiers — one in JavaScript, one in Python. The results below are <strong>pre-computed evidence from real verifier runs on November 29, 2026</strong>. Nothing on this page verifies anything in your browser: this site is static, with no JavaScript. A hosted demo app does exist, separately: the <a href="https://aletheia-proofos-commons.replit.app">live demo</a> is the hosted development demo (synthetic data only, not production ready); it does not verify the records on this page. Every record, command, and full output is published so you can re-run the checks yourself.</p>
     <nav class="main-nav" aria-label="Main">
-      <a href="index.html">Landing page</a>
+      <a href="index.html">Home</a>
       <a href="evidence.html">Verify it yourself</a>
       <a href="partners.html">Founding partners</a>
       <a href="dashboard.html">Evidence dashboard</a>
@@ -105,15 +105,15 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-packag
       <li><code>system-chain: system event 2: attestation signature invalid (KEY_REVOKED)</code></li>
       <li><code>system-chain: system event 3: attestation signature invalid (KEY_REVOKED)</code></li>
     </ul>
-    <p>The package itself was not altered — its hashes and content still check out. What fails is trust in the key. One honest caveat: the embedded revocation list in this fixture was itself signed by the same key, so it also fails with <code>KEY_REVOKED</code>. In a production-shaped deployment the revocation list would be signed by a separate revocation authority key, so the list itself would still verify while the revoked key's signatures fail. Setting that separation up is part of what a pilot is expected to test.</p>
+    <p>The package itself was not altered — its hashes and content still check out. What fails is trust in the key. One caveat: the embedded revocation list in this fixture was itself signed by the same key, so it also fails with <code>KEY_REVOKED</code>. In a production-shaped deployment the revocation list would be signed by a separate revocation authority key, so the list itself would still verify while the revoked key's signatures fail. Setting that separation up is part of what a pilot is expected to test.</p>
   </section>
 
   <section>
     <h2>What this proves — and what it does not</h2>
     <p><strong>Proves:</strong> the same package, checked by two independently written verifiers, produces the same verdict and the same claim lists in all three cases. A single implementation bug is less likely to hide a bad package when a second implementation must agree.</p>
     <p><strong>Does not prove:</strong> that the recorded statements are factually true. A verifier establishes that recorded statements are internally consistent and properly signed. It cannot establish that a recorded decision was the right decision, or that every consequential event was captured in the first place.</p>
-    <p><strong>Reproduce it:</strong> clone <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">the repository</a>, install Node.js 22.13+ and Python 3.11+, and run the six commands above from the repository root. Compare your output with the files in <code>site/explorer-records/</code>. If any run disagrees with what is written here, the run wins — please report it through the channel in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>. Runs recorded 29 November 2026, Node v22.23.5, Python 3.12.3.</p>
-    <p><a href="index.html">&larr; Back to the landing page</a></p>
+    <p><strong>Reproduce it:</strong> clone <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">the repository</a>, install Node.js 22.13+ and Python 3.11+, and run the six commands above from the repository root. Compare your output with the files in <code>site/explorer-records/</code>. If any run disagrees with what is written here, the run wins — please report it through the channel in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>. Runs recorded November 29, 2026, with Node v22.23.5 and Python 3.12.3.</p>
+    <p><a href="index.html">&larr; Back to the home page</a></p>
   </section>
 
 </main>
@@ -121,7 +121,7 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-packag
 <footer class="site-foot">
   <div class="wrap">
     <p>Aletheia ProofOS Commons v22.0.1 &mdash; built by Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
-    <p>Figures on this page are as of 29 November 2026. The verifier outputs quoted here are the files in <code>site/explorer-records/</code> in the repository. If any number here disagrees with those files, the files win.</p>
+    <p>Figures on this page are as of November 29, 2026. The verifier outputs quoted here are the files in <code>site/explorer-records/</code> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
 </footer>
 
