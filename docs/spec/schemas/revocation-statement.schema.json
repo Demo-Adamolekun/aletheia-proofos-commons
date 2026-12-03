@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aletheia/revocation-statement/v1",
+  "title": "Root-signed revocation statement (FROZEN 2026-12-01, F9; format delivered in Phase 3)",
+  "type": "object",
+  "required": ["format", "issuer", "issuedAt", "rootFingerprint", "rootPublicKey", "entries", "signature"],
+  "properties": {
+    "format": { "const": "aletheia.revocation-statement/v1" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["keyId", "compromisedAfter", "revokedAt", "reason"],
+        "properties": { "compromisedAfter": { "type": ["string", "null"], "format": "date-time" } }
+      }
+    }
+  }
+}

@@ -180,7 +180,17 @@ A package is **valid** only if every step passes. Both reference verifiers repor
     and receipt it lists is present with the listed envelope hash.
 
 Warnings, which do not make a package invalid: synthetic demonstration data; embedded (untrusted) keys;
-fingerprint mode (revocation status unchecked).
+fingerprint mode (revocation status unchecked). The v2 checks add more: an unbound or missing revocation
+list (§11.3), an unpinned or self-asserted timestamp authority (§11.2), a missing transparency log entry
+(§11.1) or system chain (§11.4).
+
+**Fail-closed mode** (`--fail-closed`, added in v23): every warning above except the synthetic-data
+notice is reported as an error instead — the package is invalid and the warned claim is unverified.
+The verification itself is unchanged: no step is added, removed or loosened; only the severity of
+warnings changes. The synthetic-data notice stays a warning in both modes because it classifies the
+package's contents rather than reporting a verification gap (the report's summary still carries
+`isSyntheticData`). Both reference verifiers implement the identical rule and agree on the resulting
+claim lists; the report records the mode in its `failClosed` field.
 
 ## 7. The decision function
 
@@ -432,6 +442,12 @@ Packages without `anchoring` (all pre-v23 packages) verify exactly as
 before, with the existing warnings. Conformance vector:
 `docs/spec/vectors/f6-anchored-package.json` (+ trusted keys and
 witness vkey beside it), exercised by both verifiers' test suites.
+> **Deployment note (2026-12-02, WP2):** the purpose model above is
+> the format's certification design, and the verifiers enforce it.
+> The key service's working key currently signs across purposes —
+> release records and tree heads both carry purpose `release` — and
+> dedicated checkpoint- and keyset-purpose working keys do not exist
+> yet; purpose separation for tree heads is not claimed (ADR 039).
 
 ## v23 Phase 3 addendum — revocation statements, outcomes, renewal (F7/F8)
 
@@ -471,3 +487,13 @@ Algorithm identifiers in the v3 format are specified as a **DRAFT** in
 `docs/spec/v3-draft-schema.json` (every hash field `{alg, value}`,
 every signature field carrying `alg`); Phase 4 freezes the v3 spec.
 v1/v2 packages verify exactly as before, with the existing warnings.
+
+## v23 Phase 4 addendum (2026-12-01, F9)
+
+The normative, frozen specification is now `docs/spec/EVIDENCE_FORMAT_V3.md`
+with frozen JSON Schemas in `docs/spec/schemas/` and 313 conformance
+vectors in `docs/spec/vectors/v3-conformance-vectors.json`. This
+document remains the v1/v2 reference; where it and the v3 spec differ,
+the v3 spec governs v3 and the profiles/verdict fields it defines
+(strict/standard/legacy, `oneLineVerdict`, `plainReport`) apply to all
+versions. See ADR 044.

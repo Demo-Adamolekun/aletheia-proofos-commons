@@ -38,7 +38,7 @@ versions.
 
 | Version | Historical identity | Principal contribution |
 |---|---|---|
-| V1 | Aletheia ProofOS by SolomonAI | Foundational proof architecture |
+| V1 | Aletheia ProofOS by Aletheia AI | Foundational proof architecture |
 | V2 | Cognitive Engine and Proof Primitives | Separation of advisory intelligence from authority |
 | V3 | Aletheia ProofOS Enterprise | Deterministic production proof infrastructure |
 | V4 | Infrastructure Strength | Enterprise infrastructure and cryptographic hardening |
@@ -75,7 +75,7 @@ releases from partially recovered historical versions rather than
 inventing missing milestones. No test counts, coverage figures or
 scores exist for these versions, and none are claimed.
 
-### V1 — Aletheia ProofOS by SolomonAI
+### V1 — Aletheia ProofOS by Aletheia AI
 
 Foundational architecture. The first recovered full-stack reference
 implementation established the central proposition that institutional
@@ -90,8 +90,8 @@ proof store, API scaffolding, a Prisma database schema scaffold and
 demonstration workflows. Historical significance: proof infrastructure
 as the product, rather than AI intelligence itself.
 
-Source documents: `Aletheia ProofOS by SolomonAI.docx`;
-`Aletheia ProofOS by SolomonAI AgentCounselor.docx`. The recovered
+Source documents: `Aletheia ProofOS by Aletheia AI.docx`;
+`Aletheia ProofOS by Aletheia AI AgentCounselor.docx`. The recovered
 document identifies the reference implementation as version 1,
 although it is itself a reconstruction of earlier work.
 
@@ -138,9 +138,9 @@ Source documents: `$aletheia-proofos-v3-enterprise.docx`;
 ### V4 — Infrastructure Strength
 
 Enterprise infrastructure expansion around the existing Proof Spine.
-It also developed the SolomonAI Enterprise Mirror, which reflected
+It also developed the Aletheia AI Enterprise Mirror, which reflected
 institutional work without acquiring institutional authority.
-Contributions: SolomonAI advisory mirror, Binder shadow architecture,
+Contributions: Aletheia AI advisory mirror, Binder shadow architecture,
 claim mapping, mathematical verification research, infrastructure
 boundary enforcement, cryptographic architecture refinement,
 enterprise API development, integration of advisory computation.
@@ -228,7 +228,7 @@ AgentCounselor with the Santa Barbara Legal Clinic Legal Draft Agent.
 Contributions: Human Authority API, legal category governance,
 verified reviewer identity, review queue claims, human decision
 attribution, citation validation, risk evaluation, dissent
-preservation, redaction disposition, EdenBabel lineage. AgentCounselor
+preservation, redaction disposition, Lineage Packets lineage. AgentCounselor
 could facilitate human review and submit governed requests to the
 Proof Spine, but could not independently authorize release.
 Historical significance: converted human supervision from a general
@@ -271,7 +271,7 @@ Canonical document:
 
 Security and engineering synthesis. Version 9 consolidated the
 strongest non-duplicative components of EnBanc 8,
-SolomonAI, RGIS and Repository 3.0. Contributions: stronger HMAC
+Aletheia AI, RGIS and Repository 3.0. Contributions: stronger HMAC
 verification, minimum signing secret requirements, removal of
 insecure demonstration fallbacks, stronger capability restrictions,
 PostgreSQL row-level security, append-only evidence enforcement,
@@ -317,7 +317,7 @@ the architecture surrounding regulated institutional decision
 workflows; the recovered documentation identifies platform deactivation
 and adverse action review as an initial product application.
 Contributions: Merkle DAG construction and validation, canonical
-graph commitments, simulation reports, Kanon Atlas Grid, SolomonAI
+graph commitments, simulation reports, Kanon Atlas Grid, Aletheia AI
 Mirror, Legal Draft Agent Suite, AI auditing architecture, engineering
 review checklists, platform deactivation resolution workflows.
 Historical significance: connected the general proof infrastructure
@@ -334,8 +334,8 @@ mathematical, architectural, product, security and operational
 research. Contributions: constitutional laws, canonical eight-module
 architecture, Proof Spine authority kernel, Brain Spine advisory
 airlock, Brain-to-Proof promotion ladder, Smallest Lawful Test,
-Clause Scene Graph, Kanon Atlas, Krypt Vault, Babel Syntax,
-EdenBabel, OuroborOS. The governing architectural rule prohibited
+Clause Integrity Graph, Kanon Atlas, Krypt Vault, Babel Syntax,
+Lineage Packets, OuroborOS. The governing architectural rule prohibited
 integrated subsystems from creating additional release authority
 stages. Historical significance: a comprehensive architectural canon
 governing how historical research could be integrated without
@@ -446,12 +446,12 @@ integrates five protectable kernels into one Draft-to-Release Proof
 Loop while preserving exactly one institutional authority plane
 (source: `docs/COMMERCIAL_NEXUS.md`; codeseed
 `Aletheia_ProofOS_Commercial_Nexus_v15.0.0_Codeseed.md`, 611 files).
-The five kernels: (1) Clause Scene Graph — a consequence-aware
-document graph; (2) Parliamentary Planner — a structured advisory
+The five kernels: (1) Clause Integrity Graph — a consequence-aware
+document graph; (2) Constitutional Deliberation Engine — a structured advisory
 parliament with proposer, critic, witness, compliance and red-team
 roles, dissent preserved; (3) LiquidIT — a supervisory readiness
 engine (READY means ready to request independent Proof Spine
-evaluation, never authorized to release); (4) EdenBabel — a lineage
+evaluation, never authorized to release); (4) Lineage Packets — a lineage
 packet hash-binding prompt, reasoning trace commitment, source
 commitments, candidate output, policy version and attributable human
 decision; (5) Aletheia Proof Spine — the sole authority kernel. The
@@ -474,7 +474,7 @@ The predecessor. A local development pilot in GitHub Codespaces
 (`npm run dev`, port 5173) with a real browser workflow calling the
 existing Proof Spine's nine release gates. Synthetic data only, a
 development password, and a self-asserted reviewer identity. The
-SolomonAI button runs a clearly labeled deterministic advisory
+Aletheia AI button runs a clearly labeled deterministic advisory
 inventory, not a connected AI model.
 
 - Verification: `npm run verify:unified` passed, including a baseline

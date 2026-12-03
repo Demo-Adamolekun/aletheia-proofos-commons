@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aletheia/keyset-statement/v1",
+  "title": "Root-signed keyset statement (FROZEN 2026-12-01, F9; format delivered in Phase 1)",
+  "type": "object",
+  "required": ["format", "issuer", "issuedAt", "rootFingerprint", "rootPublicKey", "entries", "signature"],
+  "properties": {
+    "format": { "const": "aletheia.keyset-statement/v1" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["keyId", "alg", "publicKey", "fingerprint", "status", "validFrom"],
+        "properties": {
+          "alg": { "const": "Ed25519" },
+          "purpose": { "enum": ["release", "checkpoint", "keyset"] }
+        }
+      }
+    }
+  }
+}

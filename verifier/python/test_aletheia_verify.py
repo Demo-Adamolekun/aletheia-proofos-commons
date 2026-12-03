@@ -423,6 +423,114 @@ class Phase2AnchoringTests(unittest.TestCase):
         report = av.verify_package(pkg, trusted_keys=trusted, witness_vkeys=[vkey])
         anch = [c for c in report["checks"] if c["id"] == "anchoring"]
         self.assertTrue(any(not c["ok"] for c in anch), anch)
+class FlagshipBoundRevocationTests(unittest.TestCase):
+    """Plan-to-10 task 17a (v23): the flagship sample re-exported with a bound
+    revocation list (tests/fixtures/flagship/). The original fixture
+    (tests/fixtures/tsa/v2-package-cms.json) is a v21-era export whose list is
+    unbound; the re-export commits the list's digest into its signed manifest
+    (revocationListHash, audit D1). Mirrors tests/unit/flagship-reexport.test.ts.
+    """
+
+    TSA_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
+    FLAGSHIP_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "flagship")
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        with open(os.path.join(cls.TSA_FIXTURES, "manifest.json")) as f:
+            cls.pin = json.load(f)["fingerprints"]["rootCa"]
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-package.json")) as f:
+            cls.pkg = json.load(f)
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-trusted-keys.json")) as f:
+            cls.trusted = json.load(f)
+
+    def test_reexport_verifies_and_revocation_is_a_verified_claim(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.pkg), trusted_keys=copy.deepcopy(self.trusted),
+                                   tsa_root_fingerprint=self.pin)
+        self.assertTrue(report["valid"], [c for c in report["checks"] if c["severity"] == "error"])
+        self.assertIn("revocation", report["verifiedClaims"])
+        self.assertEqual(report["warningClaims"], ["synthetic"])
+
+    def test_altered_embedded_list_is_rejected_with_binding_error(self):
+        import copy
+        bad = copy.deepcopy(self.pkg)
+        bad["revocationList"] = dict(bad["revocationList"], entries=[
+            {"keyId": "ed25519:00000000000000000000000000000000",
+             "revokedAt": "2026-11-21T12:00:00.000Z", "reason": "altered after export"}])
+        report = av.verify_package(bad, trusted_keys=copy.deepcopy(self.trusted),
+                                   tsa_root_fingerprint=self.pin)
+        self.assertFalse(report["valid"], "an altered revocation list must be rejected")
+        self.assertTrue(any(c["severity"] == "error" and c["id"] == "revocation.binding"
+                            for c in report["checks"]), "the binding error must be reported")
+
+
+class FailClosedTests(unittest.TestCase):
+    """Plan-to-10 task 17b (v23): fail-closed mode. Every warning the default
+    mode tolerates (unbound/missing revocation list, unpinned timestamp
+    authority, missing transparency entry or system chain, embedded-key
+    trust) becomes an error; the synthetic-data notice stays a warning.
+    Mirrors tests/unit/verify-fail-closed.test.ts.
+    """
+
+    TSA_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
+    FLAGSHIP_FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "flagship")
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        with open(os.path.join(cls.TSA_FIXTURES, "manifest.json")) as f:
+            cls.pin = json.load(f)["fingerprints"]["rootCa"]
+        with open(os.path.join(cls.TSA_FIXTURES, "v2-package-cms.json")) as f:
+            cls.original = json.load(f)
+        with open(os.path.join(cls.TSA_FIXTURES, "v2-package-cms-trusted-keys.json")) as f:
+            cls.original_keys = json.load(f)
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-package.json")) as f:
+            cls.reexport = json.load(f)
+        with open(os.path.join(cls.FLAGSHIP_FIXTURES, "flagship-trusted-keys.json")) as f:
+            cls.reexport_keys = json.load(f)
+
+    def test_default_mode_unchanged_for_legacy_flagship(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.original), trusted_keys=copy.deepcopy(self.original_keys))
+        self.assertTrue(report["valid"])
+        self.assertFalse(report["failClosed"])
+        self.assertEqual(report["warningClaims"], ["revocation", "synthetic", "timestamp"])
+        self.assertEqual(report["unverifiedClaims"], [])
+
+    def test_fail_closed_legacy_flagship_fails_on_revocation_and_timestamp(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.original), trusted_keys=copy.deepcopy(self.original_keys),
+                                   fail_closed=True)
+        self.assertFalse(report["valid"])
+        self.assertTrue(report["failClosed"])
+        self.assertEqual(report["unverifiedClaims"], ["revocation", "timestamp"])
+        self.assertEqual(report["warningClaims"], ["synthetic"],
+                         "the synthetic-data notice stays a warning in fail-closed mode")
+
+    def test_fail_closed_bound_reexport_passes_under_the_pin(self):
+        import copy
+        report = av.verify_package(copy.deepcopy(self.reexport), trusted_keys=copy.deepcopy(self.reexport_keys),
+                                   tsa_root_fingerprint=self.pin, fail_closed=True)
+        self.assertTrue(report["valid"], [c for c in report["checks"] if c["severity"] == "error"])
+        unpinned = av.verify_package(copy.deepcopy(self.reexport), trusted_keys=copy.deepcopy(self.reexport_keys),
+                                     fail_closed=True)
+        self.assertFalse(unpinned["valid"])
+        self.assertEqual(unpinned["unverifiedClaims"], ["timestamp"])
+
+    def test_cli_exit_status_reflects_the_mode(self):
+        import contextlib, io
+        original_path = os.path.join(self.TSA_FIXTURES, "v2-package-cms.json")
+        original_keys_path = os.path.join(self.TSA_FIXTURES, "v2-package-cms-trusted-keys.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(av.main([original_path, "--trusted-keys", original_keys_path, "--json"]), 0)
+            self.assertEqual(av.main([original_path, "--trusted-keys", original_keys_path, "--json", "--fail-closed"]), 1)
+        reexport_path = os.path.join(self.FLAGSHIP_FIXTURES, "flagship-package.json")
+        reexport_keys_path = os.path.join(self.FLAGSHIP_FIXTURES, "flagship-trusted-keys.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(av.main([reexport_path, "--trusted-keys", reexport_keys_path, "--json",
+                                      "--fail-closed", "--tsa-root-fingerprint", self.pin]), 0)
+
 
 
 
@@ -502,6 +610,59 @@ class Phase3RenewalTests(unittest.TestCase):
         tampered["marker"] = "gev_f9"
         self.assertFalse(av.verify_renewal(tampered, record, pinned_tsa_public_keys=[tsa_pk])["ok"])
         self.assertFalse(av.verify_renewal(pkg, record, pinned_tsa_public_keys=[])["ok"])
+
+
+
+
+class Phase4ProfileTests(unittest.TestCase):
+    """F9 (v23 Phase 4): frozen v3 vectors, profiles, verdicts — Python
+    mirror of tests/unit/phase4-f9.test.ts over the SAME files."""
+
+    def _root(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        return os.path.join(here, "..", "..")
+
+    def test_all_v3_vectors(self):
+        import copy, json
+        with open(os.path.join(self._root(), "docs", "spec", "vectors", "v3-conformance-vectors.json"), encoding="utf-8") as f:
+            vectors = json.load(f)
+        self.assertGreaterEqual(vectors["count"], 200)
+        for c in vectors["cases"]:
+            report = av.verify_package(copy.deepcopy(c["package"]), trusted_keys=copy.deepcopy(c["trustedKeys"]), **dict(c.get("options") or {}))
+            self.assertEqual(report["valid"], c["expect"]["valid"], c["id"])
+            if "errorIncludes" in c["expect"]:
+                joined = " ".join(ch["id"] + " " + ch["message"] for ch in report["checks"])
+                self.assertIn(c["expect"]["errorIncludes"], joined, c["id"])
+            self.assertEqual(len(report["oneLineVerdict"].split("\n")), 1, c["id"])
+            self.assertTrue(report["plainReport"], c["id"])
+
+    def test_strict_demo_pass_and_plain_v2_strict_fail(self):
+        import copy, json
+        root = self._root()
+        with open(os.path.join(root, "docs", "spec", "vectors", "f9-strict-demo.json"), encoding="utf-8") as f:
+            demo = json.load(f)
+        report = av.verify_package(copy.deepcopy(demo["package"]), keyset_statement=demo["keyset"], root_fingerprint=demo["rootFingerprint"],
+                                    revocation_statement=demo["revocationStatement"], revocation_list=demo["revocationList"],
+                                    witness_vkeys=demo["witnessVkeys"], pinned_tsa_public_keys=demo["pinnedTsaPublicKeys"],
+                                    profile="strict", now_ms=demo["strictNowMs"])
+        self.assertTrue(report["valid"], [c for c in report["checks"] if not c["ok"]])
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertEqual(report["warningCount"], 0)
+        with open(os.path.join(root, "evidence", "v19", "conformance", "v2-001.json"), encoding="utf-8") as f:
+            plain = json.load(f)
+        with open(os.path.join(root, "evidence", "v19", "conformance", "trusted-keys.json"), encoding="utf-8") as f:
+            trusted = json.load(f)
+        strict_plain = av.verify_package(copy.deepcopy(plain), trusted_keys=copy.deepcopy(trusted), profile="strict")
+        self.assertFalse(strict_plain["valid"])
+        self.assertEqual(strict_plain["verdict"], "FAIL")
+        self.assertEqual(strict_plain["warningCount"], 0)
+        legacy = av.verify_package(copy.deepcopy(plain), trusted_keys=copy.deepcopy(trusted), profile="legacy")
+        self.assertTrue(legacy["valid"])
+        self.assertEqual(legacy["verdict"], "PASS WITH WARNINGS")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

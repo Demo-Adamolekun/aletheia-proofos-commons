@@ -997,7 +997,7 @@ IMPLEMENTED (v22, 2026-11-29).
 
 ### Context
 The tenth ChessmanOS review round grew the RFC corpus by design from
-46 to 51 documents (RFC-047–RFC-051, the SolomonAI Liaise advisory
+46 to 51 documents (RFC-047–RFC-051, the Aletheia AI Liaise advisory
 simulation round). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
 `tests/integration/rfc-registry-endpoint.test.ts` assert the corpus
@@ -1181,7 +1181,7 @@ IMPLEMENTED (v22, 2026-11-29).
 ### Context
 The fourteenth ChessmanOS review round grew the RFC corpus by design
 from 60 to 61 documents (RFC-061, from the hardening layer of the
-SolomonAI extraction package — the advisory memory store, its
+Aletheia AI extraction package — the advisory memory store, its
 resolvers, and its retrieval snapshots, which no earlier round had
 specified). The RFC registry tests in
 `tests/unit/rfc-registry.test.ts` and
@@ -1390,6 +1390,21 @@ startup path, and the async key-service path remains the production route
 for event attestations. Moving those sync call sites to async remote
 signing is follow-up work, not claimed here.
 
+### Addendum (2026-12-02, WP2/WP3)
+
+As landed in cb28547, the app-startup guard in `app.ts` refused
+production startup unconditionally — it asserted on a freshly built
+file signer rather than on the signer the app would actually use —
+and Production CI #141 failed at the Docker health check; the
+synchronous record signers named in Consequences still signed release
+records with the file keystore, so "file keystore test-only" was not
+yet true of release records (CI #142 failed at the runtime smoke
+test's evidence export for the same reason). Fixes 9054b314 and
+dc4b089 brought main green (run #143). ADR 039 / PR #1 (merged
+2026-12-02 as b9e6111) completed this ADR: the file keystore opens
+verify-only in production, and startup asserts on the `releaseSigner`
+actually built. The original text above is unchanged.
+
 ## ADR 038: Purpose-separated keys under an offline root (v23 Phase 1, F5, 2026-12-01)
 
 ### Status
@@ -1424,6 +1439,17 @@ test-only.
   generated; `--test-mode` is labelled test-only).
 - The stewardship statement is prepared unsigned at `docs/STEWARDSHIP.md`
   for the OWNER's signature with Phase 1.
+
+### Addendum (2026-12-02, WP2/WP3)
+
+Two statements above need the deployment record attached. (1) Tree
+heads: as of ADR 039 / PR #1, tree heads are signed by the key
+service through the release signer with purpose `release`; a
+dedicated checkpoint-purpose key does not exist yet, and purpose
+separation for tree heads is not claimed. (2) Verifier trust: since
+PR #1, `--keyset` without `--root-fingerprint` is a hard error in
+both verifiers. The purpose model above stands as the certification
+design; the key service's working key is currently multi-purpose.
 
 ## ADR 039: Release records sign only through the async release signer; revocation and tree heads via the key service (v23 WP2, 2026-12-01)
 
@@ -1538,25 +1564,25 @@ no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
 covers 4096-byte and ~8 KB signs against a real token (both failed
 before this change with the C_SignUpdate error above).
 
-## ADR 040: Pilot provisioning with the SolomonAI (Anthropic-backed) advisor option (2026-12-02)
+## ADR 040: Pilot provisioning with the Aletheia AI (Anthropic-backed) advisor option (2026-12-02)
 
 Directed by the OWNER on 2026-12-02: the pilot provisioner designed in
 Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
 Phases 2–8 sequence, because Pilot 001 (Santa Barbara Legal Clinic as
 first user) runs with the real advisor.
 
-- `aletheia pilot-provision <institution> [--advisor template|solomonai]`
+- `aletheia pilot-provision <institution> [--advisor template|aletheia-ai]`
   provisions one institution's instance: separate database, keys and key
   service per institution (named in the provisioning record), four named
   accounts (1 caseworker, 2 reviewers, 1 auditor), reviewer MFA mandatory
   in the record, the same three synthetic matters as the public demo, no
   shared passwords anywhere.
 - Advisor selection: template is the default. The option presented to
-  the user as "SolomonAI (Anthropic-backed)" maps to the internal
+  the user as "Aletheia AI (Anthropic-backed)" maps to the internal
   configuration `ALETHEIA_ADVISOR=anthropic`; the adapter id and the
   AdvisorSource kind stay "anthropic" — neither is renamed — and
   provenance keeps showing the actual provider and model. An instance
-  provisioned with that advisor is designated the "SolomonAI Pilot"
+  provisioned with that advisor is designated the "Aletheia AI Pilot"
   configuration in its provisioning record.
 - The key source is resolved BEFORE anything is provisioned: the
   institution's own `ANTHROPIC_API_KEY`, or, for Replit-hosted
@@ -1820,4 +1846,74 @@ DigiCert/Sectigo endpoints inherit ADR 041's limits (not
 eIDAS-qualified, no SLA); a renewal layer recorded with
 `NO_TSA_CONFIGURED` is explicitly not proof, and verifiers reject it
 as such.
+
+
+## ADR 044: A spec strangers can implement — frozen v3 spec, profiles, whole-package fuzzing (v23 Phase 4, F9, 2026-12-01)
+
+Status: IMPLEMENTED, with two stated limits: (1) real-root-signed verifier
+release checksums are BLOCKED on the OWNER hardware-token ceremony (the
+packaging + signing mechanism is built and exercised with a test root
+labelled test-only); (2) "a stranger can implement it" is proven only by
+the third-verifier human gate, which has NOT happened.
+
+### Context
+F9 confirmed: the spec was not normative, the conformance corpus was the
+v19 100-vector v2 set, packages could verify `valid=true` while warning,
+there were no verifier profiles, differential checking covered only
+primitives, and verifiers were not released as single files with
+root-signed checksums.
+
+### Decisions
+- **Normative spec.** `docs/spec/EVIDENCE_FORMAT_V3.md` is the frozen,
+  normative v3 spec (MUST/SHOULD), covering canonicalization, signature
+  domains including Phase 1 purpose domains, record schemas, chains,
+  C2SP logs/checkpoints, keysets, the Phase 3 revocation statement
+  format and three-outcome vocabulary, timestamps, the Phase 3 renewal
+  record format, the step-by-step verification algorithm, and every
+  error/outcome code either verifier can emit (§13 registry). The
+  Phase 3 draft schema is marked SUPERSEDED; frozen JSON Schemas live
+  in `docs/spec/schemas/`. The frozen spec does not diverge from the
+  verifier behaviour delivered in Phases 1–3; the one behaviour the
+  spec needed that the verifiers lacked — a JSON-token TSA key pinned
+  out of band via `--pinned-tsa-key` counting as pinned (it previously
+  warned unconditionally) — was implemented in BOTH verifiers in this
+  change-set.
+- **Vectors.** `docs/spec/vectors/v3-conformance-vectors.json`: 313
+  cases (v19 v2 corpus positives under standard+legacy, per-envelope
+  signature/payload/key/algorithm/purpose/signedAt mutations, structural
+  and chain mutations, collection removals across the corpus, profile
+  cases), released with `v3-conformance-vectors.sha256`. All keys are
+  test-only, generated at generation time; no private keys retained.
+  The Phase 2 fixture `f6-anchored-trusted-keys.json` was corrected
+  (the manifest-signing key's purpose `checkpoint` → `release`): a
+  fixture correction, not a behaviour change — both verifiers already
+  agreed on the violation it caused.
+- **Profiles in both verifiers.** strict = root pin + root-signed
+  revocation statement no older than `--max-revocation-age-days`
+  (default 30) + anchoring block; PASS/FAIL only, no warning state
+  (every warning is promoted to an error; the synthetic-data disclosure
+  is a pass-level notice, being a statement about the data, not a
+  verification weakness). standard = previous behaviour. legacy =
+  standard acceptance for v1/v2 with verdict `PASS WITH WARNINGS`,
+  each warning naming what the package lacks. Every result gains
+  `profile`, `verdict`, a one-line `oneLineVerdict`, and a
+  plain-language `plainReport`.
+- **Whole-package fuzzing.** `scripts/differential-check.mjs` keeps the
+  seeded 10,000-case primitives check and gains a structure-aware
+  whole-package section: 300 seeded structural mutations of a real
+  package through BOTH verifiers (Python via
+  `scripts/python-package-driver.py`); any disagreement on valid/error
+  check-ids fails the check. CI already runs this script, so the
+  section is wired into CI by construction. The first fuzz run found
+  32 disagreements; all were real robustness divergences and were fixed
+  in the verifiers (JS `eventHash` missing-field handling; JS
+  evaluations/receipts cross-checks aborting on malformed records;
+  Python manifest-entry keys, attestation sequence comparisons,
+  unhashable keyIds, and evaluations/receipts cross-checks aborting on
+  malformed records) — final run: 300 cases, 0 disagreements.
+- **Release packaging.** `scripts/package-verifiers.mjs` emits
+  single-file verifiers + `SHA256SUMS` + a root signature over them
+  (`SHA256SUMS.sig.json`). Without `--test-root` it refuses: no real
+  root exists. With `--test-root` it signs with a generated test root
+  and labels every artefact TEST-ONLY.
 
