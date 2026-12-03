@@ -18,6 +18,7 @@ import { canonicalize } from "./canonical.js";
 import { verifyCmsTimestampToken } from "./cms.js";
 import { decide } from "./gate-decision.js";
 import { scanForEvidence } from "./redaction-scan.js";
+import { getSubtle } from "./subtle.js";
 
 export const PACKAGE_FORMAT = "aletheia.evidence-package/v1";
 export const PACKAGE_FORMAT_V2 = "aletheia.evidence-package/v2";
@@ -278,7 +279,7 @@ export function base64urlDecode(s) {
 /** @param {string | Uint8Array<ArrayBuffer>} data */
 export async function sha256Hex(data) {
   const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
-  return toHex(await globalThis.crypto.subtle.digest("SHA-256", bytes));
+  return toHex(await getSubtle().digest("SHA-256", bytes));
 }
 
 /** @param {unknown} value */
@@ -293,8 +294,9 @@ async function ed25519Verify(publicKeyB64u, signatureB64u, message) {
   const raw = base64urlDecode(publicKeyB64u);
   const sig = base64urlDecode(signatureB64u);
   if (raw.length !== 32 || sig.length !== 64) return false;
-  const key = await globalThis.crypto.subtle.importKey("raw", raw, { name: "Ed25519" }, false, ["verify"]);
-  return globalThis.crypto.subtle.verify({ name: "Ed25519" }, key, sig, message);
+  const subtle = getSubtle();
+  const key = await subtle.importKey("raw", raw, { name: "Ed25519" }, false, ["verify"]);
+  return subtle.verify({ name: "Ed25519" }, key, sig, message);
 }
 
 // ------------------------------------------------------------------------------------- report
