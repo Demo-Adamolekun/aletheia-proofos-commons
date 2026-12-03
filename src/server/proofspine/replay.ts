@@ -89,8 +89,8 @@ export async function replayEvaluationAsync(app: AppContext, evaluationId: strin
       evaluationId,
       JSON.stringify(signed),
       hash,
-      await tenantOfMatterAsync(tx, payload.matterId),
       now,
+      await tenantOfMatterAsync(tx, payload.matterId),
     );
     await appendRecordToLogStore(tx, { recordKind: "replay_verification", recordId: payload.replayId, recordHash: hash, nowIso: now });
     await appendEventAsync(tx, {
