@@ -25,6 +25,9 @@ import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
+import { buildPathSelection, getPathSetByIdAsync, getPathSetForRecommendationAsync, listSelectionsForPathSetAsync, storeSelectionAsync } from "./domain/resolution-paths.js";
+import { newId } from "./util.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -722,6 +725,91 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { recommendation: await recordHumanRecommendationAsync(ctx.app, String(ctx.params["matterId"]), body, actor(ctx.user)) } };
+    },
+  });
+
+  // ------------------------------------------------- retrieval snapshots (RFC-067, advisory only)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recommendationId/snapshot",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const snapshot = await getSnapshotForRecommendationAsync(ctx.app.store, String(ctx.params["recommendationId"]));
+      if (!snapshot || snapshot.matterId !== String(ctx.params["matterId"])) throw notFound("Retrieval snapshot was not found.");
+      return { body: { snapshot } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/snapshots/:snapshotId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const snapshot = await getSnapshotByIdAsync(ctx.app.store, String(ctx.params["snapshotId"]));
+      if (!snapshot) throw notFound("Retrieval snapshot was not found.");
+      await requireMatter(ctx, snapshot.matterId);
+      return { body: { snapshot } };
+    },
+  });
+
+  // ------------------------------------------------- resolution paths (RFC-068, advisory only)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recommendationId/path-set",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const pathSet = await getPathSetForRecommendationAsync(ctx.app.store, String(ctx.params["recommendationId"]));
+      if (!pathSet || pathSet.matterId !== String(ctx.params["matterId"])) throw notFound("Resolution path set was not found.");
+      return { body: { pathSet } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/path-sets/:pathSetId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const pathSet = await getPathSetByIdAsync(ctx.app.store, String(ctx.params["pathSetId"]));
+      if (!pathSet || pathSet.matterId !== String(ctx.params["matterId"])) throw notFound("Resolution path set was not found.");
+      const selections = await listSelectionsForPathSetAsync(ctx.app.store, pathSet.pathSetId);
+      return { body: { pathSet, selections } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/path-sets/:pathSetId/selection",
+    access: "actions.approve",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const pathSet = await getPathSetByIdAsync(ctx.app.store, String(ctx.params["pathSetId"]));
+      if (!pathSet || pathSet.matterId !== String(ctx.params["matterId"])) throw notFound("Resolution path set was not found.");
+      const body = parse(
+        v.object({
+          selectedPathRef: v.nullable(v.string({ min: 1, max: 200 })),
+          rationale: v.string({ min: 1, max: 5000 }),
+        }),
+        ctx.body,
+      );
+      // A selection is an attributable human record that changes nothing by
+      // itself: no matter state moves, and the gate never reads selections.
+      let selection;
+      try {
+        selection = buildPathSelection({
+          selectionId: newId("selection"),
+          tenantId: pathSet.tenantId,
+          matterId: pathSet.matterId,
+          pathSet,
+          selectedPathRef: body.selectedPathRef,
+          selectedBy: ctx.user.id,
+          rationale: body.rationale,
+          createdAt: ctx.app.clock.now().toISOString(),
+        });
+      } catch (err) {
+        throw badRequest("INVALID_SELECTION", err instanceof Error ? err.message : "The selection is invalid.");
+      }
+      await storeSelectionAsync(ctx.app.store, selection);
+      return { status: 201, body: { selection } };
     },
   });
 

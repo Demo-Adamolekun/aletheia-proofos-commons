@@ -84,6 +84,43 @@ export class TemplateAdvisor implements Advisor {
         "Template text may not fit the specific facts of this matter.",
         "Deadlines and legal standards must be verified by a qualified reviewer.",
       ],
+      // RFC-068: the one path this advisor can honestly frame. The template
+      // has not analysed the facts, so its only candidate path is the
+      // category-standard step, and its smallest lawful test is the staff
+      // review that decides whether that step fits this matter at all.
+      resolutionPaths: {
+        materialUncertainty:
+          "Whether the category-standard step for a " +
+          matter.category.replace("_", " ") +
+          " matter fits this matter's actual facts. The template advisor chooses by category only and has not analysed the facts, so this is the uncertainty its output cannot settle.",
+        constraints: [
+          "The advisor was shown the matter summary only; the run's retrieval snapshot (RFC-067) records exactly what that was.",
+          "No deadline is recorded in the matter summary the advisor was shown; any deadline must be verified by the reviewer.",
+        ],
+        paths: [
+          {
+            hypothesis: `The category-standard step fits this matter: ${agencyFiling ? "filing the fair-hearing request preserves the client's position" : "the client benefits from the written next-steps explanation now"}.`,
+            smallestLawfulTest: {
+              step: "A staff member reads the matter file and confirms the category and the proposed step against the facts, before anything is sent or filed.",
+              lawfulBasis: "Internal review by the matter's own staff. The test makes no external contact, files nothing, and commits the client to nothing.",
+              expectedEvidence: "The reviewer's confirmation or correction of the category and the step, recorded on the matter.",
+            },
+            riskBudget: {
+              scopeOfEffect: "This recommendation only. The test itself has no external effect.",
+              reversible: true,
+              irreversibilityStatement: null,
+              witnessClass: null,
+            },
+            predictedEffects: [
+              "The category question is settled by a person who has read the file, before any external step is taken.",
+              "If the step does not fit, the reviewer records that here instead of the misfit surfacing after a letter is sent or a filing is made.",
+            ],
+            critique:
+              "The template has not read the matter's documents and cannot weigh unusual facts. If the category is wrong, or the facts are atypical, the standard step may be wrong or unsafe; the test exists to catch exactly that, and a reviewer who finds a misfit should select none of the paths and record their own.",
+          },
+        ],
+        escalationRequiredRole: null,
+      },
     };
     return { output, source: SOURCE };
   }
