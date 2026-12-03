@@ -273,13 +273,13 @@ async function main(argv: string[]): Promise<number> {
     }
     case "pilot-provision": {
       // F14: one logical change-set. The advisor is resolved FIRST, so
-      // the SolomonAI (Anthropic-backed) choice with no key source fails
+      // the Aletheia AI (Anthropic-backed) choice with no key source fails
       // closed before any app/database is opened — no half-provisioned
       // instance. The key value is never printed or recorded.
       const institution = rest.find((a) => !a.startsWith("--") && a !== arg(rest, "--advisor"));
       if (!institution) throw new Error('usage: aletheia pilot-provision <institution> [--advisor template|solomonai]');
       const advisorRaw = arg(rest, "--advisor") ?? "template";
-      if (advisorRaw !== "template" && advisorRaw !== "solomonai" && advisorRaw !== "anthropic") throw new Error("usage: --advisor template|solomonai (SolomonAI (Anthropic-backed))");
+      if (advisorRaw !== "template" && advisorRaw !== "solomonai" && advisorRaw !== "anthropic") throw new Error("usage: --advisor template|solomonai (Aletheia AI (Anthropic-backed))");
       const choice: PilotAdvisorChoice = advisorRaw === "template" ? "template" : "anthropic";
       const advisor = resolvePilotAdvisor(choice, process.env);
       const plan = buildPilotProvisionPlan(institution, advisor);

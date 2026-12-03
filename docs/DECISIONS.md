@@ -1390,6 +1390,21 @@ startup path, and the async key-service path remains the production route
 for event attestations. Moving those sync call sites to async remote
 signing is follow-up work, not claimed here.
 
+### Addendum (2026-12-02, WP2/WP3)
+
+As landed in cb28547, the app-startup guard in `app.ts` refused
+production startup unconditionally — it asserted on a freshly built
+file signer rather than on the signer the app would actually use —
+and Production CI #141 failed at the Docker health check; the
+synchronous record signers named in Consequences still signed release
+records with the file keystore, so "file keystore test-only" was not
+yet true of release records (CI #142 failed at the runtime smoke
+test's evidence export for the same reason). Fixes 9054b314 and
+dc4b089 brought main green (run #143). ADR 039 / PR #1 (merged
+2026-12-02 as b9e6111) completed this ADR: the file keystore opens
+verify-only in production, and startup asserts on the `releaseSigner`
+actually built. The original text above is unchanged.
+
 ## ADR 038: Purpose-separated keys under an offline root (v23 Phase 1, F5, 2026-12-01)
 
 ### Status
@@ -1424,6 +1439,17 @@ test-only.
   generated; `--test-mode` is labelled test-only).
 - The stewardship statement is prepared unsigned at `docs/STEWARDSHIP.md`
   for the OWNER's signature with Phase 1.
+
+### Addendum (2026-12-02, WP2/WP3)
+
+Two statements above need the deployment record attached. (1) Tree
+heads: as of ADR 039 / PR #1, tree heads are signed by the key
+service through the release signer with purpose `release`; a
+dedicated checkpoint-purpose key does not exist yet, and purpose
+separation for tree heads is not claimed. (2) Verifier trust: since
+PR #1, `--keyset` without `--root-fingerprint` is a hard error in
+both verifiers. The purpose model above stands as the certification
+design; the key service's working key is currently multi-purpose.
 
 ## ADR 039: Release records sign only through the async release signer; revocation and tree heads via the key service (v23 WP2, 2026-12-01)
 
@@ -1538,7 +1564,7 @@ no remaining users, and tests/unit/pkcs11-provider-large-sign.test.ts
 covers 4096-byte and ~8 KB signs against a real token (both failed
 before this change with the C_SignUpdate error above).
 
-## ADR 040: Pilot provisioning with the SolomonAI (Anthropic-backed) advisor option (2026-12-02)
+## ADR 040: Pilot provisioning with the Aletheia AI (Anthropic-backed) advisor option (2026-12-02)
 
 Directed by the OWNER on 2026-12-02: the pilot provisioner designed in
 Phase 7 (build-tree ADR 047) is ported to main ahead of the paused
@@ -1552,11 +1578,11 @@ first user) runs with the real advisor.
   in the record, the same three synthetic matters as the public demo, no
   shared passwords anywhere.
 - Advisor selection: template is the default. The option presented to
-  the user as "SolomonAI (Anthropic-backed)" maps to the internal
+  the user as "Aletheia AI (Anthropic-backed)" maps to the internal
   configuration `ALETHEIA_ADVISOR=anthropic`; the adapter id and the
   AdvisorSource kind stay "anthropic" — neither is renamed — and
   provenance keeps showing the actual provider and model. An instance
-  provisioned with that advisor is designated the "SolomonAI Pilot"
+  provisioned with that advisor is designated the "Aletheia AI Pilot"
   configuration in its provisioning record.
 - The key source is resolved BEFORE anything is provisioned: the
   institution's own `ANTHROPIC_API_KEY`, or, for Replit-hosted
