@@ -5,12 +5,15 @@
 // settings; "mjs" is added to sourceExts because the shared core and
 // the mobile crypto provider are plain .mjs/.js ESM modules.
 //
-// Status: authored from the Expo SDK 58 monorepo guidance and NOT yet
-// exercised by a device or emulator build in this environment (no
-// Android toolchain exists here yet — PHASE1-PLAN §5). The Node-side
-// module resolution it mirrors is exercised by the conformance
-// harness (mobile/conformance/). Treat bundling as unspiked until a
-// Metro bundle has been produced and recorded.
+// Status: a Metro bundle for Android has been produced with this
+// configuration (Expo export, SDK 58: 623 modules, Hermes bytecode
+// compilation succeeded, the shared core and the mobile provider are
+// in the bundle — recorded in the Phase One continuation report,
+// 2026-12-03). That is a bundling/compilation result only: no device
+// or emulator has EXECUTED the bundle, and Hermes runtime behaviour
+// (lookbehind execution, provider behaviour on-device) remains
+// unproven until the M1 device half can run (no Android toolchain
+// exists here yet — PHASE1-PLAN §5).
 const { getDefaultConfig } = require("expo/metro-config");
 const path = require("path");
 
