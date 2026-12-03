@@ -38,7 +38,7 @@ scattered through older documents; those documents keep their own dates.
   is the evidence, and no local run is claimed for them. The axe-core
   check itself ran locally on 2026-12-01: 0 violations on the scanned
   pages (`scripts/a11y-check-ci.mjs`).
-- **AI advisor (SolomonAI):** the SolomonAI advisory layer was exercised
+- **AI advisor (Aletheia AI):** the Aletheia AI advisory layer was exercised
   live on 2026-12-01 through its Anthropic adapter (Replit AI
   Integrations route), model claude-sonnet-5-5, provider request id
   msg_011ChbWmfqu4eJnPf8qntaBY, contract-valid output; a direct
