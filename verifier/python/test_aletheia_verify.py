@@ -103,9 +103,33 @@ class CmsTsaTests(unittest.TestCase):
 
     FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
 
+    # The .tsr binaries are NOT committed (the project's push path is
+    # text-only); the committed source of truth is the base64 text next to
+    # them (tests/fixtures/tsa/*.b64), which scripts/build.mjs decodes via
+    # scripts/decode-tsa-fixtures.mjs on every build. Every `npm run test:*`
+    # script except test:python chains a build first, so on a fresh tree
+    # the binaries are absent when these tests run directly. _fixture_path
+    # resolves them hermetically instead: a decoded binary that is present
+    # and hash-correct is used as-is; otherwise the .b64 is decoded into a
+    # per-class temp dir (never into the repo tree), with the SHA-256
+    # verified either way — the same rule the build applies. The hashes
+    # below mirror TSA_FIXTURE_SHA256 in scripts/decode-tsa-fixtures.mjs
+    # (canonical there); keep the two in sync when a fixture is re-minted.
+    TSR_SHA256 = {
+        "expired.tsr": "6fa101f16eef9416ce329ce0372aeeea5e87d0f5e72cf070e120de112d302949",
+        "noeku.tsr": "12ae2d207fd01ff0128c6eacecd7d591fa63d8dd2e0afcde21036cc0512cbf63",
+        "tampered-content.tsr": "9643929edd2eb5581c2679e5baea678d1adb041b3b53f55a35616164dfbdca43",
+        "tampered-signature.tsr": "8637e9a65bcebdf737151313836764a6bc98033f5fee28a2fcea071aa10a5a95",
+        "untrusted.tsr": "63cc7e6972f3e9c5fa9c502953849ab49b55f77e2dfc4fde03e5694101fd1c94",
+        "valid-ecdsa.tsr": "ff371d646e4c5410345812079778f31a058e4c444456e85af585542ce9ce6fb7",
+        "valid.tsr": "fe32ec49ac6d7a760bd5f99b0afa06cf937868dd2588aaedd850f9f708a03eac",
+    }
+
     @classmethod
     def setUpClass(cls):
-        import json
+        import json, shutil, tempfile
+        cls._tmp = tempfile.mkdtemp(prefix="aletheia-py-tsa-")
+        cls.addClassCleanup(shutil.rmtree, cls._tmp, ignore_errors=True)
         with open(os.path.join(cls.FIXTURES, "manifest.json")) as f:
             cls.manifest = json.load(f)
         cls.data_hash = cls.manifest["dataHash"]
@@ -121,8 +145,38 @@ class CmsTsaTests(unittest.TestCase):
         b64 = re.search(r"-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+?)-----END CERTIFICATE-----", pem).group(1)
         cls.other_ca_der = base64.b64decode(re.sub(r"\s+", "", b64))
 
+    def _fixture_path(self, name):
+        import base64, hashlib, re
+        expected = self.TSR_SHA256[name]
+        bin_path = os.path.join(self.FIXTURES, name)
+        if os.path.exists(bin_path):
+            with open(bin_path, "rb") as f:
+                if hashlib.sha256(f.read()).hexdigest() == expected:
+                    return bin_path
+            # Present but not the recorded bytes: the .b64 is authoritative
+            # (the build regenerates in this case too) — fall through.
+        b64_path = bin_path + ".b64"
+        if not os.path.exists(b64_path):
+            raise FileNotFoundError(
+                "TSA fixture %s is missing and its base64 source %s is missing too. "
+                "Run `npm run build` (or `node scripts/decode-tsa-fixtures.mjs`) to "
+                "generate the binary TSA fixtures." % (bin_path, b64_path))
+        with open(b64_path) as f:
+            data = base64.b64decode(re.sub(r"\s+", "", f.read()), validate=True)
+        actual = hashlib.sha256(data).hexdigest()
+        if actual != expected:
+            raise ValueError(
+                "TSA fixture %s decoded from %s has SHA-256 %s, expected %s — the "
+                ".b64 is corrupt or was edited without updating the recorded hash "
+                "(see TSA_FIXTURE_SHA256 in scripts/decode-tsa-fixtures.mjs)."
+                % (name, b64_path, actual, expected))
+        out = os.path.join(self._tmp, name)
+        with open(out, "wb") as f:
+            f.write(data)
+        return out
+
     def _token(self, resp_name):
-        with open(os.path.join(self.FIXTURES, resp_name), "rb") as f:
+        with open(self._fixture_path(resp_name), "rb") as f:
             resp = f.read()
         root = av._der_parse_root(resp)
         return root["children"][1]["raw"]
