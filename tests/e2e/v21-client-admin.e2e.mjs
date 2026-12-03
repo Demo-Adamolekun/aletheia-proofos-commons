@@ -79,6 +79,12 @@ for (const [email, name, roles] of [
 ]) {
   users[email] = await createUserAsync(app.context, { email, displayName: name, roles, password: PASSWORD }, sys);
 }
+// F11 leaves one producer of the forced first-sign-in password change: an
+// account whose password was set WITH the flag, as the CLI bootstrap does
+// (src/server/cli.ts). Frank is that account; section H covers the forced
+// page with him. (Admin-created accounts can no longer reach it — they
+// enrol instead; see section B.)
+users["frank@demo.invalid"] = await createUserAsync(app.context, { email: "frank@demo.invalid", displayName: "Frank Forced", roles: ["caseworker"], password: PASSWORD, passwordChangeRequired: true }, sys);
 // Served from localhost (not 127.0.0.1): Chromium rejects IP-literal
 // WebAuthn RP IDs ("This is an invalid domain"), so the default RP ID
 // "localhost" only works on a localhost origin.
@@ -216,9 +222,11 @@ try {
   await ad.getByText("Roles updated for Riley Reviewer.").waitFor();
   assert.equal(await rileyRow.getByLabel("Caseworker").isChecked(), false, "role change is pending, not applied");
   // Create Temp via the form; duplicate email first (409 error notice).
+  // F11: the form has no password field — on approval the account is
+  // created and a single-use enrolment link is issued instead.
   await ad.getByLabel("Name", { exact: true }).fill("Casey Clone");
   await ad.getByLabel("Email", { exact: true }).fill("casey@demo.invalid");
-  await ad.getByLabel("Initial password").fill("temp-password-1234");
+  assert.equal(await ad.getByLabel("Initial password").count(), 0, "F11: the create form has no admin-chosen password field");
   await ad.getByRole("button", { name: "Create account" }).click();
   await ad.getByText(/already exists/i).waitFor();
   await ad.getByLabel("Name", { exact: true }).fill("Temp Test");
@@ -226,7 +234,12 @@ try {
   await ad.getByRole("button", { name: "Create account" }).click();
   await ad.getByText("Account created.").waitFor();
   step("admin users: empty-role no-op, role change + create filed, duplicate rejected");
-  // Dana approves the role change and the Temp creation (fresh sign-in).
+  // Dana approves the role change via the UI (fresh sign-in). The Temp
+  // creation is approved through the API (setup): the apply step returns
+  // the single-use enrolment token ONLY in the decide response — the web
+  // UI does not surface it (there is no enrolment landing page yet) — so
+  // the token is captured here and Temp sets their own password with it,
+  // the F11 flow the integration suite pins end to end.
   let dana = await session("dana@demo.invalid");
   await dana.goto(`${url}/#/admin`);
   await dana.getByRole("tab", { name: "Pending approvals" }).click();
@@ -234,12 +247,17 @@ try {
   dana.once("dialog", (d) => d.accept("Role change looks right."));
   await dana.locator("li", { hasText: "account/update" }).getByRole("button", { name: "Approve", exact: true }).click();
   await dana.getByText("Request approved and applied.").waitFor();
-  dana.once("dialog", (d) => d.accept("Temp account approved."));
-  await dana.locator("li", { hasText: "account/create" }).getByRole("button", { name: "Approve", exact: true }).click();
-  await dana.getByText("Request approved and applied.").waitFor();
+  const pendingNow = await api(dana, "GET", "/api/admin/pending-changes?status=pending");
+  const createChange = pendingNow.pendingChanges.find((c) => c.action === "account/create");
+  assert.ok(createChange, "the account/create change is pending for Dana");
+  const applied = await api(dana, "POST", `/api/admin/pending-changes/${createChange.id}/approve`, { reason: "Temp account approved." });
+  const enrolToken = applied.pendingChange?.enrolment?.token;
+  assert.ok(enrolToken, "the apply step issued the enrolment token in the decide response");
+  const enrolRes = await fetch(`${url}/api/auth/enrol`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: enrolToken, newPassword: "temp-password-1234" }) });
+  assert.equal(enrolRes.status, 200, `Temp enrols with a self-chosen password: ${await enrolRes.text()}`);
   await nav(dana, `${url}/#/admin`);
   await dana.getByText("Temp Test").waitFor();
-  step("second admin approved role change + Temp creation");
+  step("second admin approved role change + Temp creation; Temp enrolled with a self-chosen password");
   // Temp: disable (approve), enable (reject — stays disabled), reset (approve).
   await nav(ad, `${url}/#/admin`);
   await ad.getByText("Temp Test").waitFor();
@@ -274,14 +292,16 @@ try {
   await nav(ad, `${url}/#/admin`);
   await ad.locator("tr", { hasText: "Temp Test" }).getByText("Active").waitFor();
   step("Temp re-enabled (approved on second request)");
-  // Reset password form: short password keeps submit disabled; valid files a request.
+  // Reset password form (F11): no administrator-chosen password exists —
+  // the form carries only the explanatory note and the request button;
+  // on approval the person receives a single-use enrolment (reset) link
+  // and sets their own.
   await nav(ad, `${url}/#/admin`);
   await ad.locator("tr", { hasText: "Temp Test" }).getByRole("button", { name: "Reset password" }).click();
-  await ad.getByLabel("New password", { exact: true }).fill("short");
-  assert.equal(await ad.getByRole("button", { name: "Request password reset" }).isDisabled(), true);
+  await ad.getByText("No administrator chooses this password").waitFor();
+  assert.equal(await ad.getByLabel("New password", { exact: true }).count(), 0, "F11: the reset form has no admin-chosen password field");
   await ad.getByRole("button", { name: "Cancel" }).click();
   await ad.locator("tr", { hasText: "Temp Test" }).getByRole("button", { name: "Reset password" }).click();
-  await ad.getByLabel("New password", { exact: true }).fill("temp-chosen-password-1");
   await ad.getByRole("button", { name: "Request password reset" }).click();
   await ad.getByText("Password reset requested for Temp Test.").waitFor();
   dana = await session("dana@demo.invalid");
@@ -648,34 +668,44 @@ try {
   await anon2.getByText("Reset your password").waitFor();
   step("expired reset token distinguished from invalid; request-again link works");
 
-  // H. Temp user forced password change (sign-out button on the forced
-  // page), then voluntary change via #/account.
+  // H. Temp signs in with the password set through the enrolment link:
+  // enrolment cleared the change-required flag, so no forced page
+  // follows. The forced page itself is covered right after with Frank,
+  // whose password was set with the flag on (the CLI bootstrap path) —
+  // mismatch, sign-out button, then a completed change.
   // (session() waits for the Matters heading, which a forced-change user
   // never reaches — sign in inline instead.)
   const temp = await newPage();
   await temp.goto(url);
   await temp.getByLabel("Email").fill("temp@demo.invalid");
-  await temp.getByLabel("Password", { exact: true }).fill("temp-chosen-password-1");
-  await temp.getByRole("button", { name: "Sign in" }).click();
-  await temp.getByText("someone else set your current password").waitFor();
-  await temp.getByRole("button", { name: "Sign out" }).click();
-  await temp.getByLabel("Email").waitFor();
-  await temp.getByLabel("Email").fill("temp@demo.invalid");
-  await temp.getByLabel("Password", { exact: true }).fill("temp-chosen-password-1");
-  await temp.getByRole("button", { name: "Sign in" }).click();
-  await temp.getByText("someone else set your current password").waitFor();
-  await temp.getByLabel("Current password").fill("temp-chosen-password-1");
-  await temp.getByLabel("New password", { exact: true }).fill("temp-password-1234");
-  await temp.getByLabel("New password again").fill("temp-password-9999");
-  await temp.getByRole("button", { name: "Save new password" }).click();
-  await temp.getByText("The two new passwords are different.").waitFor();
-  await temp.getByLabel("New password again").fill("temp-password-1234");
-  await temp.getByRole("button", { name: "Save new password" }).click();
-  await temp.getByText("Password changed. Sign in with your new password.").waitFor();
-  await temp.getByLabel("Email").fill("temp@demo.invalid");
   await temp.getByLabel("Password", { exact: true }).fill("temp-password-1234");
   await temp.getByRole("button", { name: "Sign in" }).click();
   await temp.getByRole("heading", { name: "Matters" }).waitFor();
+  step("Temp signed in with the enrolment-set password (no forced change)");
+  const frank = await newPage();
+  await frank.goto(url);
+  await frank.getByLabel("Email").fill("frank@demo.invalid");
+  await frank.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await frank.getByRole("button", { name: "Sign in" }).click();
+  await frank.getByText("someone else set your current password").waitFor();
+  await frank.getByRole("button", { name: "Sign out" }).click();
+  await frank.getByLabel("Email").waitFor();
+  await frank.getByLabel("Email").fill("frank@demo.invalid");
+  await frank.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await frank.getByRole("button", { name: "Sign in" }).click();
+  await frank.getByText("someone else set your current password").waitFor();
+  await frank.getByLabel("Current password").fill(PASSWORD);
+  await frank.getByLabel("New password", { exact: true }).fill("frank-password-1234");
+  await frank.getByLabel("New password again").fill("frank-password-9999");
+  await frank.getByRole("button", { name: "Save new password" }).click();
+  await frank.getByText("The two new passwords are different.").waitFor();
+  await frank.getByLabel("New password again").fill("frank-password-1234");
+  await frank.getByRole("button", { name: "Save new password" }).click();
+  await frank.getByText("Password changed. Sign in with your new password.").waitFor();
+  await frank.getByLabel("Email").fill("frank@demo.invalid");
+  await frank.getByLabel("Password", { exact: true }).fill("frank-password-1234");
+  await frank.getByRole("button", { name: "Sign in" }).click();
+  await frank.getByRole("heading", { name: "Matters" }).waitFor();
   step("forced password change: sign-out button, mismatch, changed, signed in");
   // Wrong-password login (security-log row-alert later) + OIDC button error.
   const bad = await newPage();
@@ -759,7 +789,18 @@ try {
   const schedUrl = cw.url();
   // D11 fix (continued): Casey's password is NEW_PASSWORD since section H,
   // so the step-up here must confirm with it, not the original PASSWORD.
-  await stepUp(cw, NEW_PASSWORD);
+  // F10: Casey also has TOTP enrolled (secret2, section F), and step-up
+  // for a TOTP-enrolled account requires the current code as well as the
+  // password (requiredStepUpFactorsAsync in src/server/auth/stepup.ts) —
+  // the password-only stepUp() helper cannot confirm here, so present
+  // both factors exactly as section F's manual step-up does.
+  await cw.goto(`${url}/#/security`);
+  await cw.getByRole("heading", { name: "Security", exact: true }).waitFor();
+  await cw.getByLabel("Password", { exact: true }).fill(NEW_PASSWORD);
+  await waitNextTotpStep();
+  await cw.getByLabel("Authenticator code").fill(totpCode(secret2, Date.now()));
+  await cw.getByRole("button", { name: "Confirm" }).click();
+  await cw.getByText(/Confirmed until/).waitFor();
   await nav(cw, schedUrl);
   await cw.locator("details.schedule summary").click();
   const runAt = new Date(Date.now() + 10000).toISOString().slice(0, 16);
