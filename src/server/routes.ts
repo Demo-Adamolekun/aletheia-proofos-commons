@@ -11,6 +11,7 @@ import { clearSessionCookie, sessionCookie } from "./http/server.js";
 import { permissionsFor, ROLE_LIST, type Role } from "./auth/permissions.js";
 import { changeOwnPasswordAsync, checkRoleCombination, createSessionAsync, listUsersAsync, loadUserAsync, loadUserByEmailAsync, loginAsync, logoutAsync, type SessionUser } from "./auth/users.js";
 import { consumePasswordResetAsync, requestPasswordResetAsync } from "./auth/password-reset.js";
+import { consumeEnrolmentAsync } from "./auth/enrolment.js";
 import { getRetentionPolicyAsync, listLegalHoldsAsync, placeLegalHoldAsync, releaseLegalHoldAsync, retentionStatusAsync, setRetentionPolicyAsync } from "./domain/retention.js";
 import { hashPassword } from "./crypto/passwords.js";
 import { buildAuthorizationUrl, consumeOidcStateAsync, createOidcStateAsync, exchangeCode, fetchDiscovery, findOrCreateOidcUserAsync, oidcConfig, verifyIdToken } from "./auth/oidc.js";
@@ -272,6 +273,24 @@ export function buildRouter(): Router {
       );
       const { userId } = await consumePasswordResetAsync(ctx.app, body.token, body.newPassword);
       return { body: { ok: true, userId } };
+    },
+  });
+  // ---------------------------------------------------------------- enrolment links (v23 Phase 5, F11)
+  // The person named by a two-administrator-approved account creation or
+  // reset follows a single-use link and sets their OWN password here. No
+  // administrator ever knows the credential.
+  r.add({
+    method: "POST",
+    path: "/api/auth/enrol",
+    access: "public",
+    handler: () => ({}),
+    publicHandler: async (ctx) => {
+      const body = parse(
+        v.object({ token: v.string({ min: 1, max: 200, trim: false }), newPassword: v.string({ min: 12, max: 1000, trim: false }) }),
+        ctx.body,
+      );
+      const { userId, purpose } = await consumeEnrolmentAsync(ctx.app, body.token, body.newPassword);
+      return { body: { ok: true, userId, purpose } };
     },
   });
   // ---------------------------------------------------------------- step-up, OIDC, TOTP, WebAuthn (v19)
