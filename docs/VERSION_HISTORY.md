@@ -317,7 +317,7 @@ the architecture surrounding regulated institutional decision
 workflows; the recovered documentation identifies platform deactivation
 and adverse action review as an initial product application.
 Contributions: Merkle DAG construction and validation, canonical
-graph commitments, simulation reports, Kanon Atlas Grid, Aletheia AI
+graph commitments, simulation reports, Authority and Contradiction Engine Grid, Aletheia AI
 Mirror, Legal Draft Agent Suite, AI auditing architecture, engineering
 review checklists, platform deactivation resolution workflows.
 Historical significance: connected the general proof infrastructure
@@ -334,7 +334,7 @@ mathematical, architectural, product, security and operational
 research. Contributions: constitutional laws, canonical eight-module
 architecture, Proof Spine authority kernel, Brain Spine advisory
 airlock, Brain-to-Proof promotion ladder, Smallest Lawful Test,
-Clause Integrity Graph, Kanon Atlas, Krypt Vault, Babel Syntax,
+Clause Integrity Graph, Authority and Contradiction Engine, Krypt Vault, Babel Syntax,
 Lineage Packets, OuroborOS. The governing architectural rule prohibited
 integrated subsystems from creating additional release authority
 stages. Historical significance: a comprehensive architectural canon
