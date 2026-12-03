@@ -6,7 +6,7 @@
 //   aletheia worker               run only the dispatcher and scheduled-job loop
 //   aletheia keys list|rotate|revoke <keyId> --reason "..."|export-trusted [--out file]
 //   aletheia users list|add --email E --name N --roles r1,r2
-//   aletheia pilot-provision <institution> [--advisor template|solomonai]
+//   aletheia pilot-provision <institution> [--advisor template|aletheia-ai]
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia audit-log [--json]   list database records missing from the transparency log (F6)
@@ -279,13 +279,13 @@ async function main(argv: string[]): Promise<number> {
     }
     case "pilot-provision": {
       // F14: one logical change-set. The advisor is resolved FIRST, so
-      // the SolomonAI (Anthropic-backed) choice with no key source fails
+      // the Aletheia AI (Anthropic-backed) choice with no key source fails
       // closed before any app/database is opened — no half-provisioned
       // instance. The key value is never printed or recorded.
       const institution = rest.find((a) => !a.startsWith("--") && a !== arg(rest, "--advisor"));
-      if (!institution) throw new Error('usage: aletheia pilot-provision <institution> [--advisor template|solomonai]');
+      if (!institution) throw new Error('usage: aletheia pilot-provision <institution> [--advisor template|aletheia-ai]');
       const advisorRaw = arg(rest, "--advisor") ?? "template";
-      if (advisorRaw !== "template" && advisorRaw !== "solomonai" && advisorRaw !== "anthropic") throw new Error("usage: --advisor template|solomonai (SolomonAI (Anthropic-backed))");
+      if (advisorRaw !== "template" && advisorRaw !== "aletheia-ai" && advisorRaw !== "anthropic") throw new Error("usage: --advisor template|aletheia-ai (Aletheia AI (Anthropic-backed))");
       const choice: PilotAdvisorChoice = advisorRaw === "template" ? "template" : "anthropic";
       const advisor = resolvePilotAdvisor(choice, process.env);
       const plan = buildPilotProvisionPlan(institution, advisor);

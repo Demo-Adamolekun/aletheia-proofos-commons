@@ -3,7 +3,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
-"""Aletheia ProofOS v17 -- independent offline verifier (Python, standard library only).
+"""Aletheia ProofOS v22 -- independent offline verifier (Python, standard library only).
 
 This is a second, independent implementation of docs/EVIDENCE_FORMAT.md. It shares no code with the
 JavaScript verifier: canonical JSON, Ed25519 (RFC 8032, pure Python), the hash chain, the release-gate
@@ -15,7 +15,14 @@ Usage:
     python3 aletheia_verify.py PACKAGE.json --fingerprint SHA256_HEX_OF_PUBLIC_KEY
     python3 aletheia_verify.py PACKAGE.json --allow-embedded-keys      # consistency only, NOT authenticity
     python3 aletheia_verify.py PACKAGE.json --trusted-keys TRUSTED_KEYS.json --tsa-root-fingerprint SHA256_HEX_OF_TSA_ROOT_CERT
+    python3 aletheia_verify.py PACKAGE.json --trusted-keys TRUSTED_KEYS.json --fail-closed
     python3 aletheia_verify.py --self-test
+
+--fail-closed treats every warning as a failure (exit 1 / valid=false): warnings are the trust
+gaps the default mode tolerates for legacy packages — an unbound or missing revocation list, an
+unpinned or self-asserted timestamp authority, a missing transparency log entry or system chain,
+trust taken from the package itself. The synthetic-data notice is a content classification, not
+a verification gap, and stays a warning in both modes.
 
 Exit status: 0 valid, 1 invalid, 2 usage or I/O error.
 
@@ -24,6 +31,10 @@ used to sign with secret keys.
 """
 
 from __future__ import annotations
+
+# BEGIN GENERATED PRODUCT VERSION (scripts/generate-version.mjs) — do not edit by hand.
+PRODUCT_VERSION = "22.0.1"
+# END GENERATED PRODUCT VERSION
 
 import base64
 import hashlib
@@ -2096,13 +2107,31 @@ def parse_evidence_json(text):
     return value
 
 
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, profile="standard", max_revocation_age_days=30, now_ms=None):
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, revocation_statement=None, pinned_tsa_public_keys=None, renewals=None, fail_closed=False, profile="standard", max_revocation_age_days=30, now_ms=None):
     r = Report()
     summary = {}
     try:
         _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, witness_vkeys, published_checkpoint_note, revocation_statement, pinned_tsa_public_keys, renewals, profile=profile)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
+    # Fail-closed mode (v23, Plan-to-10 task 17): every warning is a trust
+    # gap the default mode tolerates for legacy packages — an unbound or
+    # missing revocation list, an unpinned or self-asserted timestamp
+    # authority, a missing transparency-log entry or system chain, trust
+    # taken from the package itself. In fail-closed mode each such warning
+    # is re-issued as an error, so the verdict is INVALID and the claim is
+    # unverified. The run itself is identical: no check is added, removed
+    # or loosened — only the severity of warnings changes. The single
+    # exception is the "synthetic" notice: it classifies the package's
+    # contents (demonstration data), it is not a verification gap, and it
+    # stays a warning in both modes (the summary still reports
+    # isSyntheticData). The JavaScript verifier implements the identical
+    # rule (core/verify-core.js).
+    if fail_closed:
+        for c in r.checks:
+            if c["severity"] == "warning" and c["id"] != "synthetic":
+                c["severity"] = "error"
+                c["ok"] = False
     # F9 (v23 Phase 4): verifier profiles — mirror of core/verify-core.js.
     if profile not in ("strict", "standard", "legacy"):
         profile = "standard"
@@ -2151,7 +2180,7 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
     if fail_lines: plain_lines += ["What failed:"] + fail_lines
     if warn_lines: plain_lines += ["What is missing or weaker than ideal (warnings):"] + warn_lines
     if profile == "legacy": plain_lines.append("Legacy profile note: this is an older-format package. Warnings above name exactly what it lacks compared with the current format.")
-    return {"valid": valid_now, "trust": trust_now, "profile": profile, "verdict": verdict, "oneLineVerdict": one_line, "plainReport": "\n".join(plain_lines), "summary": summary, "checks": r.checks,
+    return {"valid": valid_now, "failClosed": bool(fail_closed), "trust": trust_now, "profile": profile, "verdict": verdict, "oneLineVerdict": one_line, "plainReport": "\n".join(plain_lines), "summary": summary, "checks": r.checks,
             "errorCount": len(errs), "warningCount": warn_count,
             "verifiedClaims": claim_ids(lambda c: c["ok"] and c["severity"] == "info"),
             "unverifiedClaims": claim_ids(lambda c: not c["ok"]),
@@ -3276,7 +3305,7 @@ def self_test() -> bool:
 def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
-    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path = None, None, [], False, False, True, None, None, None, None
+    package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, fail_closed = None, None, [], False, False, True, None, None, None, None, False
     witness_vkeys, published_checkpoint_path = [], None
     revocation_statement_path, pinned_tsa_keys, renewal_paths = None, [], []
     profile, max_rev_age = "standard", 30
@@ -3313,6 +3342,10 @@ def main(argv) -> int:
             max_rev_age = int(argv[i + 1]); i += 1
         elif a == "--json":
             as_json = True
+        elif a == "--fail-closed":
+            # v23 (Plan-to-10 task 17): warnings become failures — see
+            # verify_package. The synthetic-data notice stays a warning.
+            fail_closed = True
         elif a == "--allow-embedded-keys":
             embedded = True
         elif a == "--no-replay":
@@ -3320,7 +3353,7 @@ def main(argv) -> int:
         elif package_path is None and not a.startswith("--"):
             package_path = a
         else:
-            print("usage: aletheia_verify.py PACKAGE.json (--trusted-keys FILE | --fingerprint HEX | --allow-embedded-keys) [--json] [--no-replay] [--revocation-list FILE]", file=sys.stderr)
+            print("usage: aletheia_verify.py PACKAGE.json (--trusted-keys FILE | --fingerprint HEX | --allow-embedded-keys) [--json] [--no-replay] [--fail-closed] [--revocation-list FILE]", file=sys.stderr)
             return 2
         i += 1
     if package_path is None:
@@ -3365,19 +3398,19 @@ def main(argv) -> int:
         # Not strict JSON: different parsers could read different contents, so the package is invalid.
         failure = {"id": "format.json", "ok": False, "severity": "error", "message": str(e)}
         if as_json:
-            print(json.dumps({"valid": False, "trust": "none", "summary": {}, "checks": [failure], "errorCount": 1, "warningCount": 0, "verifiedClaims": [], "unverifiedClaims": ["format.json"], "warningClaims": [], "limits": RESULT_LIMITS}, indent=2))
+            print(json.dumps({"valid": False, "failClosed": fail_closed, "trust": "none", "summary": {}, "checks": [failure], "errorCount": 1, "warningCount": 0, "verifiedClaims": [], "unverifiedClaims": ["format.json"], "warningClaims": [], "limits": RESULT_LIMITS}, indent=2))
         else:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, witness_vkeys=witness_vkeys, published_checkpoint_note=published_checkpoint_note, revocation_statement=revocation_statement, pinned_tsa_public_keys=pinned_tsa_keys, renewals=renewals, profile=profile, max_revocation_age_days=max_rev_age)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, witness_vkeys=witness_vkeys, published_checkpoint_note=published_checkpoint_note, revocation_statement=revocation_statement, pinned_tsa_public_keys=pinned_tsa_keys, renewals=renewals, fail_closed=fail_closed, profile=profile, max_revocation_age_days=max_rev_age)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:
         for c in report["checks"]:
             tag = "FAIL" if c["severity"] == "error" else "WARN" if c["severity"] == "warning" else " ok "
             print("%s  %-20s %s" % (tag, c["id"], c["message"]))
-        print("\n%s: %d error(s), %d warning(s) [independent Python implementation]" % ("VALID" if report["valid"] else "INVALID", report["errorCount"], report["warningCount"]))
+        print("\n%s: %d error(s), %d warning(s) [independent Python implementation]%s" % ("VALID" if report["valid"] else "INVALID", report["errorCount"], report["warningCount"], " [fail-closed: warnings treated as failures]" if fail_closed else ""))
         print(report.get("oneLineVerdict", ""))
         print(report.get("plainReport", ""))
         print("\n" + RESULT_LIMITS)

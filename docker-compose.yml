@@ -1,7 +1,7 @@
 # Aletheia ProofOS Commons v22 — single-host deployment.
 #
 # v22 changes (2026-11-27, Agent D): image retagged
-# aletheia-proofos-commons:22.0.0; the `postgres` service is NO LONGER
+# aletheia-proofos-commons:22.0.1; the `postgres` service is NO LONGER
 # behind a profile — it is part of the default stack, because the app
 # depends on it (depends_on: service_healthy) and its
 # ALETHEIA_POSTGRES_URL points at host `postgres`. In v21 postgres was
@@ -122,7 +122,7 @@
 services:
   aletheia:
     build: .
-    image: aletheia-proofos-commons:22.0.0
+    image: aletheia-proofos-commons:22.0.1
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
@@ -174,7 +174,7 @@ services:
   # image that bundles softhsm2 and the repo's dist/ only after building
   # and testing that image.
   # keyservice:
-  #   image: aletheia-keyservice:22.0.0
+  #   image: aletheia-keyservice:22.0.1
   #   network_mode: "service:aletheia"
   #   environment:
   #     SOFTHSM2_CONF: "/etc/softhsm2.conf"
