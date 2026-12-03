@@ -63,11 +63,18 @@ test("executeProtectedAction is gone entirely (v21 full cutover)", () => {
   assert.deepEqual(writers(/executeProtectedAction\(/), []);
 });
 
-test("executeProtectedActionAsync is reached only from the HTTP routes, the job runner and its own definition", () => {
+test("executeProtectedActionAsync is reached only from the HTTP routes, the job runner, the airlock audit harness and its own definition", () => {
   // The async seam: Postgres gate when pgDeps is supplied, SQLite gate
   // otherwise. Callers are the HTTP routes and the async job runner; the
-  // definition itself lives in execution.ts.
-  assert.deepEqual(writers(/executeProtectedActionAsync\(/), ["src/server/proofspine/execution.ts", "src/server/proofspine/jobs.ts", "src/server/routes.ts"]);
+  // definition itself lives in execution.ts. The fourth caller is the
+  // advisory-airlock audit harness (B1): it drives this seam directly,
+  // like every other step it drives at the domain layer, to prove a
+  // premature execute is denied. It runs only against disposable
+  // instances — imported solely by its integration test and the operator
+  // script (scripts/audit-advisory-airlock.mjs); nothing in the serving
+  // path imports it. Registering it here is deliberate: any FURTHER file
+  // reaching for the seam fails this test.
+  assert.deepEqual(writers(/executeProtectedActionAsync\(/), ["src/server/proofspine/advisory-airlock.ts", "src/server/proofspine/execution.ts", "src/server/proofspine/jobs.ts", "src/server/routes.ts"]);
 });
 
 test("the gate decision function is only invoked by execution, dispatch and replay", () => {

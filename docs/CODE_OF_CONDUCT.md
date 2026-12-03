@@ -41,7 +41,7 @@ verification story being true.
 
 ## Enforcement
 
-Violations can be reported to the project's maintainer: Damon /
+Violations can be reported to the project's maintainer: Demo /
 Ademola Adamolekun, GitHub **@Demo-Adamolekun**, email
 demo.adamolekun@gmail.com (the same published contacts as in
 `SECURITY.md`). Reports are acknowledged within 7 days; if you have
@@ -68,6 +68,6 @@ in project chat, and at project events. It also applies to conduct
 outside those spaces when it targets a project participant or affects
 their ability to participate.
 
-*Adapted from the Contributor Covenant (version 2.1). The adaptation is
-the paragraph on fabricated verification, which is specific to this
-project's purpose.*
+## Attribution
+
+This Code of Conduct is adapted from the Contributor Covenant, version 2.1, available at https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.
