@@ -29,6 +29,51 @@ agent's to record.
   design (build-tree ADR 047) at the OWNER's direction; the
   legal-review-gated Phase 7 pilot documents are not part of this change.
 
+## Unreleased — v23 Phase 3 (2026-12-01)
+
+- **F7 — revocation that keeps honest history.** Root-signed
+  revocation statements (`aletheia.revocation-statement/v1`) carry
+  `compromisedAfter` + reason; both verifiers report three outcomes
+  (valid / valid-before-compromise naming the proof / invalid), where
+  proof means a pinned TSA token or checkpoint inclusion from before
+  `compromisedAfter` — a self-asserted `signedAt` is never proof.
+  New verifier options `--revocation-statement` and
+  `--pinned-tsa-key`; compromise runbook
+  `docs/runbooks/key-compromise.md`; shared conformance vectors
+  `docs/spec/vectors/f7-revocation-outcomes.json`. ADR 042. **No real
+  root key exists yet** — test roots only, OWNER ceremony pending.
+- **F8 — evidence longevity.** Algorithm identifiers on every hash
+  and signature field in a v3 **DRAFT** schema
+  (`docs/spec/v3-draft-schema.json`; Phase 4 freezes v3 — the
+  exporter still emits formatVersion 2); RFC 4998-modelled renewal
+  (`src/server/proofspine/renewal.ts`, `aletheia renew-package`,
+  verifier `--renewal`) adding timestamp / hash-tree renewal layers
+  over the unchanged package — never altering or re-signing the
+  original; ML-DSA design note `docs/ML_DSA_DESIGN_NOTE.md`
+  (FIPS 204, design only, no implementation). ADR 043.
+
+## Unreleased — v23 Phase 2 (2026-12-01)
+
+- **F6 — continuous outside anchoring.** Transparency log moved into
+  Postgres (migration 020, append-only triggers); every signed record's
+  hash appended in the same transaction that writes it; C2SP
+  signed-note checkpoints (tlog-checkpoint / tlog-cosignature v1.1.0)
+  signed by the checkpoint-purpose key every 5 minutes by default,
+  heartbeat included; witness cosignature support (format, cosigner,
+  both verifiers) for at least two witnesses — **no independent
+  witness operators exist yet**; RFC 3161 timestamps mandatory in
+  production from DigiCert + Sectigo with pinned roots, production
+  fails closed instead of `NO_TSA_CONFIGURED` (free endpoints are
+  **not eIDAS-qualified**); evidence packages carry per-record
+  inclusion proofs to a timestamped checkpoint and verifiers check
+  consistency to a later published checkpoint; CI publication of
+  signed checkpoints to the configurable public checkpoint repo
+  (default `Demo-Adamolekun/aletheia-proofos-checkpoints`, created by
+  the OWNER 2026-12-01 — operator-adjacent until witnesses exist);
+  new `aletheia audit-log` CLI listing database records missing from
+  the log. ADR 039. Postgres parts are CI-tested
+  (`tests/integration/phase2-f6-pg.test.ts`), not run locally.
+
 ## Unreleased — v23 Phase 1 (2026-12-01)
 
 - **F4 — key custody (completed by WP2, PR #1, merged 2026-12-02).**

@@ -12,6 +12,7 @@ import type { SessionUser } from "../auth/users.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getActionRowAsync } from "./actions.js";
 import { getContentAsync } from "./contents.js";
+import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 
 export interface RedactionReviewRecord {
   schema: "aletheia.redaction-review/v1";
@@ -122,6 +123,7 @@ export async function recordRedactionReviewAsync(
       sealed.hash,
       now,
     );
+    await appendRecordToLogStore(tx, { recordKind: "redaction_review", recordId: record.id, recordHash: sealed.hash, nowIso: now });
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(action.matter_id),
       type: "redaction_review.recorded",

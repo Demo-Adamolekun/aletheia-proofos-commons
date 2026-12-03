@@ -19,6 +19,7 @@ import { envelopeHash, signPayloadForPurposeAsync, verifyEnvelope, type Envelope
 import { newId, notFound } from "../util.js";
 import { getPolicyVersionAsync } from "../domain/policies.js";
 import type { ReleaseGateEvaluation } from "./records.js";
+import { appendRecordToLogStore } from "./transparency-log-pg.js";
 
 export interface ReplayVerification {
   schema: "aletheia.replay-verification/v1";
@@ -89,6 +90,7 @@ export async function replayEvaluationAsync(app: AppContext, evaluationId: strin
       hash,
       now,
     );
+    await appendRecordToLogStore(tx, { recordKind: "replay_verification", recordId: payload.replayId, recordHash: hash, nowIso: now });
     await appendEventAsync(tx, {
       scope: matterScope(payload.matterId),
       type: "replay.recorded",

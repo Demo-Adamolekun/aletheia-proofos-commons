@@ -17,6 +17,7 @@ import { newId } from "../util.js";
 import { getMatterRowAsync, matterView } from "../domain/matters.js";
 import { getContentAsync } from "../domain/contents.js";
 import { getPolicyVersionAsync, type PolicyVersionRecord } from "../domain/policies.js";
+import { appendRecordToLogStore } from "./transparency-log-pg.js";
 
 export const PACKAGE_FORMAT = "aletheia.evidence-package/v1";
 
@@ -159,6 +160,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
     const signed = await signPayloadForPurposeAsync(app.releaseSigner, manifest, now, "release");
     const hash = envelopeHash(signed);
     await tx.run("INSERT INTO manifests (id, matter_id, envelope_json, envelope_hash, created_at) VALUES (?, ?, ?, ?, ?)", manifest.manifestId, matterId, JSON.stringify(signed), hash, now);
+    await appendRecordToLogStore(tx, { recordKind: "manifest", recordId: manifest.manifestId, recordHash: hash, nowIso: now });
     // Recorded after the manifest is built, so the exported chain ends just before this event.
     await appendEventAsync(tx, {
       scope,

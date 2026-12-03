@@ -1,3 +1,21 @@
+**v23 Phase 3 addendum (2026-12-01, F7/F8):** revocation no longer
+erases honest history. Root-signed revocation statements carry
+`compromisedAfter`; both verifiers report three outcomes and accept
+"valid before compromise" only on independent proof (a pinned TSA
+token, or inclusion in a checkpoint from before that time) — a
+self-asserted `signedAt` is never proof, so a compromised key cannot
+backdate its way back to validity (ADR 042). Residuals: records with
+no pre-compromise proof fail closed even if honest; the statement is
+only as trustworthy as the root, and no real root key exists yet
+(OWNER hardware-token ceremony pending). Evidence longevity: renewal
+layers (RFC 4998 model) re-timestamp the unchanged package — renewal
+never alters or re-signs the original, and an untimestamped or
+unpinned renewal layer is not proof (ADR 043). ML-DSA is design-only
+(`docs/ML_DSA_DESIGN_NOTE.md`); Ed25519 remains the only implemented
+signature algorithm, so the quantum-adversary threat to long-lived
+evidence is mitigated by the hybrid design plan and by renewal, not
+yet by an implemented post-quantum signature.
+
 **v23 Phase 1 addendum (2026-12-01, F4/F5):** signing now routes through
 the signer seam with a production guard at every construction site (file
 keystore test-only; ADR 037), and keys are purpose-separated under an
@@ -8,6 +26,20 @@ the AWS KMS adapter is stub-tested only (live test blocked on the OWNER's
 AWS account); the demo's SoftHSM key service is software, labelled
 demo-only, not an HSM.
 
+**v23 Phase 2 addendum (2026-12-01, F6):** every signed record's hash is
+appended to an append-only Postgres transparency log in the same
+transaction that writes it (migration 020); C2SP checkpoints are signed
+every 5 minutes by default even when nothing changed (heartbeat), are
+timestamped by two RFC 3161 TSAs in production (fail-closed), and are
+published from CI to a separate public checkpoint repository
+(operator-adjacent — ADR 041). A history rewrite is therefore caught by
+any verifier holding an earlier published checkpoint, even if the log
+is rebuilt and re-signed. Residuals, stated plainly: **no independent
+witness operators exist yet** (format + verification built; Phase 7
+recruits them), so a fully compromised operator who also controls the
+checkpoint repo could fork undetected; the free DigiCert/Sectigo TSA
+endpoints are **not eIDAS-qualified** and carry no SLA; the Postgres
+log parts are CI-tested, not run locally (no local Postgres server).
 **Correction (2026-12-02, WP2/WP3):** the Phase 1 addendum above
 described the guard's placement, not where release records were
 signed. As landed (cb28547), release records were still signed with
