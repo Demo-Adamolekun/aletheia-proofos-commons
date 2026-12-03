@@ -58,8 +58,8 @@ Passwords are printed by `seed-demo` and are never written down here.
 5. **Advisory recommendation.** On the **Work** tab, ask for a template
    suggestion. It is labelled "Template, not an AI model": advisory only,
    offline, no commercial AI. It cannot approve, authorize or release
-   anything. Use it as a draft. In a SolomonAI Pilot configuration, this
-   is the step where the live SolomonAI advisor (Anthropic-backed) drafts
+   anything. Use it as a draft. In a Aletheia AI Pilot configuration, this
+   is the step where the live Aletheia AI advisor (Anthropic-backed) drafts
    the recommendation instead — under the same advisory-only boundary;
    the public demo always uses the template advisor.
 6. **Review the procedural requirements.** Open the draft. The release gate
@@ -114,8 +114,8 @@ reasons, whatever their codes).
 - `seed-demo` seeds this matter in v22 (category `Licensing`); on a
   pre-v22 deployment it is created by hand from this file.
 - The template advisor has no licensing-specific text; its generic letter is
-  edited into the decision letter in step 6. (In a SolomonAI Pilot
-  configuration the live SolomonAI advisor (Anthropic-backed) drafts the
+  edited into the decision letter in step 6. (In a Aletheia AI Pilot
+  configuration the live Aletheia AI advisor (Anthropic-backed) drafts the
   recommendation at step 5 instead, under the same advisory-only boundary;
   the public demo always uses the template advisor.)
 - `seed-demo` refuses to run when `NODE_ENV=production` unless

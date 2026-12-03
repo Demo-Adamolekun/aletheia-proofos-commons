@@ -11,9 +11,9 @@
 
 <div class="status-banner">
   <div class="wrap">
-    <p><strong>DEVELOPMENT BUILD — NOT PRODUCTION READY.</strong>
-    An early development version: pilot use with made-up example data only.
-    <a href="#limits">Read the limits</a> before using this software.</p>
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="#limits">Read the limits</a> before you use this software.</p>
   </div>
 </div>
 
@@ -21,8 +21,29 @@
   <div class="wrap">
     <h1>Aletheia ProofOS Commons</h1>
     <p class="version">Version 22.0.0 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by Santa Barbara Legal Clinic</p>
-    <p class="lede">A reference implementation for verifiable, authorization-bound proof systems. A small organization approves a consequential action &mdash; releasing a document or a decision &mdash; and can later prove who approved what, on what evidence, and under which policy, without depending on the original system or a vendor to verify it.</p>
-    <p class="lede"><strong>AI may recommend; people decide; the Proof Spine enforces the authorization and preserves the evidence.</strong></p>
+    <p class="lede">An open-source reference implementation of proof infrastructure for consequential decisions. When a small organization approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
+    <p class="lede"><strong>AI may recommend. People decide. The Proof Spine enforces the authorization and preserves the evidence.</strong></p>
+    <p class="lede">Built for regulated institutions of every kind &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
+    <div class="first-check">
+      <p><strong>Check a package yourself &mdash; three commands.</strong> From a checkout of the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">repository</a>; no server, database, or network needed:</p>
+      <pre><code># 1. A valid signed package verifies under the JavaScript verifier:
+node verifier/aletheia-verify.mjs tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true
+
+# 2. The independent Python verifier agrees, claim for claim:
+python3 -I verifier/python/aletheia_verify.py tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 0; valid=true; identical claims
+
+# 3. Tamper with one recorded decision, and both verifiers reject the copy:
+python3 examples/licensing-decision/tamper-evidence.py \
+  tests/fixtures/tsa/v2-package-cms.json /tmp/v2-package-cms-tampered.json
+node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
+# exit 1; valid=false</code></pre>
+      <p><strong>What is and is not proven.</strong> Proven: the recorded checks in <a href="#evidence">the evidence section</a> below. Not proven: this is a development-stage build, exercised on synthetic data only; it is not production-ready, and the independent penetration test, screen-reader accessibility audit, and cryptography review are still pending.</p>
+    </div>
     <nav class="main-nav" aria-label="Main">
       <a href="#demo">Demo</a>
       <a href="#what-it-is">What it is</a>
@@ -30,12 +51,12 @@
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
       <a href="evidence.html">Verify it yourself</a>
-      <a href="partners.html"><strong>Founding partners — pilot invitation</strong></a>
+      <a href="partners.html">Founding partners</a>
       <a href="pilot.html">Pilot program</a>
       <a href="rfcs.html">Specifications (RFCs)</a>
-      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository</a>
       <a href="#clinic">The Clinic</a>
-      <a href="https://santabarbaralegalclinic.com"><strong>Santa Barbara Legal Clinic &mdash; official website</strong></a>
+      <a href="https://santa-barbara-legal-clinic.replit.app/">Clinic website</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
     </nav>
   </div>
 </header>
@@ -43,84 +64,112 @@
 <main class="wrap">
 
   <section id="clinic">
-    <h2>Santa Barbara Legal Clinic &mdash; official website</h2>
-    <p><strong><a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a></strong></p>
-    <p>Aletheia ProofOS Commons is built by the <strong>Santa Barbara Legal Clinic</strong>, a legal clinic in Carpinteria, in Santa Barbara County, founded by Ademola Adamolekun to extend access to dispute resolution to people for whom the formal legal system was effectively inaccessible. The Clinic builds this software for regulated institutions generally &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
-    <p>Visit the Clinic&rsquo;s official website &mdash; <a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a> &mdash; for who the Clinic is, what it does, its pilot program, and how to reach it. The Clinic is at 3395 Padaro Lane, Carpinteria, CA 93013, and can be reached by phone at (805) 888-2993.</p>
-    <p class="fineprint">The Clinic&rsquo;s new official website has been built on Replit and is being connected to santabarbaralegalclinic.com.</p>
+    <h2>Santa Barbara Legal Clinic</h2>
+    <p><strong><a href="https://santa-barbara-legal-clinic.replit.app/">Visit the Clinic&rsquo;s official website: santa-barbara-legal-clinic.replit.app</a></strong></p>
+    <p>Aletheia ProofOS Commons is built by <strong>Santa Barbara Legal Clinic</strong> in Carpinteria, Santa Barbara County. Ademola Adamolekun founded the Clinic to widen access to dispute resolution for people who found the formal legal system out of reach. The Clinic offers intake, dispute-resolution support, referrals and help organizing records. It does not give legal advice or represent anyone in court.</p>
+    <p>The Clinic builds this software for institutions whose decisions must be provable afterward: legal aid and public-interest organizations, court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms and corporate legal departments.</p>
+    <p>The Clinic&rsquo;s website is a working web application. On it you can:</p>
+    <ul>
+      <li><strong>Walk a decision through the gate.</strong> An interactive simulation takes a synthetic matter from a rule and an advisor&rsquo;s recommendation, through approvals from two different roles, to the gate&rsquo;s PERMIT or DENY. It also shows that self-approval does not count.</li>
+      <li><strong>Send a contact request</strong> through a working form that the Clinic stores and reviews.</li>
+      <li><strong>Check live status.</strong> Each time the page loads, a panel checks whether the demonstration console and this repository can be reached.</li>
+      <li><strong>Read it in English or Spanish.</strong></li>
+    </ul>
+    <p>Reach the Clinic at 3395 Padaro Lane, Carpinteria, CA 93013, or by phone at (805) 888-2993.</p>
+    <p class="fineprint">The website is moving to the Clinic&rsquo;s own domain, santabarbaralegalclinic.com. Until that move is complete, use the Replit address above.</p>
   </section>
 
   <section id="demo">
-    <h2>Demo &mdash; Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console</h2>
-    <p><strong><a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a></strong></p>
-    <p>Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. The live app is hosted on Replit as a Reserved VM and uses synthetic data only. It is a development build and is not production ready.</p>
+    <h2>Demo: Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console</h2>
+    <p><strong><a href="https://aletheia-proofos-commons.replit.app">Open the live demo console</a></strong></p>
+    <p>Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. The demo is a development build hosted on Replit (Reserved VM). It uses synthetic data only and is not production ready.</p>
     <video controls preload="metadata" src="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4" style="width:100%;max-width:880px;height:auto;display:block"></video>
-    <p class="fineprint">Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console &mdash; the screen staff in regulated institutions work in, running on Aletheia ProofOS v22. This is an early, unfinished version, shown with made-up example cases only &mdash; no real people&rsquo;s information.</p>
-    <p>Or watch the recording: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Download the demo video (MP4, 9.66 MB)</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1">Release v22.0.1</a></p>
+    <p class="fineprint">AgentCounselor Console is the workspace where staff in a regulated institution handle matters, review recommendations, approve actions and export evidence. It runs on Aletheia ProofOS Commons v22. The recording shows an early version with synthetic cases only; no real person&rsquo;s information appears.</p>
+    <p>Or watch the recording: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Download the demo video (MP4)</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1">Release v22.0.1</a></p>
+
+    <h3>In the console today</h3>
+    <ul>
+      <li><strong>Role-based sign-in.</strong> Four fixed roles: administrator, caseworker, reviewer and auditor. Caseworkers propose actions but cannot approve them; reviewers approve but cannot propose.</li>
+      <li><strong>Matters workspace.</strong> Each matter keeps its documents, recommendations, actions, consents and signed event history together, with access set matter by matter.</li>
+      <li><strong>Advisor recommendations.</strong> Structured recommendations (summary, rationale, proposed action, draft and risks), each labeled with the advisor that produced it.</li>
+      <li><strong>The human gate.</strong> Every protected action gets a PERMIT or DENY decision with its checks named. The gate fails closed, never counts a self-approval and stops counting a withdrawn approval at once.</li>
+      <li><strong>Evidence packages.</strong> A signed export of a matter&rsquo;s full record, with RFC 3161 timestamps and a signed transparency log.</li>
+      <li><strong>Independent verification.</strong> Two standalone verifiers, in JavaScript and Python, check a package offline against keys you choose to trust.</li>
+      <li><strong>Complete audit trail.</strong> An append-only, hash-chained event history with signed chain heads. Every gate decision can be replayed.</li>
+      <li><strong>English and Spanish interface.</strong> Every interface string exists in both languages, and a test fails if they drift apart.</li>
+    </ul>
+    <h3>Rolling into the console now</h3>
+    <ul>
+      <li><strong>Guided tours</strong> (in build): step-by-step walkthroughs of the console on the synthetic matters.</li>
+      <li><strong>Design Lineage</strong> (in build): a view that traces five design families to their specifications and shows how far each is built — <strong>Lineage Packets</strong> (baseline), <strong>Constitutional Deliberation Engine</strong> (in build), <strong>Clause Integrity Graph</strong> and <strong>Matter Risk Mode Controller</strong> (design only), and <strong>Privacy-Preserving Learning Signals</strong> (rejected as a mechanism).</li>
+      <li><strong>Worked dispute cases</strong> (in build): three more synthetic matters, covering a credit dispute, a hotel billing chargeback and a workers&rsquo; compensation records release.</li>
+      <li><strong>Advisory depth:</strong> selective disclosure and a grounding check for advisor output (in build); typed advisory roles and redline turn tracking (specification only).</li>
+    </ul>
+    <p class="fineprint">None of the rolling-out items is live. Each exists only in an open pull request, a build branch or a specification.</p>
   </section>
 
   <section id="what-it-is">
     <h2>What it is</h2>
-    <p>Aletheia ProofOS Commons is an open-source reference implementation, not a product. It models the whole path from a request to a signed, checkable record:</p>
+    <p>Aletheia ProofOS Commons is an open-source reference implementation, not a finished product. It models the whole path from a request to a signed record that anyone can check:</p>
     <ul>
-      <li><strong>Authorization first.</strong> Nothing consequential executes without an explicit, single-use authorization, bound to a tenant and a policy, with step-up authentication for protected changes such as finalizing a matter.</li>
-      <li><strong>People decide.</strong> An AI advisor can recommend, but it cannot approve, release, or sign. Two-person approval applies to account, role, policy, and key changes.</li>
-      <li><strong>Evidence that outlives the system.</strong> Evidence packages (format v2) carry signed matter and system event chains, a signed Merkle transparency log, and a signed key-revocation list, and can be checked by two independent verifiers &mdash; one in JavaScript, one in Python &mdash; with no server, database, or network.</li>
-      <li><strong>PostgreSQL 16 is the system of record.</strong> There is no SQLite runtime path. The release gate runs on PostgreSQL with row-level security as defence-in-depth.</li>
+      <li><strong>Authorization first.</strong> Nothing consequential runs without an explicit, single-use authorization bound to an institution and a policy. Protected changes, such as finalizing a matter, require step-up authentication.</li>
+      <li><strong>People decide.</strong> An AI advisor can recommend, but it cannot approve, release or sign. Changes to accounts, roles, policies and keys require two-person approval.</li>
+      <li><strong>Evidence that outlives the system.</strong> Version 2 evidence packages carry signed matter and system event chains, a signed Merkle transparency log and a signed key-revocation list. Two independent verifiers, one in JavaScript and one in Python, check them with no server, database or network.</li>
+      <li><strong>PostgreSQL is the system of record.</strong> Production requires it, and the release gate runs only there, in a single serializable transaction, with row-level security as defense in depth. If no PostgreSQL gate is attached, a release request fails instead of falling back.</li>
     </ul>
-    <p>It is built for small organizations that need to show their work: legal clinics, nonprofits, and public-interest teams that make decisions other people must be able to trust and re-check.</p>
-    <p class="fineprint">What it is not: it is not a certified system, not a production hosted service (the public console is a hosted development demo on Replit, using synthetic data only), and not a substitute for legal advice. A verifier can establish that recorded statements are internally consistent and properly signed; it cannot establish that recorded statements are factually true, or that every consequential event was captured.</p>
+    <p>It is built for regulated institutions of every kind that need to show their work &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, nonprofits, and other institutions whose decisions other people must be able to trust and re-check.</p>
+    <p class="fineprint">What it is not: a certified system, a production hosted service (the public console is a development demo on Replit, with synthetic data only) or a substitute for legal advice. A verifier can show that recorded statements are internally consistent and properly signed. It cannot show that they are true, or that every consequential event was recorded.</p>
   </section>
 
   <section id="features">
-    <h2>Feature showcase &mdash; what is running today</h2>
-    <p>Everything in this section is in the running software today &mdash; not a roadmap item and not a design document. Each entry says what the feature does, why it matters, and what makes it different. New features are appended here, in this format, as they are merged.</p>
+    <h2>Features running today</h2>
+    <p>Everything in this section runs in the software on the main branch today; none of it is a roadmap item or a design document. The last entry is the exception: it describes how the pilot program measures results. Each entry says what the feature does and why it matters.</p>
 
     <h3>Proof and verification</h3>
-    <p><strong>The Proof Spine: every consequential step is a signed record.</strong> Most systems record a decision as a row in a database. Aletheia ProofOS instead issues a set of signed records for every matter: the matter&rsquo;s ledger record, the release gate&rsquo;s evaluation, the approval of the exact version that was released, the consent the release rests on, the redaction review, the verification manifest, and the export receipt. Each record is canonical, bound to the others by hash, and signed. Months later, the question &ldquo;who approved this, on what evidence, under which policy?&rdquo; is answered by documents that can be checked one by one &mdash; not by asking the database to vouch for itself.</p>
-    <p><strong>A deterministic release gate.</strong> The decision to release is made by a fixed rule &mdash; not by a person clicking &ldquo;approve&rdquo;, and not by an AI model. The gate checks, in a fixed order, that the required number of <em>different</em> approvers approved the exact version, that nobody approved their own work, that approvers completed multi-factor authentication (MFA), that consent is valid, and that the redaction check passed. The same inputs always produce the same decision, and every check leaves its own signed evaluation. An approval of a different version &mdash; or a valid approval resting on invalid consent &mdash; fails.</p>
-    <p><strong>Key Service signing for production releases.</strong> In production, release records are signed by a dedicated Key Service speaking the Public Key Cryptography Standards #11 (PKCS#11) interface &mdash; the standard interface to hardware security modules and protected key stores &mdash; not by a key file sitting next to the application. The application&rsquo;s own file key store is verify-only in production: it can check old signatures but cannot create new ones. Signing authority lives in one guarded place, and revoking a key invalidates everything it ever signed.</p>
-    <p><strong>A transparency log with signed checkpoints and independent witnesses.</strong> Every event in a matter is appended to a hash-chained log, and the log&rsquo;s state is published as signed checkpoints (C2SP, an open specification for transparency-log checkpoints) that independent witnesses can co-sign. An operator who quietly rewrote history would have to forge not just the log, but every checkpoint others already hold.</p>
-    <p><strong>Replay: the record can be re-derived, not just re-read.</strong> The system can replay a matter&rsquo;s event chain from the beginning and check that it arrives at exactly the final record on file. A chain that has been altered anywhere fails replay. Verification is therefore not &ldquo;the record looks plausible&rdquo; but &ldquo;the record is the only outcome this history produces&rdquo;.</p>
-    <p><strong>Evidence packages that prove inclusion without exposing content.</strong> When evidence is exported, the package carries a Merkle tree &mdash; a hash structure that can prove a single item belongs to a set without revealing the rest of the set &mdash; over its contents, so any single record can be proven to be inside the signed package with a short inclusion proof. Material that was redacted is represented by a salted commitment: a hash that commits to the content without revealing it. A checker can confirm the redacted item existed and was accounted for, without seeing it.</p>
-    <p><strong>Trusted timestamps and evidence renewal.</strong> Evidence packages carry trusted timestamps issued under the Time-Stamp Protocol (Request for Comments 3161), and the package format supports evidence-record renewal (Request for Comments 4998): before the cryptography protecting a package ages out, its evidence can be re-sealed so it stays verifiable for the long term. Proof is built to outlive the keys and algorithms that first created it.</p>
-    <p><strong>Two independent verifiers, and a public surface that shows only what it should.</strong> A package can be checked offline by two verifiers written independently &mdash; one in JavaScript, one in Python &mdash; which must agree exactly on what passes and what fails. Neither needs the server, the database, or a private key. What the public verification surface may show is governed by an allowlist: only approved metadata is ever exposed, so checking a package does not become a way to leak the matter behind it.</p>
+    <p><strong>The Proof Spine: every consequential step is a signed record.</strong> Most systems record a decision as a database row. Aletheia ProofOS issues a set of signed records for every matter: the ledger record, the gate&rsquo;s evaluation, the approval of the exact version released, the consent the release rests on, the redaction review, the verification manifest and the export receipt. Each record is canonical, bound to the others by hash and signed. Months later, &ldquo;who approved this, on what evidence, under which policy?&rdquo; is answered by records anyone can check one by one, not by trusting the database.</p>
+    <p><strong>A fail-closed human gate.</strong> People approve; a fixed rule decides whether their approvals are enough. The gate checks that the policy is active and intact, that a rule permits this kind of action, that the matter is open, and that the action has not changed since approval or already run. It also checks that enough different people approved this exact version, none of them its proposer, and that consent and redaction review are in order. Any failure, including an internal error, returns DENY with the failed check named. The same inputs always produce the same decision.</p>
+    <p><strong>Signing keys the application cannot hold.</strong> In production, the application refuses to start with a file signing key. Signing goes through a separate key service using PKCS#11, the standard interface to hardware security modules, so the application process never holds a private key; its own file keystore can only verify. Revoking a key invalidates everything it signed.</p>
+    <p><strong>A transparency log with signed tree heads.</strong> Every evidence hash is appended to a Merkle transparency log, and each append produces a signed tree head. Both verifiers check that a record is in the log and that the log has only grown. Rewriting history would mean forging tree heads that others already hold.</p>
+    <p><strong>Replay: decisions can be re-run, not just re-read.</strong> Every gate decision is stored with the exact inputs it saw. The server and both verifiers can re-run the same decision function on those inputs, so a recorded decision that the rule would not reproduce is caught.</p>
+    <p><strong>Evidence packages that prove inclusion without exposing content.</strong> Each package carries a Merkle tree over its contents, so any single record can be proven to belong to the signed package with a short inclusion proof. Redacted material is represented by a salted commitment: a hash that commits to the content without revealing it. A hashes-only export carries no document bodies at all.</p>
+    <p><strong>RFC 3161 timestamps.</strong> Evidence packages carry RFC 3161 time-stamp tokens, which the verifiers check against timestamp-authority roots you pin. So far, only a local test timestamp authority has issued them (see <a href="#limits">Limits</a>).</p>
+    <p><strong>Two independent verifiers that must agree.</strong> A package can be checked offline by two verifiers written separately, one in JavaScript and one in Python (standard library only), which must agree exactly on what passes and what fails. Neither needs the server, the database or a private key. You choose which keys to trust, and a fail-closed mode turns any gap in the evidence into a failure.</p>
 
-    <h3>Supervised AI &mdash; the Advisory Layer</h3>
-    <p><strong>SolomonAI: advice that cannot authorize.</strong> The advisory layer &mdash; SolomonAI &mdash; reads a matter and recommends. It cannot approve, release, sign, or change any record that matters; the boundary is not a policy promise but an architectural one, enforced by the module structure and by tests that fail if advisory code reaches for authority. A recommendation enters the Proof Spine only when a human adopts it through the same approval path as any other decision. This separation &mdash; an Advisory Layer that may improve, and a Proof Spine that alone authorizes &mdash; is the product&rsquo;s central design claim.</p>
-    <p><strong>The proof path works with no AI at all.</strong> If no AI adviser is available, the system runs end to end on a deterministic template adviser: same gate, same records, same exports. An institution never has to choose between switching the AI off and losing its ability to prove decisions.</p>
+    <h3>Supervised AI: the advisory layer</h3>
+    <p><strong>Aletheia AI: advice that cannot authorize.</strong> The advisory layer reads a matter and recommends. It cannot approve, release, sign or change any record that matters. That boundary is architectural, not a policy promise: advisory code has no path to the gate or to the code that carries out actions, and tests fail if it reaches for either. A recommendation affects the record only when a person adopts it through the same approval path as any other decision. This separation, between an advisory layer that may improve the work and a Proof Spine that alone authorizes its release, is the system&rsquo;s central design claim.</p>
+    <p><strong>The proof path works with no AI at all.</strong> Without an AI advisor, the system runs end to end on a deterministic template advisor, with the same gate, records and exports. An institution can switch the AI off without losing its ability to prove decisions.</p>
 
     <h3>Institutional readiness</h3>
-    <p><strong>Tenant isolation by construction.</strong> Every request runs inside a tenant boundary: records are bound to their institution, database access is role-separated, and row-level security in PostgreSQL means a query that forgets its tenant filter returns nothing rather than another institution&rsquo;s matters. In production, envelope encryption with a key-encryption key is required, so stored content is encrypted under keys the database alone does not hold.</p>
-    <p><strong>Approvals a person can prove were theirs.</strong> Approvals can be bound to WebAuthn assertions &mdash; the web standard behind passkeys and security keys &mdash; and those assertions are verified offline by both verifiers, as part of the evidence package. &ldquo;A named person approved this version&rdquo; becomes a cryptographic fact inside the package, not a line in a server log.</p>
-    <p><strong>A pilot instance per institution, provisioned in one command.</strong> Each institution in the pilot programme gets its own instance: separate database, separate keys, separate Key Service, invite-only accounts &mdash; created by a single provisioning command with the same three synthetic matters, so evaluations are comparable and no institution&rsquo;s data can touch another&rsquo;s. A pilot is a real deployment shape, run on fictional data.</p>
-    <p><strong>The AgentCounselor console.</strong> All of this sits behind a working web console &mdash; Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console &mdash; where staff do intake, work matters, review, approve, and see release readiness. The proof machinery is not a separate audit tool bolted on afterwards; it is the path the everyday work already travels.</p>
-    <p><strong>Honest operational measurement.</strong> In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product&rsquo;s position is that claims are what the evidence is for.</p>
+    <p><strong>Tenant isolation by construction.</strong> Every request runs inside one institution&rsquo;s boundary. Records are bound to their institution, database access is role-separated, and PostgreSQL row-level security means a query that forgets its tenant filter returns nothing rather than another institution&rsquo;s matters. Stored content can also be envelope-encrypted under a key-encryption key that the database does not hold.</p>
+    <p><strong>Strong sign-in for the people who approve.</strong> Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication, and adding or removing a second factor is itself a protected change.</p>
+    <p><strong>A pilot instance per institution, provisioned in one command.</strong> Each institution in the pilot program gets its own instance, with a separate database, keys and key service. Accounts are issued only through single-use invitation links, reviewers must use multi-factor authentication, and no shared passwords are used. Every instance starts with the same three synthetic matters, so evaluations are comparable and no institution&rsquo;s data can touch another&rsquo;s.</p>
+    <p><strong>The AgentCounselor Console.</strong> All of this sits behind a working web console, Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console, where staff take in matters, work them, review, approve and check release readiness. The proof machinery is not an audit tool bolted on afterward; it is the path everyday work already takes.</p>
+    <p><strong>Raw measurements, not scores.</strong> In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.</p>
   </section>
 
   <section id="open-core">
-    <h2>What&rsquo;s open, what&rsquo;s not</h2>
-    <p><strong>Open &mdash; and staying open.</strong> Aletheia ProofOS Commons is the open layer: the reference implementation and the 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0), free for anyone to use, study, and build on.</p>
-    <p><strong>Proprietary &mdash; deliberately.</strong> Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, <strong>Aletheia ProofOS AgentCounselor</strong>, on proprietary technology &mdash; ChessmanOS &mdash; that is not part of the open release and is not open source. Product development there continues in private, alongside the public RFC process.</p>
-    <p><strong>How the boundary is run.</strong> New designs are staged privately first and published selectively, on our schedule. Invention disclosures for the proprietary work are documented in a dated internal register. What is public is what we have chosen to make a standard; what compounds as product value stays private. The commercial layer is how the open work sustains itself beyond grant funding.</p>
+    <h2>What&rsquo;s open, and what isn&rsquo;t</h2>
+    <p><strong>Open, and staying open.</strong> Aletheia ProofOS Commons is the open layer. The reference implementation and all 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license&rsquo;s terms. The AgentCounselor Console in the demo above is built from this open code.</p>
+    <p><strong>Proprietary, by design.</strong> Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, <strong>Aletheia ProofOS AgentCounselor</strong>, on proprietary technology called ChessmanOS. That work is not part of the open release and is not open source.</p>
+    <p><strong>How the boundary works.</strong> New designs are drafted privately first and published selectively. Invention disclosures for the proprietary work are kept in a dated internal register. We publish what should become a shared standard and keep product-specific work private. Revenue from the commercial product is meant to sustain the open work beyond grant funding.</p>
   </section>
 
   <section id="evidence">
     <h2>The evidence</h2>
-    <p>Every number below was executed and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (29 November 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. Where a result comes from an earlier version, that is stated.</p>
+    <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (November 29, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. Where a result comes from an earlier version, the table says so.</p>
 
     <div class="score-grid" role="group" aria-label="Headline results">
       <div class="score-card">
         <div class="big">11 / 11</div>
-        <div class="label">Production CI jobs green on the most recent fully green run (#71, 29 November 2026) — the seventh fully green run. We no longer publish a score of our own.</div>
+        <div class="label">Production CI jobs passed on run #252 (December 2, 2026), the most recent of 33 fully green runs on the main branch. We no longer publish a score of our own.</div>
       </div>
       <div class="score-card">
         <div class="big">Pilot</div>
-        <div class="label">Status: an early development version — development-only / pilot with made-up example data only. Not ready for real use.</div>
+        <div class="label">Status: development only. Pilot use with synthetic data; not approved for production.</div>
       </div>
       <div class="score-card">
-        <div class="big">573 / 0</div>
-        <div class="label">Full test suite on Postgres: 573 pass, 0 fail, 1 skipped (574 tests).</div>
+        <div class="big">468 / 0</div>
+        <div class="label">Full test suite: 468 pass, 0 fail, 142 skipped of 610 tests (the skipped tests are PostgreSQL-gated), December 2, 2026.</div>
       </div>
     </div>
 
@@ -130,109 +179,111 @@
       </thead>
       <tbody>
         <tr>
-          <td>Full test suite (Node, on Postgres)</td>
-          <td class="result">573 pass / 0 fail / 1 skipped</td>
-          <td>574 tests. The 1 skip is the Postgres-roles test, which passed 3/3 on a separate run.</td>
+          <td>Full test suite</td>
+          <td class="result">468 pass / 0 fail / 142 skipped</td>
+          <td>610 tests, run on December 2, 2026; the skipped tests are PostgreSQL-gated and did not run in the validation environment. The November 27 baseline was 573 of 574.</td>
         </tr>
         <tr>
           <td>Repeatability</td>
           <td class="result">20 clean runs</td>
-          <td>20-repeat full-suite run closed 28 Nov 2026: 20 clean data points, 573 pass / 0 fail each.</td>
+          <td>The full suite ran 20 times in a row on November 28, 2026, on the 573-test baseline: 573 pass / 0 fail every time.</td>
         </tr>
         <tr>
           <td>Mutation testing</td>
           <td class="result">55 / 55 killed</td>
-          <td>100% of injected faults caught; 0 survived, 0 not applied. Re-run in v22.</td>
+          <td>Every injected fault was caught. One CI run caught 54 of 55 because of a timing quirk in a test; that was fixed, and the check now fails any run that misses one.</td>
         </tr>
         <tr>
           <td>Server coverage</td>
           <td class="result">95.15% line / 85.11% branch</td>
-          <td>Node built-in coverage; c8 measured 95.4% / 83.6%. Both pass the 90% / 80% targets.</td>
+          <td>Node&rsquo;s built-in coverage; c8 measured 95.4% / 83.6%. Both meet the 90% / 80% targets.</td>
         </tr>
         <tr>
           <td>Security tests</td>
           <td class="result">188 / 188 pass</td>
-          <td>24 suites, 0 fail, 0 skipped.</td>
+          <td>24 suites, 0 failed, 0 skipped.</td>
         </tr>
         <tr>
           <td>Independent verifiers</td>
           <td class="result">Agree exactly</td>
-          <td>JavaScript and Python verifiers agree on 100 conformance vectors (50 positive / 50 negative), verified 100/100 by both. A valid package verifies under both: 14 verified claims, 0 unverified.</td>
+          <td>The JavaScript and Python verifiers agree on all 100 conformance vectors (50 valid, 50 invalid). A valid package verifies under both: 14 claims verified, 0 unverified.</td>
         </tr>
         <tr>
           <td>Tamper check</td>
           <td class="result">Rejected by both verifiers</td>
-          <td>Changing one recorded decision (PERMIT &rarr; DENY) makes both verifiers fail identically: valid=false, with the same 5 claims unverified.</td>
+          <td>Changing one recorded decision (PERMIT &rarr; DENY) makes both verifiers fail identically: <code>valid=false</code>, with the same 5 claims unverified.</td>
         </tr>
         <tr>
           <td>Revocation</td>
           <td class="result">Signed Ed25519 list</td>
-          <td>The v2 evidence manifest commits to its embedded revocation list; both verifiers reject a swapped list. Revoking a key invalidates every signature it ever made.</td>
+          <td>The v2 evidence manifest commits to its embedded revocation list, and both verifiers reject a swapped list.</td>
         </tr>
         <tr>
           <td>Security scan (ZAP baseline)</td>
           <td class="result">0 fail / 1 warn / 61 pass</td>
-          <td>Run 27 Nov 2026 against the running v22 image. The 1 warning is informational (rule 10109, an SPA-coverage note), not a vulnerability. Unauthenticated baseline only.</td>
+          <td>Run on November 27, 2026, against the running v22 image. The warning is informational (rule 10109, a single-page-app coverage note), not a vulnerability. Unauthenticated baseline only.</td>
         </tr>
         <tr>
           <td>Dependency audit</td>
           <td class="result">0 vulnerabilities</td>
-          <td><code>npm audit --omit=dev</code>: 0 vulnerabilities. Trivy filesystem scan of the source: 0 vulnerabilities.</td>
+          <td><code>npm audit --omit=dev</code> and a Trivy filesystem scan of the source each found 0 vulnerabilities.</td>
         </tr>
       </tbody>
     </table>
-    <p class="fineprint">The 100-vector conformance result is v19 evidence carried forward through v21 into v22; the tamper demonstration, suite, coverage, mutation, and ZAP results above were executed or re-executed for v22. Full commands and logs are recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>; the step-by-step checks are on the <a href="evidence.html">verify-it-yourself page</a>.</p>
+    <p class="fineprint">The 100-vector conformance result is version 19 evidence, carried forward through version 21 into version 22. The tamper demonstration, suite, coverage, mutation and ZAP results were run or re-run for version 22. Full commands and logs are in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>; the step-by-step checks are on the <a href="evidence.html">verify-it-yourself page</a>.</p>
   </section>
 
   <section id="limits" aria-labelledby="limits-heading">
     <div class="limits">
-      <h2 id="limits-heading">Current Limitations</h2>
+      <h2 id="limits-heading">Current limitations</h2>
       <p><strong>This is a development build. It is not production ready. Do not put real client data in it.</strong></p>
       <ul>
-        <li><strong>Client coverage:</strong> 86.9% branch (1,191/1,371) locally; CI-gate-verified at &ge;80% in run #52 (coverage-client passed, 16m20s; exact CI % not read from the log).</li>
-        <li><strong>Trivy gate passed in CI:</strong> runs #31, #37, and #52 (29 November 2026) passed with 0 fixable CRITICAL/HIGH in the freshly built image. The 49 CRITICAL/HIGH figure (1 CRITICAL + 48 HIGH) was the 27 November 2026 local scan of the pre-pin image; the libzstd1 pin cleared the single fixable finding from the first CI scan (run #29). No full scan table was read from the CI log, so unfixed findings, if any, are unconfirmed.</li>
-        <li><strong><code>docker compose up</code> has never run anywhere.</strong> The image builds and passes its smoke test in CI (Docker job green in runs #31, #37, and #52), but a full <code>docker compose up</code> of the stack has never run on a normal host.</li>
-        <li><strong>GitHub CI is green &mdash; three times.</strong> Run #31 (29 November 2026) was the first fully green run (10/10 jobs), run #37 (29 November 2026, ~41m07s) was the second, on the same head as the v22.0.0 tag, and run #52 (29 November 2026) was the third &mdash; the first fully green run of the 11-job workflow (11/11). Run #32 failed on a single multiprocess Integration test; the fix (commit 53d486d7, PG outbox post-claim throw stranding rows behind the 120s lease) was verified by run #37.</li>
-        <li><strong>Human gates are pending:</strong> no independent penetration test, no human screen-reader audit, no separate human auth/crypto code review. Packs are ready; none has been run.</li>
-        <li><strong>Playwright end-to-end tests have never run</strong> (no browsers in the validation environment). The demo runs on synthetic data only.</li>
-        <li><strong>Hosted demo:</strong> the application is hosted on Replit as a Reserved VM at <a href="https://aletheia-proofos-commons.replit.app">https://aletheia-proofos-commons.replit.app</a>. It is the development build, uses synthetic data only, and is not production ready.</li>
-        <li><strong>Known limitations remain:</strong> file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends. TOTP secrets are stored unencrypted at rest. No real HSM, cloud KMS, or external TSA was used; production TSA tokens are reported as unsupported.</li>
+        <li><strong>Outside reviews are pending.</strong> No independent penetration test, screen-reader accessibility audit, or separate authentication and cryptography review has been done. The review packs are ready; none has been run.</li>
+        <li><strong><code>docker compose up</code> has not run on a normal host.</strong> The base stack starts inside the CI Docker job (part of the 33 fully green main-branch runs); the demo overlay stack has never run.</li>
+        <li><strong>Signing and timestamps are not yet production grade.</strong> The key service has run only against SoftHSM2, a software token, never a hardware security module, and the cloud KMS adapter has been tested only against a mock. Timestamps come from a local test authority: no production timestamp token has been fetched, and the transparency log is not anchored externally.</li>
+        <li><strong>TOTP secrets are stored unencrypted at rest</strong> unless an operator configures a key-encryption key.</li>
+        <li><strong>Vulnerability scanning is incomplete.</strong> The Trivy gate has passed in CI (no fixable critical or high findings in the freshly built image), first in run #31 on November 29, 2026. No full scan table was read from the CI logs, so unfixed findings, if any, are unconfirmed. An earlier local scan of the pre-pin image (November 27) listed 49 critical or high findings; the accepted exceptions are in <code>docs/TRIVY_EXCEPTIONS.md</code>.</li>
+        <li><strong>Client coverage:</strong> 86.9% branch (1,191 of 1,371), measured locally. CI confirms it is above the 80% gate (runs #52 and #54), but the exact CI figure was not read from the logs.</li>
+        <li><strong>Browser tests run in CI on Chromium only.</strong> The Playwright end-to-end tests have not run in the local validation environment, or on Firefox or WebKit.</li>
+        <li><strong>CI history:</strong> Production CI has been fully green 33 times on the main branch, first in run #31 (November 29, 2026) and most recently in run #252 (December 2, 2026).</li>
+        <li><strong>Hosted demo:</strong> the application runs on Replit as a Reserved VM at <a href="https://aletheia-proofos-commons.replit.app">aletheia-proofos-commons.replit.app</a>. It is the development build, uses synthetic data only and is not production ready.</li>
       </ul>
-      <p>What would have to happen before this could be considered ready for real use: <code>docker compose up</code> green on a normal host — CI green is now met (three times), and the Trivy gate has passed in CI — and the three human gates passed. None of that has happened yet.</p>
+      <p>Before this could be considered for real use, <code>docker compose up</code> must succeed on a normal host, the Trivy exceptions must be accepted or the base image fixed, and the three outside reviews must pass. Green CI and the client-coverage gate are already met; the rest has not happened yet.</p>
     </div>
   </section>
 
   <section id="verify">
     <h2>Verify it yourself</h2>
-    <p>Nothing on this page asks for trust. The <a href="evidence.html">verification page</a> walks through the checks in order &mdash; the independent-verifier tamper demo first, then the test suite, coverage, mutation, Trivy, and ZAP &mdash; with the exact commands and expected results. The <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">reviewer fast path</a> in the repository does the same in about an hour, plus build and test time.</p>
+    <p>Nothing on this page asks for trust. The <a href="evidence.html">verification page</a> walks through the checks in order, starting with the independent-verifier tamper demo and then the test suite, coverage, mutation, Trivy and ZAP, with the exact commands and expected results. The <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">reviewer fast path</a> covers the same ground in about an hour, plus build and test time.</p>
+    <p>The <a href="https://aletheia-proofos-commons.replit.app/#/lab">verification laboratory</a> in the live demo runs the same verifier in your browser, with no sign-in: verify the flagship sample package, then change one character, swap a signature, remove an event or add a revocation entry, and watch the same checks reject the copy. Nothing is uploaded, and no server supplies the answer.</p>
+    <p>The transparency log&rsquo;s signed checkpoints are published in the separate <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-checkpoints">checkpoints repository (Demo-Adamolekun/aletheia-proofos-checkpoints)</a>, where the project&rsquo;s continuous integration (CI) publishes them. Independent witness co-signing is the design goal, and witnesses are being recruited; no witness has co-signed a checkpoint yet.</p>
   </section>
 
   <section id="future">
     <h2>Where this is going</h2>
-    <p>The future of this system is designed in the open, in 62 numbered design documents called <a href="rfcs.html">RFCs</a>. They are the design backlog for the future system: they are intended to be built, in the order they set out &mdash; some next, some first as careful trials, and some deliberately outside the core software. None of them is part of the running software today. Each one becomes part of the system only when it has been built, tested, and evidenced &mdash; until then it is a design on paper, and it is labelled that way.</p>
+    <p>The system&rsquo;s future is designed in the open, in 62 numbered design documents called <a href="rfcs.html">Requests for Comments (RFCs)</a>. They are the design backlog, meant to be built in the order they set out: some next, some first as careful trials and some deliberately outside the core software. None of them is part of the running software today. Each becomes part of the system only once it has been built, tested and evidenced; until then it is a design on paper, labeled as one.</p>
   </section>
 
   <section id="links">
     <h2>Links</h2>
     <ul>
-      <li><a href="https://santabarbaralegalclinic.com">Santa Barbara Legal Clinic &mdash; official website (santabarbaralegalclinic.com)</a> &mdash; the builder of Aletheia ProofOS Commons</li>
-      <li><a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a> &mdash; sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code> (synthetic data only)</li>
+      <li><a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic website</a> &mdash; the builder of Aletheia ProofOS Commons, with an interactive decision simulation, a contact form and a live status panel</li>
+      <li><a href="https://aletheia-proofos-commons.replit.app">Live demo console</a> &mdash; sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code> (synthetic data only)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub repository: Demo-Adamolekun/aletheia-proofos-commons</a></li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">Verification gate (docs/VERIFICATION.md)</a> &mdash; the readiness record</li>
-      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this&rdquo; to &ldquo;I checked it myself&rdquo;</li>
-      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (green: runs #31 and #37, 10/10, and #52, 11/11)</li>
+      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path (docs/REVIEWER_FAST_PATH.md)</a> &mdash; ten steps from &ldquo;what is this?&rdquo; to &ldquo;I checked it myself&rdquo;</li>
+      <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions">GitHub Actions</a> &mdash; CI status (33 fully green runs on the main branch, most recently run #252)</li>
       <li><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">License: Mozilla Public License 2.0</a></li>
     </ul>
-    <p class="fineprint">The live app is hosted on Replit as a Reserved VM and runs on synthetic data only: <a href="https://aletheia-proofos-commons.replit.app">Live demo &mdash; try the console</a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>.</p>
   </section>
 
 </main>
 
 <footer class="site-foot">
   <div class="wrap">
-    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by <a href="https://santabarbaralegalclinic.com">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
-    <p><a href="https://santabarbaralegalclinic.com">Santa Barbara Legal Clinic &mdash; official website: santabarbaralegalclinic.com</a> &middot; 3395 Padaro Lane, Carpinteria, CA 93013 &middot; (805) 888-2993</p>
-    <p>Figures on this page are as of 29 November 2026 and are taken from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> in the repository. If any number here disagrees with those files, the files win.</p>
+    <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by <a href="https://santa-barbara-legal-clinic.replit.app/">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Santa Barbara Legal Clinic &middot; 3395 Padaro Lane, Carpinteria, CA 93013 &middot; (805) 888-2993 &middot; <a href="https://santa-barbara-legal-clinic.replit.app/">santa-barbara-legal-clinic.replit.app</a></p>
+    <p>Figures on this page are as of November 29, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
 </footer>
 
