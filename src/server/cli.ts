@@ -504,7 +504,7 @@ async function main(argv: string[]): Promise<number> {
     }
     case "audit-log": {
       // F6: list every database record whose hash is missing from the
-      // Postgres transparency log (migration 017). A record inserted
+      // Postgres transparency log (migration 020). A record inserted
       // directly into the database — bypassing the application writers,
       // which append in the same transaction — is caught here.
       const app = await openCliApp(config);

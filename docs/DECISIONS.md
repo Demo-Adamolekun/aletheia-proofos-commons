@@ -2106,7 +2106,7 @@ root-signed checksums.
   report the content as purged (`contents.purged`). Packages with no
   purged content are unchanged in shape.
 - **Stated limits.** (1) The Postgres suite is not run locally (no
-  local Postgres server): migration 019, FORCE RLS and the zero-rows
+  local Postgres server): migration 022, FORCE RLS and the zero-rows
   property are covered by `tests/integration/phase6-f13-pg.test.ts`
   for CI. (2) On Postgres, RLS is defence-in-depth behind the
   application-layer check: the gate/dispatcher/record paths bind the
