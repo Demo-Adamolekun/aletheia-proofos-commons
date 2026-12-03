@@ -9,7 +9,8 @@
 // offline JavaScript verifier (core/verify-core.js). It is dependency-free
 // and runtime-free of openssl: DER parsing, CMS SignedData parsing, TSTInfo
 // parsing and X.509 certificate parsing are hand-rolled here, and all
-// signature checks go through WebCrypto (globalThis.crypto.subtle), which is
+// signature checks go through WebCrypto (globalThis.crypto.subtle by
+// default, or an injected provider — see core/subtle.js), which is
 // available in Node.js 22+ and in browsers. The Python mirror is
 // verifier/python/aletheia_verify.py (same checks, same reason codes).
 //
@@ -60,6 +61,8 @@
 //
 // openssl is NEVER a runtime dependency of this module. It is used only as a
 // test-oracle to mint real tokens for the fixtures in tests/fixtures/tsa/.
+
+import { getSubtle } from "./subtle.js";
 
 export const OID_SIGNED_DATA = "1.2.840.113549.1.7.2";
 export const OID_TST_INFO = "1.2.840.113549.1.9.16.1.4";
@@ -166,9 +169,13 @@ export async function sha256Hex(data) {
 
 /** @returns {SubtleCrypto} */
 export function webCryptoSubtle() {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) throw new Error("CMS_WEBCRYPTO_UNAVAILABLE: WebCrypto is not available in this environment");
-  return subtle;
+  try {
+    return getSubtle();
+  } catch {
+    // getSubtle() throws when no SubtleCrypto exists anywhere; translate
+    // that into this module's coded error, unchanged from before the seam.
+    throw new Error("CMS_WEBCRYPTO_UNAVAILABLE: WebCrypto is not available in this environment");
+  }
 }
 
 /**
