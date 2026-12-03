@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // v23 Phase 2 (F6) — Postgres transparency log proof (CI route).
 // Runs ONLY when ALETHEIA_TEST_POSTGRES_URL is set; otherwise skips.
-// Covers, against real Postgres: migration 017 append-only triggers,
+// Covers, against real Postgres: migration 020 append-only triggers,
 // same-transaction append via appendRecordToLogPg, checkpoint creation
 // (heartbeat row at unchanged size), and audit-log detection of a
 // directly-inserted record. CI route; also reproduced locally against
