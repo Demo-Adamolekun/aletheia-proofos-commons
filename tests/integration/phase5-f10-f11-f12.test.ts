@@ -335,6 +335,12 @@ describe("F12 attestation formats (software keys; no hardware)", () => {
     const env = await startTestEnv({ configOverrides: { webauthnOrigin: ORIGIN }, clock: new ManualClock(new Date().toISOString()) });
     try {
       const { certDer, privateKeyPem } = makeAttestationCert(dir);
+      // The certificate was minted just now — after the env's clock was
+      // frozen at env start — so its notBefore is strictly later than the
+      // frozen instant, and the server is right to refuse it as "not yet
+      // valid". Move the env clock to the real present (the intent of the
+      // real-time clock above) now that the certificate exists.
+      env.clock.set(new Date());
       // packed x5c: sig by the certificate key over authData||clientDataHash.
       {
         const kp = webauthnKeypair();
