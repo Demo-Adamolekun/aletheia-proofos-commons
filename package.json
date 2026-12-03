@@ -16,6 +16,7 @@
     "build": "node scripts/build.mjs",
     "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",
+    "check:whole-package": "node scripts/whole-package-differential.mjs",
     "check:version": "node scripts/generate-version.mjs --check",
     "check:model": "node scripts/model-check-gate.mjs",
     "ci:install": "npm ci --no-audit --no-fund",
