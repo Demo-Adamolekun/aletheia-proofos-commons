@@ -25,6 +25,11 @@
 //     read-only supervision reads served by the API in this build; console
 //     rendering of the reading list beside each recommendation is recorded
 //     rollout work in the RFC, as with the retention read above.
+//   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
+//     single-use enrolment link target: the person arrives from an
+//     out-of-band link issued at provisioning, not from a UI page. A
+//     dedicated enrol landing page in the client is recorded
+//     remaining work.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -107,6 +112,7 @@ const EXCEPTIONS = new Set([
   "GET /api/admin/pending-changes/:p",
   "GET /api/matters/:p/recommendations/:p/snapshot",
   "GET /api/snapshots/:p",
+  "POST /api/auth/enrol",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
