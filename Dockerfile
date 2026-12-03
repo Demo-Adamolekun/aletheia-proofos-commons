@@ -85,7 +85,7 @@ RUN node scripts/build.mjs \
 
 FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
 LABEL org.opencontainers.image.title="Aletheia ProofOS Commons"
-LABEL org.opencontainers.image.version="22.0.0"
+LABEL org.opencontainers.image.version="22.0.1"
 LABEL org.opencontainers.image.licenses="MPL-2.0"
 LABEL org.opencontainers.image.description="Proof Spine release-gate reference implementation. Development build, NOT production-ready — see docs/VERIFICATION.md."
 ENV NODE_ENV=production \
@@ -131,6 +131,26 @@ RUN groupadd --system aletheia \
 # Pin it here, same exact-version pattern. Applied but UNVERIFIED until a
 # rebuilt image is rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md
 # addendum 3.
+# 2026-12-02 (CI fix round 9): the Trivy step in PR #42's CI run
+# (run 46983533904) reported 17 fixable HIGH findings, 0 CRITICAL, all in
+# one package: tar 7.5.22 (CVE-2026-140234, -140235, -140236, -140238,
+# -140239, -140240, -140241, -140242, -140244, -140245, -140246, -140247,
+# -140248, -140249, -140250, -140251, -140252; fixed versions 7.5.24,
+# 8.0.0 and 8.0.2). tar is NOT an application dependency — package.json
+# and package-lock.json contain no tar at all. It enters the image inside
+# the globally installed npm@12.2.3 below: npm declares tar ^7.5.22 and
+# its published tarball bundles exactly 7.5.22 (verified by inspecting
+# the published npm 12.2.3 tarball). npm 12.2.3 is the latest npm
+# release, so no newer npm pin can clear these findings; instead the
+# bundled copy is replaced with tar 8.1.0 — at or above every fixed
+# version (highest: 8.0.2); tar 8.x has no runtime dependencies and
+# supports node >=22 — immediately after the npm install. The tarball is
+# fetched with `npm pack` (registry integrity-checked), and the build
+# asserts the bundled version afterwards and fails loudly on a mismatch.
+# npm is never executed at runtime (see the 2026-11-28 note above), and
+# the swapped bundle was verified locally to still run (`npm --version`,
+# tar module loads). Applied but UNVERIFIED until a rebuilt image is
+# rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 4.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libpam0g=1.5.2-6+deb12u3 \
@@ -140,7 +160,13 @@ RUN apt-get update \
       libzstd1=1.5.4+dfsg2-5+deb12u1 \
       zlib1g=1:1.2.13.dfsg-1+deb12u1 \
  && rm -rf /var/lib/apt/lists/* \
- && npm install -g npm@12.2.3
+ && npm install -g npm@12.2.3 \
+ && npm pack --pack-destination /tmp tar@8.1.0 \
+ && rm -rf /usr/local/lib/node_modules/npm/node_modules/tar \
+ && mkdir /usr/local/lib/node_modules/npm/node_modules/tar \
+ && tar -xzf /tmp/tar-8.1.0.tgz --strip-components=1 -C /usr/local/lib/node_modules/npm/node_modules/tar \
+ && rm -f /tmp/tar-8.1.0.tgz \
+ && node -e "const fs=require('node:fs');const v=JSON.parse(fs.readFileSync('/usr/local/lib/node_modules/npm/node_modules/tar/package.json','utf8')).version;if(v!=='8.1.0'){console.error('bundled tar is '+v+', expected 8.1.0');process.exit(1)}"
 COPY --from=build /app/package.json /app/package-lock.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist

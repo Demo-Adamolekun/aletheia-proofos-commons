@@ -17,6 +17,7 @@ import { jsonLogger, type AppContext } from "../../src/server/context.js";
 import { createUserAsync } from "../../src/server/auth/users.js";
 import { ManualClock } from "../../src/server/util.js";
 import type { Role } from "../../src/server/auth/permissions.js";
+import type { Advisor } from "../../src/server/advisor/types.js";
 import type { Delivery, Transport } from "../../src/server/transports/types.js";
 import type { Mailer } from "../../src/server/mail/mailer.js";
 
@@ -116,6 +117,13 @@ export async function startTestEnv(
     /** Outbound mailer (capture mailer for password-reset tests; default is log-only). */
     mailer?: Mailer;
     /**
+     * Advisor registry override, passed straight to openAppAsync (which
+     * already accepts it). Lets a test stand a fixture advisor in a slot —
+     * e.g. the advisory-airlock audit's adversarial advisor in the
+     * "anthropic" slot — without touching deployment configuration.
+     */
+    advisors?: Map<string, Advisor>;
+    /**
      * Disposable Postgres URL (v21: protected execution is PG-only — the
      * sync SQLite gate is deleted, so a harness env that executes actions
      * must boot on openAppAsync with the production gate attached).
@@ -186,6 +194,7 @@ export async function startTestEnv(
     ...(options.transport ? { transport: options.transport } : {}),
     ...(options.dispatcherHooks ? { dispatcherHooks: options.dispatcherHooks } : {}),
     ...(options.mailer ? { mailer: options.mailer } : {}),
+    ...(options.advisors ? { advisors: options.advisors } : {}),
     ...(sqliteStore ? { storeOverride: sqliteStore } : {}),
   };
   const app = await openAppAsync(appOptions);
