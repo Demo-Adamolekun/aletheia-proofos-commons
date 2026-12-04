@@ -79,17 +79,17 @@ What exists today, stated plainly:
 
 ## What's open, what's not
 
-The name **AgentCounselor** is used for three related things:
+The name **AgentCounselor** is used for two related things, and the Clinic's commercial edition stands alongside them:
 
 | Name | What it is | Open or closed |
 | --- | --- | --- |
 | AgentCounselor Console | The web console in the public demo | Open — built from this repository, MPL-2.0 |
 | AgentCounselor mobile app | The companion app in this repository's `mobile/` tree, for verifying evidence packages on-device | Open — in this repository, MPL-2.0; in development: the app shell and on-device verification are built, and there is no installable build or store release yet |
-| Aletheia ProofOS AgentCounselor | The Clinic's commercial product, built on proprietary ChessmanOS technology | Closed — not in this repository |
+| Aletheia ProofOS Enterprise | The Clinic's commercial edition — institution-provisioned deployments with tailored content and support, built on proprietary ChessmanOS technology; the same feature set as the Commons console | Closed — not in this repository |
 
 **Open, and staying open.** This repository is the open layer. The reference implementation and all 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
 
-**Proprietary, by design.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology called ChessmanOS. That work is not part of this repository and is not open source; it continues privately, alongside the public RFC process.
+**Proprietary, by design.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial edition, **Aletheia ProofOS Enterprise**, on proprietary technology called ChessmanOS. Enterprise is the institution-provisioned form of this work — a deployment provisioned for one institution, with tailored content and support, and the same feature set as the Commons console. That work is not part of this repository and is not open source; it continues privately, alongside the public RFC process.
 
 **How the boundary works.** New designs are drafted privately first and published selectively. Invention disclosures for the proprietary work are kept in a dated internal register. We publish what should become a shared standard and keep product-specific work private. Revenue from the commercial product is meant to sustain the open work beyond grant funding.
 
