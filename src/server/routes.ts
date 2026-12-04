@@ -66,6 +66,18 @@ import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
 import { computeLearningReport, assertCohortFloor, LearningSignalsError, SERIES_MINIMUM_COHORT, type CohortFloor } from "./learning/learning-signals.js";
 import { generateLearningReportSnapshot, getLearningReportSnapshot, listLearningReportSnapshots } from "./learning/learning-reports.js";
+import {
+  ARTIFACT_SCOPES,
+  ReviewerGrantError,
+  exerciseReviewerAccess,
+  getReviewerGrant,
+  issueReviewerGrant,
+  listAccessReceipts,
+  listAccessRefusals,
+  listReviewerGrants,
+  revokeReviewerGrant,
+  type ArtifactScope,
+} from "./pilot/reviewer-grants.js";
 
 import { PRODUCT_VERSION } from "./product-version.js";
 
@@ -729,6 +741,144 @@ export function buildRouter(): Router {
       const report = await getLearningReportSnapshot(ctx.app.store, tenantId, String(ctx.params["reportId"]));
       if (!report) throw notFound("Learning report");
       return { body: { report } };
+    },
+  });
+
+  // ------------------------------------------- reviewer access grants
+  // External Reviewer Access Grants (RFC-076): a named outside reviewer
+  // receives a time-boxed, scope-limited grant; every exercise of the
+  // grant is recorded — allowed accesses as receipts, refused ones as
+  // refusal records. A grant confers read access only and can never
+  // satisfy an approval, consent, or gate requirement.
+  const grantsTenant = async (ctx: Ctx, requested: string | null): Promise<string> => {
+    const memberships = await ctx.app.store.all<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ? ORDER BY tenant_id", ctx.user.id);
+    const tenantIds = memberships.length > 0 ? memberships.map((m) => m.tenant_id) : ["default"];
+    if (requested) {
+      if (!tenantIds.includes(requested)) throw forbidden("You do not belong to that institution; its reviewer grants are not yours to administer.");
+      return requested;
+    }
+    return tenantIds[0]!;
+  };
+  const grantError = (error: unknown): never => {
+    if (error instanceof ReviewerGrantError) {
+      if (error.code === "GRANT_NOT_FOUND") throw notFound("Reviewer access grant");
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/reviewer-grants",
+    access: "grants.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            reviewerUserId: v.string({ min: 1, max: 200 }),
+            matterScope: v.array(v.string({ min: 1, max: 200 }), { min: 1, max: 500 }),
+            artifactScope: v.oneOf(ARTIFACT_SCOPES),
+            expiresAt: v.isoDate(),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await grantsTenant(ctx, body.tenantId ?? null);
+        const grant = await issueReviewerGrant(ctx.app.store, {
+          tenantId,
+          reviewerUserId: body.reviewerUserId,
+          matterScope: body.matterScope,
+          artifactScope: body.artifactScope as ArtifactScope,
+          expiresAt: body.expiresAt,
+          issuedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { grant } };
+      } catch (error) {
+        return grantError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/reviewer-grants",
+    access: "grants.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await grantsTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      return { body: { grants: await listReviewerGrants(ctx.app.store, tenantId) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/reviewer-grants/:grantId",
+    access: "grants.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await grantsTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const grantId = String(ctx.params["grantId"]);
+      const grant = await getReviewerGrant(ctx.app.store, tenantId, grantId);
+      if (!grant) throw notFound("Reviewer access grant");
+      const [receipts, refusals] = await Promise.all([
+        listAccessReceipts(ctx.app.store, tenantId, grantId),
+        listAccessRefusals(ctx.app.store, tenantId, grantId),
+      ]);
+      return { body: { grant, receipts, refusals } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/reviewer-grants/:grantId/revoke",
+    access: "grants.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      const tenantId = await grantsTenant(ctx, body.tenantId ?? null);
+      const grant = await revokeReviewerGrant(ctx.app.store, {
+        tenantId,
+        grantId: String(ctx.params["grantId"]),
+        revokedBy: ctx.user.id,
+        nowIso: nowIso(ctx.app),
+      });
+      if (!grant) throw notFound("Reviewer access grant");
+      return { body: { grant } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/reviewer-grants/:grantId/access",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            matterId: v.string({ min: 1, max: 200 }),
+            artifactRef: v.string({ min: 1, max: 500 }),
+            requestedScope: v.oneOf(ARTIFACT_SCOPES),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await grantsTenant(ctx, body.tenantId ?? null);
+        const result = await exerciseReviewerAccess(ctx.app.store, {
+          tenantId,
+          grantId: String(ctx.params["grantId"]),
+          actorUserId: ctx.user.id,
+          matterId: body.matterId,
+          artifactRef: body.artifactRef,
+          requestedScope: body.requestedScope as ArtifactScope,
+          nowIso: nowIso(ctx.app),
+        });
+        if (!result.allowed) {
+          throw new AppError(403, "GRANT_ACCESS_REFUSED", `Access refused under the reviewer grant: ${result.reason}. The refusal has been recorded.`);
+        }
+        return { status: 201, body: { receipt: result.receipt } };
+      } catch (error) {
+        if (error instanceof AppError) throw error;
+        return grantError(error);
+      }
     },
   });
 

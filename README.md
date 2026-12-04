@@ -118,36 +118,29 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 ## How it works
 
-Every release follows the same path, from the moment a matter is opened to the moment anyone can check what happened:
-
 ```mermaid
 flowchart TD
-    OPEN["A matter is opened<br/>a client's request is taken in;<br/>who they are, what they need<br/>and their consent are recorded"] --> RULES["The rules are already set<br/>decided in advance: how many<br/>reviewers must approve, what<br/>gets checked, who may<br/>receive what"]
-    RULES --> EVID["The evidence is recorded<br/>the documents the decision<br/>rests on, added before<br/>anything is drafted"]
-    EVID --> ADV["The Aletheia AI<br/>advisor suggests<br/>it can suggest;<br/>it can never approve"]
-    ADV --> SEND["Something is prepared<br/>to send out<br/>a letter to the client, records<br/>to a third party, a filing to<br/>an agency — once sent, it<br/>cannot be taken back"]
-    SEND --> DRAFT["Draft<br/>the caseworker writes it,<br/>often starting from the<br/>advisor's suggestion"]
-    DRAFT --> EP["Waiting for<br/>its evidence"]
-    EP --> EV["Waiting<br/>for review"]
-    EV --> GATE["The release check<br/>(the Proof Spine): enough<br/>reviewers approved this exact<br/>version, none of them wrote it,<br/>consent is on record, private<br/>details are checked, and the<br/>rules allow this kind<br/>of sending"]
-    GATE -- approved --> AUTH["Approved<br/>to send"]
-    GATE -- refused --> DEN["Refused, with the<br/>reason named<br/>final for this version"]
-    AUTH --> EXG["Sending"]
-    EXG --> EXD["Sent"]
-    EXD --> REL["Delivered, with<br/>a signed receipt"]
-    REL --> VER["Checked and<br/>confirmed"]
-    EV -.-> REV["Withdrawn"]
+    ADV["Advisor<br/>template or AI<br/>recommends only<br/>(advisoryOnly)"] --> ACT["Protected<br/>action"]
+    ACT --> DRAFT["draft"]
+    DRAFT --> EP["evidence_<br/>pending"]
+    EP --> EV["evaluation_<br/>pending"]
+    EV --> GATE["Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy,<br/>contradictions"]
+    GATE -- PERMIT --> AUTH["authorized"]
+    GATE -- DENY --> DEN["denied<br/>terminal"]
+    AUTH --> EXG["executing"]
+    EXG --> EXD["executed"]
+    EXD --> REL["released"]
+    REL --> VER["verified<br/>terminal"]
+    EV -.-> REV["revoked<br/>terminal"]
     AUTH -.-> REV
-    EXG -.-> FAI["Sending failed<br/>recorded, never<br/>quietly retried"]
-    REL --> PKG["The evidence package<br/>a signed bundle of the whole<br/>record; it carries the current<br/>list of revoked keys, so anything<br/>signed with a since-revoked<br/>key fails its check"]
-    REC["Five signed records<br/>inside every package<br/>the decision record, the delivery<br/>receipt, the replay record, the<br/>ledger record, the contents list"] -.-> PKG
-    PKG --> VJS["Independent checker<br/>JavaScript, offline"]
-    PKG --> VPY["Independent checker<br/>Python, offline — the two<br/>must agree exactly"]
-    VJS --> ANY["Anyone can check it<br/>offline — no server,<br/>no account, no<br/>private key"]
+    EXG -.-> FAI["failed<br/>terminal"]
+    REL --> PKG["Signed evidence<br/>package — bound to<br/>the signed<br/>revocation list"]
+    REC["Five signed<br/>Proof Spine<br/>records"] -.-> PKG
+    PKG --> VJS["JavaScript<br/>verifier<br/>offline"]
+    PKG --> VPY["Python verifier<br/>offline,<br/>independent"]
+    VJS --> ANY["Anyone can<br/>verify — no<br/>server needed"]
     VPY --> ANY
 ```
-
-In the public demo, a built-in template advisor plays the advisor's role, under the same rule: it suggests, and only the release check can approve.
 
 The diagram shows the implemented 11-state authorization state machine (`src/server/proofspine/authorization.ts`): the happy path runs draft → evidence_pending → evaluation_pending → authorized → executing → executed → released → verified, with denied, failed, revoked, and verified as terminal states and no edge from any unauthorized state to executing or beyond. The five signed Proof Spine records — **ReleaseGateEvaluation, ExportReceipt, ReplayVerification, MatterLedgerRecord, and VerificationManifest** — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); supporting records (approvals, consents, revocations, redaction reviews) are canonical JSON bound into the signed records by hash. The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
 
@@ -168,6 +161,8 @@ Everything in this section runs in the software on the main branch today; none o
 **Replay: decisions can be re-run, not just re-read.** Every gate decision is stored with the exact inputs it saw. The server and both verifiers can re-run the same decision function on those inputs, so a recorded decision that the rule would not reproduce is caught.
 
 **Post-release learning: corrections and lessons that never rewrite history.** Matters do not stop mattering when they are released — new evidence arrives, mistakes are found, decisions are disputed. Aletheia ProofOS handles all of that by addition, never by editing: a finished record is corrected only by a new record that openly replaces it, stating what was wrong, who corrected it, and why, while the original stays exactly as issued and still verifies (Requests for Comments (RFCs) 035, Correction by Supersession). Across matters, the system can surface recurring patterns — the same kind of correction landing in the same place, the same missing document — as learning signals counted over matters only, under a minimum group size below which nothing is computed at all, so a pattern can never become a way to single out a person (RFC-046). And when a lesson should change a template or checklist, that change is itself a governed, reversible record: proposed on cited evidence, approved by a different person, deployed for new matters while matters already under way keep the version they started with, and rolled back on the record if it does not work (RFC-057). Learning advises and proposes; it never changes a release decision, a finished record, or another matter by itself.
+
+**Reviewer access that leaves its own record.** When an outside reviewer is invited to examine an institution's matters — the pilot programme runs on exactly this — the invitation itself is a governed record. A named reviewer receives a grant that names the matters in scope, the widest class of material it covers (metadata only, a redacted bundle, or specific artifacts), and an expiry; a grant without an expiry, or covering every matter, cannot be issued at all. Every time the grant is used, the use is recorded: allowed access leaves a receipt, and refused access — after expiry, after revocation, outside the named matters, wider than the granted class, or by anyone other than the named reviewer — leaves a refusal record saying what was attempted and why it was refused. The grant is read-only by construction: it can never approve anything, stand in for consent, or satisfy the gate. Administrators issue and revoke grants from the console's Reviewer grants page, which also shows every receipt and refusal record (RFC-076).
 
 **Evidence packages that prove inclusion without exposing content.** Each package carries a Merkle tree over its contents, so any single record can be proven to belong to the signed package with a short inclusion proof. Redacted material is represented by a salted commitment: a hash that commits to the content without revealing it. A hashes-only export carries no document bodies at all.
 
