@@ -126,7 +126,7 @@ consistency, not truth or real human identity.
 | Browser console | Hosted and browser-verified 2026-11-30 (sign-in, matter listing, specifications view) at the public demo address; Playwright end-to-end tests have never run |
 | Permissioned testing of real AI behavior | Not implemented in v22 — no status claimed |
 | Production identity, selective disclosure, external key custody | Not implemented — file keystores are the only production signing backend; HSM/KMS adapters are interfaces with test backends |
-| Organizational pilots; human independent security audit | Not yet completed — the pilot program is published and the invitation is open, but no partner is committed; the Tier B human gates (independent penetration test, human screen-reader audit, separate human auth/crypto review) have not been performed |
+| Organizational pilots; human independent security audit | Not yet completed — the pilot program is published and the first external founding pilot partner, Brightfield, has joined, but its pilot evaluation has not yet been run; the Tier B human gates (independent penetration test, human screen-reader audit, separate human auth/crypto review) have not been performed |
 
 ## 1. Environment limits (recorded exactly, 2026-11-27)
 
