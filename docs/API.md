@@ -163,6 +163,9 @@ gate attached, protected actions return 503
 | GET | `/api/matters/:matterId/evidence-package` | `evidence.export` |
 | GET | `/api/audit/chains` | `audit.read` |
 | GET | `/api/audit/events` | `audit.read` |
+| GET | `/api/source-manifest` | session |
+| GET | `/api/source-manifest/:hash` | session |
+| POST | `/api/source-manifest/verify` | session |
 | GET | `/api/audit/security-log` | `audit.read` |
 
 ## Policies, jobs, keys

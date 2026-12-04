@@ -17,6 +17,7 @@ import { newId } from "../util.js";
 import { getMatterRowAsync, matterView } from "../domain/matters.js";
 import { getContentAsync } from "../domain/contents.js";
 import { getPolicyVersionAsync, type PolicyVersionRecord } from "../domain/policies.js";
+import { currentSourceManifestHash } from "../source-manifest.js";
 
 export const PACKAGE_FORMAT = "aletheia.evidence-package/v1";
 
@@ -33,6 +34,13 @@ export interface VerificationManifest {
   chainHead: { scope: string; seq: number; eventHash: string | null };
   entries: { collection: string; id: string; sha256: string }[];
   contentHashes: string[];
+  /**
+   * RFC-063: the hash of the Source Manifest of the tree that built the
+   * running code, cited the way the chain head is cited. Absent when the
+   * build carries no committed manifest — a deployment finding the
+   * verifiers report as "unchecked", never as passed or failed.
+   */
+  sourceManifestHash?: string;
 }
 
 export interface EvidencePackage {
@@ -158,6 +166,7 @@ export async function buildEvidencePackageAsync(app: AppContext, matterId: strin
       chainHead: { scope, seq: head.seq, eventHash: head.eventHash },
       entries,
       contentHashes: Object.keys(contents).sort(),
+      ...(currentSourceManifestHash() ? { sourceManifestHash: currentSourceManifestHash()! } : {}),
     };
     const signed = await signPayloadForPurposeAsync(app.releaseSigner, manifest, now, "release");
     const hash = envelopeHash(signed);
