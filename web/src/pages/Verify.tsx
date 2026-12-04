@@ -276,6 +276,49 @@ async function fetchSampleJson(path: string): Promise<unknown> {
   return parseEvidenceJson(decodeEvidenceBytes(new Uint8Array(await res.arrayBuffer())));
 }
 
+/** Upper bound for one in-browser verification run in the laboratory. The
+ * engine completes the sample run in well under a second; the bound exists
+ * so a run whose promise never settles — the live-QC failure was a tamper
+ * re-verification that hung with no result on successive clicks — surfaces
+ * as "did not complete" instead of leaving every control disabled and the
+ * page silent. A timeout produces NO verdict: no check is skipped or
+ * softened, the previous report stays on screen, and the visitor can
+ * retry. The verification itself is byte-for-byte the same call. */
+const LAB_VERIFY_TIMEOUT_MS = 30_000;
+
+class LabVerifyTimeout extends Error {}
+
+interface LabVerifyOptions {
+  trustedKeys?: unknown;
+  tsaRootFingerprint?: string;
+  failClosed: boolean;
+}
+
+async function verifyWithTimeout(input: unknown, options: LabVerifyOptions): Promise<LabReport> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const run = verifyPackage(input, options);
+  // If the timeout wins the race, the abandoned run must never surface as
+  // an unhandled rejection when it eventually settles.
+  run.catch(() => undefined);
+  try {
+    return (await Promise.race([
+      run,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new LabVerifyTimeout("verification did not complete in time")), LAB_VERIFY_TIMEOUT_MS);
+      }),
+    ])) as LabReport;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+/** Let the busy state paint before a verification run starts, so the page
+ * visibly answers the click even when the run itself is slow. */
+const paintBusyState = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
 function LabReportView({ title, report, downloadName }: { title: string; report: LabReport; downloadName: string }): React.JSX.Element {
   const { t } = useLang();
   const download = (): void => {
@@ -333,6 +376,7 @@ export function VerificationLabPage(): React.JSX.Element {
   const [baseline, setBaseline] = useState<LabReport | null>(null);
   const [tampered, setTampered] = useState<LabReport | null>(null);
   const [tamperId, setTamperId] = useState<string | null>(null);
+  const [runError, setRunError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -353,7 +397,7 @@ export function VerificationLabPage(): React.JSX.Element {
   }, []);
 
   const runOn = async (input: unknown): Promise<LabReport> =>
-    (await verifyPackage(input, { trustedKeys: sample?.trustedKeys, tsaRootFingerprint: sample?.tsaRootFingerprint, failClosed: strict })) as LabReport;
+    verifyWithTimeout(input, { trustedKeys: sample?.trustedKeys, tsaRootFingerprint: sample?.tsaRootFingerprint, failClosed: strict });
 
   const runBaseline = async (): Promise<LabReport | null> => {
     if (!sample) return null;
@@ -364,8 +408,15 @@ export function VerificationLabPage(): React.JSX.Element {
 
   const onVerify = async (): Promise<void> => {
     setBusy(true);
+    setRunError(false);
     try {
+      await paintBusyState();
       await runBaseline();
+    } catch {
+      // A run that throws or times out produced no verdict. Say so, clear
+      // the busy state, and leave any previous report on screen — never
+      // fail silently, which is what the hung live page did.
+      setRunError(true);
     } finally {
       setBusy(false);
     }
@@ -374,12 +425,16 @@ export function VerificationLabPage(): React.JSX.Element {
   const onTamper = async (tamper: Tamper): Promise<void> => {
     if (!sample) return;
     setBusy(true);
+    setRunError(false);
     try {
+      await paintBusyState();
       if (!baseline) await runBaseline();
       const copy = structuredClone(sample.pkg) as LabPackage;
       tamper.apply(copy);
       setTamperId(tamper.id);
       setTampered(await runOn(copy));
+    } catch {
+      setRunError(true);
     } finally {
       setBusy(false);
     }
@@ -390,12 +445,14 @@ export function VerificationLabPage(): React.JSX.Element {
     setBaseline(null);
     setTampered(null);
     setTamperId(null);
+    setRunError(false);
   };
 
   return (
     <section className="narrow">
       <h1>{t("lab.title")}</h1>
       <p className="lede">{t("lab.lede")}</p>
+      {runError ? <Notice notice={{ kind: "error", text: t("lab.verifyError") }} /> : null}
       <section className="panel">
         <h2>{t("lab.sampleTitle")}</h2>
         <p>{t("lab.sampleBody")}</p>

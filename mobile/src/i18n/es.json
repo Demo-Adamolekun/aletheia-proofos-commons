@@ -716,6 +716,7 @@
     "lab.lede": "Verifique un paquete de evidencia completo en su navegador y luego altere una copia y observe cómo el mismo verificador la rechaza. La verificación se ejecuta en este dispositivo: no se sube nada y no se le pide la respuesta a ningún servidor.",
     "lab.loading": "Cargando el paquete de muestra…",
     "lab.loadError": "No se pudo cargar el paquete de muestra, por lo que el laboratorio no puede ejecutarse. Los verificadores independientes enlazados abajo siguen funcionando sin conexión.",
+    "lab.verifyError": "La verificación no se completó en este dispositivo, por lo que no se produjo ningún resultado. Inténtelo de nuevo; si se repite, recargue la página.",
     "lab.sampleTitle": "El paquete de muestra",
     "lab.sampleBody": "La muestra insignia: el registro firmado completo de un asunto sintético, exportado por la ruta de publicación actual. Su lista de revocación está vinculada a su manifiesto firmado y su marca de tiempo procede de una autoridad de sellado de tiempo de prueba. Esta página fija la huella de la raíz de esa autoridad — la misma fijación que usan las propias pruebas del repositorio — y verifica contra el archivo de claves de confianza publicado de la muestra. Las claves y la fijación llegan del mismo origen que esta página, por lo que esto demuestra el mecanismo; una institución que compruebe evidencia real aporta claves obtenidas de forma independiente.",
     "lab.verifyButton": "Verificar el paquete sin alterar",

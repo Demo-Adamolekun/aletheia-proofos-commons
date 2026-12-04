@@ -716,6 +716,7 @@
     "lab.lede": "Verify a complete evidence package in your browser, then tamper with a copy and watch the same verifier reject it. Verification runs on this device: nothing is uploaded, and no server is asked for the answer.",
     "lab.loading": "Loading the sample package…",
     "lab.loadError": "The sample package could not be loaded, so the laboratory cannot run. The standalone verifiers linked below still work offline.",
+    "lab.verifyError": "Verification did not complete on this device, so no result was produced. Try again — if it repeats, reload the page.",
     "lab.sampleTitle": "The sample package",
     "lab.sampleBody": "The flagship sample: the complete signed record of a synthetic matter, exported by the current release path. Its revocation list is bound into its signed manifest, and its timestamp comes from a test timestamp authority. This page pins that authority's root fingerprint — the same pin the repository's own tests use — and verifies against the sample's published trusted-keys file. The keys and the pin arrive from the same origin as this page, so this demonstrates the mechanics; an institution checking real evidence supplies keys it obtained independently.",
     "lab.verifyButton": "Verify the untouched package",
