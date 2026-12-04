@@ -118,36 +118,29 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 ## How it works
 
-Every release follows the same path, from the moment a matter is opened to the moment anyone can check what happened:
-
 ```mermaid
 flowchart TD
-    OPEN["A matter is opened<br/>a client's request is taken in;<br/>who they are, what they need<br/>and their consent are recorded"] --> RULES["The rules are already set<br/>decided in advance: how many<br/>reviewers must approve, what<br/>gets checked, who may<br/>receive what"]
-    RULES --> EVID["The evidence is recorded<br/>the documents the decision<br/>rests on, added before<br/>anything is drafted"]
-    EVID --> ADV["The Aletheia AI<br/>advisor suggests<br/>it can suggest;<br/>it can never approve"]
-    ADV --> SEND["Something is prepared<br/>to send out<br/>a letter to the client, records<br/>to a third party, a filing to<br/>an agency — once sent, it<br/>cannot be taken back"]
-    SEND --> DRAFT["Draft<br/>the caseworker writes it,<br/>often starting from the<br/>advisor's suggestion"]
-    DRAFT --> EP["Waiting for<br/>its evidence"]
-    EP --> EV["Waiting<br/>for review"]
-    EV --> GATE["The release check<br/>(the Proof Spine): enough<br/>reviewers approved this exact<br/>version, none of them wrote it,<br/>consent is on record, private<br/>details are checked, and the<br/>rules allow this kind<br/>of sending"]
-    GATE -- approved --> AUTH["Approved<br/>to send"]
-    GATE -- refused --> DEN["Refused, with the<br/>reason named<br/>final for this version"]
-    AUTH --> EXG["Sending"]
-    EXG --> EXD["Sent"]
-    EXD --> REL["Delivered, with<br/>a signed receipt"]
-    REL --> VER["Checked and<br/>confirmed"]
-    EV -.-> REV["Withdrawn"]
+    ADV["Advisor<br/>template or AI<br/>recommends only<br/>(advisoryOnly)"] --> ACT["Protected<br/>action"]
+    ACT --> DRAFT["draft"]
+    DRAFT --> EP["evidence_<br/>pending"]
+    EP --> EV["evaluation_<br/>pending"]
+    EV --> GATE["Release gate<br/>(Proof Spine):<br/>approvals, consent,<br/>redaction, policy,<br/>contradictions"]
+    GATE -- PERMIT --> AUTH["authorized"]
+    GATE -- DENY --> DEN["denied<br/>terminal"]
+    AUTH --> EXG["executing"]
+    EXG --> EXD["executed"]
+    EXD --> REL["released"]
+    REL --> VER["verified<br/>terminal"]
+    EV -.-> REV["revoked<br/>terminal"]
     AUTH -.-> REV
-    EXG -.-> FAI["Sending failed<br/>recorded, never<br/>quietly retried"]
-    REL --> PKG["The evidence package<br/>a signed bundle of the whole<br/>record; it carries the current<br/>list of revoked keys, so anything<br/>signed with a since-revoked<br/>key fails its check"]
-    REC["Five signed records<br/>inside every package<br/>the decision record, the delivery<br/>receipt, the replay record, the<br/>ledger record, the contents list"] -.-> PKG
-    PKG --> VJS["Independent checker<br/>JavaScript, offline"]
-    PKG --> VPY["Independent checker<br/>Python, offline — the two<br/>must agree exactly"]
-    VJS --> ANY["Anyone can check it<br/>offline — no server,<br/>no account, no<br/>private key"]
+    EXG -.-> FAI["failed<br/>terminal"]
+    REL --> PKG["Signed evidence<br/>package — bound to<br/>the signed<br/>revocation list"]
+    REC["Five signed<br/>Proof Spine<br/>records"] -.-> PKG
+    PKG --> VJS["JavaScript<br/>verifier<br/>offline"]
+    PKG --> VPY["Python verifier<br/>offline,<br/>independent"]
+    VJS --> ANY["Anyone can<br/>verify — no<br/>server needed"]
     VPY --> ANY
 ```
-
-In the public demo, a built-in template advisor plays the advisor's role, under the same rule: it suggests, and only the release check can approve.
 
 The diagram shows the implemented 11-state authorization state machine (`src/server/proofspine/authorization.ts`): the happy path runs draft → evidence_pending → evaluation_pending → authorized → executing → executed → released → verified, with denied, failed, revoked, and verified as terminal states and no edge from any unauthorized state to executing or beyond. The five signed Proof Spine records — **ReleaseGateEvaluation, ExportReceipt, ReplayVerification, MatterLedgerRecord, and VerificationManifest** — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); supporting records (approvals, consents, revocations, redaction reviews) are canonical JSON bound into the signed records by hash. The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
 
@@ -191,6 +184,8 @@ Everything in this section runs in the software on the main branch today; none o
 **Tenant isolation by construction.** Every request runs inside one institution's boundary. Records are bound to their institution, database access is role-separated, and PostgreSQL row-level security means a query that forgets its tenant filter returns nothing rather than another institution's matters. Stored content can also be envelope-encrypted under a key-encryption key that the database does not hold.
 
 **Learning signals that cannot name a person.** The console computes aggregate patterns across an institution's matters — the same kind of gate denial recurring, corrections clustering in one place, reviewers repeatedly rejecting one class of advisor suggestion — and shows them to the people who can fix the process. The computation is built so it cannot do otherwise: it counts matters and processes only, it carries no person's identity and no matter's identity into the report, and any pattern whose group is smaller than a minimum cohort (five matters, three contributors) is withheld and listed as withheld rather than partially shown. Benchmarks are distributions, never a single score. Each report is deterministic — the same records produce the identical report, stored under its own content hash — and it recommends actions while changing nothing itself.
+
+**The smallest sufficient next step, proposed on the record.** On any matter, the console records minimum sufficient action proposals (RFC-077): the smallest next action within authority, evidence, and consent, with its purpose, the artifacts and approvals it needs, what blocks it, the benefit expected, and the risks it reduces and introduces. A proposal can never name a release as its action — creation refuses one that tries — and a proposal with no evidence behind it carries an "unsupported" label that a reviewer can accept only by recording an explicit override. Every decision on a proposal is a named person's recorded decision with a reason, made at most once. Accepting a proposal authorizes nothing; it records that a human judged the step worth taking, and the release gate decides sends exactly as before.
 
 **Strong sign-in for the people who approve.** Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication — confirming your identity again, with a second factor, at the moment you perform them — and adding or removing a second factor is itself a protected change.
 

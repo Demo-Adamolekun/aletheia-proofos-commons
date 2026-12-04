@@ -106,6 +106,23 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | POST | `/api/matters/:matterId/manual-path` | `matters.update` |
 | POST | `/api/matters/:matterId/dissent-overrides` | `actions.approve` |
 | GET | `/api/matters/:matterId/retention` | `evidence.read` |
+| POST | `/api/matters/:matterId/proposals` | `proposals.create` |
+| GET | `/api/matters/:matterId/proposals` | `proposals.read` |
+| GET | `/api/proposals/:proposalId` | `proposals.read` |
+| POST | `/api/proposals/:proposalId/decide` | `proposals.decide` |
+
+Minimum Sufficient Action Proposals (RFC-077) are advisory records: a
+proposal names the smallest next action within authority, evidence, and
+consent, and a human's decision on it is an append-only record with a
+reason. Creation refuses any proposal that names a gate-governed send
+as its action (`PROPOSAL_NAMES_GOVERNED_ACTION`) or an unknown action
+type (`PROPOSAL_ACTION_TYPE_INVALID`). A proposal with an empty evidence
+basis carries the derived label `unsupported`; accepting it requires a
+recorded override (`PROPOSAL_UNSUPPORTED_OVERRIDE_REQUIRED` otherwise).
+A decided proposal refuses every further decision
+(`PROPOSAL_ALREADY_DECIDED`). Proposals are also returned inside
+`GET /api/matters/:matterId` (`proposals`). Nothing in the proposal
+record authorizes anything, and the release gate never reads it.
 
 The four proof-object routes (contradictions, dispositions, manual-path
 selections, dissent overrides) write sealed, hash-chained records; the

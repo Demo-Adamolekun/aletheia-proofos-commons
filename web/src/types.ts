@@ -125,12 +125,37 @@ export interface Consent {
   revocation: { reason: string } | null;
 }
 
+/** RFC-077: a minimum sufficient action proposal — advisory only, never an authorization. */
+export interface ActionProposal {
+  proposalId: string;
+  tenantId: string;
+  matterId: string;
+  proposedAction: string;
+  purpose: string;
+  requiredArtifacts: string[];
+  requiredApprovals: string[];
+  consentBasis: string;
+  evidenceBasis: string[];
+  blockedUntil: string[];
+  expectedBenefit: string;
+  risksReduced: string[];
+  risksIntroduced: string[];
+  actionType: string | null;
+  supportLabel: "supported" | "unsupported";
+  status: "proposed" | "accepted" | "rejected" | "superseded";
+  createdBy: string;
+  createdAt: string;
+  decidedBy: string | null;
+  decisionRef: string | null;
+}
+
 export interface MatterDetail {
   matter: MatterView;
   /** Raw hours from intake to the finalized draft; null while the matter is open. Never an index or a score. */
   decisionLatencyHours: number | null;
   actions: ActionView[];
   recommendations: Recommendation[];
+  proposals: ActionProposal[];
   consents: Consent[];
 }
 

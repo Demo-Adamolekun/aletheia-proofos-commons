@@ -11,6 +11,9 @@ export type Permission =
   | "matters.update"
   | "matters.finalize"
   | "recommendations.create"
+  | "proposals.read"
+  | "proposals.create"
+  | "proposals.decide"
   | "actions.create"
   | "actions.update"
   | "actions.approve"
@@ -35,12 +38,14 @@ export type Permission =
   | "admin.execute";
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
-  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute"],
+  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute", "proposals.read", "proposals.create", "proposals.decide"],
   caseworker: [
     "matters.read",
     "matters.create",
     "matters.update",
     "recommendations.create",
+    "proposals.read",
+    "proposals.create",
     "actions.create",
     "actions.update",
     "actions.execute",
@@ -52,6 +57,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
   ],
   reviewer: [
     "matters.read",
+    "proposals.read",
+    "proposals.decide",
     "actions.approve",
     "contradictions.raise",
     "contradictions.dispose",
@@ -64,7 +71,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "matters.finalize",
     "jobs.schedule",
   ],
-  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "learning.read", "replay.run", "jobs.read", "keys.read"],
+  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "learning.read", "replay.run", "jobs.read", "keys.read", "proposals.read"],
 });
 
 export function isRole(value: unknown): value is Role {
