@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_46ecbe2f4b90ea1d85d20f7288b96151",
+  "manifestId": "srcmanifest_09dc25c469624e1ee2a7bdb08e745b87",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -312,6 +312,10 @@
     {
       "path": "scripts/fuzz-gate.mjs",
       "sha256": "272c1a795fab4f75d9f0391a8b3abb7feaa32925db49228d0f19001ad55cdad2"
+    },
+    {
+      "path": "scripts/generate-design-lineage.mjs",
+      "sha256": "2a70fad7b575e36627be5492b88c78cc5e7de0de95764f2a20ef626cfb3b1c89"
     },
     {
       "path": "scripts/generate-evidence-matrix.mjs",
@@ -626,6 +630,10 @@
       "sha256": "23c44d821f8975c57c4332762d8609ccb2dcab8fe0022ca3f3adcf6821e03c78"
     },
     {
+      "path": "src/server/design-lineage.ts",
+      "sha256": "7679d533d9341ee252d6bb3373366b7079b80175631f878d111c3d8fa214e0b4"
+    },
+    {
       "path": "src/server/domain/action-proposals.ts",
       "sha256": "cc418672f238d55d7f9066d469aec8e628ab049a7a9926b17e45a523d5988ad6"
     },
@@ -855,7 +863,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "25b28d59a6da3e2d1b60805250697db06e551206f540c6606d38c0487b4fe81e"
+      "sha256": "325316d6bf4b1138aa28e6870e0509ca7e678c301e44f5b816f2bda0c2b7096a"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1434,6 +1442,10 @@
       "sha256": "473569bea86d93b9725919cb546b2f21e943e8e9e670a37c8db87a3b528ac4aa"
     },
     {
+      "path": "tests/unit/design-lineage.test.ts",
+      "sha256": "5efad97b3c09639945b50fd8715164c352f08b9b410c2bc940ebdf3705a414fb"
+    },
+    {
       "path": "tests/unit/envelope.test.ts",
       "sha256": "031224f9058ab5723b2269f6adf39ac4ce278005097f64c898288f8a5581e1ea"
     },
@@ -1655,7 +1667,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "56d74dc0d6e480d12762ece2140859c78189e95ff8f1b2919118ba066f19200a"
+      "sha256": "eb6b2385f4cc8383a252a11afba6ef092af22e281b377741f9e6a8732f281aec"
     },
     {
       "path": "web/src/api.ts",
@@ -1663,7 +1675,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "1bb84f8e8080cd1a79e98bdd701137e7f415d1d2b226bd9202b840d9f275c1ae"
+      "sha256": "c13b2bc776205fc03ebf428e4b398007b16c32d40b21c147d0e0c2c69d2d4c00"
     },
     {
       "path": "web/src/main.tsx",
@@ -1700,6 +1712,10 @@
     {
       "path": "web/src/pages/Learning.tsx",
       "sha256": "24aa01f96d53e0094b929fcd59ddf6173dade1e61daf512269516b228d59c855"
+    },
+    {
+      "path": "web/src/pages/Lineage.tsx",
+      "sha256": "91335ad4ecd94880700fc7828b38c94dbc6f412bffa643334d04107a462f96be"
     },
     {
       "path": "web/src/pages/Matter.tsx",
@@ -1747,7 +1763,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "791007e344f17975c2e7765942f3da6d7d014e4231a528565f17eaa392849e7c"
+      "sha256": "1d29e51ec05bf6a2d6691fd9a7ad466c49383d0c7585020c19486de7e94034ca"
     },
     {
       "path": "web/src/ui.tsx",
@@ -1758,8 +1774,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 431,
-  "manifestHash": "sha256:46ecbe2f4b90ea1d85d20f7288b961518eb2c3263dd616765b226eb2cf312234",
-  "supersedesRef": "sha256:93cd78ac93aea1bdfa104f1319b7106a1a33a0d735ff1815f44bff08ce44bf3e",
-  "createdAt": "2026-12-04T21:23:45.974Z"
+  "fileCount": 435,
+  "manifestHash": "sha256:09dc25c469624e1ee2a7bdb08e745b8748606d984a9fa0c4296a719d041efc18",
+  "supersedesRef": "sha256:46ecbe2f4b90ea1d85d20f7288b961518eb2c3263dd616765b226eb2cf312234",
+  "createdAt": "2026-12-04T22:34:12.681Z"
 }
