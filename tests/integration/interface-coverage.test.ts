@@ -35,6 +35,12 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Further documented exceptions:
+//   * /api/matters/:matterId/risk-mode (+ proposals, enter,
+//     stabilisation-reviews) — RFC-056 Matter Risk Mode, landed API-first
+//     in v23 package 5; a console interface is recorded remaining work in
+//     RFC-056's implementation note (2026-12-02).
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -98,6 +104,10 @@ function uiCalls(): Set<string> {
 }
 
 const EXCEPTIONS = new Set([
+  "GET /api/matters/:p/risk-mode",
+  "POST /api/matters/:p/risk-mode/proposals",
+  "POST /api/matters/:p/risk-mode/enter",
+  "POST /api/matters/:p/risk-mode/stabilisation-reviews",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",
