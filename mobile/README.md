@@ -7,9 +7,6 @@ of forking them. Phase One is the independent, offline verification build
 — no sign-in, no server component. Everything here is Classification C /
 development-only / synthetic data only.
 
-<<<<<<< HEAD
-Layout (Phase One M0.3 + M2 — the app shell itself lands in M3):
-=======
 Layout (Phase One M0.3 + M2 + M3 shell):
 
 - `index.ts`, `App.tsx`, `src/screens/`, `src/content/` — the app
@@ -23,7 +20,6 @@ Layout (Phase One M0.3 + M2 + M3 shell):
   conformance-gated stack. No screen in the shell runs a verification
   yet — importing, trust anchors, and results are M4, and the screens
   say so where they stand in for them.
->>>>>>> origin/main
 
 - `src/i18n/en.json`, `src/i18n/es.json` — the shared EN/ES locale data,
   consumed by the mobile app (and available to any other client).
@@ -45,14 +41,9 @@ Layout (Phase One M0.3 + M2 + M3 shell):
   this directory) executes the 18 corpus items against the shared core
   with both the platform WebCrypto provider and the production mobile
   provider, comparing claim-for-claim, including the flagship
-<<<<<<< HEAD
-  fail-closed matrix. It also runs in CI
-  (`.github/workflows/mobile-conformance.yml`). The corpus items are
-=======
   fail-closed matrix. In CI it runs inside the Production CI unit
   suite via `tests/unit/mobile-conformance.test.ts`; a dedicated
   path-filtered workflow is prepared in `conformance/README.md`. The corpus items are
->>>>>>> origin/main
   byte-identical copies of the canonical artifacts named in
   `conformance/corpus/corpus-manifest.json` (`pathInRepo`), pinned by
   SHA-256; the harness verifies every pin on every run.

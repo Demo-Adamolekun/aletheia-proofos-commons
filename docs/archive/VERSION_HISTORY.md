@@ -334,13 +334,8 @@ mathematical, architectural, product, security and operational
 research. Contributions: constitutional laws, canonical eight-module
 architecture, Proof Spine authority kernel, Brain Spine advisory
 airlock, Brain-to-Proof promotion ladder, Smallest Lawful Test,
-<<<<<<< HEAD:docs/archive/VERSION_HISTORY.md
-Clause Integrity Graph, Authority and Contradiction Engine, Krypt Vault, Babel Syntax,
-Lineage Packets, OuroborOS. The governing architectural rule prohibited
-=======
 Clause Integrity Graph, Authority and Contradiction Engine, Key Service, Provenance-Tracked Drafting,
 Lineage Packets, Event Log and Replay. The governing architectural rule prohibited
->>>>>>> origin/main:docs/VERSION_HISTORY.md
 integrated subsystems from creating additional release authority
 stages. Historical significance: a comprehensive architectural canon
 governing how historical research could be integrated without
