@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 62 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 64 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -107,6 +107,7 @@
           <li><a href="#rfc-060"><strong>RFC-060</strong> — Retention, Legal Hold &amp; Deletion Governance</a></li>
           <li><a href="#rfc-061"><strong>RFC-061</strong> — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</a></li>
           <li><a href="#rfc-062"><strong>RFC-062</strong> — Rule Template System</a></li>
+          <li><a href="#rfc-069"><strong>RFC-069</strong> — Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</a></li>
           <li><a href="#rfc-071"><strong>RFC-071</strong> — Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest</a></li>
       </ul>
     </nav>
@@ -867,6 +868,18 @@
           <p class="rfc-summary">This proposes one registry for all of an institution's reusable rule templates: how each kind of case is handled, the limits advisory checks must meet, what support each kind of claim needs, and the standard wording documents start from. Every template is signed, versioned, and cited by the work judged under it, so the exact rules in force are always checkable.</p>
         </article>
         <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-069">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-069</span> — <span class="rfc-title">Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a Verifier Finding Register: findings from verifier runs and external reviews kept as tracked, append-only records with a governed lifecycle — raised, acknowledged, resolved, or accepted with rationale — each transition by a named actor, so a failed or divergent verification leaves a managed trail instead of a one-shot verdict that evaporates.</p>
+        </article>
+        <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-071">
           <div class="rfc-card-head">
             <h3><span class="rfc-num">RFC-071</span> — <span class="rfc-title">Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest</span></h3>
@@ -876,7 +889,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">This specifies how the holder of a sealed evidence package can reveal a single entry — a regulator's one consent record, a partner's one receipt — and prove cryptographically that it belongs to that exact package, without disclosing the other entries; a redacted item can be revealed the same way against its salted commitment. Both independent verifiers check reveals identically, and a reveal is never a release: it changes no record's standing.</p>
+          <p class="rfc-summary">This proposes a selective-disclosure reveal protocol for evidence packages: the holder reveals a single entry with a Merkle inclusion proof tying it to the package's signed manifest and checkpoint, while unrevealed entries remain salted commitments</p>
         </article>
     </div>
   </section>

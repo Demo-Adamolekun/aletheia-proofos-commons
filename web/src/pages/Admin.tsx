@@ -4,7 +4,7 @@ import { roleLabel, when } from "../messages";
 import { useLang } from "../i18n";
 import { Field, Hash, LoadError, Notice, Tabs, useAction, useLoad } from "../ui";
 import { PolicyRules } from "./Policy";
-import type { AdminUser, LegalHold, PendingChange, PoliciesResponse, RetentionPolicy, SigningKey, User } from "../types";
+import type { AdminUser, LegalHold, Meta, PendingChange, PoliciesResponse, RetentionPolicy, SigningKey, User } from "../types";
 
 const ALL_ROLES: string[] = ["caseworker", "reviewer", "auditor", "admin"];
 
@@ -403,11 +403,28 @@ function Retention(): React.JSX.Element {
 function Keys(): React.JSX.Element {
   const { t } = useLang();
   const k = useLoad(() => get<{ keys: SigningKey[] }>("/api/admin/keys"), []);
+  const m = useLoad(() => get<Meta>("/api/meta"), []);
   const act = useAction();
   if (k.error) return <LoadError error={k.error} onRetry={k.reload} />;
   if (!k.data) return <p className="muted">{t("admin.loadingKeys")}</p>;
+  const backendLabel = (backend: string): string =>
+    backend === "key-service" ? t("admin.signingBackendKeyService") : backend === "file-dev-fallback" ? t("admin.signingBackendFileFallback") : backend;
   return (
     <div>
+      {m.data ? (
+        <div className="panel">
+          <h3>{t("admin.instanceSigning")}</h3>
+          <dl>
+            <dt>{t("admin.signingBackend")}</dt>
+            <dd>{backendLabel(m.data.signing.backend)}</dd>
+            <dt>{t("admin.signingActiveKey")}</dt>
+            <dd>
+              <Hash value={m.data.signing.activeKeyId} length={24} />
+            </dd>
+          </dl>
+          <p className="small muted">{t("admin.signingNote")}</p>
+        </div>
+      ) : null}
       <p>{t("admin.keysNote")}</p>
       <table className="table" tabIndex={0}>
         <thead>

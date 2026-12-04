@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Aletheia ProofOS v17 — offline evidence verifier (command line).
+// Aletheia ProofOS v22 — offline evidence verifier (command line). Product version: see ./product-version.mjs (generated from package.json).
 //
 // Needs only Node.js 22 or later (tested on 22.23.5 and 24.22.3). No npm install, no network, no access to the Aletheia server.
 //

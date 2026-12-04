@@ -32,12 +32,13 @@ describe("rfc registry", () => {
   });
 
   test("every RFC file in docs/rfcs/ appears exactly once, in order", () => {
-    assert.equal(RFC_REGISTRY.rfcs.length, 63);
-    // RFC-063–070 and RFC-072 are not in this tree; RFC-071 was directed
-    // to build and publish on 2026-12-02, so the published sequence
-    // carries those recorded gaps.
+    assert.equal(RFC_REGISTRY.rfcs.length, 64);
+    // RFC-063–068, RFC-070 and RFC-072 are not in this tree; RFC-069
+    // and RFC-071 were directed to build and publish on 2026-12-02,
+    // so the published sequence carries those recorded gaps.
     const expectedIds = [
       ...Array.from({ length: 62 }, (_, i) => `RFC-${String(i + 1).padStart(3, "0")}`),
+      "RFC-069",
       "RFC-071",
     ];
     assert.deepEqual(
@@ -52,7 +53,7 @@ describe("rfc registry", () => {
   });
 
   test("every RFC has a description extracted from its own Summary section", () => {
-    assert.equal(RFC_REGISTRY.rfcs.length, 63);
+    assert.equal(RFC_REGISTRY.rfcs.length, 64);
     for (const rfc of RFC_REGISTRY.rfcs) {
       assert.equal(typeof rfc.description, "string", `${rfc.id} description present`);
       assert.ok(rfc.description.length >= 150, `${rfc.id} description is substantive (${rfc.description.length} chars)`);
@@ -73,10 +74,10 @@ describe("rfc registry", () => {
     assert.match(RFC_REGISTRY.governingNote, /not implemented in v22/);
   });
 
-  test("tiers match the corpus: 30 Tier 1, 31 Tier 2, RFC-008 and RFC-038 the only Tier 3", () => {
+  test("tiers match the corpus: 30 Tier 1, 32 Tier 2, RFC-008 and RFC-038 the only Tier 3", () => {
     const byTier = (t: number) => RFC_REGISTRY.rfcs.filter((r) => r.tier === t);
     assert.equal(byTier(1).length, 30);
-    assert.equal(byTier(2).length, 31);
+    assert.equal(byTier(2).length, 32);
     assert.deepEqual(
       byTier(3).map((r) => r.id),
       ["RFC-008", "RFC-038"],
