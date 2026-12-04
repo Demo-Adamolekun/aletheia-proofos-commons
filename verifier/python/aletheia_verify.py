@@ -1336,6 +1336,12 @@ CHECK_IDS = [
     "snapshot", "policy.active", "policy.integrity", "policy.rule", "matter.state", "action.state",
     "requester.authority", "approvals", "consent", "redaction", "recipient",
 ]
+# Conditional checks, appended after CHECK_IDS in this order when — and only
+# when — the snapshot carries the corresponding field ("contradictions" when
+# snapshot.contradictions is a list; "manual.path" when
+# snapshot.manualPath.selections is a list). Snapshots recorded before these
+# proof objects existed carry neither field and replay exactly as recorded.
+OPTIONAL_CHECK_IDS = ["contradictions", "manual.path"]
 ISO_TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -1667,12 +1673,97 @@ def _evaluate(s, policy_definition):
         ok("recipient", {"kind": kind})
     else:
         fail("recipient", "RECIPIENT_NOT_PERMITTED", {"kind": kind, "permittedKinds": rule["allowedRecipientKinds"]})
+
+    # Contradiction records (A1/A3) — conditional: only when the snapshot carries the field,
+    # so evaluations recorded before contradiction records existed replay exactly as recorded.
+    # A material contradiction blocks release until it is disposed: resolved, preserved as
+    # dissent, or overridden through an attributable human record that names who accepted the
+    # risk, states why, and preserves the dissent verbatim. A record that fails its integrity
+    # check blocks regardless of materiality. Minor contradictions never block.
+    if isinstance(s.get("contradictions"), list):
+        def contradiction_status(c):
+            integ = c.get("integrity") or {}
+            if integ.get("recordHashValid") is not True or integ.get("chainEventPresent") is not True:
+                return "INTEGRITY_FAILURE"
+            if c.get("matterId") != s["matter"]["id"]:
+                return "WRONG_MATTER"
+            if c.get("status") == "open":
+                return "OPEN"
+            d = c.get("disposition")
+            if not isinstance(d, dict):
+                return "DISPOSITION_MISSING"
+            dinteg = d.get("integrity") or {}
+            if dinteg.get("recordHashValid") is not True or dinteg.get("chainEventPresent") is not True:
+                return "INTEGRITY_FAILURE"
+            if c.get("status") == "overridden":
+                if not isinstance(d.get("decidedBy"), str) or len(d.get("decidedBy")) == 0:
+                    return "OVERRIDE_INCOMPLETE"
+                if not isinstance(d.get("rationale"), str) or len(d.get("rationale").strip()) < 3:
+                    return "OVERRIDE_INCOMPLETE"
+                if d.get("dissentPreserved") is not True:
+                    return "OVERRIDE_INCOMPLETE"
+            return "DISPOSED"
+
+        results = [{"id": c.get("id"), "kind": c.get("kind"), "materiality": c.get("materiality"), "status": contradiction_status(c)} for c in s["contradictions"]]
+        detail = {"contradictions": results}
+        if any(r["status"] == "INTEGRITY_FAILURE" for r in results):
+            fail("contradictions", "CONTRADICTION_INTEGRITY_FAILURE", detail)
+        elif any(r["status"] == "WRONG_MATTER" for r in results):
+            fail("contradictions", "CONTRADICTION_WRONG_MATTER", detail)
+        else:
+            blocking = [r for r in results if r["materiality"] == "material" and r["status"] not in ("DISPOSED", "INTEGRITY_FAILURE", "WRONG_MATTER")]
+            if blocking:
+                fail("contradictions", _single_or_generic([r["status"] for r in blocking], {
+                    "OPEN": "CONTRADICTION_UNDISPOSED",
+                    "DISPOSITION_MISSING": "CONTRADICTION_DISPOSITION_MISSING",
+                    "OVERRIDE_INCOMPLETE": "CONTRADICTION_OVERRIDE_INCOMPLETE",
+                }, "CONTRADICTION_UNDISPOSED"), detail)
+            else:
+                ok("contradictions", detail)
+
+    # Manual path selections (A2) — conditional on the field being present, for the same
+    # replay reason. A declared manual path must rest on recorded source references: a
+    # selection record without them fails, and a record that fails its integrity check
+    # blocks like any other proof record.
+    manual_path = s.get("manualPath")
+    if isinstance(manual_path, dict) and isinstance(manual_path.get("selections"), list):
+        def selection_status(sel):
+            integ = sel.get("integrity") or {}
+            if integ.get("recordHashValid") is not True or integ.get("chainEventPresent") is not True:
+                return "INTEGRITY_FAILURE"
+            if sel.get("matterId") != s["matter"]["id"]:
+                return "WRONG_MATTER"
+            refs = sel.get("sourceReferences")
+            if not isinstance(refs, list) or len(refs) == 0:
+                return "NO_SOURCE_REFERENCES"
+            if not isinstance(sel.get("rationale"), str) or len(sel.get("rationale").strip()) < 3:
+                return "NO_RATIONALE"
+            return "VALID"
+
+        results = [{"id": sel.get("id"), "status": selection_status(sel)} for sel in manual_path["selections"]]
+        detail = {"selections": results}
+        bad = [r for r in results if r["status"] != "VALID"]
+        if not bad:
+            ok("manual.path", detail)
+        else:
+            fail("manual.path", _single_or_generic([r["status"] for r in bad], {
+                "INTEGRITY_FAILURE": "MANUAL_PATH_INTEGRITY_FAILURE",
+                "WRONG_MATTER": "MANUAL_PATH_WRONG_MATTER",
+                "NO_SOURCE_REFERENCES": "MANUAL_PATH_NO_SOURCE_REFERENCES",
+                "NO_RATIONALE": "MANUAL_PATH_NO_RATIONALE",
+            }, "MANUAL_PATH_NOT_VALID"), detail)
     return _finish(checks)
 
 
 def _finish(checks):
     reasons = [c["code"] for c in checks if not c["passed"]]
-    complete = len(checks) == len(CHECK_IDS) and all(c["id"] == cid for c, cid in zip(checks, CHECK_IDS))
+    # Complete means: the base checks all present in order, followed by zero or
+    # more of the conditional checks in their canonical order (OPTIONAL_CHECK_IDS),
+    # each at most once.
+    base_ok = len(checks) >= len(CHECK_IDS) and all(c["id"] == cid for c, cid in zip(checks, CHECK_IDS))
+    extra = [c["id"] for c in checks[len(CHECK_IDS):]]
+    extra_canonical = [cid for cid in OPTIONAL_CHECK_IDS if cid in extra]
+    complete = base_ok and len(extra) == len(extra_canonical) and extra == extra_canonical
     permit = not reasons and complete
     if not reasons and not complete:
         reasons.append("INCOMPLETE_EVALUATION")
@@ -2252,6 +2343,25 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 errs.append("snapshot revocation state for consent %s disagrees with the chain" % c["id"])
             if c["integrity"]["recordHashValid"] and canonicalize(rec.get("scope")) != canonicalize(c["scope"]):
                 errs.append("snapshot scope for consent %s disagrees with the consent record" % c["id"])
+        # Proof objects (WP1): the contradiction and manual-path entries travel inside the
+        # snapshot, so the package-level proof that they were recorded — not invented at
+        # evaluation time — is their attestation event in the matter's hash chain, at or
+        # before the evaluation's own event. Same pattern as the revocation checks above.
+        if isinstance(snap.get("contradictions"), list):
+            for c in snap["contradictions"]:
+                raised = attestation(c.get("recordHash"), ["contradiction.raised"])
+                if raised is None or raised["seq"] > ev_seq:
+                    errs.append("contradiction %s is not attested in the chain before the evaluation" % c.get("id"))
+                if isinstance(c.get("disposition"), dict):
+                    disposed = attestation(c["disposition"].get("recordHash"), ["contradiction.disposed"])
+                    if disposed is None or disposed["seq"] > ev_seq:
+                        errs.append("disposition for contradiction %s is not attested in the chain before the evaluation" % c.get("id"))
+        manual_path = snap.get("manualPath")
+        if isinstance(manual_path, dict) and isinstance(manual_path.get("selections"), list):
+            for sel in manual_path["selections"]:
+                recorded = attestation(sel.get("recordHash"), ["manual_path.selected"])
+                if recorded is None or recorded["seq"] > ev_seq:
+                    errs.append("manual path selection %s is not attested in the chain before the evaluation" % sel.get("id"))
         body = contents.get(snap["action"]["payloadHash"])
         if manifest.get("exportMode") == "full" and isinstance(body, str):
             if canonicalize(scan_for_evidence(body)) != canonicalize(snap["redaction"]["findings"]):

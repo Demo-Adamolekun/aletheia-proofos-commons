@@ -35,6 +35,16 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Further documented exceptions:
+//   * POST /api/matters/:matterId/contradictions,
+//     POST /api/contradictions/:contradictionId/dispose,
+//     POST /api/matters/:matterId/manual-path and
+//     POST /api/matters/:matterId/dissent-overrides (WP1) — the records are
+//     listed inside GET /api/matters/:matterId, which the Matter page
+//     renders; the write entry points land with the console's
+//     proof-readiness checklist (work package 2, A10). Until then these are
+//     API-first records, exercised by the integration tests.
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -98,6 +108,10 @@ function uiCalls(): Set<string> {
 }
 
 const EXCEPTIONS = new Set([
+  "POST /api/matters/:p/contradictions",
+  "POST /api/contradictions/:p/dispose",
+  "POST /api/matters/:p/manual-path",
+  "POST /api/matters/:p/dissent-overrides",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",
