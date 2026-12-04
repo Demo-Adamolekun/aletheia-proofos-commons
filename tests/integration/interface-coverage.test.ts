@@ -49,6 +49,10 @@
 //     renders; the write entry points land with the console's
 //     proof-readiness checklist (work package 2, A10). Until then these are
 //     API-first records, exercised by the integration tests.
+//   * /api/matters/:matterId/risk-mode (+ proposals, enter,
+//     stabilisation-reviews) — RFC-056 Matter Risk Mode, landed API-first
+//     in v23 package 5; a console interface is recorded remaining work in
+//     RFC-056's implementation note (2026-12-02).
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -127,6 +131,10 @@ const EXCEPTIONS = new Set([
   "POST /api/matters/:p/dissent-overrides",
   "GET /api/matters/:p/recommendations/:p/snapshot",
   "GET /api/snapshots/:p",
+  "GET /api/matters/:p/risk-mode",
+  "POST /api/matters/:p/risk-mode/proposals",
+  "POST /api/matters/:p/risk-mode/enter",
+  "POST /api/matters/:p/risk-mode/stabilisation-reviews",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   // RFC-063: the by-hash manifest fetch and the manifest recompute check

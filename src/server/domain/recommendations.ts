@@ -7,6 +7,7 @@ import { assembleAndStoreSnapshotAsync } from "./retrieval-snapshots.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getContentAsync } from "./contents.js";
 import { getMatterRowAsync } from "./matters.js";
+import { getCurrentRiskModeAsync } from "./matter-risk-mode.js";
 import { putContentAsync } from "./contents.js";
 
 export interface RecommendationRecord {
@@ -94,6 +95,13 @@ export async function generateRecommendationAsync(app: AppContext, matterId: str
   if (!advisor) throw badRequest("ADVISOR_NOT_CONFIGURED", `The "${advisorId}" advisor is not configured on this server.`);
   const matter = await getMatterRowAsync(db, matterId);
   if (matter.status !== "open") throw conflict("MATTER_CLOSED", "This matter is closed.");
+  // RFC-056 effect: while the matter is in heightened-scrutiny mode, advisory automation
+  // pauses — no new adviser work product is generated. The request is refused on the record's
+  // terms (not silently dropped); human-entered recommendations are unaffected.
+  const riskMode = await getCurrentRiskModeAsync(db, matterId);
+  if (riskMode?.mode === "heightened") {
+    throw conflict("MATTER_IN_HEIGHTENED_SCRUTINY", "This matter is in heightened-scrutiny mode; advisory generation is held until a stabilisation review returns it to routine mode.", { modeRecordId: riskMode.id });
+  }
   // The advisor call happens outside any transaction (it may take seconds); storing is a separate transaction.
   const { output, source } = await advisor.recommend({
     reference: matter.reference,
