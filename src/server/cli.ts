@@ -407,7 +407,7 @@ async function main(argv: string[]): Promise<number> {
                 {
                   type: "release_records_to_third_party",
                   title: `Draft release packet — ${matter.title.replace(/^SYNTHETIC: /, "")}`,
-                  recipient: { kind: "organization", name: draftRelease.recipientName, address: draftRelease.recipientAddress },
+                  recipient: { kind: "third_party", name: draftRelease.recipientName, address: draftRelease.recipientAddress },
                   content:
                     `SYNTHETIC DRAFT — not sent. Release packet for ${draftRelease.recipientName}.\n\nReleased records:\n${draftRelease.released.map((r) => `- ${r}`).join("\n")}\n\nWithheld records (not included):\n${draftRelease.withheld.map((r) => `- ${r}`).join("\n")}`,
                   recommendationId: null,
