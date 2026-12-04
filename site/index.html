@@ -21,6 +21,7 @@
   <div class="wrap">
     <h1>Aletheia ProofOS Commons</h1>
     <p class="version">Version 22.0.1 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by Santa Barbara Legal Clinic</p>
+    <p class="lede"><strong>Decisions that carry their own proof &mdash; checkable by anyone, long after the fact.</strong></p>
     <p class="lede">An open-source reference implementation of proof infrastructure for consequential decisions. When a small organization approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
     <p class="lede"><strong>AI may recommend. People decide. The Proof Spine enforces the authorization and preserves the evidence.</strong></p>
     <p class="lede">Built for regulated institutions of every kind &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
@@ -46,6 +47,11 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     </div>
     <nav class="main-nav" aria-label="Main">
       <a href="#demo">Demo</a>
+      <a href="https://aletheia-proofos-commons.replit.app">Live demo</a>
+      <a href="https://aletheia-proofos-commons.replit.app/#/lab">Verification lab</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Demo video</a>
+      <a href="partners.html#brightfield">Brightfield</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/PUBLIC_BENEFIT_REPORT_2026.md">Public Benefit Report</a>
       <a href="#what-it-is">What it is</a>
       <a href="#features">Features</a>
       <a href="#evidence">Evidence</a>
@@ -142,7 +148,6 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <h3>Supervised AI: the advisory layer</h3>
     <p><strong>Aletheia AI: advice that cannot authorize.</strong> The advisory layer reads a matter and recommends. It cannot approve, release, sign or change any record that matters. That boundary is architectural, not a policy promise: advisory code has no path to the gate or to the code that carries out actions, and tests fail if it reaches for either. A recommendation affects the record only when a person adopts it through the same approval path as any other decision. This separation, between an advisory layer that may improve the work and a Proof Spine that alone authorizes its release, is the system&rsquo;s central design claim.</p>
     <p><strong>The proof path works with no AI at all.</strong> Without an AI advisor, the system runs end to end on a deterministic template advisor, with the same gate, records and exports. An institution can switch the AI off without losing its ability to prove decisions.</p>
-    <p><strong>Selective disclosure: prove one entry without handing over the package.</strong> Proving a single record to a regulator, a court, or a partner used to mean disclosing the entire evidence package &mdash; every record in it &mdash; or proving nothing. A holder can now generate a reveal for one entry: the entry itself, its binding to the package&rsquo;s signed manifest, and the manifest&rsquo;s inclusion proof in the signed transparency log, all checkable offline by both independent verifiers, which must agree exactly. A redacted item can be revealed the same way, its original content checked against the salted commitment recorded in the package, using that item&rsquo;s salt only &mdash; a reveal carrying any other entry&rsquo;s salt is rejected as malformed before any checking begins. A reveal releases nothing and changes no record&rsquo;s standing: it proves that this entry was in that sealed package, and nothing more.</p>
 
     <h3>Institutional readiness</h3>
     <p><strong>Tenant isolation by construction.</strong> Every request runs inside one institution&rsquo;s boundary. Records are bound to their institution, database access is role-separated, and PostgreSQL row-level security means a query that forgets its tenant filter returns nothing rather than another institution&rsquo;s matters. Stored content can also be envelope-encrypted under a key-encryption key that the database does not hold.</p>
@@ -301,7 +306,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="future">
     <h2>Where this is going</h2>
-    <p>The system&rsquo;s future is designed in the open, in 62 numbered design documents called <a href="rfcs.html">Requests for Comments (RFCs)</a>. They are the design backlog, meant to be built in the order they set out: some next, some first as careful trials and some deliberately outside the core software. None of them is part of the running software today. Each becomes part of the system only once it has been built, tested and evidenced; until then it is a design on paper, labeled as one.</p>
+    <p>The system&rsquo;s future is designed in the open, in 63 numbered design documents called <a href="rfcs.html">Requests for Comments (RFCs)</a>. They are the design backlog, meant to be built in the order they set out: some next, some first as careful trials and some deliberately outside the core software. None of them is part of the running software today. Each becomes part of the system only once it has been built, tested and evidenced; until then it is a design on paper, labeled as one.</p>
   </section>
 
   <section id="links">
