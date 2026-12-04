@@ -1,14 +1,14 @@
 # Aletheia ProofOS Commons
 
-**An open-source reference implementation for decisions you can prove — after the fact, without trusting the system that made them.**
+**An open-source reference implementation for decisions that carry their own proof — checkable by anyone, long after the fact.**
 
-A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
+A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it from the evidence itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
 It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
 ## In 30 seconds
 
-Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that anyone can check later, offline, without trusting the system that made the decision. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
+Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that carries its own proof — anyone can check it later, offline, from the evidence itself. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
 
 **Check a package yourself — three commands.** From a checkout of this repository; no server, database, or network needed:
 
@@ -129,7 +129,7 @@ Everything in this section runs in the software on the main branch today; none o
 
 ### Proof and verification
 
-**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a database row. Aletheia ProofOS issues a set of signed records for every matter: the ledger record, the gate's evaluation, the approval of the exact version released, the consent the release rests on, the redaction review, the verification manifest and the export receipt. Each record is canonical, bound to the others by hash and signed. Months later, "who approved this, on what evidence, under which policy?" is answered by records anyone can check one by one, not by trusting the database.
+**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a database row. Aletheia ProofOS issues a set of signed records for every matter: the ledger record, the gate's evaluation, the approval of the exact version released, the consent the release rests on, the redaction review, the verification manifest and the export receipt. Each record is canonical, bound to the others by hash and signed. Months later, "who approved this, on what evidence, under which policy?" is answered by records anyone can check one by one, each standing on its own evidence.
 
 **A fail-closed human gate.** People approve; a fixed rule decides whether their approvals are enough. The gate checks that the policy is active and intact, that a rule permits this kind of action, that the matter is open, and that the action has not changed since approval or already run. It also checks that enough different people approved this exact version, none of them its proposer, and that consent and redaction review are in order. Any failure, including an internal error, returns DENY with the failed check named. The same inputs always produce the same decision.
 
