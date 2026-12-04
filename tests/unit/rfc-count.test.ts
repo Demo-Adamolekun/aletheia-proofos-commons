@@ -14,7 +14,9 @@
 // drift gate: add or remove an RFC document without regenerating and
 // re-stamping, and this suite fails. (The figure previously read "63" in
 // prose while the corpus held 64 documents, and 65 once RFC-067 was
-// published while this change was in review.)
+// published while this change was in review; 66 once RFC-063 was
+// published — PR #152 landed it without extending this pin, the same
+// registry-growth pin fix PR #146's union carries.)
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
