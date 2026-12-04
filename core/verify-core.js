@@ -966,6 +966,16 @@ async function run(pkg, options, r, summary) {
         let fn = tl.leafIndex;
         let sn = sth.treeSize - 1;
         let cur = await sha256Hex(leafInput);
+        // The leafHash recorded in the package is the SHA-256 of the leaf
+        // bytes themselves (transparency-log.ts: "hex SHA-256 of the leaf
+        // bytes, not the Merkle leaf hash" — the Merkle leaf hash is `cur`
+        // above). It was previously recorded but never compared against
+        // anything, so a package could carry any value here. Recompute it
+        // from the manifest envelope hash and require equality.
+        if (tl.leafHash !== (await sha256Hex(leafBytes))) {
+          r.error("transparency", "transparency log leafHash does not match the leaf hash recomputed from the manifest");
+          tlErrors += 1;
+        }
         const proof = Array.isArray(tl.inclusionProof) ? tl.inclusionProof : [];
         let proofOk = Number.isSafeInteger(tl.leafIndex) && tl.leafIndex >= 0 && tl.leafIndex < sth.treeSize;
         for (const siblingHex of proof) {
@@ -1168,11 +1178,12 @@ async function run(pkg, options, r, summary) {
                 } else {
                   // The TSTInfo recorded in the package must be the TSTInfo
                   // inside the token: a package that claims a different
-                  // policy, serial, nonce or genTime than the token carries
-                  // is rejected even though the token itself verifies.
+                  // version, policy, serial, nonce or genTime than the token
+                  // carries is rejected even though the token itself verifies.
                   const parsed = cmsRes.tstInfo;
                   const recorded = tok.tstInfo;
                   if (
+                    parsed.version !== Number(recorded.version) ||
                     parsed.policy !== recorded.policy ||
                     parsed.serialNumber !== String(recorded.serialNumber) ||
                     parsed.genTime !== recorded.genTime ||

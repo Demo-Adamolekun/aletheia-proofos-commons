@@ -107,6 +107,7 @@
           <li><a href="#rfc-060"><strong>RFC-060</strong> — Retention, Legal Hold &amp; Deletion Governance</a></li>
           <li><a href="#rfc-061"><strong>RFC-061</strong> — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</a></li>
           <li><a href="#rfc-062"><strong>RFC-062</strong> — Rule Template System</a></li>
+          <li><a href="#rfc-069"><strong>RFC-069</strong> — Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -865,6 +866,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes one registry for all of an institution's reusable rule templates: how each kind of case is handled, the limits advisory checks must meet, what support each kind of claim needs, and the standard wording documents start from. Every template is signed, versioned, and cited by the work judged under it, so the exact rules in force are always checkable.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-069">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-069</span> — <span class="rfc-title">Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This specifies a register where problems found by the independent verifiers, by outside reviewers, or by operators become tracked records instead of verdicts that evaporate: raised, acknowledged by a named person, then resolved with a reference to the fix or accepted with a written rationale, with the whole history append-only and tamper-evident. The register is operator tooling — a command-line interface (CLI) in the current build — and it is never an input to the release gate.</p>
         </article>
     </div>
   </section>
