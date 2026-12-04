@@ -48,6 +48,7 @@ const TAGGED_FILES = [
   "core/merkle-log.js",
   "core/policy.js",
   "core/redaction-scan.js",
+  "core/rule-templates.js",
   "core/subtle.js",
   "core/verify-core.js",
   "scripts/license-lint.mjs",
