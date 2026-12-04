@@ -11,6 +11,11 @@
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
+//   aletheia reveal --package <package.json> --entry <entryId> [--collection <name>]
+//                   [--content-file <file>] [--commitment <hash>] [--salt-file <file>]
+//                   [--by <holder>] --out <reveal.json>
+//                                 RFC-071 selective disclosure: generate a reveal of
+//                                 one package entry (holder side; local files only)
 //   aletheia findings file|list|ack|confirm-severity|resolve|accept|export
 //                                 RFC-069 verifier finding register (operator-side;
 //                                 a JSON file, no database; NOT a gate input)
@@ -25,6 +30,9 @@
 // ALETHEIA_DEMO_PASSWORD, or let the CLI generate one and print it once.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { buildReveal } from "../../core/reveal.js";
+import { canonicalize } from "../../core/canonical.js";
+import { sha256Hex } from "./crypto/hash.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { acceptFinding, acknowledgeFinding, confirmSeverity, createRegister, exportRegister, fileFinding, parseRegister, resolveFinding, serializeRegister, type FindingRegister } from "../../core/findings.js";
 import { loadConfig, type AppConfig } from "./config.js";
@@ -529,6 +537,78 @@ async function main(argv: string[]): Promise<number> {
       for (const r of buildRouter().list()) console.log(`${r.method.padEnd(6)} ${r.path.padEnd(58)} ${r.access}`);
       return 0;
     }
+    case "reveal": {
+      // RFC-071 — holder-side reveal generation. A local operation on the
+      // holder's own package file: no database is opened, no gate is
+      // involved, and nothing's state changes. A reveal discloses exactly
+      // one entry; the notice below is printed before generation so the
+      // disclosure decision is made with its scope in view.
+      const need = (value: string | null, flag: string): string => {
+        if (!value) throw new Error(`usage: aletheia reveal --package <package.json> --entry <entryId> --out <reveal.json> — ${flag} is required`);
+        return value;
+      };
+      const packagePath = need(arg(rest, "--package"), "--package");
+      const entryRef = need(arg(rest, "--entry"), "--entry");
+      const outPath = need(arg(rest, "--out"), "--out");
+      const pkg = JSON.parse(readFileSync(packagePath, "utf8")) as {
+        manifest: { payload: { entries: { collection: string; id: string; sha256: string }[]; generatedBy: string } };
+        records: Record<string, unknown[]>;
+        saltedCommitments?: { alg: string; salt: string; hash: string; length: number }[];
+      };
+      const collectionArg = arg(rest, "--collection");
+      const matches = pkg.manifest.payload.entries.filter((e) => e.id === entryRef && (collectionArg === null || e.collection === collectionArg));
+      if (matches.length !== 1) {
+        throw new Error(
+          matches.length === 0
+            ? `reveal: entry ${entryRef} is not in the package manifest`
+            : `reveal: entry id ${entryRef} appears in ${matches.length} collections — name one with --collection`,
+        );
+      }
+      const entry = matches[0]!;
+      let content: unknown = null;
+      const contentFile = arg(rest, "--content-file");
+      if (contentFile) content = JSON.parse(readFileSync(contentFile, "utf8")) as unknown;
+      let commitment: { alg: string; salt: string; hash: string; length: number } | null = null;
+      const commitmentHash = arg(rest, "--commitment");
+      if (commitmentHash) {
+        commitment = (pkg.saltedCommitments ?? []).find((c) => c.hash === commitmentHash) ?? null;
+        if (!commitment) throw new Error(`reveal: no salted commitment with hash ${commitmentHash} is recorded in the package`);
+      }
+      let salt: string | null = null;
+      const saltFile = arg(rest, "--salt-file");
+      if (saltFile) {
+        const raw = readFileSync(saltFile, "utf8").trim();
+        try {
+          const parsed = JSON.parse(raw) as { salt?: string };
+          salt = typeof parsed.salt === "string" ? parsed.salt : raw;
+        } catch {
+          salt = raw;
+        }
+      }
+      if (!commitment && content === null) {
+        const rec = (pkg.records[entry.collection] ?? []).find((rec) => sha256Hex(canonicalize(rec)) === entry.sha256);
+        if (!rec) throw new Error("reveal: the entry's content is not in this package (a hashes-only export?) — supply it with --content-file");
+        content = rec;
+      }
+      console.error(
+        `Selective disclosure: this reveal will show the single entry ${entry.collection}:${entry.id} from package ${packagePath}, ` +
+          `prove it belongs to that sealed package, and show nothing about the other entries beyond what the package already commits to publicly. ` +
+          `Generating it is a disclosure decision.`,
+      );
+      const reveal = buildReveal({
+        pkg,
+        collection: entry.collection,
+        entryId: entry.id,
+        content,
+        ...(commitment ? { commitment } : {}),
+        ...(salt ? { salt } : {}),
+        revealedBy: arg(rest, "--by") ?? pkg.manifest.payload.generatedBy,
+        nowIso: new Date().toISOString(),
+      });
+      writeFileSync(outPath, `${JSON.stringify(reveal, null, 2)}\n`, "utf8");
+      console.log(`Reveal for entry ${entry.collection}:${entry.id} written to ${outPath}`);
+      return 0;
+    }
     case "findings": {
       // RFC-069 — Verifier Finding Register. Operator-side only: a JSON
       // file (--register <path>, else ALETHEIA_FINDINGS_FILE, else
@@ -609,7 +689,7 @@ async function main(argv: string[]): Promise<number> {
       }
     }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes|findings");
+      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes|reveal|findings");
       return 2;
   }
 }
