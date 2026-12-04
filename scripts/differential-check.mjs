@@ -4,8 +4,9 @@
 // This is NOT 10,000 whole-package verification cases (the requirement remains pending).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRegister, fileDivergenceFinding, parseRegister, serializeRegister } from '../core/findings.js';
 import { decide } from '../core/gate-decision.js';
 import { canonicalize } from '../core/canonical.js';
 import { scanForEvidence } from '../core/redaction-scan.js';
@@ -80,10 +81,26 @@ if(run.error)throw run.error;
 assert.equal(run.status,0,run.stderr.slice(-5000));
 const outputs=run.stdout.trimEnd().split('\n');
 assert.equal(outputs.length,cases.length,'Python driver did not return one result per case');
+// RFC-069: with --findings <register-path>, a cross-language divergence
+// also files a Verifier Finding (status raised) in the operator register —
+// the divergence stops being a one-shot verdict that evaporates. The run
+// still fails (exit 1) when any divergence occurred; without --findings the
+// behaviour is unchanged (throw on the first mismatch).
+const findingsArg=process.argv.indexOf('--findings');
+const findingsPath=findingsArg>=0?process.argv[findingsArg+1]:null;
+if(findingsArg>=0&&!findingsPath)throw new Error('--findings needs a register file path');
+let mismatches=0;
 for(let i=0;i<cases.length;i++){
   try{assert.deepEqual(JSON.parse(outputs[i]),expected[i]);}
-  catch(e){throw new Error(`Cross-language mismatch at index ${i}, kind ${cases[i].kind}: ${e.message}\nCase ${JSON.stringify(cases[i]).slice(0,1000)}`);}
+  catch(e){
+    if(!findingsPath)throw new Error(`Cross-language mismatch at index ${i}, kind ${cases[i].kind}: ${e.message}\nCase ${JSON.stringify(cases[i]).slice(0,1000)}`);
+    mismatches++;
+    const reg=existsSync(findingsPath)?parseRegister(readFileSync(findingsPath,'utf8')):createRegister();
+    fileDivergenceFinding(reg,{findingId:`finding_${randomUUID().replaceAll('-','')}`,subjectRef:`differential-check:${cases[i].kind}`,observed:`Cross-language mismatch at index ${i}, kind ${cases[i].kind}: the JavaScript and Python verifier primitives disagree.`,expected:'Identical outputs from the JavaScript and Python implementations.',runRef:'check:differential',actor:'differential-check',at:new Date().toISOString(),severityProposed:'high'});
+    writeFileSync(findingsPath,serializeRegister(reg)+'\n');
+  }
 }
+if(mismatches>0){console.error(`differential check: ${mismatches} divergence(s) filed as findings in ${findingsPath}`);process.exit(1);}
 const report={tool:'scripts/differential-check.mjs',status:'PASS',seed,total:cases.length,families,
   inputSha256:createHash('sha256').update(payload).digest('hex'),pythonOutputSha256:createHash('sha256').update(run.stdout).digest('hex'),
   limitations:['tests independent verifier primitives rather than 10,000 complete evidence packages','does not run against an HTTP API']};
