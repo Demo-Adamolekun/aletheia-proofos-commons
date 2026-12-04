@@ -17,6 +17,7 @@
     "nav.specs": "Specifications",
     "specs.title": "Specifications (RFCs)",
     "specs.intro": "The RFC series specifies proposed extensions to the Proof Spine — the design backlog for the future system, intended to be built in tier order. This page is generated from the RFC documents themselves; it lists specifications and their maturity, and nothing here is running functionality. An RFC becomes part of the system only once it is built, tested, and evidenced.",
+    "specs.countLine": "This registry lists {count} Requests for Comments.",
     "specs.loading": "Loading specifications…",
     "specs.rfc": "RFC",
     "specs.name": "Title",
