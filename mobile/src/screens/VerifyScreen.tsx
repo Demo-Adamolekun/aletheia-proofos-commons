@@ -1,14 +1,3 @@
-<<<<<<< HEAD
-import React from "react";
-import { Text, useColorScheme, View } from "react-native";
-import { SAMPLE_PACKAGES } from "../content/content";
-import { DocPage, styles } from "./Doc";
-
-/** Verify tab — Phase One M3 shell state. Import, trust-anchor
- *  management and the verification run itself land in M4; this screen
- *  says so plainly and lists the bundled sample packages the M4 flow
- *  will exercise. It performs no verification and claims none. */
-=======
 import React, { useState } from "react";
 import { Pressable, Share, StyleSheet, Switch, Text, useColorScheme, View } from "react-native";
 import { APP_VERSION, SAMPLE_PACKAGES } from "../content/content";
@@ -167,24 +156,10 @@ function ReportView({
   );
 }
 
->>>>>>> origin/main
 export function VerifyScreen() {
   const dark = useColorScheme() === "dark";
   const fg = dark ? "#f2f2f2" : "#1a1a1a";
   const muted = dark ? "#b8b8b8" : "#444444";
-<<<<<<< HEAD
-  return (
-    <DocPage title="Verify">
-      <Text style={[styles.body, { color: muted }]}>
-        Independent verification runs entirely on this device: import an evidence package, pin the
-        trust material you obtained independently, and see exactly which claims verify, which do
-        not, and under what trust assumptions. Strict (fail-closed) mode is the default.
-      </Text>
-      <Text style={[styles.body, { color: muted }]}>
-        Package importing and the verification flow arrive in the next Phase One milestone (M4).
-        This build contains the app shell, the bundled sample packages below, and the
-        conformance-tested verification core they will run on.
-=======
   const border = dark ? "#555555" : "#bbbbbb";
 
   const [locale, setLocale] = useState<Locale>("en");
@@ -276,19 +251,10 @@ export function VerifyScreen() {
         Independent verification runs entirely on this device: pick a bundled sample package, and
         see exactly which claims verify, which do not, and under what trust assumptions. No account,
         no server, nothing is sent anywhere.
->>>>>>> origin/main
       </Text>
       <Text accessibilityRole="header" style={[styles.heading, { color: fg }]}>
         Bundled sample packages
       </Text>
-<<<<<<< HEAD
-      {SAMPLE_PACKAGES.map((s) => (
-        <View key={s.name} style={styles.block}>
-          <Text style={[styles.body, { color: fg, fontWeight: "600", marginBottom: 2 }]}>{s.name}</Text>
-          <Text style={[styles.body, { color: muted }]}>{s.note}</Text>
-        </View>
-      ))}
-=======
       {SAMPLE_UI.map((s) => (
         <Pressable
           key={s.id}
@@ -367,15 +333,12 @@ export function VerifyScreen() {
       {tampered ? (
         <ReportView title={t("lab.tamperedTitle")} built={tampered} locale={locale} fg={fg} muted={muted} />
       ) : null}
->>>>>>> origin/main
       <Text style={[styles.body, { color: muted }]}>
         Verification verifies and replays recorded decisions. It never authorizes anything.
       </Text>
     </DocPage>
   );
 }
-<<<<<<< HEAD
-=======
 
 const local = StyleSheet.create({
   localeRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
@@ -388,4 +351,3 @@ const local = StyleSheet.create({
   checkRow: { flexDirection: "row", gap: 8 },
   checkText: { flex: 1 },
 });
->>>>>>> origin/main

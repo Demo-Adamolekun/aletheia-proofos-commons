@@ -10,15 +10,9 @@ import { installVerificationProvider } from "./src/verification/install-provider
 
 // One crypto path on every platform: install the conformance-tested
 // mobile provider into the shared seam before anything verifies.
-<<<<<<< HEAD
-// (M3 shell: no screen runs a verification yet — that is M4 — but the
-// provider is wired now so the shell and the verification build run
-// the identical stack the conformance harness gates.)
-=======
 // (The provider was wired in the M3 shell, before any screen ran a
 // verification, so the shell and the M4 verification build run the
 // identical stack the conformance harness gates.)
->>>>>>> origin/main
 installVerificationProvider();
 
 type Tab = "home" | "verify" | "docs" | "activity" | "more";
