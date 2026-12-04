@@ -2433,6 +2433,16 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 fn, sn = tl.get("leafIndex"), sth["treeSize"] - 1
                 proof_ok = isinstance(fn, int) and 0 <= fn < sth["treeSize"]
                 cur = hashlib.sha256(b"\x00" + leaf).digest()
+                # The leafHash recorded in the package is the SHA-256 of
+                # the leaf bytes themselves (transparency-log.ts: "hex
+                # SHA-256 of the leaf bytes, not the Merkle leaf hash" —
+                # the Merkle leaf hash is `cur` above). It was previously
+                # recorded but never compared against anything, so a
+                # package could carry any value here. Recompute it from
+                # the manifest envelope hash and require equality.
+                if tl.get("leafHash") != hashlib.sha256(leaf).hexdigest():
+                    r.error("transparency", "transparency log leafHash does not match the leaf hash recomputed from the manifest")
+                    tl_errors += 1
                 for sibling_hex in tl.get("inclusionProof") or []:
                     if not proof_ok:
                         break
@@ -2591,7 +2601,8 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                                 else:
                                     parsed = cms_res["tstInfo"]
                                     recorded = tst
-                                    if (parsed["policy"] != recorded.get("policy")
+                                    if (str(parsed["version"]) != str(recorded.get("version"))
+                                            or parsed["policy"] != recorded.get("policy")
                                             or parsed["serialNumber"] != str(recorded.get("serialNumber"))
                                             or parsed["genTime"] != recorded.get("genTime")
                                             or parsed["nonce"] != (None if recorded.get("nonce") is None else str(recorded.get("nonce")))):
