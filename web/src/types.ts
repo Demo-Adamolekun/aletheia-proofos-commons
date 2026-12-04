@@ -149,6 +149,18 @@ export interface ActionProposal {
   decisionRef: string | null;
 }
 
+/** RFC-077: one recorded human decision on a proposal (append-only). */
+export interface ProposalDecision {
+  decisionId: string;
+  proposalId: string;
+  tenantId: string;
+  decision: "accepted" | "rejected" | "superseded";
+  decidedBy: string;
+  reason: string;
+  overridesUnsupported: boolean;
+  decidedAt: string;
+}
+
 export interface MatterDetail {
   matter: MatterView;
   /** Raw hours from intake to the finalized draft; null while the matter is open. Never an index or a score. */

@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { download, get, patch, post } from "../api";
 import { actionLabel, categoryLabel, originLabel, recipientLabel, reason as reasonText, when } from "../messages";
 import { Empty, Field, Hash, LoadError, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
-import type { ActionProposal, ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, Receipt, Recommendation, ReplayRecord, User } from "../types";
+import type { ActionProposal, ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, ReplayRecord, User } from "../types";
 import { ReadinessChecklist } from "./Readiness";
 
 const ACTION_DEFAULT_RECIPIENT: Record<string, string> = { send_client_notice: "client", release_records_to_third_party: "third_party", submit_agency_filing: "agency" };
@@ -90,6 +90,22 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
   const { t } = useLang();
   const can = (p: string): boolean => user.permissions.includes(p);
   const open = matter.status === "open";
+  const [items, setItems] = useState<ActionProposal[]>(proposals);
+  useEffect(() => {
+    setItems(proposals);
+  }, [proposals]);
+  const refresh = async (): Promise<void> => {
+    try {
+      const res = await get<{ proposals: ActionProposal[] }>(`/api/matters/${matter.id}/proposals`);
+      setItems(res.proposals);
+    } catch {
+      // Keep the matter-detail copy already on screen.
+    }
+  };
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matter.id]);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ proposedAction: "", purpose: "", consentBasis: "", expectedBenefit: "", evidenceBasis: "", requiredArtifacts: "", requiredApprovals: "", blockedUntil: "", risksReduced: "", risksIntroduced: "" });
   const create = useAction();
@@ -114,6 +130,7 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
     );
     if (res) {
       setCreating(false);
+      await refresh();
       reload();
     }
   };
@@ -170,9 +187,17 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
           </button>
         </form>
       ) : null}
-      {proposals.length === 0 ? <Empty>{t("proposals.none")}</Empty> : null}
-      {proposals.map((p) => (
-        <ProposalCard key={p.proposalId} user={user} proposal={p} reload={reload} />
+      {items.length === 0 ? <Empty>{t("proposals.none")}</Empty> : null}
+      {items.map((p) => (
+        <ProposalCard
+          key={p.proposalId}
+          user={user}
+          proposal={p}
+          reload={() => {
+            void refresh();
+            reload();
+          }}
+        />
       ))}
     </section>
   );
@@ -183,7 +208,20 @@ function ProposalCard({ user, proposal, reload }: { user: User; proposal: Action
   const can = (p: string): boolean => user.permissions.includes(p);
   const [reason, setReason] = useState("");
   const [override, setOverride] = useState(false);
+  const [record, setRecord] = useState<ProposalDecision[] | null>(null);
+  const [recordOpen, setRecordOpen] = useState(false);
   const decide = useAction();
+  const toggleRecord = async (): Promise<void> => {
+    if (!recordOpen && record === null) {
+      try {
+        const res = await get<{ proposal: ActionProposal; decisions: ProposalDecision[] }>(`/api/proposals/${proposal.proposalId}`);
+        setRecord(res.decisions);
+      } catch {
+        setRecord([]);
+      }
+    }
+    setRecordOpen(!recordOpen);
+  };
   const statusText = t(`proposals.status.${proposal.status}`);
   const run = (decision: "accepted" | "rejected" | "superseded") => async (): Promise<void> => {
     const res = await decide.run(
@@ -210,7 +248,27 @@ function ProposalCard({ user, proposal, reload }: { user: User; proposal: Action
         <span className="muted small">
           {statusText} · {when(proposal.createdAt)}
         </span>
+        {proposal.status !== "proposed" ? (
+          <button type="button" onClick={toggleRecord}>
+            {t("proposals.decisionRecord")}
+          </button>
+        ) : null}
       </footer>
+      {recordOpen ? (
+        <div>
+          {record === null || record.length === 0 ? (
+            <p className="muted small">{t("proposals.noDecisions")}</p>
+          ) : (
+            record.map((d) => (
+              <div key={d.decisionId}>
+                <p className="muted small">{t("proposals.decidedBy", { name: d.decidedBy, when: when(d.decidedAt) })}</p>
+                <p>{d.reason}</p>
+                {d.overridesUnsupported ? <p className="muted small">{t("proposals.overrideRecorded")}</p> : null}
+              </div>
+            ))
+          )}
+        </div>
+      ) : null}
       {proposal.status === "proposed" && can("proposals.decide") ? (
         <div>
           <Field label={t("proposals.reason")} id="p-reason">
