@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c0d62a50940e507f867d42ced2227793",
+  "manifestId": "srcmanifest_a27297021c86dc579ee04dc3cf44e721",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1527,7 +1527,7 @@
     },
     {
       "path": "tests/unit/verify-lab.test.ts",
-      "sha256": "375e34178f4936b6bca44f07059c6f521936bc6042b5540ebe1081b294a91300"
+      "sha256": "f053dc5b78bdf611072a0d4cd17dc23b406dee76da497670b06353812f11cf74"
     },
     {
       "path": "tests/unit/webauthn-v19.test.ts",
@@ -1591,7 +1591,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "9604fe1016d870e1c94aacbdce2f074243dd2ad057237ff06ece4a1d8f5f96df"
+      "sha256": "02f2f0a31738f4f361edcc2d9fb246132556659303e849058d8be359312ec465"
     },
     {
       "path": "web/src/main.tsx",
@@ -1639,7 +1639,7 @@
     },
     {
       "path": "web/src/pages/Policy.tsx",
-      "sha256": "b00f5643643a535c8b703f1f8453ffa12e670128e019d1d921b21d8509d07349"
+      "sha256": "53426e4622cff75ffb8b7443166bea8fa986beb29d9607e26cf794524594205d"
     },
     {
       "path": "web/src/pages/Portfolio.tsx",
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "web/src/pages/Verify.tsx",
-      "sha256": "1db6a4e8ab7599adc28c696062b5453182a5c47c1daf36b6e777f96dc20aba3e"
+      "sha256": "3fdbd3c126eca70e289ea99ab16244f0fdda1c2ba26cdaf18199248572840707"
     },
     {
       "path": "web/src/product-version.ts",
@@ -1683,7 +1683,7 @@
     }
   ],
   "fileCount": 412,
-  "manifestHash": "sha256:c0d62a50940e507f867d42ced22277932f3d6bb64d01640c623b2a3599caed59",
-  "supersedesRef": "sha256:892761cedcf055c3023d5b90b988ee88d46b5f1b400365ee5e8e9f126be2dcee",
-  "createdAt": "2026-12-04T17:20:16.381Z"
+  "manifestHash": "sha256:a27297021c86dc579ee04dc3cf44e7219acef8f804f73191cf29d64ef7a625b1",
+  "supersedesRef": "sha256:c0d62a50940e507f867d42ced22277932f3d6bb64d01640c623b2a3599caed59",
+  "createdAt": "2026-12-04T17:37:20.317Z"
 }
