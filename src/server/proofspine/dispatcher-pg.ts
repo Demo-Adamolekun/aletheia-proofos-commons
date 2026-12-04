@@ -27,7 +27,7 @@ import type { KeyStore } from "../crypto/keystore.js";
 import { appendEventPg } from "./events-pg.js";
 import { buildSnapshotPg, getContentPg, getPolicyVersionPg, setTenantContextPg } from "./snapshot-pg.js";
 import { persistEvaluationPg, issueReceiptPg } from "./records-pg.js";
-import { replayRecordedDecision } from "./replay.js";
+import { replayRecordedDecision, ReplayRefusalError, trustedKeysAsOfSigning } from "./replay.js";
 import type { ReleaseGateEvaluation } from "./records.js";
 import type { Envelope } from "../crypto/signing.js";
 import type { PgGateDeps } from "./execution-pg.js";
@@ -64,6 +64,37 @@ interface PgExecutionRow {
  */
 export async function recheckDispatchPg(deps: PgGateDeps, executionId: string, requestId: string) {
   const evaluatedAt = (deps.now ?? (() => new Date()))().toISOString();
+  try {
+    return await recheckDispatchPgInGate(deps, executionId, requestId, evaluatedAt);
+  } catch (error) {
+    if (error instanceof ReplayRefusalError) {
+      // The refusal is terminal for this execution: the recorded
+      // authorization does not reproduce, and no later attempt can change
+      // that. Record it on the execution itself (the gate transaction
+      // rolled back, so the mark needs its own transaction) — the claim
+      // query stops offering a halted execution's message, so the refused
+      // release is not re-claimed and re-refused by every worker pass.
+      // The action and the outbox row are deliberately untouched here: the
+      // caller's post-claim handling re-queues the row with the refusal
+      // recorded in last_error. If the mark itself fails the refusal
+      // still stands — it is re-detected (and re-marked) by the next
+      // recheck that runs into it.
+      try {
+        await deps.pg.transaction(async (client) => {
+          await client.query("UPDATE executions SET status = 'halted', updated_at = $1 WHERE id = $2 AND status NOT IN ('delivered', 'failed', 'halted')", [
+            evaluatedAt,
+            executionId,
+          ]);
+        });
+      } catch {
+        // Bookkeeping only; the refusal error below is the outcome.
+      }
+    }
+    throw error;
+  }
+}
+
+async function recheckDispatchPgInGate(deps: PgGateDeps, executionId: string, requestId: string, evaluatedAt: string) {
   return deps.pg.runGateTransaction(async (client) => {
     const exe = (await client.query<PgExecutionRow>("SELECT * FROM executions WHERE id = $1", [executionId])).rows[0];
     if (!exe) throw new Error(`execution ${executionId} not found in Postgres`);
@@ -78,13 +109,17 @@ export async function recheckDispatchPg(deps: PgGateDeps, executionId: string, r
     // as recorded. A stored evaluation altered after authorization is refused
     // here — the throw rolls the recheck transaction back, nothing is persisted
     // or sent, and the caller re-queues the message with the refusal recorded.
+    // The envelope signature is judged against the trusted keys as they stood
+    // when the envelope was signed (trustedKeysAsOfSigning): a signing key
+    // revoked only after it signed does not falsify the recorded
+    // authorization, while a key already revoked at signing time still fails.
     const authorizingEnvelope = JSON.parse(authorizing.envelope_json) as Envelope<ReleaseGateEvaluation>;
     const recordedPolicy = await getPolicyVersionPg(client, authorizingEnvelope.payload.policyRef.policyId, authorizingEnvelope.payload.policyRef.version);
-    const replay = replayRecordedDecision(authorizingEnvelope, recordedPolicy, deps.keys.releaseSigner.list());
+    const replay = replayRecordedDecision(authorizingEnvelope, recordedPolicy, trustedKeysAsOfSigning(authorizingEnvelope, deps.keys.releaseSigner.list()));
     const replayFailures = [...replay.failures];
     if (replay.recorded.decision !== "PERMIT") replayFailures.push(`the recorded decision is ${replay.recorded.decision}, not PERMIT`);
     if (replayFailures.length > 0) {
-      throw new Error(`refusing to release: the recorded authorization does not reproduce on replay (${replayFailures.join("; ")})`);
+      throw new ReplayRefusalError(replayFailures);
     }
     const { snapshot, policy } = await buildSnapshotPg(
       client,
@@ -214,7 +249,8 @@ async function claimNextPg(deps: PgGateDeps, workerId: string, nowIso: string, w
     const row = (
       await client.query<PgOutboxRow>(
         `SELECT * FROM outbox
-         WHERE (status = 'pending' AND next_attempt_at <= $1) OR (status = 'claimed' AND lease_expires_at < $1)
+         WHERE ((status = 'pending' AND next_attempt_at <= $1) OR (status = 'claimed' AND lease_expires_at < $1))
+           AND NOT EXISTS (SELECT 1 FROM executions WHERE executions.id = outbox.execution_id AND executions.status = 'halted')
          ORDER BY created_at, id LIMIT 1`,
         [nowIso],
       )

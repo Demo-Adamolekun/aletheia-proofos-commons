@@ -16,7 +16,9 @@
 //      re-evaluation, the recorded authorizing evaluation is replayed on its recorded inputs:
 //      if the recorded decision no longer reproduces, the release is refused outright (the
 //      attempt is re-queued with the refusal recorded; no receipt is issued, because a HALTED
-//      receipt must cite a genuine dispatch-phase DENY).
+//      receipt must cite a genuine dispatch-phase DENY). The refusal is terminal: the
+//      execution is marked halted and the claim step stops offering its message, so a
+//      falsified authorization is refused once, not re-refused by every worker pass.
 //   3. Send (outside any transaction: a network call cannot be part of a database transaction).
 //   4. Record the outcome and sign an ExportReceipt (one transaction).
 //
@@ -44,7 +46,7 @@ import { getMatterRowAsync } from "../domain/matters.js";
 import { getActionRowAsync, type Recipient } from "../domain/actions.js";
 import { buildSnapshotAsync } from "./snapshot.js";
 import { issueReceiptAsync, persistEvaluationAsync, type ReleaseGateEvaluation } from "./records.js";
-import { replayRecordedDecision } from "./replay.js";
+import { replayRecordedDecision, ReplayRefusalError, trustedKeysAsOfSigning } from "./replay.js";
 import { getPolicyVersionAsync } from "../domain/policies.js";
 import type { Envelope } from "../crypto/signing.js";
 import type { Delivery, TransportResult } from "../transports/types.js";
@@ -94,7 +96,8 @@ export class Dispatcher {
       const nowIso = now.toISOString();
       const row = await tx.get<OutboxRow>(
         `SELECT * FROM outbox
-         WHERE (status = 'pending' AND next_attempt_at <= ?) OR (status = 'claimed' AND lease_expires_at < ?)
+         WHERE ((status = 'pending' AND next_attempt_at <= ?) OR (status = 'claimed' AND lease_expires_at < ?))
+           AND NOT EXISTS (SELECT 1 FROM executions WHERE executions.id = outbox.execution_id AND executions.status = 'halted')
          ORDER BY created_at, rowid LIMIT 1`,
         nowIso,
         nowIso,
@@ -165,6 +168,20 @@ export class Dispatcher {
         const next = new Date(new Date(failedAt).getTime() + backoffSeconds * 1000).toISOString();
         try {
           await this.app.store.transaction(async (tx) => {
+            if (error instanceof ReplayRefusalError) {
+              // Terminal refusal (mirror of recheckDispatchPg): the recorded
+              // authorization does not reproduce and no retry can change
+              // that. Mark the execution halted — the claim query stops
+              // offering a halted execution's message, so the refused
+              // release is not re-claimed and re-refused by every pass.
+              // The row itself is still re-queued below with the refusal
+              // recorded in last_error.
+              await tx.run(
+                "UPDATE executions SET status = 'halted', updated_at = ? WHERE id = ? AND status NOT IN ('delivered', 'failed', 'halted')",
+                failedAt,
+                claimed.execution_id,
+              );
+            }
             await tx.run(
               "UPDATE executions SET status = 'pending_dispatch', updated_at = ? WHERE id = ? AND status = 'dispatching'",
               failedAt,
@@ -210,7 +227,12 @@ export class Dispatcher {
       // itself still stands as recorded. A stored evaluation altered after authorization
       // (signature, snapshot, policy binding, decision, checks or reasons no longer
       // reproducing) is refused here — the throw rolls this transaction back, nothing is
-      // persisted or sent, and runOnce re-queues the message with the refusal recorded.
+      // persisted or sent, and runOnce re-queues the message with the refusal recorded
+      // and the execution marked terminally refused. The envelope signature is judged
+      // against the trusted keys as they stood when the envelope was signed
+      // (trustedKeysAsOfSigning): a signing key revoked only after it signed does not
+      // falsify the recorded authorization, while a key already revoked at signing
+      // time still fails.
       const authorizingEnvelope = JSON.parse(authorizing.envelope_json) as Envelope<ReleaseGateEvaluation>;
       const recordedPolicy = await getPolicyVersionAsync(tx, authorizingEnvelope.payload.policyRef.policyId, authorizingEnvelope.payload.policyRef.version);
       const replay = replayRecordedDecision(
@@ -218,12 +240,12 @@ export class Dispatcher {
         recordedPolicy
           ? { definition: recordedPolicy.record.definition, definitionHash: recordedPolicy.record.definitionHash, integrityVerified: recordedPolicy.integrityVerified }
           : null,
-        app.keystore.list(),
+        trustedKeysAsOfSigning(authorizingEnvelope, app.keystore.list()),
       );
       const replayFailures = [...replay.failures];
       if (replay.recorded.decision !== "PERMIT") replayFailures.push(`the recorded decision is ${replay.recorded.decision}, not PERMIT`);
       if (replayFailures.length > 0) {
-        throw new Error(`refusing to release: the recorded authorization does not reproduce on replay (${replayFailures.join("; ")})`);
+        throw new ReplayRefusalError(replayFailures);
       }
       const { snapshot, policy } = await buildSnapshotAsync(app, { actionId: exe.action_id, phase: "dispatch", requesterId: exe.requested_by }, tx);
       const result = decide(snapshot, policy.definition);

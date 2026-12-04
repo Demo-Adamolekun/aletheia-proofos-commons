@@ -44,6 +44,61 @@ export async function loadEvaluationAsync(app: AppContext, evaluationId: string)
   return { envelope: JSON.parse(row.envelope_json) as Envelope<ReleaseGateEvaluation>, storedHash: row.envelope_hash };
 }
 
+/**
+ * A dispatch-time replay refusal: the recorded authorizing evaluation does
+ * not reproduce from its recorded inputs, so the release is refused before
+ * anything is sent. This is a terminal verdict about the recorded
+ * authorization, not a transient failure — the dispatchers record it on the
+ * execution (status 'halted') and their claim queries stop offering the
+ * message, so a falsified authorization is not re-claimed, re-refused and
+ * counted by every later worker pass while unrelated messages queue behind
+ * it. (The message text is pinned by the dispatcher suites.)
+ */
+export class ReplayRefusalError extends Error {
+  constructor(failures: readonly string[]) {
+    super(`refusing to release: the recorded authorization does not reproduce on replay (${failures.join("; ")})`);
+    this.name = "ReplayRefusalError";
+  }
+}
+
+/**
+ * The trusted key list as it stood when `envelope` was signed, for the
+ * dispatch-time replay. verifyEnvelope judges a signature against the key's
+ * CURRENT status: a key revoked at any point makes every envelope it ever
+ * signed report KEY_REVOKED. That categorical rule stays the recorded
+ * replay-verification semantics (replayEvaluationAsync keeps it), but at
+ * dispatch it conflates two different facts. A key revoked BEFORE it
+ * supposedly signed could not have made a legitimate signature, and the
+ * replay must fail. A key revoked only AFTER it signed does not falsify
+ * the recorded authorization — the signature was made while the key was
+ * trusted, and whether the release may proceed NOW is judged by the
+ * dispatch-phase re-evaluation on current records and the freshness check,
+ * the same place approval and consent revocations bite. Judging the
+ * dispatch replay by current key status instead turned a transient signing
+ * outage (revoke the only key, rotate to a fresh one — the recovery the
+ * fail-closed suite pins) into a permanent refusal: the recorded
+ * authorization could never reproduce again, and the release stranded at
+ * zero deliveries no matter how often it was retried.
+ *
+ * So: a key whose revocation does not predate the envelope's signedAt is
+ * presented as retired (the status a rotated-away key normally carries,
+ * whose signatures still verify). A revocation strictly before signedAt,
+ * a revoked key with no revocation timestamp, or an unparseable timestamp
+ * all leave the key revoked — the check fails closed. The boundary is
+ * inclusive (a revocation stamped at the same instant as the signature
+ * does not falsify it), matching verifyEnvelope's validity window, which
+ * accepts a signature stamped exactly at validUntil.
+ */
+export function trustedKeysAsOfSigning(envelope: Envelope<ReleaseGateEvaluation>, keys: readonly KeyMetadata[]): KeyMetadata[] {
+  const signedAtMs = Date.parse(envelope.signature.signedAt);
+  return keys.map((key) => {
+    if (key.status !== "revoked") return key;
+    const revokedAtMs = key.revokedAt ? Date.parse(key.revokedAt) : Number.NaN;
+    if (Number.isNaN(signedAtMs) || Number.isNaN(revokedAtMs) || revokedAtMs < signedAtMs) return key;
+    return { ...key, status: "retired" as const };
+  });
+}
+
 export interface RecordedDecisionReplay {
   signatureValid: boolean;
   snapshotHashMatches: boolean;
