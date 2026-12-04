@@ -49,10 +49,10 @@ describe("rfc count single-sourcing", () => {
   test("the count is the number of RFC documents on disk, and the registry agrees", () => {
     const docs = readdirSync(join(root, "docs", "rfcs")).filter((f) => /^\d{3}-[a-z0-9][a-z0-9-]*\.md$/.test(f));
     assert.equal(RFC_REGISTRY.rfcs.length, docs.length);
-    // The published sequence is RFC-001–RFC-062 plus RFC-067, RFC-069 and
-    // RFC-071: RFC-063–066, RFC-068, RFC-070 and RFC-072 have no documents
-    // in this tree (recorded in tests/unit/rfc-registry.test.ts), so the
-    // count of what exists — not the highest number — is the figure.
+    // The published sequence is RFC-001–RFC-062 plus RFC-063, RFC-067,
+    // RFC-069 and RFC-071: RFC-064–066, RFC-068, RFC-070 and RFC-072 have
+    // no documents in this tree (recorded in tests/unit/rfc-registry.test.ts),
+    // so the count of what exists — not the highest number — is the figure.
     assert.equal(docs.length, 66);
   });
 
