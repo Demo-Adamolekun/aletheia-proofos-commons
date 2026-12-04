@@ -821,6 +821,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "file": "docs/rfcs/062-rule-template-system.md"
     },
     {
+      "id": "RFC-063",
+      "title": "Source Manifest and Code-Bound Evidence",
+      "description": "This proposes a signed Source Manifest — one record listing the hash of every file in the release source tree — verified in CI on every build, and bound by hash into every VerificationManifest, so each evidence package identifies the exact source tree that produced it and both offline verifiers can check that binding.",
+      "tier": 1,
+      "tierLabel": "Tier 1 — build next",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-015, RFC-026; baseline signed VerificationManifest",
+      "file": "docs/rfcs/063-source-manifest-code-bound-evidence.md"
+    },
+    {
       "id": "RFC-069",
       "title": "Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts",
       "description": "This proposes a Verifier Finding Register: findings from verifier runs and external reviews kept as tracked, append-only records with a governed lifecycle — raised, acknowledged, resolved, or accepted with rationale — each transition by a named actor, so a failed or divergent verification leaves a managed trail instead of a one-shot verdict that evaporates.",

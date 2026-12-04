@@ -1,5 +1,6 @@
 {
   "valid": true,
+  "failClosed": false,
   "trust": "trusted-keys-file",
   "summary": {
     "formatVersion": 2,
@@ -74,6 +75,12 @@
       "message": "18 item(s) match their manifest hashes"
     },
     {
+      "id": "source-manifest",
+      "ok": true,
+      "severity": "warning",
+      "message": "manifest does not cite a source manifest (package predates RFC-063 adoption) — code binding unchecked"
+    },
+    {
       "id": "contents",
       "ok": true,
       "severity": "info",
@@ -135,7 +142,7 @@
     }
   ],
   "errorCount": 0,
-  "warningCount": 3,
+  "warningCount": 4,
   "verifiedClaims": [
     "format",
     "trust.keys",
@@ -156,6 +163,7 @@
   "warningClaims": [
     "revocation",
     "synthetic",
+    "source-manifest",
     "timestamp"
   ],
   "limits": "A valid result means: these records were signed by the trusted key(s), have not been altered since, are internally consistent, and each recorded decision follows deterministically from its recorded inputs. It does not mean the underlying facts are true or that every event was recorded (docs/CRYPTOGRAPHY.md section 6)."
