@@ -599,6 +599,125 @@ class GateProofObjectTests(unittest.TestCase):
         self.assertEqual(r["decision"], "DENY")
         self.assertIn("MANUAL_PATH_NO_SOURCE_REFERENCES", r["reasons"])
 
+class WeakKeyTrustTests(unittest.TestCase):
+    """Small-order / non-canonical Ed25519 keys are refused when trust is loaded
+    (mirror of the JS verifier's tests in tests/unit/v19-verify-core.test.ts).
+
+    Under the identity key the raw verification equation reduces to R = [s]B,
+    which anyone can satisfy for any message — demonstrated in
+    test_identity_key_forge_is_real_at_equation_level — so the defence cannot
+    sit in ed25519_verify alone: every path that turns key bytes into trusted
+    keys (trusted-keys file, keyset statement entries, keyset root) refuses
+    them at load. Non-canonical encodings (y >= p) are refused for the same
+    reason: some crypto libraries accept them, so accepting them at load would
+    let the two verifiers disagree."""
+
+    P = 2**255 - 19
+
+    @staticmethod
+    def _encode_y(y, sign=0):
+        return ((y & ((1 << 255) - 1)) | (sign << 255)).to_bytes(32, "little")
+
+    @classmethod
+    def _weak_keys(cls):
+        return [
+            ("identity", bytes.fromhex("0100000000000000000000000000000000000000000000000000000000000000")),
+            ("identity, sign bit set", bytes.fromhex("0100000000000000000000000000000000000000000000000000000000000080")),
+            ("all zero", bytes(32)),
+            ("all zero, sign bit set", bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000080")),
+            ("order-4 point", bytes.fromhex("ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f")),
+            ("order-8 point", bytes.fromhex("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a")),
+            ("order-8 point, other sign", bytes.fromhex("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa")),
+            ("order-8 point (26e8..)", bytes.fromhex("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05")),
+            ("order-8 point (26e8..), other sign", bytes.fromhex("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85")),
+            ("non-canonical identity (y = 1 + p)", cls._encode_y(1 + cls.P)),
+            ("y = p", cls._encode_y(cls.P)),
+        ]
+
+    @staticmethod
+    def _meta(raw):
+        import base64, hashlib
+        b64u = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        fp = hashlib.sha256(raw).hexdigest()
+        return {"keyId": "ed25519:" + fp[:32], "alg": "Ed25519", "publicKey": b64u(raw),
+                "fingerprint": fp, "status": "active",
+                "validFrom": "2026-01-01T00:00:00.000Z", "validUntil": None}
+
+    def test_identity_key_forge_is_real_at_equation_level(self):
+        # Context for the load-time refusals below: with A = identity, the
+        # signature (R = [s]B, s) satisfies the verification equation for any
+        # message. ed25519_verify implements the equation; trust loading is
+        # where such a key is kept out.
+        identity = bytes.fromhex("0100000000000000000000000000000000000000000000000000000000000000")
+        s = 12345
+        sig = av._compress(av._mul(s, av._G)) + s.to_bytes(32, "little")
+        self.assertTrue(av.ed25519_verify(identity, b"any message at all", sig))
+
+    def test_is_usable_public_key(self):
+        genuine = av.ed25519_public_from_secret(b"weak-key-test-genuine-seed-000000")
+        self.assertTrue(av.is_usable_public_key(genuine))
+        for name, raw in self._weak_keys():
+            self.assertFalse(av.is_usable_public_key(raw), name)
+        self.assertFalse(av.is_usable_public_key(bytes(31)), "short input")
+
+    def test_load_trusted_keys_refuses_weak_keys(self):
+        genuine = av.ed25519_public_from_secret(b"weak-key-test-genuine-seed-000000")
+        keys, problems = av.load_trusted_keys({"format": av.TRUSTED_KEYS_FORMAT, "keys": [self._meta(genuine)]})
+        self.assertEqual(problems, [])
+        self.assertEqual(len(keys), 1)
+        for name, raw in self._weak_keys():
+            keys, problems = av.load_trusted_keys({"format": av.TRUSTED_KEYS_FORMAT, "keys": [self._meta(raw)]})
+            self.assertEqual(keys, {}, name)
+            self.assertTrue(any("not a usable Ed25519 public key" in p for p in problems), (name, problems))
+
+    def _keyset(self, root_secret, root_pk, entry_pk, issued="2026-01-01T00:00:00.000Z"):
+        import base64, hashlib
+        b64u = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        fp = hashlib.sha256(entry_pk).hexdigest()
+        entry = {"keyId": "ed25519:" + fp[:32], "publicKey": b64u(entry_pk), "fingerprint": fp,
+                 "alg": "Ed25519", "purpose": "release", "status": "active",
+                 "validFrom": "2026-01-01T00:00:00.000Z", "validUntil": None}
+        root_fp = hashlib.sha256(root_pk).hexdigest()
+        payload = {"schema": av.KEYSET_FORMAT, "format": av.KEYSET_FORMAT, "issuer": "TEST-ONLY",
+                   "issuedAt": issued, "rootPublicKey": b64u(root_pk), "entries": [entry]}
+        root_key_id = "ed25519:" + root_fp[:32]
+        msg = (av.PURPOSE_DOMAINS["keyset"] + av.canonicalize({"alg": "Ed25519", "keyId": root_key_id, "payload": payload, "purpose": "keyset", "signedAt": issued})).encode()
+        sig = av.ed25519_sign_for_tests(root_secret, msg)
+        return {"format": av.KEYSET_FORMAT, "issuer": "TEST-ONLY", "issuedAt": issued, "rootFingerprint": root_fp,
+                "rootPublicKey": b64u(root_pk), "entries": [entry],
+                "signature": {"alg": "Ed25519", "keyId": root_key_id, "signedAt": issued, "value": b64u(sig), "purpose": "keyset"}}
+
+    def test_keyset_statement_refuses_weak_entry(self):
+        root_secret = b"weak-key-test-root-seed-00000000"
+        root_pk = av.ed25519_public_from_secret(root_secret)
+        identity = bytes.fromhex("0100000000000000000000000000000000000000000000000000000000000000")
+        stmt = self._keyset(root_secret, root_pk, identity)
+        keys, problems = av.load_keyset_statement(stmt, stmt["rootFingerprint"])
+        self.assertEqual(keys, {})
+        self.assertTrue(any("not a usable Ed25519 public key" in p for p in problems), problems)
+
+    def test_keyset_statement_refuses_weak_root(self):
+        import base64
+        b64u = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+        identity = bytes.fromhex("0100000000000000000000000000000000000000000000000000000000000000")
+        meta = self._meta(identity)
+        stmt = {"format": av.KEYSET_FORMAT, "issuer": "TEST-ONLY", "issuedAt": "2026-01-01T00:00:00.000Z",
+                "rootFingerprint": meta["fingerprint"], "rootPublicKey": meta["publicKey"], "entries": [],
+                "signature": {"alg": "Ed25519", "keyId": meta["keyId"], "signedAt": "2026-01-01T00:00:00.000Z",
+                              "value": b64u(bytes(64)), "purpose": "keyset"}}
+        keys, problems = av.load_keyset_statement(stmt, meta["fingerprint"])
+        self.assertTrue(any("keyset root key is not a usable Ed25519 public key" in p for p in problems), problems)
+
+    def test_parse_evidence_json_refuses_duplicate_members(self):
+        # Duplicate member names are refused by the strict parser every CLI
+        # input (package, trusted keys, keyset statement, revocation list) is
+        # read through — the Python pin for the rule the JS suite pins in
+        # tests/unit/v19-verify-core.test.ts.
+        with self.assertRaises(av.EvidenceJsonError):
+            av.parse_evidence_json('{"a": 1, "a": 2}')
+        with self.assertRaises(av.EvidenceJsonError):
+            av.parse_evidence_json('{"format": "x", "keys": [{"keyId": "a", "keyId": "b"}]}')
+
 
 class FlagshipBoundRevocationTests(unittest.TestCase):
     """Plan-to-10 task 17a (v23): the flagship sample re-exported with a bound
