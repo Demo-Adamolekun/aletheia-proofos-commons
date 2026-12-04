@@ -539,6 +539,13 @@ export function buildRouter(): Router {
       body: {
         version: VERSION,
         institution: ctx.app.config.institutionName,
+        // The signing backend this instance actually signs release records
+        // with, and its active key. Surfaced so the console states the fact
+        // instead of leaving it to deployment documentation: in production
+        // this is the key service (PKCS#11); a file-backed backend can only
+        // appear outside production, where startup refuses it as a release
+        // signer.
+        signing: { backend: ctx.app.releaseSigner.backend, activeKeyId: ctx.app.releaseSigner.activeKeyId },
         advisors: [...ctx.app.advisors.values()].map((a) => ({ id: a.id, label: a.label, isAiModel: a.isAiModel })),
         transport: { kind: ctx.app.transport.kind, target: ctx.app.transport.target },
         actionTypes: ACTION_TYPES,
