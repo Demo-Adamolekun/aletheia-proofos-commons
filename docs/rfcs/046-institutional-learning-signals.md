@@ -131,4 +131,10 @@ POST   /api/v1/learning/reports/{reportId}/acknowledge
 
 ---
 
+### Implementation note — 2026-12-02
+
+The aggregation core of this RFC is implemented in `src/server/learning/post-release-learning.ts`, with tests in `tests/unit/post-release-learning.test.ts`. Landed: the closed signal set; a hard series-minimum cohort floor (5 matters, 3 distinct contributors) below which a profile floor may not be set; suppression of below-floor cells by type only, with no partial counts leaked; rejection of any input or output carrying a person key; gate false positive / false negative signals emitted only when a recorded later outcome is asserted; templated summaries and recommended actions addressed to process owners; deterministic report construction. Carve-out, recorded under the standing no-computed-scores rule: this RFC's "benchmarks" land as band distributions — counts and states only. No single-figure institutional quantity is computed, stored, or displayed, and a test asserts no score-like field exists in the report. Not yet landed: persistence, scheduled report generation, the HTTP endpoints in the API sketch, and cross-institution sharing (which remains sequenced behind the federation and sharing machinery this RFC names).
+
+---
+
 Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.
