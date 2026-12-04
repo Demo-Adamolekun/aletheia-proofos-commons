@@ -1,6 +1,6 @@
 # API — Aletheia ProofOS Commons v22
 
-**Source of truth:** `src/server/routes.ts` (83 routes, extracted
+**Source of truth:** `src/server/routes.ts` (89 routes, extracted
 2026-11-27 by parsing the route table — method, path, and the
 `access` permission shown). If this file and `routes.ts` disagree,
 `routes.ts` wins; report the drift.
@@ -99,8 +99,19 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | GET | `/api/matters/:matterId/recommendations` | `matters.read` |
 | POST | `/api/matters/:matterId/recommendations` | `recommendations.create` |
 | POST | `/api/matters/:matterId/recommendations/generate` | `recommendations.create` |
+| POST | `/api/matters/:matterId/contradictions` | `contradictions.raise` |
+| POST | `/api/contradictions/:contradictionId/dispose` | `contradictions.dispose` |
+| POST | `/api/matters/:matterId/manual-path` | `matters.update` |
+| POST | `/api/matters/:matterId/dissent-overrides` | `actions.approve` |
 | GET | `/api/matters/:matterId/retention` | `evidence.read` |
 
+The four proof-object routes (contradictions, dispositions, manual-path
+selections, dissent overrides) write sealed, hash-chained records; the
+records themselves are returned inside `GET /api/matters/:matterId`
+(`contradictions`, `manualPathSelections`, `dissentOverrides`). A material
+contradiction blocks the release gate until a disposition is recorded; a
+manual-path selection without source references is refused at write time
+and fails the gate if one is ever found in the store.
 Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
 
 ## Actions (the release workflow)

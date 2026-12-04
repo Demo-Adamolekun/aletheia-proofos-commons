@@ -38,6 +38,18 @@ export const CHECK_IDS = Object.freeze([
 ]);
 
 /**
+ * Conditional checks, appended after CHECK_IDS in this order when — and only
+ * when — the snapshot carries the corresponding field:
+ *   "contradictions" when snapshot.contradictions is an array (A1/A3);
+ *   "manual.path"    when snapshot.manualPath.selections is an array (A2).
+ * Snapshots recorded before these proof objects existed carry neither field
+ * and must replay exactly as recorded (the v22 tenant check inside
+ * requester.authority set the precedent: absent field, legacy behaviour).
+ * Both offline verifiers implement this rule identically.
+ */
+export const OPTIONAL_CHECK_IDS = Object.freeze(["contradictions", "manual.path"]);
+
+/**
  * @typedef {Object} Integrity
  * @property {boolean} recordHashValid    stored record JSON hashes to the stored record hash
  * @property {boolean} chainEventPresent  the matter's hash chain contains the creation event for this record
@@ -89,6 +101,32 @@ export const CHECK_IDS = Object.freeze([
  * @property {string[]} acknowledgedFingerprints
  * @property {string} createdAt
  *
+ * @typedef {Object} SnapshotContradictionDisposition
+ * @property {string} recordHash
+ * @property {Integrity} integrity
+ * @property {string} decidedBy          user id of the human who disposed the contradiction
+ * @property {string} rationale          why the disposition was made (mandatory for overrides)
+ * @property {boolean} dissentPreserved  the disposition record carries the contradiction statement verbatim
+ *
+ * @typedef {Object} SnapshotContradiction
+ * @property {string} id
+ * @property {string} recordHash
+ * @property {Integrity} integrity
+ * @property {string} matterId
+ * @property {string|null} actionId
+ * @property {string} kind
+ * @property {"material"|"minor"} materiality
+ * @property {"open"|"resolved"|"preserved_as_dissent"|"overridden"} status
+ * @property {SnapshotContradictionDisposition|null} disposition
+ *
+ * @typedef {Object} SnapshotManualPathSelection
+ * @property {string} id
+ * @property {string} recordHash
+ * @property {Integrity} integrity
+ * @property {string} matterId
+ * @property {string} rationale
+ * @property {{kind: string, ref: string}[]} sourceReferences
+ *
  * @typedef {Object} GateSnapshot
  * @property {string} schema
  * @property {"execute"|"dispatch"} phase
@@ -101,6 +139,8 @@ export const CHECK_IDS = Object.freeze([
  * @property {SnapshotConsent[]} consents
  * @property {{findings: {category: string, fingerprint: string}[], reviews: SnapshotRedactionReview[]}} redaction
  * @property {{executionId: string|null, status: string|null}} execution
+ * @property {SnapshotContradiction[]} [contradictions]
+ * @property {{selections: SnapshotManualPathSelection[]}} [manualPath]
  *
  * @typedef {Object} Check
  * @property {string} id
@@ -405,6 +445,89 @@ function evaluate(s, policyDefinition) {
   if (rule.allowedRecipientKinds.includes(s.action.recipient.kind)) pass("recipient", { kind: s.action.recipient.kind });
   else fail("recipient", "RECIPIENT_NOT_PERMITTED", { kind: s.action.recipient.kind, permittedKinds: rule.allowedRecipientKinds });
 
+  // 12. Contradiction records (A1/A3) — conditional: only when the snapshot carries the field,
+  //     so evaluations recorded before contradiction records existed replay exactly as recorded.
+  //     A material contradiction blocks release until it is disposed: resolved, preserved as
+  //     dissent, or overridden through an attributable human record that names who accepted the
+  //     risk, states why, and preserves the dissent verbatim (canon §14; silence is not a
+  //     disposition). A record that fails its integrity check blocks regardless of materiality,
+  //     exactly as with approvals. Minor contradictions are recorded in the detail but never block.
+  if (Array.isArray(s.contradictions)) {
+    /** @param {SnapshotContradiction} c */
+    const contradictionStatus = (c) => {
+      if (!c.integrity || !c.integrity.recordHashValid || !c.integrity.chainEventPresent) return "INTEGRITY_FAILURE";
+      if (c.matterId !== s.matter.id) return "WRONG_MATTER";
+      if (c.status === "open") return "OPEN";
+      const d = c.disposition;
+      if (!d) return "DISPOSITION_MISSING";
+      if (!d.integrity || !d.integrity.recordHashValid || !d.integrity.chainEventPresent) return "INTEGRITY_FAILURE";
+      if (c.status === "overridden") {
+        if (typeof d.decidedBy !== "string" || d.decidedBy.length === 0) return "OVERRIDE_INCOMPLETE";
+        if (typeof d.rationale !== "string" || d.rationale.trim().length < 3) return "OVERRIDE_INCOMPLETE";
+        if (d.dissentPreserved !== true) return "OVERRIDE_INCOMPLETE";
+      }
+      return "DISPOSED";
+    };
+    const results = s.contradictions.map((c) => ({ id: c.id, kind: c.kind, materiality: c.materiality, status: contradictionStatus(c) }));
+    const detail = { contradictions: results };
+    const integrityFailures = results.filter((r) => r.status === "INTEGRITY_FAILURE");
+    const wrongMatter = results.filter((r) => r.status === "WRONG_MATTER");
+    const blocking = results.filter((r) => r.materiality === "material" && r.status !== "DISPOSED" && r.status !== "INTEGRITY_FAILURE" && r.status !== "WRONG_MATTER");
+    if (integrityFailures.length > 0) fail("contradictions", "CONTRADICTION_INTEGRITY_FAILURE", detail);
+    else if (wrongMatter.length > 0) fail("contradictions", "CONTRADICTION_WRONG_MATTER", detail);
+    else if (blocking.length > 0) {
+      fail(
+        "contradictions",
+        singleOrGeneric(
+          blocking.map((r) => r.status),
+          {
+            OPEN: "CONTRADICTION_UNDISPOSED",
+            DISPOSITION_MISSING: "CONTRADICTION_DISPOSITION_MISSING",
+            OVERRIDE_INCOMPLETE: "CONTRADICTION_OVERRIDE_INCOMPLETE",
+          },
+          "CONTRADICTION_UNDISPOSED",
+        ),
+        detail,
+      );
+    } else pass("contradictions", detail);
+  }
+
+  // 13. Manual path selections (A2) — conditional on the field being present, for the same
+  //     replay reason. A declared manual path must rest on recorded source references: a
+  //     selection record without them fails (canon §26 and Appendix C #16), and a record that
+  //     fails its integrity check blocks like any other proof record. No selection recorded
+  //     means the ordinary human-first flow, which needs no selection.
+  if (s.manualPath && Array.isArray(s.manualPath.selections)) {
+    /** @param {SnapshotManualPathSelection} sel */
+    const selectionStatus = (sel) => {
+      if (!sel.integrity || !sel.integrity.recordHashValid || !sel.integrity.chainEventPresent) return "INTEGRITY_FAILURE";
+      if (sel.matterId !== s.matter.id) return "WRONG_MATTER";
+      if (!Array.isArray(sel.sourceReferences) || sel.sourceReferences.length === 0) return "NO_SOURCE_REFERENCES";
+      if (typeof sel.rationale !== "string" || sel.rationale.trim().length < 3) return "NO_RATIONALE";
+      return "VALID";
+    };
+    const results = s.manualPath.selections.map((sel) => ({ id: sel.id, status: selectionStatus(sel) }));
+    const detail = { selections: results };
+    const bad = results.filter((r) => r.status !== "VALID");
+    if (bad.length === 0) pass("manual.path", detail);
+    else {
+      fail(
+        "manual.path",
+        singleOrGeneric(
+          bad.map((r) => r.status),
+          {
+            INTEGRITY_FAILURE: "MANUAL_PATH_INTEGRITY_FAILURE",
+            WRONG_MATTER: "MANUAL_PATH_WRONG_MATTER",
+            NO_SOURCE_REFERENCES: "MANUAL_PATH_NO_SOURCE_REFERENCES",
+            NO_RATIONALE: "MANUAL_PATH_NO_RATIONALE",
+          },
+          "MANUAL_PATH_NOT_VALID",
+        ),
+        detail,
+      );
+    }
+  }
+
   return finish(checks);
 }
 
@@ -414,7 +537,14 @@ function evaluate(s, policyDefinition) {
  */
 function finish(checks) {
   const reasons = checks.filter((c) => !c.passed).map((c) => c.code);
-  const complete = CHECK_IDS.every((id, i) => checks[i]?.id === id) && checks.length === CHECK_IDS.length;
+  // Complete means: the base checks all present in order, followed by zero or
+  // more of the conditional checks in their canonical order (OPTIONAL_CHECK_IDS),
+  // each at most once. This keeps legacy 11-check evaluations complete while
+  // admitting the proof-object checks when a snapshot carries the fields.
+  const baseOk = CHECK_IDS.every((id, i) => checks[i]?.id === id);
+  const extra = checks.slice(CHECK_IDS.length).map((c) => c.id);
+  const extraCanonical = OPTIONAL_CHECK_IDS.filter((id) => extra.includes(id));
+  const complete = baseOk && extra.length === extraCanonical.length && extra.every((id, i) => id === extraCanonical[i]);
   const permit = reasons.length === 0 && complete;
   if (reasons.length === 0 && !complete) reasons.push("INCOMPLETE_EVALUATION");
   return { decision: permit ? "PERMIT" : "DENY", checks, reasons };
