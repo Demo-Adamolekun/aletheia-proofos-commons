@@ -19,10 +19,14 @@ import {
   base64urlDecode,
   sha256Hex,
   loadTrustedKeys,
+  loadKeysetStatement,
+  isUsablePublicKey,
   verifyEnvelope,
   verifyPackage,
   SIGNATURE_DOMAIN,
   TRUSTED_KEYS_FORMAT,
+  KEYSET_FORMAT,
+  PURPOSE_DOMAINS,
 } from "../../core/verify-core.js";
 
 /** Repo root, found by walking up to package.json (works from src/ and dist/, node and bun). */
@@ -171,6 +175,92 @@ test("loadTrustedKeys: a well-formed keyset loads; fingerprint, key ID, algorith
     keys: [{ keyId: `ed25519:${shortFp.slice(0, 32)}`, alg: "Ed25519", publicKey: shortRaw.toString("base64url"), fingerprint: shortFp, status: "active", validFrom: VALID_FROM, validUntil: null }],
   });
   assert.equal(short.keys.size, 0);
+});
+
+function metaForRaw(raw: Buffer) {
+  const fingerprint = createHashHex(raw);
+  return {
+    keyId: `ed25519:${fingerprint.slice(0, 32)}`,
+    alg: "Ed25519",
+    publicKey: raw.toString("base64url"),
+    fingerprint,
+    status: "active",
+    validFrom: VALID_FROM,
+    validUntil: null,
+  };
+}
+
+const ED25519_P = (1n << 255n) - 19n;
+function encodeY(y: bigint, signBit = 0): Buffer {
+  let v = (y & ((1n << 255n) - 1n)) | (BigInt(signBit) << 255n);
+  const out = Buffer.alloc(32);
+  for (let i = 0; i < 32; i++) { out[i] = Number(v & 255n); v >>= 8n; }
+  return out;
+}
+
+// The small-order encodings (both sign variants) plus non-canonical encodings of the
+// identity point and of y = p itself. Every one must be refused when trust is loaded:
+// under the identity key the verification equation reduces to R = [s]B, which anyone
+// can satisfy for any message, and non-canonical encodings are accepted by some crypto
+// libraries and refused by others, which would let the two verifiers disagree.
+const WEAK_PUBLIC_KEYS: [string, Buffer][] = [
+  ["identity", Buffer.from("0100000000000000000000000000000000000000000000000000000000000000", "hex")],
+  ["identity, sign bit set", Buffer.from("0100000000000000000000000000000000000000000000000000000000000080", "hex")],
+  ["all zero", Buffer.alloc(32)],
+  ["all zero, sign bit set", Buffer.from("0000000000000000000000000000000000000000000000000000000000000080", "hex")],
+  ["order-4 point", Buffer.from("ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f", "hex")],
+  ["order-8 point", Buffer.from("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a", "hex")],
+  ["order-8 point, other sign", Buffer.from("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa", "hex")],
+  ["order-8 point (26e8…)", Buffer.from("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05", "hex")],
+  ["order-8 point (26e8…), other sign", Buffer.from("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85", "hex")],
+  ["non-canonical identity (y = 1 + p)", encodeY(1n + ED25519_P)],
+  ["y = p", encodeY(ED25519_P)],
+];
+
+test("isUsablePublicKey: genuine keys pass; small-order and non-canonical encodings fail", () => {
+  const key = makeKey();
+  assert.equal(isUsablePublicKey(Buffer.from(key.publicKeyB64u, "base64url")), true);
+  for (const [name, raw] of WEAK_PUBLIC_KEYS) {
+    assert.equal(isUsablePublicKey(raw), false, name);
+  }
+  assert.equal(isUsablePublicKey(Buffer.alloc(31)), false, "short input");
+});
+
+test("loadTrustedKeys: small-order and non-canonical keys are refused at load", async () => {
+  for (const [name, raw] of WEAK_PUBLIC_KEYS) {
+    const { keys, problems } = await loadTrustedKeys({ format: TRUSTED_KEYS_FORMAT, keys: [metaForRaw(raw)] });
+    assert.equal(keys.size, 0, name);
+    assert.match(problems.join(" "), /not a usable Ed25519 public key/, name);
+  }
+});
+
+function keysetStatement(root: ReturnType<typeof makeKey>, entries: unknown[], issuedAt = "2026-01-01T00:00:00.000Z") {
+  const payload = { schema: KEYSET_FORMAT, format: KEYSET_FORMAT, issuer: "TEST-ONLY", issuedAt, rootPublicKey: root.publicKeyB64u, entries };
+  const msg = new TextEncoder().encode(PURPOSE_DOMAINS.keyset + canonicalize({ alg: "Ed25519", keyId: root.keyId, payload, purpose: "keyset", signedAt: issuedAt }));
+  const value = sign(null, msg, root.priv).toString("base64url");
+  return {
+    format: KEYSET_FORMAT, issuer: "TEST-ONLY", issuedAt, rootFingerprint: root.fingerprint, rootPublicKey: root.publicKeyB64u, entries,
+    signature: { alg: "Ed25519", keyId: root.keyId, signedAt: issuedAt, value, purpose: "keyset" },
+  };
+}
+
+test("loadKeysetStatement: a small-order entry key and a small-order root key are refused", async () => {
+  const root = makeKey();
+  const identity = Buffer.from("0100000000000000000000000000000000000000000000000000000000000000", "hex");
+  const weakEntry = { ...metaForRaw(identity), purpose: "release" };
+  const stmt = keysetStatement(root, [weakEntry]);
+  const res = await loadKeysetStatement(stmt, root.fingerprint);
+  assert.equal(res.keys.size, 0);
+  assert.match(res.problems.join(" "), /not a usable Ed25519 public key/);
+
+  const weakRootMeta = metaForRaw(identity);
+  const weakRootStmt = {
+    format: KEYSET_FORMAT, issuer: "TEST-ONLY", issuedAt: "2026-01-01T00:00:00.000Z",
+    rootFingerprint: weakRootMeta.fingerprint, rootPublicKey: weakRootMeta.publicKey, entries: [],
+    signature: { alg: "Ed25519", keyId: weakRootMeta.keyId, signedAt: "2026-01-01T00:00:00.000Z", value: Buffer.alloc(64).toString("base64url"), purpose: "keyset" },
+  };
+  const rootRes = await loadKeysetStatement(weakRootStmt, weakRootMeta.fingerprint);
+  assert.match(rootRes.problems.join(" "), /keyset root key is not a usable Ed25519 public key/);
 });
 
 test("verifyEnvelope: OK, tampering, unknown/revoked/out-of-validity keys, malformed envelopes", async () => {
