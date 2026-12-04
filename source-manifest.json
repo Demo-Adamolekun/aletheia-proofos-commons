@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_6a0aa8e9020b64c3da760aded1bb4bf0",
+  "manifestId": "srcmanifest_64c3ec01c342a26dee07cd809dfc180c",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1463,7 +1463,7 @@
     },
     {
       "path": "tests/unit/rfc-count.test.ts",
-      "sha256": "ca13fb3a05d9913cd2e7b7ba4dba83985f903b4de162c571d02fc89bdb75891d"
+      "sha256": "f5d869722df0c3825a3424c9d5e291dc79f54b3f4f9e33abe467a60cee77b81a"
     },
     {
       "path": "tests/unit/rfc-registry.test.ts",
@@ -1679,7 +1679,7 @@
     }
   ],
   "fileCount": 411,
-  "manifestHash": "sha256:6a0aa8e9020b64c3da760aded1bb4bf0b3658a89a6a064d224f09df21681ca78",
-  "supersedesRef": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
-  "createdAt": "2026-12-04T16:08:49.251Z"
+  "manifestHash": "sha256:64c3ec01c342a26dee07cd809dfc180c552a7382082feadaf278a0f35a14bdc8",
+  "supersedesRef": "sha256:6a0aa8e9020b64c3da760aded1bb4bf0b3658a89a6a064d224f09df21681ca78",
+  "createdAt": "2026-12-04T16:38:00.997Z"
 }
