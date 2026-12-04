@@ -1,14 +1,14 @@
 # Aletheia ProofOS Commons
 
-**An open-source reference implementation for decisions you can prove — after the fact, without trusting the system that made them.**
+**An open-source reference implementation for decisions that carry their own proof — checkable by anyone, long after the fact.**
 
-A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it without asking the original system to vouch for itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
+A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it from the evidence itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
 It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
 ## In 30 seconds
 
-Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that anyone can check later, offline, without trusting the system that made the decision. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
+Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that carries its own proof — anyone can check it later, offline, from the evidence itself. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
 
 **Check a package yourself — three commands.** From a checkout of this repository; no server, database, or network needed:
 
@@ -66,6 +66,16 @@ How it's doing, in plain terms:
 
 The full evidence is in docs/VERIFICATION.md, and everything this build can't yet do is listed honestly in docs/LIMITATIONS.md.
 
+## Mobile app — AgentCounselor (Phase One, in development)
+
+Alongside the console, an **AgentCounselor mobile app** is in development in this repository (the `mobile/` tree): *Independent verification. Human authorization. Institutional accountability.* Its first phase is **independent mobile verification** — a person receives an evidence package, opens it in the app, pins trust material they obtained independently, and learns, entirely on-device and offline, exactly which claims verify, which do not, and under what trust assumptions. No account, no server, and no trust in the institution that produced the package is required. The app verifies and replays recorded decisions; it never authorizes anything.
+
+What exists today, stated plainly:
+
+- **The app shell**: an Expo / React Native (TypeScript) application with Home, Verify, Docs, Activity and More screens carrying the proposition, how verification works, the known limitations, and the classification notice.
+- **The verification core, shared — not forked**: the app bundles the same `core/` verification code as the command-line and browser verifiers, behind a crypto-provider seam, with a production pure-JavaScript provider whose conformance is gated by a pinned-corpus differential harness that runs in this repository's CI.
+- **Not yet**: there is no installable build and nothing to download. Verification inside the app (import, trust anchors, results) is the next milestone; no device or store release exists, and the app is development-stage software (Classification C), demonstrated with synthetic data only.
+
 ## What's open, what's not
 
 **Open, and staying open.** This repository is the open layer. The reference implementation and all 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
@@ -119,11 +129,11 @@ Everything in this section runs in the software on the main branch today; none o
 
 ### Proof and verification
 
-**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a database row. Aletheia ProofOS issues a set of signed records for every matter: the ledger record, the gate's evaluation, the approval of the exact version released, the consent the release rests on, the redaction review, the verification manifest and the export receipt. Each record is canonical, bound to the others by hash and signed. Months later, "who approved this, on what evidence, under which policy?" is answered by records anyone can check one by one, not by trusting the database.
+**The Proof Spine: every consequential step is a signed record.** Most systems record a decision as a database row. Aletheia ProofOS issues a set of signed records for every matter: the ledger record, the gate's evaluation, the approval of the exact version released, the consent the release rests on, the redaction review, the verification manifest and the export receipt. Each record is canonical, bound to the others by hash and signed. Months later, "who approved this, on what evidence, under which policy?" is answered by records anyone can check one by one, each standing on its own evidence.
 
 **A fail-closed human gate.** People approve; a fixed rule decides whether their approvals are enough. The gate checks that the policy is active and intact, that a rule permits this kind of action, that the matter is open, and that the action has not changed since approval or already run. It also checks that enough different people approved this exact version, none of them its proposer, and that consent and redaction review are in order. Any failure, including an internal error, returns DENY with the failed check named. The same inputs always produce the same decision.
 
-**Signing keys the application cannot hold.** In production, the application refuses to start with a file signing key. Signing goes through a separate key service using PKCS#11, the standard interface to hardware security modules, so the application process never holds a private key; its own file keystore can only verify. Revoking a key invalidates everything it signed. So far the key service has run against SoftHSM2, a software token, not a hardware module.
+**Signing keys the application cannot hold.** In production, the application refuses to start with a file signing key. Signing goes through a separate key service using PKCS#11, the standard interface to hardware security modules, so the application process never holds a private key; its own file keystore can only verify. Revoking a key invalidates everything it signed. So far the key service has run against SoftHSM2, a software token, not a hardware module. The console's admin view shows which signing backend the running instance is actually using, and its active key — the reported fact, not a configuration intention.
 
 **A transparency log with signed tree heads.** Every evidence hash is appended to a Merkle transparency log, and each append produces a signed tree head. Both verifiers check that a record is in the log and that the log has only grown. The log's signed checkpoints are published by the project's continuous integration (CI) in the separate [checkpoints repository](https://github.com/Demo-Adamolekun/aletheia-proofos-checkpoints); independent witness co-signing is the design goal, and witnesses are being recruited — no witness has co-signed a checkpoint yet. The log itself is a development-scale store: a single file on the server, not a production log service.
 
@@ -135,6 +145,8 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Two independent verifiers that must agree.** A package can be checked offline by two verifiers written separately, one in JavaScript and one in Python (standard library only), which must agree exactly on what passes and what fails. Neither needs the server, the database or a private key. You choose which keys to trust, and a fail-closed mode turns any gap in the evidence into a failure.
 
+**The Proof Spine process as standalone code: a reference implementation.** The "How it works" process above also lives in this repository as a small, self-contained implementation at [`reference/proofspine/`](reference/proofspine/): the same 11-state authorization machine, a fail-closed release gate, signed evidence packages and two independent offline verifiers, with no runtime dependencies and its own test suite holding the two verifiers to exact agreement. It is a conformance reference — a second, minimal expression of the process that implementers can read, run and check their own work against. It is a supplement, not the production spine: it deliberately leaves out storage, key custody, timestamps, the transparency log and identity, all of which the shipped system in this repository provides.
+
 ### Supervised AI — the advisory layer
 
 **Aletheia AI: advice that cannot authorize.** The advisory layer reads a matter and recommends. It cannot approve, release, sign or change any record that matters. That boundary is architectural, not a policy promise: advisory code has no path to the gate or to the code that carries out actions, and tests fail if it reaches for either. A recommendation affects the record only when a person adopts it through the same approval path as any other decision. This separation, between an advisory layer that may improve the work and a Proof Spine that alone authorizes its release, is the system's central design claim.
@@ -145,13 +157,19 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Tenant isolation by construction.** Every request runs inside one institution's boundary. Records are bound to their institution, database access is role-separated, and PostgreSQL row-level security means a query that forgets its tenant filter returns nothing rather than another institution's matters. Stored content can also be envelope-encrypted under a key-encryption key that the database does not hold.
 
+**Learning signals that cannot name a person.** The console computes aggregate patterns across an institution's matters — the same kind of gate denial recurring, corrections clustering in one place, reviewers repeatedly rejecting one class of advisor suggestion — and shows them to the people who can fix the process. The computation is built so it cannot do otherwise: it counts matters and processes only, it carries no person's identity and no matter's identity into the report, and any pattern whose group is smaller than a minimum cohort (five matters, three contributors) is withheld and listed as withheld rather than partially shown. Benchmarks are distributions, never a single score. Each report is deterministic — the same records produce the identical report, stored under its own content hash — and it recommends actions while changing nothing itself.
+
 **Strong sign-in for the people who approve.** Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication, and adding or removing a second factor is itself a protected change.
 
 **A pilot instance per institution, provisioned in one command.** Each institution in the pilot program gets its own instance, with a separate database, keys and key service. Accounts are issued only through single-use invitation links, reviewers must use multi-factor authentication, and no shared passwords are used. Every instance starts with the same three synthetic matters, so evaluations are comparable and no institution's data can touch another's.
 
 **The AgentCounselor Console.** All of this sits behind a working web console, Santa Barbara Legal Clinic's AgentCounselor Console, where staff take in matters, work them, review, approve and check release readiness. The proof machinery is not an audit tool bolted on afterward; it is the path everyday work already takes.
 
+**Worked cases across the disputes institutions actually handle.** The demonstration is seeded with worked cases, not empty shells: a housing habitability dispute, a public-benefits reduction, a professional-licensing accommodation decision, a credit-reporting dispute built on an identity-theft block request, a hotel folio and chargeback dispute, and a workers' compensation documentation dispute. Every party, document, and amount in them is fictional. Each case is ready to work end to end in the console: draft the protected action, generate the advisor's recommendation, submit it for review, and let the gate decide the release — including what is deliberately withheld, and why.
+
 **Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
+
+**A Verifier Finding Register: when the system is told it is wrong, it keeps the receipt.** Independent verifiers and outside reviewers produce findings — specific observations that someone must read, own, fix, or consciously accept. ProofOS keeps them in an operator-side register with a governed lifecycle: raised with what was observed and what was expected, acknowledged by a named person, then either resolved with a reference to the fix or the re-run that proves it gone, or accepted with a written rationale by a named senior actor; a divergence between the two independent verifiers can file its own finding automatically. The history is append-only and tamper-evident — an edited entry breaks the register’s own chain and it refuses to load. The register deliberately decides nothing: an open finding, at any severity, does not block a release, and a clean register does not enable one.
 
 ## What v22 can do
 
@@ -162,17 +180,13 @@ Everything in this section runs in the software on the main branch today; none o
 - **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
 - **A public verification laboratory** in the web client (`#/lab`, no sign-in): verify the flagship sample evidence package in your browser, then tamper with a copy — one changed character, a swapped signature, a removed event, an added revocation entry — and watch the same verifier reject it, with the failed checks named. Verification runs locally; nothing is uploaded.
 
-## Feature showcase
-
-The features below are the ones an institution evaluating ProofOS usually asks about first. Each entry describes something the software does today, in the build you can run from this repository.
-
 ### Retrieval Snapshot — every recommendation carries its reading list
 
 When the console's adviser — a built-in template, an artificial intelligence (AI) model, or a person entering a recommendation by hand — produces a recommendation, ProofOS now writes down exactly what that adviser was given to read: the material included, the other records on the matter that were considered and left out (each with its reason), and any duplicates that were folded together. The list is sealed with a fingerprint (a hash: a short code that changes if anything in the list changes), and the recommendation carries that fingerprint, so a reviewer can later answer the supervision question "did it even see the letter that contradicts this?" instead of guessing. The snapshot travels inside the signed evidence package, and both independent verifiers — the JavaScript one and the Python one — recompute the fingerprint and check that every item the list names is actually in the package. The snapshot decides nothing and approves nothing: it is evidence about the advice, never a substitute for the release gate.
 
 ## Try it yourself — live demo or reproducible local demo
 
-**Live demo — try the console:** <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`. The hosted demo is the development build running on Replit as a Reserved VM, with synthetic data only; it is not production-ready. The local route below remains available if you would rather run it yourself.
+**Live demo — try the console:** <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`. The hosted demo is the development build running on Replit as a Reserved VM, with synthetic data only; it is not production-ready. The local route below remains available if you would rather run it yourself. One limit to know about: generated recommendations are capped (10 per user and 30 per network address per hour by default), because each generation is a real artificial intelligence (AI) model call that costs money per call. If you reach the cap, the demo says so and tells you when to try again — everything else in the demo keeps working.
 
 Prerequisites: Node.js ≥ 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). These are the exact steps from [`START_HERE.md`](START_HERE.md) — follow that file if anything here differs.
 

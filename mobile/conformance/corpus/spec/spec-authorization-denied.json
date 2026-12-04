@@ -1,0 +1,242 @@
+{
+  "format": "aletheia.spec-vector/authorization-v1",
+  "description": "Release-gate authorization vector. Input snapshot copied from the PERMIT evaluation in spec-positive-01.json (evidence/v19/conformance/v2-001.json) with its approvals list emptied; policy definition copied from the same package's policyVersions record. No other field changed.",
+  "inputSnapshot": {
+    "schema": "aletheia.gate-input/v1",
+    "phase": "execute",
+    "evaluatedAt": "2026-11-20T15:00:00.000Z",
+    "requester": {
+      "userId": "usr_6e0719d02858400db1b2abd4b83cb215",
+      "active": true,
+      "roles": [
+        "caseworker"
+      ]
+    },
+    "matter": {
+      "id": "mat_d68ac34b16a34346ac6902c55469c941",
+      "status": "open"
+    },
+    "action": {
+      "id": "act_e4702713d0a0451885207415132e1c8e",
+      "type": "send_client_notice",
+      "status": "submitted",
+      "revision": 1,
+      "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+      "payloadIntact": true,
+      "recipient": {
+        "kind": "client",
+        "name": "Jordan Example",
+        "address": "jordan@example.invalid"
+      },
+      "proposedBy": "usr_6e0719d02858400db1b2abd4b83cb215"
+    },
+    "policy": {
+      "policyId": "release-policy",
+      "version": 1,
+      "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289",
+      "active": true,
+      "integrityVerified": true,
+      "activatedAt": "2026-11-20T15:00:00.000Z"
+    },
+    "approvals": [],
+    "consents": [],
+    "redaction": {
+      "findings": [
+        {
+          "category": "phone",
+          "fingerprint": "phone#1"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rdr_52aea24079a842d8a6ca13ed9fafe218",
+          "recordHash": "f8ad3ba2299a793e49e3d1306978ef2ed7d33c760186b8f29b4566e8a0801dd0",
+          "integrity": {
+            "recordHashValid": true,
+            "chainEventPresent": true
+          },
+          "actionId": "act_e4702713d0a0451885207415132e1c8e",
+          "actionRevision": 1,
+          "payloadHash": "3bdd5f1c1f502262d30e4df8db1593acd582e29c574e393a3b541a6eee013f0a",
+          "reviewerId": "usr_b84deccbb1874d0e8f849e3538f9468d",
+          "reviewerActive": true,
+          "reviewerRoles": [
+            "reviewer"
+          ],
+          "decision": "cleared",
+          "acknowledgedFingerprints": [
+            "phone#1"
+          ],
+          "createdAt": "2026-11-20T15:00:00.000Z"
+        }
+      ]
+    },
+    "execution": {
+      "executionId": null,
+      "status": null
+    }
+  },
+  "policyDefinition": {
+    "actionRules": {
+      "release_records_to_third_party": {
+        "allowedRecipientKinds": [
+          "third_party"
+        ],
+        "approvalTtlSeconds": 86400,
+        "approverRoles": [
+          "reviewer"
+        ],
+        "consent": {
+          "mustCoverRecipient": true,
+          "required": true
+        },
+        "executorRoles": [
+          "reviewer"
+        ],
+        "redaction": {
+          "blockingCategories": [
+            "ssn",
+            "payment_card",
+            "bank_account",
+            "alien_number",
+            "date_of_birth"
+          ],
+          "reviewRequired": true,
+          "reviewerRoles": [
+            "reviewer"
+          ]
+        },
+        "requiredApprovals": 2
+      },
+      "send_client_notice": {
+        "allowedRecipientKinds": [
+          "client"
+        ],
+        "approvalTtlSeconds": 259200,
+        "approverRoles": [
+          "reviewer"
+        ],
+        "consent": {
+          "mustCoverRecipient": false,
+          "required": false
+        },
+        "executorRoles": [
+          "caseworker",
+          "reviewer"
+        ],
+        "redaction": {
+          "blockingCategories": [
+            "ssn",
+            "payment_card",
+            "bank_account"
+          ],
+          "reviewRequired": true,
+          "reviewerRoles": [
+            "reviewer"
+          ]
+        },
+        "requiredApprovals": 1
+      },
+      "submit_agency_filing": {
+        "allowedRecipientKinds": [
+          "agency"
+        ],
+        "approvalTtlSeconds": 172800,
+        "approverRoles": [
+          "reviewer"
+        ],
+        "consent": {
+          "mustCoverRecipient": false,
+          "required": true
+        },
+        "executorRoles": [
+          "caseworker",
+          "reviewer"
+        ],
+        "redaction": {
+          "blockingCategories": [
+            "payment_card",
+            "bank_account"
+          ],
+          "reviewRequired": true,
+          "reviewerRoles": [
+            "reviewer"
+          ]
+        },
+        "requiredApprovals": 1
+      }
+    },
+    "description": "Default v17 policy. Client notices need one reviewer approval and a redaction review. Third-party record releases need two distinct reviewer approvals, recipient-specific client consent and a redaction review. Agency filings need one approval, client consent and a redaction review.",
+    "name": "Standard release policy",
+    "schema": "aletheia.policy/v1"
+  },
+  "expected": {
+    "decision": "DENY",
+    "reasons": [
+      "APPROVAL_MISSING"
+    ],
+    "checks": [
+      {
+        "id": "snapshot",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "policy.active",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "policy.integrity",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "policy.rule",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "matter.state",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "action.state",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "requester.authority",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "approvals",
+        "passed": false,
+        "code": "APPROVAL_MISSING"
+      },
+      {
+        "id": "consent",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "redaction",
+        "passed": true,
+        "code": "OK"
+      },
+      {
+        "id": "recipient",
+        "passed": true,
+        "code": "OK"
+      }
+    ]
+  },
+  "baseline": {
+    "decision": "PERMIT",
+    "note": "The unmodified snapshot from spec-positive-01.json decides PERMIT with this policy definition; removing the only approval flips it to DENY. This is the gate's deterministic behaviour, not a package-verification verdict."
+  },
+  "generation": "python3 with verifier/python/aletheia_verify.py decide() \u2014 see docs/spec/CONFORMANCE.md for the exact commands.",
+  "note": "A DENY evaluation is a valid, signed record of a refusal. It is not a verification failure: a package containing a DENY evaluation can still verify as VALID. What must never exist is an execution without a matching PERMIT evaluation."
+}

@@ -30,6 +30,7 @@ test("GET /api/rfcs serves the generated registry with M1 discipline intact", as
     assert.equal(registry.rfcs[0].id, "RFC-001");
     assert.equal(registry.rfcs[61].id, "RFC-062");
     assert.equal(registry.rfcs[62].id, "RFC-067");
+    assert.equal(registry.rfcs[63].id, "RFC-069");
     for (const rfc of registry.rfcs) {
       assert.equal(rfc.maturity, "M1", `${rfc.id} served at M1`);
       assert.equal(rfc.maturityLabel, "M1 — Specified");

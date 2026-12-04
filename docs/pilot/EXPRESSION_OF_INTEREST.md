@@ -28,7 +28,7 @@ The clinic will reply to arrange a first conversation. There is no deadline and 
 ### 1. Organization
 
 - Organization name:
-- Organization type (legal aid, nonprofit, university/research, public-interest technology, other):
+- Organization type (legal aid, public interest, nonprofit, law firm, corporate legal department, government agency, court-connected program, university or law school clinic, healthcare or benefits administrator, university/research, public-interest technology, other):
 - Location(s):
 - Approximate size (staff count, and volunteers if relevant):
 - Website:
