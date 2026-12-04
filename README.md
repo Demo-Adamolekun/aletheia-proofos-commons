@@ -4,13 +4,13 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it from the evidence itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
+It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
 
 ## In 30 seconds
 
 Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that carries its own proof — anyone can check it later, offline, from the evidence itself. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
 
-**Check a package yourself — three commands.** From a checkout of this repository; no server, database, or network needed:
+**Check a package yourself — three steps.** From a checkout of this repository; no server, database, or network needed:
 
 ```sh
 # 1. A valid signed package verifies under the JavaScript verifier:
@@ -74,10 +74,18 @@ What exists today, stated plainly:
 
 - **The app shell**: an Expo / React Native (TypeScript) application with Home, Verify, Docs, Activity and More screens carrying the proposition, how verification works, the known limitations, and the classification notice.
 - **The verification core, shared — not forked**: the app bundles the same `core/` verification code as the command-line and browser verifiers, behind a crypto-provider seam, with a production pure-JavaScript provider whose conformance is gated by a pinned-corpus differential harness that runs in this repository's CI.
-- **Verification inside the app**: the Verify tab runs the shared core on-device against the bundled sample packages — the flagship sample and the explorer set — in strict (fail-closed) mode by default, with claim-by-claim results, the result limits in full, and a shareable JSON report; a tampering bench re-verifies altered copies of the flagship and names the check that rejects each one. The Verify tab's interface is in English and Spanish, from the repository's generated locale files.
-- **Not yet**: there is no installable build and nothing to download, and no device or store release exists. Importing your own packages and managing your own trust anchors are later Phase One steps; the app is development-stage software (Classification C), demonstrated with synthetic data only.
+- **Verification inside the app**: the Verify tab runs the shared core on-device against the bundled sample packages — the flagship sample and the explorer set — in strict (fail-closed) mode by default — fail-closed meaning that any gap or doubt in the evidence produces a failure, not a pass — with claim-by-claim results, the result limits in full, and a shareable JSON report; a tampering bench re-verifies altered copies of the flagship and names the check that rejects each one. The Verify tab's interface is in English and Spanish, from the repository's generated locale files.
+- **Not yet**: there is no installable build and nothing to download, and no device or store release exists. Importing your own packages and managing your own trust anchors are later Phase One steps; the app is development-stage software (Classification C — the project's release classification for development-only software: pilot use with synthetic data only, not production), demonstrated with synthetic data only.
 
 ## What's open, what's not
+
+The name **AgentCounselor** is used for three related things:
+
+| Name | What it is | Open or closed |
+| --- | --- | --- |
+| AgentCounselor Console | The web console in the public demo | Open — built from this repository, MPL-2.0 |
+| AgentCounselor mobile app | The companion app in this repository's `mobile/` tree, for verifying evidence packages on-device | Open — in this repository, MPL-2.0; in development: the app shell and on-device verification are built, and there is no installable build or store release yet |
+| Aletheia ProofOS AgentCounselor | The Clinic's commercial product, built on proprietary ChessmanOS technology | Closed — not in this repository |
 
 **Open, and staying open.** This repository is the open layer. The reference implementation and all 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
 
@@ -92,7 +100,7 @@ Consequential decisions are usually recorded in the same system that made them �
 Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 - **Approval is explicit and gated.** A release happens only when the gate finds the required approvals, the required evidence, and the applicable policy — all as database records, inside a single serializable transaction.
-- **Advice cannot authorize.** An advisor — a template, or an AI model — may recommend. It cannot approve, authorize, or release anything. The governing principle is: **"Brain may improve; Proof Spine must authorize."**
+- **Advice cannot authorize.** An advisor — a template, or an AI model — may recommend. It cannot approve, authorize, or release anything. The governing principle is: **the advisor may improve; the Proof Spine must authorize.**
 - **Evidence is portable.** A release produces a signed evidence package that can be checked offline, by two independent verifiers, with no server, database, or network — and no private key.
 - **Tampering is detectable.** Change one field in a signed package and both verifiers reject it. Revoking a key invalidates everything it ever signed.
 
@@ -160,7 +168,7 @@ Everything in this section runs in the software on the main branch today; none o
 
 **Learning signals that cannot name a person.** The console computes aggregate patterns across an institution's matters — the same kind of gate denial recurring, corrections clustering in one place, reviewers repeatedly rejecting one class of advisor suggestion — and shows them to the people who can fix the process. The computation is built so it cannot do otherwise: it counts matters and processes only, it carries no person's identity and no matter's identity into the report, and any pattern whose group is smaller than a minimum cohort (five matters, three contributors) is withheld and listed as withheld rather than partially shown. Benchmarks are distributions, never a single score. Each report is deterministic — the same records produce the identical report, stored under its own content hash — and it recommends actions while changing nothing itself.
 
-**Strong sign-in for the people who approve.** Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication, and adding or removing a second factor is itself a protected change.
+**Strong sign-in for the people who approve.** Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication — confirming your identity again, with a second factor, at the moment you perform them — and adding or removing a second factor is itself a protected change.
 
 **A pilot instance per institution, provisioned in one command.** Each institution in the pilot program gets its own instance, with a separate database, keys and key service. Accounts are issued only through single-use invitation links, reviewers must use multi-factor authentication, and no shared passwords are used. Every instance starts with the same three synthetic matters, so evaluations are comparable and no institution's data can touch another's.
 
@@ -174,9 +182,11 @@ Everything in this section runs in the software on the main branch today; none o
 
 ## What v22 can do
 
-- **Authorization-bound release gate.** Explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
-- **Signed evidence, verifiable offline.** Evidence format v2 with signed manifests, revocation-list binding, signed matter and system event chains, an RFC 9162-style transparency log, and two independent verifiers (JavaScript and Python) that agree exactly on what passes and what fails.
-- **Identity and access.** Generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
+The short version. Each capability below is described in full in the [feature showcase](#feature-showcase--what-is-running-today) above; this list adds the specifics the showcase does not carry:
+
+- **Authorization-bound release gate** (showcase: "A fail-closed human gate"). The specifics: an explicit authorization state machine with single-use consumption, persisted in PostgreSQL; step-up authentication for finalize, access-control, retention, legal-hold, and TOTP changes; two-person approval for account, role, policy, and key changes; per-matter ethical walls and access lists.
+- **Signed evidence, verifiable offline** (showcase: Proof and verification). The specifics: evidence format v2 with signed manifests and revocation-list binding, and signed matter and system event chains.
+- **Identity and access** (showcase: "Strong sign-in for the people who approve" and "Tenant isolation by construction"). The specifics: generic OIDC (Keycloak-compatible), TOTP multi-factor authentication (RFC 6238), a WebAuthn skeleton (software P-256 only), and per-tenant isolation with row-level security as defence in depth.
 - **A working demo, on synthetic data only.** Try the hosted console: [Live demo — try the console](https://aletheia-proofos-commons.replit.app). Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026` (synthetic data only). A licensing-decision scenario and a public-benefits-review scenario (both fictional — every person, policy, and document is invented) walk a caseworker, reviewer, and auditor through draft, approval, release, export, verification, and a tamper check. See [`examples/README.md`](examples/README.md).
 - **84 documented API routes** ([`docs/API.md`](docs/API.md)) and a web client with an accessible demo page (`#/demo`).
 - **A public verification laboratory** in the web client (`#/lab`, no sign-in): verify the flagship sample evidence package in your browser, then tamper with a copy — one changed character, a swapped signature, a removed event, an added revocation entry — and watch the same verifier reject it, with the failed checks named. Verification runs locally; nothing is uploaded.
@@ -193,7 +203,7 @@ npm ci --no-audit --no-fund # frozen lockfile; never `npm install` for a release
 npm run build               # strict type-check + React bundle + offline verifiers
 ```
 
-Set up PostgreSQL (roles first, then migrations — the app never migrates as the app role):
+Set up PostgreSQL (roles first, then migrations — the app never migrates as the app role). The `psql` commands below read `$ALETHEIA_POSTGRES_SUPER_URL` from your shell; that variable is not in `.env.example`, and copying `.env` does not export anything to your shell, so set it first — for example `export ALETHEIA_POSTGRES_SUPER_URL=postgres://postgres@127.0.0.1:5432/aletheia`, using your own superuser connection string:
 
 ```sh
 # 1. Create the three roles as a superuser (passwords from your secret store):
@@ -206,8 +216,8 @@ npm run db:migrate
 #    (required in production; see docs/DEPLOYMENT.md, section 4).
 # 4. Initialise and start:
 npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js init --admin-email you@your-org.example
-npm run dev                 # serves on http://127.0.0.1:8080
-npm run db:seed             # synthetic demo users + matters, labelled synthetic
+npm run dev                 # serves on http://127.0.0.1:8080 — leave this running
+npm run db:seed             # in a second terminal: synthetic demo users + matters, labelled synthetic
 ```
 
 Check it is alive: `curl -fsS http://127.0.0.1:8080/api/health`.
@@ -259,7 +269,7 @@ Everything below comes from BUILD_VALIDATION.json (29 November 2026) and docs/VE
 - **The second verifier's own tests:** 15 pass, 1 skipped. It uses only Python's standard library — no third-party code.
 - **Code-safety checks:** automated checks across 99 files found no violations, and a scan of the third-party components included in the app found 0 known vulnerabilities (27 November 2026).
 
-Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.0.
+Release v22.0.1 is published at https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1.
 
 ## Current Limitations
 
@@ -271,7 +281,7 @@ Release v22.0.0 is published at https://github.com/Demo-Adamolekun/aletheia-proo
 - **No pilot partners yet.** Nobody is using this in production or in a live pilot. Any pilot would run on synthetic data only.
 - **A hosted live demo exists, with strict limits.** The application is hosted on Replit as a Reserved VM at <https://aletheia-proofos-commons.replit.app>, using synthetic data only. It remains a development build and is not production-ready. The project website is a separate static site, and the local-checkout route above remains available.
 - **Trust boundaries are explicit.** A verifier cannot prove recorded statements are factually true, or that every consequential event was captured. A compromised server operator, a dishonest administrator, or anyone with database write access is explicitly **not defended** against — see [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
-- **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest unless an operator configures a key-encryption key; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+- **Known residual gaps.** Pre-v22 TOTP envelopes stay unbound until re-enrolment; legacy v21 exports carry an unbound revocation list (verifiers warn); TOTP secrets are stored unencrypted at rest unless an operator configures a key-encryption key; rate limiting is per-process, not distributed; there is no retention delete/purge path yet. Full list: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## Founding pilot partners — an invitation
 
@@ -289,10 +299,11 @@ A pilot instance is provisioned for one institution at a time (`aletheia pilot-p
 npm ci --no-audit --no-fund   # frozen lockfile; never commit a lockfile change you did not execute
 npm run validate              # lint + typecheck + build + full suite + Python verifier + security tests
 npm run test:python           # independent Python verifier, standard library only
-node verifier/aletheia-verify.mjs   # offline Node verifier (verify-package)
+node verifier/aletheia-verify.mjs tests/fixtures/tsa/v2-package-cms.json \
+  --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json   # offline Node verifier
 ```
 
-PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database (see [`docs/VERIFICATION.md`](docs/VERIFICATION.md)). The full contributor guide — including the one rule ("Brain may improve; Proof Spine must authorize"), the test and migration rules, and what not to contribute — is in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Documentation is organised by audience in [`docs/README.md`](docs/README.md).
+PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database (see [`docs/VERIFICATION.md`](docs/VERIFICATION.md)). The full contributor guide — including the one rule (the advisor may improve; the Proof Spine must authorize), the test and migration rules, and what not to contribute — is in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Documentation is organised by audience in [`docs/README.md`](docs/README.md).
 
 ## Research and contribution pathways
 
@@ -300,7 +311,7 @@ PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database 
 - **Researchers:** [`docs/ROADMAP.md`](docs/ROADMAP.md) (12-month research plan, every item labelled Guaranteed or Aspirational — nothing here promises production-readiness by a date), [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md), and the baseline audit [`docs/V21_BASELINE_AUDIT.md`](docs/V21_BASELINE_AUDIT.md).
 - **Security reviewers:** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), [`docs/SECURITY_REVIEW_PACK.md`](docs/SECURITY_REVIEW_PACK.md), and the human-gate packs in [`docs/human-gates/`](docs/human-gates/).
 - **Version history:** [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md) — the lineage from V1 to v22, with the verified numbers and the limits each version's own report stated.
-- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 62 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html). The RFCs are derived from ChessmanOS, Santa Barbara Legal Clinic's proprietary internal system, which is not open source and is not included in this repository; what this repository contains is Aletheia ProofOS Commons (MPL-2.0) and the design documents derived from ChessmanOS concepts.
+- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 63 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html). The RFCs are derived from ChessmanOS, Santa Barbara Legal Clinic's proprietary internal system, which is not open source and is not included in this repository; what this repository contains is Aletheia ProofOS Commons (MPL-2.0) and the design documents derived from ChessmanOS concepts.
 
 Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal verification of critical flows, and "trustless" operation. Propose them as research, not as shipped claims.
 
