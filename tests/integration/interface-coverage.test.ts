@@ -18,6 +18,9 @@
 //     POST /api/consents/:consentId/revoke, both wired in the UI.
 //   * GET /api/matters/:matterId/retention — per-matter status; the Admin
 //     retention tab covers policy + holds. A future purge UI would use it.
+//   * /api/matters/:matterId/analysis (GET, PUT, check, adopt) — RFC-075:
+//     the Legal Analysis Record ships with its API and CLI first; the
+//     console view is recorded remaining work in RFC-075's rollout.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
 //   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
@@ -105,6 +108,10 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/consents",
   "GET /api/matters/:p/retention",
   "GET /api/admin/pending-changes/:p",
+  "GET /api/matters/:p/analysis",
+  "PUT /api/matters/:p/analysis",
+  "GET /api/matters/:p/analysis/check",
+  "POST /api/matters/:p/analysis/elements/:p/adopt",
   "POST /api/auth/enrol",
 ]);
 

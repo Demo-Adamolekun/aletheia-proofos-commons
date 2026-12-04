@@ -4,7 +4,7 @@
 
 A small organisation approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case. Months later someone asks: *who approved this, on what evidence, under which policy — and can you prove it from the evidence itself?* Aletheia ProofOS Commons exists to answer that question with evidence, not assurances.
 
-It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
+It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.0**.
 
 ## In 30 seconds
 
@@ -100,7 +100,8 @@ Consequential decisions are usually recorded in the same system that made them �
 Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 - **Approval is explicit and gated.** A release happens only when the gate finds the required approvals, the required evidence, and the applicable policy — all as database records, inside a single serializable transaction.
-- **Advice cannot authorize.** An advisor — a template, or an AI model — may recommend. It cannot approve, authorize, or release anything. The governing principle is: **the advisor may improve; the Proof Spine must authorize.**
+- **Advice cannot authorize.** An advisor — a template, or an AI model — may recommend. It cannot approve, authorize, or release anything. The governing principle is: **"Brain may improve; Proof Spine must authorize."**
+- **Reasoning is laid out, not hidden (RFC-075).** Each matter may carry a Legal Analysis Record: its issues, claims and elements, every element labelled as a fact, assumption, inference or disputed proposition, with its support state set by rule from its recorded source links — an element with no links reads as unsupported, however it was described. Counterarguments with no response are shown as unanswered, and adviser-contributed elements count for nothing until a named human reviewer adopts them. The record is advisory work product: it is never a gate input, never part of an evidence package, and never shown to a verifier, and a completeness check (`aletheia analysis check --matter <id>`) reports in words what is present, absent and unanswered — never as a percentage or grade.
 - **Evidence is portable.** A release produces a signed evidence package that can be checked offline, by two independent verifiers, with no server, database, or network — and no private key.
 - **Tampering is detectable.** Change one field in a signed package and both verifiers reject it. Revoking a key invalidates everything it ever signed.
 
@@ -179,6 +180,10 @@ Everything in this section runs in the software on the main branch today; none o
 **Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
 
 **A Verifier Finding Register: when the system is told it is wrong, it keeps the receipt.** Independent verifiers and outside reviewers produce findings — specific observations that someone must read, own, fix, or consciously accept. ProofOS keeps them in an operator-side register with a governed lifecycle: raised with what was observed and what was expected, acknowledged by a named person, then either resolved with a reference to the fix or the re-run that proves it gone, or accepted with a written rationale by a named senior actor; a divergence between the two independent verifiers can file its own finding automatically. The history is append-only and tamper-evident — an edited entry breaks the register’s own chain and it refuses to load. The register deliberately decides nothing: an open finding, at any severity, does not block a release, and a clean register does not enable one.
+
+### Legal analysis
+
+**Legal Analysis Structure: the reasoning, laid out and source-linked.** Legal work runs on structured reasoning that usually lives in people's heads and in prose memos, where a supervisor cannot check it quickly and an element resting on three documents reads exactly like an element resting on nothing. This feature gives each matter a versioned analysis record — its issues, claims and elements, the authorities relied on, the counterarguments, the remedy sought and the questions still open — in which every element is labelled for what it is (a fact, an assumption, an inference, or a disputed proposition) and carries a support state set by rule from its recorded source links: no links means unsupported, however confidently the element was written. Counterarguments with no response are shown as UNANSWERED — they never disappear — and anything an adviser contributed counts for nothing until a named human reviewer adopts it, on the record. A completeness check (`aletheia analysis check --matter <id>`) tells a reviewer, in words, what is present, what is absent and what is unanswered, so supervision starts from the reasoning itself rather than a re-derivation of it. The standing limit, stated plainly for buyers: this is structure for the humans responsible for the analysis — it is not legal advice, not a finding of law, and not a score — and as advisory work product it is never a gate input, never part of an evidence package, and never shown to a verifier. (Specification: [RFC-075](docs/rfcs/075-legal-analysis-structure.md).)
 
 ## What v22 can do
 

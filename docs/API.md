@@ -100,6 +100,14 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | POST | `/api/matters/:matterId/recommendations` | `recommendations.create` |
 | POST | `/api/matters/:matterId/recommendations/generate` | `recommendations.create` |
 | GET | `/api/matters/:matterId/retention` | `evidence.read` |
+| GET | `/api/matters/:matterId/analysis` | `matters.read` |
+| PUT | `/api/matters/:matterId/analysis` | `matters.update` |
+| GET | `/api/matters/:matterId/analysis/check` | `matters.read` |
+| POST | `/api/matters/:matterId/analysis/elements/:elementId/adopt` | `actions.approve` |
+
+Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
+
+Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
 
 Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
 
