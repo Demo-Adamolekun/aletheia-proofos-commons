@@ -18,6 +18,8 @@ export type Permission =
   | "redaction.review"
   | "consents.record"
   | "consents.revoke"
+  | "contradictions.raise"
+  | "contradictions.dispose"
   | "evidence.read"
   | "evidence.export"
   | "replay.run"
@@ -44,12 +46,15 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "actions.execute",
     "consents.record",
     "consents.revoke",
+    "contradictions.raise",
     "evidence.read",
     "jobs.schedule",
   ],
   reviewer: [
     "matters.read",
     "actions.approve",
+    "contradictions.raise",
+    "contradictions.dispose",
     "redaction.review",
     "actions.execute",
     "consents.revoke",
