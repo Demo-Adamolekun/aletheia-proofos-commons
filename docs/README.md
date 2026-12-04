@@ -29,6 +29,7 @@ the project is worth your organisation's time.
 | [`VERIFICATION.md`](VERIFICATION.md) | The readiness gate: what is verified, what is blocked, and the exact re-run commands |
 | [`LIMITATIONS.md`](LIMITATIONS.md) | The honest boundaries, including every gap carried into v22 |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | The production-readiness checklist and the Tier B human sign-off gates (all pending) |
+| [`PUBLIC_BENEFIT_REPORT_2026.md`](PUBLIC_BENEFIT_REPORT_2026.md) | The first annual Public Benefit Report: the thirteen benefit metrics and five evidence categories, each at its measured status — no benefit results yet |
 | [`../README.md`](../README.md) | The public introduction, validation results, and the founding-partner invitation |
 
 ## Technical — engineers, reviewers, operators
