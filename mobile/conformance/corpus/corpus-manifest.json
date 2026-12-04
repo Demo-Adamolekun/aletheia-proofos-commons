@@ -1,0 +1,601 @@
+{
+  "schema": "aletheia.mobile-conformance-corpus/v1",
+  "generated": "2026-12-03",
+  "sourceRepo": "Demo-Adamolekun/aletheia-proofos-commons @ 961b7ac568077bf79f1d550f77f8f011d6eb3669 (main)",
+  "note": "Pinned corpus for the Phase One mobile conformance harness (mobile/conformance/run-conformance.mjs). Copies of the canonical artifacts at pathInRepo, byte-identical (SHA-256 verified by the harness on every run). Expected claim sets are the claim-level record of the M0.2 pinning (JS + Python agreement, 2026-12-02); the flagship entry was pinned WT-PROVISIONAL in the work manifest and is merged on main since PR #42 with identical bytes.",
+  "absentInputs": [
+    {
+      "pathInRepo": "docs/spec/vectors/v3-conformance-vectors.json",
+      "status": "ABSENT at ca1010d4 \u2014 confirmed by directory listing; not used. The harness corpus must be swappable when it lands (PHASE1-PLAN M0.2)."
+    }
+  ],
+  "items": [
+    {
+      "id": "spec-positive-01",
+      "kind": "evidence-package",
+      "pathInCorpus": "spec/spec-positive-01.json",
+      "pathInRepo": "docs/spec/vectors/spec-positive-01.json",
+      "sha256": "2e8113e3cce83d648c7bfaa413bd726b0d0a0cfd35e7696e094898fe11d57a6e",
+      "sizeBytes": 47513,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys docs/spec/vectors/spec-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "spec/spec-trusted-keys.json",
+            "pathInRepo": "docs/spec/vectors/spec-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (spec corpus)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.signature",
+          "manifest.coverage",
+          "contents",
+          "signatures",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "transparency",
+          "timestamp",
+          "system-chain",
+          "commitments"
+        ],
+        "unverifiedClaims": [],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "VALID per docs/spec/CONFORMANCE.md \u00a72-3 (v2 package, transparency treeSize 1)"
+      }
+    },
+    {
+      "id": "spec-positive-02",
+      "kind": "evidence-package",
+      "pathInCorpus": "spec/spec-positive-02.json",
+      "pathInRepo": "docs/spec/vectors/spec-positive-02.json",
+      "sha256": "a12dd4ebb37c822259a01c69930bcbb4dbd2995814c2bea44f2c3f8912494c75",
+      "sizeBytes": 50142,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys docs/spec/vectors/spec-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "spec/spec-trusted-keys.json",
+            "pathInRepo": "docs/spec/vectors/spec-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (spec corpus)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.signature",
+          "manifest.coverage",
+          "contents",
+          "signatures",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "transparency",
+          "timestamp",
+          "system-chain",
+          "checkpoint",
+          "commitments"
+        ],
+        "unverifiedClaims": [],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "VALID per CONFORMANCE.md \u00a72-3 (all v2 sections populated)"
+      }
+    },
+    {
+      "id": "spec-negative-tampered",
+      "kind": "evidence-package",
+      "pathInCorpus": "spec/spec-negative-tampered.json",
+      "pathInRepo": "docs/spec/vectors/spec-negative-tampered.json",
+      "sha256": "28f219e63f8c086ad242ba3fb26accfc60393e60b870dab39111bebe336a6aad",
+      "sizeBytes": 48592,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys docs/spec/vectors/spec-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "spec/spec-trusted-keys.json",
+            "pathInRepo": "docs/spec/vectors/spec-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (spec corpus)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.signature",
+          "contents",
+          "signatures",
+          "chain",
+          "evaluations",
+          "receipts",
+          "transparency",
+          "timestamp",
+          "system-chain",
+          "checkpoint",
+          "commitments"
+        ],
+        "unverifiedClaims": [
+          "manifest.coverage",
+          "attestation"
+        ],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "INVALID, exit 1 per CONFORMANCE.md \u00a72-3 (tampered action revision)"
+      }
+    },
+    {
+      "id": "spec-negative-revoked-key",
+      "kind": "evidence-package",
+      "pathInCorpus": "spec/spec-negative-revoked-key.json",
+      "pathInRepo": "docs/spec/vectors/spec-negative-revoked-key.json",
+      "sha256": "ba3aa6eb3dbd574ef51bd22640e6d8d36adc7742970b35aeefc581b53d89922d",
+      "sizeBytes": 48764,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys docs/spec/vectors/spec-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "spec/spec-trusted-keys.json",
+            "pathInRepo": "docs/spec/vectors/spec-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (spec corpus)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.coverage",
+          "contents",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "timestamp",
+          "commitments"
+        ],
+        "unverifiedClaims": [
+          "manifest.signature",
+          "signatures",
+          "transparency",
+          "system-chain",
+          "checkpoint"
+        ],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "INVALID, exit 1 per CONFORMANCE.md \u00a72-3 (revoked signing key via revocation list)"
+      }
+    },
+    {
+      "id": "spec-revocation-bad-list",
+      "kind": "evidence-package",
+      "pathInCorpus": "spec/spec-revocation-bad-list.json",
+      "pathInRepo": "docs/spec/vectors/spec-revocation-bad-list.json",
+      "sha256": "421b4ba9f3482eb24bf82d338624d3ad5d7d512a9009bab6bc084804319d93d2",
+      "sizeBytes": 48597,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys docs/spec/vectors/spec-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "spec/spec-trusted-keys.json",
+            "pathInRepo": "docs/spec/vectors/spec-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (spec corpus)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "manifest.signature",
+          "manifest.coverage",
+          "contents",
+          "signatures",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "transparency",
+          "timestamp",
+          "system-chain",
+          "checkpoint",
+          "commitments"
+        ],
+        "unverifiedClaims": [
+          "revocation"
+        ],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "INVALID, exit 1 per CONFORMANCE.md \u00a72-3 (revocation list bad signature = error, never silent downgrade)"
+      }
+    },
+    {
+      "id": "spec-canonicalization",
+      "kind": "derived-vector (canonicalization, not a package)",
+      "pathInCorpus": "spec/spec-canonicalization.json",
+      "pathInRepo": "docs/spec/vectors/spec-canonicalization.json",
+      "sha256": "b84c2b81084448d21e897adcaf3f6cf92aa1e2fd52a1f66af0cd1c2ee7a44a75",
+      "sizeBytes": 2094,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "none \u2014 no verification invocation as a package; exercised via canonicalize() in core/canonical.js (JS) and canonicalize()/hash_of() in verifier/python/aletheia_verify.py",
+        "files": []
+      },
+      "expected": {
+        "allCasesMatch": true,
+        "note": "4 cases with expected canonical strings + SHA-256 (CONFORMANCE.md \u00a74.1)"
+      }
+    },
+    {
+      "id": "spec-authorization-denied",
+      "kind": "derived-vector (gate decision, not a package)",
+      "pathInCorpus": "spec/spec-authorization-denied.json",
+      "pathInRepo": "docs/spec/vectors/spec-authorization-denied.json",
+      "sha256": "26a2c118f1d00fc04dde07a084235021c89cf6569a971c34f4a615c9bfcc905a",
+      "sizeBytes": 6817,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "none \u2014 exercised via decide() in core/gate-decision.js (JS) and decide() in verifier/python/aletheia_verify.py",
+        "files": []
+      },
+      "expected": {
+        "decision": "DENY",
+        "reasons": [
+          "APPROVAL_MISSING"
+        ],
+        "note": "Vector file's own expected field; note expected checks omit detail objects, so comparison is on decision/reasons/check id+passed+code (CONFORMANCE.md \u00a74.2)"
+      }
+    },
+    {
+      "id": "spec-trusted-keys",
+      "kind": "trust material (not a package)",
+      "pathInCorpus": "spec/spec-trusted-keys.json",
+      "pathInRepo": "docs/spec/vectors/spec-trusted-keys.json",
+      "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+      "sizeBytes": 552,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "This file IS the trust anchor for the five spec package vectors. Byte-identical to site/explorer-records/valid-trusted-keys.json (same SHA-256).",
+        "files": []
+      },
+      "expected": {
+        "note": "No verification invocation of its own."
+      }
+    },
+    {
+      "id": "explorer-valid",
+      "kind": "evidence-package",
+      "pathInCorpus": "explorer/valid-package.json",
+      "pathInRepo": "site/explorer-records/valid-package.json",
+      "sha256": "a48f5c419dea0d4c79affe1e2fe81a82cba715d2a6a3851ae27a5c9b820a20bd",
+      "sizeBytes": 51589,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys site/explorer-records/valid-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "explorer/valid-trusted-keys.json",
+            "pathInRepo": "site/explorer-records/valid-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (explorer valid/tampered)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": true,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.signature",
+          "manifest.coverage",
+          "contents",
+          "signatures",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "transparency",
+          "system-chain",
+          "commitments"
+        ],
+        "unverifiedClaims": [],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "VALID per docs/EXPLORER.md Case 1; precomputed outputs valid-*-output.json"
+      }
+    },
+    {
+      "id": "explorer-tampered",
+      "kind": "evidence-package",
+      "pathInCorpus": "explorer/tampered-package.json",
+      "pathInRepo": "site/explorer-records/tampered-package.json",
+      "sha256": "73d77f32481d98862666513dbb6743b1addcbd7c5680679a40824521fea932fa",
+      "sizeBytes": 51587,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys site/explorer-records/valid-trusted-keys.json",
+        "files": [
+          {
+            "pathInCorpus": "explorer/valid-trusted-keys.json",
+            "pathInRepo": "site/explorer-records/valid-trusted-keys.json",
+            "sha256": "db8e96d4a5c75ccce390419f7e72ab209e2b510236f8cd040c4ab8c68a05beff",
+            "sizeBytes": 552,
+            "role": "trusted-keys file (explorer valid/tampered)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.signature",
+          "contents",
+          "chain",
+          "transparency",
+          "system-chain",
+          "commitments"
+        ],
+        "unverifiedClaims": [
+          "manifest.coverage",
+          "signatures",
+          "attestation",
+          "evaluations",
+          "receipts"
+        ],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "INVALID (exit 1, 6 errors) per EXPLORER.md Case 2 \u2014 evaluation decision PERMIT\u2192DENY; precomputed outputs tampered-*-output.json"
+      }
+    },
+    {
+      "id": "explorer-revoked",
+      "kind": "evidence-package",
+      "pathInCorpus": "explorer/valid-package.json",
+      "pathInRepo": "site/explorer-records/valid-package.json",
+      "sha256": "a48f5c419dea0d4c79affe1e2fe81a82cba715d2a6a3851ae27a5c9b820a20bd",
+      "sizeBytes": 51589,
+      "provenance": "committed at ca1010d4",
+      "trustInputs": {
+        "description": "--trusted-keys site/explorer-records/revoked-trusted-keys.json (SAME package bytes as explorer-valid; only the trust anchor changes)",
+        "files": [
+          {
+            "pathInCorpus": "explorer/revoked-trusted-keys.json",
+            "pathInRepo": "site/explorer-records/revoked-trusted-keys.json",
+            "sha256": "f4d27217e2f4c46fb9614e9e9ebfe947a8931dc46ce3bc34cb7e7b1d49cf6d9b",
+            "sizeBytes": 622,
+            "role": "trusted-keys file with signing key status=revoked (explorer revoked case)"
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "manifest.coverage",
+          "contents",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "commitments"
+        ],
+        "unverifiedClaims": [
+          "revocation",
+          "manifest.signature",
+          "signatures",
+          "transparency",
+          "system-chain"
+        ],
+        "warningClaims": [
+          "revocation",
+          "synthetic",
+          "timestamp"
+        ],
+        "note": "INVALID (exit 1, 9 errors) per EXPLORER.md Case 3; precomputed outputs revoked-*-output.json. NOTE: there is no separate revoked-package.json file in the repo \u2014 the revoked case is defined by the revoked trusted-keys file."
+      }
+    },
+    {
+      "id": "explorer-valid-precomputed-js",
+      "kind": "precomputed verifier output (comparison reference)",
+      "pathInCorpus": "explorer/valid-js-output.json",
+      "pathInRepo": "site/explorer-records/valid-js-output.json",
+      "sha256": "c42c790df0baf31bf790946ee89c9513304a68e4b3115587a7760def679937f3",
+      "sizeBytes": 4460,
+      "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
+      "trustInputs": {
+        "description": "n/a",
+        "files": []
+      },
+      "expected": {
+        "note": "Reference output; fresh runs compared field-by-field (valid, trust, errorCount, warningCount, claim sets, and every check's id/ok/severity/message)"
+      }
+    },
+    {
+      "id": "explorer-valid-precomputed-python",
+      "kind": "precomputed verifier output (comparison reference)",
+      "pathInCorpus": "explorer/valid-python-output.json",
+      "pathInRepo": "site/explorer-records/valid-python-output.json",
+      "sha256": "f8914854818cbe5a18f3a1f3e54f28da9b20e0bdc1c2d09e0820664ad92cf93c",
+      "sizeBytes": 4089,
+      "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
+      "trustInputs": {
+        "description": "n/a",
+        "files": []
+      },
+      "expected": {
+        "note": "Reference output; fresh runs compared field-by-field (valid, trust, errorCount, warningCount, claim sets, and every check's id/ok/severity/message)"
+      }
+    },
+    {
+      "id": "explorer-tampered-precomputed-js",
+      "kind": "precomputed verifier output (comparison reference)",
+      "pathInCorpus": "explorer/tampered-js-output.json",
+      "pathInRepo": "site/explorer-records/tampered-js-output.json",
+      "sha256": "fdda8ca2a14d8b6a306584c09ba5a07227c79b3269c69b5cde6b086bdba771fa",
+      "sizeBytes": 4819,
+      "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
+      "trustInputs": {
+        "description": "n/a",
+        "files": []
+      },
+      "expected": {
+        "note": "Reference output; fresh runs compared field-by-field (valid, trust, errorCount, warningCount, claim sets, and every check's id/ok/severity/message)"
+      }
+    },
+    {
+      "id": "explorer-tampered-precomputed-python",
+      "kind": "precomputed verifier output (comparison reference)",
+      "pathInCorpus": "explorer/tampered-python-output.json",
+      "pathInRepo": "site/explorer-records/tampered-python-output.json",
+      "sha256": "303f2625f8a0ada01d482313e991b08a70780059c0ba4ec49e48e7fe8ab776a8",
+      "sizeBytes": 4499,
+      "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
+      "trustInputs": {
+        "description": "n/a",
+        "files": []
+      },
+      "expected": {
+        "note": "Reference output; fresh runs compared field-by-field (valid, trust, errorCount, warningCount, claim sets, and every check's id/ok/severity/message)"
+      }
+    },
+    {
+      "id": "explorer-revoked-precomputed-js",
+      "kind": "precomputed verifier output (comparison reference)",
+      "pathInCorpus": "explorer/revoked-js-output.json",
+      "pathInRepo": "site/explorer-records/revoked-js-output.json",
+      "sha256": "1e3ccb9c686c368650ced2000ce80627b838121f558c86fd80729cf36d03cba2",
+      "sizeBytes": 5027,
+      "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
+      "trustInputs": {
+        "description": "n/a",
+        "files": []
+      },
+      "expected": {
+        "note": "Reference output; fresh runs compared field-by-field (valid, trust, errorCount, warningCount, claim sets, and every check's id/ok/severity/message)"
+      }
+    },
+    {
+      "id": "explorer-revoked-precomputed-python",
+      "kind": "precomputed verifier output (comparison reference)",
+      "pathInCorpus": "explorer/revoked-python-output.json",
+      "pathInRepo": "site/explorer-records/revoked-python-output.json",
+      "sha256": "b3c59ce90088428d600d41bb2653c7454e94caab9ba7a3a279bf8ad4848efa7f",
+      "sizeBytes": 4656,
+      "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
+      "trustInputs": {
+        "description": "n/a",
+        "files": []
+      },
+      "expected": {
+        "note": "Reference output; fresh runs compared field-by-field (valid, trust, errorCount, warningCount, claim sets, and every check's id/ok/severity/message)"
+      }
+    },
+    {
+      "id": "flagship-package",
+      "kind": "evidence-package",
+      "pathInCorpus": "flagship/flagship-package.json",
+      "pathInRepo": "tests/fixtures/flagship/flagship-package.json",
+      "sha256": "bcbef4ecf80e56833111cb30dad4a8a3c0aec0c3c38133556d1bade6ee61266c",
+      "sizeBytes": 52174,
+      "provenance": "merged on main via PR #42 (fail-closed verifier + flagship sample); bytes identical to the working-tree pin of 2026-12-02 (SHA-256 unchanged)",
+      "trustInputs": {
+        "description": "--trusted-keys tests/fixtures/flagship/flagship-trusted-keys.json --tsa-root-fingerprint 2b0bf85e193ec0e8e949c3e4dfe43cdf86dc61b232e719e0bb3a683895cff0ca (TSA root fingerprint from tests/fixtures/tsa/manifest.json fingerprints.rootCa, as directed by tests/fixtures/flagship/README.md; DEMONSTRATION/test TSA PKI only)",
+        "files": [
+          {
+            "pathInCorpus": "flagship/flagship-trusted-keys.json",
+            "pathInRepo": "tests/fixtures/flagship/flagship-trusted-keys.json",
+            "sha256": "5c43888a0db528696f7701912b936be9cfe9ae1a367403207f88165b3b8eca1e",
+            "sizeBytes": 958,
+            "role": "trusted-keys file (flagship, WT-only)"
+          }
+        ],
+        "tsaRootFingerprint": "2b0bf85e193ec0e8e949c3e4dfe43cdf86dc61b232e719e0bb3a683895cff0ca",
+        "tsaPinSource": "flagship/tsa-manifest.json fingerprints.rootCa (DEMONSTRATION/test TSA PKI only)"
+      },
+      "expected": {
+        "valid": true,
+        "verifiedClaims": [
+          "format",
+          "trust.keys",
+          "revocation",
+          "manifest.signature",
+          "manifest.coverage",
+          "contents",
+          "signatures",
+          "chain",
+          "attestation",
+          "evaluations",
+          "receipts",
+          "transparency",
+          "timestamp",
+          "system-chain",
+          "commitments"
+        ],
+        "unverifiedClaims": [],
+        "warningClaims": [
+          "synthetic"
+        ],
+        "note": "VALID, 15 verifiedClaims, warningClaims [synthetic] only, per flagship README (pinned ordinary run)"
+      }
+    }
+  ]
+}

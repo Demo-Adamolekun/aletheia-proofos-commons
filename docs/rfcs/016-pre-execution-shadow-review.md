@@ -21,7 +21,7 @@ Adds a checking stage for a drafted plan, before a person can approve it. Three 
 
 ### Source concept
 
-**Glitchwright Shadow** (Glitchwright Studio): the preconscious theatre where plans are rehearsed and broken before they go live. In the source's defence architecture, every plan must pass a shadow gauntlet — one agent tries to prove the plan unlawful, inconsistent, or misaligned with prior promises; one pushes it to extreme scenarios (the worst actor abusing the rule, the least powerful person bearing its cost); one models data drift and model failure — and only plans that survive go to human witnesses for signature.
+**Pre-Execution Stress Testing Shadow** (Pre-Execution Stress Testing Studio): the preconscious theatre where plans are rehearsed and broken before they go live. In the source's defence architecture, every plan must pass a shadow gauntlet — one agent tries to prove the plan unlawful, inconsistent, or misaligned with prior promises; one pushes it to extreme scenarios (the worst actor abusing the rule, the least powerful person bearing its cost); one models data drift and model failure — and only plans that survive go to human witnesses for signature.
 
 ### Problem
 
