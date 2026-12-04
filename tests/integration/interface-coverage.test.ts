@@ -35,6 +35,12 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Further documented exceptions:
+//   * /api/v1/rule-templates… and /api/v1/matters/:matterId/rule-citations
+//     (RFC-062) — the Rule Template Registry ships as an API and
+//     offline-verifier surface in this build; a console page for it is
+//     remaining work (RFC-062 rollout step 2), recorded in the PR body.
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -98,6 +104,15 @@ function uiCalls(): Set<string> {
 }
 
 const EXCEPTIONS = new Set([
+  "POST /api/v1/rule-templates",
+  "GET /api/v1/rule-templates",
+  "POST /api/v1/rule-templates/resolve",
+  "GET /api/v1/rule-templates/:p",
+  "POST /api/v1/rule-templates/:p/activate",
+  "POST /api/v1/rule-templates/:p/retire",
+  "POST /api/v1/rule-templates/:p/reclassify",
+  "GET /api/v1/matters/:p/rule-citations",
+  "POST /api/v1/matters/:p/rule-citations",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",

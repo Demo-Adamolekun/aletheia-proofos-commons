@@ -15,6 +15,15 @@
 // Python lives in verifier/python/aletheia_verify.py.
 
 import { canonicalize } from "./canonical.js";
+import { checkTemplateCitations } from "./rule-templates.js";
+
+// RFC-062: the citation check both offline verifiers gain. Every template
+// citation in a case must resolve to a registered, non-draft version whose
+// canonical hash matches the registered hash. It operates on a citation
+// set plus the registry snapshot the caller supplies; it changes no gate
+// condition and registration authorises nothing. Mirrored exactly by
+// check_template_citations in verifier/python/aletheia_verify.py.
+export const checkRuleTemplateCitations = checkTemplateCitations;
 import { verifyCmsTimestampToken } from "./cms.js";
 import { decide } from "./gate-decision.js";
 import { scanForEvidence } from "./redaction-scan.js";
