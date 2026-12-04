@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f6f20295c6bd725b625b201902c6efc3",
+  "manifestId": "srcmanifest_cb2b4722001b780a8703cb9527fdf62e",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -78,6 +78,10 @@
       "sha256": "71573b057b3024448ab79f745e3f68b7c09b49645057a5c965a3f8d9525d024e"
     },
     {
+      "path": "core/rule-templates.js",
+      "sha256": "d177416991585685b7a6f3d6b3827764540d2bea301add920f653fe9d5739cfb"
+    },
+    {
       "path": "core/source-manifest.js",
       "sha256": "dfac85a52aad03aeb840ab64a34f0581bedb9b9ae87841f510eb4189d3474156"
     },
@@ -87,7 +91,7 @@
     },
     {
       "path": "core/verify-core.js",
-      "sha256": "13d42c8b688d7be95b5ea4e9b73ff18be1ad98b437feaa2ec92b231ca8225fde"
+      "sha256": "f595f0998bc6a5f90b0c1106bd039fa20c7ab0b81c7d0a44788dad437061ef88"
     },
     {
       "path": "docker-compose.yml",
@@ -144,6 +148,10 @@
     {
       "path": "migrations/012_proof_objects.sql",
       "sha256": "d93e0d515474d90b0ac5eeaf6fd13bf8289da6f61ace986e5deadd0fce2e511c"
+    },
+    {
+      "path": "migrations/014_rule_template_registry.sql",
+      "sha256": "2dd828ec2f597ed38e921c4db08ebf61ed06639c79991d1bbf7046bfcacdf4af"
     },
     {
       "path": "migrations/018_learning_reports.sql",
@@ -206,6 +214,10 @@
       "sha256": "ee0d193d1ede30669c9d0d946e7dfb400669bc86d2f6daccbd0bd79be08616a2"
     },
     {
+      "path": "migrations/pg/017_rule_template_registry.sql",
+      "sha256": "759dddacd5cbed475494ded5580c4482c8e395b5285c35a76412021524785c65"
+    },
+    {
       "path": "migrations/pg/023_learning_reports.sql",
       "sha256": "7fc8e067ab077e320c6509fb91d9b5464d669ba7cf20181a99940ef624296688"
     },
@@ -215,7 +227,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "31838afe93c4dc796276341975ef7f94955abf667276a4fa54a5cba54b402f5b"
+      "sha256": "1cb8fc2fa281b0b0b434b36878fc907181535730fa44aab0c80d6cc777c7387a"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -282,6 +294,10 @@
       "sha256": "960b30fa6c25b5ad6cc01d72eda820ec18dde294f57ac1b6ad3ee8d7a6e27299"
     },
     {
+      "path": "scripts/generate-rfc-count.mjs",
+      "sha256": "6e5380e7c935f63cb9e191e61c69c6bf673a412728ebb2f9c0264101e688ba33"
+    },
+    {
       "path": "scripts/generate-rfc-registry.mjs",
       "sha256": "61452b033f58b3903b403a6f9fe9b2db9fc691d2d8feddbde4202d156e13ddd6"
     },
@@ -307,7 +323,7 @@
     },
     {
       "path": "scripts/license-lint.mjs",
-      "sha256": "80efd08b8e2c9ac2c2f13bda1d53ab857c350d27b9c7b5afa91ac3ba68ab4c04"
+      "sha256": "9222a3882543f1653d7d879e58619ef5858f26c6368272aa52f2b7141d5b6d2b"
     },
     {
       "path": "scripts/load-smoke.mjs",
@@ -439,7 +455,7 @@
     },
     {
       "path": "src/server/advisor/anthropic-advisor.ts",
-      "sha256": "4b858320abb7ac29ae70f1555f02b61935044a74375616bb2b87a4c44eb039aa"
+      "sha256": "6f27078c471a68f6f20e6d30ef8ce1aa6af6d85c9ed468ab6decd7acd3b043df"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -499,7 +515,7 @@
     },
     {
       "path": "src/server/config.ts",
-      "sha256": "4e66057b15b4e3738942a29f308da776c3e9332802abd1b01a0d152a5c0b45fd"
+      "sha256": "ce372993956dc3356c16ff3aa5333c7ed1eaddd0f5e61a922bb2c1d54bad75ad"
     },
     {
       "path": "src/server/context.ts",
@@ -650,6 +666,10 @@
       "sha256": "98719247b66970da3ebcc8a9c2346b7e8d886ae1f3d8244371b20262ac0d72ea"
     },
     {
+      "path": "src/server/domain/rule-templates.ts",
+      "sha256": "c44a0d6acb4a97c22a858572c0e5e5d46cf2927285e2f21ae8642a345515ad02"
+    },
+    {
       "path": "src/server/events.ts",
       "sha256": "e4d11b0a6ea015755a821a5cb3fd1051026941d0ebc6e23c6ce05ce3f794cf22"
     },
@@ -791,7 +811,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "949d1dd1855895888c443ac93bc08a56d6818683a56466b6149cb2300093c50f"
+      "sha256": "c310f5c4de0b579a352454a1d772611f5fe86a294bd7b1a54a63d04535155d9f"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1163,7 +1183,7 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "9bdb17dd101be410830c833d762457981e49d9647d58366179b68a1a7376c173"
+      "sha256": "24ea468984c7851c7c1ded645742145fc957b7543382fef4127f95e728df2700"
     },
     {
       "path": "tests/integration/learning-signals-api.test.ts",
@@ -1254,6 +1274,10 @@
       "sha256": "5b25f60277a99aa654029292d107699c07e1ccebc7c8bb4e20f6813a96abd646"
     },
     {
+      "path": "tests/integration/rule-templates.test.ts",
+      "sha256": "e8c9c7a328b37da298d2b665616e0dd47b233c5fd970981a5e171ee58a3b83e1"
+    },
+    {
       "path": "tests/integration/security.test.ts",
       "sha256": "4aa5875b4a5cd39f78a85fa1f617473d95c14758e0d22c3ba502604a96ccaef6"
     },
@@ -1315,7 +1339,7 @@
     },
     {
       "path": "tests/unit/advisor.test.ts",
-      "sha256": "8a9a942cdb3dc94f83495b76c1447b68615f7af8d2161123d667bdef394b014a"
+      "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
     },
     {
       "path": "tests/unit/authorization-v22.test.ts",
@@ -1387,7 +1411,7 @@
     },
     {
       "path": "tests/unit/license-lint.test.ts",
-      "sha256": "8697eb883b8b393fbe5f7cca2746a80447c075a0a46ff7c2e60e72c19eb394f3"
+      "sha256": "d48261f5c5aa0ddbe1a3595a87dfbbdda573515561bd425c7a422f38a94e625e"
     },
     {
       "path": "tests/unit/migration-repair.test.ts",
@@ -1415,7 +1439,7 @@
     },
     {
       "path": "tests/unit/pilot-provision.test.ts",
-      "sha256": "9d4aeaa4bfe1edfd751a1c4d29e5761ac93988d9628ecf4961c084d26118c08c"
+      "sha256": "bcbf08f409fef9db0d0291155ba9fd9cb330d2aabbbb12eb6632e6b5ae9ef59d"
     },
     {
       "path": "tests/unit/pkcs11-provider-large-sign.test.ts",
@@ -1442,8 +1466,16 @@
       "sha256": "2d3f09116767bb7e582e7497c85b5a6bce3130d73f5f617894fb51c514dd3042"
     },
     {
+      "path": "tests/unit/rfc-count.test.ts",
+      "sha256": "ca13fb3a05d9913cd2e7b7ba4dba83985f903b4de162c571d02fc89bdb75891d"
+    },
+    {
       "path": "tests/unit/rfc-registry.test.ts",
       "sha256": "150bd3e558759e421bcce60aa0fa7d67cce19146ac7cde74f320a001f09e7fb3"
+    },
+    {
+      "path": "tests/unit/rule-templates.test.ts",
+      "sha256": "56def99e341e1f53ab6f686bf2d9ce20d9d481789afd173423551043c312546b"
     },
     {
       "path": "tests/unit/smtp.test.ts",
@@ -1531,7 +1563,7 @@
     },
     {
       "path": "verifier/python/aletheia_verify.py",
-      "sha256": "3f3507d646eca2cbea9894fd815ec2840dc3a9d18c60a0628cbb052ca79ded84"
+      "sha256": "fd52f5d5a4f85865bc92fc75f1105fa6575e7042745843a271695e1e4ae295e1"
     },
     {
       "path": "verifier/python/batch_verify.py",
@@ -1543,7 +1575,7 @@
     },
     {
       "path": "verifier/python/test_aletheia_verify.py",
-      "sha256": "786037bf0488699d6133f40798f17ea37d2a2e10fd141c40acf8123ddea92ddf"
+      "sha256": "5af8d5fbf7c3a4aee33946778856ed95a91664ebe988a998c241e7bc0e85d382"
     },
     {
       "path": "verifier/python/test_merkle_log.py",
@@ -1563,7 +1595,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "4638ea8151ef26d40896eb006c4d084d18ceb9af005addfcfa79ad620be3b662"
+      "sha256": "dd327a257c9e39559a0738dc42b036d96eeae2bdd031d2d6470a5235c2457bb3"
     },
     {
       "path": "web/src/main.tsx",
@@ -1627,7 +1659,7 @@
     },
     {
       "path": "web/src/pages/Specs.tsx",
-      "sha256": "4f658039f544d87ef38b3beede643b1ef16d79cbcc16d61080d9cff20e40ac4f"
+      "sha256": "227de2044c5067dd8203bd89c09c29d180ac818cac33185df870d66d346877e0"
     },
     {
       "path": "web/src/pages/Verify.tsx",
@@ -1654,8 +1686,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 405,
-  "manifestHash": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
-  "supersedesRef": "sha256:744cc9c58a95dfbe71183311771e199af4cafd0663bc3d261b9ca5b16b3a17e6",
-  "createdAt": "2026-12-04T14:36:49.228Z"
+  "fileCount": 413,
+  "manifestHash": "sha256:cb2b4722001b780a8703cb9527fdf62e1001e157a480fb8cab8f54177e9182e4",
+  "supersedesRef": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
+  "createdAt": "2026-12-04T16:07:32.245Z"
 }
