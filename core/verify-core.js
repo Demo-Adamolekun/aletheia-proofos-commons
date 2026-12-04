@@ -55,6 +55,9 @@ export async function loadKeysetStatement(stmt, pinnedRootFingerprint) {
   if (!isObj(stmt) || stmt.format !== KEYSET_FORMAT || !Array.isArray(stmt.entries) || !isObj(stmt.signature)) return { keys, problems: ["keyset statement malformed"] };
   const fp = await rootFingerprintFor(stmt.rootPublicKey);
   if (fp !== stmt.rootFingerprint) problems.push("keyset rootFingerprint does not match rootPublicKey");
+  try {
+    if (!isUsablePublicKey(base64urlDecode(stmt.rootPublicKey))) problems.push("keyset root key is not a usable Ed25519 public key");
+  } catch { /* an undecodable root key already fails the fingerprint check above */ }
   if (pinnedRootFingerprint && String(pinnedRootFingerprint).toLowerCase() !== fp.toLowerCase()) problems.push("keyset root fingerprint does not match --root-fingerprint pin");
   const payload = { schema: KEYSET_FORMAT, format: KEYSET_FORMAT, issuer: stmt.issuer, issuedAt: stmt.issuedAt, rootPublicKey: stmt.rootPublicKey, entries: stmt.entries };
   try {
@@ -62,10 +65,12 @@ export async function loadKeysetStatement(stmt, pinnedRootFingerprint) {
     if (!(await ed25519Verify(stmt.rootPublicKey, stmt.signature.value, msg))) problems.push("keyset statement signature does not verify under the root key");
   } catch { problems.push("keyset statement signature does not verify under the root key"); }
   for (const e of stmt.entries) {
-    try { const raw = base64urlDecode(e.publicKey); const f = await sha256Hex(raw);
+    let raw;
+    try { raw = base64urlDecode(e.publicKey); const f = await sha256Hex(raw);
       if (f !== e.fingerprint || e.keyId !== `ed25519:${f.slice(0,32)}`) throw new Error("entry mismatch");
-      keys.set(e.keyId, { keyId: e.keyId, alg: "Ed25519", publicKey: e.publicKey, fingerprint: e.fingerprint, status: e.status, validFrom: e.validFrom, validUntil: e.validUntil ?? null, purpose: e.purpose });
-    } catch { problems.push(`keyset entry ${e && e.keyId}: fingerprint/keyId mismatch`); }
+    } catch { problems.push(`keyset entry ${e && e.keyId}: fingerprint/keyId mismatch`); continue; }
+    if (!isUsablePublicKey(raw)) { problems.push(`keyset entry ${e.keyId}: not a usable Ed25519 public key`); continue; }
+    keys.set(e.keyId, { keyId: e.keyId, alg: "Ed25519", publicKey: e.publicKey, fingerprint: e.fingerprint, status: e.status, validFrom: e.validFrom, validUntil: e.validUntil ?? null, purpose: e.purpose });
   }
   return { keys, problems };
 }
@@ -351,6 +356,65 @@ function itemId(collection, item) {
 
 // ------------------------------------------------------------------------------------- keys
 
+// A trusted key must be the canonical encoding of a curve point of large order. A small-order
+// key such as the identity point verifies forged signatures (with A = identity the verification
+// equation reduces to R = [s]B, which anyone can satisfy for any message), and some crypto
+// libraries accept non-canonical encodings (y >= p) that others refuse, which would let the two
+// verifiers disagree. Both verifiers therefore refuse such keys when trust is loaded, with the
+// same byte-level rules (the Python verifier applies the identical check:
+// aletheia_verify.py is_usable_public_key).
+const ED25519_P = (1n << 255n) - 19n;
+/** @param {bigint} n */
+const ed25519ModP = (n) => ((n % ED25519_P) + ED25519_P) % ED25519_P;
+/** @param {bigint} base @param {bigint} exponent */
+function ed25519PowP(base, exponent) {
+  let result = 1n;
+  let b = ed25519ModP(base);
+  for (let e = exponent; e > 0n; e >>= 1n) {
+    if (e & 1n) result = (result * b) % ED25519_P;
+    b = (b * b) % ED25519_P;
+  }
+  return result;
+}
+const ED25519_D = ed25519ModP(-121665n * ed25519PowP(121666n, ED25519_P - 2n));
+const ED25519_SQRT_M1 = ed25519PowP(2n, (ED25519_P - 1n) / 4n);
+/** The eight encodings of the small-order points on the Ed25519 curve (both sign variants). */
+const SMALL_ORDER_PUBLIC_KEYS = new Set([
+  "0100000000000000000000000000000000000000000000000000000000000000",
+  "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+  "0000000000000000000000000000000000000000000000000000000000000000",
+  "0000000000000000000000000000000000000000000000000000000000000080",
+  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+]);
+
+/**
+ * @param {Uint8Array} raw a candidate Ed25519 public key
+ * @returns {boolean} true only for the canonical encoding of a curve point outside the small-order blocklist
+ */
+export function isUsablePublicKey(raw) {
+  if (!raw || raw.length !== 32) return false;
+  let hex = "";
+  let y = 0n;
+  let i = 0;
+  for (const byte of raw) {
+    hex += byte.toString(16).padStart(2, "0");
+    y |= BigInt(byte) << BigInt(8 * i);
+    i++;
+  }
+  if (SMALL_ORDER_PUBLIC_KEYS.has(hex)) return false;
+  const sign = Number(y >> 255n);
+  y &= (1n << 255n) - 1n;
+  if (y >= ED25519_P) return false;
+  const x2 = ed25519ModP((y * y - 1n) * ed25519PowP(ED25519_D * y * y + 1n, ED25519_P - 2n));
+  if (x2 === 0n) return sign === 0;
+  let x = ed25519PowP(x2, (ED25519_P + 3n) / 8n);
+  if (ed25519ModP(x * x - x2) !== 0n) x = ed25519ModP(x * ED25519_SQRT_M1);
+  return ed25519ModP(x * x - x2) === 0n;
+}
+
 /**
  * Validate a trusted keyset and check every key ID is derived from its key.
  * @param {any} keyset
@@ -367,6 +431,7 @@ export async function loadTrustedKeys(keyset) {
       const raw = base64urlDecode(k.publicKey);
       const fingerprint = await sha256Hex(raw);
       if (raw.length !== 32 || k.alg !== "Ed25519") throw new Error("not an Ed25519 public key");
+      if (!isUsablePublicKey(raw)) throw new Error("not a usable Ed25519 public key (small-order or non-canonical encoding)");
       if (fingerprint !== k.fingerprint) throw new Error("fingerprint does not match public key");
       if (k.keyId !== `ed25519:${fingerprint.slice(0, 32)}`) throw new Error("key ID is not derived from the public key");
       keys.set(k.keyId, k);

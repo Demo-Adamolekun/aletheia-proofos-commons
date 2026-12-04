@@ -27,6 +27,22 @@ export interface MatterLedgerRecord {
   finalizedAt: string;
 }
 
+/**
+ * Decision latency, recorded raw, in hours: the elapsed time from matter
+ * intake (matters.created_at) to the finalized draft (the signed ledger
+ * record's finalizedAt). This is the one operational measure Pilot 001
+ * adopted (canon §23): a raw interval, never averaged into an index, never
+ * scored, never blended. Returns null when either endpoint is missing or
+ * unparseable, and never a negative value.
+ */
+export function decisionLatencyHours(createdAtIso: string, finalizedAtIso: string): number | null {
+  const start = Date.parse(createdAtIso);
+  const end = Date.parse(finalizedAtIso);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  const hours = (end - start) / 3_600_000;
+  return hours >= 0 ? hours : null;
+}
+
 export async function finalizeMatterAsync(app: AppContext, matterId: string, closingNote: string, userId: string): Promise<{ envelope: Envelope<MatterLedgerRecord>; envelopeHash: string }> {
   return app.store.transaction(async (tx) => {
     const matter = await getMatterRowAsync(tx, matterId);
