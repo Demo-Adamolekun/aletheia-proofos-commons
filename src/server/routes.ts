@@ -24,6 +24,8 @@ import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
+import { getMatterReadinessAsync } from "./domain/readiness.js";
+import { getPortfolioBoardAsync } from "./domain/portfolio.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -683,6 +685,9 @@ export function buildRouter(): Router {
 
   // ---------------------------------------------------------------- matters
   r.add({ method: "GET", path: "/api/matters", access: "matters.read", handler: async (ctx: Ctx) => ({ body: { matters: await listMattersForAsync(ctx.app.store, ctx.user) } }) });
+  // Cross-matter portfolio operations board (A7): a read model over the
+  // matters this user may see — states, counts and ages only, no scores.
+  r.add({ method: "GET", path: "/api/portfolio", access: "matters.read", handler: async (ctx: Ctx) => ({ body: await getPortfolioBoardAsync(ctx.app, ctx.user) }) });
   r.add({
     method: "POST",
     path: "/api/matters",
@@ -711,6 +716,17 @@ export function buildRouter(): Router {
     handler: async (ctx: Ctx) => {
       await requireMatter(ctx, String(ctx.params["matterId"]));
       return { body: await matterDetail(ctx.app, String(ctx.params["matterId"])) };
+    },
+  });
+  // Per-matter proof-readiness checklist (A10): what is satisfied, what
+  // blocks release, who must act — a read model; the gate still decides.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/readiness",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      return { body: await getMatterReadinessAsync(ctx.app, String(ctx.params["matterId"])) };
     },
   });
   r.add({

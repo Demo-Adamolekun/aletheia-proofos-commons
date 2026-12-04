@@ -4,7 +4,8 @@ import { actionLabel, categoryLabel, originLabel, recipientLabel, reason as reas
 import { Empty, Field, Hash, LoadError, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
-import type { ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterView, Meta, PackagePreview, Receipt, Recommendation, ReplayRecord, User } from "../types";
+import type { ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, Receipt, Recommendation, ReplayRecord, User } from "../types";
+import { ReadinessChecklist } from "./Readiness";
 
 const ACTION_DEFAULT_RECIPIENT: Record<string, string> = { send_client_notice: "client", release_records_to_third_party: "third_party", submit_agency_filing: "agency" };
 
@@ -644,6 +645,14 @@ function AclTab({ user, matter }: { user: User; matter: MatterView }): React.JSX
   );
 }
 
+function ReadinessTab({ matterId }: { matterId: string }): React.JSX.Element {
+  const { t } = useLang();
+  const r = useLoad(() => get<MatterReadiness>(`/api/matters/${matterId}/readiness`), [matterId]);
+  if (r.error) return <LoadError error={r.error} onRetry={r.reload} />;
+  if (!r.data) return <p className="muted">{t("common.loading")}</p>;
+  return <ReadinessChecklist readiness={r.data} matterId={matterId} />;
+}
+
 export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | null; matterId: string }): React.JSX.Element {
   const { t } = useLang();
   const { data, error, reload } = useLoad(() => get<MatterDetail>(`/api/matters/${matterId}`), [matterId]);
@@ -713,6 +722,7 @@ export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | 
         onChange={setTab}
         tabs={[
           { id: "work", label: t("matter.work"), count: data.actions.length },
+          { id: "readiness", label: t("matter.readiness") },
           { id: "consent", label: t("matter.consent"), count: data.consents.length },
           { id: "evidence", label: t("matter.evidence") },
           { id: "timeline", label: t("matter.timeline") },
@@ -721,6 +731,7 @@ export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | 
       />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "work" ? <WorkTab user={user} meta={meta} detail={data} reload={reload} /> : null}
+        {tab === "readiness" ? <ReadinessTab matterId={matterId} /> : null}
         {tab === "consent" ? <ConsentTab user={user} meta={meta} detail={data} reload={reload} /> : null}
         {tab === "evidence" ? <EvidenceTab user={user} matter={matter} reload={reload} /> : null}
         {tab === "timeline" ? <TimelineTab matter={matter} /> : null}

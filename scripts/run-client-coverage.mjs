@@ -1,4 +1,4 @@
-// Client-coverage runner: collect V8 JS coverage from the ten coverage
+// Client-coverage runner: collect V8 JS coverage from the eleven coverage
 // e2e scripts and convert it to the web/src branch summary with the >=80%
 // gate. This is the single command the CI client-coverage job runs.
 //
@@ -15,19 +15,22 @@
 //   process's environment, so set it before invoking this runner.
 // - Playwright Chromium installed (npx playwright install chromium).
 //
-// The ten scripts, in the order used for the 2026-11-28 local 87.0%
+// The first ten scripts are the set used for the 2026-11-28 local 87.0%
 // measurement (evidence/v22/coverage/gap10-summary.json):
 //   workflow, client-coverage, client-matter, client-admin, licensing
 //   slice, gap, gap2, gap3, gap4, gap5.
+// Package 2 added an eleventh, "portfolio" (v23-client-portfolio), which
+// drives the Portfolio board and the matter Readiness tab; without it the
+// new pages would sit outside the measured set.
 // Each writes its raw V8 ranges to coverage-client/<name>.json (explicit
 // ALETHEIA_E2E_JS_COVERAGE_OUT per script — the scripts' built-in defaults
 // are scattered across evidence/v20, evidence/v21 and evidence/v22, so
 // relying on them would silently mix stale outputs). The converter then
-// merges the ten and writes coverage-client/client-coverage-branch-summary.json.
+// merges the eleven and writes coverage-client/client-coverage-branch-summary.json.
 // Its exit code IS the gate: 0 iff web/src branch >= 80%.
 // coverage-client/ is gitignored scratch output, not evidence; CI uploads
 // it as an artifact. No test is added or altered here and no coverage is
-// excluded: the gate measures the same ten scripts reviewers already ran.
+// excluded: the gate measures the same scripts reviewers already ran.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
@@ -48,6 +51,7 @@ const SCRIPTS = [
   ["gap3", "tests/e2e/v22-client-gap3.e2e.mjs"],
   ["gap4", "tests/e2e/v22-client-gap4.e2e.mjs"],
   ["gap5", "tests/e2e/v22-client-gap5.e2e.mjs"],
+  ["portfolio", "tests/e2e/v23-client-portfolio.e2e.mjs"],
 ];
 
 if (!existsSync(join(root, "dist", "web", "assets", "app.js.map"))) {
@@ -84,7 +88,7 @@ for (const [name, script] of SCRIPTS) {
   outputs.push(out);
 }
 
-console.log("[coverage:client] converting ten V8 outputs (branch gate: web/src >= 80%)");
+console.log("[coverage:client] converting eleven V8 outputs (branch gate: web/src >= 80%)");
 try {
   execFileSync(
     process.execPath,
