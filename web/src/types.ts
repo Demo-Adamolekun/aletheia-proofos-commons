@@ -373,6 +373,80 @@ export interface SourceManifestStatement {
     signature: { keyId: string; signedAt: string };
   };
 }
+export type LineageStatus = "baseline" | "console" | "in-build" | "design-only" | "rejected";
+
+export interface LineageSupportingRfc {
+  rfc: string;
+  reason: string;
+}
+
+export interface LineageFamily {
+  id: string;
+  name: string;
+  annexName: string;
+  titleAsWritten: string;
+  primitive: string;
+  annexPrimitive: string;
+  coreObjects: string[];
+  annexCoreObjects: string[];
+  purpose: string;
+  primaryRfc: string | null;
+  primaryNote: string;
+  supporting: LineageSupportingRfc[];
+  carriedBy: LineageSupportingRfc[];
+  notCarried: string[];
+  familyLinks: string[];
+  familyLinkNotes: string;
+  disclosure: string;
+  status: LineageStatus;
+  statusNote: string;
+}
+
+export interface LineageRfcFamily {
+  family: string;
+  role: "primary" | "supporting" | "carried";
+}
+
+export interface LineageRfc {
+  id: string;
+  title: string;
+  file: string;
+  links: string[];
+  mentions: number;
+  status: LineageStatus;
+  evidence?: string;
+  reason?: string;
+  vehicle?: string;
+  families: LineageRfcFamily[];
+}
+
+export interface LineageHub {
+  id: string;
+  title: string;
+  mentions: number;
+}
+
+export interface LineageExclusion {
+  name: string;
+  reason: string;
+  source: string;
+}
+
+export interface DesignLineage {
+  generatedBy: string;
+  source: string;
+  authorization: string;
+  completeness: string;
+  families: LineageFamily[];
+  rfcs: LineageRfc[];
+  hubs: LineageHub[];
+  exclusions: LineageExclusion[];
+}
+
+export interface DesignLineageResponse {
+  lineage: DesignLineage;
+}
+
 export interface LearningSignal {
   signalType: string;
   severity: "watch" | "material";
