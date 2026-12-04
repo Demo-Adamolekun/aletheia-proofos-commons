@@ -27,7 +27,11 @@ npm run build               # strict type-check + React bundle + offline verifie
 ```
 
 PostgreSQL setup (roles first, then migrations — the app never migrates
-as the app role):
+as the app role). The `psql` commands below read `$ALETHEIA_POSTGRES_SUPER_URL`
+from your shell; that variable is not in `.env.example`, and copying `.env`
+does not export anything to your shell, so set it first — for example
+`export ALETHEIA_POSTGRES_SUPER_URL=postgres://postgres@127.0.0.1:5432/aletheia`,
+using your own superuser connection string:
 
 ```sh
 # 1. Create the three roles as a superuser (passwords from your secret store):
@@ -43,8 +47,8 @@ psql "$ALETHEIA_POSTGRES_SUPER_URL" -v ON_ERROR_STOP=1 \
 #    matter-event keystore when NODE_ENV=production). See docs/DEPLOYMENT.md §4.
 # 4. Initialise and start:
 npm run build && node --disable-warning=ExperimentalWarning dist/src/server/cli.js init --admin-email you@your-org.example
-npm run dev                 # build + serve on http://127.0.0.1:8080
-npm run db:seed             # synthetic demo users + matters (labelled synthetic)
+npm run dev                 # build + serve on http://127.0.0.1:8080 — leave this running
+npm run db:seed             # in a second terminal: synthetic demo users + matters (labelled synthetic)
 ```
 
 Container route — two variants, do not mix them up:
