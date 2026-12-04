@@ -11,6 +11,9 @@
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
+//   aletheia findings file|list|ack|confirm-severity|resolve|accept|export
+//                                 RFC-069 verifier finding register (operator-side;
+//                                 a JSON file, no database; NOT a gate input)
 //
 // Postgres is the system of record (v21 full cutover): every command that
 // touches the database requires a Postgres URL and fails closed without
@@ -22,7 +25,8 @@
 // ALETHEIA_DEMO_PASSWORD, or let the CLI generate one and print it once.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { acceptFinding, acknowledgeFinding, confirmSeverity, createRegister, exportRegister, fileFinding, parseRegister, resolveFinding, serializeRegister, type FindingRegister } from "../../core/findings.js";
 import { loadConfig, type AppConfig } from "./config.js";
 import { join } from "node:path";
 import { initializeDeploymentAsync, openAppAsync, packageRoot } from "./app.js";
@@ -466,8 +470,87 @@ async function main(argv: string[]): Promise<number> {
       for (const r of buildRouter().list()) console.log(`${r.method.padEnd(6)} ${r.path.padEnd(58)} ${r.access}`);
       return 0;
     }
+    case "findings": {
+      // RFC-069 — Verifier Finding Register. Operator-side only: a JSON
+      // file (--register <path>, else ALETHEIA_FINDINGS_FILE, else
+      // <dataDir>/findings-register.json); no database is touched. The
+      // register is not a gate input — no state of it affects any release.
+      const registerPath = arg(rest, "--register") ?? process.env["ALETHEIA_FINDINGS_FILE"] ?? join(config.dataDir, "findings-register.json");
+      const load = (): FindingRegister => (existsSync(registerPath) ? parseRegister(readFileSync(registerPath, "utf8")) : createRegister());
+      const save = (reg: FindingRegister): void => writeFileSync(registerPath, `${serializeRegister(reg)}\n`, "utf8");
+      const [sub, targetId] = rest;
+      const now = new Date().toISOString();
+      const need = (value: string | null, flag: string): string => {
+        if (!value) throw new Error(`usage: aletheia findings ${sub ?? ""} — ${flag} <value> is required`);
+        return value;
+      };
+      const subjects = rest.filter((a, i) => rest[i - 1] === "--subject");
+      switch (sub) {
+        case "file": {
+          const reg = load();
+          const finding = fileFinding(reg, {
+            findingId: `finding_${randomUUID().replaceAll("-", "")}`,
+            tenantId: arg(rest, "--tenant"),
+            raisedBy: { kind: need(arg(rest, "--kind"), "--kind") as "verifier_run" | "external_review" | "operator", ref: need(arg(rest, "--ref"), "--ref") },
+            subjectRefs: subjects.length > 0 ? subjects : [need(arg(rest, "--subject"), "--subject")],
+            observed: need(arg(rest, "--observed"), "--observed"),
+            expected: need(arg(rest, "--expected"), "--expected"),
+            severityProposed: need(arg(rest, "--severity"), "--severity"),
+            actor: need(arg(rest, "--actor"), "--actor"),
+            at: now,
+          });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "list": {
+          const status = arg(rest, "--status");
+          const subject = arg(rest, "--subject");
+          const exported = exportRegister(load()).filter(
+            (f) => (status === null || f.status === status) && (subject === null || f.subjectRefs.includes(subject)),
+          );
+          console.log(JSON.stringify(exported, null, 2));
+          return 0;
+        }
+        case "ack": {
+          const reg = load();
+          const finding = acknowledgeFinding(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "confirm-severity": {
+          const reg = load();
+          const finding = confirmSeverity(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now, severity: need(arg(rest, "--severity"), "--severity") });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "resolve": {
+          const reg = load();
+          const finding = resolveFinding(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now, fixRef: need(arg(rest, "--fix"), "--fix") });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "accept": {
+          const reg = load();
+          const finding = acceptFinding(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now, rationale: need(arg(rest, "--rationale"), "--rationale") });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "export": {
+          console.log(JSON.stringify(exportRegister(load()), null, 2));
+          return 0;
+        }
+        default:
+          console.error("usage: aletheia findings file|list|ack|confirm-severity|resolve|accept|export [--register <path>]");
+          return 2;
+      }
+    }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes");
+      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes|findings");
       return 2;
   }
 }

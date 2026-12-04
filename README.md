@@ -78,7 +78,7 @@ What exists today, stated plainly:
 
 ## What's open, what's not
 
-**Open, and staying open.** This repository is the open layer. The reference implementation and all 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
+**Open, and staying open.** This repository is the open layer. The reference implementation and all 63 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
 
 **Proprietary, by design.** Alongside the Commons, Santa Barbara Legal Clinic is developing a commercial product, **Aletheia ProofOS AgentCounselor**, on proprietary technology called ChessmanOS. That work is not part of this repository and is not open source; it continues privately, alongside the public RFC process.
 
@@ -164,6 +164,8 @@ Everything in this section runs in the software on the main branch today; none o
 **The AgentCounselor Console.** All of this sits behind a working web console, Santa Barbara Legal Clinic's AgentCounselor Console, where staff take in matters, work them, review, approve and check release readiness. The proof machinery is not an audit tool bolted on afterward; it is the path everyday work already takes.
 
 **Raw measurements, not scores.** In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.
+
+**A Verifier Finding Register: when the system is told it is wrong, it keeps the receipt.** Independent verifiers and outside reviewers produce findings — specific observations that someone must read, own, fix, or consciously accept. ProofOS keeps them in an operator-side register with a governed lifecycle: raised with what was observed and what was expected, acknowledged by a named person, then either resolved with a reference to the fix or the re-run that proves it gone, or accepted with a written rationale by a named senior actor; a divergence between the two independent verifiers can file its own finding automatically. The history is append-only and tamper-evident — an edited entry breaks the register’s own chain and it refuses to load. The register deliberately decides nothing: an open finding, at any severity, does not block a release, and a clean register does not enable one.
 
 ## What v22 can do
 
