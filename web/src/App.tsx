@@ -7,6 +7,7 @@ import { navigate } from "./nav";
 import { Field, Notice, errorText } from "./ui";
 import { LanguageSwitcher, useLang } from "./i18n";
 import { MattersPage } from "./pages/Matters";
+import { PortfolioPage } from "./pages/Portfolio";
 import { MatterPage } from "./pages/Matter";
 import { ActionPage } from "./pages/Action";
 import { VerificationLabPage, VerifyPage } from "./pages/Verify";
@@ -235,6 +236,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
   const can = (p: string): boolean => user.permissions.includes(p);
   const links: [string, string, boolean][] = [
     ["/matters", t("nav.matters"), true],
+    ["/portfolio", t("nav.portfolio"), can("matters.read")],
     ["/demo", t("nav.demo"), true],
     ["/policy", t("nav.policy"), true],
     ["/verify", t("nav.verify"), true],
@@ -402,6 +404,7 @@ export function App(): React.JSX.Element {
   let page;
   if (parts[0] === "matters" && parts[1] && parts[2] === "actions" && parts[3]) page = <ActionPage user={user} matterId={parts[1]} actionId={parts[3]} />;
   else if (parts[0] === "matters" && parts[1]) page = <MatterPage user={user} meta={meta} matterId={parts[1]} />;
+  else if (parts[0] === "portfolio") page = <PortfolioPage />;
   else if (parts[0] === "verify") page = <VerifyPage />;
   else if (parts[0] === "lab") page = <VerificationLabPage />;
   else if (parts[0] === "security") page = <SecurityPage user={user} meta={meta} />;
