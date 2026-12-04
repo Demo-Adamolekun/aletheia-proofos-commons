@@ -13,7 +13,7 @@ assignees: []
 ## Background
 
 <!-- What is already known? Cite the relevant document
-(`docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/V21_BASELINE_AUDIT.md`,
+(`docs/ROADMAP.md`, `docs/GAP_ANALYSIS.md`, `docs/archive/V21_BASELINE_AUDIT.md`,
 `V21_TO_V22_ENGINEERING_AUDIT.md`) or the evidence file. -->
 
 ## Why it matters

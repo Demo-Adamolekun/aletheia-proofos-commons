@@ -6,6 +6,14 @@ A small organisation approves a consequential action — releasing a document, g
 
 It is built by [Santa Barbara Legal Clinic](https://santa-barbara-legal-clinic.replit.app/) and released under the [Mozilla Public License 2.0](LICENSE). The current version is **v22.0.1**.
 
+## In plain language
+
+**Who this is for.** Regulated institutions of every kind — legal aid and public interest organisations, law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, and nonprofits — whose consequential decisions may later have to be proven: who approved this, on what evidence, under which policy.
+
+**The live demo.** The AgentCounselor Console, the working web console built on this code, runs live at <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026` and work the fictional matters end to end: advice, human approval, the release gate, export, and independent verification. The public demo always runs the deterministic template advisor, not an AI model.
+
+**Its limits.** This is a development-stage build, not a finished product, and it is not production-ready. The demo runs on synthetic data only — every person, organisation and document in it is invented — and no real client data should ever be put into it. It is a reference implementation for study and pilot evaluation; it is not legal advice.
+
 ## In 30 seconds
 
 Aletheia ProofOS Commons is an open-source reference implementation for provable decisions. A regulated institution approves a consequential action — releasing a document, granting a benefit, deciding an eligibility case — and the software produces a signed evidence package that carries its own proof — anyone can check it later, offline, from the evidence itself. An advisor — a deterministic template, or the Aletheia AI advisor — may recommend; only the deterministic release gate, acting on human approvals, can authorize. It is built for regulated institutions of every kind: law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and nonprofits.
@@ -32,6 +40,10 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 ```
 
 **What is and is not proven.** Proven: the checks in the Validation results section below, each tied to a recorded run. Not proven: this is a development-stage build, exercised on synthetic data only; it is not production-ready, and the independent penetration test, screen-reader accessibility audit, and cryptography review are still pending.
+
+## How this was built
+
+Aletheia ProofOS Commons is built by Santa Barbara Legal Clinic, under the direction of its founder, Ademola (Demo) Adamolekun. He set the specifications — the 62 design documents (the RFCs) and the acceptance tests that define what correct behaviour is — reviewed the work as it landed, and made the merge decisions. Much of the implementation code was written with AI coding assistance, working to those specifications and tests; where the code and the specifications disagreed, the specifications and tests governed. The public demo is the Clinic's own pilot instance — the Clinic is the first user of its own software — and the demo video shows the Clinic's AgentCounselor Console.
 
 ## Santa Barbara Legal Clinic — official website
 
@@ -310,10 +322,10 @@ PostgreSQL tests need `ALETHEIA_TEST_POSTGRES_URL` set to a disposable database 
 ## Research and contribution pathways
 
 - **Reviewers:** [`docs/REVIEWER_FAST_PATH.md`](docs/REVIEWER_FAST_PATH.md) — verify the claims yourself in about an hour.
-- **Researchers:** [`docs/ROADMAP.md`](docs/ROADMAP.md) (12-month research plan, every item labelled Guaranteed or Aspirational — nothing here promises production-readiness by a date), [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md), and the baseline audit [`docs/V21_BASELINE_AUDIT.md`](docs/V21_BASELINE_AUDIT.md).
+- **Researchers:** [`docs/ROADMAP.md`](docs/ROADMAP.md) (12-month research plan, every item labelled Guaranteed or Aspirational — nothing here promises production-readiness by a date), [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md), and the baseline audit [`docs/archive/V21_BASELINE_AUDIT.md`](docs/archive/V21_BASELINE_AUDIT.md).
 - **Security reviewers:** [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md), [`docs/SECURITY_REVIEW_PACK.md`](docs/SECURITY_REVIEW_PACK.md), and the human-gate packs in [`docs/human-gates/`](docs/human-gates/).
-- **Version history:** [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md) — the lineage from V1 to v22, with the verified numbers and the limits each version's own report stated.
-- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 63 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html). The RFCs are derived from ChessmanOS, Santa Barbara Legal Clinic's proprietary internal system, which is not open source and is not included in this repository; what this repository contains is Aletheia ProofOS Commons (MPL-2.0) and the design documents derived from ChessmanOS concepts.
+- **Version history:** [`docs/archive/VERSION_HISTORY.md`](docs/archive/VERSION_HISTORY.md) — the lineage from V1 to v22, with the verified numbers and the limits each version's own report stated.
+- **Specifications (RFCs):** [`docs/rfcs/`](docs/rfcs/) — 62 proposed extensions to the Proof Spine, every one at maturity **M1 — Specified, not implemented in v22** (the maturity system is [RFC-031](docs/rfcs/031-abstraction-maturity-levels.md)). The registry generated from the documents is at [`docs/rfcs/registry.json`](docs/rfcs/registry.json), served by the application at `GET /api/rfcs`, shown in the app's Specifications view, and published as a [site page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html). The RFCs are derived from ChessmanOS, Santa Barbara Legal Clinic's proprietary internal system, which is not open source and is not included in this repository; what this repository contains is Aletheia ProofOS Commons (MPL-2.0) and the design documents derived from ChessmanOS concepts.
 
 Out of scope by design: zero-knowledge proofs, blockchain anchoring, formal verification of critical flows, and "trustless" operation. Propose them as research, not as shipped claims.
 
