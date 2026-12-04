@@ -50,13 +50,15 @@ describe("rfc count single-sourcing", () => {
     const docs = readdirSync(join(root, "docs", "rfcs")).filter((f) => /^\d{3}-[a-z0-9][a-z0-9-]*\.md$/.test(f));
     assert.equal(RFC_REGISTRY.rfcs.length, docs.length);
     // The published sequence is RFC-001–RFC-062 plus RFC-063, RFC-067,
-    // RFC-069 and RFC-071: RFC-064–066, RFC-068, RFC-070 and RFC-072 have
-    // no documents in this tree (recorded in tests/unit/rfc-registry.test.ts),
-    // so the count of what exists — not the highest number — is the figure.
+    // RFC-069, RFC-071 and RFC-075: RFC-064–066, RFC-068, RFC-070 and
+    // RFC-072 have no documents in this tree (recorded in
+    // tests/unit/rfc-registry.test.ts), so the count of what exists — not
+    // the highest number — is the figure.
     // (Pin extended 65 → 66 for RFC-063's arrival via PR #152, disclosed in
     // PR #146's union — the same registry-growth pin class as PR #138/#154;
-    // main applied the same alignment in PR #157.)
-    assert.equal(docs.length, 66);
+    // main applied the same alignment in PR #157. Extended 66 → 67 for
+    // RFC-075's arrival via this PR, same pin class.)
+    assert.equal(docs.length, 67);
   });
 
   test("README and the landing page carry the derived count, never a bare stale figure", () => {
