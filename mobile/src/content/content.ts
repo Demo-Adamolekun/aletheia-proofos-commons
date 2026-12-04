@@ -4,7 +4,10 @@
 // known-limitations, about), public-facing language only. English only
 // in this build, by design: Spanish arrives from the shared i18n
 // extraction (mobile/src/i18n/*.json) — it is never a parallel
-// hand translation, and no screen in this shell claims ES parity yet.
+// hand translation. The document content in this file is English-only;
+// since M4 the Verify tab's verification flow renders from the shared
+// locale files in English and Spanish, and no other screen claims ES
+// parity yet.
 // Suggested shared-i18n keys from the drafts are kept in comments.
 //
 // One draft item was overtaken by events and is corrected here, not
@@ -14,6 +17,11 @@
 // below states the merged rule.
 
 export const APP_NAME = "AgentCounselor";
+/** The app version (mobile/package.json "version"). Release
+ *  versioning aligns with the product version at M6; until then this
+ *  constant mirrors the package file and is what verification
+ *  reports print. */
+export const APP_VERSION = "0.1.0";
 export const APP_POWERED_BY = "Powered by Aletheia ProofOS Commons";
 export const APP_TAGLINE =
   "Independent verification. Human authorization. Institutional accountability.";
@@ -91,7 +99,7 @@ export const HOW_VERIFICATION_WORKS: Section[] = [
     body: [
       "Ordinary mode reports some trust gaps as warnings: an unbound or missing revocation list, an unpinned or self-asserted timestamp authority, a missing transparency-log entry or system chain, trust taken from the package itself. A package with warnings can still be reported valid — the warnings are part of the result and are never hidden.",
       "Strict (fail-closed) mode reports every warning as a failure instead — the package is invalid and the warned claim is unverified. The verification itself is unchanged: no step is added, removed, or loosened; only the severity of warnings changes. The one exception is the synthetic-data notice, which stays a warning in both modes because it classifies the package's contents rather than reporting a verification gap.",
-      "Strict mode is the documented default in this app, changeable in Settings, and its state is printed on every verification report. The non-strict mode is labelled “educational — some checks reported as warnings”.",
+      "Strict mode is the documented default in this app, changeable on the Verify tab, and its state is printed on every verification report. The non-strict mode is labelled “educational — some checks reported as warnings”.",
     ],
   },
   {
@@ -169,8 +177,11 @@ export const ABOUT: Section[] = [
 ];
 
 /** Bundled sample packages (mobile/conformance/corpus/) for the Verify
- *  tab's sample list. Import and verification land in M4; this list is
- *  the shell's record of what will be bundled. */
+ *  tab's sample list. Since M4 the Verify tab runs the first four —
+ *  the flagship and the explorer set — through the shared verification
+ *  core on-device; importing packages of your own is a later Phase
+ *  One step. The specification samples remain conformance-corpus
+ *  items, exercised by the harness rather than the Verify tab. */
 export const SAMPLE_PACKAGES: { name: string; note: string }[] = [
   { name: "Flagship sample package", note: "Synthetic. CMS timestamp under a DEMONSTRATION test TSA root." },
   { name: "Explorer sample — valid", note: "Synthetic matter M-2026-096889." },
