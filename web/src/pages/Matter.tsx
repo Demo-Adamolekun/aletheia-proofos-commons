@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { download, get, patch, post } from "../api";
 import { actionLabel, categoryLabel, originLabel, recipientLabel, reason as reasonText, when } from "../messages";
 import { Empty, Field, Hash, LoadError, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
-import type { ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, Receipt, Recommendation, ReplayRecord, User } from "../types";
+import type { ActionProposal, ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, ReplayRecord, User } from "../types";
 import { ReadinessChecklist } from "./Readiness";
 
 const ACTION_DEFAULT_RECIPIENT: Record<string, string> = { send_client_notice: "client", release_records_to_third_party: "third_party", submit_agency_filing: "agency" };
@@ -86,9 +86,220 @@ function NewActionForm({ matter, meta, initial, onCreated, onCancel }: { matter:
   );
 }
 
+function ProposalsSection({ user, matter, proposals, reload }: { user: User; matter: MatterView; proposals: ActionProposal[]; reload: () => void }): React.JSX.Element {
+  const { t } = useLang();
+  const can = (p: string): boolean => user.permissions.includes(p);
+  const open = matter.status === "open";
+  const [items, setItems] = useState<ActionProposal[]>(proposals);
+  useEffect(() => {
+    setItems(proposals);
+  }, [proposals]);
+  const refresh = async (): Promise<void> => {
+    try {
+      const res = await get<{ proposals: ActionProposal[] }>(`/api/matters/${matter.id}/proposals`);
+      setItems(res.proposals);
+    } catch {
+      // Keep the matter-detail copy already on screen.
+    }
+  };
+  useEffect(() => {
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matter.id]);
+  const [creating, setCreating] = useState(false);
+  const [form, setForm] = useState({ proposedAction: "", purpose: "", consentBasis: "", expectedBenefit: "", evidenceBasis: "", requiredArtifacts: "", requiredApprovals: "", blockedUntil: "", risksReduced: "", risksIntroduced: "" });
+  const create = useAction();
+  const lines = (s: string): string[] => s.split("\n").map((x) => x.trim()).filter((x) => x.length > 0);
+  const submit = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    const res = await create.run(
+      () =>
+        post(`/api/matters/${matter.id}/proposals`, {
+          proposedAction: form.proposedAction,
+          purpose: form.purpose,
+          consentBasis: form.consentBasis,
+          expectedBenefit: form.expectedBenefit,
+          evidenceBasis: lines(form.evidenceBasis),
+          requiredArtifacts: lines(form.requiredArtifacts),
+          requiredApprovals: lines(form.requiredApprovals),
+          blockedUntil: lines(form.blockedUntil),
+          risksReduced: lines(form.risksReduced),
+          risksIntroduced: lines(form.risksIntroduced),
+        }),
+      t("proposals.recorded"),
+    );
+    if (res) {
+      setCreating(false);
+      await refresh();
+      reload();
+    }
+  };
+  const set =
+    (k: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void =>
+      setForm({ ...form, [k]: e.target.value });
+  return (
+    <section>
+      <div className="section-head">
+        <h2>{t("proposals.heading")}</h2>
+        {can("proposals.create") && open ? (
+          <button type="button" onClick={() => setCreating(!creating)}>
+            {t("proposals.new")}
+          </button>
+        ) : null}
+      </div>
+      <p className="muted small">{t("proposals.note")}</p>
+      <Notice notice={create.notice} />
+      {creating ? (
+        <form onSubmit={submit}>
+          <Field label={t("proposals.action")} id="p-action">
+            <input value={form.proposedAction} onChange={set("proposedAction")} required />
+          </Field>
+          <Field label={t("proposals.purpose")} id="p-purpose">
+            <textarea value={form.purpose} onChange={set("purpose")} required />
+          </Field>
+          <Field label={t("proposals.consentBasis")} id="p-consent">
+            <input value={form.consentBasis} onChange={set("consentBasis")} required />
+          </Field>
+          <Field label={t("proposals.expectedBenefit")} id="p-benefit">
+            <input value={form.expectedBenefit} onChange={set("expectedBenefit")} required />
+          </Field>
+          <Field label={t("proposals.evidenceBasis")} id="p-evidence">
+            <textarea value={form.evidenceBasis} onChange={set("evidenceBasis")} />
+          </Field>
+          <Field label={t("proposals.requiredArtifacts")} id="p-artifacts">
+            <textarea value={form.requiredArtifacts} onChange={set("requiredArtifacts")} />
+          </Field>
+          <Field label={t("proposals.requiredApprovals")} id="p-approvals">
+            <textarea value={form.requiredApprovals} onChange={set("requiredApprovals")} />
+          </Field>
+          <Field label={t("proposals.blockedUntil")} id="p-blocked">
+            <textarea value={form.blockedUntil} onChange={set("blockedUntil")} />
+          </Field>
+          <Field label={t("proposals.risksReduced")} id="p-risks-reduced">
+            <textarea value={form.risksReduced} onChange={set("risksReduced")} />
+          </Field>
+          <Field label={t("proposals.risksIntroduced")} id="p-risks-introduced">
+            <textarea value={form.risksIntroduced} onChange={set("risksIntroduced")} />
+          </Field>
+          <button type="submit" disabled={create.busy}>
+            {t("proposals.save")}
+          </button>
+        </form>
+      ) : null}
+      {items.length === 0 ? <Empty>{t("proposals.none")}</Empty> : null}
+      {items.map((p) => (
+        <ProposalCard
+          key={p.proposalId}
+          user={user}
+          proposal={p}
+          reload={() => {
+            void refresh();
+            reload();
+          }}
+        />
+      ))}
+    </section>
+  );
+}
+
+function ProposalCard({ user, proposal, reload }: { user: User; proposal: ActionProposal; reload: () => void }): React.JSX.Element {
+  const { t } = useLang();
+  const can = (p: string): boolean => user.permissions.includes(p);
+  const [reason, setReason] = useState("");
+  const [override, setOverride] = useState(false);
+  const [record, setRecord] = useState<ProposalDecision[] | null>(null);
+  const [recordOpen, setRecordOpen] = useState(false);
+  const decide = useAction();
+  const toggleRecord = async (): Promise<void> => {
+    if (!recordOpen && record === null) {
+      try {
+        const res = await get<{ proposal: ActionProposal; decisions: ProposalDecision[] }>(`/api/proposals/${proposal.proposalId}`);
+        setRecord(res.decisions);
+      } catch {
+        setRecord([]);
+      }
+    }
+    setRecordOpen(!recordOpen);
+  };
+  const statusText = t(`proposals.status.${proposal.status}`);
+  const run = (decision: "accepted" | "rejected" | "superseded") => async (): Promise<void> => {
+    const res = await decide.run(
+      () => post(`/api/proposals/${proposal.proposalId}/decide`, { decision, reason, overrideUnsupported: override }),
+      t("proposals.decisionRecorded"),
+    );
+    if (res) reload();
+  };
+  return (
+    <article className="suggestion">
+      <header>
+        <strong>{proposal.proposedAction}</strong>
+        <span className={proposal.supportLabel === "unsupported" ? "source source-ai" : "source"}>{proposal.supportLabel === "unsupported" ? t("proposals.unsupported") : t("proposals.supported")}</span>
+      </header>
+      <p>{proposal.purpose}</p>
+      {proposal.blockedUntil.length ? (
+        <ul className="risks">
+          {proposal.blockedUntil.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      ) : null}
+      <footer>
+        <span className="muted small">
+          {statusText} · {when(proposal.createdAt)}
+        </span>
+        {proposal.status !== "proposed" ? (
+          <button type="button" onClick={toggleRecord}>
+            {t("proposals.decisionRecord")}
+          </button>
+        ) : null}
+      </footer>
+      {recordOpen ? (
+        <div>
+          {record === null || record.length === 0 ? (
+            <p className="muted small">{t("proposals.noDecisions")}</p>
+          ) : (
+            record.map((d) => (
+              <div key={d.decisionId}>
+                <p className="muted small">{t("proposals.decidedBy", { name: d.decidedBy, when: when(d.decidedAt) })}</p>
+                <p>{d.reason}</p>
+                {d.overridesUnsupported ? <p className="muted small">{t("proposals.overrideRecorded")}</p> : null}
+              </div>
+            ))
+          )}
+        </div>
+      ) : null}
+      {proposal.status === "proposed" && can("proposals.decide") ? (
+        <div>
+          <Field label={t("proposals.reason")} id="p-reason">
+            <input value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          {proposal.supportLabel === "unsupported" ? (
+            <label>
+              <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} /> {t("proposals.override")}
+            </label>
+          ) : null}
+          <div className="button-row">
+            <button type="button" disabled={decide.busy || reason.trim().length === 0} onClick={run("accepted")}>
+              {t("proposals.decision.accepted")}
+            </button>
+            <button type="button" disabled={decide.busy || reason.trim().length === 0} onClick={run("rejected")}>
+              {t("proposals.decision.rejected")}
+            </button>
+            <button type="button" disabled={decide.busy || reason.trim().length === 0} onClick={run("superseded")}>
+              {t("proposals.decision.superseded")}
+            </button>
+          </div>
+          <Notice notice={decide.notice} />
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
 function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null; detail: MatterDetail; reload: () => void }): React.JSX.Element {
   const { t } = useLang();
-  const { matter, recommendations, actions } = detail;
+  const { matter, recommendations, actions, proposals } = detail;
   const [drafting, setDrafting] = useState<Recommendation | "blank" | null>(null);
   const gen = useAction();
   const can = (p: string): boolean => user.permissions.includes(p);
@@ -178,6 +389,8 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
           </article>
         ))}
       </section>
+
+      <ProposalsSection user={user} matter={matter} proposals={proposals} reload={reload} />
     </div>
   );
 }

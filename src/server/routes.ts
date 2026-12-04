@@ -27,6 +27,17 @@ import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAc
 import { getMatterReadinessAsync } from "./domain/readiness.js";
 import { getPortfolioBoardAsync } from "./domain/portfolio.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import {
+  ActionProposalError,
+  createActionProposal,
+  decideActionProposal,
+  getActionProposal,
+  listActionProposals,
+  listProposalDecisions,
+  PROPOSAL_DECISIONS,
+  type ProposalDecisionKind,
+} from "./domain/action-proposals.js";
+import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
 import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
@@ -145,7 +156,8 @@ const idemKey = (ctx: RequestContext): string => {
 const EVALUATION_ORDER = "evaluated_at, CASE phase WHEN 'execute' THEN 0 WHEN 'dispatch' THEN 1 ELSE 2 END, id";
 
 async function matterDetail(app: AppContext, matterId: string) {
-  const matter = matterView(await getMatterRowAsync(app.store, matterId));
+  const matterRow = await getMatterRowAsync(app.store, matterId);
+  const matter = matterView(matterRow);
   // Decision latency (raw hours, intake → finalized draft) once the matter
   // is finalized; the finalized endpoint is the signed ledger record's own
   // creation time. Null while the matter is open — the measure is recorded,
@@ -156,6 +168,7 @@ async function matterDetail(app: AppContext, matterId: string) {
     decisionLatencyHours: ledgerRow ? decisionLatencyHours(matter.createdAt, ledgerRow.created_at) : null,
     actions: await listActionsAsync(app.store, matterId),
     recommendations: await listRecommendationsAsync(app, matterId),
+    proposals: await listActionProposals(app.store, matterRow.tenant_id ?? "default", matterId),
     consents: await listConsentsAsync(app, matterId),
     contradictions: await listContradictionsAsync(app.store, matterId),
     manualPathSelections: await listManualPathSelectionsAsync(app.store, matterId),
@@ -1243,6 +1256,136 @@ export function buildRouter(): Router {
       if (!snapshot) throw notFound("Retrieval snapshot was not found.");
       await requireMatter(ctx, snapshot.matterId);
       return { body: { snapshot } };
+    },
+  });
+
+  // ------------------------------------------- action proposals (RFC-077, advisory only)
+  // Minimum Sufficient Action Proposals: the advisor proposes the
+  // smallest next action within authority, evidence, and consent; a
+  // human's decision is an append-only record. A proposal never
+  // authorizes anything and is never read by the release gate.
+  const proposalError = (error: unknown): never => {
+    if (error instanceof ActionProposalError) {
+      if (error.code === "PROPOSAL_NOT_FOUND") throw notFound("Action proposal");
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  const matterTenant = async (ctx: Ctx, matterId: string): Promise<string> => {
+    const row = await getMatterRowAsync(ctx.app.store, matterId);
+    return row.tenant_id ?? "default";
+  };
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/proposals",
+    access: "proposals.create",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const body = parse(
+        v.object(
+          {
+            proposedAction: v.string({ min: 1, max: 5000 }),
+            purpose: v.string({ min: 1, max: 5000 }),
+            requiredArtifacts: v.array(v.string({ min: 1, max: 500 }), { max: 50 }),
+            requiredApprovals: v.array(v.string({ min: 1, max: 500 }), { max: 50 }),
+            consentBasis: v.string({ min: 1, max: 5000 }),
+            evidenceBasis: v.array(v.string({ min: 1, max: 500 }), { max: 50 }),
+            blockedUntil: v.array(v.string({ min: 1, max: 500 }), { max: 50 }),
+            expectedBenefit: v.string({ min: 1, max: 5000 }),
+            risksReduced: v.array(v.string({ min: 1, max: 500 }), { max: 50 }),
+            risksIntroduced: v.array(v.string({ min: 1, max: 500 }), { max: 50 }),
+            actionType: v.nullable(v.string({ min: 1, max: 200 })),
+          },
+          ["actionType", "requiredArtifacts", "requiredApprovals", "evidenceBasis", "blockedUntil", "risksReduced", "risksIntroduced"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await matterTenant(ctx, matterId);
+        const proposal = await createActionProposal(ctx.app.store, {
+          tenantId,
+          matterId,
+          proposedAction: body.proposedAction,
+          purpose: body.purpose,
+          requiredArtifacts: body.requiredArtifacts ?? [],
+          requiredApprovals: body.requiredApprovals ?? [],
+          consentBasis: body.consentBasis,
+          evidenceBasis: body.evidenceBasis ?? [],
+          blockedUntil: body.blockedUntil ?? [],
+          expectedBenefit: body.expectedBenefit,
+          risksReduced: body.risksReduced ?? [],
+          risksIntroduced: body.risksIntroduced ?? [],
+          actionType: (body.actionType ?? null) as ActionType | null,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { proposal } };
+      } catch (error) {
+        return proposalError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/proposals",
+    access: "proposals.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const tenantId = await matterTenant(ctx, matterId);
+      return { body: { proposals: await listActionProposals(ctx.app.store, tenantId, matterId) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/proposals/:proposalId",
+    access: "proposals.read",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string; matter_id: string }>("SELECT tenant_id, matter_id FROM action_proposals WHERE id = ?", proposalId);
+      if (!row) throw notFound("Action proposal");
+      await requireMatter(ctx, row.matter_id);
+      const proposal = await getActionProposal(ctx.app.store, row.tenant_id, proposalId);
+      if (!proposal) throw notFound("Action proposal");
+      const decisions = await listProposalDecisions(ctx.app.store, row.tenant_id, proposalId);
+      return { body: { proposal, decisions } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/proposals/:proposalId/decide",
+    access: "proposals.decide",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string; matter_id: string }>("SELECT tenant_id, matter_id FROM action_proposals WHERE id = ?", proposalId);
+      if (!row) throw notFound("Action proposal");
+      await requireMatter(ctx, row.matter_id);
+      const body = parse(
+        v.object(
+          {
+            decision: v.oneOf(PROPOSAL_DECISIONS),
+            reason: v.string({ min: 1, max: 5000 }),
+            overrideUnsupported: v.bool(),
+          },
+          ["overrideUnsupported"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const { proposal, decision } = await decideActionProposal(ctx.app.store, {
+          tenantId: row.tenant_id,
+          proposalId,
+          decision: body.decision as ProposalDecisionKind,
+          reason: body.reason,
+          overrideUnsupported: body.overrideUnsupported ?? false,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { body: { proposal, decision } };
+      } catch (error) {
+        return proposalError(error);
+      }
     },
   });
 
