@@ -18,6 +18,7 @@ export function SpecsPage(): React.JSX.Element {
     <section>
       <h1>{t("specs.title")}</h1>
       <p className="lede">{t("specs.intro")}</p>
+      <p>{t("specs.countLine", { count: String(registry.rfcs.length) })}</p>
       <p className="notice notice-info">{registry.governingNote}</p>
       <table className="table" tabIndex={0}>
         <thead>

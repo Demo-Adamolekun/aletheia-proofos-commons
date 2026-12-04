@@ -18,6 +18,7 @@
     "check:differential": "node scripts/differential-check.mjs",
     "check:whole-package": "node scripts/whole-package-differential.mjs",
     "check:version": "node scripts/generate-version.mjs --check",
+    "check:rfc-count": "node scripts/generate-rfc-count.mjs --check",
     "check:model": "node scripts/model-check-gate.mjs",
     "ci:install": "npm ci --no-audit --no-fund",
     "cli": "node --disable-warning=ExperimentalWarning dist/src/server/cli.js",
