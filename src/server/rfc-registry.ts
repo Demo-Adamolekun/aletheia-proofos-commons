@@ -831,6 +831,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-015, RFC-026; baseline signed VerificationManifest",
       "file": "docs/rfcs/063-source-manifest-code-bound-evidence.md"
+    },
+    {
+      "id": "RFC-069",
+      "title": "Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts",
+      "description": "This proposes a Verifier Finding Register: findings from verifier runs and external reviews kept as tracked, append-only records with a governed lifecycle — raised, acknowledged, resolved, or accepted with rationale — each transition by a named actor, so a failed or divergent verification leaves a managed trail instead of a one-shot verdict that evaporates.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — build under the 2026-12-02 build program",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-003, RFC-026, RFC-039",
+      "file": "docs/rfcs/069-verifier-finding-lifecycle.md"
     }
   ],
   "concepts": [

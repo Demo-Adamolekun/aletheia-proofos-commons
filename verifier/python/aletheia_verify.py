@@ -86,6 +86,7 @@ def load_keyset_statement(stmt, pinned_root_fingerprint=None):
         return keys, ["keyset statement malformed"]
     raw_root = b64url_decode(stmt["rootPublicKey"]); fp = sha256_hex(raw_root)
     if fp != stmt.get("rootFingerprint"): problems.append("keyset rootFingerprint does not match rootPublicKey")
+    if not is_usable_public_key(raw_root): problems.append("keyset root key is not a usable Ed25519 public key")
     if pinned_root_fingerprint and pinned_root_fingerprint.lower() != fp.lower(): problems.append("keyset root fingerprint does not match --root-fingerprint pin")
     payload = {"schema": KEYSET_FORMAT, "format": KEYSET_FORMAT, "issuer": stmt.get("issuer"), "issuedAt": stmt.get("issuedAt"), "rootPublicKey": stmt.get("rootPublicKey"), "entries": stmt.get("entries")}
     sig = stmt["signature"]
@@ -97,8 +98,10 @@ def load_keyset_statement(stmt, pinned_root_fingerprint=None):
         try:
             raw = b64url_decode(e["publicKey"]); f = sha256_hex(raw)
             if f != e.get("fingerprint") or e.get("keyId") != "ed25519:" + f[:32]: raise ValueError("entry mismatch")
-            keys[e["keyId"]] = {"keyId": e["keyId"], "alg": "Ed25519", "publicKey": e["publicKey"], "fingerprint": e["fingerprint"], "status": e.get("status"), "validFrom": e.get("validFrom"), "validUntil": e.get("validUntil"), "purpose": e.get("purpose")}
-        except Exception: problems.append("keyset entry %s: fingerprint/keyId mismatch" % (e.get("keyId") if isinstance(e, dict) else e))
+        except Exception: problems.append("keyset entry %s: fingerprint/keyId mismatch" % (e.get("keyId") if isinstance(e, dict) else e)); continue
+        if not is_usable_public_key(raw):
+            problems.append("keyset entry %s: not a usable Ed25519 public key" % e.get("keyId")); continue
+        keys[e["keyId"]] = {"keyId": e["keyId"], "alg": "Ed25519", "publicKey": e["publicKey"], "fingerprint": e["fingerprint"], "status": e.get("status"), "validFrom": e.get("validFrom"), "validUntil": e.get("validUntil"), "purpose": e.get("purpose")}
     return keys, problems
 
 # ============================================================================================
@@ -251,6 +254,28 @@ def _decompress(s: bytes):
     if x is None:
         return None
     return (x, y, 1, x * y % _p)
+
+
+# A trusted key must be the canonical encoding of a curve point of large order. A small-order
+# key such as the identity point verifies forged signatures (with A = identity the verification
+# equation reduces to R = [s]B, which anyone can satisfy for any message), and some crypto
+# libraries accept non-canonical encodings (y >= p) that this verifier refuses, which would let
+# the two verifiers disagree. Both verifiers therefore refuse such keys when trust is loaded,
+# with the same byte-level rules (core/verify-core.js isUsablePublicKey).
+_SMALL_ORDER_PUBLIC_KEYS = frozenset(bytes.fromhex(h) for h in (
+    "0100000000000000000000000000000000000000000000000000000000000000",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000080",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+))
+
+
+def is_usable_public_key(public: bytes) -> bool:
+    return len(public) == 32 and public not in _SMALL_ORDER_PUBLIC_KEYS and _decompress(public) is not None
 
 
 def _compress(P) -> bytes:
@@ -1720,6 +1745,8 @@ def load_trusted_keys(keyset):
                 raise ValueError("fingerprint does not match public key")
             if k.get("keyId") != "ed25519:" + fp[:32]:
                 raise ValueError("key ID is not derived from the public key")
+            if not is_usable_public_key(raw):
+                raise ValueError("not a usable Ed25519 public key (small-order or non-canonical encoding)")
             keys[k["keyId"]] = k
         except Exception as e:  # noqa: BLE001
             problems.append("key %s: %s" % (k.get("keyId") if isinstance(k, dict) else k, e))
@@ -2410,6 +2437,16 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 fn, sn = tl.get("leafIndex"), sth["treeSize"] - 1
                 proof_ok = isinstance(fn, int) and 0 <= fn < sth["treeSize"]
                 cur = hashlib.sha256(b"\x00" + leaf).digest()
+                # The leafHash recorded in the package is the SHA-256 of
+                # the leaf bytes themselves (transparency-log.ts: "hex
+                # SHA-256 of the leaf bytes, not the Merkle leaf hash" —
+                # the Merkle leaf hash is `cur` above). It was previously
+                # recorded but never compared against anything, so a
+                # package could carry any value here. Recompute it from
+                # the manifest envelope hash and require equality.
+                if tl.get("leafHash") != hashlib.sha256(leaf).hexdigest():
+                    r.error("transparency", "transparency log leafHash does not match the leaf hash recomputed from the manifest")
+                    tl_errors += 1
                 for sibling_hex in tl.get("inclusionProof") or []:
                     if not proof_ok:
                         break
@@ -2568,7 +2605,8 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                                 else:
                                     parsed = cms_res["tstInfo"]
                                     recorded = tst
-                                    if (parsed["policy"] != recorded.get("policy")
+                                    if (str(parsed["version"]) != str(recorded.get("version"))
+                                            or parsed["policy"] != recorded.get("policy")
                                             or parsed["serialNumber"] != str(recorded.get("serialNumber"))
                                             or parsed["genTime"] != recorded.get("genTime")
                                             or parsed["nonce"] != (None if recorded.get("nonce") is None else str(recorded.get("nonce")))):

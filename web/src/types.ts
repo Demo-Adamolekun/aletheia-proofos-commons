@@ -21,6 +21,8 @@ export interface Advisor {
 export interface Meta {
   version: string;
   institution: string;
+  /** The release-signing backend this instance is actually using, and its active key. */
+  signing: { backend: string; activeKeyId: string };
   advisors: Advisor[];
   authMethods?: string[];
   oidcConfigured?: boolean;
@@ -368,6 +370,53 @@ export interface SourceManifestStatement {
     };
     signature: { keyId: string; signedAt: string };
   };
+}
+export interface LearningSignal {
+  signalType: string;
+  severity: "watch" | "material";
+  signalSummary: string;
+  sourceCounts: { matters: number; editorialOperations: number; editDeltas: number; lowConfidencePaths: number; blockedExports: number };
+  recommendedAction: string;
+  surfacedTo: string[];
+}
+
+export interface LearningReport {
+  schema: string;
+  reportId: string;
+  tenantId: string;
+  periodStart: string;
+  periodEnd: string;
+  cohortFloor: { minMatters: number; minContributors: number };
+  signals: LearningSignal[];
+  benchmarks: { bandDistributions: Record<string, Record<string, number>> };
+  suppressedCells: string[];
+  generatedAt: string;
+  internalOnly: boolean;
+  contentHash: string;
+}
+
+export interface LearningReportResponse {
+  report: LearningReport;
+}
+
+export interface LearningReportSummary {
+  reportId: string;
+  tenantId: string;
+  periodStart: string;
+  periodEnd: string;
+  reportHash: string;
+  signalCount: number;
+  suppressedCount: number;
+  createdAt: string;
+}
+
+export interface LearningReportsResponse {
+  reports: LearningReportSummary[];
+}
+
+export interface LearningGenerateResponse {
+  report: LearningReport;
+  created: boolean;
 }
 
 export interface AdminUser {
