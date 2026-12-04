@@ -1,7 +1,7 @@
 {
   "format": "aletheia.trusted-keys/v1",
   "issuer": "Test Legal Aid (synthetic)",
-  "generatedAt": "2026-12-03T12:18:00.236Z",
+  "generatedAt": "2026-12-04T09:30:53.962Z",
   "keys": [
     {
       "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
@@ -15,10 +15,10 @@
       "revocationReason": null
     },
     {
-      "keyId": "ed25519:d5a1f4d420b9cd257bd339c0b6b5f84c",
+      "keyId": "ed25519:21d2a136314cbe8158f0f69a93d4a8ae",
       "alg": "Ed25519",
-      "publicKey": "KRowWt0tq0_Vd6z9krGT4zRcPOOFzH3pV8o77gp7jmk",
-      "fingerprint": "d5a1f4d420b9cd257bd339c0b6b5f84ca09fc034a5c14a8a2eaac1ba4693ba13",
+      "publicKey": "tBzkGxJQnRPr1khDH0WvVlyTU43MH6M2NzumAzwLuqM",
+      "fingerprint": "21d2a136314cbe8158f0f69a93d4a8ae5c17fffdf82d4c4c62a151b2d88fd2bb",
       "status": "active",
       "validFrom": "2026-11-20T15:00:00.000Z",
       "validUntil": null,

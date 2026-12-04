@@ -53,6 +53,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "VALID per docs/spec/CONFORMANCE.md \u00a72-3 (v2 package, transparency treeSize 1)"
@@ -102,6 +103,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "VALID per CONFORMANCE.md \u00a72-3 (all v2 sections populated)"
@@ -152,6 +154,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "INVALID, exit 1 per CONFORMANCE.md \u00a72-3 (tampered action revision)"
@@ -202,6 +205,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "INVALID, exit 1 per CONFORMANCE.md \u00a72-3 (revoked signing key via revocation list)"
@@ -252,6 +256,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "INVALID, exit 1 per CONFORMANCE.md \u00a72-3 (revocation list bad signature = error, never silent downgrade)"
@@ -352,6 +357,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "VALID per docs/EXPLORER.md Case 1; precomputed outputs valid-*-output.json"
@@ -400,6 +406,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "INVALID (exit 1, 6 errors) per EXPLORER.md Case 2 \u2014 evaluation decision PERMIT\u2192DENY; precomputed outputs tampered-*-output.json"
@@ -448,6 +455,7 @@
         "warningClaims": [
           "revocation",
           "synthetic",
+          "source-manifest",
           "timestamp"
         ],
         "note": "INVALID (exit 1, 9 errors) per EXPLORER.md Case 3; precomputed outputs revoked-*-output.json. NOTE: there is no separate revoked-package.json file in the repo \u2014 the revoked case is defined by the revoked trusted-keys file."
@@ -458,8 +466,8 @@
       "kind": "precomputed verifier output (comparison reference)",
       "pathInCorpus": "explorer/valid-js-output.json",
       "pathInRepo": "site/explorer-records/valid-js-output.json",
-      "sha256": "c42c790df0baf31bf790946ee89c9513304a68e4b3115587a7760def679937f3",
-      "sizeBytes": 4460,
+      "sha256": "c544820e05101d4263489a5cd907a1b9a31b1f11ecd952128e61a84a9a25bed3",
+      "sizeBytes": 4720,
       "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
       "trustInputs": {
         "description": "n/a",
@@ -474,8 +482,8 @@
       "kind": "precomputed verifier output (comparison reference)",
       "pathInCorpus": "explorer/valid-python-output.json",
       "pathInRepo": "site/explorer-records/valid-python-output.json",
-      "sha256": "f8914854818cbe5a18f3a1f3e54f28da9b20e0bdc1c2d09e0820664ad92cf93c",
-      "sizeBytes": 4089,
+      "sha256": "1271e5b86033aafcb2455e34ab0ce38f8674676bc81c828c1506c26553d888a8",
+      "sizeBytes": 4352,
       "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
       "trustInputs": {
         "description": "n/a",
@@ -490,8 +498,8 @@
       "kind": "precomputed verifier output (comparison reference)",
       "pathInCorpus": "explorer/tampered-js-output.json",
       "pathInRepo": "site/explorer-records/tampered-js-output.json",
-      "sha256": "fdda8ca2a14d8b6a306584c09ba5a07227c79b3269c69b5cde6b086bdba771fa",
-      "sizeBytes": 4819,
+      "sha256": "e36ec8376880b110fecbe5003794ebfd8eae93081ef66d969e92b42140adc8a5",
+      "sizeBytes": 5079,
       "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
       "trustInputs": {
         "description": "n/a",
@@ -506,8 +514,8 @@
       "kind": "precomputed verifier output (comparison reference)",
       "pathInCorpus": "explorer/tampered-python-output.json",
       "pathInRepo": "site/explorer-records/tampered-python-output.json",
-      "sha256": "303f2625f8a0ada01d482313e991b08a70780059c0ba4ec49e48e7fe8ab776a8",
-      "sizeBytes": 4499,
+      "sha256": "d62860e4fbe75530c43c1ef5fd3b62a7d0762e6c41ccc48664383a8cdb2bae99",
+      "sizeBytes": 4762,
       "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
       "trustInputs": {
         "description": "n/a",
@@ -522,8 +530,8 @@
       "kind": "precomputed verifier output (comparison reference)",
       "pathInCorpus": "explorer/revoked-js-output.json",
       "pathInRepo": "site/explorer-records/revoked-js-output.json",
-      "sha256": "1e3ccb9c686c368650ced2000ce80627b838121f558c86fd80729cf36d03cba2",
-      "sizeBytes": 5027,
+      "sha256": "ad31d6a6b74a8aed9b768f741662abdf7deebc09b573bf82f7ad880e582feb7a",
+      "sizeBytes": 5287,
       "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
       "trustInputs": {
         "description": "n/a",
@@ -538,8 +546,8 @@
       "kind": "precomputed verifier output (comparison reference)",
       "pathInCorpus": "explorer/revoked-python-output.json",
       "pathInRepo": "site/explorer-records/revoked-python-output.json",
-      "sha256": "b3c59ce90088428d600d41bb2653c7454e94caab9ba7a3a279bf8ad4848efa7f",
-      "sizeBytes": 4656,
+      "sha256": "7a9b7b7b95192d856b57409e1a1056dc89e8f62105a7fcf21050c5af74f7db4e",
+      "sizeBytes": 4919,
       "provenance": "committed at ca1010d4; produced 2026-11-29 with Node.js v22.23.5 / Python 3.12.3 per docs/EXPLORER.md",
       "trustInputs": {
         "description": "n/a",
@@ -554,16 +562,16 @@
       "kind": "evidence-package",
       "pathInCorpus": "flagship/flagship-package.json",
       "pathInRepo": "tests/fixtures/flagship/flagship-package.json",
-      "sha256": "bcbef4ecf80e56833111cb30dad4a8a3c0aec0c3c38133556d1bade6ee61266c",
-      "sizeBytes": 52174,
-      "provenance": "merged on main via PR #42 (fail-closed verifier + flagship sample); bytes identical to the working-tree pin of 2026-12-02 (SHA-256 unchanged)",
+      "sha256": "1484fb0af306413128abacc2059eca835f024ab67500182f1e28cf94fb28fb85",
+      "sizeBytes": 52277,
+      "provenance": "Re-exported 2026-12-04 under the owner's authorized format change (PR #93): scripts/reexport-flagship-sample.mjs through the current export path, whose upgradeToV2 now stamps sourceManifestHash (RFC-063). Records, contents, commitments and the embedded revocation list are carried over byte-for-byte; the manifest is re-signed by a fresh synthetic release key and cites the producing tree's source manifest (sha256:18950c78\u2026).",
       "trustInputs": {
         "description": "--trusted-keys tests/fixtures/flagship/flagship-trusted-keys.json --tsa-root-fingerprint 2b0bf85e193ec0e8e949c3e4dfe43cdf86dc61b232e719e0bb3a683895cff0ca (TSA root fingerprint from tests/fixtures/tsa/manifest.json fingerprints.rootCa, as directed by tests/fixtures/flagship/README.md; DEMONSTRATION/test TSA PKI only)",
         "files": [
           {
             "pathInCorpus": "flagship/flagship-trusted-keys.json",
             "pathInRepo": "tests/fixtures/flagship/flagship-trusted-keys.json",
-            "sha256": "5c43888a0db528696f7701912b936be9cfe9ae1a367403207f88165b3b8eca1e",
+            "sha256": "b7ba99f2e23befdbe9b740f51d2da0a1fee26fd5c06f9f1cce5d02166e386fd1",
             "sizeBytes": 958,
             "role": "trusted-keys file (flagship, WT-only)"
           }
@@ -579,6 +587,7 @@
           "revocation",
           "manifest.signature",
           "manifest.coverage",
+          "source-manifest",
           "contents",
           "signatures",
           "chain",
@@ -594,7 +603,7 @@
         "warningClaims": [
           "synthetic"
         ],
-        "note": "VALID, 15 verifiedClaims, warningClaims [synthetic] only, per flagship README (pinned ordinary run)"
+        "note": "VALID, 16 verifiedClaims (the PR #42 pin's 15 plus source-manifest, verified when the cited source manifest is present), warningClaims [synthetic] only; JS and Python verifiers agree claim-for-claim (checked 2026-12-04)."
       }
     }
   ]

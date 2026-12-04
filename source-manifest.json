@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_18950c782ba1f8b36f485074e4672650",
+  "manifestId": "srcmanifest_f598f617d8bdf9715948a7409d541301",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -691,7 +691,7 @@
     },
     {
       "path": "src/server/proofspine/ledger.ts",
-      "sha256": "3a99cc89e8c3f809cf840d62186194c65c046ba12a2a63522ecb26e38176a0f8"
+      "sha256": "75f15cd6d96f054266a2db33f592d8d233ee52392aaae97d1ed5bbb7e6226cfb"
     },
     {
       "path": "src/server/proofspine/migration-checkpoint.ts",
@@ -731,7 +731,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "643a9ec8dfdd8438db68dfaf77601fb02185fc2c1e69c569476ca3b306eedb17"
+      "sha256": "47159d3a1da5abfeb036c3e28940f9a6824c5ad10bf0637f67743f94aba4014a"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -843,11 +843,11 @@
     },
     {
       "path": "tests/fixtures/flagship/flagship-package.json",
-      "sha256": "0ccb18911d7026629f9c318a1c4a560414417b2fe8692ed9d9389dae707fe0bd"
+      "sha256": "1484fb0af306413128abacc2059eca835f024ab67500182f1e28cf94fb28fb85"
     },
     {
       "path": "tests/fixtures/flagship/flagship-trusted-keys.json",
-      "sha256": "7c1bbd1f21d263ffca36707675e78b4f1d8e13cfa05d8f3cc763f8ce8f8160bb"
+      "sha256": "b7ba99f2e23befdbe9b740f51d2da0a1fee26fd5c06f9f1cce5d02166e386fd1"
     },
     {
       "path": "tests/fixtures/flagship/mutations.mjs",
@@ -1054,6 +1054,10 @@
       "sha256": "d14b46a7084246d0e8caf3979f87861931cd8a617a5465f2b652f0c3948ab986"
     },
     {
+      "path": "tests/integration/decision-latency.test.ts",
+      "sha256": "396a7889f0612128b4af3ca9eb63f55ce29f54a8e3bc81c3860d3bb407661d4a"
+    },
+    {
       "path": "tests/integration/demo-hint.test.ts",
       "sha256": "309aaee749cb8051b99b1756c55eb2b85acd41755d0a9c8920efd9697ca11975"
     },
@@ -1248,6 +1252,10 @@
     {
       "path": "tests/unit/crypto-v22.test.ts",
       "sha256": "10114b8df3dab291d433801a5da0d231e578c5a6320a3e47425a837791c2b41b"
+    },
+    {
+      "path": "tests/unit/decision-latency.test.ts",
+      "sha256": "473569bea86d93b9725919cb546b2f21e943e8e9e670a37c8db87a3b528ac4aa"
     },
     {
       "path": "tests/unit/envelope.test.ts",
@@ -1451,7 +1459,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "fed4be0e673f52a5cc8ce598506751c0b96fa98a26151783f801a33e0752f7f3"
+      "sha256": "99fd24390e60ef9e7ce525322be4a9578c6e888a5fbfe7eb174dd48db4fe6c1f"
     },
     {
       "path": "web/src/main.tsx",
@@ -1487,7 +1495,7 @@
     },
     {
       "path": "web/src/pages/Matter.tsx",
-      "sha256": "a2d9d7f65a3075bda4c9f176e7b0175038bd36a0e424f7901ce82901a0d9ead7"
+      "sha256": "cc56a86e6745224dfc9847b88dab378fc13a6697bd4cfffd466f91136b820e6a"
     },
     {
       "path": "web/src/pages/Matters.tsx",
@@ -1519,7 +1527,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "81d853e146330ebdd8e6fbb10ef1946ebb0b98eadd2123c52ff734a3620d379b"
+      "sha256": "b50f7deb6a973618cda931a81420d108cc836492e434b80018198d88c8992fd4"
     },
     {
       "path": "web/src/ui.tsx",
@@ -1530,8 +1538,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 374,
-  "manifestHash": "sha256:18950c782ba1f8b36f485074e46726500228a526e61701e7a4b823495af5da2e",
-  "supersedesRef": "sha256:8b3749c17f3bf0a9c663765032f4d05ed9b79d44b96274d7394ae155c3964cd0",
-  "createdAt": "2026-12-04T05:32:48.814Z"
+  "fileCount": 376,
+  "manifestHash": "sha256:f598f617d8bdf9715948a7409d541301e08b8d5955571363fd7407de839f252f",
+  "supersedesRef": "sha256:18950c782ba1f8b36f485074e46726500228a526e61701e7a4b823495af5da2e",
+  "createdAt": "2026-12-04T09:34:48.431Z"
 }
