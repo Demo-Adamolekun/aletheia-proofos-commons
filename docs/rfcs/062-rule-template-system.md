@@ -138,4 +138,10 @@ GET    /api/v1/matters/{matterId}/rule-citations    -> 200 The matter's full
 
 ---
 
-Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.
+### Implementation note (2026-12-02)
+
+The registry core is implemented: registration records with the class-derived lifecycle route, activation that refuses an adoption reference from the wrong lifecycle, supersession, retirement and RFC-028-only reclassification, uniform TemplateCitation resolution, the per-matter citation set, and the citation check in both offline verifiers (JavaScript and Python, same vectors, same verdicts), served under `/api/v1/rule-templates` and `/api/v1/matters/{matterId}/rule-citations`. What remains open from this document: the console page for the registry, the feature-flagged rollout steps above (observation mode and lifecycle-routing enforcement are configuration postures of a deployment, not separate code paths here — routing is enforced by construction from the first registration), registration records anchored as signed configuration artefacts in the chain beyond the system event chain entries this build writes, and the open questions below. The Status line remains "Proposal" under the series' maturity discipline (RFC-031): the registry entry's maturity is a property of the series record, not of this build.
+
+---
+
+Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — registry core implemented 2026-12-02 (see the implementation note above); the series maturity record is unchanged.

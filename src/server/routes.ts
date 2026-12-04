@@ -49,6 +49,7 @@ import { CONSENT_METHODS, listConsentsAsync, recordConsentAsync, revokeConsentAs
 import { findingsForActionAsync, listRedactionReviewsAsync, recordRedactionReviewAsync } from "./domain/redaction-reviews.js";
 import { getContentAsync } from "./domain/contents.js";
 import { getActivePolicyAsync, getPolicyVersionAsync, listPolicyVersionsAsync } from "./domain/policies.js";
+import { activateRuleTemplateAsync, getRuleTemplateAsync, listMatterRuleCitationsAsync, listRuleTemplatesAsync, recordMatterRuleCitationsAsync, registerRuleTemplateAsync, reclassifyRuleTemplateAsync, resolveRuleTemplateCitationsAsync, retireRuleTemplateAsync } from "./domain/rule-templates.js";
 import { executeProtectedActionAsync, previewGateAsync } from "./proofspine/execution.js";
 import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync } from "./proofspine/jobs.js";
 import { replayEvaluationAsync } from "./proofspine/replay.js";
@@ -1642,6 +1643,105 @@ export function buildRouter(): Router {
       if (!(await getPolicyVersionAsync(ctx.app.store, String(ctx.params["policyId"]), version))) throw notFound("Policy version");
       const pending = await requestPendingChangeAsync(ctx.app, ctx.user, { kind: "policy", action: "policy/activate", payload: { policyId: String(ctx.params["policyId"]), version } });
       return { status: 202, body: { pendingChange: pending } };
+    },
+  });
+
+  // ------------------------------------------------- rule templates (RFC-062)
+  // The Rule Template Registry: one register for every reusable rule
+  // template version, with the change lifecycle derived from each
+  // template's declared class. Registration and lifecycle steps are
+  // administrator acts (policies.manage, the same permission that
+  // governs release policies); reads and citation resolution are open
+  // to any role that can read matters. The registry authorises
+  // nothing — the release gate decides, and it does not read this
+  // registry.
+  r.add({
+    method: "POST",
+    path: "/api/v1/rule-templates",
+    access: "policies.manage",
+    bodyLimit: 128 * 1024,
+    handler: async (ctx: Ctx) => ({ status: 201, body: { registration: await registerRuleTemplateAsync(ctx.app, ctx.body, actor(ctx.user)) } }),
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/rule-templates",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => ({
+      body: {
+        registrations: await listRuleTemplatesAsync(ctx.app.store, {
+          kind: ctx.url.searchParams.get("kind") ?? undefined,
+          status: ctx.url.searchParams.get("status") ?? undefined,
+        }),
+      },
+    }),
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/rule-templates/resolve",
+    access: "matters.read",
+    bodyLimit: 128 * 1024,
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ citations: v.array(v.object({ templateId: v.string({ min: 1, max: 200 }), version: v.string({ min: 1, max: 100 }), canonicalHash: v.string({ min: 1, max: 200 }) }), { min: 0, max: 500 }) }), ctx.body);
+      return { body: { report: await resolveRuleTemplateCitationsAsync(ctx.app.store, body.citations) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/rule-templates/:templateId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const found = await getRuleTemplateAsync(ctx.app.store, String(ctx.params["templateId"]));
+      if (!found) throw notFound("Rule template");
+      return { body: found };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/rule-templates/:templateId/activate",
+    access: "policies.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ version: v.string({ min: 1, max: 100 }), adoptionRef: v.string({ min: 1, max: 300 }) }), ctx.body);
+      return { body: { registration: await activateRuleTemplateAsync(ctx.app, String(ctx.params["templateId"]), body.version, body.adoptionRef, actor(ctx.user)) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/rule-templates/:templateId/retire",
+    access: "policies.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ version: v.string({ min: 1, max: 100 }) }), ctx.body);
+      return { body: { registration: await retireRuleTemplateAsync(ctx.app, String(ctx.params["templateId"]), body.version, actor(ctx.user)) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/rule-templates/:templateId/reclassify",
+    access: "policies.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ version: v.string({ min: 1, max: 100 }), newClass: v.string({ min: 1, max: 100 }), adoptionRef: v.string({ min: 1, max: 300 }) }), ctx.body);
+      return { body: { registration: await reclassifyRuleTemplateAsync(ctx.app, String(ctx.params["templateId"]), body.version, body.newClass, body.adoptionRef, actor(ctx.user)) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/matters/:matterId/rule-citations",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      return { body: await listMatterRuleCitationsAsync(ctx.app.store, matterId) };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/matters/:matterId/rule-citations",
+    access: "matters.update",
+    bodyLimit: 128 * 1024,
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const body = parse(v.object({ citations: v.array(v.object({ templateId: v.string({ min: 1, max: 200 }), version: v.string({ min: 1, max: 100 }), canonicalHash: v.string({ min: 1, max: 200 }) }), { min: 1, max: 500 }) }), ctx.body);
+      return { status: 201, body: await recordMatterRuleCitationsAsync(ctx.app, matterId, body.citations, actor(ctx.user)) };
     },
   });
 

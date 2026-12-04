@@ -436,6 +436,51 @@ class Phase1KeysetTests(unittest.TestCase):
         self.assertTrue(any("requires a --root-fingerprint" in m for m in messages), messages)
 
 
+class RuleTemplateCitationTests(unittest.TestCase):
+    """RFC-062 citation check — the same vectors as the JS verifier's
+    tests/unit/rule-templates.test.ts, with the same problem strings."""
+
+    HASH_A = "sha256:" + "a" * 64
+    HASH_B = "sha256:" + "b" * 64
+    REGS = [
+        {"templateId": "template_wf", "version": "2.0.0", "canonicalHash": HASH_A, "status": "active"},
+        {"templateId": "template_ts", "version": "1.1.0", "canonicalHash": HASH_B, "status": "active"},
+        {"templateId": "template_pt", "version": "0.9.0", "canonicalHash": HASH_A, "status": "draft"},
+        {"templateId": "template_old", "version": "1.0.0", "canonicalHash": HASH_A, "status": "superseded"},
+    ]
+
+    def cite(self, reg):
+        return {"templateId": reg["templateId"], "version": reg["version"], "canonicalHash": reg["canonicalHash"]}
+
+    def test_lifecycle_route_is_a_pure_function_of_class(self):
+        self.assertEqual(av.lifecycle_route_for_class("rule_of_decision"), "rfc028")
+        self.assertEqual(av.lifecycle_route_for_class("ordinary"), "rfc057")
+        self.assertIsNone(av.lifecycle_route_for_class("bogus"))
+
+    def test_full_citation_set_resolves(self):
+        self.assertEqual(av.check_template_citations([self.cite(self.REGS[0]), self.cite(self.REGS[1])], self.REGS), [])
+
+    def test_unregistered_version_is_non_conformant(self):
+        problems = av.check_template_citations([{"templateId": "template_ghost", "version": "9.9.9", "canonicalHash": self.HASH_A}], self.REGS)
+        self.assertEqual(problems, ["citation template_ghost@9.9.9: unregistered template version"])
+
+    def test_draft_version_is_non_conformant(self):
+        problems = av.check_template_citations([self.cite(self.REGS[2])], self.REGS)
+        self.assertEqual(problems, ["citation template_pt@0.9.0: cites a draft template version"])
+
+    def test_hash_mismatch_is_non_conformant(self):
+        problems = av.check_template_citations([{"templateId": "template_ts", "version": "1.1.0", "canonicalHash": self.HASH_A}], self.REGS)
+        self.assertEqual(problems, ["citation template_ts@1.1.0: canonical hash does not match the registered version"])
+
+    def test_malformed_citation_is_non_conformant(self):
+        self.assertEqual(av.check_template_citations([{"templateId": "template_ts"}], self.REGS), ["citation 0: malformed template citation"])
+        self.assertEqual(av.check_template_citations(["nope"], self.REGS), ["citation 0: malformed template citation"])
+        self.assertEqual(av.check_template_citations(None, self.REGS), ["citations must be an array"])
+
+    def test_superseded_version_still_resolves(self):
+        self.assertEqual(av.check_template_citations([self.cite(self.REGS[3])], self.REGS), [])
+
+
 class ShadowReviewGateTests(unittest.TestCase):
     """RFC-016 gate simulation parity: the Python decide() must refuse a
     Commit on a path version with an open shadow-review escalation, and
