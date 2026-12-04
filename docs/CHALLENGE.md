@@ -117,7 +117,7 @@ What does **not** count as a finding:
 
 ## Responsible reporting
 
-**Do not open a public issue for a vulnerability.** Report through the channel in `docs/SECURITY.md` — the project's published security contact (see the repository "Security" tab; until publication, report through the Mozilla Fellowship contact for this project). No other address is published for this purpose, and none is invented here.
+**Do not open a public issue for a vulnerability.** Report through the channel in `docs/SECURITY.md` — the project's published security contact: GitHub private vulnerability reporting (repository **Security** tab → **Report a vulnerability**), or email demo.adamolekun@gmail.com. No other address is published for this purpose, and none is invented here.
 
 Include:
 

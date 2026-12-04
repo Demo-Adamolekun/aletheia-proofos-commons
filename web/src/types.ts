@@ -21,6 +21,8 @@ export interface Advisor {
 export interface Meta {
   version: string;
   institution: string;
+  /** The release-signing backend this instance is actually using, and its active key. */
+  signing: { backend: string; activeKeyId: string };
   advisors: Advisor[];
   authMethods?: string[];
   oidcConfigured?: boolean;

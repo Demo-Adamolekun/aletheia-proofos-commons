@@ -25,6 +25,7 @@ import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { checkAdvisorGenerationLimitAsync } from "./http/advisor-rate-limit.js";
 import {
   actionView,
   applyRedactionsToActionAsync,
@@ -539,6 +540,13 @@ export function buildRouter(): Router {
       body: {
         version: VERSION,
         institution: ctx.app.config.institutionName,
+        // The signing backend this instance actually signs release records
+        // with, and its active key. Surfaced so the console states the fact
+        // instead of leaving it to deployment documentation: in production
+        // this is the key service (PKCS#11); a file-backed backend can only
+        // appear outside production, where startup refuses it as a release
+        // signer.
+        signing: { backend: ctx.app.releaseSigner.backend, activeKeyId: ctx.app.releaseSigner.activeKeyId },
         advisors: [...ctx.app.advisors.values()].map((a) => ({ id: a.id, label: a.label, isAiModel: a.isAiModel })),
         transport: { kind: ctx.app.transport.kind, target: ctx.app.transport.target },
         actionTypes: ACTION_TYPES,
@@ -813,6 +821,27 @@ export function buildRouter(): Router {
     handler: async (ctx: Ctx) => {
       await requireMatter(ctx, String(ctx.params["matterId"]));
       const body = parse(v.object({ advisor: v.oneOf(["template", "anthropic"] as const) }), ctx.body);
+      // The one route that can spend money (advisor generation) is capped
+      // per user and per client IP; the limiter fails closed when its
+      // counters cannot be checked (see http/advisor-rate-limit.ts).
+      const limit = await checkAdvisorGenerationLimitAsync(ctx.app, ctx.user.id, ctx.ip);
+      if (!limit.allowed) {
+        const minutes = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
+        const windowMinutes = ctx.app.config.advisorRateLimitWindowMinutes;
+        const windowText = windowMinutes === 60 ? "per hour" : `per ${windowMinutes} minutes`;
+        return {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSeconds) },
+          body: {
+            error: {
+              code: "ADVISOR_RATE_LIMITED",
+              message: `You have reached the limit of ${limit.limit} generated recommendations ${windowText} for this demo. Please try again in about ${minutes} minute${minutes === 1 ? "" : "s"} — everything else in the demo still works.`,
+              details: { limit: limit.limit, scope: limit.scope, retryAfterSeconds: limit.retryAfterSeconds },
+              requestId: ctx.requestId,
+            },
+          },
+        };
+      }
       return { status: 201, body: { recommendation: await generateRecommendationAsync(ctx.app, String(ctx.params["matterId"]), body.advisor, actor(ctx.user)) } };
     },
   });
