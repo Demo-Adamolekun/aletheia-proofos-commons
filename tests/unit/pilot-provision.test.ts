@@ -37,7 +37,7 @@ describe("F14 pilot-provision advisor resolution", () => {
     const cfg = loadConfig({ NODE_ENV: "test", ...r.instanceEnv });
     assert.equal(cfg.advisor, "anthropic");
     assert.equal(cfg.anthropicApiKey, DUMMY_KEY);
-    assert.equal(cfg.anthropicModel, "claude-sonnet-5-5");
+    assert.equal(cfg.anthropicModel, "claude-sonnet-4-5");
   });
 
   test("anthropic + Replit AI Integrations variables: mapped to ANTHROPIC_API_KEY / ALETHEIA_ANTHROPIC_BASE_URL", () => {

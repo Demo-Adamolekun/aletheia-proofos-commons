@@ -12,7 +12,9 @@ import { openStore, PostgresStore, SqliteStore, appendEventStore, resolvePostgre
 import { KeyStore } from "./crypto/keystore.js";
 import { signerFromConfig, signerFromEnv, FileKeyStoreAsyncSigner, isFileBackedSigner, type AsyncSigner } from "./crypto/signer.js";
 import { KeyServiceSigner } from "./crypto/key-service.js";
-import { systemClock, type Clock } from "./util.js";
+import { packageRoot, systemClock, type Clock } from "./util.js";
+
+export { packageRoot } from "./util.js";
 import type { Advisor } from "./advisor/types.js";
 import { TemplateAdvisor } from "./advisor/template-advisor.js";
 import { AnthropicAdvisor } from "./advisor/anthropic-advisor.js";
@@ -29,16 +31,6 @@ import { SmtpMailer } from "./mail/smtp.js";
 import { SYSTEM_SCOPE } from "./events.js";
 import { createUserAsync } from "./auth/users.js";
 import { installDefaultPolicyAsync } from "./domain/policies.js";
-
-/** The directory containing package.json (works from src/ via tsc output in dist/src/server). */
-export function packageRoot(): string {
-  let dir = dirname(fileURLToPath(import.meta.url));
-  for (let i = 0; i < 6; i += 1) {
-    if (existsSync(join(dir, "package.json")) && existsSync(join(dir, "migrations"))) return dir;
-    dir = dirname(dir);
-  }
-  throw new Error("Cannot locate the package root (package.json + migrations/).");
-}
 
 export interface AppOptions {
   config: AppConfig;

@@ -57,7 +57,8 @@ import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
 import { publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
-import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
+import { signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "./crypto/signing.js";
+import { currentSourceManifest, verifySourceManifestDoc } from "./source-manifest.js";
 import { canonicalize } from "../../core/canonical.js";
 import { ACTION_TYPE_VALUES, RECIPIENT_KIND_VALUES } from "./advisor/types.js";
 import { RFC_REGISTRY } from "./rfc-registry.js";
@@ -601,6 +602,24 @@ export function buildRouter(): Router {
     handler: () => ({ body: { registry: RFC_REGISTRY } }),
   });
 
+  // ------------------------------------------------------- source manifest (RFC-063)
+  // The running build's Source Manifest: every release-source file and its
+  // hash, committed at source-manifest.json and cited by hash in every
+  // evidence package this build produces. Served inside an envelope signed
+  // by the release signer, so the statement "this build is that source" is
+  // itself a signed record. The manifest authorises nothing and the gate
+  // never reads it.
+  r.add({
+    method: "GET",
+    path: "/api/source-manifest",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const doc = currentSourceManifest();
+      if (!doc) throw notFound("Source manifest");
+      const envelope = await signPayloadForPurposeAsync(ctx.app.releaseSigner, { schema: "aletheia.source-manifest-statement/v1", manifest: doc }, ctx.app.clock.now().toISOString());
+      return { body: { sourceManifest: envelope } };
+    },
+  });
   // ------------------------------------------------- learning signals
   // Privacy-Preserving Learning Signals (RFC-046): aggregate patterns over
   // matters and processes, computed under a minimum-cohort rule. Reports
@@ -647,12 +666,32 @@ export function buildRouter(): Router {
   });
   r.add({
     method: "GET",
+    path: "/api/source-manifest/:hash",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const doc = currentSourceManifest();
+      if (!doc || doc.manifestHash !== String(ctx.params["hash"])) throw notFound("Source manifest");
+      const envelope = await signPayloadForPurposeAsync(ctx.app.releaseSigner, { schema: "aletheia.source-manifest-statement/v1", manifest: doc }, ctx.app.clock.now().toISOString());
+      return { body: { sourceManifest: envelope } };
+    },
+  });
+  r.add({
+    method: "GET",
     path: "/api/learning/reports",
     access: "learning.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await learningTenant(ctx, ctx.url.searchParams.get("tenantId"));
       return { body: { reports: await listLearningReportSnapshots(ctx.app.store, tenantId) } };
     },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/source-manifest/verify",
+    access: "session",
+    // A manifest is a whole-tree file list: larger than the default body
+    // limit by design, bounded here at 4 MB.
+    bodyLimit: 4 * 1024 * 1024,
+    handler: async (ctx: Ctx) => ({ body: { report: await verifySourceManifestDoc(ctx.body) } }),
   });
   r.add({
     method: "POST",

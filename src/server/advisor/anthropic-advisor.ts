@@ -7,11 +7,13 @@
 // Messages API response shape. It has NOT been exercised against the live API in this build
 // environment (no network access). See docs/CLAIMS_AND_EVIDENCE.md.
 //
-// API details (checked against platform.claude.com/docs/en/api/overview and /versioning, Nov 2026):
-//   POST {base}/v1/messages, headers: Authorization: Bearer <key>, anthropic-version, content-type.
-//   The 2026-10-21 version rejects temperature/top_p/top_k, so none are sent.
+// API details (checked against Anthropic's public API documentation, Dec 2026):
+//   POST {base}/v1/messages, headers: anthropic-version: 2023-06-01 (the long-published version
+//   value), content-type: application/json, and the API key (see defaultAuthScheme for which
+//   header carries it). No sampling parameters (temperature/top_p/top_k) are sent.
 
 import { AppError } from "../util.js";
+import { jsonLogger, type Logger } from "../context.js";
 import { checkAdvisorOutput, type Advisor, type AdvisorMatter, type AdvisorOutput, type AdvisorSource } from "./types.js";
 
 const SYSTEM_PROMPT = [
@@ -35,6 +37,27 @@ export interface AnthropicAdvisorOptions {
   apiVersion?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** How the key is presented to the upstream: "x-api-key" (the documented API-key header for
+   *  api.anthropic.com) or "bearer" (the scheme the Replit model-farm proxy path was exercised
+   *  with). Defaults from the base URL — see defaultAuthScheme. */
+  authScheme?: "x-api-key" | "bearer";
+  /** Receives upstream failure detail (HTTP status plus Anthropic's error type/message; never
+   *  the API key or any request header). Defaults to the structured stderr logger. */
+  logger?: Logger;
+}
+
+/** The documented Messages API authenticates API keys with the "x-api-key" header, so a base URL
+ *  on api.anthropic.com uses it. Any other base URL fronts a proxy — the Replit model-farm proxy
+ *  used in workspace testing is the known case — and that path was exercised with
+ *  "Authorization: Bearer", so non-Anthropic hosts keep Bearer. The choice is derived from the
+ *  configured base URL, is visible in the request the tests pin, and can be overridden explicitly
+ *  with the authScheme option. */
+function defaultAuthScheme(baseUrl: string): "x-api-key" | "bearer" {
+  try {
+    return new URL(baseUrl).hostname === "api.anthropic.com" ? "x-api-key" : "bearer";
+  } catch {
+    return "bearer";
+  }
 }
 
 export class AnthropicAdvisor implements Advisor {
@@ -45,9 +68,11 @@ export class AnthropicAdvisor implements Advisor {
 
   constructor(options: AnthropicAdvisorOptions) {
     this.options = {
-      apiVersion: "2026-10-21",
+      apiVersion: "2023-06-01",
       timeoutMs: 60_000,
       fetchImpl: globalThis.fetch,
+      authScheme: defaultAuthScheme(options.baseUrl),
+      logger: jsonLogger(process.stderr),
       ...options,
     };
     this.label = `Claude (${options.model}) via Anthropic API — advisory only`;
@@ -67,7 +92,7 @@ export class AnthropicAdvisor implements Advisor {
       response = await this.options.fetchImpl(`${this.options.baseUrl.replace(/\/$/, "")}/v1/messages`, {
         method: "POST",
         headers: {
-          authorization: `Bearer ${this.options.apiKey}`,
+          ...(this.options.authScheme === "x-api-key" ? { "x-api-key": this.options.apiKey } : { authorization: `Bearer ${this.options.apiKey}` }),
           "anthropic-version": this.options.apiVersion,
           "content-type": "application/json",
         },
@@ -79,10 +104,12 @@ export class AnthropicAdvisor implements Advisor {
         }),
         signal: AbortSignal.timeout(this.options.timeoutMs),
       });
-    } catch {
+    } catch (error) {
+      this.options.logger.error("anthropic advisor unreachable", { error: error instanceof Error ? error.message : String(error) });
       throw new AppError(502, "ADVISOR_UNAVAILABLE", "The AI advisor could not be reached. No recommendation was recorded.");
     }
     if (!response.ok) {
+      await this.logUpstreamError(response);
       throw new AppError(502, "ADVISOR_ERROR", `The AI advisor returned HTTP ${response.status}. No recommendation was recorded.`);
     }
     let body: { id?: unknown; content?: unknown; stop_reason?: unknown };
@@ -118,5 +145,22 @@ export class AnthropicAdvisor implements Advisor {
         providerRequestId: typeof body.id === "string" ? body.id.slice(0, 200) : null,
       },
     };
+  }
+
+  /** Record why the upstream call failed — the HTTP status plus Anthropic's error type and
+   *  message — so a production failure is diagnosable from the server log (docs/DEPLOYMENT.md §6
+   *  tells operators to check the log for ADVISOR_ERROR). The API key and the request headers are
+   *  never logged, and the client still sees only the generic AppError message. */
+  private async logUpstreamError(response: Response): Promise<void> {
+    let errorType: string | null = null;
+    let errorMessage: string | null = null;
+    try {
+      const parsed = JSON.parse(await response.text()) as { error?: { type?: unknown; message?: unknown } } | null;
+      if (typeof parsed?.error?.type === "string") errorType = parsed.error.type.slice(0, 200);
+      if (typeof parsed?.error?.message === "string") errorMessage = parsed.error.message.slice(0, 500);
+    } catch {
+      // Non-JSON error body: the status alone is logged.
+    }
+    this.options.logger.error("anthropic advisor upstream error", { status: response.status, errorType, errorMessage });
   }
 }
