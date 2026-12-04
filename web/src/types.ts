@@ -127,6 +127,8 @@ export interface Consent {
 
 export interface MatterDetail {
   matter: MatterView;
+  /** Raw hours from intake to the finalized draft; null while the matter is open. Never an index or a score. */
+  decisionLatencyHours: number | null;
   actions: ActionView[];
   recommendations: Recommendation[];
   consents: Consent[];
