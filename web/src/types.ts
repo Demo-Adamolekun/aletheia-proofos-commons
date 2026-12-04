@@ -589,3 +589,69 @@ export interface LegalHold {
   releasedAt: string | null;
   releasedBy: string | null;
 }
+
+export interface ReadinessItem {
+  id: string;
+  status: "satisfied" | "blocking";
+  actor: "proposer" | "reviewer" | "caseworker" | "administrator" | null;
+  detail: Record<string, unknown>;
+}
+
+export interface ActionReadiness {
+  actionId: string;
+  title: string;
+  type: string;
+  status: string;
+  revision: number;
+  createdAt: string;
+  state: "in_progress" | "records_complete" | "in_delivery" | "delivered" | "closed";
+  items: ReadinessItem[];
+}
+
+export interface MatterReadiness {
+  matter: { id: string; reference: string; title: string; status: string };
+  generatedAt: string;
+  basis: "records";
+  items: ReadinessItem[];
+  actions: ActionReadiness[];
+  summary: { actionsTotal: number; actionsReady: number; blockingItems: number };
+}
+
+export interface PortfolioQueueItem {
+  matterId: string;
+  matterReference: string;
+  actionId: string;
+  actionTitle: string;
+  actionType: string;
+  actionStatus: string;
+  ageDays: number;
+  detail: Record<string, unknown>;
+}
+
+export interface PortfolioBoard {
+  generatedAt: string;
+  totals: {
+    mattersOpen: number;
+    mattersClosed: number;
+    actionsByStatus: Record<string, number>;
+  };
+  counts: Record<string, number>;
+  queues: {
+    awaitingSubmission: PortfolioQueueItem[];
+    awaitingApproval: PortfolioQueueItem[];
+    awaitingRedactionReview: PortfolioQueueItem[];
+    awaitingConsent: PortfolioQueueItem[];
+    blockedByFindings: PortfolioQueueItem[];
+    readyToRelease: PortfolioQueueItem[];
+  };
+  matters: {
+    id: string;
+    reference: string;
+    title: string;
+    status: string;
+    openActions: number;
+    deliveredActions: number;
+    blockingItems: number;
+    oldestOpenActionAgeDays: number | null;
+  }[];
+}

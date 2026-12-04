@@ -24,9 +24,12 @@ import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
 import { AppError, badRequest, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
+import { getMatterReadinessAsync } from "./domain/readiness.js";
+import { getPortfolioBoardAsync } from "./domain/portfolio.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
+import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
 import { listDissentOverridesAsync, recordDissentOverrideAsync } from "./domain/dissent-overrides.js";
 import { checkAdvisorGenerationLimitAsync } from "./http/advisor-rate-limit.js";
 import {
@@ -833,6 +836,9 @@ export function buildRouter(): Router {
 
   // ---------------------------------------------------------------- matters
   r.add({ method: "GET", path: "/api/matters", access: "matters.read", handler: async (ctx: Ctx) => ({ body: { matters: await listMattersForAsync(ctx.app.store, ctx.user) } }) });
+  // Cross-matter portfolio operations board (A7): a read model over the
+  // matters this user may see — states, counts and ages only, no scores.
+  r.add({ method: "GET", path: "/api/portfolio", access: "matters.read", handler: async (ctx: Ctx) => ({ body: await getPortfolioBoardAsync(ctx.app, ctx.user) }) });
   r.add({
     method: "POST",
     path: "/api/matters",
@@ -861,6 +867,17 @@ export function buildRouter(): Router {
     handler: async (ctx: Ctx) => {
       await requireMatter(ctx, String(ctx.params["matterId"]));
       return { body: await matterDetail(ctx.app, String(ctx.params["matterId"])) };
+    },
+  });
+  // Per-matter proof-readiness checklist (A10): what is satisfied, what
+  // blocks release, who must act — a read model; the gate still decides.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/readiness",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      return { body: await getMatterReadinessAsync(ctx.app, String(ctx.params["matterId"])) };
     },
   });
   r.add({
@@ -1086,6 +1103,30 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { override: await recordDissentOverrideAsync(ctx.app, String(ctx.params["matterId"]), body, ctx.user) } };
+    },
+  });
+
+  // ------------------------------------------------- retrieval snapshots (RFC-067, advisory only)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recommendationId/snapshot",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const snapshot = await getSnapshotForRecommendationAsync(ctx.app.store, String(ctx.params["recommendationId"]));
+      if (!snapshot || snapshot.matterId !== String(ctx.params["matterId"])) throw notFound("Retrieval snapshot was not found.");
+      return { body: { snapshot } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/snapshots/:snapshotId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const snapshot = await getSnapshotByIdAsync(ctx.app.store, String(ctx.params["snapshotId"]));
+      if (!snapshot) throw notFound("Retrieval snapshot was not found.");
+      await requireMatter(ctx, snapshot.matterId);
+      return { body: { snapshot } };
     },
   });
 
