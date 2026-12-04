@@ -16,6 +16,7 @@
     "build": "node scripts/build.mjs",
     "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",
+    "check:whole-package": "node scripts/whole-package-differential.mjs",
     "check:version": "node scripts/generate-version.mjs --check",
     "check:model": "node scripts/model-check-gate.mjs",
     "ci:install": "npm ci --no-audit --no-fund",
@@ -41,7 +42,7 @@
     "test:security": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/adversarial/**/*.test.js\" \"dist/tests/integration/security.test.js\" \"dist/tests/integration/fail-closed.test.js\" \"dist/tests/integration/acceptance-attacks.test.js\" \"dist/tests/integration/evidence-tamper.test.js\" \"dist/tests/integration/v19-fault-injection.test.js\"",
     "test:unit": "npm run build && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=180000 \"dist/tests/unit/**/*.test.js\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
-    "validate": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:python && npm run test:security",
+    "validate": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:python && npm run test:security && npm run check:model && npm run check:differential",
     "verify-package": "node verifier/aletheia-verify.mjs"
   },
   "dependencies": {
