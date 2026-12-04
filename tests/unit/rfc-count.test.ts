@@ -14,7 +14,9 @@
 // drift gate: add or remove an RFC document without regenerating and
 // re-stamping, and this suite fails. (The figure previously read "63" in
 // prose while the corpus held 64 documents, and 65 once RFC-067 was
-// published while this change was in review.)
+// published while this change was in review; 66 once RFC-063 was
+// published — PR #152 landed it without extending this pin, the same
+// registry-growth pin fix PR #146's union carries.)
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -51,7 +53,7 @@ describe("rfc count single-sourcing", () => {
     // RFC-071: RFC-063–066, RFC-068, RFC-070 and RFC-072 have no documents
     // in this tree (recorded in tests/unit/rfc-registry.test.ts), so the
     // count of what exists — not the highest number — is the figure.
-    assert.equal(docs.length, 65);
+    assert.equal(docs.length, 66);
   });
 
   test("README and the landing page carry the derived count, never a bare stale figure", () => {
