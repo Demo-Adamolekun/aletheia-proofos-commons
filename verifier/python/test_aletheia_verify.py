@@ -103,9 +103,33 @@ class CmsTsaTests(unittest.TestCase):
 
     FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures", "tsa")
 
+    # The .tsr binaries are NOT committed (the project's push path is
+    # text-only); the committed source of truth is the base64 text next to
+    # them (tests/fixtures/tsa/*.b64), which scripts/build.mjs decodes via
+    # scripts/decode-tsa-fixtures.mjs on every build. Every `npm run test:*`
+    # script except test:python chains a build first, so on a fresh tree
+    # the binaries are absent when these tests run directly. _fixture_path
+    # resolves them hermetically instead: a decoded binary that is present
+    # and hash-correct is used as-is; otherwise the .b64 is decoded into a
+    # per-class temp dir (never into the repo tree), with the SHA-256
+    # verified either way — the same rule the build applies. The hashes
+    # below mirror TSA_FIXTURE_SHA256 in scripts/decode-tsa-fixtures.mjs
+    # (canonical there); keep the two in sync when a fixture is re-minted.
+    TSR_SHA256 = {
+        "expired.tsr": "6fa101f16eef9416ce329ce0372aeeea5e87d0f5e72cf070e120de112d302949",
+        "noeku.tsr": "12ae2d207fd01ff0128c6eacecd7d591fa63d8dd2e0afcde21036cc0512cbf63",
+        "tampered-content.tsr": "9643929edd2eb5581c2679e5baea678d1adb041b3b53f55a35616164dfbdca43",
+        "tampered-signature.tsr": "8637e9a65bcebdf737151313836764a6bc98033f5fee28a2fcea071aa10a5a95",
+        "untrusted.tsr": "63cc7e6972f3e9c5fa9c502953849ab49b55f77e2dfc4fde03e5694101fd1c94",
+        "valid-ecdsa.tsr": "ff371d646e4c5410345812079778f31a058e4c444456e85af585542ce9ce6fb7",
+        "valid.tsr": "fe32ec49ac6d7a760bd5f99b0afa06cf937868dd2588aaedd850f9f708a03eac",
+    }
+
     @classmethod
     def setUpClass(cls):
-        import json
+        import json, shutil, tempfile
+        cls._tmp = tempfile.mkdtemp(prefix="aletheia-py-tsa-")
+        cls.addClassCleanup(shutil.rmtree, cls._tmp, ignore_errors=True)
         with open(os.path.join(cls.FIXTURES, "manifest.json")) as f:
             cls.manifest = json.load(f)
         cls.data_hash = cls.manifest["dataHash"]
@@ -121,8 +145,38 @@ class CmsTsaTests(unittest.TestCase):
         b64 = re.search(r"-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+?)-----END CERTIFICATE-----", pem).group(1)
         cls.other_ca_der = base64.b64decode(re.sub(r"\s+", "", b64))
 
+    def _fixture_path(self, name):
+        import base64, hashlib, re
+        expected = self.TSR_SHA256[name]
+        bin_path = os.path.join(self.FIXTURES, name)
+        if os.path.exists(bin_path):
+            with open(bin_path, "rb") as f:
+                if hashlib.sha256(f.read()).hexdigest() == expected:
+                    return bin_path
+            # Present but not the recorded bytes: the .b64 is authoritative
+            # (the build regenerates in this case too) — fall through.
+        b64_path = bin_path + ".b64"
+        if not os.path.exists(b64_path):
+            raise FileNotFoundError(
+                "TSA fixture %s is missing and its base64 source %s is missing too. "
+                "Run `npm run build` (or `node scripts/decode-tsa-fixtures.mjs`) to "
+                "generate the binary TSA fixtures." % (bin_path, b64_path))
+        with open(b64_path) as f:
+            data = base64.b64decode(re.sub(r"\s+", "", f.read()), validate=True)
+        actual = hashlib.sha256(data).hexdigest()
+        if actual != expected:
+            raise ValueError(
+                "TSA fixture %s decoded from %s has SHA-256 %s, expected %s — the "
+                ".b64 is corrupt or was edited without updating the recorded hash "
+                "(see TSA_FIXTURE_SHA256 in scripts/decode-tsa-fixtures.mjs)."
+                % (name, b64_path, actual, expected))
+        out = os.path.join(self._tmp, name)
+        with open(out, "wb") as f:
+            f.write(data)
+        return out
+
     def _token(self, resp_name):
-        with open(os.path.join(self.FIXTURES, resp_name), "rb") as f:
+        with open(self._fixture_path(resp_name), "rb") as f:
             resp = f.read()
         root = av._der_parse_root(resp)
         return root["children"][1]["raw"]
@@ -553,6 +607,130 @@ class FailClosedTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(av.main([reexport_path, "--trusted-keys", reexport_keys_path, "--json",
                                       "--fail-closed", "--tsa-root-fingerprint", self.pin]), 0)
+
+
+def _leaf_paths(obj, prefix=()):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from _leaf_paths(v, prefix + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _leaf_paths(v, prefix + (i,))
+    else:
+        yield prefix
+
+
+def _alt_char(ch):
+    if "0" <= ch <= "9":
+        return "1" if ch == "0" else "0"
+    if "a" <= ch <= "z":
+        return "b" if ch == "a" else "a"
+    if "A" <= ch <= "Z":
+        return "B" if ch == "A" else "A"
+    return "x"
+
+
+def _tamper_leaf(doc, path):
+    """Mirror of tamperLeaf in tests/fixtures/flagship/mutations.mjs: change
+    the FIRST character of a string, +1 a number, negate a boolean,
+    null -> 'x'. The first character is used because a last-character change
+    to an unpadded base64url string can leave the decoded bytes unchanged."""
+    import copy
+
+    d = copy.deepcopy(doc)
+    o = d
+    for k in path[:-1]:
+        o = o[k]
+    v = o[path[-1]]
+    if isinstance(v, str):
+        o[path[-1]] = (_alt_char(v[0]) + v[1:]) if v else "x"
+    elif isinstance(v, bool):
+        o[path[-1]] = not v
+    elif isinstance(v, (int, float)):
+        o[path[-1]] = v + 1
+    elif v is None:
+        o[path[-1]] = "x"
+    return d
+
+
+class WholePackageTamperTests(unittest.TestCase):
+    """Leaf-by-leaf tamper corpus for the Python verifier, mirroring
+    tests/integration/whole-package-tamper.test.ts: flipping any single leaf
+    value of a flagship package (except the embeddedKeyset, which is trust
+    material resolved against the supplied trusted-keys anchor) must make
+    verification fail under the package's trusted keys — except the
+    KNOWN_UNCOVERED leaves below, which both verifiers accept BY DESIGN.
+    The accepted flips must be EXACTLY the known-uncovered leaves present
+    in the fixture: any other accepted flip fails the test, and a
+    known-uncovered leaf that starts failing (because a verifier begins
+    checking it) also fails the test, so the list cannot silently grow or
+    go stale. (Two former entries — transparencyLog.leafHash and
+    timestamp.tstInfo.version — were genuine gaps: the values were recorded
+    but never compared. Both verifiers now compare them, so they are
+    covered leaves and no longer appear in the list.)"""
+
+    FIXTURES = (
+        ("flagship", "flagship-package.json", "flagship-trusted-keys.json"),
+        ("tsa", "v2-package-cms.json", "v2-package-cms-trusted-keys.json"),
+    )
+
+    # (pattern over the dot-joined leaf path, reason cited from the
+    # verifier code) — mirrors KNOWN_UNCOVERED in
+    # tests/integration/whole-package-tamper.test.ts.
+    KNOWN_UNCOVERED = (
+        (r"^timestamp\.cmsVerification(\.|$)",
+         "the recorded CMS verification summary is informational only and is never trusted "
+         "(aletheia_verify.py section 13b; core/verify-core.js mirrors it) — the token is "
+         "verified from its DER bytes, not from this record"),
+        (r"^saltedCommitments\.\d+\.(salt|hash|length)$",
+         "salted commitments receive a structural check only: the committed value is not in "
+         "the package by design (aletheia_verify.py section 13e; mirrored in "
+         "core/verify-core.js), so a well-formed alternative salt/hash/length cannot be "
+         "refuted offline"),
+        (r"^timestampUnavailableReason$",
+         "read only when the package carries no timestamp (section 13b); when a timestamp "
+         "is present the value is never consulted, and when none is present it only feeds a "
+         "warning message"),
+        (r"^timestamp\.tstInfo\.tsa$",
+         "a descriptive TSA name recorded alongside the token; it is outside the TSTInfo "
+         "fields the verifiers compare against the token (version, policy, serial, genTime, "
+         "nonce) and no trust decision reads it"),
+    )
+
+    def test_flipping_any_single_leaf_fails_verification(self):
+        import json
+        import re
+
+        def known_uncovered(joined):
+            for pattern, reason in self.KNOWN_UNCOVERED:
+                if re.search(pattern, joined):
+                    return reason
+            return None
+
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests", "fixtures")
+        for sub, pkg_file, keys_file in self.FIXTURES:
+            with open(os.path.join(root, sub, pkg_file)) as f:
+                pkg = json.load(f)
+            with open(os.path.join(root, sub, keys_file)) as f:
+                trusted = json.load(f)
+            baseline = av.verify_package(pkg, trusted_keys=trusted)
+            self.assertTrue(baseline["valid"], "%s baseline must verify" % pkg_file)
+            paths = [p for p in _leaf_paths(pkg) if p[0] != "embeddedKeyset"]
+            self.assertGreater(len(paths), 200, "%s: only %d leaf paths" % (pkg_file, len(paths)))
+            expected_accepted = sorted(
+                ".".join(str(k) for k in p) for p in paths
+                if known_uncovered(".".join(str(k) for k in p)) is not None)
+            accepted = []
+            for path in paths:
+                report = av.verify_package(_tamper_leaf(pkg, path), trusted_keys=trusted)
+                if report["valid"]:
+                    accepted.append(".".join(str(k) for k in path))
+            self.assertEqual(
+                sorted(accepted), expected_accepted,
+                "%s: accepted flips must be exactly the KNOWN_UNCOVERED leaves (%s); got: %s"
+                % (pkg_file,
+                   "; ".join("%s — %s" % (j, known_uncovered(j)) for j in expected_accepted),
+                   ", ".join(accepted)))
 
 
 if __name__ == "__main__":

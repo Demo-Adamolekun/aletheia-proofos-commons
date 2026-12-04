@@ -38,6 +38,16 @@ export interface AppConfig {
   readonly workerIntervalMs: number;
   readonly runWorkerInProcess: boolean;
   readonly advisor: AdvisorMode;
+  /** Advisor-generation rate limit (public-demo cost guardrail). Generation
+   *  calls an AI model and costs money per call, so the generate endpoint is
+   *  capped per user and per client IP over a fixed window. Enabled by
+   *  default; production refuses to start with it disabled (see
+   *  productionSecurityViolations). The limiter fails closed: when its
+   *  counters cannot be read or written, generation is refused. */
+  readonly advisorRateLimitEnabled: boolean;
+  readonly advisorRateLimitPerUser: number;
+  readonly advisorRateLimitPerIp: number;
+  readonly advisorRateLimitWindowMinutes: number;
   readonly anthropicApiKey: string | null;
   readonly anthropicModel: string;
   readonly anthropicBaseUrl: string;
@@ -149,6 +159,9 @@ export function productionSecurityViolations(config: AppConfig, env: NodeJS.Proc
   if (config.oidcIssuer && !config.oidcClientSecret) {
     problems.push("OIDC issuer is set without ALETHEIA_OIDC_CLIENT_SECRET: the client secret is required");
   }
+  if (!config.advisorRateLimitEnabled) {
+    problems.push("advisor rate limit disabled in production: set ALETHEIA_ADVISOR_RATE_LIMIT=true so advisor generation stays capped (generation calls cost money per call)");
+  }
   return problems;
 }
 
@@ -192,6 +205,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     workerIntervalMs: int(env, "ALETHEIA_WORKER_INTERVAL_MS", 1000, 50, 60000),
     runWorkerInProcess: bool(env, "ALETHEIA_RUN_WORKER", true),
     advisor: advisorRaw,
+    advisorRateLimitEnabled: bool(env, "ALETHEIA_ADVISOR_RATE_LIMIT", true),
+    advisorRateLimitPerUser: int(env, "ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER", 10, 1, 100000),
+    advisorRateLimitPerIp: int(env, "ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP", 30, 1, 100000),
+    advisorRateLimitWindowMinutes: int(env, "ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES", 60, 1, 7 * 24 * 60),
     anthropicApiKey: str(env, "ANTHROPIC_API_KEY"),
     anthropicModel: env["ALETHEIA_ANTHROPIC_MODEL"] ?? "claude-sonnet-5-5",
     anthropicBaseUrl: env["ALETHEIA_ANTHROPIC_BASE_URL"] ?? "https://api.anthropic.com",

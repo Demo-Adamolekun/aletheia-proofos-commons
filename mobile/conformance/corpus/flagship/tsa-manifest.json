@@ -1,0 +1,146 @@
+{
+  "note": "TEST ONLY fixtures. See tests/fixtures/tsa/README.md.",
+  "dataHash": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526",
+  "policy": "1.3.6.1.4.1.99999.1",
+  "tokens": {
+    "valid": {
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "30",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "1332291747584107552",
+        "tsa": "cms-tsa"
+      },
+      "signerCertFingerprint": "3ac3a472c4a9feaa053c2e947f588d91504395576936dcdea071a5faacd9a689"
+    },
+    "valid-ecdsa": {
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "31",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "993664472885186282",
+        "tsa": "cms-tsa"
+      },
+      "signerCertFingerprint": "3955486e535dcd0a51c2e58bbf1e6a950c0e89b899dfc2a212cf620520d1ff79"
+    },
+    "wrong-nonce": {
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "32",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "6908272163947622658",
+        "tsa": "cms-tsa"
+      },
+      "signerCertFingerprint": "3ac3a472c4a9feaa053c2e947f588d91504395576936dcdea071a5faacd9a689"
+    },
+    "expired": {
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "33",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "9053026949726355623",
+        "tsa": "cms-tsa"
+      },
+      "signerCertFingerprint": "6ea6b973553e1a6fdacd4ca47c1ae2fca8724de757eab3cbd8c19c504bac3350"
+    },
+    "untrusted": {
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "34",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "8568276409334381492",
+        "tsa": "cms-tsa"
+      },
+      "signerCertFingerprint": "f87f25c5e5066ee72e645d3643e19a8d5c818c9bb6576bbc3a6c9d071c99d7c3"
+    },
+    "noeku": {
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "9001",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "424242",
+        "tsa": "cms-tsa"
+      },
+      "signerCertFingerprint": "d22ad541612a1363f99528197e48707b0ef2bc4457e0f0ffeb90c2c15edc77b2"
+    },
+    "tampered-signature": {
+      "note": "valid token with the last CMS signature byte flipped",
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "30",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "1332291747584107552",
+        "tsa": "cms-tsa"
+      }
+    },
+    "tampered-content": {
+      "note": "valid token with the first imprint byte flipped",
+      "tstInfo": {
+        "version": 1,
+        "policy": "1.3.6.1.4.1.99999.1",
+        "messageImprint": {
+          "hashAlgorithm": "2.16.840.1.101.3.4.2.1",
+          "hashedMessage": "ec683eb8645901d2fd44c423607b8f6ea81e344809ad434508a9783055694526"
+        },
+        "serialNumber": "30",
+        "genTime": "2026-11-22T23:38:01.000Z",
+        "nonce": "1332291747584107552",
+        "tsa": "cms-tsa"
+      }
+    }
+  },
+  "fingerprints": {
+    "rootCa": "2b0bf85e193ec0e8e949c3e4dfe43cdf86dc61b232e719e0bb3a683895cff0ca",
+    "tsaLeaf": "3ac3a472c4a9feaa053c2e947f588d91504395576936dcdea071a5faacd9a689",
+    "tsaEcdsaLeaf": "3955486e535dcd0a51c2e58bbf1e6a950c0e89b899dfc2a212cf620520d1ff79",
+    "tsaExpiredLeaf": "6ea6b973553e1a6fdacd4ca47c1ae2fca8724de757eab3cbd8c19c504bac3350",
+    "tsaNoekuLeaf": "d22ad541612a1363f99528197e48707b0ef2bc4457e0f0ffeb90c2c15edc77b2",
+    "otherRootCa": "a9282167db8d1708dea4086ff2ca57fc224b58fa5dfb8de63cdcbb47da4320a5",
+    "otherTsaLeaf": "f87f25c5e5066ee72e645d3643e19a8d5c818c9bb6576bbc3a6c9d071c99d7c3"
+  },
+  "nonces": {
+    "valid": "1332291747584107552",
+    "wrongNonce": "6908272163947622658"
+  },
+  "v2Package": {
+    "manifestEnvelopeHash": "ad4f64af0878aeecf897a914adb12726c82566a8cc4560583e6c5768a117a7a7",
+    "genTime": "2026-11-22T23:38:01.000Z",
+    "nonce": "13188852202573484590",
+    "serialNumber": "35"
+  }
+}
