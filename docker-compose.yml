@@ -146,6 +146,17 @@ services:
       KEY_SERVICE_URL: "${KEY_SERVICE_URL:-http://127.0.0.1:0}"
       KEY_SERVICE_TOKEN: "${KEY_SERVICE_TOKEN:?set KEY_SERVICE_TOKEN from a secret store or .env file}"
       KEY_SERVICE_KEY_ID: "${KEY_SERVICE_KEY_ID:?set KEY_SERVICE_KEY_ID from a secret store or .env file}"
+      # RFC 3161 timestamp authorities (ADR 041, F6). In production the
+      # app refuses to start without two independent TSA endpoints and a
+      # pinned root for each (productionSecurityViolations in
+      # src/server/config.ts). These are operator-environment passthroughs
+      # with NO defaults: leaving them unset passes an empty value, the
+      # config parses that as no TSAs configured, and startup still fails
+      # closed. Set them from an env file or your secret store (see
+      # deploy/demo.env.example).
+      ALETHEIA_TSA_URLS: "${ALETHEIA_TSA_URLS:-}"
+      ALETHEIA_TSA_PINNED_ROOTS: "${ALETHEIA_TSA_PINNED_ROOTS:-}"
+      ALETHEIA_TSA_CERT_FILES: "${ALETHEIA_TSA_CERT_FILES:-}"
       # SMTP catcher (mailpit profile). Only used when the dispatch transport
       # is SMTP; harmless while the transport is "file".
       ALETHEIA_SMTP_HOST: "mailpit"
