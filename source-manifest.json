@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f598f617d8bdf9715948a7409d541301",
+  "manifestId": "srcmanifest_3145b82cf58f93f45b501488f1aeb2fb",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -427,7 +427,7 @@
     },
     {
       "path": "src/server/app.ts",
-      "sha256": "b17f92a96deb5d1eec7acd8f136d8c0a11fd2cd52f2e773c9e998f6c145c4cc9"
+      "sha256": "340be14219b5e4ffb1e180164b30e25c652ddb7004f2c67f60e0dd842574c021"
     },
     {
       "path": "src/server/auth/enrolment.ts",
@@ -735,7 +735,7 @@
     },
     {
       "path": "src/server/source-manifest.ts",
-      "sha256": "8155cf75d6e5fec4438dd47ee69c1f87d4247376797425c33e28c618c0f28831"
+      "sha256": "20538f57c267bcb54ea77b52b769cabc93095ab917948e70a082126e16da188b"
     },
     {
       "path": "src/server/transports/transports.ts",
@@ -747,7 +747,7 @@
     },
     {
       "path": "src/server/util.ts",
-      "sha256": "712d3db45076ff434561b07981902af4d79126f0474a6e3c9e357146797aafe9"
+      "sha256": "6a67e9bc46f2687d9c363406099154e6586093de7847fc8eb8ce9c983c3652bb"
     },
     {
       "path": "tests/adversarial/advisor-boundary-v22.test.ts",
@@ -843,11 +843,11 @@
     },
     {
       "path": "tests/fixtures/flagship/flagship-package.json",
-      "sha256": "1484fb0af306413128abacc2059eca835f024ab67500182f1e28cf94fb28fb85"
+      "sha256": "2301c6cb4c6635e41ef175b5235ebc41eb7b694941aa09c9d6fae56c8968175e"
     },
     {
       "path": "tests/fixtures/flagship/flagship-trusted-keys.json",
-      "sha256": "b7ba99f2e23befdbe9b740f51d2da0a1fee26fd5c06f9f1cce5d02166e386fd1"
+      "sha256": "a0dfc924534ea66370bba23a3d88cb96528f023b272f17336c37c69f72f658a2"
     },
     {
       "path": "tests/fixtures/flagship/mutations.mjs",
@@ -1539,7 +1539,7 @@
     }
   ],
   "fileCount": 376,
-  "manifestHash": "sha256:f598f617d8bdf9715948a7409d541301e08b8d5955571363fd7407de839f252f",
-  "supersedesRef": "sha256:18950c782ba1f8b36f485074e46726500228a526e61701e7a4b823495af5da2e",
-  "createdAt": "2026-12-04T09:34:48.431Z"
+  "manifestHash": "sha256:3145b82cf58f93f45b501488f1aeb2fbd48ba534c761f430ea7ec4ac1e7fbfcd",
+  "supersedesRef": "sha256:9bee0e741d51ecc81cbe410f1ae603e3c92da0e1844f2928484f750f2feb9251",
+  "createdAt": "2026-12-04T12:38:34.745Z"
 }
