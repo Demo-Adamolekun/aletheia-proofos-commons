@@ -21,8 +21,8 @@ export const STRINGS: Record<Lang, Strings> = {
   en: {
     "app.name": "AgentCounselor",
     "app.tagline": "Case work where every release is approved by a person, authorized by policy and provable afterwards.",
-    "app.version": "Aletheia ProofOS v22",
-    "app.poweredBy": "Powered by Aletheia ProofOS v22 · Built by Santa Barbara Legal Clinic",
+    "app.version": "Aletheia ProofOS v{version}",
+    "app.poweredBy": "Powered by Aletheia ProofOS v{version} · Built by Santa Barbara Legal Clinic",
     "app.clinicWebsite": "Santa Barbara Legal Clinic — santa-barbara-legal-clinic.replit.app",
     "app.logoAlt": "Santa Barbara Legal Clinic",
     "nav.matters": "Matters",
@@ -729,8 +729,8 @@ export const STRINGS: Record<Lang, Strings> = {
   es: {
     "app.name": "AgentCounselor",
     "app.tagline": "Trabajo de casos donde cada entrega es aprobada por una persona, autorizada por la política y comprobable después.",
-    "app.version": "Aletheia ProofOS v22",
-    "app.poweredBy": "Impulsado por Aletheia ProofOS v22 · Creado por Santa Barbara Legal Clinic",
+    "app.version": "Aletheia ProofOS v{version}",
+    "app.poweredBy": "Impulsado por Aletheia ProofOS v{version} · Creado por Santa Barbara Legal Clinic",
     "app.clinicWebsite": "Santa Barbara Legal Clinic — santa-barbara-legal-clinic.replit.app",
     "app.logoAlt": "Santa Barbara Legal Clinic",
     "nav.matters": "Casos",

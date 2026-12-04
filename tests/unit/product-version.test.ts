@@ -47,6 +47,27 @@ describe("product version single-sourcing", () => {
     assert.equal(VERSION, pkgVersion);
   });
 
+  test("web client version module is the product version from package.json", () => {
+    // Read as text, not imported: the layer graph (tests/integration/
+    // import-graph.test.ts) forbids tests importing web/ modules.
+    const webModule = readFileSync(join(root, "web", "src", "product-version.ts"), "utf8");
+    const match = webModule.match(/export const PRODUCT_VERSION = "([^"]+)";/);
+    assert.ok(match, "web/src/product-version.ts does not declare PRODUCT_VERSION");
+    assert.equal(match[1], pkgVersion);
+  });
+
+  test("web chrome strings take the version from the generated module, not a literal", () => {
+    const i18n = readFileSync(join(root, "web", "src", "i18n.tsx"), "utf8");
+    // Both locales carry the {version} placeholder in the two chrome strings;
+    // the placeholder is substituted at render time from the generated module.
+    assert.equal(i18n.split(`"app.version": "Aletheia ProofOS v{version}"`).length - 1, 2);
+    assert.ok(i18n.includes(`"app.poweredBy": "Powered by Aletheia ProofOS v{version}`), "EN poweredBy placeholder drifted");
+    assert.ok(i18n.includes(`"app.poweredBy": "Impulsado por Aletheia ProofOS v{version}`), "ES poweredBy placeholder drifted");
+    assert.ok(!/Aletheia ProofOS v\d/.test(i18n), "a hardcoded product version literal is back in web/src/i18n.tsx");
+    const app = readFileSync(join(root, "web", "src", "App.tsx"), "utf8");
+    assert.equal(app.split(`t("app.poweredBy", { version: PRODUCT_VERSION })`).length - 1, 2);
+  });
+
   test("package-lock.json agrees with package.json", () => {
     const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as { version: string; packages: Record<string, { version?: string }> };
     assert.equal(lock.version, pkgVersion);
