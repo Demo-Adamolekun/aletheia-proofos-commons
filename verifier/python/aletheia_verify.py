@@ -1339,9 +1339,10 @@ CHECK_IDS = [
 # Conditional checks, appended after CHECK_IDS in this order when — and only
 # when — the snapshot carries the corresponding field ("contradictions" when
 # snapshot.contradictions is a list; "manual.path" when
-# snapshot.manualPath.selections is a list). Snapshots recorded before these
+# snapshot.manualPath.selections is a list; "shadow.review" when
+# snapshot.shadowReview is present, RFC-016). Snapshots recorded before these
 # proof objects existed carry neither field and replay exactly as recorded.
-OPTIONAL_CHECK_IDS = ["contradictions", "manual.path"]
+OPTIONAL_CHECK_IDS = ["contradictions", "manual.path", "shadow.review"]
 ISO_TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -1752,6 +1753,24 @@ def _evaluate(s, policy_definition):
                 "NO_SOURCE_REFERENCES": "MANUAL_PATH_NO_SOURCE_REFERENCES",
                 "NO_RATIONALE": "MANUAL_PATH_NO_RATIONALE",
             }, "MANUAL_PATH_NOT_VALID"), detail)
+    # 14. RFC-016 Pre-Execution Shadow Review (v23, optional field; mirrors
+    # core/gate-decision.js exactly). Enforced only when the snapshot carries
+    # shadowReview state, so pre-v23 snapshots replay exactly as recorded.
+    sr = s.get("shadowReview")
+    if sr is not None and not isinstance(sr, dict):
+        fail("shadow.review", "SHADOW_REVIEW_STATUS_INVALID", {"status": None, "pathVersion": None, "reviewedVersion": None})
+    elif sr is not None:
+        detail = {"status": sr.get("status"), "pathVersion": sr.get("pathVersion"), "reviewedVersion": sr.get("reviewedVersion")}
+        if sr.get("status") == "open_escalation":
+            fail("shadow.review", "SHADOW_REVIEW_OPEN_ESCALATION", detail)
+        elif sr.get("status") == "incomplete":
+            fail("shadow.review", "SHADOW_REVIEW_INCOMPLETE", detail)
+        elif sr.get("status") != "clear":
+            fail("shadow.review", "SHADOW_REVIEW_STATUS_INVALID", detail)
+        elif sr.get("reviewedVersion") != sr.get("pathVersion"):
+            fail("shadow.review", "SHADOW_REVIEW_VERSION_MISMATCH", detail)
+        else:
+            ok("shadow.review", detail)
     return _finish(checks)
 
 
