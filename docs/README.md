@@ -67,12 +67,12 @@ research step.
 | [`GAP_ANALYSIS.md`](GAP_ANALYSIS.md) | The v20-to-v21 gap inventory |
 | [`PROOFSPINE_REFERENCE_GATE_COMPARISON.md`](PROOFSPINE_REFERENCE_GATE_COMPARISON.md) | Check-by-check differential comparison of the standalone ProofSpine reference gate (`release-gate/1`) against the shipped 11-check release gate, and which set is canonical |
 | [`CLAIMS_AND_EVIDENCE.md`](CLAIMS_AND_EVIDENCE.md) | Claims and executable evidence for the v21 and v18 increments |
-| [`V21_BASELINE_AUDIT.md`](V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
+| [`V21_BASELINE_AUDIT.md`](archive/V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
 | [`../V21_TO_V22_ENGINEERING_AUDIT.md`](../V21_TO_V22_ENGINEERING_AUDIT.md) | What v22 changed, what it fixed, and what it did not verify |
 | [`V21_FINAL_REPORT.md`](V21_FINAL_REPORT.md) | The v21 final verification report (536 tests, mutation, coverage) |
 | [`V20_FINAL_REPORT.md`](V20_FINAL_REPORT.md) / [`V19_FINAL_REPORT.md`](V19_FINAL_REPORT.md) / [`V18_FINAL_REPORT.md`](V18_FINAL_REPORT.md) | The earlier increments' own reports, with their own stated limits |
 | [`V19_EVIDENCE_MATRIX.md`](V19_EVIDENCE_MATRIX.md) / [`V20_EVIDENCE_MATRIX.md`](V20_EVIDENCE_MATRIX.md) / [`V21_EVIDENCE_MATRIX.md`](V21_EVIDENCE_MATRIX.md) | Evidence matrices per version (note the slice-scope caveat in the v21 matrix) |
-| [`VERSION_HISTORY.md`](VERSION_HISTORY.md) | The lineage from V1 to v22, with verified numbers per version |
+| [`VERSION_HISTORY.md`](archive/VERSION_HISTORY.md) | The lineage from V1 to v22, with verified numbers per version |
 | [`SECURITY_REVIEW_PACK.md`](SECURITY_REVIEW_PACK.md) | The human penetration-test handoff pack |
 | [`human-gates/README.md`](human-gates/README.md) | The three pending human gates: pen test, screen-reader audit, crypto review |
 
@@ -89,7 +89,7 @@ How the project is run, decided, and kept honest.
 | [`CHANGELOG.md`](CHANGELOG.md) | What actually changed in v22 (only verified changes) |
 | [`ROADMAP.md`](ROADMAP.md) | What is planned, and what is explicitly not on the roadmap |
 | [`../LICENSE`](../LICENSE) | Mozilla Public License 2.0 |
-| [`VERSION_HISTORY.md`](VERSION_HISTORY.md) | Version lineage and stewardship record |
+| [`VERSION_HISTORY.md`](archive/VERSION_HISTORY.md) | Version lineage and stewardship record |
 
 ## Pilot — pathway to evaluation
 

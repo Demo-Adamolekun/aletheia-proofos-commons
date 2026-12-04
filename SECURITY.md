@@ -14,7 +14,7 @@ reporting route, not a claim that the software is secure.
 | Version | Supported |
 | --- | --- |
 | v22.0.0 | Yes — the only supported version |
-| v17–v21 | No — archived lineage, kept for the version history in [`docs/VERSION_HISTORY.md`](docs/VERSION_HISTORY.md); security fixes are not backported |
+| v17–v21 | No — archived lineage, kept for the version history in [`docs/archive/VERSION_HISTORY.md`](docs/archive/VERSION_HISTORY.md); security fixes are not backported |
 
 If you find a vulnerability in an earlier version, check whether it is
 still present in v22.0.0 and report it against v22.0.0.

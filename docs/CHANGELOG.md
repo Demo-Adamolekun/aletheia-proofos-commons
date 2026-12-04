@@ -456,7 +456,7 @@ e2e; 20-repeat closed 2026-11-28 (20 clean data points).
 
 ### Audit (Agent A)
 
-- New `docs/V21_BASELINE_AUDIT.md` (2026-11-27): 77-capability
+- New `docs/archive/V21_BASELINE_AUDIT.md` (2026-11-27): 77-capability
   classification (35 verified / 8 implemented-but-unverified / 20
   partial / 1 simulated / 6 planned / 5 defective / 2 correctly
   absent), deficiency register D1–D30, release blockers B1–B8.

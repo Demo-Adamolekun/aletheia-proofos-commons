@@ -37,7 +37,7 @@ The following records document decisions for this development increment. They we
 > records. (3) ADR 020, which bundled several decisions, was split into
 > ADR 023–027; ADR 020 remains as a short index so existing citations
 > keep resolving, and the three product defects its addendum recorded
-> are now in the defect register (`docs/V21_BASELINE_AUDIT.md` §5,
+> are now in the defect register (`docs/archive/V21_BASELINE_AUDIT.md` §5,
 > D32–D34). (4) A glossary was added below. (5) "Alternatives
 > considered" paragraphs were added to ADR 004 and ADR 005 from what
 > the record itself supports; where deliberation was not recorded, the
@@ -612,7 +612,7 @@ SUPERSEDED AS A SINGLE ENTRY — split into ADR 023–027 by the 2026-11-29 rest
 - **ADR 026** — Architecture tests.
 - **ADR 027** — PG-mode test conversion (including the 2026-11-24 addendum's full-suite conversion).
 
-The three product defects the addendum recorded are defects, not decisions: they are now **D32, D33, D34** in the defect register (`docs/V21_BASELINE_AUDIT.md` §5), with a pointer in ADR 027.
+The three product defects the addendum recorded are defects, not decisions: they are now **D32, D33, D34** in the defect register (`docs/archive/V21_BASELINE_AUDIT.md` §5), with a pointer in ADR 027.
 
 ### Verification (as recorded for the whole of ADR 020)
 Verification (isolated copy `aletheia-arch-v21`, PG env set):
@@ -835,7 +835,7 @@ Not recorded at the time.
 IMPLEMENTED (v21). Split out of ADR 020 (including its 2026-11-24 addendum) by the 2026-11-29 restructure. [supplied by the 2026-11-29 restructure]
 
 ### Context
-The three product defects that surfaced during this conversion are recorded as defects **D32, D33, D34** in `docs/V21_BASELINE_AUDIT.md` §5 (moved out of ADR 020's addendum by the 2026-11-29 restructure — they are defects, not decisions).
+The three product defects that surfaced during this conversion are recorded as defects **D32, D33, D34** in `docs/archive/V21_BASELINE_AUDIT.md` §5 (moved out of ADR 020's addendum by the 2026-11-29 restructure — they are defects, not decisions).
 
 ### Decision
 - Tests converted to PG mode exactly where execution needs the PG gate

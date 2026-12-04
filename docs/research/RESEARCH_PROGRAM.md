@@ -138,7 +138,7 @@ resource here contains real client records.
 | Specification conformance vectors | Curated positive, negative, canonicalization, authorization-denied, and revocation vectors with recorded outcomes | `docs/spec/vectors/`, documented in `docs/spec/CONFORMANCE.md` |
 | Demo scenarios | Fictional end-to-end walkthroughs (licensing decision, public-benefits review) with expected gate outcomes | `examples/licensing-decision/`, `examples/public-benefits-review/` |
 | Test suites | Unit, integration (real HTTP), adversarial, and end-to-end tests; including tamper, fail-closed, and cross-implementation suites | `tests/` |
-| Verification evidence | What was actually run and what it showed, including the v22 gate (573/574 tests, mutation 55/55, server coverage 95.15%/85.11%) | `BUILD_VALIDATION.json`, `docs/VERIFICATION.md`, `docs/V21_BASELINE_AUDIT.md` |
+| Verification evidence | What was actually run and what it showed, including the v22 gate (573/574 tests, mutation 55/55, server coverage 95.15%/85.11%) | `BUILD_VALIDATION.json`, `docs/VERIFICATION.md`, `docs/archive/V21_BASELINE_AUDIT.md` |
 | Threat model and limits | What the system does not defend, stated plainly — the starting point for any challenge | `docs/THREAT_MODEL.md`, `docs/KNOWN_LIMITATIONS.md`, `docs/LIMITATIONS.md` |
 | Specification pathway | The open verification specification and conformance roadmap | `docs/spec/OPEN_VERIFICATION_SPEC.md`, `docs/spec/CONFORMANCE_ROADMAP.md` |
 

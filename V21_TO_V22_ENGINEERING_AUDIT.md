@@ -23,7 +23,7 @@ production-ready, NO-GO** — Tier A open: client coverage, Trivy 48 CRITICAL/HI
 (pen test, screen-reader audit, crypto review) pending. Pilot / synthetic-data
 only.
 
-## 2. Baseline (Agent A, docs/V21_BASELINE_AUDIT.md)
+## 2. Baseline (Agent A, docs/archive/V21_BASELINE_AUDIT.md)
 
 77 capabilities classified: 35 verified, 8 unverified, 20 partial, 1 simulated,
 0 placeholder, 6 planned, 5 defective, 2 unsupported-claim-absent.
