@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 65 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 100 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -110,6 +110,41 @@
           <li><a href="#rfc-067"><strong>RFC-067</strong> — Retrieval Snapshot: The Recorded Inputs of an Advisory Run</a></li>
           <li><a href="#rfc-069"><strong>RFC-069</strong> — Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</a></li>
           <li><a href="#rfc-071"><strong>RFC-071</strong> — Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest</a></li>
+          <li><a href="#rfc-076"><strong>RFC-076</strong> — External Reviewer Access Grants with Receipted Access</a></li>
+          <li><a href="#rfc-077"><strong>RFC-077</strong> — Minimum Sufficient Action Proposals for Advisory Output</a></li>
+          <li><a href="#rfc-078"><strong>RFC-078</strong> — Contradiction Records: Lifecycle, Acceptance, and Release Blocking</a></li>
+          <li><a href="#rfc-079"><strong>RFC-079</strong> — Release Preflight: Non-Authoritative Gate Evaluation Records</a></li>
+          <li><a href="#rfc-080"><strong>RFC-080</strong> — Refused Action Records for Denied and Out-of-Authority Attempts</a></li>
+          <li><a href="#rfc-081"><strong>RFC-081</strong> — Evidence Gap Records and Collection Actions</a></li>
+          <li><a href="#rfc-082"><strong>RFC-082</strong> — Release Review Bundles as the Object of Human Approval</a></li>
+          <li><a href="#rfc-083"><strong>RFC-083</strong> — Matter Workflow Recipes Extending the Rule Template System</a></li>
+          <li><a href="#rfc-084"><strong>RFC-084</strong> — Recipient-Bound Release Profiles and Channels</a></li>
+          <li><a href="#rfc-085"><strong>RFC-085</strong> — External Custody Bindings for Hash-Only Artifacts</a></li>
+          <li><a href="#rfc-086"><strong>RFC-086</strong> — Source-Tethered Draft Spans</a></li>
+          <li><a href="#rfc-087"><strong>RFC-087</strong> — Claim Strength Calibration Checks</a></li>
+          <li><a href="#rfc-088"><strong>RFC-088</strong> — Snapshot Staleness Assessment and Materiality Classes</a></li>
+          <li><a href="#rfc-089"><strong>RFC-089</strong> — Governance Change Records with Human Ratification</a></li>
+          <li><a href="#rfc-090"><strong>RFC-090</strong> — Advisory Run Provenance, Context Assembly, and Input Screening</a></li>
+          <li><a href="#rfc-091"><strong>RFC-091</strong> — Governed Release Overrides with Non-Overridable Checks</a></li>
+          <li><a href="#rfc-092"><strong>RFC-092</strong> — Policy Evaluation Records as Uniform Decision Explanations</a></li>
+          <li><a href="#rfc-093"><strong>RFC-093</strong> — Approval Quorums and Sequenced Approval Workflows</a></li>
+          <li><a href="#rfc-094"><strong>RFC-094</strong> — Snapshot Change Assessments in States and Counts</a></li>
+          <li><a href="#rfc-095"><strong>RFC-095</strong> — Recommended Next Proof Actions with Stated Rationale</a></li>
+          <li><a href="#rfc-096"><strong>RFC-096</strong> — Outstanding Proof Obligations Register and Aggregate Snapshots</a></li>
+          <li><a href="#rfc-097"><strong>RFC-097</strong> — Advisory Model Substitution Comparisons</a></li>
+          <li><a href="#rfc-098"><strong>RFC-098</strong> — Control Libraries and Evidence Coverage Mapping</a></li>
+          <li><a href="#rfc-099"><strong>RFC-099</strong> — Schema Migration Receipts and Replay Compatibility Classes</a></li>
+          <li><a href="#rfc-100"><strong>RFC-100</strong> — Proof Degradation Signals and Maintenance Tasks</a></li>
+          <li><a href="#rfc-101"><strong>RFC-101</strong> — Disclosure Scope Receipts for External Sharing</a></li>
+          <li><a href="#rfc-102"><strong>RFC-102</strong> — Matter Closure Records Distinct from Release Records</a></li>
+          <li><a href="#rfc-103"><strong>RFC-103</strong> — Delivery Confirmation Records Distinct from Export Receipts</a></li>
+          <li><a href="#rfc-104"><strong>RFC-104</strong> — Procedural Routes and Deadline Risk Records</a></li>
+          <li><a href="#rfc-105"><strong>RFC-105</strong> — Counterparty Response and Governed Non-Response Records</a></li>
+          <li><a href="#rfc-106"><strong>RFC-106</strong> — Proof Chain Explorer: A Verifier-Consistent Read Model</a></li>
+          <li><a href="#rfc-107"><strong>RFC-107</strong> — Processing Pass Records as Explanation Projections</a></li>
+          <li><a href="#rfc-108"><strong>RFC-108</strong> — Audience Profiles and Disclosure Review Signals</a></li>
+          <li><a href="#rfc-109"><strong>RFC-109</strong> — Time-Bounded Emergency Release Protocols (Disabled by Default)</a></li>
+          <li><a href="#rfc-110"><strong>RFC-110</strong> — Review Sufficiency Attestations, Matter-Scoped and Non-Aggregated</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -903,6 +938,426 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes a selective-disclosure reveal protocol for evidence packages: the holder reveals a single entry with a Merkle inclusion proof tying it to the package's signed manifest and checkpoint, while unrevealed entries remain salted commitments</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-076">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-076</span> — <span class="rfc-title">External Reviewer Access Grants with Receipted Access</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A time-boxed, scope-limited access grant for a named outside reviewer, where every access under the grant is itself written as a receipt record, the grant expires by default, out-of-scope access is refused and the refusal recorded, and grants never confer approval capability.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-077">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-077</span> — <span class="rfc-title">Minimum Sufficient Action Proposals for Advisory Output</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A structured advisory object: one bounded proposed action with its purpose, required artifacts and approvals, consent and evidence basis, blockers, expected benefit, and risks reduced/introduced. Acceptance is a recorded human decision. A proposal may never name a release as its action.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-078">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-078</span> — <span class="rfc-title">Contradiction Records: Lifecycle, Acceptance, and Release Blocking</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A first-class contradiction record: typed (closed set), severity-bearing, lifecycle-managed (open → accepted-risk | resolved | superseded | blocked), with a release-blocking flag the gate reads. Acceptance of risk requires a named human decision, named release profiles, and an expiry — and never applies to consent or redaction contradictions.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-079">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-079</span> — <span class="rfc-title">Release Preflight: Non-Authoritative Gate Evaluation Records</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A durable dry-run gate evaluation against a named release profile (RFC-084), producing check results and predicted blockers, bound to the evaluated snapshot hash, labelled preflight in its type, and stale-checked: a preflight whose snapshot hash no longer matches displays as expired, never as passing.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-080">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-080</span> — <span class="rfc-title">Refused Action Records for Denied and Out-of-Authority Attempts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">An append-only, cross-cutting refusal record written by every refusing subsystem (gate, dispatch, access control, advisor boundary), carrying actor, attempted action, refusing policy, and reasons — and no protected content beyond identifiers and hashes.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-081">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-081</span> — <span class="rfc-title">Evidence Gap Records and Collection Actions</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A first-class gap object with a closed gap-type set, affected-claim links, severity, a recommended collection action, a release-blocking flag, and an event-driven lifecycle (open → filled | accepted | waived-by-profile).</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-082">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-082</span> — <span class="rfc-title">Release Review Bundles as the Object of Human Approval</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A hash-bound bundle of everything a release approval covers, frozen at approval time. Approvals record the bundle hash they approved. Any change to a bundled object invalidates the bundle and requires a new one.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-083">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-083</span> — <span class="rfc-title">Matter Workflow Recipes Extending the Rule Template System</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A versioned, ratified, per-matter-type configuration object: required source types, required review types, default release profile, required gate checks, default redaction profile. A matter records the recipe version it runs under. Recipe changes are governance events (RFC-089).</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-084">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-084</span> — <span class="rfc-title">Recipient-Bound Release Profiles and Channels</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A named profile per release kind declaring required approval scopes, required redaction profile, required gate checks, release channel, and whether public verification metadata may be emitted. A release evaluates against exactly one profile, recorded in its receipt together with a hash of the intended recipient.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-085">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-085</span> — <span class="rfc-title">External Custody Bindings for Hash-Only Artifacts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A hash-only artifact record naming an external location (by hash of the reference) and a custodian, with periodic re-verification. A hash mismatch degrades the matter's proof state (RFC-100) and blocks releases that depend on the artifact.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-086">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-086</span> — <span class="rfc-title">Source-Tethered Draft Spans</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">Span objects over immutable draft versions: character offsets, claim and evidence links, and a computed support status per span. Untethered factual spans produce warnings; a release profile may require zero untethered factual spans.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-087">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-087</span> — <span class="rfc-title">Claim Strength Calibration Checks</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">An advisory calibration record per flagged span: direction (overstated | understated), a reason from a closed set that cites the claims' support status, and a suggested phrasing (hash-recorded) whose adoption requires a human edit event.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-088">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-088</span> — <span class="rfc-title">Snapshot Staleness Assessment and Materiality Classes</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">An assessment object per (approval, snapshot pair): approved vs current snapshot hashes, the changed objects, a materiality class (non-material | potentially material | material | critical), a re-approval requirement, and a generated explanation.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-089">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-089</span> — <span class="rfc-title">Governance Change Records with Human Ratification</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A change record for every mutation of recipes, release profiles, review policies, materiality rules, and gate-rule templates: before/after hashes, a diff summary, the proposer, and a ratification reference where required. Unratified changes do not take effect.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-090">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-090</span> — <span class="rfc-title">Advisory Run Provenance, Context Assembly, and Input Screening</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A per-run provenance record binding provider/model, versioned prompt template, a hash of the assembled context with included/excluded object lists and exclusion reasons, and screening results for the prompt (injection / authority-seeking patterns) and for ingested sources (injection, authenticity, scope mismatch), with quarantine states for sources.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-091">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-091</span> — <span class="rfc-title">Governed Release Overrides with Non-Overridable Checks</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A signed override record bound into the evidence package: the gate evaluation it overrides, the exact checks overridden (from the overridable set only), the reason, the authorizing human and their authority basis, an optional second approver, and a mandatory post-release review.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-092">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-092</span> — <span class="rfc-title">Policy Evaluation Records as Uniform Decision Explanations</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A uniform evaluation record: policy name and version, input hash, result (allow | block | warn | escalate), and reasons — emitted by gate, consent, purpose, and screening decisions alike, append-only.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-093">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-093</span> — <span class="rfc-title">Approval Quorums and Sequenced Approval Workflows</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A workflow object per (matter, release profile): ordered or parallel steps with required role and scope, completed-approval references bound to bundle hashes (RFC-082), and a quorum rule. The same human cannot satisfy two distinct-approver steps.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-094">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-094</span> — <span class="rfc-title">Snapshot Change Assessments in States and Counts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A derived comparison object between two matter snapshots: per-category deltas as counts and state changes, an eligibility-changed flag, and the event ids it was generated from. Fully recomputable from recorded events.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-095">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-095</span> — <span class="rfc-title">Recommended Next Proof Actions with Stated Rationale</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A ranked recommendation object per matter: a closed-set action type, the blockers it addresses, the expected state changes (named states, not numbers), and a rationale reference. Advisory only; expires when the matter state changes materially.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-096">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-096</span> — <span class="rfc-title">Outstanding Proof Obligations Register and Aggregate Snapshots</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A per-matter obligations register (projection, never hand-edited) plus a tenant-level aggregate snapshot of counts and trend, with minimum-cohort suppression under the RFC-046 discipline when surfaced across matters.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-097">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-097</span> — <span class="rfc-title">Advisory Model Substitution Comparisons</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A comparison record per (task, model pair): the two run references (RFC-090 records), a material-difference determination computed as claim/flag/route set differences, a difference summary, and a human-review requirement flag.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-098">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-098</span> — <span class="rfc-title">Control Libraries and Evidence Coverage Mapping</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A control library (named controls mapped to the object types that evidence them) plus a per-matter coverage projection listing satisfied and missing controls with their evidence hashes.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-099">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-099</span> — <span class="rfc-title">Schema Migration Receipts and Replay Compatibility Classes</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A migration receipt per schema version change: from/to versions, affected object count, migration hash, and a replay-compatibility class. A migration without a receipt does not deploy; a &quot;broken&quot; classification blocks the migration's release.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-100">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-100</span> — <span class="rfc-title">Proof Degradation Signals and Maintenance Tasks</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">Degradation signals (typed, severity-bearing, with a recommended action) emitted when proof state decays, each spawning a maintenance task (re-verify custody, refresh policy source, re-run replay, update verifier status). Degradation changes current-state views and can re-block dependent releases; it never edits history.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-101">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-101</span> — <span class="rfc-title">Disclosure Scope Receipts for External Sharing</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A disclosure receipt binding the disclosed artifact hashes, a hashed recipient reference, a purpose from a closed set, an allowed-use statement, and the underlying export receipt where one exists.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-102">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-102</span> — <span class="rfc-title">Matter Closure Records Distinct from Release Records</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A closure record: reason from a closed set (completed | withdrawn | transferred | inactive | superseded | consent revoked), final check results, the final ledger record reference, and the closing human. Closure requires the matter's retention posture to be set.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-103">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-103</span> — <span class="rfc-title">Delivery Confirmation Records Distinct from Export Receipts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A confirmation object bound to an export receipt: channel, confirmation type from a closed set, the confirmation hash, and time. Absence of confirmation never invalidates a receipt; it leaves delivery unconfirmed, and the console shows it that way.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-104">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-104</span> — <span class="rfc-title">Procedural Routes and Deadline Risk Records</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A route object (ordered steps with completion states and blocker references) and deadline objects carrying source basis and confidence (confirmed | estimated | uncertain). Deadline proximity escalates review priority and can raise the matter's risk mode (RFC-056); gate checks are identical under deadline pressure.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-105">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-105</span> — <span class="rfc-title">Counterparty Response and Governed Non-Response Records</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A response object (source-bound, typed from a closed set) that updates affected claims and contradictions and suggests the next action (RFC-077), plus a non-response object recording an expected-but-absent response with inferenceAllowed: false fixed in the schema.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-106">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-106</span> — <span class="rfc-title">Proof Chain Explorer: A Verifier-Consistent Read Model</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A derived console read model over existing proof objects, presenting the proof graph separately from the work graph, with per-node hashes and dependency edges, broken dependencies rendered as broken with the failing object named, and generated (never freehand) plain-language explanations of replay results.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-107">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-107</span> — <span class="rfc-title">Processing Pass Records as Explanation Projections</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A uniform pass-result record per deterministic processing stage, with input/output hashes, source and emitted object ids, warnings, blocked reasons, and status — derived from and reconcilable with the event chain.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-108">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-108</span> — <span class="rfc-title">Audience Profiles and Disclosure Review Signals</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">Audience profiles (recipient kind × disclosure sensitivity × required review types) attached to release profiles (RFC-084), plus advisory signal records for tone risk and dignity risks in client-facing text, drawn from closed, example-anchored risk-type sets.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-109">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-109</span> — <span class="rfc-title">Time-Bounded Emergency Release Protocols (Disabled by Default)</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A tenant-ratified, time-bounded protocol object: the minimum check set (floor-constrained), activation by a named human with a reason, automatic expiry, mandatory post-release review, and full audit visibility of every activation.</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-110">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-110</span> — <span class="rfc-title">Review Sufficiency Attestations, Matter-Scoped and Non-Aggregated</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">A system-generated, matter-scoped attestation attached to a single approval: engagement marks computed from the recorded review artefacts (not reviewer self-report), a sufficiency outcome (sufficient | second-review-required), and a gate interaction — where second review is required, the approval alone does not satisfy the gate.</p>
         </article>
     </div>
   </section>
