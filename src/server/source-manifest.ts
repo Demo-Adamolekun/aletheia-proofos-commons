@@ -15,7 +15,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { computeSourceManifestHash, sourceManifestProblems } from "../../core/source-manifest.js";
-import { packageRoot } from "./app.js";
+import { packageRoot } from "./util.js";
 
 export interface SourceManifestDoc {
   type: "source_manifest";
