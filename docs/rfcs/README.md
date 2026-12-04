@@ -193,6 +193,41 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 | RFC-067 | Retrieval Snapshot: The Recorded Inputs of an Advisory Run | Tier 2 — build under the 2026-12-02 build program | RFC-061, RFC-047, RFC-052, RFC-064, RFC-011 | M1 |
 | RFC-069 | Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts | Tier 2 — build under the 2026-12-02 build program | RFC-003, RFC-026, RFC-039 | M1 |
 | RFC-071 | Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest | Tier 2 — build under the 2026-12-02 build program | RFC-003, RFC-042 | M1 |
+| RFC-076 | External Reviewer Access Grants with Receipted Access | Tier 2 — build under the 2026-12-02 build program | Baseline pilot provisioning | M1 |
+| RFC-077 | Minimum Sufficient Action Proposals for Advisory Output | Tier 2 — build under the 2026-12-02 build program | RFC-012, RFC-073 | M1 |
+| RFC-078 | Contradiction Records: Lifecycle, Acceptance, and Release Blocking | Tier 2 — build under the 2026-12-02 build program | RFC-007 | M1 |
+| RFC-079 | Release Preflight: Non-Authoritative Gate Evaluation Records | Tier 2 — build under the 2026-12-02 build program | Baseline release gate | M1 |
+| RFC-080 | Refused Action Records for Denied and Out-of-Authority Attempts | Tier 2 — build under the 2026-12-02 build program | RFC-076; baseline release gate | M1 |
+| RFC-081 | Evidence Gap Records and Collection Actions | Tier 2 — build under the 2026-12-02 build program | Baseline evidence packages | M1 |
+| RFC-082 | Release Review Bundles as the Object of Human Approval | Tier 2 — build under the 2026-12-02 build program | RFC-078; baseline release gate | M1 |
+| RFC-083 | Matter Workflow Recipes Extending the Rule Template System | Tier 2 — build under the 2026-12-02 build program | RFC-062 | M1 |
+| RFC-084 | Recipient-Bound Release Profiles and Channels | Tier 2 — build under the 2026-12-02 build program | RFC-033; baseline release gate recipient check | M1 |
+| RFC-085 | External Custody Bindings for Hash-Only Artifacts | Tier 2 — build under the 2026-12-02 build program | RFC-010; baseline export receipt | M1 |
+| RFC-086 | Source-Tethered Draft Spans | Tier 2 — build under the 2026-12-02 build program | RFC-072, RFC-075 | M1 |
+| RFC-087 | Claim Strength Calibration Checks | Tier 2 — build under the 2026-12-02 build program | RFC-086 | M1 |
+| RFC-088 | Snapshot Staleness Assessment and Materiality Classes | Tier 2 — build under the 2026-12-02 build program | Baseline gate snapshots | M1 |
+| RFC-089 | Governance Change Records with Human Ratification | Tier 2 — build under the 2026-12-02 build program | RFC-062 | M1 |
+| RFC-090 | Advisory Run Provenance, Context Assembly, and Input Screening | Tier 2 — build under the 2026-12-02 build program | RFC-011 | M1 |
+| RFC-091 | Governed Release Overrides with Non-Overridable Checks | Tier 2 — build under the 2026-12-02 build program | Baseline release gate; RFC-080 | M1 |
+| RFC-092 | Policy Evaluation Records as Uniform Decision Explanations | Tier 2 — build under the 2026-12-02 build program | RFC-079, RFC-090 | M1 |
+| RFC-093 | Approval Quorums and Sequenced Approval Workflows | Tier 2 — build under the 2026-12-02 build program | RFC-082 | M1 |
+| RFC-094 | Snapshot Change Assessments in States and Counts | Tier 2 — build under the 2026-12-02 build program | RFC-008 | M1 |
+| RFC-095 | Recommended Next Proof Actions with Stated Rationale | Tier 2 — build under the 2026-12-02 build program | RFC-077 | M1 |
+| RFC-096 | Outstanding Proof Obligations Register and Aggregate Snapshots | Tier 2 — build under the 2026-12-02 build program | RFC-078, RFC-081 | M1 |
+| RFC-097 | Advisory Model Substitution Comparisons | Tier 2 — build under the 2026-12-02 build program | RFC-090 | M1 |
+| RFC-098 | Control Libraries and Evidence Coverage Mapping | Tier 2 — build under the 2026-12-02 build program | Institutional evidence model (credibility framework) | M1 |
+| RFC-099 | Schema Migration Receipts and Replay Compatibility Classes | Tier 2 — build under the 2026-12-02 build program | Baseline migration system | M1 |
+| RFC-100 | Proof Degradation Signals and Maintenance Tasks | Tier 2 — build under the 2026-12-02 build program | RFC-085 | M1 |
+| RFC-101 | Disclosure Scope Receipts for External Sharing | Tier 2 — build under the 2026-12-02 build program | RFC-084 | M1 |
+| RFC-102 | Matter Closure Records Distinct from Release Records | Tier 2 — build under the 2026-12-02 build program | RFC-096 | M1 |
+| RFC-103 | Delivery Confirmation Records Distinct from Export Receipts | Tier 2 — build under the 2026-12-02 build program | RFC-059 | M1 |
+| RFC-104 | Procedural Routes and Deadline Risk Records | Tier 2 — build under the 2026-12-02 build program | RFC-056, RFC-083 | M1 |
+| RFC-105 | Counterparty Response and Governed Non-Response Records | Tier 2 — build under the 2026-12-02 build program | RFC-083 | M1 |
+| RFC-106 | Proof Chain Explorer: A Verifier-Consistent Read Model | Tier 2 — build under the 2026-12-02 build program | Baseline offline verifiers | M1 |
+| RFC-107 | Processing Pass Records as Explanation Projections | Tier 2 — build under the 2026-12-02 build program | RFC-092 | M1 |
+| RFC-108 | Audience Profiles and Disclosure Review Signals | Tier 2 — build under the 2026-12-02 build program | RFC-084 | M1 |
+| RFC-109 | Time-Bounded Emergency Release Protocols (Disabled by Default) | Tier 2 — build under the 2026-12-02 build program | RFC-089, RFC-091 | M1 |
+| RFC-110 | Review Sufficiency Attestations, Matter-Scoped and Non-Aggregated | Tier 2 — build under the 2026-12-02 build program | RFC-082, RFC-093 | M1 |
 
 ## Amendments from the second ChessmanOS review
 
