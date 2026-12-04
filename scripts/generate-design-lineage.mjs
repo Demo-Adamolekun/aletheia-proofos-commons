@@ -258,8 +258,15 @@ const COMPLETENESS =
 
 const registry = JSON.parse(readFileSync(join(RFC_DIR, "registry.json"), "utf8"));
 const titles = new Map(registry.rfcs.map((r) => [r.id, r.title]));
-const files = readdirSync(RFC_DIR).filter((f) => /^\d{3}-.*\.md$/.test(f)).sort();
-if (files.length !== 62) throw new Error(`expected 62 RFC files, found ${files.length}`);
+// The lineage map covers RFC-001–RFC-062 by design (its data module and
+// tests assert exactly that set). RFC files numbered above 062 (RFC-069
+// was published to the corpus on 2026-12-03) are out of scope for this
+// map and are ignored here; the guard below still fails if any file in
+// the covered 001–062 range is missing or duplicated.
+const files = readdirSync(RFC_DIR)
+  .filter((f) => /^\d{3}-.*\.md$/.test(f) && Number(f.slice(0, 3)) >= 1 && Number(f.slice(0, 3)) <= 62)
+  .sort();
+if (files.length !== 62) throw new Error(`expected 62 RFC files in the covered range 001-062, found ${files.length}`);
 
 const mentions = new Map(); // target id -> total in-text references across the corpus (incl. self)
 const rfcs = files.map((file) => {
