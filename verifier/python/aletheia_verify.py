@@ -1777,6 +1777,10 @@ def _finish(checks):
 RECORD_COLLECTIONS = ["matterCreation", "recommendations", "actionRevisions", "approvals", "approvalRevocations", "consents", "consentRevocations", "redactionReviews", "policyVersions"]
 ENVELOPE_COLLECTIONS = ["evaluations", "exportReceipts", "replayVerifications", "ledgerRecords"]
 ALL_COLLECTIONS = RECORD_COLLECTIONS + ENVELOPE_COLLECTIONS + ["events"]
+# Collections a package may carry in addition to ALL_COLLECTIONS (RFC-067).
+# Absent in packages exported before the collection existed; when present,
+# the collection is fully checked.
+OPTIONAL_RECORD_COLLECTIONS = ["retrievalSnapshots"]
 ATTESTATION_TYPES = {
     "matterCreation": ["matter.created"], "recommendations": ["recommendation.recorded"],
     "actionRevisions": ["action.created", "action.revised", "action.withdrawn"], "approvals": ["approval.recorded"],
@@ -2259,8 +2263,12 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             r.error("format.collections", "records.%s is missing" % c)
             return
     for c in records:
-        if c not in ALL_COLLECTIONS:
+        if c not in ALL_COLLECTIONS and c not in OPTIONAL_RECORD_COLLECTIONS:
             r.error("format.collections", "unexpected collection records.%s" % c)
+    if "retrievalSnapshots" in records and not isinstance(records.get("retrievalSnapshots"), list):
+        r.error("format.collections", "records.retrievalSnapshots is not a list")
+        return
+    present_collections = ALL_COLLECTIONS + [c for c in OPTIONAL_RECORD_COLLECTIONS if isinstance(records.get(c), list)]
 
     if keyset_statement is not None or root_fingerprint:
         if keyset_statement is None:
@@ -2389,7 +2397,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         expected[key] = e.get("sha256")
     item_hashes = {}
     cov_errors = 0
-    for c in ALL_COLLECTIONS:
+    for c in present_collections:
         for item in records[c]:
             iid = item_id(c, item)
             try:
@@ -2416,7 +2424,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
             cov_errors += 1
     if cov_errors == 0:
         r.ok("manifest.coverage", "%d item(s) match their manifest hashes" % len(expected))
-    for c in ALL_COLLECTIONS:
+    for c in present_collections:
         for item in records[c]:
             if c == "events":
                 same = str(item.get("scope")) == "matter:%s" % matter_id
@@ -2430,6 +2438,53 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
                 same = item.get("matterId") == matter_id
             if not same:
                 r.error("matter.binding", "%s/%s belongs to a different matter" % (c, item_id(c, item)))
+
+    # Retrieval snapshots (RFC-067): the hash recomputes over the recorded
+    # sources, and every recommendation that cites a snapshot hash finds
+    # that snapshot in the package. Recomputation and reference resolution
+    # only — the verifiers never judge what the advisor should have seen.
+    snapshots = records.get("retrievalSnapshots") or []
+    if snapshots:
+        snap_errors = 0
+        by_hash = {}
+        resolvable = {matter_id}
+        for c in present_collections:
+            for item in records[c]:
+                resolvable.add(item_id(c, item))
+                if c == "actionRevisions":
+                    resolvable.add(str(item.get("actionId")))
+        for s in snapshots:
+            by_hash[s.get("snapshotHash")] = s
+            body = {k: v for k, v in s.items() if k != "snapshotHash"}
+            try:
+                h = hash_of(body)
+            except CanonicalizationError:
+                h = None
+            if h != s.get("snapshotHash"):
+                r.error("retrieval.snapshot", "retrievalSnapshots/%s hash does not recompute over the recorded sources" % item_id("retrievalSnapshots", s))
+                snap_errors += 1
+            cited = []
+            if isinstance(s.get("includedSources"), list):
+                cited += [i.get("ref") if isinstance(i, dict) else None for i in s["includedSources"]]
+            if isinstance(s.get("excludedSources"), list):
+                cited += [e.get("ref") if isinstance(e, dict) else None for e in s["excludedSources"]]
+            if isinstance(s.get("dedupGroups"), list):
+                for g in s["dedupGroups"]:
+                    if isinstance(g, dict):
+                        cited.append(g.get("survivingRef"))
+                        if isinstance(g.get("foldedRefs"), list):
+                            cited += g["foldedRefs"]
+            for ref in cited:
+                if not isinstance(ref, str) or ref not in resolvable:
+                    r.error("retrieval.snapshot", "retrievalSnapshots/%s cites %s, which does not resolve within the package" % (item_id("retrievalSnapshots", s), ref))
+                    snap_errors += 1
+        for rec in records["recommendations"]:
+            cited = rec.get("snapshotHash")
+            if cited and cited not in by_hash:
+                r.error("retrieval.snapshot", "recommendations/%s cites a retrieval snapshot that is not in the package" % item_id("recommendations", rec))
+                snap_errors += 1
+        if snap_errors == 0:
+            r.ok("retrieval.snapshot", "%d retrieval snapshot(s) recompute and are bound from their recommendations" % len(snapshots))
 
     listed = manifest.get("contentHashes") or []
     contents = pkg["contents"]
