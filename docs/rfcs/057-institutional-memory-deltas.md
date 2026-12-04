@@ -125,4 +125,10 @@ GET    /api/v1/memory/artefacts/{artefactId}/history
 
 ---
 
+### Implementation note — 2026-12-02
+
+The lifecycle core of this RFC is implemented in `src/server/learning/post-release-learning.ts`, with tests in `tests/unit/post-release-learning.test.ts`. Landed: the InstitutionalMemoryDelta lifecycle (proposed, approved, deployed, rolled_back, rejected) over a version registry in which artefact versions are retained forever and the current version is a pointer the lifecycle moves; proposal and approval as separate acts, with self-approval refused; evidence bases that must resolve to signals existing at proposal time; deployment that refuses when the artefact's current version has moved since proposal; matters pinned to the artefact version they started under, unaffected by later deployments; rollback restoring the prior version as current, with its reason recorded; re-proposal of a rolled-back change only by a delta citing the rollback; and refusal of the policy_update type, since rules of decision travel the RFC-028 lifecycle. Not yet landed: persistence, the HTTP endpoints in the API sketch, the evaluation review-point scheduler, and mid-matter artefact swaps for safety corrections.
+
+---
+
 Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.
