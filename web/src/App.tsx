@@ -6,6 +6,7 @@ import { webauthnSignIn, webauthnSupported } from "./webauthn-client";
 import { navigate } from "./nav";
 import { Field, Notice, errorText } from "./ui";
 import { LanguageSwitcher, useLang } from "./i18n";
+import { PRODUCT_VERSION } from "./product-version";
 import { MattersPage } from "./pages/Matters";
 import { MatterPage } from "./pages/Matter";
 import { ActionPage } from "./pages/Action";
@@ -155,7 +156,7 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
           <a href="#/demo">{t("login.demoLink")}</a>
         </p>
         <p className="fineprint">
-          {t("app.poweredBy")} · <LanguageSwitcher />
+          {t("app.poweredBy", { version: PRODUCT_VERSION })} · <LanguageSwitcher />
         </p>
         <p className="fineprint">
           <a href="https://santa-barbara-legal-clinic.replit.app/" target="_blank" rel="noreferrer">
@@ -253,7 +254,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
           <a href="#/matters" className="wordmark">
             {t("app.name")}
           </a>
-          <span className="brand-sub">{t("app.poweredBy")}</span>
+          <span className="brand-sub">{t("app.poweredBy", { version: PRODUCT_VERSION })}</span>
           <a className="brand-sub" href="https://santa-barbara-legal-clinic.replit.app/" target="_blank" rel="noreferrer">
             {t("app.clinicWebsite")}
           </a>

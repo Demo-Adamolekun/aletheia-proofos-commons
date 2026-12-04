@@ -8,8 +8,8 @@
   "strings": {
     "app.name": "AgentCounselor",
     "app.tagline": "Case work where every release is approved by a person, authorized by policy and provable afterwards.",
-    "app.version": "Aletheia ProofOS v22",
-    "app.poweredBy": "Powered by Aletheia ProofOS v22 · Built by Santa Barbara Legal Clinic",
+    "app.version": "Aletheia ProofOS v{version}",
+    "app.poweredBy": "Powered by Aletheia ProofOS v{version} · Built by Santa Barbara Legal Clinic",
     "app.clinicWebsite": "Santa Barbara Legal Clinic — santa-barbara-legal-clinic.replit.app",
     "app.logoAlt": "Santa Barbara Legal Clinic",
     "nav.matters": "Matters",

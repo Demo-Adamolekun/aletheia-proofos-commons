@@ -13,6 +13,12 @@
 //                                    (src/server/routes.ts VERSION)
 //   verifier/product-version.mjs     module imported by the Node verifier
 //                                    (verifier/aletheia-verify.mjs)
+//   web/src/product-version.ts       module imported by the web client
+//                                    (web/src/App.tsx renders it into the
+//                                    app.version / app.poweredBy strings via
+//                                    their {version} placeholder — the STRINGS
+//                                    table itself stays plain literals for
+//                                    scripts/generate-i18n-json.mjs)
 //   verifier/python/aletheia_verify.py
 //                                    the marked PRODUCT_VERSION block is
 //                                    rewritten in place — the Python verifier
@@ -55,6 +61,10 @@ const outputs = [
   {
     path: join(ROOT, "verifier", "product-version.mjs"),
     render: () => `${header("js")}\nexport const PRODUCT_VERSION = "${version}";\n`,
+  },
+  {
+    path: join(ROOT, "web", "src", "product-version.ts"),
+    render: () => `${header("ts")}\nexport const PRODUCT_VERSION = "${version}";\n`,
   },
 ];
 
