@@ -7,10 +7,48 @@ of forking them. Phase One is the independent, offline verification build
 — no sign-in, no server component. Everything here is Classification C /
 development-only / synthetic data only.
 
-Layout so far (Phase One M0.3 — the app shell itself lands in M3):
+Layout (Phase One M0.3 + M2 + M3 shell):
+
+- `index.ts`, `App.tsx`, `src/screens/`, `src/content/` — the app
+  shell (M3): tab navigation (Home | Verify | Docs | Activity | More)
+  and the drafted document screens (proposition, how verification
+  works, known limitations, about), English only in this build by
+  design — Spanish arrives from the shared locale files, never a
+  parallel hand translation. `App.tsx` installs the production crypto
+  provider at startup (`src/verification/install-provider.mjs`), so
+  the shell and the coming verification build run the identical,
+  conformance-gated stack. No screen in the shell runs a verification
+  yet — importing, trust anchors, and results are M4, and the screens
+  say so where they stand in for them.
 
 - `src/i18n/en.json`, `src/i18n/es.json` — the shared EN/ES locale data,
   consumed by the mobile app (and available to any other client).
+- `package.json`, `app.json`, `tsconfig.json`, `metro.config.js` — the
+  Expo (SDK 58) / React Native project scaffold. Metro is configured
+  for the repository layout: the app bundles the shared verification
+  core from `../core`, never a fork. No icon/splash assets yet (they
+  land with the M6 build preparation); no native build has been
+  produced in this environment (no Android toolchain — PHASE1-PLAN §5).
+- `src/crypto/subtle-provider.mjs` — the production crypto provider
+  injected through the shared seam (`core/subtle.js`) on runtimes
+  without WebCrypto: `@noble/hashes` + `@noble/curves` for SHA-2,
+  Ed25519 and ECDSA, `jsrsasign` for RSA verify. The decision and its
+  evidence are recorded in `docs/crypto-provider-decision.md`.
+  Verification only — this code replays and checks; it cannot
+  authorize anything.
+- `conformance/` — the Phase One conformance harness v1 and its pinned
+  corpus: `node conformance/run-conformance.mjs` (after `npm ci` in
+  this directory) executes the 18 corpus items against the shared core
+  with both the platform WebCrypto provider and the production mobile
+  provider, comparing claim-for-claim, including the flagship
+  fail-closed matrix. In CI it runs inside the Production CI unit
+  suite via `tests/unit/mobile-conformance.test.ts`; a dedicated
+  path-filtered workflow is prepared in `conformance/README.md`. The corpus items are
+  byte-identical copies of the canonical artifacts named in
+  `conformance/corpus/corpus-manifest.json` (`pathInRepo`), pinned by
+  SHA-256; the harness verifies every pin on every run.
+- `docs/` — mobile programme documents that live with the code
+  (currently the crypto provider decision).
 
 ## Generated files — do not hand-edit
 

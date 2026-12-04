@@ -229,7 +229,7 @@ one check lost to the VM reset (see §0).
 
 - **Seed** (first run only): `… compose run --rm aletheia seed-demo`
   (§3 step 5). It creates the four `@demo.invalid` accounts and the
-  three synthetic matters. It is safe to re-run: existing users print
+  six synthetic matters. It is safe to re-run: existing users print
   `exists …` and no duplicate matters are created (matters are only
   created when the caseworker account is newly created).
 - **Reset** (rotate demo passwords, wipe anything a visitor created,
