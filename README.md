@@ -178,7 +178,7 @@ Everything in this section runs in the software on the main branch today; none o
 
 ## Try it yourself — live demo or reproducible local demo
 
-**Live demo — try the console:** <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`. The hosted demo is the development build running on Replit as a Reserved VM, with synthetic data only; it is not production-ready. The local route below remains available if you would rather run it yourself.
+**Live demo — try the console:** <https://aletheia-proofos-commons.replit.app>. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`. The hosted demo is the development build running on Replit as a Reserved VM, with synthetic data only; it is not production-ready. The local route below remains available if you would rather run it yourself. One limit to know about: generated recommendations are capped (10 per user and 30 per network address per hour by default), because each generation is a real artificial intelligence (AI) model call that costs money per call. If you reach the cap, the demo says so and tells you when to try again — everything else in the demo keeps working.
 
 Prerequisites: Node.js ≥ 22.13.0, PostgreSQL 16, Python 3.11+ (only for the independent verifier). These are the exact steps from [`START_HERE.md`](START_HERE.md) — follow that file if anything here differs.
 
