@@ -43,6 +43,16 @@ Aggregate patterns over matters and processes, under a minimum-cohort rule (seri
 | POST | `/api/learning/reports` | `learning.manage` — generate and retain a snapshot (`{report, created}`; identical records produce the identical report, stored once) |
 | GET | `/api/learning/reports/:reportId` | `learning.read` — one retained snapshot, content hash re-verified on read |
 
+## Reviewer access grants (RFC-076)
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/reviewer-grants` | `grants.manage` — issue a time-boxed grant to a named reviewer (`{grant}`; issuance fails closed: explicit non-empty matter scope, future expiry, reviewer and matters must exist in the tenant) |
+| GET | `/api/reviewer-grants` | `grants.read` — list grants for the caller's tenant (`{grants}`) |
+| GET | `/api/reviewer-grants/:grantId` | `grants.read` — one grant with its access receipts and refusal records (`{grant, receipts, refusals}`) |
+| POST | `/api/reviewer-grants/:grantId/revoke` | `grants.manage` — revoke a grant (immediate; idempotent) |
+| POST | `/api/reviewer-grants/:grantId/access` | signed-in — exercise a grant; only the named reviewer may, allowed exercises return `201 {receipt}`, refused exercises return `403 GRANT_ACCESS_REFUSED` and are recorded |
+
 ## Auth
 
 | Method | Path | Access |

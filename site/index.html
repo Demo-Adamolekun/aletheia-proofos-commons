@@ -102,6 +102,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <li><strong>Evidence packages.</strong> A signed export of a matter&rsquo;s full record, with RFC 3161 timestamps and a signed transparency log.</li>
       <li><strong>Independent verification.</strong> Two standalone verifiers, in JavaScript and Python, check a package offline against keys you choose to trust.</li>
       <li><strong>Complete audit trail.</strong> An append-only, hash-chained event history with signed chain heads. Every gate decision can be replayed.</li>
+      <li><strong>Reviewer access grants.</strong> An outside reviewer is invited through a named, time-boxed grant that names its matters, the widest class of material it covers and an expiry &mdash; a grant without an expiry, or covering everything, cannot be issued. Every use is recorded: allowed access leaves a receipt, refused access leaves a refusal record. Administrators issue and revoke grants from the console&rsquo;s Reviewer grants page, which shows every receipt and refusal.</li>
       <li><strong>English and Spanish interface.</strong> Every interface string exists in both languages, and a test fails if they drift apart.</li>
     </ul>
     <h3>Rolling into the console now</h3>

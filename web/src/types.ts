@@ -405,6 +405,61 @@ export interface LearningGenerateResponse {
   created: boolean;
 }
 
+export type ArtifactScope = "metadata_only" | "redacted_bundle" | "specific_artifacts";
+
+export interface ReviewerAccessGrant {
+  grantId: string;
+  tenantId: string;
+  reviewerUserId: string;
+  matterScope: string[];
+  artifactScope: ArtifactScope;
+  issuedBy: string;
+  issuedAt: string;
+  expiresAt: string;
+  status: "active" | "revoked";
+  revokedBy: string | null;
+  revokedAt: string | null;
+}
+
+export interface AccessReceipt {
+  receiptId: string;
+  grantId: string;
+  tenantId: string;
+  artifactRef: string;
+  scopeExercised: ArtifactScope;
+  accessedAt: string;
+}
+
+export interface AccessRefusal {
+  refusalId: string;
+  grantId: string;
+  tenantId: string;
+  actorRef: string;
+  actorClass: string;
+  attemptedAction: string;
+  refusingPolicy: string;
+  reasons: string[];
+  occurredAt: string;
+}
+
+export interface ReviewerGrantsResponse {
+  grants: ReviewerAccessGrant[];
+}
+
+export interface ReviewerGrantResponse {
+  grant: ReviewerAccessGrant;
+}
+
+export interface ReviewerGrantDetailResponse {
+  grant: ReviewerAccessGrant;
+  receipts: AccessReceipt[];
+  refusals: AccessRefusal[];
+}
+
+export interface AccessReceiptResponse {
+  receipt: AccessReceipt;
+}
+
 export interface AdminUser {
   id: string;
   displayName: string;
