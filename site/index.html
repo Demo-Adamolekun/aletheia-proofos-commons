@@ -194,6 +194,14 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p><strong>A Verifier Finding Register: when the system is told it is wrong, it keeps the receipt.</strong> Independent verifiers and outside reviewers produce findings &mdash; specific observations that someone must read, own, fix, or consciously accept. ProofOS keeps them in an operator-side register with a governed lifecycle: raised with what was observed and what was expected, acknowledged by a named person, then either resolved with a reference to the fix or the re-run that proves it gone, or accepted with a written rationale by a named senior actor; a divergence between the two independent verifiers can file its own finding automatically. The history is append-only and tamper-evident &mdash; an edited entry breaks the register&rsquo;s own chain and it refuses to load. The register deliberately decides nothing: an open finding, at any severity, does not block a release, and a clean register does not enable one.</p>
   </section>
 
+  <section id="showcase">
+    <h2>Feature showcase</h2>
+    <p>The features below are the ones an institution evaluating ProofOS usually asks about first. Each entry describes something the software does today, in the build you can run from the public repository.</p>
+
+    <h3>Retrieval Snapshot — every recommendation carries its reading list</h3>
+    <p>When the console&rsquo;s adviser — a built-in template, an artificial intelligence (AI) model, or a person entering a recommendation by hand — produces a recommendation, ProofOS now writes down exactly what that adviser was given to read: the material included, the other records on the matter that were considered and left out (each with its reason), and any duplicates that were folded together. The list is sealed with a fingerprint (a hash: a short code that changes if anything in the list changes), and the recommendation carries that fingerprint, so a reviewer can later answer the supervision question &ldquo;did it even see the letter that contradicts this?&rdquo; instead of guessing. The snapshot travels inside the signed evidence package, and both independent verifiers — the JavaScript one and the Python one — recompute the fingerprint and check that every item the list names is actually in the package. The snapshot decides nothing and approves nothing: it is evidence about the advice, never a substitute for the release gate.</p>
+  </section>
+
   <section id="evidence">
     <h2>The evidence</h2>
     <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (November 29, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. Where a result comes from an earlier version, the table says so.</p>

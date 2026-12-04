@@ -27,6 +27,7 @@ import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAc
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
+import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
 import { listDissentOverridesAsync, recordDissentOverrideAsync } from "./domain/dissent-overrides.js";
 import { checkAdvisorGenerationLimitAsync } from "./http/advisor-rate-limit.js";
 import {
@@ -936,6 +937,30 @@ export function buildRouter(): Router {
         ctx.body,
       );
       return { status: 201, body: { override: await recordDissentOverrideAsync(ctx.app, String(ctx.params["matterId"]), body, ctx.user) } };
+    },
+  });
+
+  // ------------------------------------------------- retrieval snapshots (RFC-067, advisory only)
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/recommendations/:recommendationId/snapshot",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const snapshot = await getSnapshotForRecommendationAsync(ctx.app.store, String(ctx.params["recommendationId"]));
+      if (!snapshot || snapshot.matterId !== String(ctx.params["matterId"])) throw notFound("Retrieval snapshot was not found.");
+      return { body: { snapshot } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/snapshots/:snapshotId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const snapshot = await getSnapshotByIdAsync(ctx.app.store, String(ctx.params["snapshotId"]));
+      if (!snapshot) throw notFound("Retrieval snapshot was not found.");
+      await requireMatter(ctx, snapshot.matterId);
+      return { body: { snapshot } };
     },
   });
 

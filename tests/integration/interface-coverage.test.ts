@@ -112,6 +112,8 @@ const EXCEPTIONS = new Set([
   "POST /api/contradictions/:p/dispose",
   "POST /api/matters/:p/manual-path",
   "POST /api/matters/:p/dissent-overrides",
+  "GET /api/matters/:p/recommendations/:p/snapshot",
+  "GET /api/snapshots/:p",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
   "GET /api/matters/:p/recommendations",
