@@ -821,6 +821,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "file": "docs/rfcs/062-rule-template-system.md"
     },
     {
+      "id": "RFC-069",
+      "title": "Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts",
+      "description": "This proposes a Verifier Finding Register: findings from verifier runs and external reviews kept as tracked, append-only records with a governed lifecycle — raised, acknowledged, resolved, or accepted with rationale — each transition by a named actor, so a failed or divergent verification leaves a managed trail instead of a one-shot verdict that evaporates.",
+      "tier": 2,
+      "tierLabel": "Tier 2 — build under the 2026-12-02 build program",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-003, RFC-026, RFC-039",
+      "file": "docs/rfcs/069-verifier-finding-lifecycle.md"
+    },
+    {
       "id": "RFC-075",
       "title": "Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked",
       "description": "This proposes a Legal Analysis Record: a per-matter, versioned, advisory structure of issues, claims, elements, source-linked facts, authorities, counterarguments, remedies, preservation duties, and open questions, in which every assertion carries a support state (supported, partially supported, unsupported, disputed) derived from its recorded links — never from a computed score",

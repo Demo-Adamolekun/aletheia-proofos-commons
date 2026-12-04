@@ -1,0 +1,169 @@
+{
+  "valid": false,
+  "trust": "trusted-keys-file",
+  "summary": {
+    "formatVersion": 2,
+    "trust": "trusted-keys-file",
+    "revokedKeyIds": [],
+    "revocationLists": [
+      {
+        "source": "embedded",
+        "issuedAt": "2026-11-21T12:00:00.000Z",
+        "entries": 0
+      }
+    ],
+    "matterId": "mat_d68ac34b16a34346ac6902c55469c941",
+    "matterReference": "M-2026-096889",
+    "institution": "Test Legal Aid (synthetic)",
+    "exportMode": "full",
+    "isSyntheticData": true,
+    "generatedAt": "2026-11-20T15:00:00.000Z",
+    "keyId": "ed25519:ff1cea153766999791d8b3dff681eb76",
+    "counts": {
+      "events": 10,
+      "evaluations": 2,
+      "exportReceipts": 1,
+      "approvals": 1,
+      "consents": 0,
+      "replayVerifications": 0,
+      "ledgerRecords": 0,
+      "documents": 1
+    }
+  },
+  "checks": [
+    {
+      "id": "format",
+      "ok": true,
+      "severity": "info",
+      "message": "aletheia.evidence-package/v2"
+    },
+    {
+      "id": "trust.keys",
+      "ok": true,
+      "severity": "info",
+      "message": "1 trusted key(s) loaded"
+    },
+    {
+      "id": "revocation",
+      "ok": true,
+      "severity": "warning",
+      "message": "v2 manifest does not commit to its embedded revocation list (revocationListHash missing) — the list is unbound: it was verified by signature, but a swapped list cannot be detected; re-export to bind it"
+    },
+    {
+      "id": "revocation",
+      "ok": true,
+      "severity": "info",
+      "message": "embedded revocation list verified (0 entries, issued 2026-11-21T12:00:00.000Z)"
+    },
+    {
+      "id": "manifest.signature",
+      "ok": true,
+      "severity": "info",
+      "message": "manifest signed by ed25519:ff1cea153766999791d8b3dff681eb76"
+    },
+    {
+      "id": "synthetic",
+      "ok": true,
+      "severity": "warning",
+      "message": "This package contains synthetic demonstration data."
+    },
+    {
+      "id": "manifest.coverage",
+      "ok": false,
+      "severity": "error",
+      "message": "evaluations/gev_f632093d18234c60b6d972bc2d1a85ca does not match its manifest hash (modified)"
+    },
+    {
+      "id": "contents",
+      "ok": true,
+      "severity": "info",
+      "message": "1 document(s) match their hashes"
+    },
+    {
+      "id": "signatures",
+      "ok": false,
+      "severity": "error",
+      "message": "evaluations/gev_f632093d18234c60b6d972bc2d1a85ca: BAD_SIGNATURE"
+    },
+    {
+      "id": "chain",
+      "ok": true,
+      "severity": "info",
+      "message": "10 event(s) linked; head matches the signed manifest"
+    },
+    {
+      "id": "attestation",
+      "ok": false,
+      "severity": "error",
+      "message": "evaluations/gev_f632093d18234c60b6d972bc2d1a85ca has no attesting event in the matter's hash chain"
+    },
+    {
+      "id": "evaluations",
+      "ok": false,
+      "severity": "error",
+      "message": "gev_f632093d18234c60b6d972bc2d1a85ca: replay produced PERMIT [] but the record says DENY []"
+    },
+    {
+      "id": "receipts",
+      "ok": false,
+      "severity": "error",
+      "message": "rcp_9662c8e694b6462c953b630773967635: authorizing evaluation hash mismatch"
+    },
+    {
+      "id": "receipts",
+      "ok": false,
+      "severity": "error",
+      "message": "rcp_9662c8e694b6462c953b630773967635: execution was not authorized by an execute-phase PERMIT"
+    },
+    {
+      "id": "transparency",
+      "ok": true,
+      "severity": "info",
+      "message": "manifest leaf 0 included in signed tree head (size 1)"
+    },
+    {
+      "id": "timestamp",
+      "ok": true,
+      "severity": "warning",
+      "message": "CMS timestamp token verified, but the TSA root was NOT pinned out of band: the chain was checked for internal consistency only. Supply --tsa-root-fingerprint to anchor it."
+    },
+    {
+      "id": "system-chain",
+      "ok": true,
+      "severity": "info",
+      "message": "3 system event(s) linked and attested"
+    },
+    {
+      "id": "commitments",
+      "ok": true,
+      "severity": "info",
+      "message": "1 salted commitment(s) well-formed"
+    }
+  ],
+  "errorCount": 6,
+  "warningCount": 3,
+  "verifiedClaims": [
+    "format",
+    "trust.keys",
+    "revocation",
+    "manifest.signature",
+    "contents",
+    "chain",
+    "transparency",
+    "system-chain",
+    "commitments"
+  ],
+  "unverifiedClaims": [
+    "manifest.coverage",
+    "signatures",
+    "attestation",
+    "evaluations",
+    "receipts"
+  ],
+  "warningClaims": [
+    "revocation",
+    "synthetic",
+    "timestamp"
+  ],
+  "limits": "A valid result means: these records were signed by the trusted key(s), have not been altered since, are internally consistent, and each recorded decision follows deterministically from its recorded inputs. It does not mean the underlying facts are true or that every event was recorded (docs/CRYPTOGRAPHY.md section 6)."
+}

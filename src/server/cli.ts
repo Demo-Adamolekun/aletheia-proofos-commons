@@ -11,6 +11,9 @@
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
+//   aletheia findings file|list|ack|confirm-severity|resolve|accept|export
+//                                 RFC-069 verifier finding register (operator-side;
+//                                 a JSON file, no database; NOT a gate input)
 //
 // Postgres is the system of record (v21 full cutover): every command that
 // touches the database requires a Postgres URL and fails closed without
@@ -22,7 +25,8 @@
 // ALETHEIA_DEMO_PASSWORD, or let the CLI generate one and print it once.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { acceptFinding, acknowledgeFinding, confirmSeverity, createRegister, exportRegister, fileFinding, parseRegister, resolveFinding, serializeRegister, type FindingRegister } from "../../core/findings.js";
 import { loadConfig, type AppConfig } from "./config.js";
 import { join } from "node:path";
 import { initializeDeploymentAsync, openAppAsync, packageRoot } from "./app.js";
@@ -39,6 +43,7 @@ import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { createMatterAsync } from "./domain/matters.js";
 import { legalAnalysisCheckAsync } from "./domain/legal-analysis.js";
+import { createActionAsync } from "./domain/actions.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
 
@@ -354,10 +359,68 @@ async function main(argv: string[]): Promise<number> {
               clientName: "Alexandra Fictional",
               description: "SYNTHETIC DEMONSTRATION RECORD. Fictional applicant Alexandra Fictional asked the fictional Meridian State Board of Professional Licensing for extra time on its licensing examination, supported by a fictional evaluation summary (processing speed at the 2nd percentile). The board's staff must send her a written decision letter. Applicant phone 555-014-2287 (fictional).",
             },
+            {
+              title: "SYNTHETIC: Credit dispute — identity-theft account block",
+              category: "consumer" as const,
+              clientName: "Jamie Example",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional consumer Jamie Example disputes a charged-off revolving account (fictional balance $1,840, account ending 4021) reported by the fictional Harborline Card Services to the fictional Continental Credit Reporting bureau; the consumer states the account is not theirs and has filed a fictional identity-theft report (fictional reference IT-2026-0117). Dispute letter, identity-theft report and identity-verification summary are on file. Staff must decide whether to release the block-request packet to the bureau: the dispute letter, the identity-theft report and the verification summary go out; the consumer's full identity document stays withheld. Consumer phone 555-013-4471 (fictional).",
+              draftRelease: {
+                recipientName: "Continental Credit Reporting (fictional)",
+                recipientAddress: "Fictional bureau address on file",
+                released: ["Dispute letter", "Identity-theft report (fictional reference IT-2026-0117)", "Identity-verification summary"],
+                withheld: ["Consumer's full identity document"],
+              },
+            },
+            {
+              title: "SYNTHETIC: Hotel billing dispute — folio and chargeback",
+              category: "consumer" as const,
+              clientName: "Quinn Fictional",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional guest Quinn Fictional disputes a folio from the fictional Harborview Grand Hotel: a two-night stay billed at $612.48, of which $238.00 is disputed — a minibar charge and a parking fee the guest states were never incurred, and one night billed at a higher rate than the confirmed reservation. The card network has opened a chargeback inquiry. Folio, reservation confirmation, registration record and door-lock log summary are on file. Staff must decide what documentation to release to the guest and the card network: the folio, the reservation confirmation and the lock-log summary go out; other guests' records and internal security notes stay withheld. Guest phone 555-017-9023 (fictional).",
+              draftRelease: {
+                recipientName: "Card network chargeback inquiry (fictional)",
+                recipientAddress: "Fictional card network address on file",
+                released: ["Folio", "Reservation confirmation", "Door-lock log summary"],
+                withheld: ["Other guests' records", "Internal security notes"],
+              },
+            },
+            {
+              title: "SYNTHETIC: Workers' compensation dispute — claim documentation release",
+              category: "employment" as const,
+              clientName: "Jesse Sample",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional warehouse worker Jesse Sample disputes the denial of a workers' compensation claim for a back injury reported during a shift at the fictional Northgate Logistics depot; the fictional claims administrator, Cascade Mutual Assurance, denied the claim as not work-related. Incident report, shift roster, supervisor statement and treating-clinic visit summary are on file. Staff must decide what records to release to the insurer and to the employee: the incident report, the roster and the clinic summary go out; coworkers' medical details and the employee's unrelated prior records stay withheld. Employee phone 555-012-6650 (fictional).",
+              draftRelease: {
+                recipientName: "Cascade Mutual Assurance (fictional)",
+                recipientAddress: "Fictional claims administrator address on file",
+                released: ["Incident report", "Shift roster", "Treating-clinic visit summary"],
+                withheld: ["Coworkers' medical details", "Employee's unrelated prior records"],
+              },
+            },
           ];
           for (const m of synthetic) {
-            const matter = await createMatterAsync(app.context, { ...m, isSynthetic: true }, { kind: "user", userId: caseworker.id });
+            const { draftRelease, ...matterInput } = m as typeof m & {
+              draftRelease?: { recipientName: string; recipientAddress: string; released: string[]; withheld: string[] };
+            };
+            const matter = await createMatterAsync(app.context, { ...matterInput, isSynthetic: true }, { kind: "user", userId: caseworker.id });
             console.log(`matter   ${matter.reference}  ${matter.title}`);
+            if (draftRelease) {
+              const action = await createActionAsync(
+                app.context,
+                matter.id,
+                {
+                  type: "release_records_to_third_party",
+                  title: `Draft release packet — ${matter.title.replace(/^SYNTHETIC: /, "")}`,
+                  recipient: { kind: "third_party", name: draftRelease.recipientName, address: draftRelease.recipientAddress },
+                  content:
+                    `SYNTHETIC DRAFT — not sent. Release packet for ${draftRelease.recipientName}.\n\nReleased records:\n${draftRelease.released.map((r) => `- ${r}`).join("\n")}\n\nWithheld records (not included):\n${draftRelease.withheld.map((r) => `- ${r}`).join("\n")}`,
+                  recommendationId: null,
+                },
+                { kind: "user", userId: caseworker.id },
+              );
+              console.log(`action   ${action.id}  draft release packet for ${matter.reference}`);
+            }
           }
         }
         console.log("All demo records are flagged as synthetic and labelled as such in the interface and in evidence exports.");
@@ -481,8 +544,87 @@ async function main(argv: string[]): Promise<number> {
       for (const r of buildRouter().list()) console.log(`${r.method.padEnd(6)} ${r.path.padEnd(58)} ${r.access}`);
       return 0;
     }
+    case "findings": {
+      // RFC-069 — Verifier Finding Register. Operator-side only: a JSON
+      // file (--register <path>, else ALETHEIA_FINDINGS_FILE, else
+      // <dataDir>/findings-register.json); no database is touched. The
+      // register is not a gate input — no state of it affects any release.
+      const registerPath = arg(rest, "--register") ?? process.env["ALETHEIA_FINDINGS_FILE"] ?? join(config.dataDir, "findings-register.json");
+      const load = (): FindingRegister => (existsSync(registerPath) ? parseRegister(readFileSync(registerPath, "utf8")) : createRegister());
+      const save = (reg: FindingRegister): void => writeFileSync(registerPath, `${serializeRegister(reg)}\n`, "utf8");
+      const [sub, targetId] = rest;
+      const now = new Date().toISOString();
+      const need = (value: string | null, flag: string): string => {
+        if (!value) throw new Error(`usage: aletheia findings ${sub ?? ""} — ${flag} <value> is required`);
+        return value;
+      };
+      const subjects = rest.filter((a, i) => rest[i - 1] === "--subject");
+      switch (sub) {
+        case "file": {
+          const reg = load();
+          const finding = fileFinding(reg, {
+            findingId: `finding_${randomUUID().replaceAll("-", "")}`,
+            tenantId: arg(rest, "--tenant"),
+            raisedBy: { kind: need(arg(rest, "--kind"), "--kind") as "verifier_run" | "external_review" | "operator", ref: need(arg(rest, "--ref"), "--ref") },
+            subjectRefs: subjects.length > 0 ? subjects : [need(arg(rest, "--subject"), "--subject")],
+            observed: need(arg(rest, "--observed"), "--observed"),
+            expected: need(arg(rest, "--expected"), "--expected"),
+            severityProposed: need(arg(rest, "--severity"), "--severity"),
+            actor: need(arg(rest, "--actor"), "--actor"),
+            at: now,
+          });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "list": {
+          const status = arg(rest, "--status");
+          const subject = arg(rest, "--subject");
+          const exported = exportRegister(load()).filter(
+            (f) => (status === null || f.status === status) && (subject === null || f.subjectRefs.includes(subject)),
+          );
+          console.log(JSON.stringify(exported, null, 2));
+          return 0;
+        }
+        case "ack": {
+          const reg = load();
+          const finding = acknowledgeFinding(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "confirm-severity": {
+          const reg = load();
+          const finding = confirmSeverity(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now, severity: need(arg(rest, "--severity"), "--severity") });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "resolve": {
+          const reg = load();
+          const finding = resolveFinding(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now, fixRef: need(arg(rest, "--fix"), "--fix") });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "accept": {
+          const reg = load();
+          const finding = acceptFinding(reg, need(targetId ?? null, "<findingId>"), { actor: need(arg(rest, "--actor"), "--actor"), at: now, rationale: need(arg(rest, "--rationale"), "--rationale") });
+          save(reg);
+          console.log(JSON.stringify(finding, null, 2));
+          return 0;
+        }
+        case "export": {
+          console.log(JSON.stringify(exportRegister(load()), null, 2));
+          return 0;
+        }
+        default:
+          console.error("usage: aletheia findings file|list|ack|confirm-severity|resolve|accept|export [--register <path>]");
+          return 2;
+      }
+    }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes|analysis");
+      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes|findings|analysis");
       return 2;
   }
 }
