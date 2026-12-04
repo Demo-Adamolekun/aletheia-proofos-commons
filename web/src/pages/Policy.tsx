@@ -49,7 +49,9 @@ export function PolicyPage(): React.JSX.Element {
   return (
     <section>
       <h1>{t("policy.title")}</h1>
-      <p>{t("policy.inForceSince", { name: a.definition.name, version: String(a.version), when: when(a.activatedAt), description: a.definition.description })}</p>
+      <p>{t("policy.inForceSince", { name: a.definition.name, version: String(a.version), when: when(a.activatedAt) })}</p>
+      <p>{a.definition.description}</p>
+      {a.definition.description.includes("Default v17") ? <p className="small muted">{t("policy.templateNote")}</p> : null}
       <PolicyRules definition={a.definition} />
       <h2>{t("policy.alwaysTrue")}</h2>
       <ul>

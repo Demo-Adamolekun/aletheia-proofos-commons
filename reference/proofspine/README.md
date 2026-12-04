@@ -2,12 +2,12 @@
 
 This is a runnable implementation of the process in the ProofOS "How it works" diagram, built from the diagram and its description:
 
-- an advisor that can only recommend;
-- a protected action that moves through 11 authorization states;
-- a fail-closed release gate that can be replayed;
+- an advisor that can only recommend — here a template advisor, standing in for the Aletheia AI advisor under the same boundary;
+- something prepared to send out (a protected action) that moves through 11 authorization states;
+- a fail-closed release check (the release gate) that can be replayed;
 - execution that is consumed on use;
-- signed evidence bound to a signed revocation list;
-- two independent verifiers that check that evidence offline and must agree exactly.
+- a signed evidence package bound to a signed revocation list;
+- two independent checkers (the JavaScript and Python verifiers) that check that evidence offline and must agree exactly.
 
 It has no runtime dependencies:
 
@@ -30,17 +30,17 @@ Every person, matter and document in the demo is fictional. The demo keys are de
 
 | In the diagram | In the code |
 |---|---|
-| Advisor (template or AI) recommends only (advisoryOnly) | `src/server/advisory/`: `TemplateAdvisor` returns `Recommendation`s with `advisoryOnly: true`. `test/advisory-boundary.test.ts` walks the import graph and fails if anything in the advisory layer can reach the gate, the executor, the keys, the state machine or the records. |
-| → Protected action → draft | `ProofSpine.adoptRecommendation` (a person adopts a recommendation and becomes its proposer) or `proposeAction` |
-| draft → evidence_pending → evaluation_pending | `submitForEvidence` binds the action's hash. Then `recordConsent`, `recordRedactionReview`, `requestEvaluation`, and `approve` (each approval names the exact version it approves). |
-| Release gate (Proof Spine: approvals, consent, redaction, policy) | `src/server/proofspine/gate.ts`: `evaluateGate`, a pure function |
-| PERMIT → authorized, DENY → denied | `ProofSpine.evaluate` signs a `ReleaseGateEvaluation`. `authorization.ts` lets only a PERMIT authorize and only a DENY deny. |
-| evaluation_pending, authorized ⇢ revoked | `revoke` (withdrawing a record a decision relied on revokes that authorization) and `revokeAuthorization` |
-| authorized → executing → executed, or failed | `ProofSpine.execute` with an `Executor`. The single-use `ExecutionGrant` is consumed, and the action's hash is checked again just before it runs. |
-| executed → released → signed evidence package | `release` replays the gate and refuses if the decision does not reproduce or a relied-on record was revoked since. Then `evidence.ts` builds the package. |
-| … bound to the signed revocation list | `revocation.ts`: the signed `RevocationList`, bound into the manifest and the receipt |
-| released → verified | `recordVerification` accepts only a passing offline report about a package released for this action. |
-| JavaScript verifier (offline); Python verifier (offline, independent) | `verifiers/js/proofspine-verify.mjs` and `verifiers/python/proofspine_verify.py` share no code with each other or with the server. |
+| The Aletheia AI advisor suggests — it can suggest; it can never approve (here, a template advisor plays this role) | `src/server/advisory/`: `TemplateAdvisor` returns `Recommendation`s with `advisoryOnly: true`. `test/advisory-boundary.test.ts` walks the import graph and fails if anything in the advisory layer can reach the gate, the executor, the keys, the state machine or the records. |
+| → Something is prepared to send out → Draft | `ProofSpine.adoptRecommendation` (a person adopts a recommendation and becomes its proposer) or `proposeAction` |
+| Draft → Waiting for its evidence → Waiting for review (draft → evidence_pending → evaluation_pending) | `submitForEvidence` binds the action's hash. Then `recordConsent`, `recordRedactionReview`, `requestEvaluation`, and `approve` (each approval names the exact version it approves). |
+| The release check (the Proof Spine's release gate: approvals, consent, redaction, policy) | `src/server/proofspine/gate.ts`: `evaluateGate`, a pure function |
+| Approved to send (PERMIT → authorized); refused, with the reason named (DENY → denied) | `ProofSpine.evaluate` signs a `ReleaseGateEvaluation`. `authorization.ts` lets only a PERMIT authorize and only a DENY deny. |
+| Waiting for review, or approved to send (evaluation_pending, authorized) ⇢ Withdrawn (revoked) | `revoke` (withdrawing a record a decision relied on revokes that authorization) and `revokeAuthorization` |
+| Approved to send → Sending → Sent, or Sending failed (authorized → executing → executed, or failed) | `ProofSpine.execute` with an `Executor`. The single-use `ExecutionGrant` is consumed, and the action's hash is checked again just before it runs. |
+| Sent → Delivered, with a signed receipt → the evidence package (executed → released → signed evidence package) | `release` replays the gate and refuses if the decision does not reproduce or a relied-on record was revoked since. Then `evidence.ts` builds the package. |
+| … the package carries the signed revocation list | `revocation.ts`: the signed `RevocationList`, bound into the manifest and the receipt |
+| Delivered → Checked and confirmed (released → verified) | `recordVerification` accepts only a passing offline report about a package released for this action. |
+| Two independent checkers: JavaScript (offline); Python (offline, independent) | `verifiers/js/proofspine-verify.mjs` and `verifiers/python/proofspine_verify.py` share no code with each other or with the server. |
 
 `src/scenario.ts` wires it all together on synthetic data. The demo, the lab and the tests all use it.
 

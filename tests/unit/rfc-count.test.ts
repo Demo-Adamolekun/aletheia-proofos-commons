@@ -52,7 +52,8 @@ describe("rfc count single-sourcing", () => {
     // no documents in this tree (recorded in tests/unit/rfc-registry.test.ts),
     // so the count of what exists — not the highest number — is the figure.
     // (Pin extended 65 → 66 for RFC-063's arrival via PR #152, disclosed in
-    // PR #146's union — the same registry-growth pin class as PR #138/#154.)
+    // PR #146's union — the same registry-growth pin class as PR #138/#154;
+    // main applied the same alignment in PR #157.)
     assert.equal(docs.length, 66);
   });
 
