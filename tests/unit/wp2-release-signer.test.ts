@@ -22,6 +22,8 @@ import { loadConfig } from "../../src/server/config.js";
 import { jsonLogger, type AppContext } from "../../src/server/context.js";
 import { KeyServiceSigner, startKeyService, type KeyServiceHandle } from "../../src/server/crypto/key-service.js";
 import { KeyStore, publishedTrustedKeys } from "../../src/server/crypto/keystore.js";
+import { FileKeyStoreSigner } from "../../src/server/crypto/signer.js";
+import { startTestTsaServer, TsaClient } from "../../src/server/crypto/tsa.js";
 import { TestRootSigner, entryFor, signKeysetStatement } from "../../src/server/crypto/keyset.js";
 import { Database, migrate } from "../../src/server/db/database.js";
 import { SqliteStore } from "../../src/server/db/store.js";
@@ -127,6 +129,30 @@ async function serviceSigner(): Promise<KeyServiceSigner> {
   return signer;
 }
 
+/**
+ * F6 (v23 Phase 2): a production export fails closed without a verified
+ * dual-TSA timestamp and a signed checkpoint with per-record inclusion
+ * proofs, so production export tests supply both — two local test TSAs
+ * and an in-memory checkpoint leaf appender signed by the file keystore
+ * (the same pattern as tests/unit/phase2-f6.test.ts).
+ */
+async function productionExportInputs(keystore: KeyStore) {
+  const tsa1 = await startTestTsaServer();
+  const tsa2 = await startTestTsaServer();
+  const tsaClients = [
+    new TsaClient({ url: tsa1.url, tsaPublicKeyB64u: tsa1.tsaPublicKeyB64u }),
+    new TsaClient({ url: tsa2.url, tsaPublicKeyB64u: tsa2.tsaPublicKeyB64u }),
+  ];
+  const leaves: Uint8Array[] = [];
+  const checkpoint = {
+    signer: new FileKeyStoreSigner(keystore),
+    leaves,
+    appendLeaf: (leaf: Uint8Array) => { leaves.push(new Uint8Array(leaf)); return leaves.length - 1; },
+    tsaClients,
+  };
+  return { tsaClients, checkpoint, close: async () => { await tsa1.close(); await tsa2.close(); } };
+}
+
 /** Manual AppContext on a SqliteStore, with the production key-service release signer attached. */
 async function makeProductionApp(dir: string) {
   const config = loadConfig(
@@ -221,7 +247,8 @@ test("WP2 N01/N05/N06: production export signed by key service; both verifiers V
     );
     const restore = useProductionKeyService();
     try {
-      const pkg = await buildEvidencePackageV2(app, matter.id, "full", "usr_cw_wp2", {});
+      const f6 = await productionExportInputs(keystore);
+      const pkg = await buildEvidencePackageV2(app, matter.id, "full", "usr_cw_wp2", { tsaClients: f6.tsaClients, checkpoint: f6.checkpoint }).finally(() => f6.close());
       // N01: manifest is a purpose-bound release signature by the key-service key.
       assert.equal(pkg.manifest.signature.keyId, ksService!.keyId, "v2 manifest must be signed by the key service, not the file keystore");
       assert.equal(pkg.manifest.signature.purpose, "release");

@@ -14,6 +14,10 @@ function prodEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     KEY_SERVICE_URL: "http://127.0.0.1:9100",
     KEY_SERVICE_TOKEN: "test-token",
     KEY_SERVICE_KEY_ID: "ed25519:test",
+    // F6 (Phase 2, ADR 041): production requires two RFC 3161 TSAs with
+    // pinned roots; a complete production config supplies both.
+    ALETHEIA_TSA_URLS: "https://timestamp.digicert.com,https://timestamp.sectigo.com",
+    ALETHEIA_TSA_PINNED_ROOTS: "AA:BB,CC:DD",
     ...overrides,
   };
 }
@@ -89,4 +93,20 @@ test("config-v22: loadConfig in production throws listing every violation at onc
   // Same env, non-production: no gate.
   assert.doesNotThrow(() => loadConfig({ ...env, NODE_ENV: "test" }));
   assert.doesNotThrow(() => loadConfig({ ...env, NODE_ENV: undefined }));
+});
+
+test("config-v22: production without two pinned TSAs refuses to start (F6, ADR 041)", () => {
+  const env = prodEnv();
+  delete env["ALETHEIA_TSA_URLS"];
+  delete env["ALETHEIA_TSA_PINNED_ROOTS"];
+  const config = loadConfig({ ...env, NODE_ENV: "test" });
+  const problems = productionSecurityViolations(config, env);
+  assert.ok(problems.some((p) => /two independent RFC 3161 TSAs/.test(p)), JSON.stringify(problems));
+  assert.ok(problems.some((p) => /not eIDAS-qualified/i.test(p) || /NOT eIDAS-qualified/.test(p)), JSON.stringify(problems));
+  // One TSA is not enough, and two unpinned TSAs are not enough.
+  const oneEnv = prodEnv({ ALETHEIA_TSA_URLS: "https://timestamp.digicert.com" });
+  assert.ok(productionSecurityViolations(loadConfig({ ...oneEnv, NODE_ENV: "test" }), oneEnv).some((p) => /TSA/.test(p)));
+  const unpinnedEnv = prodEnv();
+  delete unpinnedEnv["ALETHEIA_TSA_PINNED_ROOTS"];
+  assert.ok(productionSecurityViolations(loadConfig({ ...unpinnedEnv, NODE_ENV: "test" }), unpinnedEnv).some((p) => /pinned/.test(p)));
 });

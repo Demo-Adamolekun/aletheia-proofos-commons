@@ -11,6 +11,7 @@ import type { SessionUser } from "../auth/users.js";
 import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getActionRowAsync } from "./actions.js";
 import { getMatterRowAsync } from "./matters.js";
+import { appendRecordToLogStore } from "../proofspine/transparency-log-pg.js";
 
 export interface ApprovalRecord {
   schema: "aletheia.approval/v1";
@@ -114,6 +115,7 @@ export async function recordApprovalAsync(
       record.createdAt,
       record.expiresAt,
     );
+    await appendRecordToLogStore(tx, { recordKind: "approval", recordId: record.id, recordHash: sealed.hash, nowIso: record.createdAt });
     await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(action.matter_id),
       type: "approval.recorded",

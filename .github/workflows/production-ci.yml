@@ -616,6 +616,17 @@ jobs:
       # (rather than generated) so init does not print a password into the
       # CI log; the admin must still replace it at first sign-in.
       ALETHEIA_ADMIN_PASSWORD: ci-admin-password
+      # ADR 041 / F6: production startup requires two independent RFC 3161
+      # TSAs with pinned roots (productionSecurityViolations in
+      # src/server/config.ts), and the docker-compose.yml passthrough
+      # reads these from the job environment. The endpoints are the two
+      # approved public TSAs; the fingerprints are the SHA-256 hashes of
+      # their root certificates, verified 2026-12-03 against the vendors'
+      # official certificate repositories (DigiCert Assured ID Root CA;
+      # Sectigo Public Time Stamping Root R46). Public values, not
+      # secrets.
+      ALETHEIA_TSA_URLS: "https://timestamp.digicert.com,https://timestamp.sectigo.com"
+      ALETHEIA_TSA_PINNED_ROOTS: "3E:90:99:B5:01:5E:8F:48:6C:00:BC:EA:9D:11:1E:E7:21:FA:BA:35:5A:89:BC:F1:DF:69:56:1E:3D:C6:32:5C,49:41:B0:01:B8:A9:7E:96:1B:78:17:C9:D9:E9:60:EC:4B:05:6B:FC:91:5A:8C:1A:AB:F6:EF:6B:3A:C0:46:A5"
       # TEST-ONLY SoftHSM PINs, same values as tests/unit/key-service.test.ts.
       KEY_SERVICE_PIN: "4242"
       KEY_SERVICE_SO_PIN: "4343"

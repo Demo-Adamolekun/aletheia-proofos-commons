@@ -413,6 +413,35 @@ purpose from the record schema and reject mismatches with
 `KEY_PURPOSE_VIOLATION`. v1/v2 packages (legacy domain, no purpose) are
 grandfathered. See `docs/KEYS.md`.
 
+## v23 Phase 2 addendum — anchoring block (F6)
+
+A v2 package MAY carry an `anchoring` member (both verifiers allow it
+only on v2 packages):
+
+- `checkpointNote`: a C2SP signed note (signed-note / tlog-checkpoint
+  v1.1.0) whose text is `<origin>\n<treeSize>\n<base64 root>\n
+  aletheia-timestamp <ISO>\n`, signed by the checkpoint-purpose key as
+  an Ed25519 log signature (type 0x01), optionally carrying witness
+  cosignatures (type 0x04, tlog-cosignature v1.1.0).
+- `recordInclusions`: one entry per signed record in the package —
+  `{recordKind, recordId, recordHash, leafIndex, inclusionProof}`.
+  The leaf bytes are UTF-8 of the canonical
+  `{recordHash, recordId, recordKind}` object; the proof is the RFC
+  9162 audit path to the checkpoint root at the checkpoint's tree size.
+- `checkpointTimestamps`: RFC 3161 tokens over the checkpoint root
+  hash (hex). In production there are two (DigiCert + Sectigo), roots
+  pinned in configuration and in the verifiers; neither free endpoint
+  is eIDAS-qualified.
+- `publishedCheckpoint`: optionally, a later published checkpoint note
+  plus a consistency proof `{first, second, firstRootHash, nodes}`
+  from this package's checkpoint to it. Verifiers fold the prefix to
+  this checkpoint's root and all nodes to the later root; a mismatch
+  (including a same-size root change) is an error naming the rewrite.
+
+Packages without `anchoring` (all pre-v23 packages) verify exactly as
+before, with the existing warnings. Conformance vector:
+`docs/spec/vectors/f6-anchored-package.json` (+ trusted keys and
+witness vkey beside it), exercised by both verifiers' test suites.
 > **Deployment note (2026-12-02, WP2):** the purpose model above is
 > the format's certification design, and the verifiers enforce it.
 > The key service's working key currently signs across purposes —

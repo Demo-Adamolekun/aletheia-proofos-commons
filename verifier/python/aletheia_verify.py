@@ -60,7 +60,7 @@ SECRET_ENVELOPE_FORMAT = "aletheia.totp-secret-envelope/v1"
 ENVELOPE_ENCRYPTION_FORMAT = "aletheia.envelope-encryption/v1"
 TRUSTED_KEYS_FORMAT = "aletheia.trusted-keys/v1"
 PACKAGE_MEMBERS = ["format", "notice", "manifest", "records", "contents", "embeddedKeyset"]
-PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption"]
+PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption", "anchoring"]
 PACKAGE_NOTICES = {
     "real": "Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
     "synthetic": "SYNTHETIC DEMONSTRATION DATA. Verify with a trusted copy of the institution's public keys, not the embedded keyset.",
@@ -1832,11 +1832,11 @@ def parse_evidence_json(text):
     return value
 
 
-def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, fail_closed=False):
+def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_keys=False, replay=True, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None, fail_closed=False):
     r = Report()
     summary = {}
     try:
-        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint)
+        _run(pkg, trusted_keys, fingerprints or [], allow_embedded_keys, replay, r, summary, revocation_list, tsa_root_fingerprint, keyset_statement, root_fingerprint, witness_vkeys, published_checkpoint_note)
     except Exception as e:  # noqa: BLE001
         r.error("verifier.exception", "verification could not complete: %s" % e)
     # Fail-closed mode (v23, Plan-to-10 task 17): every warning is a trust
@@ -1875,7 +1875,7 @@ def verify_package(pkg, trusted_keys=None, fingerprints=None, allow_embedded_key
             "warningClaims": claim_ids(lambda c: c["severity"] == "warning")}
 
 
-def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None):
+def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summary, revocation_list=None, tsa_root_fingerprint=None, keyset_statement=None, root_fingerprint=None, witness_vkeys=None, published_checkpoint_note=None):
     is_v2 = pkg.get("format") == PACKAGE_FORMAT_V2
     allowed_members = PACKAGE_MEMBERS_V2 if is_v2 else PACKAGE_MEMBERS
     if not isinstance(pkg, dict) or pkg.get("format") not in (PACKAGE_FORMAT, PACKAGE_FORMAT_V2) or not isinstance(pkg.get("manifest"), dict) \
@@ -2415,6 +2415,218 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         else:
             r.warn("transparency", "v2 package has no transparency log entry")
 
+
+
+        # 13a2. F6 anchoring (v23): C2SP checkpoint + per-record inclusions +
+        # witness cosignatures + later published checkpoint. Mirror of
+        # core/verify-core.js 13a2 (formats: C2SP signed-note /
+        # tlog-checkpoint / tlog-cosignature v1.1.0). Standard library only.
+        anch = pkg.get("anchoring")
+        if anch is not None:
+            a_errors = 0
+            def _parse_note(note):
+                if not isinstance(note, str) or not note.endswith("\n"):
+                    return None
+                sep = note.rfind("\n\n")
+                if sep < 0:
+                    return None
+                text = note[:sep + 1]
+                lines = text[:-1].split("\n")
+                if len(lines) < 3 or any(len(l) == 0 for l in lines):
+                    return None
+                if not re.fullmatch(r"0|[1-9][0-9]*", lines[1]):
+                    return None
+                try:
+                    root = base64.b64decode(lines[2], validate=True)
+                except Exception:
+                    return None
+                if len(root) != 32 or base64.b64encode(root).decode() != lines[2]:
+                    return None
+                sigs = []
+                for line in note[sep + 2:-1].split("\n"):
+                    if not line.startswith("— "):
+                        return None
+                    rest = line[2:]
+                    sp = rest.rfind(" ")
+                    if sp < 1:
+                        return None
+                    try:
+                        decoded = base64.b64decode(rest[sp + 1:], validate=True)
+                    except Exception:
+                        return None
+                    if len(decoded) < 5:
+                        return None
+                    sigs.append({"name": rest[:sp], "keyId": decoded[:4], "signature": decoded[4:]})
+                return {"text": text, "origin": lines[0], "treeSize": int(lines[1]), "rootHash": root.hex(), "signatures": sigs}
+            def _note_key_id(name, typ, pub):
+                return hashlib.sha256(name.encode("utf-8") + b"\n" + bytes([typ]) + pub).digest()[:4]
+            def _fold_inclusion(leaf_bytes, index, tree_size, proof):
+                if not isinstance(proof, list) or not isinstance(index, int) or index < 0 or index >= tree_size:
+                    return None
+                fn, sn = index, tree_size - 1
+                cur = hashlib.sha256(b"\x00" + leaf_bytes).digest()
+                for sibling_hex in proof:
+                    if sn == 0 or not isinstance(sibling_hex, str) or not re.fullmatch(r"[0-9a-f]{64}", sibling_hex):
+                        return None
+                    sibling = bytes.fromhex(sibling_hex)
+                    if fn % 2 == 1 or fn == sn:
+                        cur = hashlib.sha256(b"\x01" + sibling + cur).digest()
+                        while fn % 2 == 0 and fn != 0:
+                            fn //= 2; sn //= 2
+                    else:
+                        cur = hashlib.sha256(b"\x01" + cur + sibling).digest()
+                    fn //= 2; sn //= 2
+                return cur.hex() if sn == 0 else None
+            if not isinstance(anch, dict) or not isinstance(anch.get("checkpointNote"), str) or not isinstance(anch.get("recordInclusions"), list):
+                r.error("anchoring", "anchoring block is malformed")
+                a_errors += 1
+            else:
+                cp = _parse_note(anch["checkpointNote"])
+                if cp is None:
+                    r.error("anchoring", "checkpoint note does not parse as a C2SP checkpoint")
+                    a_errors += 1
+                else:
+                    log_ok = False
+                    for key in keys.values():
+                        try:
+                            pub = b64url_decode(key["publicKey"])
+                        except Exception:
+                            continue
+                        kid = _note_key_id(cp["origin"], 0x01, pub)
+                        line = next((sg for sg in cp["signatures"] if sg["name"] == cp["origin"] and sg["keyId"] == kid), None)
+                        if line is not None and ed25519_verify(pub, cp["text"].encode("utf-8"), line["signature"]):
+                            log_ok = True
+                            break
+                    if not log_ok:
+                        r.error("anchoring", "checkpoint log signature does not verify against any trusted key")
+                        a_errors += 1
+                    kind_map = {"gate_evaluation": ("evaluations", "evaluationId"), "receipt": ("exportReceipts", "receiptId"),
+                                "replay_verification": ("replayVerifications", "replayId"), "ledger_record": ("ledgerRecords", "ledgerRecordId")}
+                    for inc in anch["recordInclusions"]:
+                        mapping = kind_map.get(inc.get("recordKind")) if isinstance(inc, dict) else None
+                        if mapping is None:
+                            r.error("anchoring", "inclusion entry has unknown record kind %s" % (inc.get("recordKind") if isinstance(inc, dict) else "?"))
+                            a_errors += 1
+                            continue
+                        env = next((e for e in (pkg["records"].get(mapping[0]) or []) if isinstance(e, dict) and (e.get("payload") or {}).get(mapping[1]) == inc.get("recordId")), None)
+                        if env is None:
+                            r.error("anchoring", "inclusion entry refers to a record not in the package: %s %s" % (inc.get("recordKind"), inc.get("recordId")))
+                            a_errors += 1
+                            continue
+                        if hash_of(env) != inc.get("recordHash"):
+                            r.error("anchoring", "inclusion entry record hash does not match the package record: %s" % inc.get("recordId"))
+                            a_errors += 1
+                            continue
+                        leaf = canonicalize({"recordHash": inc["recordHash"], "recordId": inc["recordId"], "recordKind": inc["recordKind"]}).encode("utf-8")
+                        if _fold_inclusion(leaf, inc.get("leafIndex"), cp["treeSize"], inc.get("inclusionProof")) != cp["rootHash"]:
+                            r.error("anchoring", "inclusion proof does not establish record %s in the checkpoint tree" % inc.get("recordId"))
+                            a_errors += 1
+                    for tok in anch.get("checkpointTimestamps") or []:
+                        if not isinstance(tok, dict) or (tok.get("tstInfo") or {}).get("messageImprint", {}).get("hashedMessage") != cp["rootHash"]:
+                            r.error("anchoring", "checkpoint timestamp imprint does not match the checkpoint root hash")
+                            a_errors += 1
+                        elif tok.get("tokenFormat") == "aletheia-json-token/v1":
+                            try:
+                                pub = b64url_decode(tok["tsaPublicKeyB64u"])
+                                if not ed25519_verify(pub, canonicalize(tok["tstInfo"]).encode("utf-8"), b64url_decode(tok["signatureB64u"])):
+                                    r.error("anchoring", "checkpoint timestamp token signature does not verify")
+                                    a_errors += 1
+                            except Exception:
+                                r.error("anchoring", "checkpoint timestamp token signature could not be verified")
+                                a_errors += 1
+                        elif tok.get("tokenFormat") == "aletheia-cms-token/v1" and isinstance(tok.get("tokenDerB64u"), str):
+                            try:
+                                cms_res = verify_cms_timestamp_token(b64url_decode(tok["tokenDerB64u"]), cp["rootHash"], pinned_root_fingerprint=tsa_root_fingerprint)
+                                if not cms_res.get("verified"):
+                                    r.error("anchoring", "checkpoint CMS timestamp failed verification: %s" % cms_res.get("reason"))
+                                    a_errors += 1
+                            except Exception as e:
+                                r.error("anchoring", "checkpoint CMS timestamp verification could not run: %s" % e)
+                                a_errors += 1
+                    vkeys = witness_vkeys or []
+                    if not vkeys:
+                        r.warn("anchoring", "no witness vkeys supplied (--witness-vkey): checkpoint cosignatures were not checked. No independent witness operators exist yet; the published checkpoint repo is operator-adjacent.")
+                    for vkey in vkeys:
+                        try:
+                            f = vkey.index("+")
+                            if vkey[f + 9] != "+":
+                                raise ValueError("bad vkey")
+                            material = base64.b64decode(vkey[f + 10:], validate=True)
+                            wname = vkey[:f]
+                            if material[0] != 0x04 or len(material) != 33:
+                                raise ValueError("not a cosignature vkey")
+                            pub = material[1:]
+                        except Exception:
+                            r.error("anchoring", "witness vkey is not an Ed25519 cosignature vkey (type 0x04)")
+                            a_errors += 1
+                            continue
+                        kid = _note_key_id(wname, 0x04, pub)
+                        line = next((sg for sg in cp["signatures"] if sg["name"] == wname and sg["keyId"] == kid), None)
+                        if line is None:
+                            r.error("anchoring", "checkpoint carries no cosignature from witness %s" % wname)
+                            a_errors += 1
+                            continue
+                        if len(line["signature"]) != 72:
+                            r.error("anchoring", "witness %s cosignature has a bad format" % wname)
+                            a_errors += 1
+                            continue
+                        ts = int.from_bytes(line["signature"][:8], "big")
+                        msg = ("cosignature/v1\ntime %d\n" % ts + cp["text"]).encode("utf-8")
+                        if not ed25519_verify(pub, msg, line["signature"][8:]):
+                            r.error("anchoring", "witness %s cosignature does not verify" % wname)
+                            a_errors += 1
+                    pub_block = anch.get("publishedCheckpoint") if isinstance(anch.get("publishedCheckpoint"), dict) else None
+                    later_text = (pub_block or {}).get("note") if pub_block else published_checkpoint_note
+                    if later_text is not None:
+                        later = _parse_note(later_text)
+                        proof = (pub_block or {}).get("consistencyProof")
+                        if later is None:
+                            r.error("anchoring", "published checkpoint note does not parse")
+                            a_errors += 1
+                        elif later["treeSize"] < cp["treeSize"]:
+                            r.error("anchoring", "published checkpoint is smaller than the package checkpoint")
+                            a_errors += 1
+                        elif later["treeSize"] == cp["treeSize"]:
+                            if later["rootHash"] != cp["rootHash"]:
+                                r.error("anchoring", "published checkpoint has the same size but a different root: history was rewritten")
+                                a_errors += 1
+                        elif (not isinstance(proof, dict) or proof.get("first") != cp["treeSize"] or proof.get("second") != later["treeSize"]
+                                or proof.get("firstRootHash") != cp["rootHash"] or not isinstance(proof.get("nodes"), list)):
+                            r.error("anchoring", "no valid consistency proof from the package checkpoint to the published checkpoint")
+                            a_errors += 1
+                        else:
+                            def _fold(blocks):
+                                stack = []
+                                for h, size in blocks:
+                                    stack.append((h, size))
+                                    while len(stack) >= 2 and stack[-1][1] == stack[-2][1]:
+                                        rh, rs = stack.pop(); lh, ls = stack.pop()
+                                        stack.append((hashlib.sha256(b"\x01" + lh + rh).digest(), ls * 2))
+                                acc = stack[-1][0]
+                                for h, _sz in reversed(stack[:-1]):
+                                    acc = hashlib.sha256(b"\x01" + h + acc).digest()
+                                return acc
+                            expect, boundary, struct_ok = 0, -1, True
+                            for i, n in enumerate(proof["nodes"]):
+                                if (not isinstance(n, dict) or n.get("start") != expect or not isinstance(n.get("size"), int)
+                                        or n["size"] < 1 or (n["size"] & (n["size"] - 1)) != 0
+                                        or not isinstance(n.get("hash"), str) or not re.fullmatch(r"[0-9a-f]{64}", n.get("hash", ""))):
+                                    struct_ok = False
+                                    break
+                                expect += n["size"]
+                                if expect == proof["first"]:
+                                    boundary = i + 1
+                            if not struct_ok or expect != proof["second"] or boundary < 1:
+                                r.error("anchoring", "consistency proof to the published checkpoint is malformed")
+                                a_errors += 1
+                            else:
+                                blocks = [(bytes.fromhex(n["hash"]), n["size"]) for n in proof["nodes"]]
+                                if _fold(blocks[:boundary]).hex() != cp["rootHash"] or _fold(blocks).hex() != later["rootHash"]:
+                                    r.error("anchoring", "consistency proof does not connect the package checkpoint to the published checkpoint: history was rewritten or the log forked")
+                                    a_errors += 1
+                    if a_errors == 0:
+                        r.ok("anchoring", "every record included in C2SP checkpoint (size %s); checkpoint anchored" % cp["treeSize"])
+
         # 13b. RFC 3161 timestamp over the manifest envelope hash (optional; absence must be explicit).
         tok = pkg.get("timestamp")
         if tok is not None:
@@ -2715,6 +2927,7 @@ def main(argv) -> int:
     if argv and argv[0] == "--self-test":
         return 0 if self_test() else 1
     package_path, keys_path, fps, as_json, embedded, replay, tsa_root_fp, revocation_path, root_fp, keyset_path, fail_closed = None, None, [], False, False, True, None, None, None, None, False
+    witness_vkeys, published_checkpoint_path = [], None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -2732,6 +2945,10 @@ def main(argv) -> int:
             keyset_path = argv[i + 1]; i += 1
         elif a == "--tsa-root-fingerprint" and i + 1 < len(argv):
             tsa_root_fp = argv[i + 1]; i += 1
+        elif a == "--witness-vkey" and i + 1 < len(argv):
+            witness_vkeys.append(argv[i + 1]); i += 1
+        elif a == "--published-checkpoint" and i + 1 < len(argv):
+            published_checkpoint_path = argv[i + 1]; i += 1
         elif a == "--json":
             as_json = True
         elif a == "--fail-closed":
@@ -2763,6 +2980,10 @@ def main(argv) -> int:
                 trusted = parse_evidence_json(decode_evidence_bytes(f.read()))
         revocation_list = None
         keyset_statement = None
+        published_checkpoint_note = None
+        if published_checkpoint_path:
+            with open(published_checkpoint_path, "rb") as f:
+                published_checkpoint_note = f.read().decode("utf-8")
         if keyset_path:
             with open(keyset_path, "rb") as f:
                 keyset_statement = parse_evidence_json(decode_evidence_bytes(f.read()))
@@ -2783,7 +3004,7 @@ def main(argv) -> int:
             print("FAIL  %-20s %s" % ("format.json", e))
             print("\nINVALID: 1 error(s), 0 warning(s) [independent Python implementation]")
         return 1
-    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, fail_closed=fail_closed)
+    report = verify_package(pkg, trusted_keys=trusted, fingerprints=fps, allow_embedded_keys=embedded, replay=replay, revocation_list=revocation_list, tsa_root_fingerprint=tsa_root_fp, keyset_statement=keyset_statement, root_fingerprint=root_fp, witness_vkeys=witness_vkeys, published_checkpoint_note=published_checkpoint_note, fail_closed=fail_closed)
     if as_json:
         print(json.dumps(dict(report, limits=RESULT_LIMITS), indent=2))
     else:

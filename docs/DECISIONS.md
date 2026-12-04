@@ -1604,3 +1604,101 @@ first user) runs with the real advisor.
   and the Phase 7 dry-run suite — which exercises Phases 2–6 machinery
   that is not on main — is not ported either. A focused integration
   test covers provision → enrol → sign-in on this branch.
+
+## ADR 041: Continuous outside anchoring — Postgres log, C2SP checkpoints, dual TSAs, published checkpoints (v23 Phase 2, F6, 2026-12-01)
+
+### Status
+IMPLEMENTED (v23 Phase 2, 2026-12-01) in the build tree, with three
+limits stated plainly: (1) the Postgres parts are NOT run locally (no
+local Postgres server) — `tests/integration/phase2-f6-pg.test.ts` is the
+CI route; (2) **no independent witness operators exist yet** — the C2SP
+cosignature format, a witness cosigner, and verifier support are built,
+and pilot institutions are to be recruited as witnesses in Phase 7;
+(3) the approved TSAs (DigiCert `timestamp.digicert.com`, Sectigo
+`timestamp.sectigo.com`) are **free endpoints: not eIDAS-qualified, no
+SLA** — a paid qualified TSA must be budgeted before any production
+claim (OWNER decision 2, 2026-12-01).
+
+### Context
+F6 confirmed: the transparency log was one JSON file in the data dir
+signed by its own signer, with no witnesses; export consulted a TSA
+only if configured, else recorded `NO_TSA_CONFIGURED`; there was no
+checkpoint interval/heartbeat and no `audit-log` CLI subcommand.
+
+### Standards read first (2026-12-01, current texts)
+RFC 3161 (Time-Stamp Protocol), RFC 9162 (Certificate Transparency v2 —
+Merkle tree / inclusion / consistency concepts; the tree is RFC
+9162-style as in `core/merkle-log.js`), C2SP signed-note v1.1.0, C2SP
+tlog-checkpoint v1.1.0, C2SP tlog-cosignature v1.1.0, C2SP tlog-witness
+v1.1.0 (all at c2sp.org). Byte formats live in `core/checkpoint-note.js`.
+
+### Decision
+- **Log in Postgres.** Migration 013 adds `transparency_log_entries`
+  and `transparency_checkpoints`, both append-only (BEFORE UPDATE OR
+  DELETE triggers raise). The hash of every signed record is appended
+  IN THE SAME TRANSACTION that writes it: gate evaluations and receipts
+  (`records-pg.ts`, Pg helper), ledger records, replay verifications
+  and manifests (store helper), approvals, consents and redaction
+  reviews (store helper). Leaf bytes are the UTF-8 of the canonical
+  `{recordHash, recordId, recordKind}`; both verifiers recompute
+  exactly this. Keyset and revocation statements are file artefacts,
+  not database rows: they are anchored indirectly — the revocation list
+  is committed by the signed manifest (`revocationListHash`), whose
+  hash is itself a logged manifest record — and a published keyset's
+  root fingerprint is a public artefact. The JSON-file log remains ONLY
+  as a compatibility read path: existing v2 packages' STHs and
+  inclusion proofs still verify offline and are never re-signed.
+  On pre-013 databases (test fixtures) the store helper reports
+  `{skipped: "no-log-table"}` instead of throwing; production runs
+  migrations at startup, and `aletheia audit-log` surfaces any gap.
+- **Checkpoints.** C2SP signed notes (tlog-checkpoint): text is
+  origin / tree size / base64 root / one extension line
+  `aletheia-timestamp <ISO>`; signed by the Phase 1 checkpoint-purpose
+  key as an Ed25519 log signature (type 0x01). The extension line makes
+  heartbeat checkpoints distinct at an unchanged tree size (Ed25519
+  log signatures carry no timestamp in C2SP). A scheduler
+  (`CheckpointScheduler`, default 5 minutes) signs a checkpoint EVEN
+  when nothing changed; `detectHeartbeatGaps` flags any silence longer
+  than 2× the interval. Witness cosignatures are Ed25519 checkpoint
+  cosignatures (type 0x04, `cosignature/v1` message); `WitnessCosigner`
+  refuses size regressions, same-size root changes, and inconsistent
+  checkpoints. BOTH verifiers verify log signatures, per-record
+  inclusions, checkpoint timestamps, witness cosignatures against
+  `--witness-vkey`s, and consistency to a later published checkpoint
+  (`--published-checkpoint` or the package's `publishedCheckpoint`).
+  Shared conformance vector: `docs/spec/vectors/f6-anchored-*.json`.
+- **Timestamps.** RFC 3161 is MANDATORY in production for every
+  checkpoint and manifest, from BOTH approved TSAs, roots pinned in
+  configuration (`ALETHEIA_TSA_URLS` + `ALETHEIA_TSA_PINNED_ROOTS` /
+  `ALETHEIA_TSA_CERT_FILES`) and in the verifiers
+  (`--tsa-root-fingerprint`). Production startup refuses fewer than
+  two pinned TSAs (`productionSecurityViolations`), and production
+  export throws instead of emitting `NO_TSA_CONFIGURED`
+  (`upgradeToV2` `production` mode). Non-production keeps the explicit
+  legacy `NO_TSA_CONFIGURED` marker.
+- **Publication.** Signed checkpoints are published from CI to the
+  configurable target repo (default
+  `Demo-Adamolekun/aletheia-proofos-checkpoints` — created by the
+  OWNER 2026-12-01, README commit 4faf141) by
+  `.github/workflows/checkpoint-publish.yml` +
+  `scripts/publish-checkpoint.mjs` (never force-pushes). This is
+  **operator-adjacent** until real witnesses exist: it catches
+  backdating/rewrites by anyone who does not also control that repo's
+  history, and the repo README and the verifiers' warnings say so.
+- **`aletheia audit-log`** lists any audited database record missing
+  from the log (direct database writes are caught), `--json` supported,
+  exit 1 when anything is missing.
+- Blockchain anchoring is out of scope (prompt).
+
+### Consequences
+A verifier holding an earlier published checkpoint catches a history
+rewrite even when the attacker rebuilds the log and re-signs
+everything with the log key: same-size root mismatch, or a consistency
+proof whose prefix folds to the attacker's root, not the published
+one (attack test (a) in `tests/unit/phase2-f6.test.ts`, exercised
+end-to-end through `core/verify-core.js` and mirrored in the Python
+verifier's tests). Residuals: the checkpoint key is still an online
+key (Phase 1 custody applies); a fully compromised operator who also
+controls the checkpoint repo can fork undetectably until a real
+witness cosigns — that is exactly the gap Phase 7 witnesses close.
+

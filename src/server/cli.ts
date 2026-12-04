@@ -9,6 +9,7 @@
 //   aletheia pilot-provision <institution> [--advisor template|aletheia-ai]
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
+//   aletheia audit-log [--json]   list database records missing from the transparency log (F6)
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
 //
@@ -35,6 +36,7 @@ import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { entryFor, signKeysetStatement, verifyKeysetStatement, type RootSignerLike } from "./crypto/keyset.js";
 import { Pkcs11Signer } from "./crypto/signer.js";
 import type { MatterLedgerRecord } from "./proofspine/ledger.js";
+import { AUDITED_TABLES, findUnloggedRecords, type AuditableRecord } from "./proofspine/transparency-log-pg.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { createMatterAsync } from "./domain/matters.js";
@@ -444,6 +446,39 @@ async function main(argv: string[]): Promise<number> {
         await app.close();
       }
       return bad === 0 ? 0 : 1;
+    }
+    case "audit-log": {
+      // F6: list every database record whose hash is missing from the
+      // Postgres transparency log (migration 020). A record inserted
+      // directly into the database — bypassing the application writers,
+      // which append in the same transaction — is caught here.
+      const app = await openCliApp(config);
+      try {
+        const logged = await app.context.store.all<{ record_kind: string; record_id: string; record_hash: string }>(
+          "SELECT record_kind, record_id, record_hash FROM transparency_log_entries ORDER BY leaf_index",
+        ).catch(() => null);
+        if (logged === null) {
+          console.error("audit-log: transparency_log_entries does not exist — run migrations (017) first");
+          return 1;
+        }
+        const records: AuditableRecord[] = [];
+        for (const t of AUDITED_TABLES) {
+          const rows = await app.context.store.all<Record<string, string>>(
+            `SELECT ${t.idColumn} AS rid, ${t.hashColumn} AS rhash FROM ${t.table}`,
+          );
+          for (const row of rows) records.push({ recordKind: t.kind, recordId: String(row["rid"]), recordHash: String(row["rhash"]) });
+        }
+        const missing = findUnloggedRecords(records, logged.map((l) => ({ recordKind: l.record_kind, recordId: l.record_id, recordHash: l.record_hash })));
+        if (rest.includes("--json")) {
+          console.log(JSON.stringify({ audited: records.length, logged: logged.length, missing }, null, 2));
+        } else {
+          for (const m of missing) console.log(`MISSING  ${m.recordKind}  ${m.recordId}  ${m.recordHash}`);
+          console.log(`audit-log: ${records.length} record(s) audited, ${logged.length} log entr(ies), ${missing.length} missing from the log`);
+        }
+        return missing.length === 0 ? 0 : 1;
+      } finally {
+        await app.close();
+      }
     }
     case "backup": {
       const [target] = rest;
