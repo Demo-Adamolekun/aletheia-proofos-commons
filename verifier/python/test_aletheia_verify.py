@@ -436,6 +436,70 @@ class Phase1KeysetTests(unittest.TestCase):
         self.assertTrue(any("requires a --root-fingerprint" in m for m in messages), messages)
 
 
+class ShadowReviewGateTests(unittest.TestCase):
+    """RFC-016 gate simulation parity: the Python decide() must refuse a
+    Commit on a path version with an open shadow-review escalation, and
+    permit it when the review is clear and bound to the exact version —
+    exactly as core/gate-decision.js does."""
+
+    POLICY = {"actionRules": {"send_client_notice": {
+        "requiredApprovals": 1, "approverRoles": ["reviewer"], "executorRoles": ["caseworker", "reviewer"],
+        "approvalTtlSeconds": 72 * 3600, "consent": {"required": False, "mustCoverRecipient": False},
+        "redaction": {"reviewRequired": True, "reviewerRoles": ["reviewer"], "blockingCategories": ["ssn"]},
+        "allowedRecipientKinds": ["client"]}}}
+
+    def _snapshot(self):
+        return {
+            "schema": "aletheia.gate-input/v1", "phase": "execute", "evaluatedAt": "2026-12-01T12:00:00.000Z",
+            "requester": {"userId": "usr_cw", "active": True, "roles": ["caseworker"]},
+            "matter": {"id": "mat_1", "status": "open"},
+            "action": {"id": "act_1", "type": "send_client_notice", "status": "submitted", "revision": 2,
+                       "payloadHash": "a" * 64, "payloadIntact": True,
+                       "recipient": {"kind": "client", "name": "Client", "address": "client@example.invalid"},
+                       "proposedBy": "usr_cw"},
+            "policy": {"policyId": "release-policy", "version": 1, "definitionHash": "f" * 64, "active": True,
+                       "integrityVerified": True, "activatedAt": "2026-11-01T00:00:00.000Z"},
+            "approvals": [{"id": "apr_1", "recordHash": "1" * 64,
+                           "integrity": {"recordHashValid": True, "chainEventPresent": True},
+                           "actionId": "act_1", "actionRevision": 2, "payloadHash": "a" * 64,
+                           "policyId": "release-policy", "policyVersion": 1, "reviewerId": "usr_rv",
+                           "reviewerActive": True, "reviewerRoles": ["reviewer"], "decision": "approve",
+                           "createdAt": "2026-12-01T11:00:00.000Z", "expiresAt": "2026-12-02T12:00:00.000Z", "revoked": False}],
+            "consents": [],
+            "redaction": {"findings": [{"category": "phone", "fingerprint": "phone#1"}],
+                          "reviews": [{"id": "rdr_1", "recordHash": "2" * 64,
+                                       "integrity": {"recordHashValid": True, "chainEventPresent": True},
+                                       "actionId": "act_1", "actionRevision": 2, "payloadHash": "a" * 64,
+                                       "reviewerId": "usr_rv", "reviewerActive": True, "reviewerRoles": ["reviewer"],
+                                       "decision": "cleared", "acknowledgedFingerprints": ["phone#1"],
+                                       "createdAt": "2026-12-01T11:00:00.000Z"}]},
+            "execution": {"executionId": None, "status": None},
+        }
+
+    def test_no_shadow_field_replays_as_before(self):
+        r = av.decide(self._snapshot(), self.POLICY)
+        self.assertEqual(r["decision"], "PERMIT", r["reasons"])
+        self.assertEqual(len(r["checks"]), 11)
+
+    def test_open_escalation_refuses_commit(self):
+        s = self._snapshot()
+        s["shadowReview"] = {"status": "open_escalation", "pathVersion": 1, "reviewedVersion": 1}
+        r = av.decide(s, self.POLICY)
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("SHADOW_REVIEW_OPEN_ESCALATION", r["reasons"])
+
+    def test_clear_review_for_exact_version_permits(self):
+        s = self._snapshot()
+        s["shadowReview"] = {"status": "clear", "pathVersion": 1, "reviewedVersion": 1}
+        r = av.decide(s, self.POLICY)
+        self.assertEqual(r["decision"], "PERMIT", r["reasons"])
+
+    def test_clear_review_for_superseded_version_refuses(self):
+        s = self._snapshot()
+        s["shadowReview"] = {"status": "clear", "pathVersion": 2, "reviewedVersion": 1}
+        r = av.decide(s, self.POLICY)
+        self.assertEqual(r["decision"], "DENY")
+        self.assertIn("SHADOW_REVIEW_VERSION_MISMATCH", r["reasons"])
 class GateProofObjectTests(unittest.TestCase):
     """WP1 (A1/A2/A3): the conditional proof-object gate checks must agree with
     core/gate-decision.js exactly — same decisions, same reason codes, same
