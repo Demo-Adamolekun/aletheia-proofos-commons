@@ -64,6 +64,7 @@ research step.
 | --- | --- |
 | [`ROADMAP.md`](ROADMAP.md) | 12-month research plan; every item labelled Guaranteed or Aspirational |
 | [`GAP_ANALYSIS.md`](GAP_ANALYSIS.md) | The v20-to-v21 gap inventory |
+| [`PROOFSPINE_REFERENCE_GATE_COMPARISON.md`](PROOFSPINE_REFERENCE_GATE_COMPARISON.md) | Check-by-check differential comparison of the standalone ProofSpine reference gate (`release-gate/1`) against the shipped 11-check release gate, and which set is canonical |
 | [`CLAIMS_AND_EVIDENCE.md`](CLAIMS_AND_EVIDENCE.md) | Claims and executable evidence for the v21 and v18 increments |
 | [`V21_BASELINE_AUDIT.md`](V21_BASELINE_AUDIT.md) | The v21 baseline audit (defects D1–D30, blockers B1–B8) |
 | [`../V21_TO_V22_ENGINEERING_AUDIT.md`](../V21_TO_V22_ENGINEERING_AUDIT.md) | What v22 changed, what it fixed, and what it did not verify |
