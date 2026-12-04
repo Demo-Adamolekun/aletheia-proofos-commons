@@ -25,6 +25,8 @@ Aletheia ProofOS Commons is built by Santa Barbara Legal Clinic, under the direc
 
 **The full console:** the [live demo](https://aletheia-proofos-commons.replit.app) runs the development build on synthetic data only. Sign in as `caseworker@demo.invalid` with the shared public demo password `ProofOSDemo2026`.
 
+**Watch the walkthrough:** the [demo video](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4) (3 minutes 47 seconds) shows the console working a matter end to end. **The annual report:** the [Public Benefit Report 2026](docs/PUBLIC_BENEFIT_REPORT_2026.md) states the benefit metrics the project set out to measure, each at its measured status.
+
 **On your own machine:** you need Node.js 22+ and Python 3.11+. The verifiers need nothing installed and no network.
 
 ```sh
