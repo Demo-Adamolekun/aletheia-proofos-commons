@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 62 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 65 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -109,6 +109,7 @@
           <li><a href="#rfc-062"><strong>RFC-062</strong> — Rule Template System</a></li>
           <li><a href="#rfc-067"><strong>RFC-067</strong> — Retrieval Snapshot: The Recorded Inputs of an Advisory Run</a></li>
           <li><a href="#rfc-068"><strong>RFC-068</strong> — Smallest Lawful Test: Candidate Paths in Advisory Output</a></li>
+          <li><a href="#rfc-069"><strong>RFC-069</strong> — Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -877,7 +878,7 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">This specifies a record of exactly what an adviser was shown for each recommendation: the sources included, the sources considered and left out with a reason for each, and any duplicates folded together — sealed with a fingerprint and carried by the recommendation itself, so what the adviser saw, and did not see, can be checked later instead of guessed. The record is implemented in the current build: every advisory run writes one, and both independent verifiers check it.</p>
+          <p class="rfc-summary">This proposes a Retrieval Snapshot: a persisted, hash-bound record of the exact bounded retrieval set used by an advisory run — included sources, excluded sources with reasons, and a deduplication trace — cited by hash from the recommendation it fed, so a reviewer can establish precisely what the adviser was and was not shown.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-068">
@@ -889,7 +890,19 @@
             <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
-          <p class="rfc-summary">This extends the advisor contract so a run can record candidate ways forward instead of one suggestion: for each, what would have to be true for it to be right, the smallest lawful step that would test it, the risks and reversibility of that step, what it is expected to change, and the case against it — all framed against the run's Retrieval Snapshot. A supervisor's recorded selection changes nothing by itself. Implemented in the current build for the template advisor, with the selection record served by the application programming interface (API).</p>
+          <p class="rfc-summary">This proposes extending the advisor contract from a single recommendation to a small set of candidate Resolution Paths — each with a hypothesis, a smallest lawful test, a risk budget, predicted effects recorded as predictions, and a critique</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-069">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-069</span> — <span class="rfc-title">Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a Verifier Finding Register: findings from verifier runs and external reviews kept as tracked, append-only records with a governed lifecycle — raised, acknowledged, resolved, or accepted with rationale — each transition by a named actor, so a failed or divergent verification leaves a managed trail instead of a one-shot verdict that evaporates.</p>
         </article>
     </div>
   </section>
