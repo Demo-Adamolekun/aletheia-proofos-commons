@@ -42,12 +42,13 @@ export const CHECK_IDS = Object.freeze([
  * when — the snapshot carries the corresponding field:
  *   "contradictions" when snapshot.contradictions is an array (A1/A3);
  *   "manual.path"    when snapshot.manualPath.selections is an array (A2).
+ *   "shadow.review"  when snapshot.shadowReview is present (RFC-016).
  * Snapshots recorded before these proof objects existed carry neither field
  * and must replay exactly as recorded (the v22 tenant check inside
  * requester.authority set the precedent: absent field, legacy behaviour).
  * Both offline verifiers implement this rule identically.
  */
-export const OPTIONAL_CHECK_IDS = Object.freeze(["contradictions", "manual.path"]);
+export const OPTIONAL_CHECK_IDS = Object.freeze(["contradictions", "manual.path", "shadow.review"]);
 
 /**
  * @typedef {Object} Integrity
@@ -141,6 +142,7 @@ export const OPTIONAL_CHECK_IDS = Object.freeze(["contradictions", "manual.path"
  * @property {{executionId: string|null, status: string|null}} execution
  * @property {SnapshotContradiction[]} [contradictions]
  * @property {{selections: SnapshotManualPathSelection[]}} [manualPath]
+ * @property {{status: string, pathVersion: number, reviewedVersion: number|null}} [shadowReview]  RFC-016 (v23, optional): the server-built shadow review state for the path version being committed. Absent on pre-v23 snapshots, which replay exactly as recorded; when present, an open escalation or an incomplete review denies, and a clear review must bind to the exact path version.
  *
  * @typedef {Object} Check
  * @property {string} id
@@ -526,6 +528,21 @@ function evaluate(s, policyDefinition) {
         detail,
       );
     }
+  }
+
+  // 14. RFC-016 Pre-Execution Shadow Review (v23, optional field). Enforced only when the
+  //     snapshot carries shadowReview state, so pre-v23 snapshots replay exactly as recorded
+  //     (the same backwards-compatibility discipline as the v22 tenant binding in check 7).
+  //     The gate enforces the block, never a reviewer: an unresolved escalation on the exact
+  //     path version denies; so does an incomplete review or a review bound to another version.
+  if (s.shadowReview !== undefined && s.shadowReview !== null) {
+    const sr = s.shadowReview;
+    const detail = { status: sr.status, pathVersion: sr.pathVersion, reviewedVersion: sr.reviewedVersion };
+    if (sr.status === "open_escalation") fail("shadow.review", "SHADOW_REVIEW_OPEN_ESCALATION", detail);
+    else if (sr.status === "incomplete") fail("shadow.review", "SHADOW_REVIEW_INCOMPLETE", detail);
+    else if (sr.status !== "clear") fail("shadow.review", "SHADOW_REVIEW_STATUS_INVALID", detail);
+    else if (sr.reviewedVersion !== sr.pathVersion) fail("shadow.review", "SHADOW_REVIEW_VERSION_MISMATCH", detail);
+    else pass("shadow.review", detail);
   }
 
   return finish(checks);
