@@ -1,8 +1,9 @@
 # API — Aletheia ProofOS Commons v22
 
-**Source of truth:** `src/server/routes.ts` (89 routes, extracted
+**Source of truth:** `src/server/routes.ts` (95 routes, extracted
 2026-11-27 by parsing the route table — method, path, and the
-`access` permission shown). If this file and `routes.ts` disagree,
+`access` permission shown; the four Matter Risk Mode routes were
+added 2026-12-02). If this file and `routes.ts` disagree,
 `routes.ts` wins; report the drift.
 
 **Conventions (verified in code, `src/server/http/server.ts` +
@@ -116,6 +117,14 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | POST | `/api/matters/:matterId/manual-path` | `matters.update` |
 | POST | `/api/matters/:matterId/dissent-overrides` | `actions.approve` |
 | GET | `/api/matters/:matterId/retention` | `evidence.read` |
+| GET | `/api/matters/:matterId/risk-mode` | `matters.read` — current Matter Risk Mode record, effects, gate condition, and full mode history (RFC-056) |
+| POST | `/api/matters/:matterId/risk-mode/proposals` | `matters.read` — record a mode proposal citing measured signals; a proposal never changes the mode |
+| POST | `/api/matters/:matterId/risk-mode/enter` | `matters.read` — enter heightened-scrutiny mode; the supervisor role (reviewer or admin) is enforced in the domain, and an adviser can never enter the mode |
+| POST | `/api/matters/:matterId/risk-mode/stabilisation-reviews` | `matters.read` — record a stabilisation review (supervisor role enforced in the domain); the matter exits heightened mode only when the review judges it stable |
+
+Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
+
+Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
 
 The four proof-object routes (contradictions, dispositions, manual-path
 selections, dissent overrides) write sealed, hash-chained records; the
