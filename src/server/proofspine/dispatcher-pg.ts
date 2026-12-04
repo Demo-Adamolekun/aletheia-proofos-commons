@@ -25,8 +25,11 @@ import type { AppContext } from "../context.js";
 import type { PgTxClient } from "../db/postgres.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { appendEventPg } from "./events-pg.js";
-import { buildSnapshotPg, getContentPg, setTenantContextPg } from "./snapshot-pg.js";
+import { buildSnapshotPg, getContentPg, getPolicyVersionPg, setTenantContextPg } from "./snapshot-pg.js";
 import { persistEvaluationPg, issueReceiptPg } from "./records-pg.js";
+import { replayRecordedDecision } from "./replay.js";
+import type { ReleaseGateEvaluation } from "./records.js";
+import type { Envelope } from "../crypto/signing.js";
 import type { PgGateDeps } from "./execution-pg.js";
 import { leaseSeconds, HALT_CODES } from "./dispatcher.js";
 import type { Recipient } from "../domain/actions.js";
@@ -65,9 +68,24 @@ export async function recheckDispatchPg(deps: PgGateDeps, executionId: string, r
     const exe = (await client.query<PgExecutionRow>("SELECT * FROM executions WHERE id = $1", [executionId])).rows[0];
     if (!exe) throw new Error(`execution ${executionId} not found in Postgres`);
     const authorizing = (
-      await client.query<{ envelope_hash: string }>("SELECT envelope_hash FROM gate_evaluations WHERE id = $1", [exe.evaluation_id])
+      await client.query<{ envelope_json: string; envelope_hash: string }>("SELECT envelope_json, envelope_hash FROM gate_evaluations WHERE id = $1", [exe.evaluation_id])
     ).rows[0];
     if (!authorizing) throw new Error(`execution ${exe.id} references a missing evaluation`);
+    // Release rule, replay half (mirror of the store dispatcher): the recorded
+    // authorizing decision must still reproduce from its recorded inputs before
+    // anything is sent. The dispatch-phase re-evaluation below decides on current
+    // records; this replay decides whether the authorization itself still stands
+    // as recorded. A stored evaluation altered after authorization is refused
+    // here — the throw rolls the recheck transaction back, nothing is persisted
+    // or sent, and the caller re-queues the message with the refusal recorded.
+    const authorizingEnvelope = JSON.parse(authorizing.envelope_json) as Envelope<ReleaseGateEvaluation>;
+    const recordedPolicy = await getPolicyVersionPg(client, authorizingEnvelope.payload.policyRef.policyId, authorizingEnvelope.payload.policyRef.version);
+    const replay = replayRecordedDecision(authorizingEnvelope, recordedPolicy, deps.keys.releaseSigner.list());
+    const replayFailures = [...replay.failures];
+    if (replay.recorded.decision !== "PERMIT") replayFailures.push(`the recorded decision is ${replay.recorded.decision}, not PERMIT`);
+    if (replayFailures.length > 0) {
+      throw new Error(`refusing to release: the recorded authorization does not reproduce on replay (${replayFailures.join("; ")})`);
+    }
     const { snapshot, policy } = await buildSnapshotPg(
       client,
       { eventKeys: deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },

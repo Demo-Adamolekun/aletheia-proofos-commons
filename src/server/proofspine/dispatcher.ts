@@ -12,7 +12,11 @@
 //   1. Claim it with a lease (one transaction). Safe with several worker processes.
 //   2. Re-evaluate the release gate in the "dispatch" phase (one transaction). If authorization no
 //      longer holds — consent revoked, approval revoked, reviewer disabled, policy changed, matter
-//      closed — the release is HALTED with a signed receipt and nothing is sent.
+//      closed — the release is HALTED with a signed receipt and nothing is sent. Before that
+//      re-evaluation, the recorded authorizing evaluation is replayed on its recorded inputs:
+//      if the recorded decision no longer reproduces, the release is refused outright (the
+//      attempt is re-queued with the refusal recorded; no receipt is issued, because a HALTED
+//      receipt must cite a genuine dispatch-phase DENY).
 //   3. Send (outside any transaction: a network call cannot be part of a database transaction).
 //   4. Record the outcome and sign an ExportReceipt (one transaction).
 //
@@ -39,7 +43,10 @@ import { getContentAsync } from "../domain/contents.js";
 import { getMatterRowAsync } from "../domain/matters.js";
 import { getActionRowAsync, type Recipient } from "../domain/actions.js";
 import { buildSnapshotAsync } from "./snapshot.js";
-import { issueReceiptAsync, persistEvaluationAsync } from "./records.js";
+import { issueReceiptAsync, persistEvaluationAsync, type ReleaseGateEvaluation } from "./records.js";
+import { replayRecordedDecision } from "./replay.js";
+import { getPolicyVersionAsync } from "../domain/policies.js";
+import type { Envelope } from "../crypto/signing.js";
 import type { Delivery, TransportResult } from "../transports/types.js";
 
 interface OutboxRow {
@@ -195,8 +202,29 @@ export class Dispatcher {
       const exe = await tx.get<ExecutionRow>("SELECT * FROM executions WHERE id = ?", outbox.execution_id);
       if (!exe) throw new Error(`outbox ${outbox.id} references a missing execution`);
       if (await this.settleIfAlreadyReceipted(tx, outbox.id, exe.id)) return null;
-      const authorizing = await tx.get<{ envelope_hash: string }>("SELECT envelope_hash FROM gate_evaluations WHERE id = ?", exe.evaluation_id);
+      const authorizing = await tx.get<{ envelope_json: string; envelope_hash: string }>("SELECT envelope_json, envelope_hash FROM gate_evaluations WHERE id = ?", exe.evaluation_id);
       if (!authorizing) throw new Error(`execution ${exe.id} references a missing evaluation`);
+      // Release rule, replay half: the recorded authorizing decision must still reproduce
+      // from its recorded inputs before anything is sent. The dispatch-phase re-evaluation
+      // below decides on current records; this replay decides whether the authorization
+      // itself still stands as recorded. A stored evaluation altered after authorization
+      // (signature, snapshot, policy binding, decision, checks or reasons no longer
+      // reproducing) is refused here — the throw rolls this transaction back, nothing is
+      // persisted or sent, and runOnce re-queues the message with the refusal recorded.
+      const authorizingEnvelope = JSON.parse(authorizing.envelope_json) as Envelope<ReleaseGateEvaluation>;
+      const recordedPolicy = await getPolicyVersionAsync(tx, authorizingEnvelope.payload.policyRef.policyId, authorizingEnvelope.payload.policyRef.version);
+      const replay = replayRecordedDecision(
+        authorizingEnvelope,
+        recordedPolicy
+          ? { definition: recordedPolicy.record.definition, definitionHash: recordedPolicy.record.definitionHash, integrityVerified: recordedPolicy.integrityVerified }
+          : null,
+        app.keystore.list(),
+      );
+      const replayFailures = [...replay.failures];
+      if (replay.recorded.decision !== "PERMIT") replayFailures.push(`the recorded decision is ${replay.recorded.decision}, not PERMIT`);
+      if (replayFailures.length > 0) {
+        throw new Error(`refusing to release: the recorded authorization does not reproduce on replay (${replayFailures.join("; ")})`);
+      }
       const { snapshot, policy } = await buildSnapshotAsync(app, { actionId: exe.action_id, phase: "dispatch", requesterId: exe.requested_by }, tx);
       const result = decide(snapshot, policy.definition);
       const evaluation = await persistEvaluationAsync(tx, app.releaseSigner, app.store.eventKeys, { snapshot, result, origin: "dispatcher", requestId: `outbox:${outbox.id}:attempt:${outbox.attempts}` });
