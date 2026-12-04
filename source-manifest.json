@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f6f20295c6bd725b625b201902c6efc3",
+  "manifestId": "srcmanifest_6a0aa8e9020b64c3da760aded1bb4bf0",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -146,6 +146,10 @@
       "sha256": "d93e0d515474d90b0ac5eeaf6fd13bf8289da6f61ace986e5deadd0fce2e511c"
     },
     {
+      "path": "migrations/013_v23_matter_risk_mode.sql",
+      "sha256": "cf4299bd1a4b5d59497eafb52f58ab128d19477a511fec74b8dbbcb7bb47daef"
+    },
+    {
       "path": "migrations/018_learning_reports.sql",
       "sha256": "8af072076f4dd4448663ee75e5789f0600b3362782546ad50a6dc0793458f347"
     },
@@ -206,6 +210,10 @@
       "sha256": "ee0d193d1ede30669c9d0d946e7dfb400669bc86d2f6daccbd0bd79be08616a2"
     },
     {
+      "path": "migrations/pg/016_v23_matter_risk_mode.sql",
+      "sha256": "becd9c5ebe5ab22b2990f34a45253046343d0e5e4d1a65cf6b6bc5816926150a"
+    },
+    {
       "path": "migrations/pg/023_learning_reports.sql",
       "sha256": "7fc8e067ab077e320c6509fb91d9b5464d669ba7cf20181a99940ef624296688"
     },
@@ -215,7 +223,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "31838afe93c4dc796276341975ef7f94955abf667276a4fa54a5cba54b402f5b"
+      "sha256": "1cb8fc2fa281b0b0b434b36878fc907181535730fa44aab0c80d6cc777c7387a"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -280,6 +288,10 @@
     {
       "path": "scripts/generate-i18n-json.mjs",
       "sha256": "960b30fa6c25b5ad6cc01d72eda820ec18dde294f57ac1b6ad3ee8d7a6e27299"
+    },
+    {
+      "path": "scripts/generate-rfc-count.mjs",
+      "sha256": "6e5380e7c935f63cb9e191e61c69c6bf673a412728ebb2f9c0264101e688ba33"
     },
     {
       "path": "scripts/generate-rfc-registry.mjs",
@@ -439,7 +451,7 @@
     },
     {
       "path": "src/server/advisor/anthropic-advisor.ts",
-      "sha256": "4b858320abb7ac29ae70f1555f02b61935044a74375616bb2b87a4c44eb039aa"
+      "sha256": "6f27078c471a68f6f20e6d30ef8ce1aa6af6d85c9ed468ab6decd7acd3b043df"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -499,7 +511,7 @@
     },
     {
       "path": "src/server/config.ts",
-      "sha256": "4e66057b15b4e3738942a29f308da776c3e9332802abd1b01a0d152a5c0b45fd"
+      "sha256": "ce372993956dc3356c16ff3aa5333c7ed1eaddd0f5e61a922bb2c1d54bad75ad"
     },
     {
       "path": "src/server/context.ts",
@@ -614,6 +626,10 @@
       "sha256": "9a64029a4037a256c7aba961c3b398bb835513aba0f02880fa476fbf0bfe7f7d"
     },
     {
+      "path": "src/server/domain/matter-risk-mode.ts",
+      "sha256": "bfd4101a5cc200a88a9f3561b9ddd3db60927b0aa896b36955e05462e3bc6643"
+    },
+    {
       "path": "src/server/domain/matters.ts",
       "sha256": "cd3171f1bf5729fbd480185d4d835815364e445af4f594809375de34277bb5d8"
     },
@@ -635,7 +651,7 @@
     },
     {
       "path": "src/server/domain/recommendations.ts",
-      "sha256": "9e391dec71b7541955a29097cd0f5718930b4738261c9fc7ab54855079410c36"
+      "sha256": "83e609a6160a434407c0577737b5c56e814fd68bf3e5c4edf1f0cfbac836ad9f"
     },
     {
       "path": "src/server/domain/redaction-reviews.ts",
@@ -791,7 +807,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "949d1dd1855895888c443ac93bc08a56d6818683a56466b6149cb2300093c50f"
+      "sha256": "676ab78de5f8bc63f4b62a541413523175a94472466915203453c52e9ecf398a"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1163,11 +1179,15 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "9bdb17dd101be410830c833d762457981e49d9647d58366179b68a1a7376c173"
+      "sha256": "3ba4631415902a4b762eb931b055001307fa7644b9a9b4aca9322e6f8a252d33"
     },
     {
       "path": "tests/integration/learning-signals-api.test.ts",
       "sha256": "444218c56e3e74db7214a7e2835b1c894abb996546eea2bd6f1e9440849c42c6"
+    },
+    {
+      "path": "tests/integration/matter-risk-mode.test.ts",
+      "sha256": "7a30b81eea5420e7cb7240c807e0477b07fad48e0f4f27ee85adc65c2e5cc343"
     },
     {
       "path": "tests/integration/metrics.test.ts",
@@ -1315,7 +1335,7 @@
     },
     {
       "path": "tests/unit/advisor.test.ts",
-      "sha256": "8a9a942cdb3dc94f83495b76c1447b68615f7af8d2161123d667bdef394b014a"
+      "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
     },
     {
       "path": "tests/unit/authorization-v22.test.ts",
@@ -1415,7 +1435,7 @@
     },
     {
       "path": "tests/unit/pilot-provision.test.ts",
-      "sha256": "9d4aeaa4bfe1edfd751a1c4d29e5761ac93988d9628ecf4961c084d26118c08c"
+      "sha256": "bcbf08f409fef9db0d0291155ba9fd9cb330d2aabbbb12eb6632e6b5ae9ef59d"
     },
     {
       "path": "tests/unit/pkcs11-provider-large-sign.test.ts",
@@ -1440,6 +1460,10 @@
     {
       "path": "tests/unit/rfc-063-source-manifest.test.ts",
       "sha256": "2d3f09116767bb7e582e7497c85b5a6bce3130d73f5f617894fb51c514dd3042"
+    },
+    {
+      "path": "tests/unit/rfc-count.test.ts",
+      "sha256": "ca13fb3a05d9913cd2e7b7ba4dba83985f903b4de162c571d02fc89bdb75891d"
     },
     {
       "path": "tests/unit/rfc-registry.test.ts",
@@ -1563,7 +1587,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "4638ea8151ef26d40896eb006c4d084d18ceb9af005addfcfa79ad620be3b662"
+      "sha256": "dd327a257c9e39559a0738dc42b036d96eeae2bdd031d2d6470a5235c2457bb3"
     },
     {
       "path": "web/src/main.tsx",
@@ -1627,7 +1651,7 @@
     },
     {
       "path": "web/src/pages/Specs.tsx",
-      "sha256": "4f658039f544d87ef38b3beede643b1ef16d79cbcc16d61080d9cff20e40ac4f"
+      "sha256": "227de2044c5067dd8203bd89c09c29d180ac818cac33185df870d66d346877e0"
     },
     {
       "path": "web/src/pages/Verify.tsx",
@@ -1654,8 +1678,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 405,
-  "manifestHash": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
-  "supersedesRef": "sha256:744cc9c58a95dfbe71183311771e199af4cafd0663bc3d261b9ca5b16b3a17e6",
-  "createdAt": "2026-12-04T14:36:49.228Z"
+  "fileCount": 411,
+  "manifestHash": "sha256:6a0aa8e9020b64c3da760aded1bb4bf0b3658a89a6a064d224f09df21681ca78",
+  "supersedesRef": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
+  "createdAt": "2026-12-04T16:08:49.251Z"
 }
