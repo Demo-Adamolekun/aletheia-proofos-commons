@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_7b244ef18b6ab36458e100384280c1b7",
+  "manifestId": "srcmanifest_302b4485e7d72f4dd49a936c2f88f2bd",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1323,7 +1323,7 @@
     },
     {
       "path": "tests/integration/release-preflight-api.test.ts",
-      "sha256": "06d512de6c4c221a66e237f7f973d4e5188795655534163ef6848aabf707f6f7"
+      "sha256": "77f73f7ba6f0fc4d01e4c40d8c9d882b5b6b6736a805714650fd9e9f6aa6751b"
     },
     {
       "path": "tests/integration/release-preflight-pg.test.ts",
@@ -1787,7 +1787,7 @@
     }
   ],
   "fileCount": 438,
-  "manifestHash": "sha256:7b244ef18b6ab36458e100384280c1b7bc7aa1f4c705119ddc0ee6b56b15656b",
-  "supersedesRef": "sha256:c42083a104856b1f2f7b59c0850ac511dc18930837708096868b3c9765f2e9bb",
-  "createdAt": "2026-12-04T22:56:11.356Z"
+  "manifestHash": "sha256:302b4485e7d72f4dd49a936c2f88f2bd04156d966209d2dac79c08de56e2eef0",
+  "supersedesRef": "sha256:7b244ef18b6ab36458e100384280c1b7bc7aa1f4c705119ddc0ee6b56b15656b",
+  "createdAt": "2026-12-04T23:13:26.831Z"
 }
