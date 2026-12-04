@@ -1,0 +1,22 @@
+{
+  "name": "proofspine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The \"How it works\" process as code: advisory-only recommendations, an 11-state authorization machine, a fail-closed release gate, signed evidence packages, and two independent offline verifiers.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "lab": "node src/lab.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "verify:js": "node verifiers/js/proofspine-verify.mjs out/evidence-package.json --trust out/trust.json --revocations out/revocation-list.json",
+    "verify:py": "python3 verifiers/python/proofspine_verify.py out/evidence-package.json --trust out/trust.json --revocations out/revocation-list.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}

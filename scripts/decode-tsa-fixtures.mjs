@@ -34,7 +34,9 @@ import { fileURLToPath } from "node:url";
 // SHA-256 of the decoded bytes, recorded when the .b64 files were made
 // from the minted fixtures. Update a hash ONLY together with its .b64
 // file, and only from the output of generate-fixtures.mjs — never by
-// hand to make a failing check pass.
+// hand to make a failing check pass. The .tsr hashes are mirrored in
+// TSR_SHA256 in verifier/python/test_aletheia_verify.py (the Python
+// tests decode hermetically when no build has run); update both.
 export const TSA_FIXTURE_SHA256 = {
   "expired-token.der": "3371d0f258afa7e1cc885e47ab719d88695abe724494937963354dd4869053a7",
   "expired.tsr": "6fa101f16eef9416ce329ce0372aeeea5e87d0f5e72cf070e120de112d302949",
