@@ -31,7 +31,7 @@ Psychological constructs in the source material (personality typings, archetypes
 
 ### Tiering
 
-- **Tier 1 — Build next (RFC-001 to RFC-004; RFC-009 to RFC-011; RFC-014, RFC-015, RFC-017; RFC-019, RFC-021; RFC-023, RFC-024, RFC-026; RFC-027, RFC-028; RFC-031; RFC-032 to RFC-035; RFC-039, RFC-040, RFC-044; RFC-050; RFC-052, RFC-054; RFC-058; RFC-060).** Each maps directly onto an existing Proof Spine primitive, needs no new external dependency, and strengthens authorisation, audit, or least-privilege properties the system already claims.
+- **Tier 1 — Build next (RFC-001 to RFC-004; RFC-009 to RFC-011; RFC-014, RFC-015, RFC-017; RFC-019, RFC-021; RFC-023, RFC-024, RFC-026; RFC-027, RFC-028; RFC-031; RFC-032 to RFC-035; RFC-039, RFC-040, RFC-044; RFC-050; RFC-052, RFC-054; RFC-058; RFC-060; RFC-063).** Each maps directly onto an existing Proof Spine primitive, needs no new external dependency, and strengthens authorisation, audit, or least-privilege properties the system already claims.
 - **Tier 2 — Prototype behind a feature flag (RFC-005 to RFC-007; RFC-012, RFC-013; RFC-016, RFC-018; RFC-020, RFC-022; RFC-025; RFC-029, RFC-030; RFC-036, RFC-037; RFC-041 to RFC-043; RFC-045, RFC-046; RFC-047 to RFC-049, RFC-051; RFC-053, RFC-055 to RFC-057; RFC-059; RFC-061, RFC-062).** Each is implementable on current primitives but introduces new metrics, surfaces, or graph behaviour whose semantics need pilot evidence before they become defaults.
 - **Tier 3 — Specification only, do not build in core (RFC-008; RFC-038).** For RFC-008 the useful part is specified and the remainder is placed outside the core repository by design; for RFC-038 the specification is itself the deliverable, and any build decision waits on pilot experience with the RFCs it binds.
 
@@ -124,6 +124,7 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 - [RFC-060 — Retention, Legal Hold & Deletion Governance](060-retention-legal-hold-deletion.md)
 - [RFC-061 — Advisory Memory Pages, Resolvers & Retrieval Snapshots](061-advisory-memory-pages-retrieval-snapshots.md)
 - [RFC-062 — Rule Template System](062-rule-template-system.md)
+- [RFC-063 — Source Manifest and Code-Bound Evidence](063-source-manifest-code-bound-evidence.md)
 ## Summary
 
 | RFC | Title | Tier | Depends on | Maturity (M1 = specified, not implemented) |
@@ -190,6 +191,7 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 | RFC-060 | Retention, Legal Hold & Deletion Governance | Tier 1 — build next | RFC-033, RFC-035, RFC-036; baseline signed chain | M1 |
 | RFC-061 | Advisory Memory Pages, Resolvers & Retrieval Snapshots | Tier 2 — prototype behind a feature flag | RFC-047, RFC-052, RFC-057; RFC-011, RFC-046 | M1 |
 | RFC-062 | Rule Template System | Tier 2 — prototype behind a feature flag | RFC-038, RFC-028, RFC-053; RFC-050, RFC-057, RFC-017, RFC-011 | M1 |
+| RFC-063 | Source Manifest and Code-Bound Evidence | Tier 1 — build next | RFC-015, RFC-026; baseline signed VerificationManifest | M1 |
 | RFC-067 | Retrieval Snapshot: The Recorded Inputs of an Advisory Run | Tier 2 — build under the 2026-12-02 build program | RFC-061, RFC-047, RFC-052, RFC-064, RFC-011 | M1 |
 | RFC-069 | Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts | Tier 2 — build under the 2026-12-02 build program | RFC-003, RFC-026, RFC-039 | M1 |
 | RFC-071 | Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest | Tier 2 — build under the 2026-12-02 build program | RFC-003, RFC-042 | M1 |

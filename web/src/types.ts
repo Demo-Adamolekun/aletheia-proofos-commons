@@ -357,6 +357,22 @@ export interface RfcRegistryResponse {
   registry: RfcRegistry;
 }
 
+/** RFC-063: the signed statement of the running build's Source Manifest. */
+export interface SourceManifestStatement {
+  sourceManifest: {
+    payload: {
+      schema: string;
+      manifest: {
+        manifestId: string;
+        version: string;
+        fileCount: number;
+        manifestHash: string;
+        createdAt: string;
+      };
+    };
+    signature: { keyId: string; signedAt: string };
+  };
+}
 export interface LearningSignal {
   signalType: string;
   severity: "watch" | "material";

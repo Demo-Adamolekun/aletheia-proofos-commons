@@ -116,6 +116,11 @@ const EXCEPTIONS = new Set([
   "GET /api/snapshots/:p",
   "GET /api/health",
   "GET /api/auth/oidc/callback",
+  // RFC-063: the by-hash manifest fetch and the manifest recompute check
+  // are verifier/operator paths; the console's Specifications page calls
+  // GET /api/source-manifest for the running build's manifest.
+  "GET /api/source-manifest/:p",
+  "POST /api/source-manifest/verify",
   "GET /api/matters/:p/recommendations",
   "POST /api/matters/:p/recommendations",
   "GET /api/matters/:p/consents",

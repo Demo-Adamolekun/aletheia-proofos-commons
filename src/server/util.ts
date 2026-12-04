@@ -1,6 +1,9 @@
 // Small shared utilities: clock, identifiers, errors.
 
 import { randomBytes, randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /** Source of time. Authorization code never calls `new Date()` directly, so tests can control time. */
 export interface Clock {
@@ -81,4 +84,14 @@ export class ServiceUnavailableError extends AppError {
 export function isDatabaseUnavailableError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return /ECONNREFUSED|ENOTFOUND|Connection terminated|Connection ended|timeout|timed out|server closed|not connected/i.test(message);
+}
+
+/** The directory containing package.json (works from src/ via tsc output in dist/src/server). */
+export function packageRoot(): string {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i += 1) {
+    if (existsSync(join(dir, "package.json")) && existsSync(join(dir, "migrations"))) return dir;
+    dir = dirname(dir);
+  }
+  throw new Error("Cannot locate the package root (package.json + migrations/).");
 }
