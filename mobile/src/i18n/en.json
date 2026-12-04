@@ -298,6 +298,7 @@
     "matter.whatHappened": "What happened",
     "matter.clientPrefix": "Client:",
     "matter.openedPrefix": "Opened",
+    "matter.decisionLatency": "Decision latency: {hours} hours (intake to finalized draft, recorded raw)",
     "matter.kindOfAction": "Kind of action",
     "matter.docToRelease": "Document to release",
     "matter.docHint": "Exactly this text is what reviewers approve and what is sent.",
