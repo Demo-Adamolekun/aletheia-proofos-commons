@@ -74,7 +74,8 @@ What exists today, stated plainly:
 
 - **The app shell**: an Expo / React Native (TypeScript) application with Home, Verify, Docs, Activity and More screens carrying the proposition, how verification works, the known limitations, and the classification notice.
 - **The verification core, shared — not forked**: the app bundles the same `core/` verification code as the command-line and browser verifiers, behind a crypto-provider seam, with a production pure-JavaScript provider whose conformance is gated by a pinned-corpus differential harness that runs in this repository's CI.
-- **Not yet**: there is no installable build and nothing to download. Verification inside the app (import, trust anchors, results) is the next milestone; no device or store release exists, and the app is development-stage software (Classification C), demonstrated with synthetic data only.
+- **Verification inside the app**: the Verify tab runs the shared core on-device against the bundled sample packages — the flagship sample and the explorer set — in strict (fail-closed) mode by default, with claim-by-claim results, the result limits in full, and a shareable JSON report; a tampering bench re-verifies altered copies of the flagship and names the check that rejects each one. The Verify tab's interface is in English and Spanish, from the repository's generated locale files.
+- **Not yet**: there is no installable build and nothing to download, and no device or store release exists. Importing your own packages and managing your own trust anchors are later Phase One steps; the app is development-stage software (Classification C), demonstrated with synthetic data only.
 
 ## What's open, what's not
 
