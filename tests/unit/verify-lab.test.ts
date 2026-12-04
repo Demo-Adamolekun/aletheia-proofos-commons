@@ -136,3 +136,27 @@ for (const tamper of TAMPERS) {
     assert.ok(py.errorIds.includes(tamper.expectedCheck), `Python verifier must report ${tamper.expectedCheck} (got: ${py.errorIds.join(", ")})`);
   });
 }
+
+// Repeated tamper-verify cycles: the laboratory's whole interaction model
+// is "verify, tamper, re-verify, tamper again" in one page session. Live
+// QC (2026-12-04) saw tamper re-verification hang with no result on
+// successive clicks. The engine side of that path is pinned here: every
+// cycle runs on a fresh clone of the untouched sample (exactly what the
+// page does), the tampered copy is rejected with its named check every
+// time, and the untouched sample still verifies after the cycles — no
+// state from one run may leak into the next.
+test("lab repeated cycles: tamper-verify three times per tamper, baseline still verifies", async () => {
+  for (const tamper of TAMPERS) {
+    for (let cycle = 1; cycle <= 3; cycle += 1) {
+      const copy = tamperedCopy(tamper.apply);
+      const js = await verifyPackage(structuredClone(copy), { trustedKeys: structuredClone(flagshipKeys), tsaRootFingerprint: PIN, failClosed: true });
+      assert.equal(js.valid, false, `cycle ${cycle}: JS verifier must reject the copy tampered by ${tamper.name}`);
+      assert.ok(
+        js.checks.some((c) => c.severity === "error" && c.id === tamper.expectedCheck),
+        `cycle ${cycle}: JS verifier must report ${tamper.expectedCheck} for ${tamper.name}`,
+      );
+      const base = await verifyPackage(structuredClone(flagship), { trustedKeys: structuredClone(flagshipKeys), tsaRootFingerprint: PIN, failClosed: true });
+      assert.equal(base.valid, true, `cycle ${cycle}: the untouched flagship must still verify after tamper cycle for ${tamper.name}`);
+    }
+  }
+});
