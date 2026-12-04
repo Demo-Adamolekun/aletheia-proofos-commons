@@ -849,6 +849,9 @@ jobs:
             -v app_password="$ALETHEIA_PG_APP_PASSWORD" -v migrator_password="$ALETHEIA_PG_MIGRATOR_PASSWORD" -v auditor_password="$ALETHEIA_PG_AUDITOR_PASSWORD" \
             -f migrations/pg/roles.sql
       - name: Runtime smoke test (layout + release flow, no Docker)
+        env:
+          ALETHEIA_TSA_URLS: "https://timestamp.digicert.com,https://timestamp.sectigo.com"
+          ALETHEIA_TSA_PINNED_ROOTS: "3E:90:99:B5:01:5E:8F:48:6C:00:BC:EA:9D:11:1E:E7:21:FA:BA:35:5A:89:BC:F1:DF:69:56:1E:3D:C6:32:5C,49:41:B0:01:B8:A9:7E:96:1B:78:17:C9:D9:E9:60:EC:4B:05:6B:FC:91:5A:8C:1A:AB:F6:EF:6B:3A:C0:46:A5"
         # The script builds a sanitised env and passes deployment wiring
         # through only when it is set (scripts/runtime-smoke.mjs header):
         # without ALETHEIA_POSTGRES_URL + KEY_SERVICE_URL, `aletheia init`
