@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f6f20295c6bd725b625b201902c6efc3",
+  "manifestId": "srcmanifest_aea63d7f2bcda73daeef4c9b2910b819",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -215,7 +215,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "31838afe93c4dc796276341975ef7f94955abf667276a4fa54a5cba54b402f5b"
+      "sha256": "1cb8fc2fa281b0b0b434b36878fc907181535730fa44aab0c80d6cc777c7387a"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -274,12 +274,20 @@
       "sha256": "272c1a795fab4f75d9f0391a8b3abb7feaa32925db49228d0f19001ad55cdad2"
     },
     {
+      "path": "scripts/generate-design-lineage.mjs",
+      "sha256": "2a70fad7b575e36627be5492b88c78cc5e7de0de95764f2a20ef626cfb3b1c89"
+    },
+    {
       "path": "scripts/generate-evidence-matrix.mjs",
       "sha256": "46de12a97b8723c32743dc9f4098b46e06c32c8ef944bc2285fbc70434faeb4e"
     },
     {
       "path": "scripts/generate-i18n-json.mjs",
       "sha256": "960b30fa6c25b5ad6cc01d72eda820ec18dde294f57ac1b6ad3ee8d7a6e27299"
+    },
+    {
+      "path": "scripts/generate-rfc-count.mjs",
+      "sha256": "6e5380e7c935f63cb9e191e61c69c6bf673a412728ebb2f9c0264101e688ba33"
     },
     {
       "path": "scripts/generate-rfc-registry.mjs",
@@ -439,7 +447,7 @@
     },
     {
       "path": "src/server/advisor/anthropic-advisor.ts",
-      "sha256": "4b858320abb7ac29ae70f1555f02b61935044a74375616bb2b87a4c44eb039aa"
+      "sha256": "6f27078c471a68f6f20e6d30ef8ce1aa6af6d85c9ed468ab6decd7acd3b043df"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -499,7 +507,7 @@
     },
     {
       "path": "src/server/config.ts",
-      "sha256": "4e66057b15b4e3738942a29f308da776c3e9332802abd1b01a0d152a5c0b45fd"
+      "sha256": "ce372993956dc3356c16ff3aa5333c7ed1eaddd0f5e61a922bb2c1d54bad75ad"
     },
     {
       "path": "src/server/context.ts",
@@ -580,6 +588,10 @@
     {
       "path": "src/server/db/store.ts",
       "sha256": "23c44d821f8975c57c4332762d8609ccb2dcab8fe0022ca3f3adcf6821e03c78"
+    },
+    {
+      "path": "src/server/design-lineage.ts",
+      "sha256": "382cbaa4389b0317c913e418edcba759ea85326371abf531f67a9bd0d8614333"
     },
     {
       "path": "src/server/domain/actions.ts",
@@ -791,7 +803,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "949d1dd1855895888c443ac93bc08a56d6818683a56466b6149cb2300093c50f"
+      "sha256": "12a77b563efcebc3ea06277bc6470e37dafd7b81de884d0369a9496b807dcd58"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1315,7 +1327,7 @@
     },
     {
       "path": "tests/unit/advisor.test.ts",
-      "sha256": "8a9a942cdb3dc94f83495b76c1447b68615f7af8d2161123d667bdef394b014a"
+      "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
     },
     {
       "path": "tests/unit/authorization-v22.test.ts",
@@ -1348,6 +1360,10 @@
     {
       "path": "tests/unit/decision-latency.test.ts",
       "sha256": "473569bea86d93b9725919cb546b2f21e943e8e9e670a37c8db87a3b528ac4aa"
+    },
+    {
+      "path": "tests/unit/design-lineage.test.ts",
+      "sha256": "5efad97b3c09639945b50fd8715164c352f08b9b410c2bc940ebdf3705a414fb"
     },
     {
       "path": "tests/unit/envelope.test.ts",
@@ -1415,7 +1431,7 @@
     },
     {
       "path": "tests/unit/pilot-provision.test.ts",
-      "sha256": "9d4aeaa4bfe1edfd751a1c4d29e5761ac93988d9628ecf4961c084d26118c08c"
+      "sha256": "bcbf08f409fef9db0d0291155ba9fd9cb330d2aabbbb12eb6632e6b5ae9ef59d"
     },
     {
       "path": "tests/unit/pkcs11-provider-large-sign.test.ts",
@@ -1440,6 +1456,10 @@
     {
       "path": "tests/unit/rfc-063-source-manifest.test.ts",
       "sha256": "2d3f09116767bb7e582e7497c85b5a6bce3130d73f5f617894fb51c514dd3042"
+    },
+    {
+      "path": "tests/unit/rfc-count.test.ts",
+      "sha256": "ca13fb3a05d9913cd2e7b7ba4dba83985f903b4de162c571d02fc89bdb75891d"
     },
     {
       "path": "tests/unit/rfc-registry.test.ts",
@@ -1555,7 +1575,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "49c010a66ee986b7086265912aab9c67dbb84d1a3c05be5ce2c80b80f7dd15f5"
+      "sha256": "fb37c18148c04da3e44bd5f66d3611051524263da1fb1230545c33f2d645815b"
     },
     {
       "path": "web/src/api.ts",
@@ -1563,7 +1583,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "4638ea8151ef26d40896eb006c4d084d18ceb9af005addfcfa79ad620be3b662"
+      "sha256": "7fb789683c134ba7f53724417ee8f96ba9742dbdc9db237740254200b9a20464"
     },
     {
       "path": "web/src/main.tsx",
@@ -1598,6 +1618,10 @@
       "sha256": "24aa01f96d53e0094b929fcd59ddf6173dade1e61daf512269516b228d59c855"
     },
     {
+      "path": "web/src/pages/Lineage.tsx",
+      "sha256": "91335ad4ecd94880700fc7828b38c94dbc6f412bffa643334d04107a462f96be"
+    },
+    {
       "path": "web/src/pages/Matter.tsx",
       "sha256": "4a56163dfd4ad371caf06f307cb9b88de4979ceaacbb3ea9d8ed1c54875ed59a"
     },
@@ -1627,7 +1651,7 @@
     },
     {
       "path": "web/src/pages/Specs.tsx",
-      "sha256": "4f658039f544d87ef38b3beede643b1ef16d79cbcc16d61080d9cff20e40ac4f"
+      "sha256": "227de2044c5067dd8203bd89c09c29d180ac818cac33185df870d66d346877e0"
     },
     {
       "path": "web/src/pages/Verify.tsx",
@@ -1643,7 +1667,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "a50deb8495efcf1b2a755b7cc8cf5bf0c029477f26eb805f553783d848b8ce1b"
+      "sha256": "2b1a1c6483922a396056a58b01d0d9abea02198fb39221bc2ca52fbe97380429"
     },
     {
       "path": "web/src/ui.tsx",
@@ -1654,8 +1678,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 405,
-  "manifestHash": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
-  "supersedesRef": "sha256:744cc9c58a95dfbe71183311771e199af4cafd0663bc3d261b9ca5b16b3a17e6",
-  "createdAt": "2026-12-04T14:36:49.228Z"
+  "fileCount": 411,
+  "manifestHash": "sha256:aea63d7f2bcda73daeef4c9b2910b8192acddf5833e359a14800b6e8b3d0aec8",
+  "supersedesRef": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
+  "createdAt": "2026-12-04T16:11:55.786Z"
 }
