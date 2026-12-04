@@ -66,6 +66,16 @@ How it's doing, in plain terms:
 
 The full evidence is in docs/VERIFICATION.md, and everything this build can't yet do is listed honestly in docs/LIMITATIONS.md.
 
+## Mobile app — AgentCounselor (Phase One, in development)
+
+Alongside the console, an **AgentCounselor mobile app** is in development in this repository (the `mobile/` tree): *Independent verification. Human authorization. Institutional accountability.* Its first phase is **independent mobile verification** — a person receives an evidence package, opens it in the app, pins trust material they obtained independently, and learns, entirely on-device and offline, exactly which claims verify, which do not, and under what trust assumptions. No account, no server, and no trust in the institution that produced the package is required. The app verifies and replays recorded decisions; it never authorizes anything.
+
+What exists today, stated plainly:
+
+- **The app shell**: an Expo / React Native (TypeScript) application with Home, Verify, Docs, Activity and More screens carrying the proposition, how verification works, the known limitations, and the classification notice.
+- **The verification core, shared — not forked**: the app bundles the same `core/` verification code as the command-line and browser verifiers, behind a crypto-provider seam, with a production pure-JavaScript provider whose conformance is gated by a pinned-corpus differential harness that runs in this repository's CI.
+- **Not yet**: there is no installable build and nothing to download. Verification inside the app (import, trust anchors, results) is the next milestone; no device or store release exists, and the app is development-stage software (Classification C), demonstrated with synthetic data only.
+
 ## What's open, what's not
 
 **Open, and staying open.** This repository is the open layer. The reference implementation and all 62 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0): anyone may use, study, change and share them under the license's terms. The AgentCounselor Console in the public demo is built from this open code.
