@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f6f20295c6bd725b625b201902c6efc3",
+  "manifestId": "srcmanifest_2dbaa9fd6e2d640df57cf63afd1cf997",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -215,7 +215,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "31838afe93c4dc796276341975ef7f94955abf667276a4fa54a5cba54b402f5b"
+      "sha256": "1cb8fc2fa281b0b0b434b36878fc907181535730fa44aab0c80d6cc777c7387a"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -280,6 +280,10 @@
     {
       "path": "scripts/generate-i18n-json.mjs",
       "sha256": "960b30fa6c25b5ad6cc01d72eda820ec18dde294f57ac1b6ad3ee8d7a6e27299"
+    },
+    {
+      "path": "scripts/generate-rfc-count.mjs",
+      "sha256": "6e5380e7c935f63cb9e191e61c69c6bf673a412728ebb2f9c0264101e688ba33"
     },
     {
       "path": "scripts/generate-rfc-registry.mjs",
@@ -439,7 +443,7 @@
     },
     {
       "path": "src/server/advisor/anthropic-advisor.ts",
-      "sha256": "4b858320abb7ac29ae70f1555f02b61935044a74375616bb2b87a4c44eb039aa"
+      "sha256": "6f27078c471a68f6f20e6d30ef8ce1aa6af6d85c9ed468ab6decd7acd3b043df"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -499,7 +503,7 @@
     },
     {
       "path": "src/server/config.ts",
-      "sha256": "4e66057b15b4e3738942a29f308da776c3e9332802abd1b01a0d152a5c0b45fd"
+      "sha256": "ce372993956dc3356c16ff3aa5333c7ed1eaddd0f5e61a922bb2c1d54bad75ad"
     },
     {
       "path": "src/server/context.ts",
@@ -1315,7 +1319,7 @@
     },
     {
       "path": "tests/unit/advisor.test.ts",
-      "sha256": "8a9a942cdb3dc94f83495b76c1447b68615f7af8d2161123d667bdef394b014a"
+      "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
     },
     {
       "path": "tests/unit/authorization-v22.test.ts",
@@ -1415,7 +1419,7 @@
     },
     {
       "path": "tests/unit/pilot-provision.test.ts",
-      "sha256": "9d4aeaa4bfe1edfd751a1c4d29e5761ac93988d9628ecf4961c084d26118c08c"
+      "sha256": "bcbf08f409fef9db0d0291155ba9fd9cb330d2aabbbb12eb6632e6b5ae9ef59d"
     },
     {
       "path": "tests/unit/pkcs11-provider-large-sign.test.ts",
@@ -1440,6 +1444,10 @@
     {
       "path": "tests/unit/rfc-063-source-manifest.test.ts",
       "sha256": "2d3f09116767bb7e582e7497c85b5a6bce3130d73f5f617894fb51c514dd3042"
+    },
+    {
+      "path": "tests/unit/rfc-count.test.ts",
+      "sha256": "ca13fb3a05d9913cd2e7b7ba4dba83985f903b4de162c571d02fc89bdb75891d"
     },
     {
       "path": "tests/unit/rfc-registry.test.ts",
@@ -1499,7 +1507,7 @@
     },
     {
       "path": "tests/unit/verify-lab.test.ts",
-      "sha256": "375e34178f4936b6bca44f07059c6f521936bc6042b5540ebe1081b294a91300"
+      "sha256": "f053dc5b78bdf611072a0d4cd17dc23b406dee76da497670b06353812f11cf74"
     },
     {
       "path": "tests/unit/webauthn-v19.test.ts",
@@ -1563,7 +1571,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "4638ea8151ef26d40896eb006c4d084d18ceb9af005addfcfa79ad620be3b662"
+      "sha256": "b72de39d110afd2f2b79505546251551205c755c16d2795c03c88fd617112e79"
     },
     {
       "path": "web/src/main.tsx",
@@ -1611,7 +1619,7 @@
     },
     {
       "path": "web/src/pages/Policy.tsx",
-      "sha256": "b00f5643643a535c8b703f1f8453ffa12e670128e019d1d921b21d8509d07349"
+      "sha256": "53426e4622cff75ffb8b7443166bea8fa986beb29d9607e26cf794524594205d"
     },
     {
       "path": "web/src/pages/Portfolio.tsx",
@@ -1627,11 +1635,11 @@
     },
     {
       "path": "web/src/pages/Specs.tsx",
-      "sha256": "4f658039f544d87ef38b3beede643b1ef16d79cbcc16d61080d9cff20e40ac4f"
+      "sha256": "227de2044c5067dd8203bd89c09c29d180ac818cac33185df870d66d346877e0"
     },
     {
       "path": "web/src/pages/Verify.tsx",
-      "sha256": "1db6a4e8ab7599adc28c696062b5453182a5c47c1daf36b6e777f96dc20aba3e"
+      "sha256": "3fdbd3c126eca70e289ea99ab16244f0fdda1c2ba26cdaf18199248572840707"
     },
     {
       "path": "web/src/product-version.ts",
@@ -1654,8 +1662,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 405,
-  "manifestHash": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
-  "supersedesRef": "sha256:744cc9c58a95dfbe71183311771e199af4cafd0663bc3d261b9ca5b16b3a17e6",
-  "createdAt": "2026-12-04T14:36:49.228Z"
+  "fileCount": 407,
+  "manifestHash": "sha256:2dbaa9fd6e2d640df57cf63afd1cf9979ae358b2f46aa98a6c87e912c5ce12d5",
+  "supersedesRef": "sha256:f6f20295c6bd725b625b201902c6efc328ca74ccd5135f7293b609d937272c81",
+  "createdAt": "2026-12-04T17:23:01.629Z"
 }
