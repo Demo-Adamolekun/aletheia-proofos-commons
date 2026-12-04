@@ -1667,12 +1667,35 @@ def _evaluate(s, policy_definition):
         ok("recipient", {"kind": kind})
     else:
         fail("recipient", "RECIPIENT_NOT_PERMITTED", {"kind": kind, "permittedKinds": rule["allowedRecipientKinds"]})
+
+    # 12. RFC-016 Pre-Execution Shadow Review (v23, optional field; mirrors
+    # core/gate-decision.js exactly). Enforced only when the snapshot carries
+    # shadowReview state, so pre-v23 snapshots replay exactly as recorded.
+    sr = s.get("shadowReview")
+    if sr is not None and not isinstance(sr, dict):
+        fail("shadow.review", "SHADOW_REVIEW_STATUS_INVALID", {"status": None, "pathVersion": None, "reviewedVersion": None})
+    elif sr is not None:
+        detail = {"status": sr.get("status"), "pathVersion": sr.get("pathVersion"), "reviewedVersion": sr.get("reviewedVersion")}
+        if sr.get("status") == "open_escalation":
+            fail("shadow.review", "SHADOW_REVIEW_OPEN_ESCALATION", detail)
+        elif sr.get("status") == "incomplete":
+            fail("shadow.review", "SHADOW_REVIEW_INCOMPLETE", detail)
+        elif sr.get("status") != "clear":
+            fail("shadow.review", "SHADOW_REVIEW_STATUS_INVALID", detail)
+        elif sr.get("reviewedVersion") != sr.get("pathVersion"):
+            fail("shadow.review", "SHADOW_REVIEW_VERSION_MISMATCH", detail)
+        else:
+            ok("shadow.review", detail)
     return _finish(checks)
 
 
 def _finish(checks):
     reasons = [c["code"] for c in checks if not c["passed"]]
-    complete = len(checks) == len(CHECK_IDS) and all(c["id"] == cid for c, cid in zip(checks, CHECK_IDS))
+    base_complete = all(c["id"] == cid for c, cid in zip(checks, CHECK_IDS))
+    complete = base_complete and (
+        len(checks) == len(CHECK_IDS)
+        or (len(checks) == len(CHECK_IDS) + 1 and checks[len(CHECK_IDS)]["id"] == "shadow.review")
+    )
     permit = not reasons and complete
     if not reasons and not complete:
         reasons.append("INCOMPLETE_EVALUATION")
