@@ -22,7 +22,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { PRODUCT_VERSION } from "../../src/server/product-version.js";
-import { PRODUCT_VERSION as WEB_PRODUCT_VERSION } from "../../web/src/product-version.js";
 import { VERSION } from "../../src/server/routes.js";
 import { ENGINE } from "../../core/gate-decision.js";
 
@@ -49,7 +48,12 @@ describe("product version single-sourcing", () => {
   });
 
   test("web client version module is the product version from package.json", () => {
-    assert.equal(WEB_PRODUCT_VERSION, pkgVersion);
+    // Read as text, not imported: the layer graph (tests/integration/
+    // import-graph.test.ts) forbids tests importing web/ modules.
+    const webModule = readFileSync(join(root, "web", "src", "product-version.ts"), "utf8");
+    const match = webModule.match(/export const PRODUCT_VERSION = "([^"]+)";/);
+    assert.ok(match, "web/src/product-version.ts does not declare PRODUCT_VERSION");
+    assert.equal(match[1], pkgVersion);
   });
 
   test("web chrome strings take the version from the generated module, not a literal", () => {
