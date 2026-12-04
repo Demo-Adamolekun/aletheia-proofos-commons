@@ -241,6 +241,9 @@ const RECORD_COLLECTIONS = [
 ];
 const ENVELOPE_COLLECTIONS = ["evaluations", "exportReceipts", "replayVerifications", "ledgerRecords"];
 const ALL_COLLECTIONS = [...RECORD_COLLECTIONS, ...ENVELOPE_COLLECTIONS, "events"];
+/** Collections a package may carry in addition to ALL_COLLECTIONS (RFC-067). Absent in packages
+ *  exported before the collection existed; when present, the collection is fully checked. */
+const OPTIONAL_RECORD_COLLECTIONS = ["retrievalSnapshots"];
 
 /** Event type that must attest each kind of record in the matter's hash chain. */
 const ATTESTATION_TYPES = {
@@ -578,7 +581,12 @@ async function run(pkg, options, r, summary) {
       return;
     }
   }
-  for (const c of Object.keys(records)) if (!ALL_COLLECTIONS.includes(c)) r.error("format.collections", `unexpected collection records.${c}`);
+  for (const c of Object.keys(records)) if (!ALL_COLLECTIONS.includes(c) && !OPTIONAL_RECORD_COLLECTIONS.includes(c)) r.error("format.collections", `unexpected collection records.${c}`);
+  if (records.retrievalSnapshots !== undefined && !Array.isArray(records.retrievalSnapshots)) {
+    r.error("format.collections", "records.retrievalSnapshots is not a list");
+    return;
+  }
+  const presentCollections = [...ALL_COLLECTIONS, ...OPTIONAL_RECORD_COLLECTIONS.filter((c) => Array.isArray(records[c]))];
 
   // 2. Trust anchors ---------------------------------------------------------------------------
   let keyset = options.trustedKeys;
@@ -730,7 +738,7 @@ async function run(pkg, options, r, summary) {
   /** @type {Map<string, string>} hash of every item, by collection/id */
   const itemHashes = new Map();
   let coverageErrors = 0;
-  for (const c of ALL_COLLECTIONS) {
+  for (const c of presentCollections) {
     for (const item of records[c]) {
       const id = itemId(c, item);
       let h;
@@ -764,11 +772,64 @@ async function run(pkg, options, r, summary) {
     }
   }
   if (coverageErrors === 0) r.pass("manifest.coverage", `${expected.size} item(s) match their manifest hashes`);
-  for (const c of ALL_COLLECTIONS) {
+  for (const c of presentCollections) {
     for (const item of records[c]) {
       const m = c === "events" ? String(item.scope) === `matter:${matterId}` : ENVELOPE_COLLECTIONS.includes(c) ? item.payload?.matterId === matterId : c === "policyVersions" ? true : (c === "matterCreation" ? item.id : item.matterId) === matterId;
       if (!m) r.error("matter.binding", `${c}/${itemId(c, item)} belongs to a different matter`);
     }
+  }
+
+  // 4b. Retrieval snapshots (RFC-067): the hash recomputes over the recorded sources, and every
+  // recommendation that cites a snapshot hash finds that snapshot in the package. Recomputation
+  // and reference resolution only — the verifiers never judge what the advisor should have seen.
+  const snapshots = Array.isArray(records.retrievalSnapshots) ? records.retrievalSnapshots : [];
+  if (snapshots.length > 0) {
+    let snapErrors = 0;
+    const byHash = new Map();
+    const resolvable = new Set([matterId]);
+    for (const c of presentCollections) {
+      for (const item of records[c]) {
+        resolvable.add(itemId(c, item));
+        if (c === "actionRevisions") resolvable.add(String(item.actionId));
+      }
+    }
+    for (const s of snapshots) {
+      byHash.set(s.snapshotHash, s);
+      const body = { ...s };
+      delete body.snapshotHash;
+      let h = null;
+      try {
+        h = await hashOf(body);
+      } catch {
+        h = null;
+      }
+      if (h !== s.snapshotHash) {
+        r.error("retrieval.snapshot", `retrievalSnapshots/${itemId("retrievalSnapshots", s)} hash does not recompute over the recorded sources`);
+        snapErrors += 1;
+      }
+      const cited = [];
+      if (Array.isArray(s.includedSources)) for (const i of s.includedSources) cited.push(i?.ref);
+      if (Array.isArray(s.excludedSources)) for (const e of s.excludedSources) cited.push(e?.ref);
+      if (Array.isArray(s.dedupGroups)) {
+        for (const g of s.dedupGroups) {
+          cited.push(g?.survivingRef);
+          if (Array.isArray(g?.foldedRefs)) for (const f of g.foldedRefs) cited.push(f);
+        }
+      }
+      for (const ref of cited) {
+        if (typeof ref !== "string" || !resolvable.has(ref)) {
+          r.error("retrieval.snapshot", `retrievalSnapshots/${itemId("retrievalSnapshots", s)} cites ${String(ref)}, which does not resolve within the package`);
+          snapErrors += 1;
+        }
+      }
+    }
+    for (const rec of records.recommendations) {
+      if (rec.snapshotHash && !byHash.has(rec.snapshotHash)) {
+        r.error("retrieval.snapshot", `recommendations/${itemId("recommendations", rec)} cites a retrieval snapshot that is not in the package`);
+        snapErrors += 1;
+      }
+    }
+    if (snapErrors === 0) r.pass("retrieval.snapshot", `${snapshots.length} retrieval snapshot(s) recompute and are bound from their recommendations`);
   }
 
   // 5. Document contents -----------------------------------------------------------------------
