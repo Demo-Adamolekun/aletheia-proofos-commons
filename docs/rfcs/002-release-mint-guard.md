@@ -137,6 +137,10 @@ POST   /api/v1/release-candidates/{id}/mint             -> 200 minted artefact r
 
 ---
 
+### Naming note (2026-12-02)
+
+The "Chronos–Kairos Attractor" language in this document's Source concept section is provenance only: the mechanism it named — a state that changes what the system may do when measured trouble and human consent coincide — is now carried as the **Matter Risk Mode** entry conditions specified in RFC-056 (Matter Risk Mode: Heightened-Scrutiny State & Stabilisation), where entry rests on recorded signals and a recorded human or policy act, and exit rests on a human stabilisation judgement. The Chronos and Kairos names are not adopted anywhere in the product, the code, or public copy; they survive in this document only as this provenance note and in the Source concept section it refers to. This document is not otherwise edited by this note.
+
 ---
 
 Part of the [ChessmanOS-derived RFC series](README.md) for Aletheia ProofOS Commons. Status: Proposal — not implemented in v22.
