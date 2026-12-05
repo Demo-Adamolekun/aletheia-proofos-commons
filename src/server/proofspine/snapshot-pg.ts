@@ -23,6 +23,13 @@
 import { scanForEvidence } from "../../../core/redaction-scan.js";
 import { GATE_INPUT_SCHEMA, type GateSnapshot } from "../../../core/gate-decision.js";
 import { hasAttestationPg, requireAuthenticatedChainsPg } from "./events-pg.js";
+import {
+  buildContradictionEntries,
+  buildManualPathBlock,
+  type ContradictionSnapshotRow,
+  type DispositionSnapshotRow,
+  type ManualPathSnapshotRow,
+} from "./snapshot-proof-objects.js";
 import type { PgTxClient } from "../db/postgres.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import type { AsyncSigner } from "../events.js";
@@ -343,6 +350,33 @@ export async function buildSnapshotPg(
   const execution = (await client.query<{ id: string; status: string }>("SELECT id, status FROM executions WHERE action_id = $1", [action.id])).rows[0];
   const payloadIntact = !!content && content.intact;
 
+  // WP1 proof objects: contradiction records (A1/A3) and manual path
+  // selections (A2) for this matter, re-verified from their stored rows —
+  // the Postgres mirror of the block in snapshot.ts, sharing the entry
+  // builders so the two cannot drift. Snapshots recorded before these
+  // objects existed carry neither field and replay exactly.
+  const attested = (type: string, recordHash: string) => hasAttestationPg(client, scope, type, recordHash);
+  const contradictionRows = (
+    await client.query<ContradictionSnapshotRow>(
+      "SELECT id, matter_id, action_id, kind, materiality, record_json, record_hash FROM contradiction_records WHERE matter_id = $1 ORDER BY created_at, id",
+      [matter.id],
+    )
+  ).rows;
+  const dispositionRows = (
+    await client.query<DispositionSnapshotRow>(
+      "SELECT id, contradiction_id, record_json, record_hash, created_at FROM contradiction_dispositions WHERE matter_id = $1 ORDER BY created_at, id",
+      [matter.id],
+    )
+  ).rows;
+  const contradictions = await buildContradictionEntries(contradictionRows, dispositionRows, attested);
+  const manualPathRows = (
+    await client.query<ManualPathSnapshotRow>(
+      "SELECT id, matter_id, record_json, record_hash FROM manual_path_selections WHERE matter_id = $1 ORDER BY created_at, id",
+      [matter.id],
+    )
+  ).rows;
+  const manualPath = await buildManualPathBlock(manualPathRows, attested);
+
   const snapshot: GateSnapshot = {
     schema: GATE_INPUT_SCHEMA,
     phase: input.phase,
@@ -371,6 +405,8 @@ export async function buildSnapshotPg(
     consents,
     redaction: { findings: payloadIntact && content ? scanForEvidence(content.body) : [], reviews },
     execution: { executionId: execution?.id ?? null, status: execution?.status ?? null },
+    contradictions,
+    manualPath,
   };
   return { snapshot, policy };
 }
