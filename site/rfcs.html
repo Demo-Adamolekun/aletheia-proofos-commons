@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 66 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 67 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -111,6 +111,7 @@
           <li><a href="#rfc-067"><strong>RFC-067</strong> — Retrieval Snapshot: The Recorded Inputs of an Advisory Run</a></li>
           <li><a href="#rfc-069"><strong>RFC-069</strong> — Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</a></li>
           <li><a href="#rfc-071"><strong>RFC-071</strong> — Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest</a></li>
+          <li><a href="#rfc-075"><strong>RFC-075</strong> — Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked</a></li>
       </ul>
     </nav>
     <div class="rfc-list">
@@ -796,7 +797,6 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes a heightened-scrutiny mode for a case: a declared state, entered for recorded reasons when measured trouble signals accumulate — contradictions surging, sources failing, authority in dispute. In the mode, routine automation pauses, releases stop, and extra witnessing is required. The case leaves only when a person verifies stabilisation, on the record.</p>
-          <p class="rfc-summary">Implementation note (2026-12-02): the core of this design is now built — the signed per-matter mode record and its permanent history, entry by policy or by a supervisor's recorded act on measured signals, exit only through a recorded stabilisation review, and the pause on advisory generation while the mode lasts. An adviser may recommend entry but can never enter the mode. There is no computed risk score: entry rests on recorded events and human judgements. Wiring the mode into the release gate's own evaluation and the offline verifiers, and a console interface, remain to be done.</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-057">
@@ -917,6 +917,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes a selective-disclosure reveal protocol for evidence packages: the holder reveals a single entry with a Merkle inclusion proof tying it to the package's signed manifest and checkpoint, while unrevealed entries remain salted commitments</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-075">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-075</span> — <span class="rfc-title">Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — prototype behind a feature flag</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a Legal Analysis Record: a per-matter, versioned, advisory structure of issues, claims, elements, source-linked facts, authorities, counterarguments, remedies, preservation duties, and open questions, in which every assertion carries a support state (supported, partially supported, unsupported, disputed) derived from its recorded links — never from a computed score</p>
         </article>
     </div>
   </section>

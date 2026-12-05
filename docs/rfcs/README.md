@@ -125,6 +125,7 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 - [RFC-061 — Advisory Memory Pages, Resolvers & Retrieval Snapshots](061-advisory-memory-pages-retrieval-snapshots.md)
 - [RFC-062 — Rule Template System](062-rule-template-system.md)
 - [RFC-063 — Source Manifest and Code-Bound Evidence](063-source-manifest-code-bound-evidence.md)
+- [RFC-075 — Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked](075-legal-analysis-structure.md)
 ## Summary
 
 | RFC | Title | Tier | Depends on | Maturity (M1 = specified, not implemented) |
@@ -195,6 +196,7 @@ Every feature proposed here is part of the "Brain" side of the governing princip
 | RFC-067 | Retrieval Snapshot: The Recorded Inputs of an Advisory Run | Tier 2 — build under the 2026-12-02 build program | RFC-061, RFC-047, RFC-052, RFC-064, RFC-011 | M1 |
 | RFC-069 | Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts | Tier 2 — build under the 2026-12-02 build program | RFC-003, RFC-026, RFC-039 | M1 |
 | RFC-071 | Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest | Tier 2 — build under the 2026-12-02 build program | RFC-003, RFC-042 | M1 |
+| RFC-075 | Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked | Tier 2 — prototype behind a feature flag | RFC-017, RFC-039, RFC-026 | M1 |
 
 ## Amendments from the second ChessmanOS review
 

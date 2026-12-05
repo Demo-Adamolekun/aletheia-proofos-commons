@@ -867,6 +867,18 @@ export const RFC_REGISTRY: RfcRegistry = {
       "maturityLabel": "M1 — Specified",
       "dependsOn": "RFC-003, RFC-042",
       "file": "docs/rfcs/071-selective-disclosure.md"
+    },
+    {
+      "id": "RFC-075",
+      "title": "Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked",
+      "description": "This proposes a Legal Analysis Record: a per-matter, versioned, advisory structure of issues, claims, elements, source-linked facts, authorities, counterarguments, remedies, preservation duties, and open questions, in which every assertion carries a support state (supported, partially supported, unsupported, disputed) derived from its recorded links — never from a computed score",
+      "tier": 2,
+      "tierLabel": "Tier 2 — prototype behind a feature flag",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-017, RFC-039, RFC-026",
+      "file": "docs/rfcs/075-legal-analysis-structure.md"
     }
   ],
   "concepts": [
