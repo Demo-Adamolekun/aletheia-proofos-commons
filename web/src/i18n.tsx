@@ -427,7 +427,7 @@ export const STRINGS: Record<Lang, Strings> = {
     "action.releasedHeadline": "Released. Authorization will be checked once more immediately before sending.",
     "action.notReleasedHeadline": "Not released. The decision and its reasons were recorded.",
     "action.previewNote": "This check is a preview. It records nothing and authorizes nothing; releasing runs it again on the server.",
-    "action.preflightTitle": "Release preflight",
+    "action.preflightTitle": "Preflight rehearsal",
     "action.preflightNote": "A recorded rehearsal of the release gate: what it would say about this action right now, kept so the team can fix what blocks and rehearse again. A preflight authorizes nothing and changes nothing; releasing runs the gate for real.",
     "action.runPreflight": "Run preflight",
     "action.runningPreflight": "Running preflight…",
