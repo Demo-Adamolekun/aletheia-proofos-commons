@@ -475,6 +475,44 @@ test("dispatcher (sqlite): revoked approval halts with DISPATCH_GATE_DENIED and 
   }
 });
 
+test("dispatcher (sqlite): a tampered authorizing evaluation is refused at release by replay, nothing sent, no receipt", async () => {
+  const made = await makeSqliteApp();
+  try {
+    const { app } = made;
+    const fx = await seedPrepared(app, `disp-replay-${Date.now()}`);
+    const evaluationId = await persistPermitEvaluation(app, fx.actionId, fx.caseworker);
+    const { executionId } = await seedExecution(app, fx.actionId, fx.matterId, evaluationId, fx.caseworker);
+    // Alter the stored authorizing evaluation after authorization: rewrite one recorded
+    // check's code inside the signed payload. The envelope signature no longer verifies
+    // and the recorded checks no longer reproduce, while a fresh dispatch snapshot —
+    // built from the untouched live records — would still PERMIT. Only the release-time
+    // replay of the recorded decision can catch this; the revoked-approval test above
+    // covers the other half of the release rule (current-state re-evaluation).
+    // gate_evaluations is append-only (migration 001 trigger), so the staging first
+    // drops the guard — the writer this rule defends against is one who can write the
+    // store despite the trigger (the database-write class docs/AUTHORIZATION.md already
+    // discusses); the replay is the second line behind the trigger.
+    const row = await app.store.get<{ envelope_json: string }>("SELECT envelope_json FROM gate_evaluations WHERE id = ?", evaluationId);
+    await app.store.run("DROP TRIGGER gate_evaluations_no_update");
+    const envelope = JSON.parse(row!.envelope_json) as { payload: { checks: { code: string }[] } };
+    envelope.payload.checks[0]!.code = "TAMPERED";
+    await app.store.run("UPDATE gate_evaluations SET envelope_json = ? WHERE id = ?", JSON.stringify(envelope), evaluationId);
+    await app.store.run("CREATE TRIGGER gate_evaluations_no_update BEFORE UPDATE ON gate_evaluations BEGIN SELECT RAISE(ABORT, 'gate evaluations are append-only'); END");
+    const processed = await new Dispatcher(app, "worker-test").runOnce();
+    assert.equal(processed, 1);
+    assert.equal(readdirSync(join(made.dir, "deliveries")).length, 0);
+    const receipt = await app.store.get("SELECT outcome FROM export_receipts WHERE execution_id = ?", executionId);
+    assert.equal(receipt, undefined);
+    const outbox = await app.store.get<{ status: string; last_error: string | null }>("SELECT status, last_error FROM outbox WHERE execution_id = ?", executionId);
+    assert.equal(outbox?.status, "pending");
+    assert.match(outbox?.last_error ?? "", /does not reproduce on replay/);
+    const action = await app.store.get<{ status: string }>("SELECT status FROM actions WHERE id = ?", fx.actionId);
+    assert.equal(action?.status, "executed");
+  } finally {
+    await made.cleanup();
+  }
+});
+
 test("dispatcher (sqlite): transport failure retries, then fails at max attempts", async () => {
   const failing: Transport = {
     kind: "file",
@@ -513,9 +551,16 @@ test("dispatcher (sqlite): a post-claim throw re-queues instead of stranding the
   // the message with bounded backoff and restore the execution to
   // pending_dispatch, not leave the row `claimed` until its lease expires.
   // The throw is staged after the execution is marked `dispatching`: the
-  // wrapped transport first completes the send, then revokes the signing
-  // key, so the receipt transaction in process() throws at signing time —
-  // outside the transport try/catch, the exact unhandled post-claim path.
+  // wrapped transport first completes the send, then leaves the keystore
+  // with no usable signing key, so the receipt transaction in process()
+  // throws at signing time — outside the transport try/catch, the exact
+  // unhandled post-claim path. The outage is staged by rotating to a fresh
+  // key and revoking THAT key, never the authorizing one: revoking the
+  // authorizing key is a compromise response, and under the release rule
+  // (replay of the recorded authorization at dispatch) a release on a
+  // revoked key's authorization is refused, not recovered — see the
+  // tampered-evaluation dispatcher test. Every assertion in this test is
+  // unchanged from the original staging; only the outage mechanism moved.
   const deliveriesDir = mkdtempSync(join(tmpdir(), "aletheia-requeue-deliveries-"));
   const fileTransport = new FileTransport(deliveriesDir);
   let sabotage: (() => void) | null = null;
@@ -539,6 +584,7 @@ test("dispatcher (sqlite): a post-claim throw re-queues instead of stranding the
     const evaluationId = await persistPermitEvaluation(app, fx.actionId, fx.caseworker);
     const { executionId, outboxId } = await seedExecution(app, fx.actionId, fx.matterId, evaluationId, fx.caseworker);
     sabotage = () => {
+      made.keystore.rotate(NOW);
       made.keystore.revoke(made.keystore.activeKeyId, "simulated signing outage after the send", NOW);
     };
     // No throw escapes runOnce: the failure is logged and re-queued.

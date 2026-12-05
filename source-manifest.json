@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_76be192c8c477004f1311495db9169b3",
+  "manifestId": "srcmanifest_d0de3b82b29e98714b8248846aa3fb23",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -803,11 +803,11 @@
     },
     {
       "path": "src/server/proofspine/dispatcher-pg.ts",
-      "sha256": "3f3b3c81cae28fd75f85ccc0c625238ba01360eefa8e3f3d73b23c16a4164afe"
+      "sha256": "14fc8f1a9d6d94411c81f2a7214c246d9c15234ec741e37a73d284057c98d443"
     },
     {
       "path": "src/server/proofspine/dispatcher.ts",
-      "sha256": "aabc7838824008080dc918a6e365a848488089db871edad3e945947586d8302b"
+      "sha256": "7f11ca0708af9c5de5efc95f3d5a444726df86a43bf8173093a5783a6b9d7b87"
     },
     {
       "path": "src/server/proofspine/events-pg.ts",
@@ -855,11 +855,11 @@
     },
     {
       "path": "src/server/proofspine/replay.ts",
-      "sha256": "d35a9d1bbfe3850a9dfc1fc63200865026667d3413b34ad0d772b35448c50522"
+      "sha256": "8cf9f1aaa46e2a1c0b317089384dd15b8942fcd7807203a3ddc14d668eacf322"
     },
     {
       "path": "src/server/proofspine/snapshot-pg.ts",
-      "sha256": "97fbd541497190eb2d049e57825c64220610a98ebbca148f06f48d0933280a17"
+      "sha256": "3a775b1f789d488e862c25603eac7e887745a3ee3ff7e6abb6e89aef8e1e46be"
     },
     {
       "path": "src/server/proofspine/snapshot-proof-objects.ts",
@@ -1303,7 +1303,7 @@
     },
     {
       "path": "tests/integration/postgres-dispatcher-pg.test.ts",
-      "sha256": "027977456d3d825f9b04b2e52c70107f926064a6a50453cdf70df7bc4acad0c9"
+      "sha256": "a14c51fead4c07e548170a23a754d9db5e88e4257cd8699311ed33eb296160cd"
     },
     {
       "path": "tests/integration/postgres-gate.test.ts",
@@ -1403,7 +1403,7 @@
     },
     {
       "path": "tests/integration/v21-proofspine-async.test.ts",
-      "sha256": "5fffea0efb7fafa9581d1ccad5447463aea513c68af55929a8e6539c8ed8e711"
+      "sha256": "ab0c1ecfc877ca7c3db2bf4282390ae882a965bee3d41ac0f3aafd4ddfd183b2"
     },
     {
       "path": "tests/integration/v21-proofspine-branches.test.ts",
@@ -1799,7 +1799,7 @@
     }
   ],
   "fileCount": 441,
-  "manifestHash": "sha256:76be192c8c477004f1311495db9169b3c69c1b9faa4b0d723584e61be92e16cb",
-  "supersedesRef": "sha256:09dc25c469624e1ee2a7bdb08e745b8748606d984a9fa0c4296a719d041efc18",
-  "createdAt": "2026-12-04T23:36:12.041Z"
+  "manifestHash": "sha256:d0de3b82b29e98714b8248846aa3fb237d5318e878114c7dd2fd5d198675dffc",
+  "supersedesRef": "sha256:76be192c8c477004f1311495db9169b3c69c1b9faa4b0d723584e61be92e16cb",
+  "createdAt": "2026-12-05T00:31:08.020Z"
 }

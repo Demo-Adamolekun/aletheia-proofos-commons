@@ -113,6 +113,37 @@ async function getActivePolicyPg(client: PgTxClient): Promise<PgActivePolicy> {
   };
 }
 
+/**
+ * Load one recorded policy version by id and version (not the active one), with the same
+ * integrity computation getActivePolicyPg applies. Used by the dispatch replay, which must
+ * re-run the gate under the exact policy version a recorded evaluation names. Returns null
+ * when the version row no longer exists.
+ */
+export async function getPolicyVersionPg(
+  client: PgTxClient,
+  policyId: string,
+  version: number,
+): Promise<{ definition: PolicyDefinition; definitionHash: string; integrityVerified: boolean } | null> {
+  const row = (await client.query<{ policy_id: string; version: number; definition_hash: string; record_json: string; record_hash: string; created_at: string }>(
+    "SELECT * FROM policy_versions WHERE policy_id = $1 AND version = $2",
+    [policyId, version],
+  )).rows[0];
+  if (!row) return null;
+  const { record, valid } = openRecord<{ policyId: string; version: number; definition: PolicyDefinition; definitionHash: string }>(row.record_json, row.record_hash);
+  let defOk = false;
+  try {
+    defOk = recordHash(record.definition) === record.definitionHash && record.definitionHash === row.definition_hash;
+  } catch {
+    defOk = false;
+  }
+  const columnsOk = record.policyId === row.policy_id && record.version === Number(row.version);
+  return {
+    definition: record.definition ?? defaultPolicyDefinition(),
+    definitionHash: row.definition_hash,
+    integrityVerified: valid && defOk && columnsOk,
+  };
+}
+
 export async function getContentPg(client: PgTxClient, hash: string, kek: ContentKek | null): Promise<{ body: string; intact: boolean } | null> {
   const envRow = (await client.query<{ envelope_json: string }>("SELECT envelope_json FROM content_envelopes WHERE sha256 = $1", [hash])).rows[0];
   if (envRow) {
