@@ -11,6 +11,8 @@
 //   * attempts at the max turn a failed send into a signed FAILED receipt
 //     (execution/action failed, dispatch.failed event);
 //   * a revoked approval HALTs at dispatch (signed HALTED receipt, no delivery);
+//   * a tampered authorizing evaluation is refused at release by replay
+//     (recheckDispatchPg rejects; no receipt is issued, the outbox is untouched);
 //   * an expired claimed lease is reclaimed and the message still delivers;
 //   * an already-receipted execution is settled without a second send/receipt;
 //   * recheckDispatchPg fails closed on a missing execution / evaluation;
@@ -258,6 +260,35 @@ test("pg dispatcher: revoked approval HALTs at dispatch with a signed receipt an
   const haltPayload = JSON.parse(receipts[0]?.envelope_json ?? "{}").payload as { outcomeDetail?: { code?: string } };
   assert.equal(haltPayload.outcomeDetail?.code, "DISPATCH_GATE_DENIED");
   assert.ok((await eventTypes(ctx, fx.matterId)).includes("dispatch.halted"));
+});
+
+test("pg dispatcher: a tampered authorizing evaluation is refused at release by replay", async (t) => {
+  const ctx = await setup(t);
+  if (!ctx) return;
+  const { res } = await executeOnce(ctx);
+  const executionId = res.executionId as string;
+  const exe = await ctx.pg.get<{ evaluation_id: string }>("SELECT evaluation_id FROM executions WHERE id = $1", [executionId]);
+  assert.ok(exe);
+  // Alter the stored authorizing evaluation after authorization: rewrite one recorded
+  // check's code inside the signed payload. The envelope signature no longer verifies
+  // and the recorded checks no longer reproduce, while a fresh dispatch snapshot —
+  // built from the untouched live records — would still PERMIT. Only the release-time
+  // replay of the recorded decision can catch this; the revoked-approval test above
+  // covers the other half of the release rule (current-state re-evaluation).
+  // gate_evaluations is append-only (migration 001 trigger), so the staging first
+  // drops the guard — the writer this rule defends against is one who can write the
+  // store despite the trigger; the replay is the second line behind the trigger.
+  const row = await ctx.pg.get<{ envelope_json: string }>("SELECT envelope_json FROM gate_evaluations WHERE id = $1", [exe.evaluation_id]);
+  await ctx.pg.run("DROP TRIGGER gate_evaluations_no_change ON gate_evaluations");
+  const envelope = JSON.parse(row!.envelope_json) as { payload: { checks: { code: string }[] } };
+  envelope.payload.checks[0]!.code = "TAMPERED";
+  await ctx.pg.run("UPDATE gate_evaluations SET envelope_json = $1 WHERE id = $2", [JSON.stringify(envelope), exe.evaluation_id]);
+  await ctx.pg.run("CREATE TRIGGER gate_evaluations_no_change BEFORE UPDATE OR DELETE ON gate_evaluations FOR EACH ROW EXECUTE FUNCTION forbid_change()");
+  await assert.rejects(recheckDispatchPg(depsFor(ctx), executionId, "req-replay-refusal"), /does not reproduce on replay/);
+  const outbox = await outboxRow(ctx, executionId);
+  assert.equal(outbox?.status, "pending", "the refused release leaves the outbox row untouched");
+  const receipts = await ctx.pg.query("SELECT id FROM export_receipts WHERE execution_id = $1", [executionId]);
+  assert.equal(receipts.length, 0, "no receipt is issued for a replay refusal");
 });
 
 test("pg dispatcher: an expired claimed lease is reclaimed and the message delivers", async (t) => {
