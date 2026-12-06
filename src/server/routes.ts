@@ -46,6 +46,13 @@ import {
   type RefusalActorClass,
   type RefusalSeverity,
 } from "./domain/refused-actions.js";
+import {
+  ControlLibraryError,
+  computeMatterCoverage,
+  createControl,
+  listControls,
+  type ControlFrameworkRef,
+} from "./domain/control-library.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -1454,6 +1461,75 @@ export function buildRouter(): Router {
       await requireMatter(ctx, matterId);
       const tenantId = await matterTenant(ctx, matterId);
       return { body: { refusals: await listRefusalsForMatter(ctx.app.store, tenantId, matterId) } };
+    },
+  });
+
+  // ------------------------------------------- control library (RFC-098)
+  // The library of control definitions, and per-matter coverage computed
+  // from the matter's own records at read time. Coverage is never stored
+  // and no route can mark a control satisfied: the only writes here add
+  // new control definitions (append-only in the database). Framework
+  // references on a control are mapping pointers, not certifications;
+  // the coverage payload carries that statement verbatim.
+  const controlError = (error: unknown): never => {
+    if (error instanceof ControlLibraryError) throw badRequest(error.code, error.message);
+    throw error;
+  };
+  r.add({
+    method: "GET",
+    path: "/api/control-library",
+    access: "controls.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await grantsTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      return { body: { controls: await listControls(ctx.app.store, tenantId, nowIso(ctx.app)) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/control-library",
+    access: "controls.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            controlKey: v.string({ min: 1, max: 100 }),
+            name: v.string({ min: 1, max: 200 }),
+            description: v.string({ min: 1, max: 2000 }),
+            evidenceObjectTypes: v.array(v.string({ min: 1, max: 100 }), { min: 1, max: 10 }),
+            frameworkRefs: v.array(v.object({ framework: v.string({ min: 1, max: 100 }), reference: v.string({ min: 1, max: 300 }) }, []), { max: 20 }),
+          },
+          ["tenantId", "frameworkRefs"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await grantsTenant(ctx, body.tenantId ?? null);
+        const control = await createControl(ctx.app.store, {
+          tenantId,
+          controlKey: body.controlKey,
+          name: body.name,
+          description: body.description,
+          evidenceObjectTypes: body.evidenceObjectTypes,
+          frameworkRefs: (body.frameworkRefs ?? []) as ControlFrameworkRef[],
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { control } };
+      } catch (error) {
+        return controlError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/control-coverage",
+    access: "controls.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const tenantId = await matterTenant(ctx, matterId);
+      return { body: { coverage: await computeMatterCoverage(ctx.app.store, tenantId, matterId, nowIso(ctx.app)) } };
     },
   });
 
