@@ -99,7 +99,7 @@ const FAMILIES = [
     familyLinkNotes: "Family 1 (debates clause changes); Family 3 (a debate trace is exactly the kind of reasoning chain the packet design encapsulates); Family 5 (the source's HigherOrderWitnessRequest is an escalation the risk-mode RFC also recognises).",
     disclosure: "RFC-012 first published November 29, 2026 (round 2). Status: named family only — no filing.",
     status: "in-build",
-    statusNote: "RFC-073 Typed Advisory Roles (specification PRs #19–#21) adopts RFC-012's record as its output form; RFC-068 (PRs #29–#30) carries SmallestLawfulTest into advisory output; RFC-064 (PRs #11–#12) carries the deliberation trace.",
+    statusNote: "RFC-073 Typed Advisory Roles (specification PRs #19–#21) adopts RFC-012's record as its output form; RFC-068 (PRs #29–#30) carries SmallestLawfulTest into advisory output; RFC-064 (PRs #11–#12) carries the deliberation trace. The family's rule-book line is running: RFC-062's registry is baseline, and RFC-028's amendment lifecycle is wired into the server (persistence, routes, and the console's Constitution page), so ratified amendments — and RFC-062's citations of them — resolve against live records.",
   },
   {
     id: "family-3",
@@ -198,6 +198,7 @@ const STATUS = {
   "RFC-013": { status: "baseline", evidence: "src/server/proofspine/replay.ts; POST /api/evaluations/:evaluationId/replay — event-chain replay runs in the console today." },
   "RFC-018": { status: "baseline", evidence: "src/server/proofspine/replay.ts; core/verify-core.js; verifier/python/aletheia_verify.py — replayable read models and verify-before-dependence are the shipped verification flow." },
   "RFC-033": { status: "baseline", evidence: "Consent records are read by the deterministic gate on main: a release with valid approval but invalid or revoked consent fails (core/gate-decision.js and its gate tests)." },
+  "RFC-028": { status: "baseline", evidence: "src/server/domain/constitution.ts; src/server/domain/constitution-store.ts; migrations/026_constitution_lifecycle.sql; migrations/pg/032_constitution_lifecycle.sql — the amendment lifecycle runs in the server: persisted proposals, immutable versions and ratification events, worked through the console's Constitution page; a proposal is inert until a different authorised human ratifies it." },
   "RFC-041": { status: "rejected", reason: "The Proof Readiness Index as a composite score is M0-quarantined. Readiness survives only as states and counts — the score-free per-matter checklist is Package 2 item A10 (PR #16)." },
 };
 
@@ -209,7 +210,7 @@ const VEHICLES = {
   "RFC-016": "Package 5 item 3.7 — Pre-Execution Stress Testing (with RFC-050).",
   "RFC-017": "Extended by RFC-070 Redline Turn Objects (Package 3, PR #25).",
   "RFC-019": "Operating protocol, not a software feature — Pilot 001 already runs under it in part.",
-  "RFC-028": "Package 5 item 3.12 (with RFC-012) — lower priority: the rule-book changes rarely.",
+  "RFC-028": "Built: the domain ledger (src/server/domain/constitution.ts) is wired into the server — persistence (migrations 026 / pg 032), routes, and the console's Constitution page. Recorded rollout steps remain: Proof Pack export of entry chains, offline-verifier replay, and a trial-period mechanism.",
   "RFC-030": "Aggregation substance has no build vehicle yet; its Pattern Integrity Score element is quarantined (see the exclusion record).",
   "RFC-034": "Related mechanism in build: PR #32 (transparency-log checkpoint witness co-signing, Phase 2). The attestation record itself has no build vehicle yet.",
   "RFC-035": "Package 5 item 3.9 — post-release learning (with RFC-046 and RFC-057).",

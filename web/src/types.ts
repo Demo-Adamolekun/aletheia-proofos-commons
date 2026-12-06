@@ -622,6 +622,80 @@ export interface ReviewerGrantDetailResponse {
   refusals: AccessRefusal[];
 }
 
+export interface ConstitutionProposal {
+  id: string;
+  tenantId: string;
+  clauseId: string;
+  baseVersion: number | null;
+  proposedText: string;
+  changeReason: string;
+  proposedBy: string;
+  advisoryOrigin: { originKind: string; originRef: string; debateRecordId: string | null };
+  status: string;
+  shadowReviewRef: string | null;
+  commitRef: string | null;
+  dissent: { actorRef: string; grounds: string }[];
+  rollbackConditions: { kind: string; detail: string }[];
+  verificationRef: string | null;
+  verificationPassed: boolean | null;
+  createdAt: string;
+}
+
+export interface ConstitutionRatification {
+  id: string;
+  proposalId: string;
+  clauseId: string;
+  decision: string;
+  ratifierId: string;
+  rationale: string;
+  constitutionVersionId: string | null;
+  createdAt: string;
+}
+
+export interface ConstitutionVersion {
+  id: string;
+  clauseId: string;
+  version: number;
+  text: string;
+  changeReason: string;
+  proposalId: string;
+  ratifiedBy: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  rolledBack: { conditionFired: string; rolledBackBy: string; rolledBackAt: string } | null;
+}
+
+export interface ConstitutionProposalsResponse {
+  proposals: ConstitutionProposal[];
+}
+
+export interface ConstitutionProposalResponse {
+  proposal: ConstitutionProposal;
+}
+
+export interface ConstitutionProposalDetailResponse {
+  proposal: ConstitutionProposal;
+  ratificationEvents: ConstitutionRatification[];
+}
+
+export interface ConstitutionRatifyResponse {
+  ratification: ConstitutionRatification;
+  version: ConstitutionVersion;
+}
+
+export interface ConstitutionHistoryResponse {
+  history: ConstitutionVersion[];
+  effective: ConstitutionVersion | null;
+}
+
+export interface ConstitutionAmendmentResolution {
+  entryId: string;
+  clauseId: string;
+  version: number;
+  ratificationEventId: string;
+  proposalId: string;
+}
+
 export interface AccessReceiptResponse {
   receipt: AccessReceipt;
 }
