@@ -86,7 +86,7 @@ function NewActionForm({ matter, meta, initial, onCreated, onCancel }: { matter:
   );
 }
 
-function ProposalsSection({ user, matter, proposals, reload }: { user: User; matter: MatterView; proposals: ActionProposal[]; reload: () => void }): React.JSX.Element {
+function ProposalsSection({ user, meta, matter, proposals, reload }: { user: User; meta: Meta | null; matter: MatterView; proposals: ActionProposal[]; reload: () => void }): React.JSX.Element {
   const { t } = useLang();
   const can = (p: string): boolean => user.permissions.includes(p);
   const open = matter.status === "open";
@@ -107,7 +107,7 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matter.id]);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ proposedAction: "", purpose: "", consentBasis: "", expectedBenefit: "", evidenceBasis: "", requiredArtifacts: "", requiredApprovals: "", blockedUntil: "", risksReduced: "", risksIntroduced: "" });
+  const [form, setForm] = useState({ proposedAction: "", actionType: "", purpose: "", consentBasis: "", expectedBenefit: "", evidenceBasis: "", requiredArtifacts: "", requiredApprovals: "", blockedUntil: "", risksReduced: "", risksIntroduced: "" });
   const create = useAction();
   const lines = (s: string): string[] => s.split("\n").map((x) => x.trim()).filter((x) => x.length > 0);
   const submit = async (e: React.FormEvent): Promise<void> => {
@@ -116,6 +116,7 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
       () =>
         post(`/api/matters/${matter.id}/proposals`, {
           proposedAction: form.proposedAction,
+          actionType: form.actionType === "" ? null : form.actionType,
           purpose: form.purpose,
           consentBasis: form.consentBasis,
           expectedBenefit: form.expectedBenefit,
@@ -136,7 +137,7 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
   };
   const set =
     (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>): void =>
       setForm({ ...form, [k]: e.target.value });
   return (
     <section>
@@ -154,6 +155,16 @@ function ProposalsSection({ user, matter, proposals, reload }: { user: User; mat
         <form onSubmit={submit}>
           <Field label={t("proposals.action")} id="p-action">
             <input value={form.proposedAction} onChange={set("proposedAction")} required />
+          </Field>
+          <Field label={t("proposals.governedAction")} id="p-action-type" hint={t("proposals.governedActionHelp")}>
+            <select id="p-action-type" value={form.actionType} onChange={set("actionType")}>
+              <option value="">{t("proposals.governedActionNone")}</option>
+              {(meta?.actionTypes ?? ["send_client_notice", "release_records_to_third_party", "submit_agency_filing"]).map((ty) => (
+                <option key={ty} value={ty}>
+                  {actionLabel(ty)}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label={t("proposals.purpose")} id="p-purpose">
             <textarea value={form.purpose} onChange={set("purpose")} required />
@@ -390,7 +401,7 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
         ))}
       </section>
 
-      <ProposalsSection user={user} matter={matter} proposals={proposals} reload={reload} />
+      <ProposalsSection user={user} meta={meta} matter={matter} proposals={proposals} reload={reload} />
       <RefusalsSection user={user} matter={matter} />
     </div>
   );

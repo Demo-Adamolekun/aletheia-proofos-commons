@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_8a1d7e3ba754c400729efa4b04435adf",
+  "manifestId": "srcmanifest_d816f49e30ffa38d3184367d476e5aca",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -286,10 +286,6 @@
       "sha256": "720fd359aef16500f8f21d8336a20e016b0767fab038d19ffbd9948659d5ffc7"
     },
     {
-      "path": "migrations/pg/031_grants_proposals_app_grants.sql",
-      "sha256": "e0e797e989b41aaed966a27873092df208926af70cbd7997bcc12697752c517b"
-    },
-    {
       "path": "migrations/pg/roles.sql",
       "sha256": "6cb450ea1430b9684666e54578ef29a210afda2081c0d3e526d295079fdaf05c"
     },
@@ -335,7 +331,7 @@
     },
     {
       "path": "scripts/db-migrate.mjs",
-      "sha256": "daa2fb02ae6aaeca1f21574d647ad735dae8dc35e8c8c5d836d058248454362f"
+      "sha256": "0ef0aeba611d15afdacf4e40245ed9190f6fae0e46bf386a21dde2de154655bb"
     },
     {
       "path": "scripts/decode-tsa-fixtures.mjs",
@@ -539,7 +535,7 @@
     },
     {
       "path": "src/server/app.ts",
-      "sha256": "17924ac90c5bf27380791068bb88e833e31a7562536a88b1988a04f8d4783e43"
+      "sha256": "340be14219b5e4ffb1e180164b30e25c652ddb7004f2c67f60e0dd842574c021"
     },
     {
       "path": "src/server/auth/enrolment.ts",
@@ -663,7 +659,7 @@
     },
     {
       "path": "src/server/db/postgres.ts",
-      "sha256": "44ba4be1e1e83dd585b79d9c9d4a7fc84c749249dc3cbfc3d2ac2e3ac1e7a0a7"
+      "sha256": "a4b7ee498c8729832c6820138259f422902974acf09f94bd5d4fd1b248929092"
     },
     {
       "path": "src/server/db/store.ts",
@@ -1219,7 +1215,7 @@
     },
     {
       "path": "tests/integration/action-proposals-api.test.ts",
-      "sha256": "8080aeee824807b6c91965e114b66857dd0a2500221fbd41dd9171e6d4b8ac2a"
+      "sha256": "ee58ca61b0bcc5eb811aa8d33d28b981264facf2bc8dee4fc609bbdf8393e68a"
     },
     {
       "path": "tests/integration/advisor-rate-limit.test.ts",
@@ -1360,10 +1356,6 @@
     {
       "path": "tests/integration/postgres-migration.test.ts",
       "sha256": "ede3d3f27453cfa5ab572a078d170ece2de3bcd331432aee965f59f62ba02bc6"
-    },
-    {
-      "path": "tests/integration/postgres-schema-currency.test.ts",
-      "sha256": "f5a2e72466f01ca6234962c506a1ebc6654b6f82e1dc7d5e7f0157798cc08846"
     },
     {
       "path": "tests/integration/postgres-store.test.ts",
@@ -1775,7 +1767,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "e05949b6e3554a9909e37da95d6528bc5d7839a1352aeddff41aa8266d3fe1d2"
+      "sha256": "58218efedf8b16a5ec0b30499c83ce17b1a338df8e29ee601504745f89afa777"
     },
     {
       "path": "web/src/main.tsx",
@@ -1819,7 +1811,7 @@
     },
     {
       "path": "web/src/pages/Matter.tsx",
-      "sha256": "6a90a8fa8c3f489d62b24cf04888cf1ac938f61b2207a73c0fd576dd0b3d5369"
+      "sha256": "4ed3e2c298872cd06548043b0b8da6134d3140e8b59c7816c48eb7449eafb718"
     },
     {
       "path": "web/src/pages/Matters.tsx",
@@ -1874,8 +1866,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 460,
-  "manifestHash": "sha256:8a1d7e3ba754c400729efa4b04435adf01f464e47da8565dba786f4c58bc7282",
-  "supersedesRef": "sha256:37e695b84d3507b6f313c59e16ea4d2b377408ccd162a345a63ebc4b74b36a2a",
-  "createdAt": "2026-12-06T05:49:40.745Z"
+  "fileCount": 458,
+  "manifestHash": "sha256:d816f49e30ffa38d3184367d476e5aca88b53af1a5f8712bd998423af46972a6",
+  "supersedesRef": "sha256:55c8e99d00fcf9e9d771afe551ae801ee50a279f5804ef4fa6f0286b49fa7ee6",
+  "createdAt": "2026-12-06T06:56:40.134Z"
 }
