@@ -299,6 +299,10 @@ export interface CollectedLearning {
   benchmarkCohort: { matterCount: number; contributorCount: number };
 }
 
+// Column aliases in this module's SELECTs are double-quoted on purpose:
+// PostgreSQL folds unquoted identifiers to lowercase, so AS tenantId
+// returns the key "tenantid" and every camelCase field reads back
+// undefined (SQLite preserves the case, which hid this until PG).
 export async function collectLearningCells(store: Store, tenantId: string, periodStart: string, periodEnd: string): Promise<CollectedLearning> {
   const cells: LearningCell[] = [];
   const mattersTouched = new Set<string>();
@@ -306,7 +310,7 @@ export async function collectLearningCells(store: Store, tenantId: string, perio
 
   // --- Gate-denial cells (policy gap / source quality) ---------------------
   const denials = await store.all<DenialRow>(
-    `SELECT ge.action_id AS actionId, ge.matter_id AS matterId, ge.envelope_json AS envelopeJson
+    `SELECT ge.action_id AS "actionId", ge.matter_id AS "matterId", ge.envelope_json AS "envelopeJson"
        FROM gate_evaluations ge JOIN matters m ON m.id = ge.matter_id
       WHERE m.tenant_id = ? AND ge.decision = 'DENY' AND ge.evaluated_at >= ? AND ge.evaluated_at < ?`,
     tenantId,
@@ -333,7 +337,7 @@ export async function collectLearningCells(store: Store, tenantId: string, perio
     const reviewersByAction = new Map<string, Set<string>>();
     if (actionIds.length > 0) {
       const approvalRows = await store.all<{ actionId: string; reviewerId: string }>(
-        `SELECT action_id AS actionId, reviewer_id AS reviewerId FROM approvals WHERE action_id IN (${actionIds.map(() => "?").join(", ")})`,
+        `SELECT action_id AS "actionId", reviewer_id AS "reviewerId" FROM approvals WHERE action_id IN (${actionIds.map(() => "?").join(", ")})`,
         ...actionIds,
       );
       for (const row of approvalRows) {
@@ -357,7 +361,7 @@ export async function collectLearningCells(store: Store, tenantId: string, perio
 
   // --- Correction cluster ---------------------------------------------------
   const correctionRows = await store.all<{ matterId: string; reviewerId: string }>(
-    `SELECT rr.matter_id AS matterId, rr.reviewer_id AS reviewerId
+    `SELECT rr.matter_id AS "matterId", rr.reviewer_id AS "reviewerId"
        FROM redaction_reviews rr JOIN matters m ON m.id = rr.matter_id
       WHERE m.tenant_id = ? AND rr.decision = 'changes_required' AND rr.created_at >= ? AND rr.created_at < ?`,
     tenantId,
@@ -386,7 +390,7 @@ export async function collectLearningCells(store: Store, tenantId: string, perio
 
   // --- Planner overreach: reviewers rejecting advisor-originated actions ---
   const rejectionRows = await store.all<{ matterId: string; reviewerId: string }>(
-    `SELECT a.matter_id AS matterId, ap.reviewer_id AS reviewerId
+    `SELECT a.matter_id AS "matterId", ap.reviewer_id AS "reviewerId"
        FROM approvals ap
        JOIN actions a ON a.id = ap.action_id
        JOIN matters m ON m.id = a.matter_id
@@ -437,7 +441,7 @@ export async function collectLearningCells(store: Store, tenantId: string, perio
   // The benchmark cohort also counts matters whose only period activity is
   // an approval or review, so the floor judges the period's real cohort.
   const activityRows = await store.all<{ matterId: string }>(
-    `SELECT DISTINCT a.matter_id AS matterId
+    `SELECT DISTINCT a.matter_id AS "matterId"
        FROM approvals ap JOIN actions a ON a.id = ap.action_id JOIN matters m ON m.id = a.matter_id
       WHERE m.tenant_id = ? AND ap.created_at >= ? AND ap.created_at < ?`,
     tenantId,
