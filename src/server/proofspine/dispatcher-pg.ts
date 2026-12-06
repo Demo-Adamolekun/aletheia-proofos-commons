@@ -32,6 +32,8 @@ import type { ReleaseGateEvaluation } from "./records.js";
 import type { Envelope } from "../crypto/signing.js";
 import type { PgGateDeps } from "./execution-pg.js";
 import { leaseSeconds, HALT_CODES } from "./dispatcher.js";
+import { validateRefusalInput } from "../domain/refused-actions.js";
+import { newId } from "../util.js";
 import type { Recipient } from "../domain/actions.js";
 import type { Delivery, TransportResult } from "../transports/types.js";
 
@@ -81,6 +83,44 @@ export async function recheckDispatchPg(deps: PgGateDeps, executionId: string, r
       // recheck that runs into it.
       try {
         await deps.pg.transaction(async (client) => {
+          // RFC-080: the replay refusal is written to the cross-cutting
+          // Refused Action Record in the same transaction as the halt
+          // mark, refusal first. If either write fails both roll back:
+          // the execution stays unhalted, so the next recheck re-detects
+          // the refusal and retries the record — a refusal is never left
+          // marked-halted with its record unwritten.
+          const exeRow = (await client.query<{ matter_id: string }>("SELECT matter_id FROM executions WHERE id = $1", [executionId])).rows[0];
+          if (exeRow) {
+            const matterRow = (await client.query<{ tenant_id: string | null }>("SELECT tenant_id FROM matters WHERE id = $1", [exeRow.matter_id])).rows[0];
+            const refusal = validateRefusalInput({
+              tenantId: matterRow?.tenant_id ?? "default",
+              matterId: exeRow.matter_id,
+              actorRef: "dispatcher-pg",
+              actorClass: "system",
+              attemptedAction: `release dispatch of execution ${executionId}`,
+              refusingPolicy: "dispatch replay of the recorded authorization",
+              reasons: [...error.failures],
+              severity: "authority",
+              sourceRef: executionId,
+              occurredAt: evaluatedAt,
+            });
+            await client.query(
+              "INSERT INTO refused_action_records (id, tenant_id, matter_id, actor_ref, actor_class, attempted_action, refusing_policy, reasons, severity, source_ref, occurred_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+              [
+                newId("refusal"),
+                refusal.tenantId,
+                refusal.matterId,
+                refusal.actorRef,
+                refusal.actorClass,
+                refusal.attemptedAction,
+                refusal.refusingPolicy,
+                JSON.stringify(refusal.reasons),
+                refusal.severity,
+                refusal.sourceRef,
+                refusal.occurredAt,
+              ],
+            );
+          }
           await client.query("UPDATE executions SET status = 'halted', updated_at = $1 WHERE id = $2 AND status NOT IN ('delivered', 'failed', 'halted')", [
             evaluatedAt,
             executionId,

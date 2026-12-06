@@ -16,6 +16,7 @@
 // does not exist in the tenant.
 
 import type { Store } from "../db/store.js";
+import { recordRefusal as recordUnifiedRefusal, severityForGrantReason } from "../domain/refused-actions.js";
 import { newId } from "../util.js";
 
 export type ArtifactScope = "metadata_only" | "redacted_bundle" | "specific_artifacts";
@@ -282,6 +283,22 @@ export async function exerciseReviewerAccess(store: Store, input: ExerciseAccess
       JSON.stringify(refusal.reasons),
       refusal.occurredAt,
     );
+    // RFC-080 unification: the same refusal is written to the cross-cutting
+    // Refused Action Record, linked back to this grant refusal by sourceRef.
+    // A failure of either write fails the exercise — a refusal is never
+    // left half-recorded.
+    await recordUnifiedRefusal(store, {
+      tenantId: refusal.tenantId,
+      matterId: input.matterId,
+      actorRef: refusal.actorRef,
+      actorClass: refusal.actorClass,
+      attemptedAction: refusal.attemptedAction,
+      refusingPolicy: refusal.refusingPolicy,
+      reasons: refusal.reasons,
+      severity: severityForGrantReason(reason),
+      sourceRef: refusal.refusalId,
+      occurredAt: refusal.occurredAt,
+    });
     return refusal;
   };
   if (input.actorUserId !== grant.reviewerUserId) {

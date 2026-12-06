@@ -149,6 +149,21 @@ export interface ActionProposal {
   decisionRef: string | null;
 }
 
+/** RFC-080: one refused action record — a denied consequential action, written by the refusing subsystem (append-only). */
+export interface RefusedActionRecord {
+  refusalId: string;
+  tenantId: string;
+  matterId: string | null;
+  actorRef: string;
+  actorClass: "human" | "advisor" | "system" | "external_reviewer";
+  attemptedAction: string;
+  refusingPolicy: string;
+  reasons: string[];
+  severity: "informational" | "policy" | "authority";
+  sourceRef: string | null;
+  occurredAt: string;
+}
+
 /** RFC-077: one recorded human decision on a proposal (append-only). */
 export interface ProposalDecision {
   decisionId: string;

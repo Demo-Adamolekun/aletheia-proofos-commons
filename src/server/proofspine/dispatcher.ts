@@ -48,6 +48,7 @@ import { buildSnapshotAsync } from "./snapshot.js";
 import { issueReceiptAsync, persistEvaluationAsync, type ReleaseGateEvaluation } from "./records.js";
 import { replayRecordedDecision, ReplayRefusalError, trustedKeysAsOfSigning } from "./replay.js";
 import { getPolicyVersionAsync } from "../domain/policies.js";
+import { recordRefusal } from "../domain/refused-actions.js";
 import type { Envelope } from "../crypto/signing.js";
 import type { Delivery, TransportResult } from "../transports/types.js";
 
@@ -181,6 +182,26 @@ export class Dispatcher {
                 failedAt,
                 claimed.execution_id,
               );
+              // RFC-080: the replay refusal is written to the cross-cutting
+              // Refused Action Record in the same transaction. (The PG
+              // dispatcher writes its mirror record in recheckDispatchPg,
+              // where the refusal is first detected.)
+              const exeRow = await tx.get<{ matter_id: string }>("SELECT matter_id FROM executions WHERE id = ?", claimed.execution_id);
+              if (exeRow) {
+                const matterRow = await tx.get<{ tenant_id: string | null }>("SELECT tenant_id FROM matters WHERE id = ?", exeRow.matter_id);
+                await recordRefusal(tx, {
+                  tenantId: matterRow?.tenant_id ?? "default",
+                  matterId: exeRow.matter_id,
+                  actorRef: this.workerId,
+                  actorClass: "system",
+                  attemptedAction: `release dispatch of execution ${claimed.execution_id}`,
+                  refusingPolicy: "dispatch replay of the recorded authorization",
+                  reasons: [...error.failures],
+                  severity: "authority",
+                  sourceRef: claimed.execution_id,
+                  occurredAt: failedAt,
+                });
+              }
             }
             await tx.run(
               "UPDATE executions SET status = 'pending_dispatch', updated_at = ? WHERE id = ? AND status = 'dispatching'",
