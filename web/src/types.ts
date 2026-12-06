@@ -164,6 +164,45 @@ export interface RefusedActionRecord {
   occurredAt: string;
 }
 
+/** RFC-098: a framework mapping reference on a control — a pointer for reviewers, never a certification. */
+export interface ControlFrameworkRef {
+  framework: string;
+  reference: string;
+}
+
+/** RFC-098: one control definition in the library (append-only). */
+export interface ControlDefinition {
+  controlId: string;
+  tenantId: string;
+  controlKey: string;
+  name: string;
+  description: string;
+  evidenceObjectTypes: string[];
+  frameworkRefs: ControlFrameworkRef[];
+  origin: "standard" | "institution";
+  recordHash: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+/** RFC-098: one piece of computed evidence for a satisfied control. */
+export interface ControlEvidence {
+  objectType: string;
+  objectId: string;
+  evidenceHash: string;
+}
+
+/** RFC-098: per-matter coverage, computed from the matter's own records at read time; never stored. */
+export interface MatterControlCoverage {
+  matterId: string;
+  tenantId: string;
+  requiredControlIds: string[];
+  satisfied: { controlId: string; controlKey: string; evidence: ControlEvidence[]; evidenceCount: number }[];
+  missing: { controlId: string; controlKey: string; evidenceObjectTypes: string[] }[];
+  computedAt: string;
+  notice: string;
+}
+
 /** RFC-077: one recorded human decision on a proposal (append-only). */
 export interface ProposalDecision {
   decisionId: string;
