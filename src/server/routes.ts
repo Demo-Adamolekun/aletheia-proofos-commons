@@ -46,6 +46,8 @@ import {
   type RefusalActorClass,
   type RefusalSeverity,
 } from "./domain/refused-actions.js";
+import { readConstitutionLedger, withConstitutionLedger } from "./domain/constitution-store.js";
+import type { ConstitutionActor } from "./domain/constitution.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -1454,6 +1456,239 @@ export function buildRouter(): Router {
       await requireMatter(ctx, matterId);
       const tenantId = await matterTenant(ctx, matterId);
       return { body: { refusals: await listRefusalsForMatter(ctx.app.store, tenantId, matterId) } };
+    },
+  });
+
+  // ------------------------------------------- constitution amendment lifecycle (RFC-028)
+  // The institution's rule-book changes rarely, and only by ratification.
+  // These routes wire the pure domain ledger (domain/constitution.ts) to
+  // the store: a proposal is inert until a human shadow-reviews it,
+  // commits it with dissent and evaluable rollback conditions recorded,
+  // a verification step passes, and a different authorised human ratifies
+  // it — only then does a ConstitutionVersion take effect, and rollback
+  // is an append-only marker on that version, never a rewrite. The
+  // ledger enforces every one of those rules on hydrated state; the
+  // routes only resolve the caller's institution and actor.
+  const constitutionTenant = async (ctx: Ctx, requested: string | null): Promise<string> => {
+    const memberships = await ctx.app.store.all<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ? ORDER BY tenant_id", ctx.user.id);
+    const tenantIds = memberships.length > 0 ? memberships.map((m) => m.tenant_id) : ["default"];
+    if (requested) {
+      if (!tenantIds.includes(requested)) throw forbidden("You do not belong to that institution; its constitution is not yours to govern.");
+      return requested;
+    }
+    return tenantIds[0]!;
+  };
+  const constitutionActor = (ctx: Ctx): ConstitutionActor => ({ kind: "user", actorId: ctx.user.id, roles: [...ctx.user.roles] });
+  const proposalTenant = async (ctx: Ctx, proposalId: string): Promise<string> => {
+    const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM constitution_proposals WHERE proposal_id = ? LIMIT 1", proposalId);
+    if (!row) throw notFound("Constitutional patch proposal");
+    return constitutionTenant(ctx, row.tenant_id);
+  };
+  r.add({
+    method: "GET",
+    path: "/api/constitution/proposals",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const ledger = await readConstitutionLedger(ctx.app.store, tenantId);
+      return { body: { proposals: ledger.listProposals(tenantId) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/proposals",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            clauseId: v.string({ min: 1, max: 200 }),
+            proposedText: v.string({ min: 1, max: 100000 }),
+            changeReason: v.string({ min: 1, max: 5000 }),
+            advisoryOrigin: v.object(
+              {
+                originKind: v.oneOf(["human", "advisory"] as const),
+                originRef: v.string({ min: 1, max: 500 }),
+                debateRecordId: v.nullable(v.string({ min: 1, max: 500 })),
+              },
+              ["debateRecordId"],
+            ),
+            emergencyWindow: v.nullable(
+              v.object({
+                shortened: v.bool(),
+                authorisingPolicyRef: v.nullable(v.string({ min: 1, max: 500 })),
+                reason: v.string({ min: 1, max: 2000 }),
+              }),
+            ),
+          },
+          ["tenantId", "emergencyWindow"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const proposal = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.propose(
+          {
+            tenantId,
+            clauseId: body.clauseId,
+            proposedText: body.proposedText,
+            changeReason: body.changeReason,
+            proposedBy: constitutionActor(ctx),
+            advisoryOrigin: { originKind: body.advisoryOrigin.originKind, originRef: body.advisoryOrigin.originRef, debateRecordId: body.advisoryOrigin.debateRecordId ?? null },
+            emergencyWindow: body.emergencyWindow ?? null,
+          },
+          now,
+        ),
+      );
+      return { status: 201, body: { proposal } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/constitution/proposals/:proposalId",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const tenantId = await proposalTenant(ctx, proposalId);
+      const ledger = await readConstitutionLedger(ctx.app.store, tenantId);
+      const proposal = ledger.getProposal(proposalId);
+      if (!proposal) throw notFound("Constitutional patch proposal");
+      return { body: { proposal, ratificationEvents: ledger.ratificationEvents(proposalId) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/proposals/:proposalId/shadow-review",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const tenantId = await proposalTenant(ctx, proposalId);
+      const body = parse(v.object({ reviewRef: v.string({ min: 1, max: 500 }) }), ctx.body ?? {});
+      const now = nowIso(ctx.app);
+      const proposal = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.recordShadowReview(proposalId, { reviewRef: body.reviewRef, reviewer: constitutionActor(ctx) }, now),
+      );
+      return { body: { proposal } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/proposals/:proposalId/commit",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const tenantId = await proposalTenant(ctx, proposalId);
+      const body = parse(
+        v.object({
+          commitRef: v.string({ min: 1, max: 500 }),
+          dissent: v.array(v.object({ actorRef: v.string({ min: 1, max: 500 }), grounds: v.string({ min: 1, max: 5000 }) }), { max: 100 }),
+          rollbackConditions: v.array(
+            v.object({ kind: v.oneOf(["metric_threshold", "harm_indicator", "time_bound"] as const), detail: v.string({ min: 1, max: 2000 }) }),
+            { max: 100 },
+          ),
+        }),
+        ctx.body ?? {},
+      );
+      const now = nowIso(ctx.app);
+      const proposal = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.commit(proposalId, { actor: constitutionActor(ctx), commitRef: body.commitRef, dissent: body.dissent, rollbackConditions: body.rollbackConditions }, now),
+      );
+      return { body: { proposal } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/proposals/:proposalId/verification",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const tenantId = await proposalTenant(ctx, proposalId);
+      const body = parse(v.object({ verificationRef: v.string({ min: 1, max: 500 }), passed: v.bool() }), ctx.body ?? {});
+      const now = nowIso(ctx.app);
+      const proposal = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.recordVerification(proposalId, { verificationRef: body.verificationRef, passed: body.passed }, now),
+      );
+      return { body: { proposal } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/proposals/:proposalId/ratify",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const tenantId = await proposalTenant(ctx, proposalId);
+      const body = parse(v.object({ rationale: v.string({ min: 1, max: 5000 }) }), ctx.body ?? {});
+      const now = nowIso(ctx.app);
+      const result = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.ratify(proposalId, { actor: constitutionActor(ctx), rationale: body.rationale }, now),
+      );
+      return { body: { ratification: result.ratification, version: result.version } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/proposals/:proposalId/reject",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const tenantId = await proposalTenant(ctx, proposalId);
+      const body = parse(v.object({ rationale: v.string({ min: 1, max: 5000 }) }), ctx.body ?? {});
+      const now = nowIso(ctx.app);
+      const ratification = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.recordRatificationDecision(proposalId, { actor: constitutionActor(ctx), decision: "reject", rationale: body.rationale }, now),
+      );
+      return { body: { ratification } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution/versions/:versionId/rollback",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const versionId = String(ctx.params["versionId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM constitution_versions WHERE id = ?", versionId);
+      if (!row) throw notFound("Constitution version");
+      const tenantId = await constitutionTenant(ctx, row.tenant_id);
+      const body = parse(
+        v.object({
+          conditionFired: v.string({ min: 1, max: 2000 }),
+          restored: v.array(v.string({ min: 1, max: 500 }), { max: 100 }),
+          notRestored: v.array(v.string({ min: 1, max: 500 }), { max: 100 }),
+        }),
+        ctx.body ?? {},
+      );
+      const now = nowIso(ctx.app);
+      const version = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
+        ledger.rollback(versionId, { actor: constitutionActor(ctx), conditionFired: body.conditionFired, restored: body.restored, notRestored: body.notRestored }, now),
+      );
+      return { body: { version } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/constitution/clauses/:clauseId/history",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const clauseId = String(ctx.params["clauseId"]);
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const ledger = await readConstitutionLedger(ctx.app.store, tenantId);
+      return { body: { history: ledger.history(tenantId, clauseId), effective: ledger.effectiveVersion(tenantId, clauseId) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/constitution/amendments/:entryId",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const entryId = String(ctx.params["entryId"]);
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const ledger = await readConstitutionLedger(ctx.app.store, tenantId);
+      const amendment = ledger.resolveRatifiedAmendment(entryId);
+      if (!amendment) throw notFound("Ratified amendment");
+      return { body: { amendment } };
     },
   });
 
