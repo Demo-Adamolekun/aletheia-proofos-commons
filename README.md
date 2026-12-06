@@ -101,7 +101,7 @@ The specifications are organised in **five families**, mapped in Annex A, the Fa
 - **In flight** — built in an open pull request, on its way to the main branch.
 - **Design specification** — a complete written specification; its build is on the programme and has not started.
 
-At this writing: **25 running, 2 built with wiring in progress, 12 in flight, 71 design specifications.** The build programme works through the rest in a published order — the merge queue and the specification series first, then the remaining batches — and a status moves only when the code does. The published specification texts are indexed on the [specifications page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html).
+At this writing: **26 running, 2 built with wiring in progress, 11 in flight, 71 design specifications.** The build programme works through the rest in a published order — the merge queue and the specification series first, then the remaining batches — and a status moves only when the code does. The published specification texts are indexed on the [specifications page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html).
 
 ### The five families
 
@@ -202,7 +202,7 @@ At this writing: **25 running, 2 built with wiring in progress, 12 in flight, 71
 
 #### RFC-076–110 — the abstraction tranche
 
-These 35 specifications extend the corpus across the full life of a matter — evidence gaps, review bundles, workflow recipes, governance changes, proof obligations, control libraries, closure and delivery records. Their registration as specifications in this repository is in flight; four are already built and running (RFC-076, RFC-077, RFC-079, RFC-080) and one more is in flight (RFC-098).
+These 35 specifications extend the corpus across the full life of a matter — evidence gaps, review bundles, workflow recipes, governance changes, proof obligations, control libraries, closure and delivery records. Their registration as specifications in this repository is in flight; five are already built and running (RFC-076, RFC-077, RFC-079, RFC-080, RFC-098).
 
 | RFC | Design | Status |
 | --- | --- | --- |
@@ -228,7 +228,7 @@ These 35 specifications extend the corpus across the full life of a matter — e
 | RFC-095 | Recommended Next Proof Actions with Stated Rationale | Design specification |
 | RFC-096 | Outstanding Proof Obligations Register | Design specification |
 | RFC-097 | Advisory Model Substitution Comparisons | Design specification |
-| RFC-098 | Control Libraries and Evidence Coverage Mapping | In flight |
+| RFC-098 | Control Libraries and Evidence Coverage Mapping | Running |
 | RFC-099 | Schema Migration Receipts and Replay Compatibility Classes | Design specification |
 | RFC-100 | Proof Degradation Signals and Maintenance Tasks | Design specification |
 | RFC-101 | Disclosure Scope Receipts for External Sharing | Design specification |
