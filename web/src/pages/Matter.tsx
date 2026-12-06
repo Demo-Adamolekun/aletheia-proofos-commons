@@ -4,7 +4,7 @@ import { actionLabel, categoryLabel, originLabel, recipientLabel, reason as reas
 import { Empty, Field, Hash, LoadError, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
-import type { ActionProposal, ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, RefusedActionRecord, ReplayRecord, User } from "../types";
+import type { ActionProposal, ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterControlCoverage, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, RefusedActionRecord, ReplayRecord, User } from "../types";
 import { ReadinessChecklist } from "./Readiness";
 
 const ACTION_DEFAULT_RECIPIENT: Record<string, string> = { send_client_notice: "client", release_records_to_third_party: "third_party", submit_agency_filing: "agency" };
@@ -391,12 +391,64 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
       </section>
 
       <ProposalsSection user={user} matter={matter} proposals={proposals} reload={reload} />
+      <ControlCoverageSection user={user} matter={matter} />
       <RefusalsSection user={user} matter={matter} />
     </div>
   );
 }
 
 /** RFC-080: this matter's refusal history — rendered only for refusals.read holders (admin, auditor). */
+function ControlCoverageSection({ user, matter }: { user: User; matter: MatterView }): React.JSX.Element | null {
+  const { t } = useLang();
+  const can = (p: string): boolean => user.permissions.includes(p);
+  const r = useLoad(() => get<{ coverage: MatterControlCoverage }>(`/api/matters/${matter.id}/control-coverage`), [matter.id]);
+  if (!can("controls.read")) return null;
+  const coverage = r.data?.coverage;
+  return (
+    <section>
+      <h2>{t("controls.coverageHeading")}</h2>
+      <p className="muted small">{t("controls.coverageIntro")}</p>
+      {r.error ? <LoadError error={r.error} onRetry={r.reload} /> : null}
+      {!r.data && !r.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {coverage ? (
+        <>
+          <p>
+            {t("controls.coverageSummary", { satisfied: String(coverage.satisfied.length), total: String(coverage.requiredControlIds.length) })}
+          </p>
+          {coverage.satisfied.length > 0 ? (
+            <ul className="rows">
+              {coverage.satisfied.map((s) => (
+                <li key={s.controlId}>
+                  <span className="verdict verdict-pass">{t("controls.satisfied")}</span>
+                  <span>{s.controlKey}</span>
+                  <span className="row-meta">
+                    {s.evidence.slice(0, 3).map((e) => `${e.objectType} ${e.evidenceHash.slice(0, 12)}…`).join(" · ")}
+                    {s.evidenceCount > s.evidence.length ? ` · +${s.evidenceCount - s.evidence.length}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {coverage.missing.length > 0 ? (
+            <ul className="rows">
+              {coverage.missing.map((m) => (
+                <li key={m.controlId}>
+                  <span className="verdict verdict-block">{t("controls.missing")}</span>
+                  <span>{m.controlKey}</span>
+                  <span className="row-meta">
+                    {t("controls.needsEvidence")}: {m.evidenceObjectTypes.join(", ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="muted small">{coverage.notice}</p>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
 function RefusalsSection({ user, matter }: { user: User; matter: MatterView }): React.JSX.Element | null {
   const { t } = useLang();
   const can = (p: string): boolean => user.permissions.includes(p);

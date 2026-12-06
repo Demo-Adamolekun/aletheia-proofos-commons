@@ -19,6 +19,7 @@ import { SpecsPage } from "./pages/Specs";
 import { LineagePage } from "./pages/Lineage";
 import { LearningPage } from "./pages/Learning";
 import { GrantsPage } from "./pages/Grants";
+import { ControlsPage } from "./pages/Controls";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
 import { SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
@@ -250,6 +251,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
     ["/audit", t("nav.audit"), can("audit.read") || can("jobs.read")],
     ["/learning", t("nav.learning"), can("learning.read")],
     ["/grants", t("nav.grants"), can("grants.read")],
+    ["/controls", t("nav.controls"), can("controls.read")],
     ["/admin", t("nav.admin"), can("users.manage") || can("policies.manage") || can("keys.read")],
   ];
   return (
@@ -420,6 +422,7 @@ export function App(): React.JSX.Element {
   else if (parts[0] === "lineage") page = <LineagePage />;
   else if (parts[0] === "learning") page = <LearningPage user={user} />;
   else if (parts[0] === "grants") page = <GrantsPage user={user} />;
+  else if (parts[0] === "controls") page = <ControlsPage user={user} />;
   else if (parts[0] === "account") page = <ChangePassword user={user} forced={false} onChanged={passwordChanged} onSignOut={signOut} />;
   else page = <MattersPage user={user} meta={meta} />;
 
