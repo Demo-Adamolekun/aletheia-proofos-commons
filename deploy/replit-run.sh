@@ -39,4 +39,21 @@ set -a; . "$KS_DIR/ks.env"; set +a
 # signer is file-backed. No file signer is configured here.
 export NODE_ENV="${NODE_ENV:-production}"
 
+# Migrations are applied by the migrator role, never the app role
+# (ALETHEIA_PG_AUTO_MIGRATE=0 is the documented deployment posture), and
+# nothing else in this deployment applies them: without this step, a
+# republish that ships new migrations serves against a lagging schema —
+# the app starts, health passes, and requests fail one by one on the
+# first query that touches a missing table (the RFC-077 outage: every
+# matter detail 500'd while the matter list kept working). Apply pending
+# migrations now, before the app starts; db:migrate prefers
+# ALETHEIA_POSTGRES_MIGRATOR_URL and falls back to ALETHEIA_POSTGRES_URL /
+# DATABASE_URL. A failed migration stops the boot (set -e) instead of
+# serving broken, and the app's own startup check names any migration
+# still missing if this step could not run.
+if [ "${ALETHEIA_PG_AUTO_MIGRATE:-1}" = "0" ] && { [ -n "${ALETHEIA_POSTGRES_MIGRATOR_URL:-}" ] || [ -n "${ALETHEIA_POSTGRES_URL:-}" ] || [ -n "${DATABASE_URL:-}" ]; }; then
+  echo "replit-run: applying pending Postgres migrations (npm run db:migrate)"
+  npm run db:migrate
+fi
+
 npm run start

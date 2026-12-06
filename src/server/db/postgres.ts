@@ -274,6 +274,44 @@ export async function migratePostgres(db: PostgresDatabase, migrationsDir: strin
   return result;
 }
 
+export interface PgSchemaCurrency {
+  appliedVersions: number[];
+  missing: { version: number; file: string }[];
+}
+
+/**
+ * Compare the migrations shipped in `migrationsDir` against the versions
+ * recorded in the target database's schema_migrations table, WITHOUT
+ * applying anything. This is the check the ALETHEIA_PG_AUTO_MIGRATE=0
+ * startup path owes: migrations are then applied separately, as the
+ * migrator role, and "schema_migrations is non-empty" is not evidence the
+ * schema is current. A database one migration behind starts cleanly and
+ * then fails per-request on the first query that touches the missing
+ * table — the RFC-077 outage this check exists to prevent: with
+ * 028_action_proposals unapplied, GET /api/matters/:id 500s inside
+ * matterDetail (listActionProposals) while GET /api/matters, which never
+ * touches the table, keeps working, so health and list views look fine
+ * while every matter detail is broken. Failing closed at startup, naming
+ * the missing files, turns that silent breakage into a diagnosable
+ * refusal with the remedy in the message.
+ */
+export async function postgresSchemaCurrency(db: PostgresDatabase, migrationsDir: string): Promise<PgSchemaCurrency> {
+  const files = readdirSync(migrationsDir)
+    .filter((f) => /^\d{3}_[a-z0-9_]+\.sql$/.test(f))
+    .sort();
+  let applied = new Set<number>();
+  try {
+    const rows = await db.all<{ version: number }>("SELECT version FROM schema_migrations");
+    applied = new Set(rows.map((r) => Number(r.version)));
+  } catch {
+    // No schema_migrations table (or no read access to it): nothing can be
+    // proven applied, so every shipped migration reports as missing.
+    applied = new Set();
+  }
+  const missing = files.map((file) => ({ version: Number(file.slice(0, 3)), file })).filter((m) => !applied.has(m.version));
+  return { appliedVersions: [...applied].sort((a, b) => a - b), missing };
+}
+
 /** Prove the server answers and report its version and current role. */
 export async function checkPostgres(db: PostgresDatabase): Promise<{ version: string; user: string; database: string }> {
   const row = await db.get<{ version: string; current_user: string; current_database: string }>(
