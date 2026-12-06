@@ -55,9 +55,12 @@ export async function loadEvaluationAsync(app: AppContext, evaluationId: string)
  * it. (The message text is pinned by the dispatcher suites.)
  */
 export class ReplayRefusalError extends Error {
+  /** The replay failure descriptions, retained for the refusal record (RFC-080). The message text is unchanged. */
+  readonly failures: readonly string[];
   constructor(failures: readonly string[]) {
     super(`refusing to release: the recorded authorization does not reproduce on replay (${failures.join("; ")})`);
     this.name = "ReplayRefusalError";
+    this.failures = failures;
   }
 }
 

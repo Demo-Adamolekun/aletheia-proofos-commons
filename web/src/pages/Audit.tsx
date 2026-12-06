@@ -3,7 +3,7 @@ import { get, post } from "../api";
 import { when } from "../messages";
 import { Empty, Hash, LoadError, Notice, Tabs, useAction, useLoad } from "../ui";
 import { useLang } from "../i18n";
-import type { AuditChain, AuditEvent, ScheduledJob, OutboxEntry, SecurityLogEntry, User } from "../types";
+import type { AuditChain, AuditEvent, RefusedActionRecord, ScheduledJob, OutboxEntry, SecurityLogEntry, User } from "../types";
 
 function Chains(): React.JSX.Element {
   const { t } = useLang();
@@ -161,6 +161,54 @@ function Jobs(): React.JSX.Element {
   );
 }
 
+/** RFC-080: the cross-cutting refusal record — everything the system refused, and why. */
+function Refusals(): React.JSX.Element {
+  const { t } = useLang();
+  const r = useLoad(() => get<{ refusals: RefusedActionRecord[] }>("/api/refusals"), []);
+  if (r.error) return <LoadError error={r.error} onRetry={r.reload} />;
+  if (!r.data) return <p className="muted">{t("common.loading")}</p>;
+  return (
+    <div>
+      <p className="small muted">{t("refusals.intro")}</p>
+      {r.data.refusals.length === 0 ? (
+        <Empty>{t("refusals.none")}</Empty>
+      ) : (
+        <table className="table" tabIndex={0}>
+          <thead>
+            <tr>
+              <th>{t("refusals.when")}</th>
+              <th>{t("refusals.severity")}</th>
+              <th>{t("refusals.actor")}</th>
+              <th>{t("refusals.attempted")}</th>
+              <th>{t("refusals.policy")}</th>
+              <th>{t("refusals.reasons")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.data.refusals.map((x) => (
+              <tr key={x.refusalId}>
+                <td>{when(x.occurredAt)}</td>
+                <td>
+                  <span className={`verdict verdict-${x.severity === "authority" ? "block" : x.severity === "policy" ? "neutral" : "pass"}`}>{t(`refusals.severity.${x.severity}`)}</span>
+                </td>
+                <td>{x.actorRef}</td>
+                <td>
+                  {x.matterId ? <a href={`#/matters/${x.matterId}`}>{x.attemptedAction}</a> : x.attemptedAction}
+                </td>
+                <td>{x.refusingPolicy}</td>
+                <td>{x.reasons.join(", ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <button type="button" onClick={r.reload}>
+        {t("common.refresh")}
+      </button>
+    </div>
+  );
+}
+
 /** Prometheus metrics (GET /api/metrics) as served to scrapers, for operators to inspect. */
 function Metrics(): React.JSX.Element {
   const { t } = useLang();
@@ -183,6 +231,7 @@ export function AuditPage({ user }: { user: User }): React.JSX.Element {
   const can = (p: string): boolean => user.permissions.includes(p);
   const tabs = [
     ...(can("audit.read") ? [{ id: "chains", label: t("audit.chainsTab") }, { id: "system", label: t("audit.systemTab") }, { id: "security", label: t("audit.securityTab") }, { id: "metrics", label: t("audit.metricsTab") }] : []),
+    ...(can("refusals.read") ? [{ id: "refusals", label: t("audit.refusalsTab") }] : []),
     ...(can("jobs.read") ? [{ id: "jobs", label: t("audit.jobsTab") }] : []),
   ];
   const [tab, setTab] = useState(tabs[0]?.id ?? "jobs");
@@ -195,6 +244,7 @@ export function AuditPage({ user }: { user: User }): React.JSX.Element {
         {tab === "system" ? <SystemEvents /> : null}
         {tab === "security" ? <SecurityLog /> : null}
         {tab === "metrics" ? <Metrics /> : null}
+        {tab === "refusals" ? <Refusals /> : null}
         {tab === "jobs" ? <Jobs /> : null}
       </div>
     </section>

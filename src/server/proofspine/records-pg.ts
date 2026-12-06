@@ -14,6 +14,7 @@ import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../cryp
 import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
 import type { ReleaseGateEvaluation, EvaluationOrigin, ExportReceipt } from "./records.js";
+import { severityForGateReasons, validateRefusalInput } from "../domain/refused-actions.js";
 
 export interface PgPersistDeps {
   /** WP2: release signer (signs the evaluation/receipt envelopes) — the key service in production, never a file keystore. */
@@ -56,6 +57,43 @@ export async function persistEvaluationPg(
     "INSERT INTO gate_evaluations (id, matter_id, action_id, phase, origin, decision, envelope_json, envelope_hash, evaluated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
     [payload.evaluationId, payload.matterId, payload.actionId, payload.phase, payload.origin, payload.decision, JSON.stringify(envelope), hash, payload.evaluatedAt],
   );
+  if (payload.decision === "DENY") {
+    // RFC-080: the Postgres mirror of the refusal write in records.ts — a
+    // persisted gate denial is written to the cross-cutting Refused Action
+    // Record in the same transaction; a failed write aborts the evaluation
+    // write with it. (Raw client SQL here: this module does not use the
+    // Store abstraction, but the record is validated by the same pure
+    // validator the Store path uses.)
+    const matterRow = await client.query<{ tenant_id: string | null }>("SELECT tenant_id FROM matters WHERE id = $1", [payload.matterId]);
+    const refusal = validateRefusalInput({
+      tenantId: matterRow.rows[0]?.tenant_id ?? "default",
+      matterId: payload.matterId,
+      actorRef: payload.requestIdentity.userId,
+      actorClass: payload.origin === "api" || payload.origin === "admin" ? "human" : "system",
+      attemptedAction: `release of action ${payload.actionId} at the ${payload.phase} phase`,
+      refusingPolicy: `release gate policy ${payload.policyRef.policyId} v${payload.policyRef.version}`,
+      reasons: payload.reasons.length > 0 ? payload.reasons : ["GATE_DENIED"],
+      severity: severityForGateReasons(payload.reasons),
+      sourceRef: payload.evaluationId,
+      occurredAt: payload.evaluatedAt,
+    });
+    await client.query(
+      "INSERT INTO refused_action_records (id, tenant_id, matter_id, actor_ref, actor_class, attempted_action, refusing_policy, reasons, severity, source_ref, occurred_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+      [
+        newId("refusal"),
+        refusal.tenantId,
+        refusal.matterId,
+        refusal.actorRef,
+        refusal.actorClass,
+        refusal.attemptedAction,
+        refusal.refusingPolicy,
+        JSON.stringify(refusal.reasons),
+        refusal.severity,
+        refusal.sourceRef,
+        refusal.occurredAt,
+      ],
+    );
+  }
   await appendEventPg(client, deps.eventKeys, {
     scope: `matter:${payload.matterId}`,
     type: "gate.evaluated",

@@ -10,6 +10,7 @@ import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../cryp
 import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
 import type { Recipient } from "../domain/actions.js";
+import { recordRefusal, severityForGateReasons } from "../domain/refused-actions.js";
 
 export type EvaluationOrigin = "api" | "admin" | "scheduled-job" | "dispatcher";
 
@@ -137,6 +138,26 @@ export async function persistEvaluationAsync(
     hash,
     payload.evaluatedAt,
   );
+  if (payload.decision === "DENY") {
+    // RFC-080: a persisted gate denial is a refusal, and is written to the
+    // cross-cutting Refused Action Record in the same transaction. If the
+    // refusal record cannot be written this evaluation write aborts with
+    // it — the denial stands (nothing proceeds on a DENY), never
+    // unrecorded.
+    const matterRow = await db.get<{ tenant_id: string | null }>("SELECT tenant_id FROM matters WHERE id = ?", payload.matterId);
+    await recordRefusal(db, {
+      tenantId: matterRow?.tenant_id ?? "default",
+      matterId: payload.matterId,
+      actorRef: payload.requestIdentity.userId,
+      actorClass: payload.origin === "api" || payload.origin === "admin" ? "human" : "system",
+      attemptedAction: `release of action ${payload.actionId} at the ${payload.phase} phase`,
+      refusingPolicy: `release gate policy ${payload.policyRef.policyId} v${payload.policyRef.version}`,
+      reasons: payload.reasons.length > 0 ? payload.reasons : ["GATE_DENIED"],
+      severity: severityForGateReasons(payload.reasons),
+      sourceRef: payload.evaluationId,
+      occurredAt: payload.evaluatedAt,
+    });
+  }
   await appendEventAsync(db, {
     scope: matterScope(payload.matterId),
     type: "gate.evaluated",

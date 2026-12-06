@@ -38,6 +38,14 @@ import {
   PROPOSAL_DECISIONS,
   type ProposalDecisionKind,
 } from "./domain/action-proposals.js";
+import {
+  listRefusals,
+  listRefusalsForMatter,
+  REFUSAL_ACTOR_CLASSES,
+  REFUSAL_SEVERITIES,
+  type RefusalActorClass,
+  type RefusalSeverity,
+} from "./domain/refused-actions.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -1403,6 +1411,49 @@ export function buildRouter(): Router {
       } catch (error) {
         return proposalError(error);
       }
+    },
+  });
+
+  // ------------------------------------------- refused action records (RFC-080)
+  // One append-only record of every denied consequential action, written
+  // by the refusing subsystem at the point of refusal (gate DENY, refused
+  // grant exercise, dispatch replay refusal). Read-only here: there is no
+  // create/edit/delete route — records are written by the subsystems that
+  // refuse, and the table itself refuses UPDATE/DELETE. Reads are held to
+  // refusals.read (admin, auditor): a matter's refusal history is audit
+  // material, not casework material, so it is deliberately NOT embedded in
+  // the matter-detail payload every matter reader receives.
+  r.add({
+    method: "GET",
+    path: "/api/refusals",
+    access: "refusals.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await grantsTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const severityParam = ctx.url.searchParams.get("severity");
+      const actorClassParam = ctx.url.searchParams.get("actorClass");
+      if (severityParam !== null && !(REFUSAL_SEVERITIES as readonly string[]).includes(severityParam)) {
+        throw badRequest("REFUSAL_SEVERITY_INVALID", `severity must be one of: ${REFUSAL_SEVERITIES.join(", ")}.`);
+      }
+      if (actorClassParam !== null && !(REFUSAL_ACTOR_CLASSES as readonly string[]).includes(actorClassParam)) {
+        throw badRequest("REFUSAL_ACTOR_CLASS_INVALID", `actorClass must be one of: ${REFUSAL_ACTOR_CLASSES.join(", ")}.`);
+      }
+      const refusals = await listRefusals(ctx.app.store, tenantId, {
+        severity: (severityParam as RefusalSeverity | null) ?? undefined,
+        actorClass: (actorClassParam as RefusalActorClass | null) ?? undefined,
+        matterId: ctx.url.searchParams.get("matterId") ?? undefined,
+      });
+      return { body: { refusals } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/refusals",
+    access: "refusals.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const tenantId = await matterTenant(ctx, matterId);
+      return { body: { refusals: await listRefusalsForMatter(ctx.app.store, tenantId, matterId) } };
     },
   });
 

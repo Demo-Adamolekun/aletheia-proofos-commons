@@ -130,6 +130,8 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | PUT | `/api/matters/:matterId/analysis` | `matters.update` |
 | GET | `/api/matters/:matterId/analysis/check` | `matters.read` |
 | POST | `/api/matters/:matterId/analysis/elements/:elementId/adopt` | `actions.approve` |
+| GET | `/api/refusals` | `refusals.read` — the tenant's refused action records (RFC-080), newest first; optional `severity`, `actorClass`, `matterId` filters (`{refusals}`) |
+| GET | `/api/matters/:matterId/refusals` | `refusals.read` — one matter's refused action records (`{refusals}`) |
 | POST | `/api/matters/:matterId/proposals` | `proposals.create` |
 | GET | `/api/matters/:matterId/proposals` | `proposals.read` |
 | GET | `/api/proposals/:proposalId` | `proposals.read` |
