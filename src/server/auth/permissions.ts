@@ -40,6 +40,10 @@ export type Permission =
   | "keys.manage"
   | "admin.execute";
 
+// grants.read is held by every role: the Reviewer Access Grants page is
+// read-only visibility into who holds access, and the console's feature
+// parity rule requires every feature be openable by the demo roles.
+// grants.manage (issue / revoke) stays admin-only.
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
   admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "grants.read", "grants.manage", "refusals.read", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute", "proposals.read", "proposals.create", "proposals.decide"],
   caseworker: [
@@ -56,6 +60,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "consents.revoke",
     "contradictions.raise",
     "evidence.read",
+    "grants.read",
     "jobs.schedule",
   ],
   reviewer: [
@@ -70,6 +75,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "consents.revoke",
     "evidence.read",
     "evidence.export",
+    "grants.read",
     "replay.run",
     "matters.finalize",
     "jobs.schedule",
