@@ -236,7 +236,7 @@ export const DESIGN_LINEAGE: DesignLineage = {
       "familyLinkNotes": "Family 1 (debates clause changes); Family 3 (a debate trace is exactly the kind of reasoning chain the packet design encapsulates); Family 5 (the source's HigherOrderWitnessRequest is an escalation the risk-mode RFC also recognises).",
       "disclosure": "RFC-012 first published November 29, 2026 (round 2). Status: named family only — no filing.",
       "status": "in-build",
-      "statusNote": "RFC-073 Typed Advisory Roles (specification PRs #19–#21) adopts RFC-012's record as its output form; RFC-068 (PRs #29–#30) carries SmallestLawfulTest into advisory output; RFC-064 (PRs #11–#12) carries the deliberation trace."
+      "statusNote": "RFC-073 Typed Advisory Roles (specification PRs #19–#21) adopts RFC-012's record as its output form; RFC-068 (PRs #29–#30) carries SmallestLawfulTest into advisory output; RFC-064 (PRs #11–#12) carries the deliberation trace. The family's rule-book line is running: RFC-062's registry is baseline, and RFC-028's amendment lifecycle is wired into the server (persistence, routes, and the console's Constitution page), so ratified amendments — and RFC-062's citations of them — resolve against live records."
     },
     {
       "id": "family-3",
@@ -1013,8 +1013,9 @@ export const DESIGN_LINEAGE: DesignLineage = {
         "RFC-062"
       ],
       "mentions": 40,
-      "status": "design-only",
-      "vehicle": "Package 5 item 3.12 (with RFC-012) — lower priority: the rule-book changes rarely.",
+      "status": "baseline",
+      "evidence": "src/server/domain/constitution.ts; src/server/domain/constitution-store.ts; migrations/027_constitution_lifecycle.sql; migrations/pg/033_constitution_lifecycle.sql — the amendment lifecycle runs in the server: persisted proposals, immutable versions and ratification events, worked through the console's Constitution page; a proposal is inert until a different authorised human ratifies it.",
+      "vehicle": "Built: the domain ledger (src/server/domain/constitution.ts) is wired into the server — persistence (migrations 027 / pg 033), routes, and the console's Constitution page. Recorded rollout steps remain: Proof Pack export of entry chains, offline-verifier replay, and a trial-period mechanism.",
       "families": [
         {
           "family": "family-2",
