@@ -47,12 +47,15 @@
 // Scope of this build (honest subset): the lifecycle transitions and
 // record invariants are enforced here as a pure domain ledger with
 // hash-sealed records, following the versioned-record conventions of
-// domain/policies.ts and domain/approvals.ts. Persistence in the
-// PostgreSQL store, HTTP routes, Proof Pack export (RFC-010), and
-// offline-verifier replay of entry chains are NOT part of this module;
-// they remain as RFC-028 rollout steps. Nothing here authorises any
-// product action: this lifecycle sequences and records amendment of the
-// rule-book itself, and ratification remains a human act.
+// domain/policies.ts and domain/approvals.ts. Persistence in the store
+// and the HTTP routes live in domain/constitution-store.ts (migration
+// 027 / pg 033), which hydrates this ledger from sealed rows and appends
+// each transition's delta; snapshotState()/fromState() below are the
+// seam between the two. Proof Pack export (RFC-010) and offline-verifier
+// replay of entry chains are NOT built; they remain RFC-028 rollout
+// steps. Nothing here authorises any product action: this lifecycle
+// sequences and records amendment of the rule-book itself, and
+// ratification remains a human act.
 
 import { recordHash, sealRecord } from "../crypto/hash.js";
 import { AppError, badRequest, conflict, newId } from "../util.js";
@@ -232,11 +235,50 @@ function checkRollbackConditionsEvaluable(conditions: RollbackCondition[]): void
   }
 }
 
+/** The ledger's full state, as plain records — the persistence seam used
+ * by domain/constitution-store.ts. Versions appear in their CURRENT state
+ * (a superseded or rolled-back version carries its effectiveTo / marker);
+ * the store layer is responsible for keeping the as-ratified form. */
+export interface ConstitutionLedgerState {
+  proposals: ConstitutionalPatchProposal[];
+  versions: ConstitutionVersion[];
+  ratifications: HumanRatificationEvent[];
+  sealedVersions: Record<string, { json: string; hash: string }>;
+}
+
 export class ConstitutionLedger {
   private proposals = new Map<string, ConstitutionalPatchProposal>();
   private versions: ConstitutionVersion[] = [];
   private ratifications: HumanRatificationEvent[] = [];
   private sealedVersions = new Map<string, { json: string; hash: string }>();
+
+  /** Deep-cloned snapshot of the whole ledger state (unfrozen copies). */
+  snapshotState(): ConstitutionLedgerState {
+    return {
+      proposals: [...this.proposals.values()].map((p) => clone(p)),
+      versions: this.versions.map((v) => clone(v)),
+      ratifications: this.ratifications.map((e) => clone(e)),
+      sealedVersions: Object.fromEntries([...this.sealedVersions.entries()].map(([k, v]) => [k, { ...v }])),
+    };
+  }
+
+  /** Rebuild a ledger from a snapshot produced by snapshotState(). */
+  static fromState(state: ConstitutionLedgerState): ConstitutionLedger {
+    const ledger = new ConstitutionLedger();
+    for (const p of state.proposals) ledger.proposals.set(p.id, clone(p));
+    ledger.versions = state.versions.map((v) => clone(v));
+    ledger.ratifications = state.ratifications.map((e) => clone(e));
+    ledger.sealedVersions = new Map(Object.entries(state.sealedVersions).map(([k, v]) => [k, { ...v }]));
+    return ledger;
+  }
+
+  /** All proposals for a tenant, newest first — the console's list view. */
+  listProposals(tenantId: string): ConstitutionalPatchProposal[] {
+    return [...this.proposals.values()]
+      .filter((p) => p.tenantId === tenantId)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id < b.id ? 1 : -1))
+      .map((p) => freeze(clone(p)));
+  }
 
   propose(input: ProposeInput, now: string): ConstitutionalPatchProposal {
     if (!input.proposedText.trim()) throw badRequest("PROPOSED_TEXT_REQUIRED", "A proposal must carry the proposed clause text.");
