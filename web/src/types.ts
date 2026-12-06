@@ -688,6 +688,14 @@ export interface ConstitutionHistoryResponse {
   effective: ConstitutionVersion | null;
 }
 
+export interface ConstitutionAmendmentResolution {
+  entryId: string;
+  clauseId: string;
+  version: number;
+  ratificationEventId: string;
+  proposalId: string;
+}
+
 export interface AccessReceiptResponse {
   receipt: AccessReceipt;
 }

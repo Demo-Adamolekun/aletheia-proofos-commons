@@ -218,7 +218,7 @@
     "constitution.rolledBack": "rolled back",
     "constitution.resolveButton": "Resolve amendment entry",
     "constitution.resolutionTitle": "Amendment entry (registry resolution)",
-    "constitution.ratifiedBy": "Ratified by",
+    "constitution.proposalId": "Proposal",
     "constitution.ratificationEvent": "Ratification event",
     "grants.loading": "Loading reviewer grants…",
     "grants.title": "Reviewer access grants",

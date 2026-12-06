@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_9907b937ee8203763b346c92fe53dcbe",
+  "manifestId": "srcmanifest_5dec2e9485c1c6326b18acecd1e97a73",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1795,7 +1795,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "a7a8386edf19ba233a08e57ae4b28c839af3fffe8cade7791318b7787782dae1"
+      "sha256": "9396389c368e2a3f61a1e68257205c69c00ec4db681cc190810d314d607472ea"
     },
     {
       "path": "web/src/main.tsx",
@@ -1823,7 +1823,7 @@
     },
     {
       "path": "web/src/pages/Constitution.tsx",
-      "sha256": "b467a75cb42fcc7fd0fe8370354dddeb2f1a70bc4eca0950dbc052947381ac66"
+      "sha256": "3177dd29cd6701b2def6cd8f0f35c33464b4c35515db9aea9895a450b453af5d"
     },
     {
       "path": "web/src/pages/Demo.tsx",
@@ -1887,7 +1887,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "b4f900118b413c39776007156250698ccd9c7291c5d0ece4cc4bc908d8b8474a"
+      "sha256": "1e0493ea9b3d9c6e3e04699a0e05ddc55489d52c456d60275ffde7947dcf2861"
     },
     {
       "path": "web/src/ui.tsx",
@@ -1899,7 +1899,7 @@
     }
   ],
   "fileCount": 466,
-  "manifestHash": "sha256:9907b937ee8203763b346c92fe53dcbedaf80f16d548dbd01d8eeb930472d46e",
-  "supersedesRef": "sha256:d382d321dfce0366038f7f607e5f07935e3180122bca37a7dea48ca4b0124485",
-  "createdAt": "2026-12-06T08:00:35.930Z"
+  "manifestHash": "sha256:5dec2e9485c1c6326b18acecd1e97a73bc6af097e3c24a7821c81cc2a8d8df8b",
+  "supersedesRef": "sha256:9907b937ee8203763b346c92fe53dcbedaf80f16d548dbd01d8eeb930472d46e",
+  "createdAt": "2026-12-06T08:22:44.113Z"
 }

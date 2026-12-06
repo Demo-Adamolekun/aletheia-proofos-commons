@@ -431,14 +431,14 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
               <>
                 <h3>{t("constitution.resolutionTitle")}</h3>
                 <dl>
-                  <dt>{t("constitution.proposedText")}</dt>
-                  <dd>{resolution.text}</dd>
-                  <dt>{t("constitution.ratifiedBy")}</dt>
-                  <dd>{resolution.amendment.ratifiedByUserId}</dd>
+                  <dt>{t("constitution.clauseId")}</dt>
+                  <dd>
+                    {resolution.clauseId} — v{resolution.version}
+                  </dd>
                   <dt>{t("constitution.ratificationEvent")}</dt>
-                  <dd>{resolution.amendment.ratificationEventId}</dd>
-                  <dt>{t("constitution.changeReason")}</dt>
-                  <dd>{resolution.amendment.changeReason}</dd>
+                  <dd>{resolution.ratificationEventId}</dd>
+                  <dt>{t("constitution.proposalId")}</dt>
+                  <dd>{resolution.proposalId}</dd>
                 </dl>
               </>
             ) : null}

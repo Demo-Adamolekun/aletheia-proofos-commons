@@ -218,7 +218,7 @@
     "constitution.rolledBack": "revertida",
     "constitution.resolveButton": "Resolver asiento de enmienda",
     "constitution.resolutionTitle": "Asiento de enmienda (resolución del registro)",
-    "constitution.ratifiedBy": "Ratificado por",
+    "constitution.proposalId": "Propuesta",
     "constitution.ratificationEvent": "Evento de ratificación",
     "grants.loading": "Cargando accesos de revisores…",
     "grants.title": "Accesos de revisores externos",
