@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_8a1d7e3ba754c400729efa4b04435adf",
+  "manifestId": "srcmanifest_2a2eb6628bf0f2464fec822303e52db7",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -555,7 +555,7 @@
     },
     {
       "path": "src/server/auth/permissions.ts",
-      "sha256": "842b1497b61c6b5b1d96c36268c5b145c9f1699fbfca85b334b1db9a5105ccd4"
+      "sha256": "79632290328ad115a934e73badfb41bc0f1757bc4c7876282bc363edd8766726"
     },
     {
       "path": "src/server/auth/security-log.ts",
@@ -1407,7 +1407,7 @@
     },
     {
       "path": "tests/integration/reviewer-grants-api.test.ts",
-      "sha256": "de13fd95bc05ba0125962f778ba24cc88f90155e53bef2e0ba23051a2ad60a96"
+      "sha256": "5c4269e7101c8fc6a288a322ee6c0b6d36ed2182636afc4eac3a2446436e4f9b"
     },
     {
       "path": "tests/integration/rfc-063-source-manifest.test.ts",
@@ -1875,7 +1875,7 @@
     }
   ],
   "fileCount": 460,
-  "manifestHash": "sha256:8a1d7e3ba754c400729efa4b04435adf01f464e47da8565dba786f4c58bc7282",
+  "manifestHash": "sha256:2a2eb6628bf0f2464fec822303e52db7b5448f5408c90f2850da5478cfcd337c",
   "supersedesRef": "sha256:37e695b84d3507b6f313c59e16ea4d2b377408ccd162a345a63ebc4b74b36a2a",
-  "createdAt": "2026-12-06T05:49:40.745Z"
+  "createdAt": "2026-12-06T05:49:41.582Z"
 }

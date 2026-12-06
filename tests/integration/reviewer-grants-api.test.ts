@@ -62,6 +62,18 @@ test("reviewer access grants: issuance, receipted access, recorded refusals, rev
     assert.equal(grant.artifactScope, "redacted_bundle");
     const grantId = grant.grantId as string;
 
+    // Read access (feature parity): every signed-in role may open the
+    // grants page — caseworker and reviewer read the list and the detail
+    // (grants.read), exactly as the auditor already could. Management
+    // stays admin-only: a caseworker revoking is still refused.
+    const cwList = await cw.get("/api/reviewer-grants");
+    assert.equal(cwList.status, 200, cwList.text);
+    assert.equal(cwList.body.grants.length, 1);
+    assert.equal((await r1.get("/api/reviewer-grants")).status, 200);
+    assert.equal((await cw.get(`/api/reviewer-grants/${grantId}`)).status, 200);
+    assert.equal((await r2.get(`/api/reviewer-grants/${grantId}`)).status, 200);
+    assert.equal((await cw.post(`/api/reviewer-grants/${grantId}/revoke`, {})).status, 403);
+
     // Allowed exercises are receipted (granted scope, and a narrower one).
     const a1 = await r1.post(`/api/reviewer-grants/${grantId}/access`, { matterId, artifactRef: "evidence-bundle", requestedScope: "redacted_bundle" });
     assert.equal(a1.status, 201, a1.text);
