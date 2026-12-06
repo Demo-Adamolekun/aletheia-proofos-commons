@@ -51,6 +51,19 @@ test("action proposals: creation, governed-action refusal, unsupported label, de
     assert.equal(unknownType.status, 400, unknownType.text);
     assert.equal(unknownType.body.error.code, "PROPOSAL_ACTION_TYPE_INVALID");
 
+    // The console proposal form's exact payload shapes: choosing a governed
+    // send in the form sends that actionType and is refused identically;
+    // choosing "preparatory step only" sends an explicit null and succeeds
+    // (on a second matter, so the lifecycle counts below are undisturbed).
+    const uiGoverned = await cw.post(`/api/matters/${matterId}/proposals`, { ...PROPOSAL, actionType: "release_records_to_third_party" });
+    assert.equal(uiGoverned.status, 400, uiGoverned.text);
+    assert.equal(uiGoverned.body.error.code, "PROPOSAL_NAMES_GOVERNED_ACTION");
+    const m2 = await cw.post("/api/matters", { ...MATTER, title: "SYNTHETIC proposal form matter" });
+    assert.equal(m2.status, 201, m2.text);
+    const uiPreparatory = await cw.post(`/api/matters/${m2.body.matter.id}/proposals`, { ...PROPOSAL, proposedAction: "Request the missing repair log from the landlord", actionType: null });
+    assert.equal(uiPreparatory.status, 201, uiPreparatory.text);
+    assert.equal(uiPreparatory.body.proposal.actionType, null);
+
     // Positive: a bounded, evidence-backed proposal is created and labelled supported.
     const created = await cw.post(`/api/matters/${matterId}/proposals`, PROPOSAL);
     assert.equal(created.status, 201, created.text);

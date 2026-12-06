@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_ff670b5a94ce73ddc02757c5f62280e4",
+  "manifestId": "srcmanifest_e6d626fd481064c686677e3e84e38fc3",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1231,7 +1231,7 @@
     },
     {
       "path": "tests/integration/action-proposals-api.test.ts",
-      "sha256": "8080aeee824807b6c91965e114b66857dd0a2500221fbd41dd9171e6d4b8ac2a"
+      "sha256": "ee58ca61b0bcc5eb811aa8d33d28b981264facf2bc8dee4fc609bbdf8393e68a"
     },
     {
       "path": "tests/integration/advisor-rate-limit.test.ts",
@@ -1799,7 +1799,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "d76704932f417731821f109884cb9244c3b3b0885ce820bd3acba00de51a131d"
+      "sha256": "5c69963926906297ddd5b960806824694c79dbdd713d0c78b97995439aa64a93"
     },
     {
       "path": "web/src/main.tsx",
@@ -1847,7 +1847,7 @@
     },
     {
       "path": "web/src/pages/Matter.tsx",
-      "sha256": "01dfb1a8b55642edc7821e7580bd90d51ecd124e9cb169c3093869f524ee2360"
+      "sha256": "af8498de192373311a41e1f22dadc2aa1b02958c13b52c1e5690567f8c99c527"
     },
     {
       "path": "web/src/pages/Matters.tsx",
@@ -1903,7 +1903,7 @@
     }
   ],
   "fileCount": 467,
-  "manifestHash": "sha256:ff670b5a94ce73ddc02757c5f62280e4bdb95a3b7ed812d72d21bae17aac8de7",
-  "supersedesRef": "sha256:672e87b7169c0508f2f0338360777c8b6b55a90f96e63f4ac6f7aa58144b93df",
-  "createdAt": "2026-12-06T11:09:22.760Z"
+  "manifestHash": "sha256:e6d626fd481064c686677e3e84e38fc3507bfd2bf400c3496d52a4fd837641ef",
+  "supersedesRef": "sha256:ff670b5a94ce73ddc02757c5f62280e4bdb95a3b7ed812d72d21bae17aac8de7",
+  "createdAt": "2026-12-06T12:04:26.971Z"
 }
