@@ -17,7 +17,7 @@ Open source under the [Mozilla Public License 2.0](LICENSE) (MPL-2.0) · **v22.0
 
 ## How this was built
 
-Aletheia ProofOS Commons is built by Santa Barbara Legal Clinic, under the direction of its founder, Ademola (Demo) Adamolekun. He set the specifications — the 67 design documents (the RFCs) and the acceptance tests that define what correct behaviour is — reviewed the work as it landed, and made the merge decisions. Much of the implementation code was written with AI coding assistance, working to those specifications and tests; where the code and the specifications disagreed, the specifications and tests governed. The public demo is the Clinic's own pilot instance — the Clinic is the first user of its own software — and the demo video shows the Clinic's AgentCounselor Console.
+Aletheia ProofOS Commons is built by Santa Barbara Legal Clinic, under the direction of its founder, Ademola (Demo) Adamolekun. He set the specifications — the design documents (the RFCs): 110 specifications in the full design, 67 of them published in this repository today — and the acceptance tests that define what correct behaviour is — reviewed the work as it landed, and made the merge decisions. Much of the implementation code was written with AI coding assistance, working to those specifications and tests; where the code and the specifications disagreed, the specifications and tests governed. The public demo is the Clinic's own pilot instance — the Clinic is the first user of its own software — and the demo video shows the Clinic's AgentCounselor Console.
 
 ## Try it in two minutes
 
@@ -88,6 +88,168 @@ In the public demo, a built-in template advisor plays the advisor's role, under 
 
 The diagram shows the implemented 11-state authorization state machine (`src/server/proofspine/authorization.ts`): the happy path runs draft → evidence_pending → evaluation_pending → authorized → executing → executed → released → verified, with denied, failed, revoked, and verified as terminal states and no edge from any unauthorized state to executing or beyond. The five signed Proof Spine records — **ReleaseGateEvaluation, ExportReceipt, ReplayVerification, MatterLedgerRecord, and VerificationManifest** — are described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); supporting records (approvals, consents, revocations, redaction reviews) are canonical JSON bound into the signed records by hash. The gate itself is specified in [`docs/AUTHORIZATION.md`](docs/AUTHORIZATION.md). The data model (41 tables, PostgreSQL 16 as the system of record) is in [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md).
 
+## The full design — everything Aletheia ProofOS is designed to do
+
+The feature showcase further down describes what runs today. This section presents the whole design that showcase is part of: **110 specifications** — Requests for Comments (RFCs) — that together describe a complete system for decisions an institution must later be able to prove: who decided, on what evidence, under which rules, and what the system refused along the way. The objective is the sentence at the top of this page, carried through the whole institution: every consequential decision can carry its own proof, checkable by anyone, offline, long after the fact, without trusting the system that made it.
+
+The specifications are organised in **five families**, mapped in Annex A, the Family/RFC Linkage Map ([`docs/design-lineage/`](docs/design-lineage/)), which the console's Design Lineage view serves as a living map. Around the families sit the evidence core — the release gate, the ledger, the evidence packages and the two verifiers — and the platform substrate: identity, tenancy, retention, and the machinery an institution runs on.
+
+**How to read the statuses.** Every specification below carries the status the code supports today, checked against the code itself:
+
+- **Running** — implemented and reachable in the running system: the console, a server route, the command line, or a verifier.
+- **Built — wiring in progress** — implemented and tested as a library; wiring it into the server and console is the remaining build step.
+- **In flight** — built in an open pull request, on its way to the main branch.
+- **Design specification** — a complete written specification; its build is on the programme and has not started.
+
+At this writing: **26 running, 2 built with wiring in progress, 11 in flight, 71 design specifications.** The build programme works through the rest in a published order — the merge queue and the specification series first, then the remaining batches — and a status moves only when the code does. The published specification texts are indexed on the [specifications page](https://demo-adamolekun.github.io/aletheia-proofos-commons/rfcs.html).
+
+### The five families
+
+| Family | What it is for | Where it stands |
+| --- | --- | --- |
+| Clause Integrity Graph | Every clause of the governing texts as a node in a graph, so a change to one clause shows everything it touches before anyone commits to it | In flight: the graph and its source anchors are built in an open pull request, with change-impact simulation behind it; contradiction records already run |
+| Constitutional Deliberation Engine | The institution's own rules change only by a governed lifecycle — proposal, review, human commitment with dissent recorded, verification, human ratification — never by a quiet edit, and never by software | Running in part: the rule template registry runs today; the amendment ledger's server wiring is in flight; the deliberation line is in the merge queue and the next batch |
+| Lineage Packets | Every decision sealed into a signed evidence package that carries its own proof, checkable offline by two independent verifiers | Running: the shipped baseline — ledger, gate, export, replay, transparency log, both verifiers; the packet as a single bound object is a design specification in the batch behind the merge queue |
+| Privacy-Preserving Learning Signals | An institution learns across its matters as aggregate patterns only — a minimum group size below which nothing is computed, no raw matter content, nothing that can single out a person | Running in its bounded form: learning signals run in the console today; three carrier specifications are design specifications in their bounded forms |
+| Matter Risk Mode Controller | A matter that is going wrong enters a recorded heightened-scrutiny state: advisory work held, entry and exit by named humans with reasons, the full history on the record | Running: the mode runs today; policy-driven entry and the mode's consultation by the gate are recorded completions in a later batch |
+
+### The complete specification inventory
+
+#### RFC-001–062 — the Annex A corpus
+
+| RFC | Design | Status |
+| --- | --- | --- |
+| RFC-001 | ResolutionPath Ledger | Running |
+| RFC-002 | Release Mint Guard — the fail-closed gate | Running |
+| RFC-003 | Dual-Verifier Divergence Gate | Design specification |
+| RFC-004 | Stage-Scoped Agents | Design specification |
+| RFC-005 | Forecast-vs-Realized Matrix | Design specification |
+| RFC-006 | Risk Flag Half-Life (lifecycle-states form) | Design specification |
+| RFC-007 | Contradiction Propagation — records and gate block | Running |
+| RFC-008 | Integrity Score Snapshot (score-free form) | Design specification |
+| RFC-009 | Pre-Analysis Plan Registry | Design specification |
+| RFC-010 | Proof Pack Export Profile | Running |
+| RFC-011 | Model & Prompt Provenance | Running |
+| RFC-012 | Advisory Council Protocol | Design specification |
+| RFC-013 | Counterfactual Replay | Running |
+| RFC-014 | Integrity Graph Schema | In flight |
+| RFC-015 | Determinism Boundary & Model/Tool Policy | Design specification |
+| RFC-016 | Pre-Execution Shadow Review | Running |
+| RFC-017 | Legal Draft Profile | Design specification |
+| RFC-018 | Replayable Read Models & Verify-Before-Dependence | Running |
+| RFC-019 | Pilot Deployment & Phase-Gate Protocol | Running |
+| RFC-020 | Telemetry Ingestion (ingestion only) | Design specification |
+| RFC-021 | Bounded Autonomy & Escalation Ladder | Design specification |
+| RFC-022 | Cross-Institution Federation (evidence moves, scores never) | Design specification |
+| RFC-023 | Kernel Loop State Machine & Event Contract | Design specification |
+| RFC-024 | Behavioral Health Profile: Safety Boundaries | Design specification |
+| RFC-025 | External Verification Interface (evidence-sharing form) | Design specification |
+| RFC-026 | Measurement Validity & Claims Register | Design specification |
+| RFC-027 | Canonical Event Unit Schema & Confidence Bands | Design specification |
+| RFC-028 | Constitution Amendment Lifecycle | In flight |
+| RFC-029 | Reference Scenarios & Conformance Walkthroughs | Design specification |
+| RFC-030 | Graph-Level Aggregation (under the learning-signals discipline) | Design specification |
+| RFC-031 | Abstraction Maturity Levels & Promotion Gates | Design specification |
+| RFC-032 | ProofOS Binder: Working Packet & Completeness State | Design specification |
+| RFC-033 | Consent Scope Records & Revocation | Running |
+| RFC-034 | Witness Attestations | In flight |
+| RFC-035 | Correction by Supersession | Built — wiring in progress |
+| RFC-036 | External Proof Availability & Revocation Listings | In flight |
+| RFC-037 | Regulatory Mapping & Citation Bundles | Design specification |
+| RFC-038 | Workflow Definitions & Compiled Requirement Binding | Design specification |
+| RFC-039 | Supervision Record | Design specification |
+| RFC-040 | Supervision Quality Verdict | Design specification |
+| RFC-041 | Proof Readiness — a checklist of states and counts | Running |
+| RFC-042 | Rubber-Stamp Risk Signals & Added Friction | Design specification |
+| RFC-043 | Reviewer Burden Control (process counts, never per-person) | Design specification |
+| RFC-044 | Release Quality Verdict & Quality Extension | Design specification |
+| RFC-045 | Supervision Quality Replay & Attestation | Design specification |
+| RFC-046 | Institutional Learning Signals & Aggregate Benchmarks | Running |
+| RFC-047 | Advisory Workspace Routing & Focus Snapshots | Design specification |
+| RFC-048 | Proof Formation Signals & Phase Derivation | Design specification |
+| RFC-049 | Workflow Pressure Field & Flow Checks (descriptive form) | Design specification |
+| RFC-050 | Advisory Simulation Quality Governance | Design specification |
+| RFC-051 | Advisory Synthesis Posture | Design specification |
+| RFC-052 | Source Lineage Anchors | In flight |
+| RFC-053 | Claim Burden of Support | Design specification |
+| RFC-054 | Release Capabilities: Single-Use Authority Credentials | Design specification |
+| RFC-055 | Clause Change Impact Simulation & Commit Gate | In flight |
+| RFC-056 | Matter Risk Mode | Running |
+| RFC-057 | Governed Institutional Memory Deltas | Built — wiring in progress |
+| RFC-058 | Manual Path & Degraded-Mode Operation | Running |
+| RFC-059 | Delivery, Custody & Dispute Records | Design specification |
+| RFC-060 | Retention, Legal Hold & Deletion Governance | Running |
+| RFC-061 | Advisory Memory Pages, Resolvers & Retrieval Snapshots | Design specification |
+| RFC-062 | Rule Template System | Running |
+
+#### RFC-063–075 — the second series
+
+| RFC | Design | Status |
+| --- | --- | --- |
+| RFC-063 | Source Manifest and Code-Bound Evidence | Running |
+| RFC-064 | Deliberation Trace | In flight |
+| RFC-065 | Operational Readiness Mirror | In flight |
+| RFC-066 | Correlation Identifiers Across the Custody Chain | In flight |
+| RFC-067 | Retrieval Snapshot: The Recorded Inputs of an Advisory Run | Running |
+| RFC-068 | Smallest Lawful Test: Candidate Paths in Advisory Output | In flight |
+| RFC-069 | Verifier Finding Lifecycle | Running |
+| RFC-070 | Redline Turn Objects | Design specification |
+| RFC-071 | Selective Disclosure for Evidence Packages | Running |
+| RFC-072 | Advisor Output Grounding Check | In flight |
+| RFC-073 | Typed Advisory Roles | Design specification |
+| RFC-074 | Lineage Packets as a Single Bound Object | Design specification |
+| RFC-075 | Legal Analysis Structure | Running |
+
+#### RFC-076–110 — the abstraction tranche
+
+These 35 specifications extend the corpus across the full life of a matter — evidence gaps, review bundles, workflow recipes, governance changes, proof obligations, control libraries, closure and delivery records. Their registration as specifications in this repository is in flight; five are already built and running (RFC-076, RFC-077, RFC-079, RFC-080, RFC-098).
+
+| RFC | Design | Status |
+| --- | --- | --- |
+| RFC-076 | External Reviewer Access Grants with Receipted Access | Running |
+| RFC-077 | Minimum Sufficient Action Proposals | Running |
+| RFC-078 | Contradiction Records: Lifecycle, Acceptance, and Release Blocking | Design specification |
+| RFC-079 | Release Preflight | Running |
+| RFC-080 | Refused Action Records | Running |
+| RFC-081 | Evidence Gap Records and Collection Actions | Design specification |
+| RFC-082 | Release Review Bundles as the Object of Human Approval | Design specification |
+| RFC-083 | Matter Workflow Recipes | Design specification |
+| RFC-084 | Recipient-Bound Release Profiles and Channels | Design specification |
+| RFC-085 | External Custody Bindings for Hash-Only Artifacts | Design specification |
+| RFC-086 | Source-Tethered Draft Spans | Design specification |
+| RFC-087 | Claim Strength Calibration Checks | Design specification |
+| RFC-088 | Snapshot Staleness Assessment and Materiality Classes | Design specification |
+| RFC-089 | Governance Change Records with Human Ratification | Design specification |
+| RFC-090 | Advisory Run Provenance, Context Assembly, and Input Screening | Design specification |
+| RFC-091 | Governed Release Overrides with Non-Overridable Checks | Design specification |
+| RFC-092 | Policy Evaluation Records as Uniform Decision Explanations | Design specification |
+| RFC-093 | Approval Quorums and Sequenced Approval Workflows | Design specification |
+| RFC-094 | Snapshot Change Assessments in States and Counts | Design specification |
+| RFC-095 | Recommended Next Proof Actions with Stated Rationale | Design specification |
+| RFC-096 | Outstanding Proof Obligations Register | Design specification |
+| RFC-097 | Advisory Model Substitution Comparisons | Design specification |
+| RFC-098 | Control Libraries and Evidence Coverage Mapping | Running |
+| RFC-099 | Schema Migration Receipts and Replay Compatibility Classes | Design specification |
+| RFC-100 | Proof Degradation Signals and Maintenance Tasks | Design specification |
+| RFC-101 | Disclosure Scope Receipts for External Sharing | Design specification |
+| RFC-102 | Matter Closure Records | Design specification |
+| RFC-103 | Delivery Confirmation Records | Design specification |
+| RFC-104 | Procedural Routes and Deadline Risk Records | Design specification |
+| RFC-105 | Counterparty Response and Governed Non-Response Records | Design specification |
+| RFC-106 | Proof Chain Explorer | Design specification |
+| RFC-107 | Processing Pass Records as Explanation Projections | Design specification |
+| RFC-108 | Audience Profiles and Disclosure Review Signals | Design specification |
+| RFC-109 | Emergency Release Protocols (disabled by default; Enterprise configuration only) | Design specification |
+| RFC-110 | Review Sufficiency Attestations | Design specification |
+
+### Annexes, and the boundaries the design draws for itself
+
+**Annex A** (the linkage map above) records which specifications carry each family, the hub designs the rest of the series leans on — the claims register (RFC-026), the gate (RFC-002), the determinism boundary (RFC-015), the graph schema (RFC-014), provenance (RFC-011), stage-scoped agents (RFC-004), the pre-analysis plan registry (RFC-009), the forecast matrix (RFC-005), learning signals (RFC-046) and the read models (RFC-018) — and the full cross-reference table between specifications. **Appendix C** holds the adversarial acceptance tests the mechanisms are held to; they run in the automated pipeline.
+
+Two platform capabilities sit outside the specification series: the AgentCounselor mobile app — built in this repository with on-device verification; there is no installable build or store release yet — and guided console tours, a design specification. Four further capabilities are recorded build items, named here so their status is plain: multi-factor authentication as a check inside the gate itself, transparency-log consistency proofs carried inside exported packages, approvals bound to WebAuthn assertions, and RFC 4998 evidence-record renewal.
+
+The design also states what it will not do, and the code holds those lines today: no computed scores of people or of matters — readiness, burden and risk are recorded as states, counts and named human judgements; no token, mint or exchange mechanics; no typing or diagnosis of persons; learning only as aggregate patterns under a minimum cohort; and emergency release protocols that exist in the design disabled by default, for provisioned Enterprise deployments only, and never in the public demo.
+
 ## What's open, what's not
 
 The name **AgentCounselor** is used for two related things, and the Clinic's commercial edition stands alongside them:
@@ -132,7 +294,7 @@ Aletheia ProofOS Commons separates the decision from the proof of the decision:
 
 ## Feature showcase — what is running today
 
-Everything in this section runs in the software on the main branch today; none of it is a roadmap item or a design document. The last entry is the exception: it describes how the pilot program measures results. Each entry says what the feature does and why it matters. New features are added here, in this format, as they are merged.
+Everything in this section runs in the software on the main branch today; none of it is a roadmap item or a design document. The last entry is the exception: it describes how the pilot program measures results. Each entry says what the feature does and why it matters. New features are added here, in this format, as they are merged. In the full design inventory above, everything in this section carries the status Running.
 
 ### Proof and verification
 

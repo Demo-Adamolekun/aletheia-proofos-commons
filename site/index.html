@@ -53,6 +53,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="partners.html#brightfield">Brightfield</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/PUBLIC_BENEFIT_REPORT_2026.md">Public Benefit Report</a>
       <a href="#what-it-is">What it is</a>
+      <a href="#full-design">Full design</a>
       <a href="#features">Features</a>
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
@@ -131,6 +132,170 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     </ul>
     <p>It is built for regulated institutions of every kind that need to show their work &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, nonprofits, and other institutions whose decisions other people must be able to trust and re-check.</p>
     <p class="fineprint">What it is not: a certified system, a production hosted service (the public console is a development demo on Replit, with synthetic data only) or a substitute for legal advice. A verifier can show that recorded statements are internally consistent and properly signed. It cannot show that they are true, or that every consequential event was recorded.</p>
+  </section>
+
+  <section id="full-design">
+    <h2>The full design &mdash; everything Aletheia ProofOS is designed to do</h2>
+    <p>The sections above and below describe what runs today. This section presents the whole design they are part of: <strong>110 specifications</strong> &mdash; Requests for Comments (RFCs) &mdash; that together describe a complete system for decisions an institution must later be able to prove: who decided, on what evidence, under which rules, and what the system refused along the way. The objective is the sentence at the top of this page, carried through the whole institution: every consequential decision can carry its own proof, checkable by anyone, offline, long after the fact, without trusting the system that made it.</p>
+    <p>The specifications are organised in <strong>five families</strong>, mapped in Annex A, the Family/RFC Linkage Map, which the console&rsquo;s Design Lineage view serves as a living map. Around the families sit the evidence core &mdash; the release gate, the ledger, the evidence packages and the two verifiers &mdash; and the platform substrate: identity, tenancy, retention, and the machinery an institution runs on.</p>
+    <p><strong>How to read the statuses.</strong> Every specification below carries the status the code supports today, checked against the code itself:</p>
+    <ul>
+      <li><strong>Running</strong> &mdash; implemented and reachable in the running system: the console, a server route, the command line, or a verifier.</li>
+      <li><strong>Built &mdash; wiring in progress</strong> &mdash; implemented and tested as a library; wiring it into the server and console is the remaining build step.</li>
+      <li><strong>In flight</strong> &mdash; built in an open pull request, on its way to the main branch.</li>
+      <li><strong>Design specification</strong> &mdash; a complete written specification; its build is on the programme and has not started.</li>
+    </ul>
+    <p>At this writing: <strong>26 running, 2 built with wiring in progress, 11 in flight, 71 design specifications.</strong> The build programme works through the rest in a published order &mdash; the merge queue and the specification series first, then the remaining batches &mdash; and a status moves only when the code does. The published specification texts are indexed on the <a href="rfcs.html">specifications page</a>.</p>
+
+    <h3>The five families</h3>
+    <table>
+      <thead><tr><th>Family</th><th>What it is for</th><th>Where it stands</th></tr></thead>
+      <tbody>
+        <tr><td>Clause Integrity Graph</td><td>Every clause of the governing texts as a node in a graph, so a change to one clause shows everything it touches before anyone commits to it</td><td>In flight: the graph and its source anchors are built in an open pull request, with change-impact simulation behind it; contradiction records already run</td></tr>
+        <tr><td>Constitutional Deliberation Engine</td><td>The institution&rsquo;s own rules change only by a governed lifecycle &mdash; proposal, review, human commitment with dissent recorded, verification, human ratification &mdash; never by a quiet edit, and never by software</td><td>Running in part: the rule template registry runs today; the amendment ledger&rsquo;s server wiring is in flight; the deliberation line is in the merge queue and the next batch</td></tr>
+        <tr><td>Lineage Packets</td><td>Every decision sealed into a signed evidence package that carries its own proof, checkable offline by two independent verifiers</td><td>Running: the shipped baseline &mdash; ledger, gate, export, replay, transparency log, both verifiers; the packet as a single bound object is a design specification in the batch behind the merge queue</td></tr>
+        <tr><td>Privacy-Preserving Learning Signals</td><td>An institution learns across its matters as aggregate patterns only &mdash; a minimum group size below which nothing is computed, no raw matter content, nothing that can single out a person</td><td>Running in its bounded form: learning signals run in the console today; three carrier specifications are design specifications in their bounded forms</td></tr>
+        <tr><td>Matter Risk Mode Controller</td><td>A matter that is going wrong enters a recorded heightened-scrutiny state: advisory work held, entry and exit by named humans with reasons, the full history on the record</td><td>Running: the mode runs today; policy-driven entry and the mode&rsquo;s consultation by the gate are recorded completions in a later batch</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The complete specification inventory</h3>
+    <h4>RFC-001&ndash;062 &mdash; the Annex A corpus</h4>
+<table>
+<thead><tr><th>RFC</th><th>Design</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>RFC-001</td><td>ResolutionPath Ledger</td><td>Running</td></tr>
+<tr><td>RFC-002</td><td>Release Mint Guard — the fail-closed gate</td><td>Running</td></tr>
+<tr><td>RFC-003</td><td>Dual-Verifier Divergence Gate</td><td>Design specification</td></tr>
+<tr><td>RFC-004</td><td>Stage-Scoped Agents</td><td>Design specification</td></tr>
+<tr><td>RFC-005</td><td>Forecast-vs-Realized Matrix</td><td>Design specification</td></tr>
+<tr><td>RFC-006</td><td>Risk Flag Half-Life (lifecycle-states form)</td><td>Design specification</td></tr>
+<tr><td>RFC-007</td><td>Contradiction Propagation — records and gate block</td><td>Running</td></tr>
+<tr><td>RFC-008</td><td>Integrity Score Snapshot (score-free form)</td><td>Design specification</td></tr>
+<tr><td>RFC-009</td><td>Pre-Analysis Plan Registry</td><td>Design specification</td></tr>
+<tr><td>RFC-010</td><td>Proof Pack Export Profile</td><td>Running</td></tr>
+<tr><td>RFC-011</td><td>Model &amp; Prompt Provenance</td><td>Running</td></tr>
+<tr><td>RFC-012</td><td>Advisory Council Protocol</td><td>Design specification</td></tr>
+<tr><td>RFC-013</td><td>Counterfactual Replay</td><td>Running</td></tr>
+<tr><td>RFC-014</td><td>Integrity Graph Schema</td><td>In flight</td></tr>
+<tr><td>RFC-015</td><td>Determinism Boundary &amp; Model/Tool Policy</td><td>Design specification</td></tr>
+<tr><td>RFC-016</td><td>Pre-Execution Shadow Review</td><td>Running</td></tr>
+<tr><td>RFC-017</td><td>Legal Draft Profile</td><td>Design specification</td></tr>
+<tr><td>RFC-018</td><td>Replayable Read Models &amp; Verify-Before-Dependence</td><td>Running</td></tr>
+<tr><td>RFC-019</td><td>Pilot Deployment &amp; Phase-Gate Protocol</td><td>Running</td></tr>
+<tr><td>RFC-020</td><td>Telemetry Ingestion (ingestion only)</td><td>Design specification</td></tr>
+<tr><td>RFC-021</td><td>Bounded Autonomy &amp; Escalation Ladder</td><td>Design specification</td></tr>
+<tr><td>RFC-022</td><td>Cross-Institution Federation (evidence moves, scores never)</td><td>Design specification</td></tr>
+<tr><td>RFC-023</td><td>Kernel Loop State Machine &amp; Event Contract</td><td>Design specification</td></tr>
+<tr><td>RFC-024</td><td>Behavioral Health Profile: Safety Boundaries</td><td>Design specification</td></tr>
+<tr><td>RFC-025</td><td>External Verification Interface (evidence-sharing form)</td><td>Design specification</td></tr>
+<tr><td>RFC-026</td><td>Measurement Validity &amp; Claims Register</td><td>Design specification</td></tr>
+<tr><td>RFC-027</td><td>Canonical Event Unit Schema &amp; Confidence Bands</td><td>Design specification</td></tr>
+<tr><td>RFC-028</td><td>Constitution Amendment Lifecycle</td><td>In flight</td></tr>
+<tr><td>RFC-029</td><td>Reference Scenarios &amp; Conformance Walkthroughs</td><td>Design specification</td></tr>
+<tr><td>RFC-030</td><td>Graph-Level Aggregation (under the learning-signals discipline)</td><td>Design specification</td></tr>
+<tr><td>RFC-031</td><td>Abstraction Maturity Levels &amp; Promotion Gates</td><td>Design specification</td></tr>
+<tr><td>RFC-032</td><td>ProofOS Binder: Working Packet &amp; Completeness State</td><td>Design specification</td></tr>
+<tr><td>RFC-033</td><td>Consent Scope Records &amp; Revocation</td><td>Running</td></tr>
+<tr><td>RFC-034</td><td>Witness Attestations</td><td>In flight</td></tr>
+<tr><td>RFC-035</td><td>Correction by Supersession</td><td>Built — wiring in progress</td></tr>
+<tr><td>RFC-036</td><td>External Proof Availability &amp; Revocation Listings</td><td>In flight</td></tr>
+<tr><td>RFC-037</td><td>Regulatory Mapping &amp; Citation Bundles</td><td>Design specification</td></tr>
+<tr><td>RFC-038</td><td>Workflow Definitions &amp; Compiled Requirement Binding</td><td>Design specification</td></tr>
+<tr><td>RFC-039</td><td>Supervision Record</td><td>Design specification</td></tr>
+<tr><td>RFC-040</td><td>Supervision Quality Verdict</td><td>Design specification</td></tr>
+<tr><td>RFC-041</td><td>Proof Readiness — a checklist of states and counts</td><td>Running</td></tr>
+<tr><td>RFC-042</td><td>Rubber-Stamp Risk Signals &amp; Added Friction</td><td>Design specification</td></tr>
+<tr><td>RFC-043</td><td>Reviewer Burden Control (process counts, never per-person)</td><td>Design specification</td></tr>
+<tr><td>RFC-044</td><td>Release Quality Verdict &amp; Quality Extension</td><td>Design specification</td></tr>
+<tr><td>RFC-045</td><td>Supervision Quality Replay &amp; Attestation</td><td>Design specification</td></tr>
+<tr><td>RFC-046</td><td>Institutional Learning Signals &amp; Aggregate Benchmarks</td><td>Running</td></tr>
+<tr><td>RFC-047</td><td>Advisory Workspace Routing &amp; Focus Snapshots</td><td>Design specification</td></tr>
+<tr><td>RFC-048</td><td>Proof Formation Signals &amp; Phase Derivation</td><td>Design specification</td></tr>
+<tr><td>RFC-049</td><td>Workflow Pressure Field &amp; Flow Checks (descriptive form)</td><td>Design specification</td></tr>
+<tr><td>RFC-050</td><td>Advisory Simulation Quality Governance</td><td>Design specification</td></tr>
+<tr><td>RFC-051</td><td>Advisory Synthesis Posture</td><td>Design specification</td></tr>
+<tr><td>RFC-052</td><td>Source Lineage Anchors</td><td>In flight</td></tr>
+<tr><td>RFC-053</td><td>Claim Burden of Support</td><td>Design specification</td></tr>
+<tr><td>RFC-054</td><td>Release Capabilities: Single-Use Authority Credentials</td><td>Design specification</td></tr>
+<tr><td>RFC-055</td><td>Clause Change Impact Simulation &amp; Commit Gate</td><td>In flight</td></tr>
+<tr><td>RFC-056</td><td>Matter Risk Mode</td><td>Running</td></tr>
+<tr><td>RFC-057</td><td>Governed Institutional Memory Deltas</td><td>Built — wiring in progress</td></tr>
+<tr><td>RFC-058</td><td>Manual Path &amp; Degraded-Mode Operation</td><td>Running</td></tr>
+<tr><td>RFC-059</td><td>Delivery, Custody &amp; Dispute Records</td><td>Design specification</td></tr>
+<tr><td>RFC-060</td><td>Retention, Legal Hold &amp; Deletion Governance</td><td>Running</td></tr>
+<tr><td>RFC-061</td><td>Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots</td><td>Design specification</td></tr>
+<tr><td>RFC-062</td><td>Rule Template System</td><td>Running</td></tr>
+</tbody>
+</table>
+    <h4>RFC-063&ndash;075 &mdash; the second series</h4>
+
+<table>
+<thead><tr><th>RFC</th><th>Design</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>RFC-063</td><td>Source Manifest and Code-Bound Evidence</td><td>Running</td></tr>
+<tr><td>RFC-064</td><td>Deliberation Trace</td><td>In flight</td></tr>
+<tr><td>RFC-065</td><td>Operational Readiness Mirror</td><td>In flight</td></tr>
+<tr><td>RFC-066</td><td>Correlation Identifiers Across the Custody Chain</td><td>In flight</td></tr>
+<tr><td>RFC-067</td><td>Retrieval Snapshot: The Recorded Inputs of an Advisory Run</td><td>Running</td></tr>
+<tr><td>RFC-068</td><td>Smallest Lawful Test: Candidate Paths in Advisory Output</td><td>In flight</td></tr>
+<tr><td>RFC-069</td><td>Verifier Finding Lifecycle</td><td>Running</td></tr>
+<tr><td>RFC-070</td><td>Redline Turn Objects</td><td>Design specification</td></tr>
+<tr><td>RFC-071</td><td>Selective Disclosure for Evidence Packages</td><td>Running</td></tr>
+<tr><td>RFC-072</td><td>Advisor Output Grounding Check</td><td>In flight</td></tr>
+<tr><td>RFC-073</td><td>Typed Advisory Roles</td><td>Design specification</td></tr>
+<tr><td>RFC-074</td><td>Lineage Packets as a Single Bound Object</td><td>Design specification</td></tr>
+<tr><td>RFC-075</td><td>Legal Analysis Structure</td><td>Running</td></tr>
+</tbody>
+</table>
+    <h4>RFC-076&ndash;110 &mdash; the abstraction tranche</h4>
+    <p>These 35 specifications extend the corpus across the full life of a matter &mdash; evidence gaps, review bundles, workflow recipes, governance changes, proof obligations, control libraries, closure and delivery records. Their registration as specifications in the repository is in flight; five are already built and running (RFC-076, RFC-077, RFC-079, RFC-080, RFC-098).</p>
+
+<table>
+<thead><tr><th>RFC</th><th>Design</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>RFC-076</td><td>External Reviewer Access Grants with Receipted Access</td><td>Running</td></tr>
+<tr><td>RFC-077</td><td>Minimum Sufficient Action Proposals</td><td>Running</td></tr>
+<tr><td>RFC-078</td><td>Contradiction Records: Lifecycle, Acceptance, and Release Blocking</td><td>Design specification</td></tr>
+<tr><td>RFC-079</td><td>Release Preflight</td><td>Running</td></tr>
+<tr><td>RFC-080</td><td>Refused Action Records</td><td>Running</td></tr>
+<tr><td>RFC-081</td><td>Evidence Gap Records and Collection Actions</td><td>Design specification</td></tr>
+<tr><td>RFC-082</td><td>Release Review Bundles as the Object of Human Approval</td><td>Design specification</td></tr>
+<tr><td>RFC-083</td><td>Matter Workflow Recipes</td><td>Design specification</td></tr>
+<tr><td>RFC-084</td><td>Recipient-Bound Release Profiles and Channels</td><td>Design specification</td></tr>
+<tr><td>RFC-085</td><td>External Custody Bindings for Hash-Only Artifacts</td><td>Design specification</td></tr>
+<tr><td>RFC-086</td><td>Source-Tethered Draft Spans</td><td>Design specification</td></tr>
+<tr><td>RFC-087</td><td>Claim Strength Calibration Checks</td><td>Design specification</td></tr>
+<tr><td>RFC-088</td><td>Snapshot Staleness Assessment and Materiality Classes</td><td>Design specification</td></tr>
+<tr><td>RFC-089</td><td>Governance Change Records with Human Ratification</td><td>Design specification</td></tr>
+<tr><td>RFC-090</td><td>Advisory Run Provenance, Context Assembly, and Input Screening</td><td>Design specification</td></tr>
+<tr><td>RFC-091</td><td>Governed Release Overrides with Non-Overridable Checks</td><td>Design specification</td></tr>
+<tr><td>RFC-092</td><td>Policy Evaluation Records as Uniform Decision Explanations</td><td>Design specification</td></tr>
+<tr><td>RFC-093</td><td>Approval Quorums and Sequenced Approval Workflows</td><td>Design specification</td></tr>
+<tr><td>RFC-094</td><td>Snapshot Change Assessments in States and Counts</td><td>Design specification</td></tr>
+<tr><td>RFC-095</td><td>Recommended Next Proof Actions with Stated Rationale</td><td>Design specification</td></tr>
+<tr><td>RFC-096</td><td>Outstanding Proof Obligations Register</td><td>Design specification</td></tr>
+<tr><td>RFC-097</td><td>Advisory Model Substitution Comparisons</td><td>Design specification</td></tr>
+<tr><td>RFC-098</td><td>Control Libraries and Evidence Coverage Mapping</td><td>Running</td></tr>
+<tr><td>RFC-099</td><td>Schema Migration Receipts and Replay Compatibility Classes</td><td>Design specification</td></tr>
+<tr><td>RFC-100</td><td>Proof Degradation Signals and Maintenance Tasks</td><td>Design specification</td></tr>
+<tr><td>RFC-101</td><td>Disclosure Scope Receipts for External Sharing</td><td>Design specification</td></tr>
+<tr><td>RFC-102</td><td>Matter Closure Records</td><td>Design specification</td></tr>
+<tr><td>RFC-103</td><td>Delivery Confirmation Records</td><td>Design specification</td></tr>
+<tr><td>RFC-104</td><td>Procedural Routes and Deadline Risk Records</td><td>Design specification</td></tr>
+<tr><td>RFC-105</td><td>Counterparty Response and Governed Non-Response Records</td><td>Design specification</td></tr>
+<tr><td>RFC-106</td><td>Proof Chain Explorer</td><td>Design specification</td></tr>
+<tr><td>RFC-107</td><td>Processing Pass Records as Explanation Projections</td><td>Design specification</td></tr>
+<tr><td>RFC-108</td><td>Audience Profiles and Disclosure Review Signals</td><td>Design specification</td></tr>
+<tr><td>RFC-109</td><td>Emergency Release Protocols (disabled by default; Enterprise configuration only)</td><td>Design specification</td></tr>
+<tr><td>RFC-110</td><td>Review Sufficiency Attestations</td><td>Design specification</td></tr>
+</tbody>
+</table>
+
+    <h3>Annexes, and the boundaries the design draws for itself</h3>
+    <p><strong>Annex A</strong> (the linkage map above) records which specifications carry each family, the hub designs the rest of the series leans on &mdash; the claims register (RFC-026), the gate (RFC-002), the determinism boundary (RFC-015), the graph schema (RFC-014), provenance (RFC-011), stage-scoped agents (RFC-004), the pre-analysis plan registry (RFC-009), the forecast matrix (RFC-005), learning signals (RFC-046) and the read models (RFC-018) &mdash; and the full cross-reference table between specifications. <strong>Appendix C</strong> holds the adversarial acceptance tests the mechanisms are held to; they run in the automated pipeline.</p>
+    <p>Two platform capabilities sit outside the specification series: the AgentCounselor mobile app &mdash; built in the repository with on-device verification; there is no installable build or store release yet &mdash; and guided console tours, a design specification. Four further capabilities are recorded build items, named here so their status is plain: multi-factor authentication as a check inside the gate itself, transparency-log consistency proofs carried inside exported packages, approvals bound to WebAuthn assertions, and RFC 4998 evidence-record renewal.</p>
+    <p>The design also states what it will not do, and the code holds those lines today: no computed scores of people or of matters &mdash; readiness, burden and risk are recorded as states, counts and named human judgements; no token, mint or exchange mechanics; no typing or diagnosis of persons; learning only as aggregate patterns under a minimum cohort; and emergency release protocols that exist in the design disabled by default, for provisioned Enterprise deployments only, and never in the public demo.</p>
   </section>
 
   <section id="features">
