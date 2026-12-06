@@ -140,7 +140,7 @@ const FAMILIES = [
     annexCoreObjects: ["LocalPrivateLoop", "PublicPatternField", "MeaningGradient", "ShadowFlagPattern", "GlitchCrossReference", "IgnitionBloom", "ConstitutionalPatchBroadcast", "PatternWeightUpdate", "PrivacyPreservingLearningSignal", "SectorResolutionMap", "AnomalyCommonalityCheck", "WisdomFieldQuery"],
     purpose: "Allow legal workflow loops to learn from aggregated patterns without exposing private client text, privileged material, or matter-specific facts — \"share meaning gradients, not raw privileged text.\"",
     primaryRfc: null,
-    primaryNote: "None — rejected as a mechanism in round 11, and the rejection is recorded: the proposed registry contained no measurable mechanism (no definition of a \"meaning gradient\" or a \"field\" that could be computed, tested, or replayed). The family's legitimate need is carried in bounded, measurable form by the RFCs listed as carriers.",
+    primaryNote: "None — the family's original mechanism (a collective-cognition field) was rejected in round 11, and that rejection stands for the field mechanism: the proposed registry contained no measurable mechanism (no definition of a \"meaning gradient\" or a \"field\" that could be computed, tested, or replayed). The family's legitimate need is carried in bounded, measurable form by the RFCs listed as carriers — and on 2026-12-03 the owner directed that bounded form built (BUILD EVERYTHING), reversing the family's rejected status; RFC-046 shipped as the Learning Signals build (PR #66).",
     supporting: [],
     carriedBy: [
       { rfc: "RFC-046", reason: "Institutional Learning Signals & Aggregate Benchmarks — learning across matters in aggregate, minimum-cohort, non-attributed form: the measurable residue of this family." },
@@ -151,9 +151,9 @@ const FAMILIES = [
     notCarried: ["PublicPatternField, MeaningGradient, WisdomFieldQuery, IgnitionBloom — names without definitions."],
     familyLinks: ["family-2", "family-5"],
     familyLinkNotes: "Family 2 (ConstitutionalPatchBroadcast presupposes the planner's constitution lifecycle, RFC-028); Family 5 (AnomalyCommonalityCheck is a cross-matter signal of the kind RFC-046 governs).",
-    disclosure: "The partial carriers were published November 29, 2026 (rounds 1, 6, 9). The family name itself appears only in the source material and in Annex A. Status: named family only — no filing; mechanism rejected on the record.",
-    status: "rejected",
-    statusNote: "Rejected as a mechanism in round 11 (Annex A §4): no measurable mechanism was ever defined. Recorded here, not built. Its legitimate need is carried by RFC-046/030/022/006 in bounded form.",
+    disclosure: "The partial carriers were published November 29, 2026 (rounds 1, 6, 9). The family name itself appears only in the source material and in Annex A. Status: named family only — no filing. The wisdom-field mechanism remains excluded on the record (see the exclusion record); the bounded learning-signals mechanism is built.",
+    status: "console",
+    statusNote: "Built in its bounded form under the owner's BUILD EVERYTHING direction of 2026-12-03: RFC-046's aggregate learning signals run in the console's Learning view today — minimum-cohort suppression, no raw matter content, no per-person anything (PR #66). The wisdom-field mechanism itself (PublicPatternField, MeaningGradient, WisdomFieldQuery, IgnitionBloom) remains excluded: no measurable mechanism was ever defined for it — see the exclusion record.",
   },
   {
     id: "family-5",
@@ -179,13 +179,19 @@ const FAMILIES = [
     familyLinks: ["family-1", "family-2"],
     familyLinkNotes: "Family 1 (contradiction surges originate on the clause graph); Family 2 (HigherOrderWitnessRequest escalates into the chambers).",
     disclosure: "RFC-056 first published November 29, 2026 (round 11). Status: named family only — no filing.",
-    status: "design-only",
-    statusNote: "RFC-056 is specified in full and sequenced as Package 5 item 3.4; no build PR exists yet. An adviser may recommend entry; only policy and an authorised human record it.",
+    status: "console",
+    statusNote: "RFC-056 is built and runs in the console today (PR #166): matter risk mode is a signed, matter-level heightened-scrutiny state, entered on recorded triggers, exited only by human-judged stabilisation. An adviser may recommend entry; only policy and an authorised human record it.",
   },
 ];
 
 // ---------------------------------------------------------------------------
-// Recorded content: per-RFC implementation status (verified 2026-12-02).
+// Recorded content: per-RFC implementation status (verified 2026-12-02;
+// corrected 2026-12-05 for the builds merged since — PRs #66, #157,
+// #163, #166 — and for the owner's BUILD EVERYTHING direction of
+// 2026-12-03, under which no family or RFC remains recorded as
+// rejected: the mechanisms that stay excluded (the wisdom-field
+// mechanism, the computed scores) are carried in the exclusion record
+// below, not as a rejected status on a family or an RFC).
 // Default is "design-only". `vehicle` names the build-programme vehicle or
 // records the gap. Baseline entries cite the code that runs today.
 // ---------------------------------------------------------------------------
@@ -193,12 +199,16 @@ const FAMILIES = [
 const STATUS = {
   "RFC-001": { status: "baseline", evidence: "src/server/proofspine/ledger.ts; src/server/proofspine/records.ts — the signed ledger chain every matter writes is the ResolutionPath ledger in running form." },
   "RFC-002": { status: "baseline", evidence: "core/gate-decision.js; src/server/proofspine/evaluate.ts — the deterministic release gate decides every release on main today." },
-  "RFC-008": { status: "rejected", reason: "The computed integrity score is M0-quarantined: never computed, shown, or exported, including under a new name. Only score-free snapshots of record state may ever be built, and only under a separate recorded decision." },
+  "RFC-008": { status: "design-only", vehicle: "Build programme batch 10 — score-free snapshots of record state, under the owner's recorded decision of 2026-12-03 (BUILD EVERYTHING: RFC-008 enters the programme in score-free form). The computed integrity score itself remains M0-quarantined — never computed, shown, or exported, including under a new name (see the exclusion record)." },
   "RFC-010": { status: "baseline", evidence: "src/server/proofspine/export.ts; src/server/proofspine/export-v2.ts — proof-pack export (v1 and v2 packages) ships and is verified offline." },
   "RFC-013": { status: "baseline", evidence: "src/server/proofspine/replay.ts; POST /api/evaluations/:evaluationId/replay — event-chain replay runs in the console today." },
   "RFC-018": { status: "baseline", evidence: "src/server/proofspine/replay.ts; core/verify-core.js; verifier/python/aletheia_verify.py — replayable read models and verify-before-dependence are the shipped verification flow." },
   "RFC-033": { status: "baseline", evidence: "Consent records are read by the deterministic gate on main: a release with valid approval but invalid or revoked consent fails (core/gate-decision.js and its gate tests)." },
-  "RFC-041": { status: "rejected", reason: "The Proof Readiness Index as a composite score is M0-quarantined. Readiness survives only as states and counts — the score-free per-matter checklist is Package 2 item A10 (PR #16)." },
+  "RFC-041": { status: "console", evidence: "src/server/domain/readiness.ts — readiness as states and counts (never a composite score): the per-matter readiness checklist is served at GET /api/matters/:id/readiness and in the portfolio view. The Proof Readiness Index as a composite score remains M0-quarantined (see the exclusion record)." },
+  "RFC-016": { status: "baseline", evidence: "src/server/domain/shadow-review.ts; core/gate-decision.js (the shadow.review gate check) — pre-execution shadow review runs inside the gate today (PR #157)." },
+  "RFC-046": { status: "console", evidence: "src/server/learning/learning-signals.ts; migrations/018_learning_reports.sql — aggregate learning signals with minimum-cohort suppression run in the console's Learning view (PR #66)." },
+  "RFC-056": { status: "console", evidence: "src/server/domain/matter-risk-mode.ts; migrations/013_v23_matter_risk_mode.sql — the signed matter-level risk mode state runs in the console today (PR #166)." },
+  "RFC-062": { status: "baseline", evidence: "src/server/domain/rule-templates.ts; migrations/014_rule_template_registry.sql — the rule template registry runs on main today (PR #163)." },
 };
 
 const VEHICLES = {
@@ -206,7 +216,7 @@ const VEHICLES = {
   "RFC-011": "Parts carried by RFC-064 (Package 4, PRs #11–#12) and RFC-067 (Package 3, PRs #27–#28); no standalone build vehicle.",
   "RFC-012": "Builds with RFC-073 Typed Advisory Roles (Package 5 item 3.12; specification PRs #19–#21) — RFC-073 adopts RFC-012's record as its output form.",
   "RFC-014": "Package 5 item 3.2 — Clause Integrity Graph engine; first in the state-3 build sequence.",
-  "RFC-016": "Package 5 item 3.7 — Pre-Execution Stress Testing (with RFC-050).",
+  "RFC-016": "Built: PR #157 merged pre-execution shadow review (src/server/domain/shadow-review.ts); governs Package 5 item 3.7's simulations with RFC-050.",
   "RFC-017": "Extended by RFC-070 Redline Turn Objects (Package 3, PR #25).",
   "RFC-019": "Operating protocol, not a software feature — Pilot 001 already runs under it in part.",
   "RFC-028": "Package 5 item 3.12 (with RFC-012) — lower priority: the rule-book changes rarely.",
@@ -216,16 +226,16 @@ const VEHICLES = {
   "RFC-036": "Related mechanism in build: PR #34 (revocation registry, Phase 3). No standalone build vehicle yet.",
   "RFC-039": "Builds with Package 5 item 3.12 (the RFC-012/028 line) — it carries Family 2's Human Ratification Record.",
   "RFC-042": "Feeds RFC-056 mode entry (Package 5 item 3.4); no standalone build vehicle.",
-  "RFC-046": "Package 5 item 3.9 — post-release learning; also the bounded carrier of Family 4's legitimate need.",
+  "RFC-046": "Built: PR #66 merged the Learning Signals build (src/server/learning/); also the bounded carrier of Family 4's legitimate need.",
   "RFC-050": "Governs Package 5 item 3.7's simulations (with RFC-016); no standalone build vehicle.",
   "RFC-051": "Builds with Package 5 item 3.12 (the RFC-012/028 line).",
   "RFC-052": "Builds with Package 5 item 3.2 — the anchors the graph's nodes rest on.",
   "RFC-055": "Builds on RFC-014 in Package 5 item 3.2 — the simulation sits on the graph and stays advisory: it proposes impact, the gate decides.",
-  "RFC-056": "Package 5 item 3.4 — Matter Risk Mode (existing specification; no build PR yet).",
+  "RFC-056": "Built: PR #166 merged the Matter Risk Mode build (src/server/domain/matter-risk-mode.ts).",
   "RFC-057": "Package 5 items 3.6/3.9 — governed memory deltas (with RFC-061).",
   "RFC-058": "The system-side analogue of RFC-056; no separate build vehicle.",
   "RFC-061": "Package 5 item 3.6 — governed advisory memory (with RFC-057); its snapshot reconciles with RFC-067's Retrieval Snapshot.",
-  "RFC-062": "Package 5 item 3.11 — single-RFC package by recorded decision (2026-11-30), sequenced with Package 4; no build PR yet.",
+  "RFC-062": "Built: PR #163 merged the Rule Template System (src/server/domain/rule-templates.ts).",
 };
 
 // ---------------------------------------------------------------------------
@@ -250,7 +260,7 @@ const EXCLUSIONS = [
 ];
 
 const COMPLETENESS =
-  "Every one of the 62 RFCs appears in the cross-reference table with its outbound links, regenerated from the current RFC texts; every named family appears with its placement, its partial coverage where no primary RFC exists, and its links to the other families. Two families (Lineage Packets and Privacy-Preserving Learning Signals) have no primary RFC — that is a recorded outcome of the review process, not a gap in this map: the Lineage Packets substance is distributed across the baseline and six named RFCs, and the learning-signals mechanism was rejected with reasons while its legitimate need is carried in bounded form by RFC-046, RFC-030, RFC-022, and RFC-006. RFC-062 (Rule Template System), published after Annex A was written, is placed under Family 2's constitution/rule line. No RFC in the series is an orphan in the source record, and each family touches at least two others through shared RFCs.";
+  "Every one of the 62 RFCs appears in the cross-reference table with its outbound links, regenerated from the current RFC texts; every named family appears with its placement, its partial coverage where no primary RFC exists, and its links to the other families. Two families (Lineage Packets and Privacy-Preserving Learning Signals) have no primary RFC — that is a recorded outcome of the review process, not a gap in this map: the Lineage Packets substance is distributed across the baseline and six named RFCs, and the learning-signals family's original field mechanism was rejected with reasons and stays excluded, while its legitimate need is carried in bounded form by RFC-046, RFC-030, RFC-022, and RFC-006 — the bounded form the owner directed built on 2026-12-03. RFC-062 (Rule Template System), published after Annex A was written, is placed under Family 2's constitution/rule line. No RFC in the series is an orphan in the source record, and each family touches at least two others through shared RFCs.";
 
 // ---------------------------------------------------------------------------
 // Mechanical extraction: links + mention counts from the current RFC texts.
@@ -401,7 +411,7 @@ export interface DesignLineage {
 
 const data = {
   generatedBy: "scripts/generate-design-lineage.mjs",
-  source: "Annex A — Family/RFC Linkage Map (2026-11-30), §§1–8; cross-references regenerated from docs/rfcs/ at generation time; statuses verified against the build programme on 2026-12-02.",
+  source: "Annex A — Family/RFC Linkage Map (2026-11-30), §§1–8; cross-references regenerated from docs/rfcs/ at generation time; statuses verified against the build programme on 2026-12-02 and corrected 2026-12-05.",
   authorization: "Owner override, 2026-12-02: Annex A's content is authorized for code and console display (Annex B §6 decision log, Dec 2, 2026 entry). Professional family names per the owner's naming direction of 2026-12-02.",
   completeness: COMPLETENESS,
   families: FAMILIES,

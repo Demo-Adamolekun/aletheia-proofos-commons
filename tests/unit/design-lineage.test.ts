@@ -92,13 +92,19 @@ describe("design lineage", () => {
     assert.ok(rfc62.families.some((f) => f.family === "family-2" && f.role === "supporting"));
   });
 
-  test("families with no primary RFC record why, and the rejected family is Family 4's line", () => {
+  test("families with no primary RFC record why, and no family or RFC is recorded as rejected", () => {
     const noPrimary = DESIGN_LINEAGE.families.filter((f) => f.primaryRfc === null);
     assert.equal(noPrimary.length, 2);
     for (const fam of noPrimary) assert.ok(fam.primaryNote.length > 40, `${fam.name} explains the absence of a primary RFC`);
-    const rejected = DESIGN_LINEAGE.families.filter((f) => f.status === "rejected");
-    assert.equal(rejected.length, 1);
-    assert.equal(rejected[0]?.name, "Privacy-Preserving Learning Signals");
+    // BUILD EVERYTHING (owner direction, 2026-12-03): no family or RFC
+    // remains recorded as rejected. The mechanisms that stay excluded —
+    // the wisdom-field mechanism, the computed scores — are carried in
+    // the exclusion record, not as a rejected status. Family 4's bounded
+    // mechanism (RFC-046) is built and runs in the console.
+    assert.equal(DESIGN_LINEAGE.families.filter((f) => f.status === "rejected").length, 0);
+    assert.equal(DESIGN_LINEAGE.rfcs.filter((r) => r.status === "rejected").length, 0);
+    const fam4 = DESIGN_LINEAGE.families.find((f) => f.name === "Privacy-Preserving Learning Signals");
+    assert.equal(fam4?.status, "console");
   });
 
   test("hubs are the ten most-mentioned RFCs, in descending order", () => {
