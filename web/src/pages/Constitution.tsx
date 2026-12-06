@@ -3,6 +3,7 @@ import { get, post } from "../api";
 import { useLang } from "../i18n";
 import { Empty, LoadError, Notice, useAction, useLoad } from "../ui";
 import type {
+  ConstitutionAmendmentResolution,
   ConstitutionHistoryResponse,
   ConstitutionProposal,
   ConstitutionProposalDetailResponse,
@@ -80,10 +81,55 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
 
   const lines = (text: string): string[] => text.split("\n").map((s) => s.trim()).filter((s) => s.length > 0);
 
-  const act = async (path: string, body: Record<string, unknown>, notice: string): Promise<void> => {
+  const shadowReview = async (): Promise<void> => {
     if (!detail) return;
-    const res = await action.run(() => post<ConstitutionProposalResponse>(path, body), () => notice);
+    const res = await action.run(
+      () => post<ConstitutionProposalResponse>(`/api/constitution/proposals/${detail.proposal.id}/shadow-review`, { reviewRef }),
+      () => t("constitution.shadowReviewedNotice"),
+    );
     if (res) await refreshDetail(detail.proposal.id);
+  };
+
+  const commit = async (): Promise<void> => {
+    if (!detail) return;
+    const dissent = lines(dissentText).map((line) => {
+      const [actorRef, ...rest] = line.split("|");
+      return { actorRef: (actorRef ?? "").trim(), grounds: rest.join("|").trim() };
+    });
+    const rollbackConditions = lines(conditionsText).map((line) => {
+      const [kind, ...rest] = line.split("|");
+      return { kind: (kind ?? "").trim(), detail: rest.join("|").trim() };
+    });
+    const res = await action.run(
+      () => post<ConstitutionProposalResponse>(`/api/constitution/proposals/${detail.proposal.id}/commit`, { commitRef, dissent, rollbackConditions }),
+      () => t("constitution.committedNotice"),
+    );
+    if (res) await refreshDetail(detail.proposal.id);
+  };
+
+  const verification = async (): Promise<void> => {
+    if (!detail) return;
+    const res = await action.run(
+      () => post<ConstitutionProposalResponse>(`/api/constitution/proposals/${detail.proposal.id}/verification`, { verificationRef, passed: verificationPassed }),
+      () => t("constitution.verifiedNotice"),
+    );
+    if (res) await refreshDetail(detail.proposal.id);
+  };
+
+  const reject = async (): Promise<void> => {
+    if (!detail) return;
+    const res = await action.run(
+      () => post<ConstitutionProposalResponse>(`/api/constitution/proposals/${detail.proposal.id}/reject`, { rationale }),
+      () => t("constitution.rejectedNotice"),
+    );
+    if (res) await refreshDetail(detail.proposal.id);
+  };
+
+  const [resolution, setResolution] = useState<ConstitutionAmendmentResolution | null>(null);
+
+  const resolveAmendment = async (versionId: string): Promise<void> => {
+    const res = await action.run(() => get<ConstitutionAmendmentResolution>(`/api/constitution/amendments/${versionId}`));
+    if (res) setResolution(res);
   };
 
   const ratify = async (): Promise<void> => {
@@ -256,7 +302,7 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                void act(`/api/constitution/proposals/${p.id}/shadow-review`, { reviewRef }, t("constitution.shadowReviewedNotice"));
+                void shadowReview();
               }}
             >
               <h3>{t("constitution.shadowReviewTitle")}</h3>
@@ -274,15 +320,7 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const dissent = lines(dissentText).map((line) => {
-                  const [actorRef, ...rest] = line.split("|");
-                  return { actorRef: (actorRef ?? "").trim(), grounds: rest.join("|").trim() };
-                });
-                const rollbackConditions = lines(conditionsText).map((line) => {
-                  const [kind, ...rest] = line.split("|");
-                  return { kind: (kind ?? "").trim(), detail: rest.join("|").trim() };
-                });
-                void act(`/api/constitution/proposals/${p.id}/commit`, { commitRef, dissent, rollbackConditions }, t("constitution.committedNotice"));
+                void commit();
               }}
             >
               <h3>{t("constitution.commitTitle")}</h3>
@@ -308,7 +346,7 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                void act(`/api/constitution/proposals/${p.id}/verification`, { verificationRef, passed: verificationPassed }, t("constitution.verifiedNotice"));
+                void verification();
               }}
             >
               <h3>{t("constitution.verificationTitle")}</h3>
@@ -343,7 +381,7 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
               <button
                 type="button"
                 disabled={action.busy}
-                onClick={() => void act(`/api/constitution/proposals/${p.id}/reject`, { rationale }, t("constitution.rejectedNotice"))}
+                onClick={() => void reject()}
               >
                 {t("constitution.rejectButton")}
               </button>
@@ -382,10 +420,28 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
                 <li key={version.id}>
                   v{version.version} ({version.id}) — {version.effectiveFrom}
                   {version.effectiveTo ? ` → ${version.effectiveTo}` : ""}
-                  {version.rolledBack ? ` — ${t("constitution.rolledBack")}: ${version.rolledBack.conditionFired}` : ""}
+                  {version.rolledBack ? ` — ${t("constitution.rolledBack")}: ${version.rolledBack.conditionFired}` : ""}{" "}
+                  <button type="button" className="link" disabled={action.busy} onClick={() => void resolveAmendment(version.id)}>
+                    {t("constitution.resolveButton")}
+                  </button>
                 </li>
               ))}
             </ul>
+            {resolution ? (
+              <>
+                <h3>{t("constitution.resolutionTitle")}</h3>
+                <dl>
+                  <dt>{t("constitution.proposedText")}</dt>
+                  <dd>{resolution.text}</dd>
+                  <dt>{t("constitution.ratifiedBy")}</dt>
+                  <dd>{resolution.amendment.ratifiedByUserId}</dd>
+                  <dt>{t("constitution.ratificationEvent")}</dt>
+                  <dd>{resolution.amendment.ratificationEventId}</dd>
+                  <dt>{t("constitution.changeReason")}</dt>
+                  <dd>{resolution.amendment.changeReason}</dd>
+                </dl>
+              </>
+            ) : null}
             {canManage && history.effective && !history.effective.rolledBack ? (
               <form
                 onSubmit={(e) => {
