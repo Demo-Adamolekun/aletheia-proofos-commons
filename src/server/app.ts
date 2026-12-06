@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import type { AppConfig } from "./config.js";
 import { jsonLogger, type AppContext, type Logger } from "./context.js";
 import { Database, migrate } from "./db/database.js";
-import { migratePostgres } from "./db/postgres.js";
+import { migratePostgres, postgresSchemaCurrency } from "./db/postgres.js";
 import { attachPostgresGate } from "./db/pg-gate.js";
 import { openStore, PostgresStore, SqliteStore, appendEventStore, resolvePostgresUrl, type Store } from "./db/store.js";
 import { KeyStore } from "./crypto/keystore.js";
@@ -106,8 +106,12 @@ function defaultMailer(config: AppConfig, log: Logger): Mailer {
  * passed, in which case that store is used instead. Applies the Postgres
  * migrations as the configured role unless ALETHEIA_PG_AUTO_MIGRATE=0
  * (deployments that migrate separately as aletheia_migrator must then
- * have a non-empty schema_migrations table, verified here, or startup
- * fails closed). When the store is Postgres, startup also (a) attaches
+ * prove the applied schema is CURRENT — every shipped migration
+ * recorded in schema_migrations, verified here via
+ * postgresSchemaCurrency — or startup fails closed naming the missing
+ * migrations; a merely non-empty schema_migrations is not enough,
+ * because a database one migration behind starts cleanly and then
+ * fails per-request on the first query touching the missing table). When the store is Postgres, startup also (a) attaches
  * the production release gate to the same database (skipMigrate: the
  * migration above already ran), handing it the key-service signer when
  * KEY_SERVICE_URL is set so the gate can attach without a file
@@ -133,10 +137,12 @@ export async function openAppAsync(options: AppOptions): Promise<RunningApp> {
         throw new Error(`Postgres migrations failed (${(error as Error).message}). Run migrations/pg/*.sql as aletheia_migrator first, or set ALETHEIA_PG_AUTO_MIGRATE=0 after migrating.`);
       }
     } else {
-      const applied = await store.get<{ n: number }>("SELECT COUNT(*) AS n FROM schema_migrations");
-      if (Number(applied?.n ?? 0) === 0) {
+      const currency = await postgresSchemaCurrency((store as PostgresStore).adapter, join(packageRoot(), "migrations", "pg"));
+      if (currency.missing.length > 0) {
         await store.close().catch(() => undefined);
-        throw new Error("Postgres schema_migrations is empty and ALETHEIA_PG_AUTO_MIGRATE=0: run migrations/pg/*.sql as aletheia_migrator before starting.");
+        throw new Error(
+          `Postgres schema is behind the shipped migrations and ALETHEIA_PG_AUTO_MIGRATE=0: missing ${currency.missing.map((m) => m.file).join(", ")}. Run migrations/pg/*.sql as aletheia_migrator (npm run db:migrate) before starting.`,
+        );
       }
     }
   }
@@ -326,8 +332,9 @@ export interface InitResult {
  * only exception is the test-only `opts.storeOverride` (a SqliteStore built
  * directly by the test harness), which init uses instead of opening
  * Postgres. With a Postgres URL the PG migrations run here unless
- * ALETHEIA_PG_AUTO_MIGRATE=0, in which case a non-empty schema_migrations
- * is required (same fail-closed rule as openAppAsync). The `keys.initialized`
+ * ALETHEIA_PG_AUTO_MIGRATE=0, in which case the applied schema must be
+ * current — every shipped migration recorded (same fail-closed rule as
+ * openAppAsync). The `keys.initialized`
  * system event is appended through the store, so it lands in the same hash
  * chain the deployment will serve from. */
 export async function initializeDeploymentAsync(
@@ -380,9 +387,11 @@ export async function initializeDeploymentAsync(
           throw new Error(`Postgres migrations failed (${(error as Error).message}). Run migrations/pg/*.sql as aletheia_migrator first, or set ALETHEIA_PG_AUTO_MIGRATE=0 after migrating.`);
         }
       } else {
-        const applied = await appStore.get<{ n: number }>("SELECT COUNT(*) AS n FROM schema_migrations");
-        if (Number(applied?.n ?? 0) === 0) {
-          throw new Error("Postgres schema_migrations is empty and ALETHEIA_PG_AUTO_MIGRATE=0: run migrations/pg/*.sql as aletheia_migrator before starting.");
+        const currency = await postgresSchemaCurrency((appStore as PostgresStore).adapter, join(packageRoot(), "migrations", "pg"));
+        if (currency.missing.length > 0) {
+          throw new Error(
+            `Postgres schema is behind the shipped migrations and ALETHEIA_PG_AUTO_MIGRATE=0: missing ${currency.missing.map((m) => m.file).join(", ")}. Run migrations/pg/*.sql as aletheia_migrator (npm run db:migrate) before starting.`,
+          );
         }
       }
     }

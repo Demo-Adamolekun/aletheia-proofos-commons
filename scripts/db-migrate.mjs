@@ -14,7 +14,12 @@
 //   npm run build                                   # required first: this script imports dist/
 //   ALETHEIA_POSTGRES_MIGRATOR_URL=postgres://aletheia_migrator:PW@127.0.0.1:5432/aletheia \
 //     npm run db:migrate
-// (ALETHEIA_POSTGRES_URL is accepted as a fallback for the same value.)
+// (ALETHEIA_POSTGRES_URL, then DATABASE_URL, are accepted as fallbacks —
+// the same resolution order resolvePostgresUrl uses for the app. On a
+// single-role deployment database (e.g. the Replit demo, whose entry
+// point runs this script before serving) the fallback is the only URL
+// there is; on a multi-role deployment the migrator URL must be the one
+// configured, because the app role cannot apply migrations.)
 //
 // Roles must already exist; create them first as a superuser:
 //   psql "$ALETHEIA_POSTGRES_SUPER_URL" -v ON_ERROR_STOP=1 \
@@ -31,12 +36,12 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-// Prefer the dedicated migrator URL; fall back to ALETHEIA_POSTGRES_URL
-// (the same variable postgres-check.mjs uses) when it is not set. Either
-// way the URL must be for the aletheia_migrator role, not the app role.
-const url = process.env["ALETHEIA_POSTGRES_MIGRATOR_URL"] ?? process.env["ALETHEIA_POSTGRES_URL"];
+// Prefer the dedicated migrator URL; fall back to ALETHEIA_POSTGRES_URL,
+// then DATABASE_URL, when it is not set. On a multi-role deployment the
+// URL must be for the aletheia_migrator role, not the app role.
+const url = process.env["ALETHEIA_POSTGRES_MIGRATOR_URL"] ?? process.env["ALETHEIA_POSTGRES_URL"] ?? process.env["DATABASE_URL"];
 if (!url) {
-  console.error("ALETHEIA_POSTGRES_MIGRATOR_URL (or ALETHEIA_POSTGRES_URL) is required, e.g. postgres://aletheia_migrator:PW@127.0.0.1:5432/aletheia");
+  console.error("ALETHEIA_POSTGRES_MIGRATOR_URL (or ALETHEIA_POSTGRES_URL, or DATABASE_URL) is required, e.g. postgres://aletheia_migrator:PW@127.0.0.1:5432/aletheia");
   process.exit(2);
 }
 
