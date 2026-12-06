@@ -41,7 +41,11 @@ interface ReportRow {
   createdAt: string;
 }
 
-const ROW_COLUMNS = "id, tenant_id AS tenantId, period_start AS periodStart, period_end AS periodEnd, report_json AS reportJson, report_hash AS reportHash, created_by AS createdBy, created_at AS createdAt";
+// Column aliases in this module's SELECTs are double-quoted on purpose:
+// PostgreSQL folds unquoted identifiers to lowercase, so AS tenantId
+// returns the key "tenantid" and every camelCase field reads back
+// undefined (SQLite preserves the case, which hid this until PG).
+const ROW_COLUMNS = "id, tenant_id AS \"tenantId\", period_start AS \"periodStart\", period_end AS \"periodEnd\", report_json AS \"reportJson\", report_hash AS \"reportHash\", created_by AS \"createdBy\", created_at AS \"createdAt\"";
 
 function parseSnapshot(row: ReportRow): InstitutionalLearningReport {
   let report: InstitutionalLearningReport;

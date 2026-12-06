@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_ff670b5a94ce73ddc02757c5f62280e4",
+  "manifestId": "srcmanifest_6b4b1c2b985d8b4ba159e8b25f0474e2",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -683,7 +683,7 @@
     },
     {
       "path": "src/server/domain/action-proposals.ts",
-      "sha256": "cc418672f238d55d7f9066d469aec8e628ab049a7a9926b17e45a523d5988ad6"
+      "sha256": "b410330a37c990646130f0ee54eb0a0cc44f0761db95d19865dfab47db9d7409"
     },
     {
       "path": "src/server/domain/actions.ts",
@@ -803,11 +803,11 @@
     },
     {
       "path": "src/server/learning/learning-reports.ts",
-      "sha256": "a787b9e26755dbc4fbb1f4cec5aa63963a21cc4a4e2e3c251375790a244bf405"
+      "sha256": "c3dde8ab93f79373190cbd1f65e238481b4c28f423fe287d7c0d7ce6b0ed1a16"
     },
     {
       "path": "src/server/learning/learning-signals.ts",
-      "sha256": "de02d4745c88fef8078a9ff2ffe8da94498b3c82bc64e3e1a659a5d4108672dc"
+      "sha256": "dff185fd848985f11ecdb3f1c3815ed75ac23c6d8c5e89c852df86de6d09ae77"
     },
     {
       "path": "src/server/learning/post-release-learning.ts",
@@ -827,7 +827,7 @@
     },
     {
       "path": "src/server/pilot/reviewer-grants.ts",
-      "sha256": "1b22cec6acd3afa53c3a63124b1e5b88b88ec2edc0a9691f516e7cc134095c62"
+      "sha256": "4a9a05de9965dbfd647d2aea7fe2b59e5c0c24f6537bc2eabb7b8a505387ad5c"
     },
     {
       "path": "src/server/product-version.ts",
@@ -1366,6 +1366,10 @@
       "sha256": "4d2db6b5b4a9fc9e76575c5396bd83acc345da7f65da4c371edea64610ae0adc"
     },
     {
+      "path": "tests/integration/postgres-camelcase-aliases.test.ts",
+      "sha256": "da97afa3a28b32f2dad7fc3469b2cc2dcd44cfdae5812733cc7e8e9bc3f4300a"
+    },
+    {
       "path": "tests/integration/postgres-dispatcher-pg.test.ts",
       "sha256": "a14c51fead4c07e548170a23a754d9db5e88e4257cd8699311ed33eb296160cd"
     },
@@ -1902,8 +1906,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 467,
-  "manifestHash": "sha256:ff670b5a94ce73ddc02757c5f62280e4bdb95a3b7ed812d72d21bae17aac8de7",
-  "supersedesRef": "sha256:672e87b7169c0508f2f0338360777c8b6b55a90f96e63f4ac6f7aa58144b93df",
-  "createdAt": "2026-12-06T11:09:22.760Z"
+  "fileCount": 468,
+  "manifestHash": "sha256:6b4b1c2b985d8b4ba159e8b25f0474e20133479a182e1ad8370fe0e7ed9de332",
+  "supersedesRef": "sha256:ff670b5a94ce73ddc02757c5f62280e4bdb95a3b7ed812d72d21bae17aac8de7",
+  "createdAt": "2026-12-06T12:10:27.149Z"
 }

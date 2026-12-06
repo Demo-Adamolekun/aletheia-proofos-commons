@@ -164,8 +164,12 @@ interface ProposalRow {
   createdAt: string;
 }
 
+// Column aliases in this module's SELECTs are double-quoted on purpose:
+// PostgreSQL folds unquoted identifiers to lowercase, so AS tenantId
+// returns the key "tenantid" and every camelCase field reads back
+// undefined (SQLite preserves the case, which hid this until PG).
 const PROPOSAL_COLUMNS =
-  "id, tenant_id AS tenantId, matter_id AS matterId, proposed_action AS proposedAction, purpose, required_artifacts AS requiredArtifacts, required_approvals AS requiredApprovals, consent_basis AS consentBasis, evidence_basis AS evidenceBasis, blocked_until AS blockedUntil, expected_benefit AS expectedBenefit, risks_reduced AS risksReduced, risks_introduced AS risksIntroduced, action_type AS actionType, status, created_by AS createdBy, created_at AS createdAt";
+  "id, tenant_id AS \"tenantId\", matter_id AS \"matterId\", proposed_action AS \"proposedAction\", purpose, required_artifacts AS \"requiredArtifacts\", required_approvals AS \"requiredApprovals\", consent_basis AS \"consentBasis\", evidence_basis AS \"evidenceBasis\", blocked_until AS \"blockedUntil\", expected_benefit AS \"expectedBenefit\", risks_reduced AS \"risksReduced\", risks_introduced AS \"risksIntroduced\", action_type AS \"actionType\", status, created_by AS \"createdBy\", created_at AS \"createdAt\"";
 
 function parseStringList(proposalId: string, field: string, raw: string): string[] {
   let value: unknown;
@@ -191,7 +195,7 @@ async function latestDecision(store: Store, tenantId: string, proposalId: string
     overridesUnsupported: number;
     decidedAt: string;
   }>(
-    "SELECT id, proposal_id AS proposalId, tenant_id AS tenantId, decision, decided_by AS decidedBy, reason, overrides_unsupported AS overridesUnsupported, decided_at AS decidedAt FROM action_proposal_decisions WHERE tenant_id = ? AND proposal_id = ? ORDER BY decided_at DESC, id DESC LIMIT 1",
+    "SELECT id, proposal_id AS \"proposalId\", tenant_id AS \"tenantId\", decision, decided_by AS \"decidedBy\", reason, overrides_unsupported AS \"overridesUnsupported\", decided_at AS \"decidedAt\" FROM action_proposal_decisions WHERE tenant_id = ? AND proposal_id = ? ORDER BY decided_at DESC, id DESC LIMIT 1",
     tenantId,
     proposalId,
   );
@@ -387,7 +391,7 @@ export async function listProposalDecisions(store: Store, tenantId: string, prop
     overridesUnsupported: number;
     decidedAt: string;
   }>(
-    "SELECT id, proposal_id AS proposalId, tenant_id AS tenantId, decision, decided_by AS decidedBy, reason, overrides_unsupported AS overridesUnsupported, decided_at AS decidedAt FROM action_proposal_decisions WHERE tenant_id = ? AND proposal_id = ? ORDER BY decided_at, id",
+    "SELECT id, proposal_id AS \"proposalId\", tenant_id AS \"tenantId\", decision, decided_by AS \"decidedBy\", reason, overrides_unsupported AS \"overridesUnsupported\", decided_at AS \"decidedAt\" FROM action_proposal_decisions WHERE tenant_id = ? AND proposal_id = ? ORDER BY decided_at, id",
     tenantId,
     proposalId,
   );

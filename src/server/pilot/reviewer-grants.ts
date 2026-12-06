@@ -115,8 +115,12 @@ interface GrantRow {
   revokedAt: string | null;
 }
 
+// Column aliases in this module's SELECTs are double-quoted on purpose:
+// PostgreSQL folds unquoted identifiers to lowercase, so AS tenantId
+// returns the key "tenantid" and every camelCase field reads back
+// undefined (SQLite preserves the case, which hid this until PG).
 const GRANT_COLUMNS =
-  "id, tenant_id AS tenantId, reviewer_user_id AS reviewerUserId, matter_scope AS matterScope, artifact_scope AS artifactScope, issued_by AS issuedBy, issued_at AS issuedAt, expires_at AS expiresAt, status, revoked_by AS revokedBy, revoked_at AS revokedAt";
+  "id, tenant_id AS \"tenantId\", reviewer_user_id AS \"reviewerUserId\", matter_scope AS \"matterScope\", artifact_scope AS \"artifactScope\", issued_by AS \"issuedBy\", issued_at AS \"issuedAt\", expires_at AS \"expiresAt\", status, revoked_by AS \"revokedBy\", revoked_at AS \"revokedAt\"";
 
 function parseGrant(row: GrantRow): ReviewerAccessGrant {
   let matterScope: unknown;
@@ -332,7 +336,7 @@ export async function exerciseReviewerAccess(store: Store, input: ExerciseAccess
 
 export async function listAccessReceipts(store: Store, tenantId: string, grantId: string): Promise<AccessReceipt[]> {
   const rows = await store.all<{ id: string; grantId: string; tenantId: string; artifactRef: string; scopeExercised: string; accessedAt: string }>(
-    "SELECT id, grant_id AS grantId, tenant_id AS tenantId, artifact_ref AS artifactRef, scope_exercised AS scopeExercised, accessed_at AS accessedAt FROM reviewer_access_receipts WHERE tenant_id = ? AND grant_id = ? ORDER BY accessed_at",
+    "SELECT id, grant_id AS \"grantId\", tenant_id AS \"tenantId\", artifact_ref AS \"artifactRef\", scope_exercised AS \"scopeExercised\", accessed_at AS \"accessedAt\" FROM reviewer_access_receipts WHERE tenant_id = ? AND grant_id = ? ORDER BY accessed_at",
     tenantId,
     grantId,
   );
@@ -341,7 +345,7 @@ export async function listAccessReceipts(store: Store, tenantId: string, grantId
 
 export async function listAccessRefusals(store: Store, tenantId: string, grantId: string): Promise<AccessRefusal[]> {
   const rows = await store.all<{ id: string; grantId: string; tenantId: string; actorRef: string; actorClass: string; attemptedAction: string; refusingPolicy: string; reasons: string; occurredAt: string }>(
-    "SELECT id, grant_id AS grantId, tenant_id AS tenantId, actor_ref AS actorRef, actor_class AS actorClass, attempted_action AS attemptedAction, refusing_policy AS refusingPolicy, reasons, occurred_at AS occurredAt FROM reviewer_access_refusals WHERE tenant_id = ? AND grant_id = ? ORDER BY occurred_at",
+    "SELECT id, grant_id AS \"grantId\", tenant_id AS \"tenantId\", actor_ref AS \"actorRef\", actor_class AS \"actorClass\", attempted_action AS \"attemptedAction\", refusing_policy AS \"refusingPolicy\", reasons, occurred_at AS \"occurredAt\" FROM reviewer_access_refusals WHERE tenant_id = ? AND grant_id = ? ORDER BY occurred_at",
     tenantId,
     grantId,
   );
