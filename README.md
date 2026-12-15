@@ -68,7 +68,7 @@ AgentCounselor: The institutional application layer of Aletheia ProofOS.
 
 Aletheia Runtime is intended to enable developers to build institutional applications using shared organizational intelligence, authorization and verification infrastructure.
 
-Aletheia ProofOS Commons provides the open source foundation for this ecosystem.
+Aletheia ProofOS Commons provides the open source foundation for this ecosystem. The reference implementation and all <!-- rfc-count -->67<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0).
 
 ### Development
 
