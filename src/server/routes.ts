@@ -6,7 +6,7 @@ import { ACTION_TYPES, RECIPIENT_KINDS } from "../../core/policy.js";
 import type { AppContext } from "./context.js";
 import { nowIso } from "./context.js";
 import { Router, type RequestContext } from "./http/router.js";
-import { emptyBody, parse, v } from "./http/validate.js";
+import { emptyBody, parse, v, type Schema } from "./http/validate.js";
 import { clearSessionCookie, sessionCookie } from "./http/server.js";
 import { permissionsFor, ROLE_LIST, type Role } from "./auth/permissions.js";
 import { changeOwnPasswordAsync, checkRoleCombination, createSessionAsync, listUsersAsync, loadUserAsync, loadUserByEmailAsync, loginAsync, logoutAsync, type SessionUser } from "./auth/users.js";
@@ -55,6 +55,18 @@ import {
   listControls,
   type ControlFrameworkRef,
 } from "./domain/control-library.js";
+import {
+  IntegrityGraphError,
+  createEdge,
+  createNode,
+  getNode,
+  getNodeAt,
+  listEdges,
+  listNodeVersions,
+  listNodes,
+  projectContradiction,
+  traceGraph,
+} from "./domain/integrity-graph.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -1765,6 +1777,214 @@ export function buildRouter(): Router {
       await requireMatter(ctx, matterId);
       const tenantId = await matterTenant(ctx, matterId);
       return { body: { coverage: await computeMatterCoverage(ctx.app.store, tenantId, matterId, nowIso(ctx.app)) } };
+    },
+  });
+
+  // ------------------------------------------- integrity graph (RFC-014)
+  // The shared map of institutional state: typed nodes versioned by
+  // supersession and first-class edges that must cite proof nodes in the
+  // same institution (domain/integrity-graph.ts enforces the packet-
+  // binding rule; the tables are append-only in the database). The graph
+  // records claims about what happened and authorises nothing; the
+  // release gate does not read it. Reads default to the latest version;
+  // ?at= reconstructs the version in effect at a moment, and the trace
+  // route walks the recorded links outward from a node.
+  const graphError = (error: unknown): never => {
+    if (error instanceof IntegrityGraphError) throw badRequest(error.code, error.message);
+    throw error;
+  };
+  // Free-form JSON fields (node attributes, edge confidence) pass through
+  // the envelope schema unshaped; the domain validator enforces their
+  // real rules (object-ness and size for attributes, range for
+  // confidence) and refuses with its own codes.
+  const rawJson: Schema<unknown> = (value) => value;
+  const graphTenant = async (ctx: Ctx, requested: string | null): Promise<string> => {
+    const memberships = await ctx.app.store.all<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ? ORDER BY tenant_id", ctx.user.id);
+    const tenantIds = memberships.length > 0 ? memberships.map((m) => m.tenant_id) : ["default"];
+    if (requested) {
+      if (!tenantIds.includes(requested)) throw forbidden("You do not belong to that institution; its integrity graph is not yours to read or write.");
+      return requested;
+    }
+    return tenantIds[0]!;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/graph/nodes",
+    access: "graph.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            nodeKey: v.string({ min: 1, max: 200 }),
+            kind: v.string({ min: 1, max: 100 }),
+            matterId: v.nullable(v.string({ min: 1, max: 200 })),
+            title: v.string({ min: 1, max: 300 }),
+            summary: v.nullable(v.string({ min: 1, max: 5000 })),
+            attributes: rawJson,
+            sensitivity: v.string({ min: 1, max: 100 }),
+            sourceRef: v.nullable(v.string({ min: 1, max: 500 })),
+          },
+          ["tenantId", "matterId", "summary", "attributes", "sensitivity", "sourceRef"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const node = await createNode(ctx.app.store, {
+          tenantId,
+          nodeKey: body.nodeKey,
+          kind: body.kind,
+          matterId: body.matterId ?? null,
+          title: body.title,
+          summary: body.summary ?? null,
+          attributes: (body.attributes ?? {}) as Record<string, unknown>,
+          sensitivity: body.sensitivity ?? "internal",
+          sourceRef: body.sourceRef ?? null,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { node } };
+      } catch (error) {
+        return graphError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/graph/nodes",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      try {
+        const kind = ctx.url.searchParams.get("kind") ?? undefined;
+        const matterId = ctx.url.searchParams.get("matterId") ?? undefined;
+        return { body: { nodes: await listNodes(ctx.app.store, tenantId, { kind, matterId }) } };
+      } catch (error) {
+        return graphError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/graph/nodes/:nodeKey",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const nodeKey = String(ctx.params["nodeKey"]);
+      const at = ctx.url.searchParams.get("at");
+      const node = at ? await getNodeAt(ctx.app.store, tenantId, nodeKey, at) : await getNode(ctx.app.store, tenantId, nodeKey);
+      if (!node) throw notFound("Graph node");
+      return { body: { node } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/graph/nodes/:nodeKey/versions",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const nodeKey = String(ctx.params["nodeKey"]);
+      const versions = await listNodeVersions(ctx.app.store, tenantId, nodeKey);
+      if (versions.length === 0) throw notFound("Graph node");
+      return { body: { versions } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/graph/edges",
+    access: "graph.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            edgeType: v.string({ min: 1, max: 100 }),
+            fromNodeKey: v.string({ min: 1, max: 200 }),
+            toNodeKey: v.string({ min: 1, max: 200 }),
+            evidence: v.array(v.string({ min: 1, max: 200 }), { min: 0, max: 50 }),
+            inferred: v.bool(),
+            confidence: v.nullable(rawJson),
+          },
+          ["tenantId", "inferred", "confidence"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const edge = await createEdge(ctx.app.store, {
+          tenantId,
+          edgeType: body.edgeType,
+          fromNodeKey: body.fromNodeKey,
+          toNodeKey: body.toNodeKey,
+          evidence: body.evidence,
+          inferred: body.inferred ?? false,
+          confidence: (body.confidence ?? null) as number | null,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { edge } };
+      } catch (error) {
+        return graphError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/graph/nodes/:nodeKey/edges",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const nodeKey = String(ctx.params["nodeKey"]);
+      const node = await getNode(ctx.app.store, tenantId, nodeKey);
+      if (!node) throw notFound("Graph node");
+      try {
+        const edgeType = ctx.url.searchParams.get("type") ?? undefined;
+        const directionParam = ctx.url.searchParams.get("direction");
+        const direction = directionParam === "out" || directionParam === "in" ? directionParam : "both";
+        return { body: { edges: await listEdges(ctx.app.store, tenantId, nodeKey, { edgeType, direction }) } };
+      } catch (error) {
+        return graphError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/graph/nodes/:nodeKey/trace",
+    access: "graph.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const nodeKey = String(ctx.params["nodeKey"]);
+      const depthParam = ctx.url.searchParams.get("depth");
+      const depth = depthParam === null ? undefined : Number(depthParam);
+      try {
+        const trace = await traceGraph(ctx.app.store, tenantId, nodeKey, { depth, atIso: ctx.url.searchParams.get("at") });
+        return { body: { trace } };
+      } catch (error) {
+        if (error instanceof IntegrityGraphError && error.code === "GRAPH_NODE_NOT_FOUND") throw notFound("Graph node");
+        return graphError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/graph/projections/contradictions/:contradictionId",
+    access: "graph.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const result = await projectContradiction(ctx.app.store, {
+          tenantId,
+          contradictionId: String(ctx.params["contradictionId"]),
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: result.created ? 201 : 200, body: { node: result.node, created: result.created } };
+      } catch (error) {
+        if (error instanceof IntegrityGraphError && error.code === "GRAPH_CONTRADICTION_NOT_FOUND") throw notFound("Contradiction record");
+        return graphError(error);
+      }
     },
   });
 

@@ -63,6 +63,21 @@ Aggregate patterns over matters and processes, under a minimum-cohort rule (seri
 | POST | `/api/reviewer-grants/:grantId/revoke` | `grants.manage` — revoke a grant (immediate; idempotent) |
 | POST | `/api/reviewer-grants/:grantId/access` | signed-in — exercise a grant; only the named reviewer may, allowed exercises return `201 {receipt}`, refused exercises return `403 GRANT_ACCESS_REFUSED` and are recorded |
 
+## Integrity Graph (RFC-014)
+
+The shared map of institutional state: typed nodes (organization, department, actor, role, regulation, policy, control, evidence, contradiction, hypothesis, decision, approval, execution, outcome, proof) versioned by supersession — a change is a new version with a lineage parent, never an edit — and first-class edges that must cite proof nodes in the same tenant (an edge with an empty or unresolvable evidence list is refused). The graph records claims about what happened; it authorises nothing, and the release gate does not read it. Tenant scope resolves from the caller's tenant memberships.
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/v1/graph/nodes` | `graph.write` — create a node, or supersede it with a new version (201 `{node}`) |
+| GET | `/api/v1/graph/nodes` | `graph.read` — latest version of every node (`{nodes}`; `kind`, `matterId` filters) |
+| GET | `/api/v1/graph/nodes/:nodeKey` | `graph.read` — the latest version, or the version in effect at `?at=` (`{node}`) |
+| GET | `/api/v1/graph/nodes/:nodeKey/versions` | `graph.read` — the full lineage (`{versions}`) |
+| POST | `/api/v1/graph/edges` | `graph.write` — record an edge; evidence must resolve to proof nodes in the tenant (201 `{edge}`) |
+| GET | `/api/v1/graph/nodes/:nodeKey/edges` | `graph.read` — edges touching a node (`{edges}`; `type`, `direction` filters) |
+| GET | `/api/v1/graph/nodes/:nodeKey/trace` | `graph.read` — bounded traversal of the recorded links (`{trace}`; `depth`, `at`) |
+| POST | `/api/v1/graph/projections/contradictions/:contradictionId` | `graph.write` — mirror a sealed contradiction record into the graph, idempotently (`{node, created}`) |
+
 ## Auth
 
 | Method | Path | Access |
