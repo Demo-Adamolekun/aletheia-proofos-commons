@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_5ebc28b0d5e14aeec65e62c0407bd459",
+  "manifestId": "srcmanifest_644821ae233c6791c84997318fb3d6df",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -35,7 +35,7 @@
   "files": [
     {
       "path": "Dockerfile",
-      "sha256": "d89e936902429e796c8f81934a70102fa3dbde57d064bcfd845ceb9e96481797"
+      "sha256": "3c24d920b5a31f78bac2e1da6d5f98e54bb13098f45d254f773181e28b93370c"
     },
     {
       "path": "Dockerfile.cell",
@@ -1955,7 +1955,7 @@
     }
   ],
   "fileCount": 480,
-  "manifestHash": "sha256:5ebc28b0d5e14aeec65e62c0407bd4596f94386de3b019c2cc5a86f167536873",
-  "supersedesRef": "sha256:007359525afbd03475383d85195d18ea7f8c9e2a47b97a46936516499b747cce",
-  "createdAt": "2026-12-15T20:41:31.665Z"
+  "manifestHash": "sha256:644821ae233c6791c84997318fb3d6df121912a03d391cd08cdcf0f83afc6a03",
+  "supersedesRef": "sha256:737476cbc5e653479b4742bee50061b7b0877f97b74d0f17cd9a4f8b45d0c434",
+  "createdAt": "2026-12-15T22:49:10.649Z"
 }
