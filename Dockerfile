@@ -151,6 +151,25 @@ RUN groupadd --system aletheia \
 # the swapped bundle was verified locally to still run (`npm --version`,
 # tar module loads). Applied but UNVERIFIED until a rebuilt image is
 # rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 4.
+# 2026-12-15 (CI fix round 10): the Trivy step in PR #206's CI runs
+# (run 49512967682, job 152432630605, and run 49512930913) reported
+# exactly 10 fixable HIGH findings, 0 CRITICAL, all in the Debian base
+# image target; the job's build, compose, health, smoke and demo-stack
+# steps all passed. Two CVEs, both with fixed versions now published in
+# bookworm: CVE-2026-53613 (util-linux TOCTOU in the mount program via
+# ancestor directory swap) on bsdutils, libblkid1, libmount1,
+# libsmartcols1, libuuid1, mount, util-linux and util-linux-extra at
+# 2.38.1-5+deb12u3 (bsdutils 1:2.38.1-5+deb12u3), fixed in
+# 2.38.1-5+deb12u4; and CVE-2026-136270 (glibc privilege escalation in
+# AT_SECURE programs using OUTPUT_CHARSET) on libc-bin and libc6 at
+# 2.36-9+deb12u14, fixed in 2.36-9+deb12u15. Pin all ten packages here,
+# same exact-version pattern as the libpam/libzstd1/zlib1g pins. This
+# corrects, for CVE-2026-53613 only, the docs/TRIVY_EXCEPTIONS.md §3
+# record ("no fixed version", EXCEPTED as unfixable in bookworm): a
+# fixed version now exists in bookworm. CVE-2026-136270 postdates the
+# §2/§3 scan record and has no §3 rows. Applied but UNVERIFIED until a
+# rebuilt image is rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md
+# addendum 5.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libpam0g=1.5.2-6+deb12u3 \
@@ -159,6 +178,16 @@ RUN apt-get update \
       libpam-runtime=1.5.2-6+deb12u3 \
       libzstd1=1.5.4+dfsg2-5+deb12u1 \
       zlib1g=1:1.2.13.dfsg-1+deb12u1 \
+      bsdutils=1:2.38.1-5+deb12u4 \
+      libblkid1=2.38.1-5+deb12u4 \
+      libmount1=2.38.1-5+deb12u4 \
+      libsmartcols1=2.38.1-5+deb12u4 \
+      libuuid1=2.38.1-5+deb12u4 \
+      mount=2.38.1-5+deb12u4 \
+      util-linux=2.38.1-5+deb12u4 \
+      util-linux-extra=2.38.1-5+deb12u4 \
+      libc-bin=2.36-9+deb12u15 \
+      libc6=2.36-9+deb12u15 \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g npm@12.2.3 \
  && npm pack --pack-destination /tmp tar@8.1.0 \
