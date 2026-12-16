@@ -68,6 +68,19 @@ import {
   traceGraph,
 } from "./domain/integrity-graph.js";
 import { AocaError, disposeGraphContradiction, runAocaDetection } from "./domain/aoca.js";
+import {
+  ResolutionBookError,
+  amendResolution,
+  closeResolution,
+  getResolution,
+  listResolutionVersions,
+  listResolutions,
+  openResolution,
+  recordResolutionApproval,
+  recordResolutionDissent,
+  withdrawResolution,
+  type ResolutionAmendment,
+} from "./domain/resolution-book.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -2052,6 +2065,267 @@ export function buildRouter(): Router {
         return { status: 201, body: { node } };
       } catch (error) {
         return aocaError(error);
+      }
+    },
+  });
+
+  // ------------------------------------------------- resolution book
+  // The Resolution Book (RFC-001, Slice 3 of the compliance-engine
+  // build) is the ledger of decisions about findings: a resolution
+  // states what was decided, why, and under what authority, cites the
+  // proof it rests on, and — when it answers a contradiction in the
+  // graph above — is bound to the finding's version and hash. Every
+  // operation (approval, dissent, amendment, closure, withdrawal)
+  // writes a new version; history is never mutated, and dissent is
+  // append-only. Closing a resolution that answers an open AOCA
+  // finding disposes of the finding through the disposition flow
+  // above, so the two records are two records of one decision. The
+  // book authorises nothing and the release gate does not read it.
+  const resolutionError = (error: unknown): never => {
+    if (error instanceof ResolutionBookError) {
+      if (error.code === "RESOLUTION_NOT_FOUND") throw notFound("Resolution");
+      if (error.code === "RESOLUTION_CONTRADICTION_NOT_FOUND") throw notFound("Graph contradiction");
+      if (error.code === "RESOLUTION_INTEGRITY_FAILURE" || error.code === "RESOLUTION_NOT_OPEN" || error.code === "RESOLUTION_KEY_EXISTS") {
+        throw conflict(error.code, error.message);
+      }
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/resolutions",
+    access: "resolutions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            resolutionKey: v.string({ min: 1, max: 200 }),
+            matterId: v.nullable(v.string({ min: 1, max: 200 })),
+            title: v.string({ min: 1, max: 300 }),
+            decisionStatement: v.string({ min: 1, max: 5000 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+            authority: v.string({ min: 1, max: 500 }),
+            expectedOutcome: v.nullable(v.string({ min: 1, max: 5000 })),
+            contradictionNodeKey: v.nullable(v.string({ min: 1, max: 200 })),
+            proofNodeKeys: v.array(v.string({ min: 1, max: 200 }), { min: 0, max: 50 }),
+          },
+          ["tenantId", "matterId", "expectedOutcome", "contradictionNodeKey"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const resolution = await openResolution(ctx.app.store, {
+          tenantId,
+          resolutionKey: body.resolutionKey,
+          matterId: body.matterId ?? null,
+          title: body.title,
+          decisionStatement: body.decisionStatement,
+          rationale: body.rationale,
+          authority: body.authority,
+          expectedOutcome: body.expectedOutcome ?? null,
+          contradictionNodeKey: body.contradictionNodeKey ?? null,
+          proofNodeKeys: body.proofNodeKeys,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { resolution } };
+      } catch (error) {
+        return resolutionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/resolutions",
+    access: "resolutions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      try {
+        const state = ctx.url.searchParams.get("state") ?? undefined;
+        const matterId = ctx.url.searchParams.get("matterId") ?? undefined;
+        const contradictionNodeKey = ctx.url.searchParams.get("contradictionNodeKey") ?? undefined;
+        return { body: { resolutions: await listResolutions(ctx.app.store, tenantId, { state, matterId, contradictionNodeKey }) } };
+      } catch (error) {
+        return resolutionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/resolutions/:resolutionKey",
+    access: "resolutions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const resolution = await getResolution(ctx.app.store, tenantId, String(ctx.params["resolutionKey"]));
+      if (!resolution) throw notFound("Resolution");
+      return { body: { resolution } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/resolutions/:resolutionKey/versions",
+    access: "resolutions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const versions = await listResolutionVersions(ctx.app.store, tenantId, String(ctx.params["resolutionKey"]));
+      if (versions.length === 0) throw notFound("Resolution");
+      return { body: { versions } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resolutions/:resolutionKey/approvals",
+    access: "resolutions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object({ tenantId: v.string({ min: 1, max: 200 }), role: v.string({ min: 1, max: 200 }) }, ["tenantId"]),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const resolution = await recordResolutionApproval(ctx.app.store, {
+          tenantId,
+          resolutionKey: String(ctx.params["resolutionKey"]),
+          role: body.role,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { resolution } };
+      } catch (error) {
+        return resolutionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resolutions/:resolutionKey/dissent",
+    access: "resolutions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            statement: v.string({ min: 1, max: 5000 }),
+            role: v.nullable(v.string({ min: 1, max: 200 })),
+            answersIndex: v.nullable(rawJson),
+          },
+          ["tenantId", "role", "answersIndex"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const resolution = await recordResolutionDissent(ctx.app.store, {
+          tenantId,
+          resolutionKey: String(ctx.params["resolutionKey"]),
+          statement: body.statement,
+          role: body.role ?? null,
+          answersIndex: (body.answersIndex ?? null) as number | null,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { resolution } };
+      } catch (error) {
+        return resolutionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resolutions/:resolutionKey/amend",
+    access: "resolutions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            title: v.string({ min: 1, max: 300 }),
+            decisionStatement: v.string({ min: 1, max: 5000 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+            expectedOutcome: v.nullable(v.string({ min: 1, max: 5000 })),
+            note: v.string({ min: 1, max: 5000 }),
+          },
+          ["tenantId", "title", "decisionStatement", "rationale", "expectedOutcome"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const changes: ResolutionAmendment = {};
+        if (body.title !== undefined) changes.title = body.title;
+        if (body.decisionStatement !== undefined) changes.decisionStatement = body.decisionStatement;
+        if (body.rationale !== undefined) changes.rationale = body.rationale;
+        if (body.expectedOutcome !== undefined) changes.expectedOutcome = body.expectedOutcome ?? null;
+        const resolution = await amendResolution(ctx.app.store, {
+          tenantId,
+          resolutionKey: String(ctx.params["resolutionKey"]),
+          changes,
+          note: body.note,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { resolution } };
+      } catch (error) {
+        return resolutionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resolutions/:resolutionKey/close",
+    access: "resolutions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            outcome: v.string({ min: 1, max: 100 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const resolution = await closeResolution(ctx.app.store, {
+          tenantId,
+          resolutionKey: String(ctx.params["resolutionKey"]),
+          outcome: body.outcome,
+          rationale: body.rationale,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { resolution } };
+      } catch (error) {
+        return resolutionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resolutions/:resolutionKey/withdraw",
+    access: "resolutions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object({ tenantId: v.string({ min: 1, max: 200 }), rationale: v.string({ min: 1, max: 5000 }) }, ["tenantId"]),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const resolution = await withdrawResolution(ctx.app.store, {
+          tenantId,
+          resolutionKey: String(ctx.params["resolutionKey"]),
+          rationale: body.rationale,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { resolution } };
+      } catch (error) {
+        return resolutionError(error);
       }
     },
   });
