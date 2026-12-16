@@ -56,10 +56,10 @@
 //     stabilisation-reviews) — RFC-056 Matter Risk Mode, landed API-first
 //     in v23 package 5; a console interface is recorded remaining work in
 //     RFC-056's implementation note (2026-12-02).
-//   * /api/v1/graph/… (RFC-014) — the Integrity Graph record layer ships
+//   * /api/v1/graph/… (RFC-014) — the Integrity Graph record layer shipped
 //     API-first in Slice 1 of the compliance-engine build (2026-12-15);
-//     the read-only graph/trace console view lands with the AOCA slice
-//     it visualises, recorded in the Slice 1 PR body and build spec.
+//     its console graph/trace view landed with the AOCA slice, so the
+//     graph routes are covered by the UI and carry no exception.
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -159,16 +159,6 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/analysis/check",
   "POST /api/matters/:p/analysis/elements/:p/adopt",
   "POST /api/auth/enrol",
-  // RFC-014 Integrity Graph (Slice 1, API-first; console view lands with
-  // the AOCA slice — see the header note).
-  "POST /api/v1/graph/nodes",
-  "GET /api/v1/graph/nodes",
-  "GET /api/v1/graph/nodes/:p",
-  "GET /api/v1/graph/nodes/:p/versions",
-  "POST /api/v1/graph/edges",
-  "GET /api/v1/graph/nodes/:p/edges",
-  "GET /api/v1/graph/nodes/:p/trace",
-  "POST /api/v1/graph/projections/contradictions/:p",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {
