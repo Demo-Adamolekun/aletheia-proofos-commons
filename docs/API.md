@@ -89,6 +89,26 @@ Every node and edge the pass reads is verified against its stored record hash be
 | POST | `/api/v1/graph/detections` | `graph.write` — run detection over the caller's tenant (`201 {run}`: scanned counts, per-finding `{node, created}`, skipped policies with reasons) |
 | POST | `/api/v1/graph/contradictions/:nodeKey/dispose` | `graph.write` — record a disposition (`acknowledged` \| `disputed` \| `resolved`, rationale required) as a new version of the finding (`201 {node}`); a second disposition is refused `409 AOCA_ALREADY_DISPOSED`, a node that is not an AOCA detection `400 AOCA_NOT_A_DETECTION` |
 
+### Resolution Book (RFC-001, Slice 3)
+
+The institution's ledger of decisions about findings. A resolution is a first-class record (schema `aletheia.resolution-path/v1`) versioned by supersession and sealed per version with the same record-hash idiom as the graph: it states what was decided (`decisionStatement`), why (`rationale`), and under what authority (`authority`), and it must cite at least one proof node recorded in the same tenant — a decision with no proof behind it is not recorded (`400 RESOLUTION_PROOF_REQUIRED`; an unresolvable key `400 RESOLUTION_PROOF_UNRESOLVED`, a non-proof node `400 RESOLUTION_PROOF_NOT_PROOF`). When a resolution answers a contradiction, it is bound at opening to the finding's version and record hash (a key that names no node is `404`, a node of another kind `400 RESOLUTION_NOT_A_CONTRADICTION`) and inherits the finding's matter unless one is named. Opening is once per key (`409 RESOLUTION_KEY_EXISTS`); every later change is an operation on the open resolution.
+
+Approvals and dissent follow RFC-001's rules in this idiom: they are appended by operations that write a new version carrying the full prior arrays forward, built server-side from the current version — an entry can be answered (a dissent entry may name the index it answers; an index that names nothing is `400 RESOLUTION_DISSENT_NOT_FOUND`) but never edited or dropped. An amendment corrects the decision's own fields by supersession, with its reason recorded. Every operation first re-verifies the current version's seal; a record that does not verify is refused `409 RESOLUTION_INTEGRITY_FAILURE` and nothing is written. A closed or withdrawn resolution is terminal — every operation on it is refused `409 RESOLUTION_NOT_OPEN`, and a new decision is a new resolution.
+
+Closing records the outcome (`closed` or `closed_with_exceptions`) and its rationale. When the resolution answers an AOCA finding that still stands open, the finding is disposed first, through the disposition flow above with disposition `resolved` and a rationale naming the resolution — the finding's new version and the resolution's closure version are two records of one decision, and the closure version records the finding's version and hash at close and the disposal (`findingDisposition`: `disposed`). A finding already disposed by a person is left exactly as it stands (`already_disposed`); a linked contradiction that is not an AOCA detection is not this flow's to dispose (`not_applicable`). A withdrawal records its reason and does not dispose a linked finding. The book authorises nothing, computes no score, and the release gate does not read it.
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/v1/resolutions` | `resolutions.write` — open a resolution (201 `{resolution}`) |
+| GET | `/api/v1/resolutions` | `resolutions.read` — latest version of every resolution (`{resolutions}`; `state`, `matterId`, `contradictionNodeKey` filters) |
+| GET | `/api/v1/resolutions/:resolutionKey` | `resolutions.read` — the latest version (`{resolution}`; 404 when the tenant holds no such key) |
+| GET | `/api/v1/resolutions/:resolutionKey/versions` | `resolutions.read` — the full lineage (`{versions}`) |
+| POST | `/api/v1/resolutions/:resolutionKey/approvals` | `resolutions.write` — append an approval (`{role}`) as a new version (201 `{resolution}`) |
+| POST | `/api/v1/resolutions/:resolutionKey/dissent` | `resolutions.write` — append a dissent entry (`{statement}`, optional `role`, optional `answersIndex`) as a new version (201 `{resolution}`) |
+| POST | `/api/v1/resolutions/:resolutionKey/amend` | `resolutions.write` — supersede the decision's fields (`title`, `decisionStatement`, `rationale`, `expectedOutcome`; at least one required) with a recorded `note` (201 `{resolution}`) |
+| POST | `/api/v1/resolutions/:resolutionKey/close` | `resolutions.write` — close with an `outcome` and `rationale`; disposes a linked open AOCA finding as part of the same decision (201 `{resolution}`) |
+| POST | `/api/v1/resolutions/:resolutionKey/withdraw` | `resolutions.write` — withdraw with a recorded `rationale` (201 `{resolution}`) |
+
 ## Auth
 
 | Method | Path | Access |

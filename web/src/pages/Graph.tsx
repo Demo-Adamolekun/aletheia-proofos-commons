@@ -2,19 +2,25 @@ import { useState } from "react";
 import { get, post } from "../api";
 import { useLang } from "../i18n";
 import { Empty, Field, LoadError, Notice, useAction, useLoad } from "../ui";
-import type { AocaRun, GraphEdge, GraphNode, GraphTrace, User } from "../types";
+import type { AocaRun, GraphEdge, GraphNode, GraphTrace, ResolutionPath, User } from "../types";
 
-// Integrity Graph page (RFC-014 record layer, AOCA Slice 2): the shared
-// map of this institution's recorded state. Nodes are versioned by
-// supersession and edges are first-class records that must cite proof
-// nodes in the same tenant; the trace walks the recorded links outward
-// from a node so a reader can follow the chain — regulation, policy,
-// control, evidence, contradiction, decision, approval, execution,
-// outcome — end to end. AOCA detection runs from here: it compares the
-// approvals recorded on executions against the structured requirement
-// on a policy node and records each mismatch as a contradiction. The
-// graph records claims and authorises nothing; a person disposes of a
-// finding, and the disposition is a new version of its node.
+// Integrity Graph page (RFC-014 record layer, AOCA Slice 2,
+// Resolution Book Slice 3): the shared map of this institution's
+// recorded state. Nodes are versioned by supersession and edges are
+// first-class records that must cite proof nodes in the same tenant;
+// the trace walks the recorded links outward from a node so a reader
+// can follow the chain — regulation, policy, control, evidence,
+// contradiction, decision, approval, execution, outcome — end to
+// end. AOCA detection runs from here: it compares the approvals
+// recorded on executions against the structured requirement on a
+// policy node and records each mismatch as a contradiction. The
+// Resolution Book section below the graph is the ledger of decisions
+// about those findings (RFC-001): a resolution is opened against a
+// contradiction from its detail panel, and approvals, dissent,
+// amendments, closure, and withdrawal are each recorded as a new
+// version — closing one that answers an open AOCA finding disposes
+// of the finding through the same record. The graph and the book
+// record claims and decisions; they authorise nothing.
 const NODE_KINDS = [
   "organization",
   "department",
@@ -54,6 +60,12 @@ const EDGE_TYPES = [
 
 const SENSITIVITIES = ["public", "internal", "confidential", "restricted"] as const;
 const DISPOSITIONS = ["acknowledged", "disputed", "resolved"] as const;
+const CLOSE_OUTCOMES = ["closed", "closed_with_exceptions"] as const;
+
+interface ResolutionDetail {
+  resolution: ResolutionPath;
+  versions: ResolutionPath[];
+}
 
 /** Display order for a trace: the institutional chain first, the parties and proofs after. */
 const CHAIN_ORDER = ["regulation", "policy", "control", "evidence", "contradiction", "hypothesis", "decision", "approval", "execution", "outcome", "actor", "role", "department", "organization", "proof"];
@@ -72,6 +84,7 @@ function isAocaFinding(node: GraphNode): boolean {
 export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const canWrite = user.permissions.includes("graph.write");
+  const canWriteResolutions = user.permissions.includes("resolutions.write");
   const action = useAction();
   const [kindFilter, setKindFilter] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -83,6 +96,14 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const [projectionId, setProjectionId] = useState("");
   const [dispositionForm, setDispositionForm] = useState({ disposition: "acknowledged", rationale: "" });
   const [formError, setFormError] = useState<string | null>(null);
+  const [selectedResolutionKey, setSelectedResolutionKey] = useState<string | null>(null);
+  const [showOpenForm, setShowOpenForm] = useState(false);
+  const [openForm, setOpenForm] = useState({ resolutionKey: "", title: "", decisionStatement: "", rationale: "", authority: "", expectedOutcome: "", proofKeys: "" });
+  const [approvalForm, setApprovalForm] = useState({ role: "" });
+  const [dissentForm, setDissentForm] = useState({ statement: "", role: "", answersIndex: "" });
+  const [amendForm, setAmendForm] = useState({ title: "", decisionStatement: "", rationale: "", expectedOutcome: "", note: "" });
+  const [closeForm, setCloseForm] = useState({ outcome: "closed", rationale: "" });
+  const [withdrawForm, setWithdrawForm] = useState({ rationale: "" });
 
   const list = useLoad(
     () =>
@@ -104,9 +125,38 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
     return { node: nodeRes.node, versions: versionsRes.versions, edges: edgesRes.edges, trace: traceRes.trace };
   }, [selectedKey]);
 
+  const resolutionsList = useLoad(() => get<{ resolutions: ResolutionPath[] }>("/api/v1/resolutions"), []);
+
+  const resolutionDetail = useLoad<ResolutionDetail | null>(async () => {
+    if (!selectedResolutionKey) return null;
+    const enc = encodeURIComponent(selectedResolutionKey);
+    const [oneRes, versionsRes] = await Promise.all([
+      get<{ resolution: ResolutionPath }>(`/api/v1/resolutions/${enc}`),
+      get<{ versions: ResolutionPath[] }>(`/api/v1/resolutions/${enc}/versions`),
+    ]);
+    return { resolution: oneRes.resolution, versions: versionsRes.versions };
+  }, [selectedResolutionKey]);
+
   const refresh = (): void => {
     list.reload();
     detail.reload();
+  };
+
+  const refreshResolutions = (): void => {
+    resolutionsList.reload();
+    resolutionDetail.reload();
+    refresh();
+  };
+
+  const selectResolution = (resolution: ResolutionPath): void => {
+    setSelectedResolutionKey(resolution.resolutionKey);
+    setAmendForm({
+      title: resolution.title,
+      decisionStatement: resolution.decisionStatement,
+      rationale: resolution.rationale,
+      expectedOutcome: resolution.expectedOutcome ?? "",
+      note: "",
+    });
   };
 
   const runDetection = async (): Promise<void> => {
@@ -206,7 +256,121 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
     }
   };
 
+  const submitOpenResolution = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedKey) return;
+    const proofNodeKeys = openForm.proofKeys
+      .split("\n")
+      .map((x) => x.trim())
+      .filter((x) => x.length > 0);
+    const res = await action.run(
+      () =>
+        post<{ resolution: ResolutionPath }>("/api/v1/resolutions", {
+          resolutionKey: openForm.resolutionKey,
+          title: openForm.title,
+          decisionStatement: openForm.decisionStatement,
+          rationale: openForm.rationale,
+          authority: openForm.authority,
+          expectedOutcome: openForm.expectedOutcome.trim().length > 0 ? openForm.expectedOutcome : null,
+          contradictionNodeKey: selectedKey,
+          proofNodeKeys,
+        }),
+      t("resolution.opened"),
+    );
+    if (res) {
+      setShowOpenForm(false);
+      setOpenForm({ resolutionKey: "", title: "", decisionStatement: "", rationale: "", authority: "", expectedOutcome: "", proofKeys: "" });
+      selectResolution(res.resolution);
+      refreshResolutions();
+    }
+  };
+
+  const submitApproval = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedResolutionKey) return;
+    const res = await action.run(
+      () => post<{ resolution: ResolutionPath }>(`/api/v1/resolutions/${encodeURIComponent(selectedResolutionKey)}/approvals`, { role: approvalForm.role }),
+      t("resolution.approved"),
+    );
+    if (res) {
+      setApprovalForm({ role: "" });
+      refreshResolutions();
+    }
+  };
+
+  const submitDissent = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedResolutionKey) return;
+    const res = await action.run(
+      () =>
+        post<{ resolution: ResolutionPath }>(`/api/v1/resolutions/${encodeURIComponent(selectedResolutionKey)}/dissent`, {
+          statement: dissentForm.statement,
+          role: dissentForm.role.trim().length > 0 ? dissentForm.role : null,
+          answersIndex: dissentForm.answersIndex.trim().length > 0 ? Number(dissentForm.answersIndex) - 1 : null,
+        }),
+      t("resolution.dissented"),
+    );
+    if (res) {
+      setDissentForm({ statement: "", role: "", answersIndex: "" });
+      refreshResolutions();
+    }
+  };
+
+  const submitAmend = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedResolutionKey) return;
+    const res = await action.run(
+      () =>
+        post<{ resolution: ResolutionPath }>(`/api/v1/resolutions/${encodeURIComponent(selectedResolutionKey)}/amend`, {
+          title: amendForm.title,
+          decisionStatement: amendForm.decisionStatement,
+          rationale: amendForm.rationale,
+          expectedOutcome: amendForm.expectedOutcome.trim().length > 0 ? amendForm.expectedOutcome : null,
+          note: amendForm.note,
+        }),
+      t("resolution.amended"),
+    );
+    if (res) {
+      setAmendForm({ ...amendForm, note: "" });
+      refreshResolutions();
+    }
+  };
+
+  const submitClose = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedResolutionKey) return;
+    const res = await action.run(
+      () =>
+        post<{ resolution: ResolutionPath }>(`/api/v1/resolutions/${encodeURIComponent(selectedResolutionKey)}/close`, {
+          outcome: closeForm.outcome,
+          rationale: closeForm.rationale,
+        }),
+      t("resolution.closed"),
+    );
+    if (res) {
+      setCloseForm({ outcome: "closed", rationale: "" });
+      refreshResolutions();
+    }
+  };
+
+  const submitWithdraw = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedResolutionKey) return;
+    const res = await action.run(
+      () =>
+        post<{ resolution: ResolutionPath }>(`/api/v1/resolutions/${encodeURIComponent(selectedResolutionKey)}/withdraw`, {
+          rationale: withdrawForm.rationale,
+        }),
+      t("resolution.withdrawn"),
+    );
+    if (res) {
+      setWithdrawForm({ rationale: "" });
+      refreshResolutions();
+    }
+  };
+
   const selected = detail.data?.node ?? null;
+  const selectedResolution = resolutionDetail.data?.resolution ?? null;
   const disposition = selected && isAocaFinding(selected) ? (selected.attributes["disposition"] as { kind?: string; rationale?: string; decidedBy?: string; decidedAt?: string } | undefined) : undefined;
   const traceNodes = detail.data
     ? [...detail.data.trace.nodes].sort((a, b) => CHAIN_ORDER.indexOf(a.kind) - CHAIN_ORDER.indexOf(b.kind) || a.nodeKey.localeCompare(b.nodeKey))
@@ -459,6 +623,55 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
                 </form>
               ) : null}
 
+              {canWriteResolutions && selected.kind === "contradiction" ? (
+                <>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenForm({ ...openForm, resolutionKey: `resolution:${selected.nodeKey}`.slice(0, 200) });
+                        setShowOpenForm(!showOpenForm);
+                      }}
+                    >
+                      {t("resolution.openFor")}
+                    </button>
+                  </div>
+                  {showOpenForm ? (
+                    <form className="form-grid" onSubmit={submitOpenResolution}>
+                      <Field label={t("resolution.key")} id="r-open-key">
+                        <input id="r-open-key" value={openForm.resolutionKey} onChange={(e) => setOpenForm({ ...openForm, resolutionKey: e.target.value })} required maxLength={200} />
+                      </Field>
+                      <Field label={t("graph.title")} id="r-open-title">
+                        <input id="r-open-title" value={openForm.title} onChange={(e) => setOpenForm({ ...openForm, title: e.target.value })} required maxLength={300} />
+                      </Field>
+                      <Field label={t("resolution.decision")} id="r-open-decision">
+                        <textarea id="r-open-decision" value={openForm.decisionStatement} onChange={(e) => setOpenForm({ ...openForm, decisionStatement: e.target.value })} required maxLength={5000} />
+                      </Field>
+                      <Field label={t("graph.rationale")} id="r-open-rationale">
+                        <textarea id="r-open-rationale" value={openForm.rationale} onChange={(e) => setOpenForm({ ...openForm, rationale: e.target.value })} required maxLength={5000} />
+                      </Field>
+                      <Field label={t("resolution.authority")} id="r-open-authority">
+                        <input id="r-open-authority" value={openForm.authority} onChange={(e) => setOpenForm({ ...openForm, authority: e.target.value })} required maxLength={500} />
+                      </Field>
+                      <Field label={t("resolution.expectedOutcome")} id="r-open-expected">
+                        <textarea id="r-open-expected" value={openForm.expectedOutcome} onChange={(e) => setOpenForm({ ...openForm, expectedOutcome: e.target.value })} maxLength={5000} />
+                      </Field>
+                      <Field label={t("resolution.proofKeys")} id="r-open-proof" hint={t("resolution.proofHelp")}>
+                        <textarea id="r-open-proof" value={openForm.proofKeys} onChange={(e) => setOpenForm({ ...openForm, proofKeys: e.target.value })} required />
+                      </Field>
+                      <div className="actions">
+                        <button type="submit" className="primary" disabled={action.busy}>
+                          {t("resolution.openButton")}
+                        </button>
+                        <button type="button" onClick={() => setShowOpenForm(false)}>
+                          {t("common.cancel")}
+                        </button>
+                      </div>
+                    </form>
+                  ) : null}
+                </>
+              ) : null}
+
               <h3>{t("graph.edges")}</h3>
               {detail.data && detail.data.edges.length === 0 ? <Empty>{t("graph.noEdges")}</Empty> : null}
               {detail.data ? (
@@ -508,6 +721,214 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
                     ))}
                   </ul>
                 </>
+              ) : null}
+            </>
+          ) : null}
+        </article>
+      ) : null}
+
+      <div className="section-head">
+        <h2>{t("resolution.heading")}</h2>
+      </div>
+      <p className="muted">{t("resolution.intro")}</p>
+      {resolutionsList.error ? <LoadError error={resolutionsList.error} onRetry={resolutionsList.reload} /> : null}
+      {!resolutionsList.data && !resolutionsList.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {resolutionsList.data && resolutionsList.data.resolutions.length === 0 ? <Empty>{t("resolution.none")}</Empty> : null}
+      {resolutionsList.data
+        ? resolutionsList.data.resolutions.map((r) => (
+            <article className="panel" key={r.id}>
+              <h3>
+                {r.title}{" "}
+                <span className="row-meta">
+                  {r.resolutionKey} · {t(`resolution.state.${r.state}`)} · {t("graph.version", { n: String(r.version) })}
+                </span>
+              </h3>
+              <p>{r.decisionStatement}</p>
+              <button type="button" className="link" onClick={() => selectResolution(r)}>
+                {t("resolution.select")}
+              </button>
+            </article>
+          ))
+        : null}
+
+      {selectedResolutionKey ? (
+        <article className="panel">
+          <h2>{selectedResolution ? selectedResolution.title : selectedResolutionKey}</h2>
+          {resolutionDetail.error ? <LoadError error={resolutionDetail.error} onRetry={resolutionDetail.reload} /> : null}
+          {!resolutionDetail.data && !resolutionDetail.error ? <p className="muted">{t("common.loading")}</p> : null}
+          {selectedResolution ? (
+            <>
+              <p className="row-meta">
+                {selectedResolution.resolutionKey} · {t(`resolution.state.${selectedResolution.state}`)} · {t("graph.version", { n: String(selectedResolution.version) })} ·{" "}
+                {selectedResolution.createdAt}
+              </p>
+              <p>{selectedResolution.decisionStatement}</p>
+              <ul className="rows">
+                <li>
+                  <span className="row-meta">{t("graph.rationale")}</span> {selectedResolution.rationale}
+                </li>
+                <li>
+                  <span className="row-meta">{t("resolution.authority")}</span> {selectedResolution.authority}
+                </li>
+                {selectedResolution.matterId ? (
+                  <li>
+                    <span className="row-meta">{t("resolution.matter")}</span> {selectedResolution.matterId}
+                  </li>
+                ) : null}
+                {selectedResolution.contradictionNodeKey ? (
+                  <li>
+                    <span className="row-meta">{t("resolution.linkedFinding")}</span>{" "}
+                    <button type="button" className="link" onClick={() => setSelectedKey(selectedResolution.contradictionNodeKey)}>
+                      {selectedResolution.contradictionNodeKey}
+                    </button>{" "}
+                    <span className="row-meta">{t("resolution.boundAt", { n: String(selectedResolution.contradictionVersion ?? "") })}</span>
+                  </li>
+                ) : null}
+                <li>
+                  <span className="row-meta">{t("resolution.proof")}</span> {selectedResolution.proofNodeKeys.join(", ")}
+                </li>
+                {selectedResolution.expectedOutcome ? (
+                  <li>
+                    <span className="row-meta">{t("resolution.expectedOutcome")}</span> {selectedResolution.expectedOutcome}
+                  </li>
+                ) : null}
+              </ul>
+              {selectedResolution.operation.kind === "closed" && selectedResolution.operation.findingDisposition === "disposed" ? (
+                <p className="muted small">{t("resolution.findingDisposed")}</p>
+              ) : null}
+              {selectedResolution.operation.kind === "closed" && selectedResolution.operation.findingDisposition === "already_disposed" ? (
+                <p className="muted small">{t("resolution.findingAlreadyDisposed")}</p>
+              ) : null}
+
+              <h3>{t("resolution.approvals")}</h3>
+              {selectedResolution.approvals.length === 0 ? <Empty>{t("resolution.noApprovals")}</Empty> : null}
+              <ul className="rows">
+                {selectedResolution.approvals.map((a, i) => (
+                  <li key={i}>
+                    {a.role} <span className="row-meta">{a.recordedBy} · {a.recordedAt}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <h3>{t("resolution.dissents")}</h3>
+              {selectedResolution.dissents.length === 0 ? <Empty>{t("resolution.noDissents")}</Empty> : null}
+              <ul className="rows">
+                {selectedResolution.dissents.map((d, i) => (
+                  <li key={i}>
+                    {d.statement}{" "}
+                    <span className="row-meta">
+                      #{i + 1}
+                      {d.role ? ` · ${d.role}` : ""} · {d.recordedBy} · {d.recordedAt}
+                      {d.answersIndex !== null ? ` · ${t("resolution.answers", { n: String(d.answersIndex + 1) })}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              {canWriteResolutions && selectedResolution.state === "open" ? (
+                <>
+                  <form className="form-grid" onSubmit={submitApproval}>
+                    <h3>{t("resolution.approve")}</h3>
+                    <Field label={t("resolution.role")} id="r-approval-role">
+                      <input id="r-approval-role" value={approvalForm.role} onChange={(e) => setApprovalForm({ role: e.target.value })} required maxLength={200} />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={action.busy}>
+                        {t("resolution.approveButton")}
+                      </button>
+                    </div>
+                  </form>
+
+                  <form className="form-grid" onSubmit={submitDissent}>
+                    <h3>{t("resolution.dissent")}</h3>
+                    <Field label={t("resolution.statement")} id="r-dissent-statement">
+                      <textarea id="r-dissent-statement" value={dissentForm.statement} onChange={(e) => setDissentForm({ ...dissentForm, statement: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <Field label={t("resolution.role")} id="r-dissent-role">
+                      <input id="r-dissent-role" value={dissentForm.role} onChange={(e) => setDissentForm({ ...dissentForm, role: e.target.value })} maxLength={200} />
+                    </Field>
+                    <Field label={t("resolution.answersIndex")} id="r-dissent-answers">
+                      <input id="r-dissent-answers" value={dissentForm.answersIndex} onChange={(e) => setDissentForm({ ...dissentForm, answersIndex: e.target.value })} inputMode="numeric" />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={action.busy}>
+                        {t("resolution.dissentButton")}
+                      </button>
+                    </div>
+                  </form>
+
+                  <form className="form-grid" onSubmit={submitAmend}>
+                    <h3>{t("resolution.amend")}</h3>
+                    <Field label={t("graph.title")} id="r-amend-title">
+                      <input id="r-amend-title" value={amendForm.title} onChange={(e) => setAmendForm({ ...amendForm, title: e.target.value })} required maxLength={300} />
+                    </Field>
+                    <Field label={t("resolution.decision")} id="r-amend-decision">
+                      <textarea id="r-amend-decision" value={amendForm.decisionStatement} onChange={(e) => setAmendForm({ ...amendForm, decisionStatement: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <Field label={t("graph.rationale")} id="r-amend-rationale">
+                      <textarea id="r-amend-rationale" value={amendForm.rationale} onChange={(e) => setAmendForm({ ...amendForm, rationale: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <Field label={t("resolution.expectedOutcome")} id="r-amend-expected">
+                      <textarea id="r-amend-expected" value={amendForm.expectedOutcome} onChange={(e) => setAmendForm({ ...amendForm, expectedOutcome: e.target.value })} maxLength={5000} />
+                    </Field>
+                    <Field label={t("resolution.note")} id="r-amend-note">
+                      <textarea id="r-amend-note" value={amendForm.note} onChange={(e) => setAmendForm({ ...amendForm, note: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={action.busy}>
+                        {t("resolution.amendButton")}
+                      </button>
+                    </div>
+                  </form>
+
+                  <form className="form-grid" onSubmit={submitClose}>
+                    <h3>{t("resolution.close")}</h3>
+                    <Field label={t("resolution.outcome")} id="r-close-outcome">
+                      <select id="r-close-outcome" value={closeForm.outcome} onChange={(e) => setCloseForm({ ...closeForm, outcome: e.target.value })}>
+                        {CLOSE_OUTCOMES.map((o) => (
+                          <option key={o} value={o}>
+                            {t(`resolution.state.${o}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label={t("graph.rationale")} id="r-close-rationale">
+                      <textarea id="r-close-rationale" value={closeForm.rationale} onChange={(e) => setCloseForm({ ...closeForm, rationale: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={action.busy}>
+                        {t("resolution.closeButton")}
+                      </button>
+                    </div>
+                  </form>
+
+                  <form className="form-grid" onSubmit={submitWithdraw}>
+                    <h3>{t("resolution.withdraw")}</h3>
+                    <Field label={t("graph.rationale")} id="r-withdraw-rationale">
+                      <textarea id="r-withdraw-rationale" value={withdrawForm.rationale} onChange={(e) => setWithdrawForm({ rationale: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" disabled={action.busy}>
+                        {t("resolution.withdrawButton")}
+                      </button>
+                    </div>
+                  </form>
+                </>
+              ) : null}
+
+              <h3>{t("resolution.versions")}</h3>
+              {resolutionDetail.data ? (
+                <ul className="rows">
+                  {resolutionDetail.data.versions.map((v) => (
+                    <li key={v.id}>
+                      {t("graph.version", { n: String(v.version) })} — {t(`resolution.op.${v.operation.kind}`)}{" "}
+                      <span className="row-meta">
+                        {v.operation.decidedBy} · {v.createdAt}
+                        {v.operation.note ? ` — ${v.operation.note}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               ) : null}
             </>
           ) : null}

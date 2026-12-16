@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_da480be64aae4be65ac94676567ae959",
+  "manifestId": "srcmanifest_3d58cba076f9259be4a19cb627d243e2",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -210,6 +210,10 @@
       "sha256": "37fea44b8a1cd82699972b996ff35a8fb81c2f4c72135f66a3d7903c320a81a8"
     },
     {
+      "path": "migrations/029_resolution_book.sql",
+      "sha256": "a464fcdf1aefa0e8a207499ff364fe40086814a3e6f287b191c5ce2bf73f8ae0"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -312,6 +316,10 @@
     {
       "path": "migrations/pg/035_integrity_graph.sql",
       "sha256": "1359ecc64c39f93ace0a981d3ab1149e5c3b9fe0645eee4529c90c67b97f059f"
+    },
+    {
+      "path": "migrations/pg/036_resolution_book.sql",
+      "sha256": "99b5d97fd5264eeb302849bcaa2da83023ed85c757e8d2c093face3dbf3ed728"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -579,7 +587,7 @@
     },
     {
       "path": "src/server/auth/permissions.ts",
-      "sha256": "078db59290ec5cdf0d6ffd816006bfa7664a12b367ffa07af0e2aa1ff5e192d6"
+      "sha256": "eaac90511aa4142af9ae79afcba899ba03ed66f048ec62bbb6bacd98626fd0e9"
     },
     {
       "path": "src/server/auth/security-log.ts",
@@ -790,6 +798,10 @@
       "sha256": "3420aec08547f92a3c519f1283046c8bc58715146c9a9773ac90c7bff8ac13be"
     },
     {
+      "path": "src/server/domain/resolution-book.ts",
+      "sha256": "cab4236db8feb9fedb2ddc56066c609204bb2da3bbe2f32a0d5b4018460e859e"
+    },
+    {
       "path": "src/server/domain/retention.ts",
       "sha256": "b3a3d57021410991419188a3af3d868e9338b58b6c4022889836f94a12220982"
     },
@@ -959,7 +971,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "7c65eaed5978eed0bfbdd8b2c75b97e431dc4c691b346af482b27d3620decb96"
+      "sha256": "7d22cf5a8768cd5dd08f4830d40a5b07539e6342bccc67acf0462dc5fe19c609"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1470,6 +1482,14 @@
       "sha256": "d2e4296461ee7e967c0b0d93b48c46fdd04594933b8156f77b5c39cf2936d153"
     },
     {
+      "path": "tests/integration/resolution-book-api.test.ts",
+      "sha256": "83eeaf83a8de74f4c848993d40abcaf79f3ccb0362c0d410483f4fe120c993fe"
+    },
+    {
+      "path": "tests/integration/resolution-book-pg.test.ts",
+      "sha256": "56535ffe29de80606be747373e15f9598c628a0d0894967fc0b16267a6746cab"
+    },
+    {
       "path": "tests/integration/retention.test.ts",
       "sha256": "2c72c4404edf4a2505a57847db93179177f5370b10d0500e44b472eb3ed960aa"
     },
@@ -1714,6 +1734,10 @@
       "sha256": "353dacd751d576ad83cb7bb4a7625f80cda941356c8365c7ab94e2d81e116d47"
     },
     {
+      "path": "tests/unit/resolution-book.test.ts",
+      "sha256": "cb60e9196add95ae7af59486cbd14e9543114924e3f2e34614029878ce1636a2"
+    },
+    {
       "path": "tests/unit/retrieval-snapshot.test.ts",
       "sha256": "573c0c883c7617a181858b987f7e15922ee27cef8d6d87847e1a21cfd6382288"
     },
@@ -1863,7 +1887,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "c0d5cddf98e1294fe86004a05a82b1fb7d299ca278bceb33ea529dbe5288f8f7"
+      "sha256": "2f0e226cf839c36f87e1cd7c462c82be5b14b6ffc22bbe7e4723157a5b72aa20"
     },
     {
       "path": "web/src/main.tsx",
@@ -1907,7 +1931,7 @@
     },
     {
       "path": "web/src/pages/Graph.tsx",
-      "sha256": "3afa0a6b769b1e72f131f05b5717d3c44316cc10dcce85df766ad3e47baf82b2"
+      "sha256": "9d461424490c56337e798ad597b90ef18fa5f447943603c4493f16f177c30031"
     },
     {
       "path": "web/src/pages/Learning.tsx",
@@ -1963,7 +1987,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "0494d16cba98e94c267571484b69ad9956a5ee1319956bb0fc06e35620c2fb04"
+      "sha256": "b562d3fbb6619eff9bd4842fced111fc84840f3affbd963ec00634d2641c6206"
     },
     {
       "path": "web/src/ui.tsx",
@@ -1974,8 +1998,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 485,
-  "manifestHash": "sha256:da480be64aae4be65ac94676567ae95988850f8fac9b48a80c1a31e39d99b942",
-  "supersedesRef": "sha256:644821ae233c6791c84997318fb3d6df121912a03d391cd08cdcf0f83afc6a03",
-  "createdAt": "2026-12-16T01:23:01.564Z"
+  "fileCount": 491,
+  "manifestHash": "sha256:3d58cba076f9259be4a19cb627d243e2f5755baddbb0aeb0670cffc8a5d09190",
+  "supersedesRef": "sha256:da480be64aae4be65ac94676567ae95988850f8fac9b48a80c1a31e39d99b942",
+  "createdAt": "2026-12-16T04:26:30.106Z"
 }

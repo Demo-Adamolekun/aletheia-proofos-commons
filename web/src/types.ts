@@ -242,6 +242,61 @@ export interface AocaRun {
   detectedAt: string;
 }
 
+/** Resolution Book (RFC-001, Slice 3): one recorded approval on a resolution. Approvals are append-only. */
+export interface ResolutionApproval {
+  recordedBy: string;
+  role: string;
+  recordedAt: string;
+}
+
+/** Resolution Book (RFC-001, Slice 3): one recorded dissent entry; an entry may answer an earlier entry by index. */
+export interface ResolutionDissent {
+  statement: string;
+  recordedBy: string;
+  role: string | null;
+  recordedAt: string;
+  answersIndex: number | null;
+}
+
+/** Resolution Book (RFC-001, Slice 3): what one version of a resolution did. */
+export interface ResolutionOperation {
+  kind: "opened" | "amended" | "approval" | "dissent" | "closed" | "withdrawn";
+  note: string | null;
+  decidedBy: string;
+  decidedAt: string;
+  outcome?: string;
+  findingVersionAtClose?: number | null;
+  findingRecordHashAtClose?: string | null;
+  findingDisposition?: "disposed" | "already_disposed" | "not_applicable";
+}
+
+/** Resolution Book (RFC-001, Slice 3): one version of a resolution. Versions are append-only; a change is a new version with a lineage parent. */
+export interface ResolutionPath {
+  schema: "aletheia.resolution-path/v1";
+  id: string;
+  tenantId: string;
+  resolutionKey: string;
+  version: number;
+  lineageParentId: string | null;
+  matterId: string | null;
+  title: string;
+  decisionStatement: string;
+  rationale: string;
+  authority: string;
+  state: "open" | "closed" | "closed_with_exceptions" | "withdrawn";
+  contradictionNodeKey: string | null;
+  contradictionVersion: number | null;
+  contradictionRecordHash: string | null;
+  proofNodeKeys: string[];
+  expectedOutcome: string | null;
+  approvals: ResolutionApproval[];
+  dissents: ResolutionDissent[];
+  operation: ResolutionOperation;
+  recordHash: string;
+  createdBy: string;
+  createdAt: string;
+}
+
 /** RFC-098: one piece of computed evidence for a satisfied control. */
 export interface ControlEvidence {
   objectType: string;
