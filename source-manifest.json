@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_737476cbc5e653479b4742bee50061b7",
+  "manifestId": "srcmanifest_644821ae233c6791c84997318fb3d6df",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -206,6 +206,10 @@
       "sha256": "171f96e0ef849d512ea4e322dc3bbe0b76e634555e135ddb9bdc0955485cfb4b"
     },
     {
+      "path": "migrations/028_integrity_graph.sql",
+      "sha256": "37fea44b8a1cd82699972b996ff35a8fb81c2f4c72135f66a3d7903c320a81a8"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -304,6 +308,10 @@
     {
       "path": "migrations/pg/033_constitution_lifecycle.sql",
       "sha256": "22c346c984b37655aa643c1a7072cf602f284f7eb7c46456f88bcad02aa700df"
+    },
+    {
+      "path": "migrations/pg/035_integrity_graph.sql",
+      "sha256": "1359ecc64c39f93ace0a981d3ab1149e5c3b9fe0645eee4529c90c67b97f059f"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -571,7 +579,7 @@
     },
     {
       "path": "src/server/auth/permissions.ts",
-      "sha256": "fa3a92eeeed296f5b674084a51d145a9e57ba81035d5c86a0cbb71e9e2b3fae9"
+      "sha256": "078db59290ec5cdf0d6ffd816006bfa7664a12b367ffa07af0e2aa1ff5e192d6"
     },
     {
       "path": "src/server/auth/security-log.ts",
@@ -728,6 +736,10 @@
     {
       "path": "src/server/domain/dissent-overrides.ts",
       "sha256": "164e74ffef9d500c35cc68ec3eddf74362a79fe502c30e9ac51d550e1375b938"
+    },
+    {
+      "path": "src/server/domain/integrity-graph.ts",
+      "sha256": "03a321d11846f99939e5b2b5e25f7746ec2d047c8d3e1088d20b383b6bee60a1"
     },
     {
       "path": "src/server/domain/legal-analysis.ts",
@@ -943,7 +955,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "061112177a7991daba8098141111817293d903eced25bb13c39418b8584f6764"
+      "sha256": "522ff3d32e5278605016ace6a3c5feabe6607711d82eebfa870e8fb9851ede83"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1330,8 +1342,16 @@
       "sha256": "66b216e386c63f708363f01c83947b72e796e2e3fcb9220e093a7f84da8bfc73"
     },
     {
+      "path": "tests/integration/integrity-graph-api.test.ts",
+      "sha256": "d11a662e11d7bc3bffb0d3a9fc2f4056ca9c82312485c7642f615c8e75cf04d3"
+    },
+    {
+      "path": "tests/integration/integrity-graph-pg.test.ts",
+      "sha256": "0b5f82a75324a639f51f9bf9393b8173dfb1e7f9d0a44a76821cc64399aaa5e9"
+    },
+    {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "fbfd115ea919cad102b4605db7a1b587d99f4f1040e7f14c0a75ea6fe1e3fc53"
+      "sha256": "54c1362ded0e144bfb45f0309ef6463532b65e0c45532e30b8f1e9d6a21e69c9"
     },
     {
       "path": "tests/integration/learning-signals-api.test.ts",
@@ -1604,6 +1624,10 @@
     {
       "path": "tests/unit/i18n.test.ts",
       "sha256": "9bcaf853b98db1ac471cadcc9c186bb7f44c3df298fc25be7c74f4e52be40146"
+    },
+    {
+      "path": "tests/unit/integrity-graph.test.ts",
+      "sha256": "56a8babd41f34b6009b2422950568703a6c54d644996595499edce1a5e615b86"
     },
     {
       "path": "tests/unit/key-service.test.ts",
@@ -1930,8 +1954,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 474,
-  "manifestHash": "sha256:737476cbc5e653479b4742bee50061b7b0877f97b74d0f17cd9a4f8b45d0c434",
-  "supersedesRef": "sha256:0aee8c24cc894bbaeaeaa4eb08916bbe37259566e480fbfd9c432a4fcb49b3d1",
-  "createdAt": "2026-12-15T10:13:09.042Z"
+  "fileCount": 480,
+  "manifestHash": "sha256:644821ae233c6791c84997318fb3d6df121912a03d391cd08cdcf0f83afc6a03",
+  "supersedesRef": "sha256:737476cbc5e653479b4742bee50061b7b0877f97b74d0f17cd9a4f8b45d0c434",
+  "createdAt": "2026-12-15T22:49:10.649Z"
 }
