@@ -78,6 +78,17 @@ The shared map of institutional state: typed nodes (organization, department, ac
 | GET | `/api/v1/graph/nodes/:nodeKey/trace` | `graph.read` — bounded traversal of the recorded links (`{trace}`; `depth`, `at`) |
 | POST | `/api/v1/graph/projections/contradictions/:contradictionId` | `graph.write` — mirror a sealed contradiction record into the graph, idempotently (`{node, created}`) |
 
+### AOCA contradiction detection (Slice 2)
+
+AOCA is a deterministic detection pass over the graph. A policy node participates when its latest version's `attributes.requirements` is an object of the form `{requiredApprovals: <integer ≥ 1>, requiredRoles?: [<role node key>, …]}`. The pass compares that requirement against the approvals recorded on the executions linked to the policy — execution-kind targets of the policy's `governs` edges, plus executions with an `implements` edge into a control the policy governs. An approver covers a required role when the approver is that role node or an actor with an `assigned_to` edge to it. An execution violates the requirement when the distinct-approver count is below `requiredApprovals` or any required role is uncovered. A policy whose `requirements` is present but malformed is skipped with a recorded reason in the run result — never guessed at.
+
+Every node and edge the pass reads is verified against its stored record hash before it is relied on; any mismatch aborts the run with `409 AOCA_INTEGRITY_FAILURE` and writes nothing. Each violation is recorded as a contradiction node keyed `aoca:<policyKey>:<executionKey>` (a hash-keyed fallback applies when that exceeds the key bound), citing the proof nodes the finding rests on, with `contradicts` (execution → policy), `records` (contradiction → execution) and `cites` (contradiction → policy) edges. Detections are idempotent: a fingerprint over the facts means a re-run over unchanged facts writes nothing; when the facts change, the finding is superseded by a new version and any prior disposition is carried under `priorDisposition` with the status reopened. AOCA computes no score and authorises nothing.
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/v1/graph/detections` | `graph.write` — run detection over the caller's tenant (`201 {run}`: scanned counts, per-finding `{node, created}`, skipped policies with reasons) |
+| POST | `/api/v1/graph/contradictions/:nodeKey/dispose` | `graph.write` — record a disposition (`acknowledged` \| `disputed` \| `resolved`, rationale required) as a new version of the finding (`201 {node}`); a second disposition is refused `409 AOCA_ALREADY_DISPOSED`, a node that is not an AOCA detection `400 AOCA_NOT_A_DETECTION` |
+
 ## Auth
 
 | Method | Path | Access |

@@ -23,7 +23,7 @@ import { performStepUpAsync, requireStepUpAsync } from "./auth/stepup.js";
 import { decidePendingChangeAsync, getPendingChangeAsync, listPendingChangesAsync, requestPendingChangeAsync } from "./domain/pending-changes.js";
 import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
-import { AppError, badRequest, forbidden, notFound } from "./util.js";
+import { AppError, badRequest, conflict, forbidden, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { getMatterReadinessAsync } from "./domain/readiness.js";
 import { getPortfolioBoardAsync } from "./domain/portfolio.js";
@@ -67,6 +67,7 @@ import {
   projectContradiction,
   traceGraph,
 } from "./domain/integrity-graph.js";
+import { AocaError, disposeGraphContradiction, runAocaDetection } from "./domain/aoca.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -1984,6 +1985,73 @@ export function buildRouter(): Router {
       } catch (error) {
         if (error instanceof IntegrityGraphError && error.code === "GRAPH_CONTRADICTION_NOT_FOUND") throw notFound("Contradiction record");
         return graphError(error);
+      }
+    },
+  });
+
+  // ------------------------------------------------- AOCA detection
+  // AOCA (Slice 2 of the compliance-engine build) is a deterministic
+  // detection pass over the graph above: a policy carrying a structured
+  // approval requirement in its attributes is compared against the
+  // approvals recorded on the executions linked to it, and each
+  // mismatch is recorded as a contradiction node bound to the proof it
+  // rests on (domain/aoca.ts). Detection verifies the stored hash of
+  // everything it reads and writes nothing when a record does not
+  // verify. It computes no score and authorises nothing; a person
+  // disposes of a finding, and the disposition is a new version of the
+  // contradiction node, never an edit.
+  const aocaError = (error: unknown): never => {
+    if (error instanceof AocaError) {
+      if (error.code === "AOCA_CONTRADICTION_NOT_FOUND") throw notFound("Graph contradiction");
+      if (error.code === "AOCA_INTEGRITY_FAILURE" || error.code === "AOCA_ALREADY_DISPOSED") throw conflict(error.code, error.message);
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/graph/detections",
+    access: "graph.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const run = await runAocaDetection(ctx.app.store, { tenantId, createdBy: ctx.user.id, nowIso: nowIso(ctx.app) });
+        return { status: 201, body: { run } };
+      } catch (error) {
+        return aocaError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/graph/contradictions/:nodeKey/dispose",
+    access: "graph.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            disposition: v.string({ min: 1, max: 100 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const node = await disposeGraphContradiction(ctx.app.store, {
+          tenantId,
+          nodeKey: String(ctx.params["nodeKey"]),
+          disposition: body.disposition,
+          rationale: body.rationale,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { node } };
+      } catch (error) {
+        return aocaError(error);
       }
     },
   });

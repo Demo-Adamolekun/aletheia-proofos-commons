@@ -185,6 +185,63 @@ export interface ControlDefinition {
   createdAt: string;
 }
 
+/** RFC-014: one version of an Integrity Graph node. Versions are append-only; a change is a new version with a lineage parent. */
+export interface GraphNode {
+  id: string;
+  tenantId: string;
+  nodeKey: string;
+  kind: string;
+  version: number;
+  lineageParentId: string | null;
+  matterId: string | null;
+  title: string;
+  summary: string | null;
+  attributes: Record<string, unknown>;
+  sensitivity: string;
+  sourceRef: string | null;
+  recordHash: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+/** RFC-014: a first-class graph edge; its evidence list cites proof nodes in the same tenant. */
+export interface GraphEdge {
+  id: string;
+  tenantId: string;
+  edgeType: string;
+  fromNodeKey: string;
+  fromVersion: number;
+  toNodeKey: string;
+  toVersion: number;
+  evidence: string[];
+  inferred: boolean;
+  confidence: number | null;
+  recordHash: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+/** RFC-014: the bounded trace walked outward from one node. */
+export interface GraphTrace {
+  rootNodeKey: string;
+  tenantId: string;
+  at: string | null;
+  depth: number;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+/** AOCA (Slice 2): the outcome of one detection pass over the graph. */
+export interface AocaRun {
+  tenantId: string;
+  scannedPolicies: number;
+  scannedExecutions: number;
+  detections: { node: GraphNode; created: boolean; policyNodeKey: string; executionNodeKey: string }[];
+  skipped: { policyNodeKey: string; reason: string }[];
+  detectedBy: string;
+  detectedAt: string;
+}
+
 /** RFC-098: one piece of computed evidence for a satisfied control. */
 export interface ControlEvidence {
   objectType: string;
