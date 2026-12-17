@@ -16,6 +16,10 @@
 //     requiredRoles: ["role:compliance-officer", "role:finance-director"],
 //   }
 //
+// (the same two fields recorded as top-level attribute keys — the
+// shape the console's attribute guidance describes — state the same
+// requirement and are read the same way; see parseApprovalRequirement)
+//
 // — and the graph records what actually happened: executions linked to
 // the policy (directly, or through a control the policy governs) and
 // the approvals recorded against each execution. Detection compares
@@ -85,14 +89,23 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Read the structured approval requirement off a policy node's
- * attributes. Absent means the policy carries no approval requirement
- * and does not participate in detection; malformed means one was
- * attempted but cannot be evaluated — the run records the skip and its
- * reason rather than guessing.
+ * attributes. Two shapes are accepted: the canonical nested object
+ * (`attributes.requirements = { requiredApprovals, requiredRoles }`)
+ * and the top-level keys the console's attribute guidance describes
+ * (`attributes.requiredApprovals`, `attributes.requiredRoles`) — a
+ * policy recorded either way states the same requirement, and the
+ * nested object wins when both are present. Absent means the policy
+ * carries no approval requirement and does not participate in
+ * detection; malformed means one was attempted but cannot be
+ * evaluated — the run records the skip and its reason rather than
+ * guessing.
  */
 export function parseApprovalRequirement(attributes: Record<string, unknown>): RequirementParse {
-  const raw = attributes["requirements"];
-  if (raw === undefined) return { state: "absent" };
+  let raw = attributes["requirements"];
+  if (raw === undefined) {
+    if (attributes["requiredApprovals"] === undefined && attributes["requiredRoles"] === undefined) return { state: "absent" };
+    raw = { requiredApprovals: attributes["requiredApprovals"], requiredRoles: attributes["requiredRoles"] };
+  }
   if (!isPlainObject(raw)) return { state: "malformed", reason: "attributes.requirements is not an object." };
   const requiredApprovals = raw["requiredApprovals"];
   if (typeof requiredApprovals !== "number" || !Number.isSafeInteger(requiredApprovals) || requiredApprovals < 1) {

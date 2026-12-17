@@ -1885,7 +1885,7 @@ export function buildRouter(): Router {
     access: "graph.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      const nodeKey = String(ctx.params["nodeKey"]);
+      const nodeKey = decodeURIComponent(String(ctx.params["nodeKey"]));
       const at = ctx.url.searchParams.get("at");
       const node = at ? await getNodeAt(ctx.app.store, tenantId, nodeKey, at) : await getNode(ctx.app.store, tenantId, nodeKey);
       if (!node) throw notFound("Graph node");
@@ -1898,7 +1898,7 @@ export function buildRouter(): Router {
     access: "graph.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      const nodeKey = String(ctx.params["nodeKey"]);
+      const nodeKey = decodeURIComponent(String(ctx.params["nodeKey"]));
       const versions = await listNodeVersions(ctx.app.store, tenantId, nodeKey);
       if (versions.length === 0) throw notFound("Graph node");
       return { body: { versions } };
@@ -1949,7 +1949,7 @@ export function buildRouter(): Router {
     access: "graph.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      const nodeKey = String(ctx.params["nodeKey"]);
+      const nodeKey = decodeURIComponent(String(ctx.params["nodeKey"]));
       const node = await getNode(ctx.app.store, tenantId, nodeKey);
       if (!node) throw notFound("Graph node");
       try {
@@ -1968,7 +1968,7 @@ export function buildRouter(): Router {
     access: "graph.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      const nodeKey = String(ctx.params["nodeKey"]);
+      const nodeKey = decodeURIComponent(String(ctx.params["nodeKey"]));
       const depthParam = ctx.url.searchParams.get("depth");
       const depth = depthParam === null ? undefined : Number(depthParam);
       try {
@@ -1990,7 +1990,7 @@ export function buildRouter(): Router {
         const tenantId = await graphTenant(ctx, body.tenantId ?? null);
         const result = await projectContradiction(ctx.app.store, {
           tenantId,
-          contradictionId: String(ctx.params["contradictionId"]),
+          contradictionId: decodeURIComponent(String(ctx.params["contradictionId"])),
           createdBy: ctx.user.id,
           nowIso: nowIso(ctx.app),
         });
@@ -2056,7 +2056,7 @@ export function buildRouter(): Router {
         const tenantId = await graphTenant(ctx, body.tenantId ?? null);
         const node = await disposeGraphContradiction(ctx.app.store, {
           tenantId,
-          nodeKey: String(ctx.params["nodeKey"]),
+          nodeKey: decodeURIComponent(String(ctx.params["nodeKey"])),
           disposition: body.disposition,
           rationale: body.rationale,
           decidedBy: ctx.user.id,
@@ -2159,7 +2159,7 @@ export function buildRouter(): Router {
     access: "resolutions.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      const resolution = await getResolution(ctx.app.store, tenantId, String(ctx.params["resolutionKey"]));
+      const resolution = await getResolution(ctx.app.store, tenantId, decodeURIComponent(String(ctx.params["resolutionKey"])));
       if (!resolution) throw notFound("Resolution");
       return { body: { resolution } };
     },
@@ -2170,7 +2170,7 @@ export function buildRouter(): Router {
     access: "resolutions.read",
     handler: async (ctx: Ctx) => {
       const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      const versions = await listResolutionVersions(ctx.app.store, tenantId, String(ctx.params["resolutionKey"]));
+      const versions = await listResolutionVersions(ctx.app.store, tenantId, decodeURIComponent(String(ctx.params["resolutionKey"])));
       if (versions.length === 0) throw notFound("Resolution");
       return { body: { versions } };
     },
@@ -2188,7 +2188,7 @@ export function buildRouter(): Router {
         const tenantId = await graphTenant(ctx, body.tenantId ?? null);
         const resolution = await recordResolutionApproval(ctx.app.store, {
           tenantId,
-          resolutionKey: String(ctx.params["resolutionKey"]),
+          resolutionKey: decodeURIComponent(String(ctx.params["resolutionKey"])),
           role: body.role,
           decidedBy: ctx.user.id,
           nowIso: nowIso(ctx.app),
@@ -2220,7 +2220,7 @@ export function buildRouter(): Router {
         const tenantId = await graphTenant(ctx, body.tenantId ?? null);
         const resolution = await recordResolutionDissent(ctx.app.store, {
           tenantId,
-          resolutionKey: String(ctx.params["resolutionKey"]),
+          resolutionKey: decodeURIComponent(String(ctx.params["resolutionKey"])),
           statement: body.statement,
           role: body.role ?? null,
           answersIndex: (body.answersIndex ?? null) as number | null,
@@ -2261,7 +2261,7 @@ export function buildRouter(): Router {
         if (body.expectedOutcome !== undefined) changes.expectedOutcome = body.expectedOutcome ?? null;
         const resolution = await amendResolution(ctx.app.store, {
           tenantId,
-          resolutionKey: String(ctx.params["resolutionKey"]),
+          resolutionKey: decodeURIComponent(String(ctx.params["resolutionKey"])),
           changes,
           note: body.note,
           decidedBy: ctx.user.id,
@@ -2293,7 +2293,7 @@ export function buildRouter(): Router {
         const tenantId = await graphTenant(ctx, body.tenantId ?? null);
         const resolution = await closeResolution(ctx.app.store, {
           tenantId,
-          resolutionKey: String(ctx.params["resolutionKey"]),
+          resolutionKey: decodeURIComponent(String(ctx.params["resolutionKey"])),
           outcome: body.outcome,
           rationale: body.rationale,
           decidedBy: ctx.user.id,
@@ -2318,7 +2318,7 @@ export function buildRouter(): Router {
         const tenantId = await graphTenant(ctx, body.tenantId ?? null);
         const resolution = await withdrawResolution(ctx.app.store, {
           tenantId,
-          resolutionKey: String(ctx.params["resolutionKey"]),
+          resolutionKey: decodeURIComponent(String(ctx.params["resolutionKey"])),
           rationale: body.rationale,
           decidedBy: ctx.user.id,
           nowIso: nowIso(ctx.app),
