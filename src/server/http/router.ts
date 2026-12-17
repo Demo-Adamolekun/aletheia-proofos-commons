@@ -57,7 +57,17 @@ export class Router {
           // so a path parameter must accept ":". Without it, key revocation
           // (POST /api/admin/keys/:keyId/revoke) could never match and the
           // UI's "Request revocation" always answered 404.
-          return "([A-Za-z0-9_\\-:.]{1,100})";
+          // Clients percent-encode path parameters (the console sends
+          // encodeURIComponent(key)), and matching runs against the raw
+          // request path, so a parameter must also accept %XX triplets:
+          // without them, every encoded key — graph node keys and
+          // resolution keys carry ":" — fell through to "No such
+          // endpoint." even though the route exists. The repetition
+          // bound counts encoded triplets as one unit, so a 200-
+          // character key (the graph's key bound) matches however much
+          // of it is encoded. Handlers decode the captured value (the
+          // key-revocation handler's decodeURIComponent is the model).
+          return "((?:[A-Za-z0-9_\\-:.]|%[0-9A-Fa-f]{2}){1,200})";
         }
         return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       })

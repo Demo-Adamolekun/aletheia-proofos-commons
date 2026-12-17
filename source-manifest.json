@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f871e0e2f5d67e0d433af4370a6aec04",
+  "manifestId": "srcmanifest_87cc29b7c0691370befd05e294bd8c37",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -715,7 +715,7 @@
     },
     {
       "path": "src/server/domain/aoca.ts",
-      "sha256": "05a95bfc4813f56f35decef512131a2b0f7bbc043e7c3f9ab1239576e0ba0eb6"
+      "sha256": "fd91fbf9eee29a36277f4dd5a4afd3e5d297662a3fefe2c18233189445ae4abe"
     },
     {
       "path": "src/server/domain/approvals.ts",
@@ -751,7 +751,7 @@
     },
     {
       "path": "src/server/domain/integrity-graph.ts",
-      "sha256": "03a321d11846f99939e5b2b5e25f7746ec2d047c8d3e1088d20b383b6bee60a1"
+      "sha256": "a6efaf389fe93820f60afc66cef7ec1c206c8fece377671546a224f4f47127e8"
     },
     {
       "path": "src/server/domain/legal-analysis.ts",
@@ -831,7 +831,7 @@
     },
     {
       "path": "src/server/http/router.ts",
-      "sha256": "4f83d6f9c5a661b44e9dd08387cc1c29155c5566f901985c92f0301355076d1a"
+      "sha256": "284be7b6dc956bba9a539039163cfb1ffc47b9306ca0ca248e918b1368fc33b5"
     },
     {
       "path": "src/server/http/server.ts",
@@ -971,7 +971,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "7d22cf5a8768cd5dd08f4830d40a5b07539e6342bccc67acf0462dc5fe19c609"
+      "sha256": "c49e5709e90821d3820d2463bf3dc5abb52b1cd905b72c19526da02b2f8fabf0"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1354,6 +1354,10 @@
       "sha256": "b3de7bfc5d4523d1237c9a5f34266e37ce4b5fbdf5e52d83500bde5a83b9cf10"
     },
     {
+      "path": "tests/integration/graph-console-requests.test.ts",
+      "sha256": "c2aac6e243bd8b1a586e735cb7de76ea92d53143b24814b278fce002abb6f1f4"
+    },
+    {
       "path": "tests/integration/identity-v19.test.ts",
       "sha256": "5e1031c2cf2041e0d517656d4ec53ee88fb7913e25084181ba0a516db5d73db7"
     },
@@ -1591,7 +1595,7 @@
     },
     {
       "path": "tests/unit/aoca.test.ts",
-      "sha256": "d74428f7c4f40ad17f395fd5d3c6ac9b5f29f8f19fa5732bb10b31698a6805a9"
+      "sha256": "d9ed352dc35f26480cb1604d86a4f4175cbaa222a14d667fe486d184aae9bf56"
     },
     {
       "path": "tests/unit/authorization-v22.test.ts",
@@ -1998,8 +2002,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 491,
-  "manifestHash": "sha256:f871e0e2f5d67e0d433af4370a6aec043df84b122e29b31ba2e56a0fb7161fb5",
-  "supersedesRef": "sha256:3d58cba076f9259be4a19cb627d243e2f5755baddbb0aeb0670cffc8a5d09190",
-  "createdAt": "2026-12-17T01:39:31.094Z"
+  "fileCount": 492,
+  "manifestHash": "sha256:87cc29b7c0691370befd05e294bd8c37c565c49b6477f46a8f208242032704d9",
+  "supersedesRef": "sha256:f871e0e2f5d67e0d433af4370a6aec043df84b122e29b31ba2e56a0fb7161fb5",
+  "createdAt": "2026-12-17T08:52:44.167Z"
 }
