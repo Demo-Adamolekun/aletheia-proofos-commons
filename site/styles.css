@@ -1,21 +1,22 @@
 /* Aletheia ProofOS Commons v22 — landing site stylesheet.
-   Static HTML + CSS only. No frameworks, no external requests. */
+   Static HTML + CSS only. No frameworks, no external requests.
+   Dark-teal theme (#081615), paired with the Santa Barbara Legal Clinic site. */
 
 :root {
-  --ink: #1a1d21;
-  --muted: #4c5560;
-  --faint: #6b7683;
-  --line: #d8dde3;
-  --bg: #ffffff;
-  --panel: #f4f6f8;
-  --panel-warn: #fdf3e7;
+  --ink: #e9f2ef;
+  --muted: #a9bcb6;
+  --faint: #7f968f;
+  --line: #24473f;
+  --bg: #081615;
+  --panel: #0d2320;
+  --panel-warn: #2a1f0d;
   --warn-border: #c77e1f;
-  --warn-ink: #7a4a00;
+  --warn-ink: #f2cd8f;
   --no-go-bg: #8f1d1d;
   --no-go-ink: #ffffff;
-  --accent: #1d4e89;
-  --accent-ink: #ffffff;
-  --good: #1e6b34;
+  --accent: #63c7b2;
+  --accent-ink: #04231d;
+  --good: #79d08d;
   --radius: 8px;
 }
 
@@ -32,7 +33,7 @@ body {
 }
 
 a { color: var(--accent); }
-a:visited { color: #4a3a7a; }
+a:visited { color: #c3aef0; }
 
 .wrap {
   max-width: 860px;
@@ -76,6 +77,28 @@ nav.main-nav {
 }
 nav.main-nav a { margin-right: 22px; }
 nav.main-nav a:last-child { margin-right: 0; }
+
+/* ---- Cross-link block (under the header) ---- */
+
+.crosslinks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0 8px;
+}
+.crosslink {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.crosslink:visited { color: var(--ink); }
+.crosslink:hover, .crosslink:focus { border-color: var(--accent); }
+.crosslink strong { display: block; color: var(--accent); margin-bottom: 4px; }
+.crosslink span { display: block; font-size: 0.92rem; line-height: 1.5; color: var(--muted); }
 
 /* ---- Sections ---- */
 
@@ -302,6 +325,7 @@ footer.site-foot p { margin: 0 0 8px; }
   body { font-size: 16px; }
   header.site-head h1 { font-size: 1.7rem; }
   .score-grid { grid-template-columns: 1fr; }
+  .crosslinks { grid-template-columns: 1fr; }
   table.evidence { font-size: 0.88rem; }
   table.evidence td.result { white-space: normal; }
   nav.main-nav a { display: inline-block; margin: 0 16px 4px 0; }
