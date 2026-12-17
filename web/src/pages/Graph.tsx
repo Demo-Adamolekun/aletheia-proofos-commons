@@ -2,7 +2,7 @@ import { useState } from "react";
 import { get, post } from "../api";
 import { useLang } from "../i18n";
 import { Empty, Field, LoadError, Notice, useAction, useLoad } from "../ui";
-import type { AocaRun, GraphEdge, GraphNode, GraphTrace, ResolutionPath, User } from "../types";
+import type { AocaRun, AodaEvaluation, GraphEdge, GraphNode, GraphTrace, ResolutionPath, User } from "../types";
 
 // Integrity Graph page (RFC-014 record layer, AOCA Slice 2,
 // Resolution Book Slice 3): the shared map of this institution's
@@ -85,6 +85,7 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const canWrite = user.permissions.includes("graph.write");
   const canWriteResolutions = user.permissions.includes("resolutions.write");
+  const canWriteAoda = user.permissions.includes("aoda.write");
   const action = useAction();
   const [kindFilter, setKindFilter] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -104,6 +105,21 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const [amendForm, setAmendForm] = useState({ title: "", decisionStatement: "", rationale: "", expectedOutcome: "", note: "" });
   const [closeForm, setCloseForm] = useState({ outcome: "closed", rationale: "" });
   const [withdrawForm, setWithdrawForm] = useState({ rationale: "" });
+  const [selectedEvaluationKey, setSelectedEvaluationKey] = useState<string | null>(null);
+  const [showEvalForm, setShowEvalForm] = useState(false);
+  const [evalForm, setEvalForm] = useState({
+    evaluationKey: "",
+    title: "",
+    rationale: "",
+    weights: '{\n  "benefit": 3,\n  "effectiveness": 2,\n  "fairness": 2,\n  "reversibility": 1,\n  "learning": 1,\n  "cost": 2,\n  "risk": 3,\n  "uncertainty": 1\n}',
+    candidates:
+      '[\n  {\n    "candidateKey": "intervention:example",\n    "subjectKind": "intervention",\n    "title": "",\n    "permitted": true,\n    "values": { "benefit": 50, "effectiveness": 50, "fairness": 50, "reversibility": 50, "learning": 50, "cost": 50, "risk": 50, "uncertainty": 50 },\n    "evidenceRefs": []\n  }\n]',
+    contradictionNodeKey: "",
+    resolutionKey: "",
+  });
+  const [evalFormError, setEvalFormError] = useState<string | null>(null);
+  const [amendEvalForm, setAmendEvalForm] = useState({ title: "", rationale: "", weights: "", candidates: "", note: "" });
+  const [withdrawEvalForm, setWithdrawEvalForm] = useState({ rationale: "" });
 
   const list = useLoad(
     () =>
@@ -137,9 +153,37 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
     return { resolution: oneRes.resolution, versions: versionsRes.versions };
   }, [selectedResolutionKey]);
 
+  const evaluationsList = useLoad(() => get<{ evaluations: AodaEvaluation[] }>("/api/v1/aoda/evaluations"), []);
+
+  const evaluationDetail = useLoad<{ evaluation: AodaEvaluation; versions: AodaEvaluation[] } | null>(async () => {
+    if (!selectedEvaluationKey) return null;
+    const enc = encodeURIComponent(selectedEvaluationKey);
+    const [oneRes, versionsRes] = await Promise.all([
+      get<{ evaluation: AodaEvaluation }>(`/api/v1/aoda/evaluations/${enc}`),
+      get<{ versions: AodaEvaluation[] }>(`/api/v1/aoda/evaluations/${enc}/versions`),
+    ]);
+    return { evaluation: oneRes.evaluation, versions: versionsRes.versions };
+  }, [selectedEvaluationKey]);
+
   const refresh = (): void => {
     list.reload();
     detail.reload();
+  };
+
+  const refreshEvaluations = (): void => {
+    evaluationsList.reload();
+    evaluationDetail.reload();
+  };
+
+  const selectEvaluation = (evaluation: AodaEvaluation): void => {
+    setSelectedEvaluationKey(evaluation.evaluationKey);
+    setAmendEvalForm({
+      title: evaluation.title,
+      rationale: evaluation.rationale,
+      weights: JSON.stringify(evaluation.weights, null, 2),
+      candidates: JSON.stringify(evaluation.candidates, null, 2),
+      note: "",
+    });
   };
 
   const refreshResolutions = (): void => {
@@ -369,8 +413,87 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
     }
   };
 
+  const parseEvalJson = (weightsText: string, candidatesText: string): { weights: unknown; candidates: unknown } | null => {
+    try {
+      return { weights: JSON.parse(weightsText) as unknown, candidates: JSON.parse(candidatesText) as unknown };
+    } catch {
+      return null;
+    }
+  };
+
+  const submitCreateEvaluation = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setEvalFormError(null);
+    const parsed = parseEvalJson(evalForm.weights, evalForm.candidates);
+    if (!parsed) {
+      setEvalFormError(t("graph.invalidJson"));
+      return;
+    }
+    const res = await action.run(
+      () =>
+        post<{ evaluation: AodaEvaluation }>("/api/v1/aoda/evaluations", {
+          evaluationKey: evalForm.evaluationKey,
+          title: evalForm.title,
+          rationale: evalForm.rationale,
+          contradictionNodeKey: evalForm.contradictionNodeKey.trim().length > 0 ? evalForm.contradictionNodeKey : null,
+          resolutionKey: evalForm.resolutionKey.trim().length > 0 ? evalForm.resolutionKey : null,
+          weights: parsed.weights,
+          candidates: parsed.candidates,
+        }),
+      t("aoda.recorded"),
+    );
+    if (res) {
+      setShowEvalForm(false);
+      selectEvaluation(res.evaluation);
+      refreshEvaluations();
+    }
+  };
+
+  const submitAmendEvaluation = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedEvaluationKey) return;
+    setEvalFormError(null);
+    const parsed = parseEvalJson(amendEvalForm.weights, amendEvalForm.candidates);
+    if (!parsed) {
+      setEvalFormError(t("graph.invalidJson"));
+      return;
+    }
+    const res = await action.run(
+      () =>
+        post<{ evaluation: AodaEvaluation }>(`/api/v1/aoda/evaluations/${encodeURIComponent(selectedEvaluationKey)}/amend`, {
+          title: amendEvalForm.title,
+          rationale: amendEvalForm.rationale,
+          weights: parsed.weights,
+          candidates: parsed.candidates,
+          note: amendEvalForm.note,
+        }),
+      t("aoda.amended"),
+    );
+    if (res) {
+      setAmendEvalForm({ ...amendEvalForm, note: "" });
+      refreshEvaluations();
+    }
+  };
+
+  const submitWithdrawEvaluation = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedEvaluationKey) return;
+    const res = await action.run(
+      () =>
+        post<{ evaluation: AodaEvaluation }>(`/api/v1/aoda/evaluations/${encodeURIComponent(selectedEvaluationKey)}/withdraw`, {
+          rationale: withdrawEvalForm.rationale,
+        }),
+      t("aoda.withdrawn"),
+    );
+    if (res) {
+      setWithdrawEvalForm({ rationale: "" });
+      refreshEvaluations();
+    }
+  };
+
   const selected = detail.data?.node ?? null;
   const selectedResolution = resolutionDetail.data?.resolution ?? null;
+  const selectedEvaluation = evaluationDetail.data?.evaluation ?? null;
   const disposition = selected && isAocaFinding(selected) ? (selected.attributes["disposition"] as { kind?: string; rationale?: string; decidedBy?: string; decidedAt?: string } | undefined) : undefined;
   const traceNodes = detail.data
     ? [...detail.data.trace.nodes].sort((a, b) => CHAIN_ORDER.indexOf(a.kind) - CHAIN_ORDER.indexOf(b.kind) || a.nodeKey.localeCompare(b.nodeKey))
@@ -922,6 +1045,198 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
                   {resolutionDetail.data.versions.map((v) => (
                     <li key={v.id}>
                       {t("graph.version", { n: String(v.version) })} — {t(`resolution.op.${v.operation.kind}`)}{" "}
+                      <span className="row-meta">
+                        {v.operation.decidedBy} · {v.createdAt}
+                        {v.operation.note ? ` — ${v.operation.note}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : null}
+        </article>
+      ) : null}
+
+      <div className="section-head">
+        <h2>{t("aoda.heading")}</h2>
+        {canWriteAoda ? (
+          <button type="button" onClick={() => setShowEvalForm(!showEvalForm)}>
+            {t("aoda.newEvaluation")}
+          </button>
+        ) : null}
+      </div>
+      <p className="muted">{t("aoda.intro")}</p>
+
+      {showEvalForm && canWriteAoda ? (
+        <form className="panel form-grid" onSubmit={submitCreateEvaluation}>
+          <Field label={t("aoda.key")} id="a-create-key">
+            <input id="a-create-key" value={evalForm.evaluationKey} onChange={(e) => setEvalForm({ ...evalForm, evaluationKey: e.target.value })} required maxLength={200} />
+          </Field>
+          <Field label={t("graph.title")} id="a-create-title">
+            <input id="a-create-title" value={evalForm.title} onChange={(e) => setEvalForm({ ...evalForm, title: e.target.value })} required maxLength={300} />
+          </Field>
+          <Field label={t("graph.rationale")} id="a-create-rationale">
+            <textarea id="a-create-rationale" value={evalForm.rationale} onChange={(e) => setEvalForm({ ...evalForm, rationale: e.target.value })} required maxLength={5000} />
+          </Field>
+          <Field label={t("aoda.findingKey")} id="a-create-finding">
+            <input id="a-create-finding" value={evalForm.contradictionNodeKey} onChange={(e) => setEvalForm({ ...evalForm, contradictionNodeKey: e.target.value })} maxLength={200} />
+          </Field>
+          <Field label={t("aoda.resolutionKey")} id="a-create-resolution">
+            <input id="a-create-resolution" value={evalForm.resolutionKey} onChange={(e) => setEvalForm({ ...evalForm, resolutionKey: e.target.value })} maxLength={200} />
+          </Field>
+          <Field label={t("aoda.weights")} id="a-create-weights" hint={t("aoda.weightsHelp")}>
+            <textarea id="a-create-weights" value={evalForm.weights} onChange={(e) => setEvalForm({ ...evalForm, weights: e.target.value })} required />
+          </Field>
+          <Field label={t("aoda.candidates")} id="a-create-candidates" hint={t("aoda.candidatesHelp")}>
+            <textarea id="a-create-candidates" value={evalForm.candidates} onChange={(e) => setEvalForm({ ...evalForm, candidates: e.target.value })} required />
+          </Field>
+          {evalFormError ? <p className="error">{evalFormError}</p> : null}
+          <div className="actions">
+            <button type="submit" className="primary" disabled={action.busy}>
+              {t("aoda.recordButton")}
+            </button>
+            <button type="button" onClick={() => setShowEvalForm(false)}>
+              {t("common.cancel")}
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {evaluationsList.error ? <LoadError error={evaluationsList.error} onRetry={evaluationsList.reload} /> : null}
+      {!evaluationsList.data && !evaluationsList.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {evaluationsList.data && evaluationsList.data.evaluations.length === 0 ? <Empty>{t("aoda.none")}</Empty> : null}
+      {evaluationsList.data
+        ? evaluationsList.data.evaluations.map((ev) => (
+            <article className="panel" key={ev.id}>
+              <h3>
+                {ev.title}{" "}
+                <span className="row-meta">
+                  {ev.evaluationKey} · {t(`aoda.outcome.${ev.result.outcome}`)} · {t("graph.version", { n: String(ev.version) })}
+                </span>
+              </h3>
+              <p>{ev.result.explanation}</p>
+              <button type="button" className="link" onClick={() => selectEvaluation(ev)}>
+                {t("aoda.select")}
+              </button>
+            </article>
+          ))
+        : null}
+
+      {selectedEvaluationKey ? (
+        <article className="panel">
+          <h2>{selectedEvaluation ? selectedEvaluation.title : selectedEvaluationKey}</h2>
+          {evaluationDetail.error ? <LoadError error={evaluationDetail.error} onRetry={evaluationDetail.reload} /> : null}
+          {!evaluationDetail.data && !evaluationDetail.error ? <p className="muted">{t("common.loading")}</p> : null}
+          {selectedEvaluation ? (
+            <>
+              <p className="row-meta">
+                {selectedEvaluation.evaluationKey} · {t(`aoda.state.${selectedEvaluation.state}`)} · {t(`aoda.outcome.${selectedEvaluation.result.outcome}`)} ·{" "}
+                {t("graph.version", { n: String(selectedEvaluation.version) })} · {selectedEvaluation.createdAt}
+              </p>
+              <ul className="rows">
+                <li>
+                  <span className="row-meta">{t("graph.rationale")}</span> {selectedEvaluation.rationale}
+                </li>
+                {selectedEvaluation.matterId ? (
+                  <li>
+                    <span className="row-meta">{t("resolution.matter")}</span> {selectedEvaluation.matterId}
+                  </li>
+                ) : null}
+                {selectedEvaluation.contradictionNodeKey ? (
+                  <li>
+                    <span className="row-meta">{t("aoda.linkedFinding")}</span>{" "}
+                    <button type="button" className="link" onClick={() => setSelectedKey(selectedEvaluation.contradictionNodeKey)}>
+                      {selectedEvaluation.contradictionNodeKey}
+                    </button>{" "}
+                    <span className="row-meta">{t("resolution.boundAt", { n: String(selectedEvaluation.contradictionVersion ?? "") })}</span>
+                  </li>
+                ) : null}
+                {selectedEvaluation.resolutionKey ? (
+                  <li>
+                    <span className="row-meta">{t("aoda.linkedResolution")}</span>{" "}
+                    <button type="button" className="link" onClick={() => selectedEvaluation.resolutionKey && setSelectedResolutionKey(selectedEvaluation.resolutionKey)}>
+                      {selectedEvaluation.resolutionKey}
+                    </button>{" "}
+                    <span className="row-meta">{t("resolution.boundAt", { n: String(selectedEvaluation.resolutionVersion ?? "") })}</span>
+                  </li>
+                ) : null}
+              </ul>
+              <p>{selectedEvaluation.result.explanation}</p>
+              <ul className="rows">
+                {selectedEvaluation.result.candidates.map((c) => (
+                  <li key={c.candidateKey}>
+                    <span className="row-meta">{c.candidateKey}</span>{" "}
+                    {c.status === "scored"
+                      ? `${t("aoda.scored")} · ${t("aoda.utility")} ${String(c.utility)} · ${t("aoda.rank")} ${String(c.rank)}${c.paretoOptimal ? ` · ${t("aoda.pareto")}` : ""}`
+                      : c.status === "excluded_constraint"
+                        ? t("aoda.excludedConstraint")
+                        : t("aoda.excludedEvidence")}
+                    {c.exclusionReason ? ` — ${c.exclusionReason}` : ""}
+                    {c.contributions ? (
+                      <>
+                        <br />
+                        <span className="row-meta">{t("aoda.contributions")}</span>{" "}
+                        {Object.entries(c.contributions)
+                          .map(([criterion, value]) => `${criterion}: ${value >= 0 ? "+" : ""}${String(value)}`)
+                          .join(", ")}
+                      </>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">
+                {t("aoda.pareto")}: {selectedEvaluation.result.paretoFrontier.length > 0 ? selectedEvaluation.result.paretoFrontier.join(", ") : "—"} · {t("aoda.sensitivity")}:{" "}
+                {selectedEvaluation.result.sensitivityStable ? t("aoda.stable") : t("aoda.unstable")}
+              </p>
+
+              {canWriteAoda && selectedEvaluation.state === "recorded" ? (
+                <>
+                  <form className="form-grid" onSubmit={submitAmendEvaluation}>
+                    <h3>{t("aoda.amend")}</h3>
+                    <Field label={t("graph.title")} id="a-amend-title">
+                      <input id="a-amend-title" value={amendEvalForm.title} onChange={(e) => setAmendEvalForm({ ...amendEvalForm, title: e.target.value })} required maxLength={300} />
+                    </Field>
+                    <Field label={t("graph.rationale")} id="a-amend-rationale">
+                      <textarea id="a-amend-rationale" value={amendEvalForm.rationale} onChange={(e) => setAmendEvalForm({ ...amendEvalForm, rationale: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <Field label={t("aoda.weights")} id="a-amend-weights" hint={t("aoda.weightsHelp")}>
+                      <textarea id="a-amend-weights" value={amendEvalForm.weights} onChange={(e) => setAmendEvalForm({ ...amendEvalForm, weights: e.target.value })} required />
+                    </Field>
+                    <Field label={t("aoda.candidates")} id="a-amend-candidates" hint={t("aoda.candidatesHelp")}>
+                      <textarea id="a-amend-candidates" value={amendEvalForm.candidates} onChange={(e) => setAmendEvalForm({ ...amendEvalForm, candidates: e.target.value })} required />
+                    </Field>
+                    <Field label={t("resolution.note")} id="a-amend-note">
+                      <textarea id="a-amend-note" value={amendEvalForm.note} onChange={(e) => setAmendEvalForm({ ...amendEvalForm, note: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    {evalFormError ? <p className="error">{evalFormError}</p> : null}
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={action.busy}>
+                        {t("aoda.amendButton")}
+                      </button>
+                    </div>
+                  </form>
+
+                  <form className="form-grid" onSubmit={submitWithdrawEvaluation}>
+                    <h3>{t("aoda.withdraw")}</h3>
+                    <Field label={t("graph.rationale")} id="a-withdraw-rationale">
+                      <textarea id="a-withdraw-rationale" value={withdrawEvalForm.rationale} onChange={(e) => setWithdrawEvalForm({ rationale: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" disabled={action.busy}>
+                        {t("aoda.withdrawButton")}
+                      </button>
+                    </div>
+                  </form>
+                </>
+              ) : null}
+
+              <h3>{t("resolution.versions")}</h3>
+              {evaluationDetail.data ? (
+                <ul className="rows">
+                  {evaluationDetail.data.versions.map((v) => (
+                    <li key={v.id}>
+                      {t("graph.version", { n: String(v.version) })} — {t(`aoda.op.${v.operation.kind}`)}{" "}
                       <span className="row-meta">
                         {v.operation.decidedBy} · {v.createdAt}
                         {v.operation.note ? ` — ${v.operation.note}` : ""}
