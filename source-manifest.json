@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_3d58cba076f9259be4a19cb627d243e2",
+  "manifestId": "srcmanifest_f871e0e2f5d67e0d433af4370a6aec04",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -35,7 +35,7 @@
   "files": [
     {
       "path": "Dockerfile",
-      "sha256": "3c24d920b5a31f78bac2e1da6d5f98e54bb13098f45d254f773181e28b93370c"
+      "sha256": "224d2bcf2cfaafd5f98ecc275538b9bf47a2b8db066bc1a7b2079b16836a75b1"
     },
     {
       "path": "Dockerfile.cell",
@@ -111,7 +111,7 @@
     },
     {
       "path": "docker-compose.yml",
-      "sha256": "3048d6ddf66e1d9e8b53e458303273c80c45481f80f651c17cbcd9a5b578eedd"
+      "sha256": "c5b0b892d5ec84f9ad7b050032721997bc560fdcf387b41f31e7c2fea7c71cb2"
     },
     {
       "path": "knip.json",
@@ -1999,7 +1999,7 @@
     }
   ],
   "fileCount": 491,
-  "manifestHash": "sha256:3d58cba076f9259be4a19cb627d243e2f5755baddbb0aeb0670cffc8a5d09190",
-  "supersedesRef": "sha256:da480be64aae4be65ac94676567ae95988850f8fac9b48a80c1a31e39d99b942",
-  "createdAt": "2026-12-16T04:26:30.106Z"
+  "manifestHash": "sha256:f871e0e2f5d67e0d433af4370a6aec043df84b122e29b31ba2e56a0fb7161fb5",
+  "supersedesRef": "sha256:3d58cba076f9259be4a19cb627d243e2f5755baddbb0aeb0670cffc8a5d09190",
+  "createdAt": "2026-12-17T01:39:31.094Z"
 }

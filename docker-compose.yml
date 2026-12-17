@@ -188,7 +188,7 @@ services:
   postgres:
     # Part of the default stack in v22 (was profiles: ["postgres"] in v21):
     # the app depends on this service and cannot start without it.
-    image: postgres:16-alpine
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: "postgres"

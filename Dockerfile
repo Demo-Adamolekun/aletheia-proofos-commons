@@ -170,6 +170,22 @@ RUN groupadd --system aletheia \
 # §2/§3 scan record and has no §3 rows. Applied but UNVERIFIED until a
 # rebuilt image is rescanned by CI Trivy — see docs/TRIVY_EXCEPTIONS.md
 # addendum 5.
+# 2026-12-16 (CI fix round 11): the Trivy step in PR #212's CI run
+# (run 49949582707) reported exactly 2 fixable HIGH findings, 0 CRITICAL,
+# both one CVE in the Debian base image target; the job's build, compose,
+# health, smoke and demo-stack steps all passed. CVE-2026-150246
+# (shadow-utils: local privilege escalation via AccountsService and a
+# prefix symlink race), HIGH, on login and passwd at
+# 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1, published
+# to the bookworm-security archive on 2026-12-15. No official Node base
+# image carries the fixed packages yet — every current
+# node:22-bookworm-slim snapshot predates the security upload — so the
+# base digest stays unchanged and the two fixed packages are pinned
+# here instead, same exact-version pattern as the
+# libpam/libzstd1/zlib1g/util-linux/glibc pins. CVE-2026-150246
+# postdates the §2/§3 scan record in docs/TRIVY_EXCEPTIONS.md and has
+# no §3 rows. Applied but UNVERIFIED until a rebuilt image is rescanned
+# by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 6.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libpam0g=1.5.2-6+deb12u3 \
@@ -188,6 +204,8 @@ RUN apt-get update \
       util-linux-extra=2.38.1-5+deb12u4 \
       libc-bin=2.36-9+deb12u15 \
       libc6=2.36-9+deb12u15 \
+      login=1:4.13.1+dfsg1-0+deb12u1 \
+      passwd=1:4.13.1+dfsg1-0+deb12u1 \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g npm@12.2.3 \
  && npm pack --pack-destination /tmp tar@8.1.0 \
