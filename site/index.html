@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aletheia ProofOS Commons v22 — Verifiable, authorization-bound proof systems</title>
-<meta name="description" content="Open-source reference implementation for verifiable, authorization-bound proof systems, built by Santa Barbara Legal Clinic. Development build, not production ready.">
+<meta name="theme-color" content="#081615">
+<title>Aletheia ProofOS Commons v22 — An organizational intelligence operating system with a Proof Spine that authorizes</title>
+<meta name="description" content="Aletheia ProofOS Commons is the open-source foundation of Aletheia ProofOS, an organizational intelligence operating system built around Computational Organizational Psychology: an Integrity Graph of organizational state, deterministic compliance detection and a Resolution Book, bound to a deterministic Proof Spine that alone authorizes execution. Built by Santa Barbara Legal Clinic. Development build, not production ready.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,8 +23,8 @@
     <h1>Aletheia ProofOS Commons</h1>
     <p class="version">Version 22.0.1 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by Santa Barbara Legal Clinic</p>
     <p class="lede"><strong>Decisions that carry their own proof &mdash; checkable by anyone, long after the fact.</strong></p>
-    <p class="lede">An open-source reference implementation of proof infrastructure for consequential decisions. When a small organization approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
-    <p class="lede"><strong>AI may recommend. People decide. The Proof Spine enforces the authorization and preserves the evidence.</strong></p>
+    <p class="lede">Aletheia ProofOS is an organizational intelligence operating system built around Computational Organizational Psychology. Aletheia ProofOS Commons is its open-source foundation: a reference implementation of proof infrastructure for consequential decisions. When an institution approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
+    <p class="lede"><strong>The advisor may improve; the Proof Spine must authorize.</strong> People decide; the Proof Spine checks their authority against policy and preserves the evidence.</p>
     <p class="lede">Built for regulated institutions of every kind &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
     <div class="first-check">
       <p><strong>Check a package yourself &mdash; three commands.</strong> From a checkout of the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">repository</a>; no server, database, or network needed:</p>
@@ -53,6 +54,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="partners.html#brightfield">Brightfield</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/PUBLIC_BENEFIT_REPORT_2026.md">Public Benefit Report</a>
       <a href="#what-it-is">What it is</a>
+      <a href="#architecture">Architecture</a>
       <a href="#full-design">Full design</a>
       <a href="#features">Features</a>
       <a href="#evidence">Evidence</a>
@@ -65,6 +67,20 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="https://santa-barbara-legal-clinic.replit.app/">Clinic website</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
     </nav>
+    <div class="crosslinks" aria-label="Start here">
+      <a class="crosslink" href="https://aletheia-proofos-commons.replit.app">
+        <strong>Live demo &mdash; AgentCounselor Console</strong>
+        <span>Run the working platform: matters, approvals, the release gate and the verification lab, on synthetic data.</span>
+      </a>
+      <a class="crosslink" href="https://santa-barbara-legal-clinic.replit.app/">
+        <strong>Santa Barbara Legal Clinic</strong>
+        <span>The builder of Aletheia ProofOS Commons &mdash; the Clinic&rsquo;s own site, with an interactive decision simulation.</span>
+      </a>
+      <a class="crosslink" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">
+        <strong>GitHub repository</strong>
+        <span>The full source, the specifications and the evidence record behind every claim on this page.</span>
+      </a>
+    </div>
   </div>
 </header>
 
@@ -134,6 +150,19 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p class="fineprint">What it is not: a certified system, a production hosted service (the public console is a development demo on Replit, with synthetic data only) or a substitute for legal advice. A verifier can show that recorded statements are internally consistent and properly signed. It cannot show that they are true, or that every consequential event was recorded.</p>
   </section>
 
+  <section id="architecture">
+    <h2>The architecture &mdash; Core, Proof Spine, Runtime</h2>
+    <p>Aletheia ProofOS is an organizational intelligence operating system built around <strong>Computational Organizational Psychology</strong>: the study of how institutions actually decide, computed over the institution&rsquo;s own records. Its vision is computational infrastructure for organizational decision making, compliance and capital allocation &mdash; specialized organizational algorithms and computational deliberation, bound to independently verifiable execution.</p>
+    <p>Three layers carry that design:</p>
+    <ul>
+      <li><strong>Aletheia Core</strong> &mdash; the computational engine for organizational intelligence, compliance analysis, institutional risk and decision optimization. Its named components are the Parliamentary Cognitive Architecture (computational deliberation), the Integrity Graph (organizational state), the Resolution Book (interventions and their recorded outcomes), the Recursive Constitution Engine (institutional governance), the Phoenix Kernel (governed execution), EdenBabel (evidence and provenance) and OuroborOS (organizational learning).</li>
+      <li><strong>The Proof Spine</strong> &mdash; the authorization and verification infrastructure that binds institutional actions to human authority, applicable policies and supporting evidence. This layer is built and running today; it is what the rest of this page evidences.</li>
+      <li><strong>Aletheia Runtime</strong> &mdash; the proposed programmable environment for building applications on Aletheia infrastructure. AgentCounselor is the institutional application layer of Aletheia ProofOS.</li>
+    </ul>
+    <p>Within the Core, the design names three algorithmic engines. <strong>AOCA, the Aletheia Organizational Compliance Algorithm, runs today</strong>: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition &mdash; see <a href="#compliance-engine">the compliance engine</a> below. <strong>AODA</strong>, the Aletheia Organizational Decision Algorithm, and <strong>AOPA</strong>, the Aletheia Organizational Portfolio Algorithm, are being developed &mdash; under active research and development, evaluated on synthetic data only &mdash; and are not part of the running software yet. The platform computes no score of any person or institution: the engines work over recorded states, findings and named human decisions.</p>
+    <p>The separation the whole architecture rests on is one sentence: <strong>the advisor may improve; the Proof Spine must authorize.</strong> Computational intelligence can recommend, model and deliberate. Only the Proof Spine can authorize a consequential action, and only against human authority, applicable policy and supporting evidence.</p>
+  </section>
+
   <section id="full-design">
     <h2>The full design &mdash; everything Aletheia ProofOS is designed to do</h2>
     <p>The sections above and below describe what runs today. This section presents the whole design they are part of: <strong>110 specifications</strong> &mdash; Requests for Comments (RFCs) &mdash; that together describe a complete system for decisions an institution must later be able to prove: who decided, on what evidence, under which rules, and what the system refused along the way. The objective is the sentence at the top of this page, carried through the whole institution: every consequential decision can carry its own proof, checkable by anyone, offline, long after the fact, without trusting the system that made it.</p>
@@ -145,14 +174,14 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <li><strong>In flight</strong> &mdash; built in an open pull request, on its way to the main branch.</li>
       <li><strong>Design specification</strong> &mdash; a complete written specification; its build is on the programme and has not started.</li>
     </ul>
-    <p>At this writing: <strong>26 running, 2 built with wiring in progress, 11 in flight, 71 design specifications.</strong> The build programme works through the rest in a published order &mdash; the merge queue and the specification series first, then the remaining batches &mdash; and a status moves only when the code does. The published specification texts are indexed on the <a href="rfcs.html">specifications page</a>.</p>
+    <p>At this writing: <strong>28 running, 2 built with wiring in progress, 9 in flight, 71 design specifications.</strong> The build programme works through the rest in a published order &mdash; the merge queue and the specification series first, then the remaining batches &mdash; and a status moves only when the code does. The published specification texts are indexed on the <a href="rfcs.html">specifications page</a>.</p>
 
     <h3>The five families</h3>
     <table>
       <thead><tr><th>Family</th><th>What it is for</th><th>Where it stands</th></tr></thead>
       <tbody>
-        <tr><td>Clause Integrity Graph</td><td>Every clause of the governing texts as a node in a graph, so a change to one clause shows everything it touches before anyone commits to it</td><td>In flight: the graph and its source anchors are built in an open pull request, with change-impact simulation behind it; contradiction records already run</td></tr>
-        <tr><td>Constitutional Deliberation Engine</td><td>The institution&rsquo;s own rules change only by a governed lifecycle &mdash; proposal, review, human commitment with dissent recorded, verification, human ratification &mdash; never by a quiet edit, and never by software</td><td>Running in part: the rule template registry runs today; the amendment ledger&rsquo;s server wiring is in flight; the deliberation line is in the merge queue and the next batch</td></tr>
+        <tr><td>Clause Integrity Graph</td><td>Every clause of the governing texts as a node in a graph, so a change to one clause shows everything it touches before anyone commits to it</td><td>Running: the Integrity Graph record layer is merged &mdash; typed nodes and edges with version history, as-of trace and contradiction projection &mdash; and AOCA contradiction detection runs over it in the console&rsquo;s Graph page; change-impact simulation is in flight behind it</td></tr>
+        <tr><td>Constitutional Deliberation Engine</td><td>The institution&rsquo;s own rules change only by a governed lifecycle &mdash; proposal, review, human commitment with dissent recorded, verification, human ratification &mdash; never by a quiet edit, and never by software</td><td>Running in part: the rule template registry runs today, and the amendment lifecycle ledger is wired into the server and worked from the console&rsquo;s Constitution page; the wider deliberation line continues through the build programme</td></tr>
         <tr><td>Lineage Packets</td><td>Every decision sealed into a signed evidence package that carries its own proof, checkable offline by two independent verifiers</td><td>Running: the shipped baseline &mdash; ledger, gate, export, replay, transparency log, both verifiers; the packet as a single bound object is a design specification in the batch behind the merge queue</td></tr>
         <tr><td>Privacy-Preserving Learning Signals</td><td>An institution learns across its matters as aggregate patterns only &mdash; a minimum group size below which nothing is computed, no raw matter content, nothing that can single out a person</td><td>Running in its bounded form: learning signals run in the console today; three carrier specifications are design specifications in their bounded forms</td></tr>
         <tr><td>Matter Risk Mode Controller</td><td>A matter that is going wrong enters a recorded heightened-scrutiny state: advisory work held, entry and exit by named humans with reasons, the full history on the record</td><td>Running: the mode runs today; policy-driven entry and the mode&rsquo;s consultation by the gate are recorded completions in a later batch</td></tr>
@@ -177,7 +206,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 <tr><td>RFC-011</td><td>Model &amp; Prompt Provenance</td><td>Running</td></tr>
 <tr><td>RFC-012</td><td>Advisory Council Protocol</td><td>Design specification</td></tr>
 <tr><td>RFC-013</td><td>Counterfactual Replay</td><td>Running</td></tr>
-<tr><td>RFC-014</td><td>Integrity Graph Schema</td><td>In flight</td></tr>
+<tr><td>RFC-014</td><td>Integrity Graph Schema</td><td>Running</td></tr>
 <tr><td>RFC-015</td><td>Determinism Boundary &amp; Model/Tool Policy</td><td>Design specification</td></tr>
 <tr><td>RFC-016</td><td>Pre-Execution Shadow Review</td><td>Running</td></tr>
 <tr><td>RFC-017</td><td>Legal Draft Profile</td><td>Design specification</td></tr>
@@ -191,7 +220,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 <tr><td>RFC-025</td><td>External Verification Interface (evidence-sharing form)</td><td>Design specification</td></tr>
 <tr><td>RFC-026</td><td>Measurement Validity &amp; Claims Register</td><td>Design specification</td></tr>
 <tr><td>RFC-027</td><td>Canonical Event Unit Schema &amp; Confidence Bands</td><td>Design specification</td></tr>
-<tr><td>RFC-028</td><td>Constitution Amendment Lifecycle</td><td>In flight</td></tr>
+<tr><td>RFC-028</td><td>Constitution Amendment Lifecycle</td><td>Running</td></tr>
 <tr><td>RFC-029</td><td>Reference Scenarios &amp; Conformance Walkthroughs</td><td>Design specification</td></tr>
 <tr><td>RFC-030</td><td>Graph-Level Aggregation (under the learning-signals discipline)</td><td>Design specification</td></tr>
 <tr><td>RFC-031</td><td>Abstraction Maturity Levels &amp; Promotion Gates</td><td>Design specification</td></tr>
@@ -362,6 +391,11 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p><strong>A pilot instance per institution, provisioned in one command.</strong> Each institution in the pilot programme is created by a single provisioning command: it makes the institution&rsquo;s boundary and its invite-only accounts, seeds the same three synthetic matters every evaluation starts from, and records the instance plan naming the separate database, keys and Key Service for the deployment, so evaluations are comparable. A pilot is a real deployment shape, run on fictional data.</p>
     <p><strong>The AgentCounselor console.</strong> All of this sits behind a working web console &mdash; Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console &mdash; where staff do intake, work matters, review, approve, and see release readiness. The proof machinery is not a separate audit tool bolted on afterwards; it is the path the everyday work already travels.</p>
     <p><strong>Honest operational measurement.</strong> In the pilot programme, decision latency is recorded raw, in hours. It is deliberately not blended into an index or a score: a number a reviewer cannot recompute is a claim, and this product&rsquo;s position is that claims are what the evidence is for.</p>
+
+    <h3 id="compliance-engine">The compliance engine &mdash; graph, contradiction, resolution</h3>
+    <p><strong>The Integrity Graph: the institution&rsquo;s state as a versioned, hash-chained graph.</strong> The graph holds fifteen kinds of node and sixteen kinds of edge &mdash; matters, policies, approvals, evidence, people, and the records that bind them &mdash; each one versioned, and each version sealed with a hash chained to the version before it. Every edge must cite at least one proof node: the graph cannot assert a relationship it cannot evidence. Any earlier state of the graph can be re-derived as of a past moment, so &ldquo;what did the institution&rsquo;s record look like when this was decided?&rdquo; is a query, not a reconstruction. The console&rsquo;s Graph page works the graph directly: nodes, edges, traces and findings, in English and Spanish.</p>
+    <p><strong>AOCA: deterministic contradiction detection over the graph.</strong> AOCA, the Aletheia Organizational Compliance Algorithm, runs detection passes over the Integrity Graph and writes each contradiction it finds as a sealed finding. Detection is deterministic &mdash; the same graph produces the same findings &mdash; and it fails closed: if any record&rsquo;s hash does not verify, the pass writes nothing rather than detect over a tampered record. A finding is never an automatic fix. A named person disposes of each one &mdash; acknowledged, disputed, or resolved &mdash; with a written rationale recorded as a new version of the finding, never an edit of it.</p>
+    <p><strong>The Resolution Book: every contradiction&rsquo;s resolution, on the record.</strong> Where a contradiction calls for a decision about what the institution will do, the Resolution Book opens a resolution bound to the finding&rsquo;s exact version and record hash, on the finding&rsquo;s own matter. Approvals and dissents accumulate append-only, each carried forward on the record; a resolution is amended, closed or withdrawn only as a new version, and a stored hash is re-verified before any version is built on it &mdash; a mismatch closes the operation and writes nothing. Closing a resolution over an open finding disposes that finding through the same recorded disposition path, with a rationale that names the resolution. The line from &ldquo;these records contradict each other&rdquo; to &ldquo;here is what we decided, who approved, who dissented, and why&rdquo; is one unbroken, checkable chain.</p>
   </section>
 
   <section id="open-core">
