@@ -81,6 +81,15 @@ import {
   withdrawResolution,
   type ResolutionAmendment,
 } from "./domain/resolution-book.js";
+import {
+  AodaError,
+  amendEvaluation,
+  createEvaluation,
+  getEvaluation,
+  listEvaluationVersions,
+  listEvaluations,
+  withdrawEvaluation,
+} from "./domain/aoda.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -2326,6 +2335,177 @@ export function buildRouter(): Router {
         return { status: 201, body: { resolution } };
       } catch (error) {
         return resolutionError(error);
+      }
+    },
+  });
+
+  // ------------------------------------------------ AODA evaluations (directive §12, Slice 4)
+  // AODA evaluates candidate interventions about a finding: the
+  // constraint filter's outcome, the criterion values, and the
+  // weights are recorded exactly as a person supplied them, and the
+  // server computes the interpretable result — weighted utility
+  // with its per-criterion decomposition, the Pareto frontier, and
+  // the sensitivity of the recommendation — into the same sealed
+  // record. Candidates may only ever be interventions; the domain
+  // layer refuses any other subject. An evaluation may be bound to
+  // the finding it answers and to the Resolution Book record that
+  // carries its candidates, each by version and hash. The result is
+  // advisory: it authorises nothing, and the release gate does not
+  // read it.
+  const aodaError = (error: unknown): never => {
+    if (error instanceof AodaError) {
+      if (error.code === "AODA_NOT_FOUND") throw notFound("AODA evaluation");
+      if (error.code === "AODA_FINDING_NOT_FOUND") throw notFound("Graph contradiction");
+      if (error.code === "AODA_RESOLUTION_NOT_FOUND") throw notFound("Resolution");
+      if (error.code === "AODA_INTEGRITY_FAILURE" || error.code === "AODA_NOT_RECORDED" || error.code === "AODA_KEY_EXISTS") {
+        throw conflict(error.code, error.message);
+      }
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/aoda/evaluations",
+    access: "aoda.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            evaluationKey: v.string({ min: 1, max: 200 }),
+            matterId: v.nullable(v.string({ min: 1, max: 200 })),
+            title: v.string({ min: 1, max: 300 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+            contradictionNodeKey: v.nullable(v.string({ min: 1, max: 200 })),
+            resolutionKey: v.nullable(v.string({ min: 1, max: 200 })),
+            weights: rawJson,
+            candidates: rawJson,
+          },
+          ["tenantId", "matterId", "contradictionNodeKey", "resolutionKey"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const evaluation = await createEvaluation(ctx.app.store, {
+          tenantId,
+          evaluationKey: body.evaluationKey,
+          matterId: body.matterId ?? null,
+          title: body.title,
+          rationale: body.rationale,
+          contradictionNodeKey: body.contradictionNodeKey ?? null,
+          resolutionKey: body.resolutionKey ?? null,
+          weights: body.weights,
+          candidates: body.candidates,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { evaluation } };
+      } catch (error) {
+        return aodaError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/aoda/evaluations",
+    access: "aoda.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      try {
+        const state = ctx.url.searchParams.get("state") ?? undefined;
+        const outcome = ctx.url.searchParams.get("outcome") ?? undefined;
+        const matterId = ctx.url.searchParams.get("matterId") ?? undefined;
+        const contradictionNodeKey = ctx.url.searchParams.get("contradictionNodeKey") ?? undefined;
+        const resolutionKey = ctx.url.searchParams.get("resolutionKey") ?? undefined;
+        return { body: { evaluations: await listEvaluations(ctx.app.store, tenantId, { state, outcome, matterId, contradictionNodeKey, resolutionKey }) } };
+      } catch (error) {
+        return aodaError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/aoda/evaluations/:evaluationKey",
+    access: "aoda.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const evaluation = await getEvaluation(ctx.app.store, tenantId, String(ctx.params["evaluationKey"]));
+      if (!evaluation) throw notFound("AODA evaluation");
+      return { body: { evaluation } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/aoda/evaluations/:evaluationKey/versions",
+    access: "aoda.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const versions = await listEvaluationVersions(ctx.app.store, tenantId, String(ctx.params["evaluationKey"]));
+      if (versions.length === 0) throw notFound("AODA evaluation");
+      return { body: { versions } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/aoda/evaluations/:evaluationKey/amend",
+    access: "aoda.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            title: v.string({ min: 1, max: 300 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+            weights: rawJson,
+            candidates: rawJson,
+            note: v.string({ min: 1, max: 5000 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const evaluation = await amendEvaluation(ctx.app.store, {
+          tenantId,
+          evaluationKey: String(ctx.params["evaluationKey"]),
+          title: body.title,
+          rationale: body.rationale,
+          weights: body.weights,
+          candidates: body.candidates,
+          note: body.note,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { evaluation } };
+      } catch (error) {
+        return aodaError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/aoda/evaluations/:evaluationKey/withdraw",
+    access: "aoda.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object({ tenantId: v.string({ min: 1, max: 200 }), rationale: v.string({ min: 1, max: 5000 }) }, ["tenantId"]),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const evaluation = await withdrawEvaluation(ctx.app.store, {
+          tenantId,
+          evaluationKey: String(ctx.params["evaluationKey"]),
+          rationale: body.rationale,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { evaluation } };
+      } catch (error) {
+        return aodaError(error);
       }
     },
   });
