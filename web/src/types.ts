@@ -297,6 +297,80 @@ export interface ResolutionPath {
   createdAt: string;
 }
 
+/** AODA (directive §12, Slice 4): a candidate intervention as recorded in an evaluation. Interventions only — never a person or an organization. */
+export interface AodaCandidate {
+  candidateKey: string;
+  subjectKind: "intervention";
+  title: string;
+  summary: string | null;
+  permitted: boolean;
+  constraint: string | null;
+  values: Record<string, number> | null;
+  evidenceRefs: string[];
+}
+
+export interface AodaCandidateResult {
+  candidateKey: string;
+  status: "scored" | "excluded_constraint" | "excluded_evidence";
+  exclusionReason: string | null;
+  utility: number | null;
+  contributions: Record<string, number> | null;
+  paretoOptimal: boolean;
+  dominatedBy: string[];
+  rank: number | null;
+}
+
+export interface AodaSensitivityEntry {
+  criterion: string;
+  direction: "halved" | "doubled";
+  topCandidateKey: string | null;
+  flipped: boolean;
+}
+
+export interface AodaResult {
+  outcome: "recommended" | "abstained" | "all_excluded";
+  recommendedCandidateKey: string | null;
+  explanation: string;
+  candidates: AodaCandidateResult[];
+  paretoFrontier: string[];
+  sensitivity: AodaSensitivityEntry[];
+  sensitivityStable: boolean;
+}
+
+export interface AodaOperation {
+  kind: "created" | "amended" | "withdrawn";
+  note: string | null;
+  decidedBy: string;
+  decidedAt: string;
+}
+
+/** AODA (directive §12, Slice 4): one version of an evaluation. Versions are append-only; a change is a new version with a lineage parent. */
+export interface AodaEvaluation {
+  schema: "aletheia.aoda-evaluation/v1";
+  id: string;
+  tenantId: string;
+  evaluationKey: string;
+  version: number;
+  lineageParentId: string | null;
+  matterId: string | null;
+  title: string;
+  rationale: string;
+  state: "recorded" | "withdrawn";
+  contradictionNodeKey: string | null;
+  contradictionVersion: number | null;
+  contradictionRecordHash: string | null;
+  resolutionKey: string | null;
+  resolutionVersion: number | null;
+  resolutionRecordHash: string | null;
+  weights: Record<string, number>;
+  candidates: AodaCandidate[];
+  result: AodaResult;
+  operation: AodaOperation;
+  recordHash: string;
+  createdBy: string;
+  createdAt: string;
+}
+
 /** RFC-098: one piece of computed evidence for a satisfied control. */
 export interface ControlEvidence {
   objectType: string;

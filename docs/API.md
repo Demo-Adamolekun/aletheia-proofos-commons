@@ -109,6 +109,23 @@ Closing records the outcome (`closed` or `closed_with_exceptions`) and its ratio
 | POST | `/api/v1/resolutions/:resolutionKey/close` | `resolutions.write` — close with an `outcome` and `rationale`; disposes a linked open AOCA finding as part of the same decision (201 `{resolution}`) |
 | POST | `/api/v1/resolutions/:resolutionKey/withdraw` | `resolutions.write` — withdraw with a recorded `rationale` (201 `{resolution}`) |
 
+### AODA intervention evaluation (directive §12, Slice 4)
+
+AODA evaluates the candidate interventions recorded for a finding, under the owner's Option A decision (2026-12-17): computed scoring of *interventions only* — never of persons, never of organizations. A candidate must declare `subjectKind: "intervention"` and may carry no fields beyond the record's own (`400 AODA_SUBJECT_NOT_INTERVENTION`; an unknown field `400 AODA_CANDIDATE_FIELD_UNKNOWN`). An evaluation (schema `aletheia.aoda-evaluation/v1`) is versioned by supersession and sealed per version with the same record-hash idiom; every operation first re-verifies the current version's seal (a mismatch is `409 AODA_INTEGRITY_FAILURE` and nothing is written). Creating is once per key (`409 AODA_KEY_EXISTS`); a withdrawn evaluation is terminal (`409 AODA_NOT_RECORDED`).
+
+The record carries its inputs exactly as a person supplied them: the mandatory constraint filter's outcome per candidate (a candidate recorded as not permitted must cite the constraint that excludes it, `400 AODA_CONSTRAINT_REQUIRED`), the criterion values (integers 0–100 over the directive's eight criteria — benefit, effectiveness, fairness, reversibility, learning, cost, risk, uncertainty; a permitted candidate is scored on the full set or not at all), the evidence references behind each candidate, and the weights (integers 0–1000, the full set, at least one positive). The server computes the result from those recorded inputs and seals it into the same record: per candidate, the weighted utility (goods added, burdens subtracted) with its signed per-criterion contributions, so every number decomposes into the record's own inputs; the Pareto frontier over the scored candidates; and a sensitivity record (each positive weight halved and doubled in turn, the leading candidate recomputed). A permitted candidate with no recorded evidence references is excluded as evidence-inadequate; when no candidate can be scored the outcome is `abstained` (or `all_excluded` when every candidate fell to the constraint filter) — the evaluation never invents a recommendation. The computation is the directive's interpretable baseline only: no learned models, and all arithmetic is exact integer arithmetic, so a result is reproducible from the record alone.
+
+An evaluation may be bound at creation to the AOCA finding it answers (a key that names no node is `404`; a node of another kind `400 AODA_NOT_A_CONTRADICTION`) and to the Resolution Book record that carries its candidates (a missing key is `404`), each by the version and record hash they stand at, every relied-on record hash-verified first; the matter is inherited from the finding, else the resolution, unless one is named. An amendment replaces the full input set by supersession, with its reason recorded, and the result is recomputed; the bindings carry forward untouched. The evaluation recommends — it authorises nothing, executes nothing, and the release gate does not read it.
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/v1/aoda/evaluations` | `aoda.write` — record an evaluation (`{evaluationKey, title, rationale, weights, candidates}`, optional `matterId`, `contradictionNodeKey`, `resolutionKey`) (201 `{evaluation}`) |
+| GET | `/api/v1/aoda/evaluations` | `aoda.read` — latest version of every evaluation (`{evaluations}`; `state`, `outcome`, `matterId`, `contradictionNodeKey`, `resolutionKey` filters) |
+| GET | `/api/v1/aoda/evaluations/:evaluationKey` | `aoda.read` — the latest version (`{evaluation}`; 404 when the tenant holds no such key) |
+| GET | `/api/v1/aoda/evaluations/:evaluationKey/versions` | `aoda.read` — the full lineage (`{versions}`) |
+| POST | `/api/v1/aoda/evaluations/:evaluationKey/amend` | `aoda.write` — supersede the full input set (`title`, `rationale`, `weights`, `candidates`) with a recorded `note`; the result is recomputed (201 `{evaluation}`) |
+| POST | `/api/v1/aoda/evaluations/:evaluationKey/withdraw` | `aoda.write` — withdraw with a recorded `rationale` (201 `{evaluation}`) |
+
 ## Auth
 
 | Method | Path | Access |
