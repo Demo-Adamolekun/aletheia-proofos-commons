@@ -40,6 +40,25 @@ test("parseApprovalRequirement: the structured form, roles deduplicated and sort
   if (minimal.state === "ok") assert.deepEqual(minimal.requirement.requiredRoles, []);
 });
 
+test("parseApprovalRequirement: the top-level form the console's guidance describes", () => {
+  // The console's attribute guidance names the two fields directly,
+  // and a policy recorded that way (the live demo's retention policy)
+  // states the same requirement as the nested object.
+  const parsed = parseApprovalRequirement({ requiredApprovals: 1, requiredRoles: ["records-administrator"] });
+  assert.equal(parsed.state, "ok");
+  if (parsed.state === "ok") {
+    assert.equal(parsed.requirement.requiredApprovals, 1);
+    assert.deepEqual(parsed.requirement.requiredRoles, ["records-administrator"]);
+  }
+  // The nested object wins when both shapes are present.
+  const both = parseApprovalRequirement({ requirements: { requiredApprovals: 3 }, requiredApprovals: 1 });
+  assert.equal(both.state, "ok");
+  if (both.state === "ok") assert.equal(both.requirement.requiredApprovals, 3);
+  // A top-level attempt without a usable count is malformed, not absent.
+  assert.equal(parseApprovalRequirement({ requiredRoles: ["records-administrator"] }).state, "malformed");
+  assert.equal(parseApprovalRequirement({ requiredApprovals: 0 }).state, "malformed");
+});
+
 test("parseApprovalRequirement: malformed requirements are reported, never guessed at", () => {
   for (const attributes of [
     { requirements: "two approvals" },
