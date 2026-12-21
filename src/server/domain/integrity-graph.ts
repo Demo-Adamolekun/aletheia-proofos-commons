@@ -711,16 +711,33 @@ interface ContradictionRecordShape {
  * carrying the record's own hash in its attributes. Idempotent on the
  * record hash: projecting the same record twice returns the existing
  * node; a record whose stored hash no longer verifies is refused.
+ * The projected node's key is accepted as the identifier as well as
+ * the bare record id, and a contradiction node already standing in
+ * the graph under the given key is returned unchanged.
  */
 export async function projectContradiction(
   store: Store,
   input: { tenantId: string; contradictionId: string; createdBy: string; nowIso: string },
 ): Promise<{ node: GraphNode; created: boolean }> {
-  const row = await store.get<{ id: string; matter_id: string; record_json: string; record_hash: string }>(
-    "SELECT id, matter_id, record_json, record_hash FROM contradiction_records WHERE id = ?",
-    input.contradictionId,
-  );
-  if (!row) throw new IntegrityGraphError("GRAPH_CONTRADICTION_NOT_FOUND", `No contradiction record "${input.contradictionId}" exists.`);
+  const lookupRecord = (id: string) =>
+    store.get<{ id: string; matter_id: string; record_json: string; record_hash: string }>(
+      "SELECT id, matter_id, record_json, record_hash FROM contradiction_records WHERE id = ?",
+      id,
+    );
+  // The identifier is a contradiction record id; the projected node's
+  // key (`contradiction:<record id>`) is accepted too, since that key
+  // is what the graph shows a reader — and a contradiction node that
+  // already stands in this institution's graph under the given key is
+  // already projected by definition, so it is returned as-is.
+  let row = await lookupRecord(input.contradictionId);
+  if (!row && input.contradictionId.startsWith("contradiction:")) {
+    row = await lookupRecord(input.contradictionId.slice("contradiction:".length));
+  }
+  if (!row) {
+    const existingNode = await getNode(store, input.tenantId, input.contradictionId);
+    if (existingNode && existingNode.kind === "contradiction") return { node: existingNode, created: false };
+    throw new IntegrityGraphError("GRAPH_CONTRADICTION_NOT_FOUND", `No contradiction record "${input.contradictionId}" exists.`);
+  }
   const opened = openRecord<ContradictionRecordShape>(row.record_json, row.record_hash);
   if (!opened.valid) {
     throw new IntegrityGraphError("GRAPH_CONTRADICTION_INTEGRITY_FAILURE", "The contradiction record does not verify against its stored hash; it cannot be projected until that is resolved.");

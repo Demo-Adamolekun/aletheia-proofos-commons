@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_584572f9bc6064c9ecf221a9b60c1381",
+  "manifestId": "srcmanifest_a66b8f1df48ced163824d26f167a66ef",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -723,7 +723,7 @@
     },
     {
       "path": "src/server/domain/aoca.ts",
-      "sha256": "05a95bfc4813f56f35decef512131a2b0f7bbc043e7c3f9ab1239576e0ba0eb6"
+      "sha256": "fd91fbf9eee29a36277f4dd5a4afd3e5d297662a3fefe2c18233189445ae4abe"
     },
     {
       "path": "src/server/domain/aoda.ts",
@@ -763,7 +763,7 @@
     },
     {
       "path": "src/server/domain/integrity-graph.ts",
-      "sha256": "03a321d11846f99939e5b2b5e25f7746ec2d047c8d3e1088d20b383b6bee60a1"
+      "sha256": "a6efaf389fe93820f60afc66cef7ec1c206c8fece377671546a224f4f47127e8"
     },
     {
       "path": "src/server/domain/legal-analysis.ts",
@@ -843,7 +843,7 @@
     },
     {
       "path": "src/server/http/router.ts",
-      "sha256": "4f83d6f9c5a661b44e9dd08387cc1c29155c5566f901985c92f0301355076d1a"
+      "sha256": "284be7b6dc956bba9a539039163cfb1ffc47b9306ca0ca248e918b1368fc33b5"
     },
     {
       "path": "src/server/http/server.ts",
@@ -983,7 +983,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "cdfa6d3de412c23b99edcd50e6a8fb7210eb26404363b2deb48a74012d1583c4"
+      "sha256": "023385506dafc14f2d487d8ac49f956cf4661b14d4137ec460e42ac43f460d97"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1374,6 +1374,10 @@
       "sha256": "b3de7bfc5d4523d1237c9a5f34266e37ce4b5fbdf5e52d83500bde5a83b9cf10"
     },
     {
+      "path": "tests/integration/graph-console-requests.test.ts",
+      "sha256": "c2aac6e243bd8b1a586e735cb7de76ea92d53143b24814b278fce002abb6f1f4"
+    },
+    {
       "path": "tests/integration/identity-v19.test.ts",
       "sha256": "5e1031c2cf2041e0d517656d4ec53ee88fb7913e25084181ba0a516db5d73db7"
     },
@@ -1611,7 +1615,7 @@
     },
     {
       "path": "tests/unit/aoca.test.ts",
-      "sha256": "d74428f7c4f40ad17f395fd5d3c6ac9b5f29f8f19fa5732bb10b31698a6805a9"
+      "sha256": "d9ed352dc35f26480cb1604d86a4f4175cbaa222a14d667fe486d184aae9bf56"
     },
     {
       "path": "tests/unit/aoda.test.ts",
@@ -2022,8 +2026,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 497,
-  "manifestHash": "sha256:584572f9bc6064c9ecf221a9b60c1381159cd4865bc891f2f083d31d26be7b11",
-  "supersedesRef": "sha256:f871e0e2f5d67e0d433af4370a6aec043df84b122e29b31ba2e56a0fb7161fb5",
-  "createdAt": "2026-12-17T08:38:22.246Z"
+  "fileCount": 498,
+  "manifestHash": "sha256:a66b8f1df48ced163824d26f167a66ef8da7065d6b47807ec8e3ad092e32bfaa",
+  "supersedesRef": "sha256:584572f9bc6064c9ecf221a9b60c1381159cd4865bc891f2f083d31d26be7b11",
+  "createdAt": "2026-12-17T12:18:27.708Z"
 }
