@@ -17,8 +17,14 @@ import {
   detectionFingerprint,
   detectionNodeKey,
   evaluateApprovals,
+  evaluateRetention,
   parseApprovalRequirement,
+  parseDisposalFacts,
+  parseRetentionTerm,
+  retentionDetectionFingerprint,
+  retentionDetectionNodeKey,
   type DetectionFacts,
+  type RetentionDetectionFacts,
 } from "../../src/server/domain/aoca.js";
 
 test("parseApprovalRequirement: absent when the policy carries no requirements", () => {
@@ -158,4 +164,85 @@ test("detectionFingerprint: stable for identical facts, sensitive to every fact 
   assert.notEqual(base, detectionFingerprint({ ...FACTS, controlNodeKeys: [] }));
   assert.notEqual(base, detectionFingerprint({ ...FACTS, evidenceNodeKeys: [] }));
   assert.notEqual(base, detectionFingerprint({ ...FACTS, proofNodeKeys: ["proof:pkt-2"] }));
+});
+
+test("parseRetentionTerm: absent when the policy carries no retention term", () => {
+  assert.deepEqual(parseRetentionTerm({}), { state: "absent" });
+  // A retention period stated only in prose is not a term: there is
+  // no attribute here for the rule to read, and none is invented.
+  assert.deepEqual(parseRetentionTerm({ requiredApprovals: 1 }), { state: "absent" });
+});
+
+test("parseRetentionTerm: the nested and top-level forms state the same term", () => {
+  assert.deepEqual(parseRetentionTerm({ retention: { retentionYears: 7 } }), { state: "ok", term: { retentionYears: 7 } });
+  assert.deepEqual(parseRetentionTerm({ retentionYears: 7 }), { state: "ok", term: { retentionYears: 7 } });
+  // The nested object wins when both are present, as with the approval requirement.
+  assert.deepEqual(parseRetentionTerm({ retention: { retentionYears: 5 }, retentionYears: 7 }), { state: "ok", term: { retentionYears: 5 } });
+});
+
+test("parseRetentionTerm: malformed terms are reported, never guessed at", () => {
+  assert.equal(parseRetentionTerm({ retentionYears: 0 }).state, "malformed");
+  assert.equal(parseRetentionTerm({ retentionYears: 2.5 }).state, "malformed");
+  assert.equal(parseRetentionTerm({ retentionYears: "7" }).state, "malformed");
+  assert.equal(parseRetentionTerm({ retention: 7 }).state, "malformed");
+  assert.equal(parseRetentionTerm({ retention: {} }).state, "malformed");
+});
+
+test("parseDisposalFacts: only an execution that states a disposal participates", () => {
+  assert.deepEqual(parseDisposalFacts({}), { state: "not_disposal" });
+  assert.deepEqual(parseDisposalFacts({ disposal: false, recordCreatedAt: "2020-01-01", executedAt: "2023-01-01" }), { state: "not_disposal" });
+  assert.deepEqual(parseDisposalFacts({ disposal: "true", recordCreatedAt: "2020-01-01", executedAt: "2023-01-01" }), { state: "not_disposal" });
+});
+
+test("parseDisposalFacts: a disposal must state both of its dates", () => {
+  assert.deepEqual(parseDisposalFacts({ disposal: true, recordCreatedAt: "2020-01-01", executedAt: "2023-01-01" }), {
+    state: "ok",
+    facts: { recordCreatedAt: "2020-01-01", executedAt: "2023-01-01" },
+  });
+  assert.equal(parseDisposalFacts({ disposal: true, executedAt: "2023-01-01" }).state, "malformed");
+  assert.equal(parseDisposalFacts({ disposal: true, recordCreatedAt: "2020-01-01" }).state, "malformed");
+  assert.equal(parseDisposalFacts({ disposal: true, recordCreatedAt: "not a date", executedAt: "2023-01-01" }).state, "malformed");
+});
+
+test("evaluateRetention: a disposal before the deadline violates; at or after it does not", () => {
+  const term = { retentionYears: 7 };
+  const early = evaluateRetention(term, { recordCreatedAt: "2020-01-01", executedAt: "2023-01-01" });
+  assert.equal(early.violation, true);
+  assert.equal(early.retentionDeadline, "2027-01-01T00:00:00.000Z");
+  assert.equal(evaluateRetention(term, { recordCreatedAt: "2020-01-01", executedAt: "2027-01-01" }).violation, false, "disposal on the anniversary has kept the full term");
+  assert.equal(evaluateRetention(term, { recordCreatedAt: "2020-01-01", executedAt: "2028-06-30" }).violation, false);
+  assert.equal(evaluateRetention(term, { recordCreatedAt: "2020-03-15", executedAt: "2027-03-14" }).violation, true, "one day short of the deadline is still short");
+});
+
+test("retentionDetectionNodeKey: namespaced apart from the approval-requirement key", () => {
+  assert.equal(retentionDetectionNodeKey("policy:retention", "execution:purge-at-year-3"), "aoca:retention:policy:retention:execution:purge-at-year-3");
+  assert.notEqual(retentionDetectionNodeKey("policy:p", "execution:e"), detectionNodeKey("policy:p", "execution:e"));
+  const long = retentionDetectionNodeKey(`policy:${"x".repeat(150)}`, `execution:${"y".repeat(150)}`);
+  assert.ok(long.length <= 200 && long.startsWith("aoca:retention:"));
+});
+
+const RETENTION_FACTS: RetentionDetectionFacts = {
+  policyNodeKey: "policy:retention",
+  policyVersion: 1,
+  policyRecordHash: "a".repeat(64),
+  executionNodeKey: "execution:purge-at-year-3",
+  executionVersion: 1,
+  executionRecordHash: "b".repeat(64),
+  retentionYears: 7,
+  recordCreatedAt: "2020-01-01",
+  executedAt: "2023-01-01",
+  retentionDeadline: "2027-01-01T00:00:00.000Z",
+  controlNodeKeys: [],
+  evidenceNodeKeys: [],
+  proofNodeKeys: ["proof:pkt-1"],
+};
+
+test("retentionDetectionFingerprint: stable for identical facts, sensitive to the facts it rests on", () => {
+  const base = retentionDetectionFingerprint(RETENTION_FACTS);
+  assert.equal(base, retentionDetectionFingerprint({ ...RETENTION_FACTS }));
+  assert.notEqual(base, retentionDetectionFingerprint({ ...RETENTION_FACTS, retentionYears: 5 }));
+  assert.notEqual(base, retentionDetectionFingerprint({ ...RETENTION_FACTS, executedAt: "2024-01-01" }));
+  assert.notEqual(base, retentionDetectionFingerprint({ ...RETENTION_FACTS, policyVersion: 2 }));
+  // The two rules never share a fingerprint space, even over the same pair.
+  assert.notEqual(base, detectionFingerprint(FACTS));
 });

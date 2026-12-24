@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_76b158246036f21c64deacafc35d487c",
+  "manifestId": "srcmanifest_1f8feb39dfdc6ad6dc6d153d7e987e62",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -731,7 +731,7 @@
     },
     {
       "path": "src/server/domain/aoca.ts",
-      "sha256": "fd91fbf9eee29a36277f4dd5a4afd3e5d297662a3fefe2c18233189445ae4abe"
+      "sha256": "64cd76bb7af145eb8197b436d62847da2b7bd1b42bfb5efe45c04e769626c609"
     },
     {
       "path": "src/server/domain/aoda.ts",
@@ -1314,6 +1314,10 @@
       "sha256": "e83160aba2806e2adfd2ac7659c339c280bc11d8c033f03dca17077533f312c5"
     },
     {
+      "path": "tests/integration/aoca-retention-api.test.ts",
+      "sha256": "ec1e879b344dd693ec55b41d0fdea874d7f1a975405370f58382aa3976a5ad79"
+    },
+    {
       "path": "tests/integration/aoda-api.test.ts",
       "sha256": "78fde158aa74910960865bb8f0cc8685c6d39d446d813bc12d786e448e34f57c"
     },
@@ -1639,7 +1643,7 @@
     },
     {
       "path": "tests/unit/aoca.test.ts",
-      "sha256": "d9ed352dc35f26480cb1604d86a4f4175cbaa222a14d667fe486d184aae9bf56"
+      "sha256": "a46ee2a15bec14e5e0c223728ca23b44074fb5dac0d7853250a8c9d68ce2fa4d"
     },
     {
       "path": "tests/unit/aoda.test.ts",
@@ -1947,7 +1951,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "a3cece2aa10a60efb66115bb8e19dc006667170bae235dc4fe287f69c1fd982d"
+      "sha256": "791f7b840f07b4a9144a8a74d879341d6d7fc0ee782abc0c661139c6a30c1b40"
     },
     {
       "path": "web/src/main.tsx",
@@ -2058,8 +2062,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 506,
-  "manifestHash": "sha256:76b158246036f21c64deacafc35d487c72db4aadef89baa1b1d7483fb8546aca",
-  "supersedesRef": "sha256:4bc73c242e941d3274d6e6817ef4d44af4c21d6a0d2cb23a308847ad3f721119",
-  "createdAt": "2026-12-24T14:13:48.375Z"
+  "fileCount": 507,
+  "manifestHash": "sha256:1f8feb39dfdc6ad6dc6d153d7e987e62e0f48606b1b3c375e5852b0510e7b4e6",
+  "supersedesRef": "sha256:76b158246036f21c64deacafc35d487c72db4aadef89baa1b1d7483fb8546aca",
+  "createdAt": "2026-12-24T15:46:43.313Z"
 }

@@ -26,6 +26,22 @@
 // the two and records every mismatch as a first-class contradiction
 // node in the graph, bound to the proof the finding rests on.
 //
+// A policy node may instead (or also) carry a structured retention
+// term —
+//
+//   attributes.retention = { retentionYears: 7 }
+//
+// (or the top-level `attributes.retentionYears`; see parseRetentionTerm)
+// — and an execution that disposes of a record states that it did, and
+// when, in its own attributes (`disposal: true`, `recordCreatedAt`,
+// `executedAt`; see parseDisposalFacts). Detection compares the
+// disposal date against the retention deadline the term sets and
+// records a disposal that happened before the deadline the same way.
+// These are the only two rules the pass evaluates; a contradiction
+// stated only in a node's prose (a title, a summary) is not a rule
+// and is never detected — detection reads structured terms or it
+// does not run.
+//
 // What AOCA is not: it computes no score, ranks nothing, proposes no
 // intervention, and authorises nothing. A finding is a recorded claim
 // about institutional state, exactly like every other graph record;
@@ -162,6 +178,103 @@ export function evaluateApprovals(requirement: ApprovalRequirement, observed: Ob
 }
 
 // ---------------------------------------------------------------------------
+// The structured retention term and the disposal facts (pure)
+// ---------------------------------------------------------------------------
+
+export interface RetentionTerm {
+  retentionYears: number;
+}
+
+export type RetentionParse = { state: "absent" } | { state: "malformed"; reason: string } | { state: "ok"; term: RetentionTerm };
+
+/**
+ * Read the structured retention term off a policy node's attributes.
+ * The same two shapes as the approval requirement: the canonical
+ * nested object (`attributes.retention = { retentionYears }`) and the
+ * top-level key the console's attribute guidance describes
+ * (`attributes.retentionYears`); the nested object wins when both are
+ * present. Absent means the policy states no retention term and the
+ * retention rule does not apply to it; malformed means a term was
+ * attempted but cannot be evaluated — the run records the skip and
+ * its reason rather than guessing. A retention period stated only in
+ * prose (a title or summary) is not a term: there is nothing here to
+ * read it from, by design.
+ */
+export function parseRetentionTerm(attributes: Record<string, unknown>): RetentionParse {
+  let raw = attributes["retention"];
+  if (raw === undefined) {
+    if (attributes["retentionYears"] === undefined) return { state: "absent" };
+    raw = { retentionYears: attributes["retentionYears"] };
+  }
+  if (!isPlainObject(raw)) return { state: "malformed", reason: "attributes.retention is not an object." };
+  const retentionYears = raw["retentionYears"];
+  if (typeof retentionYears !== "number" || !Number.isSafeInteger(retentionYears) || retentionYears < 1) {
+    return { state: "malformed", reason: "retention.retentionYears must be an integer of at least 1." };
+  }
+  return { state: "ok", term: { retentionYears } };
+}
+
+export interface DisposalFacts {
+  recordCreatedAt: string;
+  executedAt: string;
+}
+
+export type DisposalParse = { state: "not_disposal" } | { state: "malformed"; reason: string } | { state: "ok"; facts: DisposalFacts };
+
+function isDateString(value: unknown): value is string {
+  return typeof value === "string" && value.length >= 8 && value.length <= 40 && Number.isFinite(Date.parse(value));
+}
+
+/**
+ * Read the disposal facts off an execution node's attributes. An
+ * execution participates in the retention rule only when it states
+ * that it disposed of a record — `attributes.disposal` is exactly
+ * `true` — because a routine execution under a retention policy
+ * breaches nothing. A disposal must state when the record's retention
+ * clock started (`recordCreatedAt`) and when the disposal executed
+ * (`executedAt`), as date or datetime strings; a disposal that does
+ * not state both is malformed for this rule — the run records the
+ * skip and its reason rather than inferring dates from anything else
+ * (never from the node's own creation time, which is when the record
+ * of the execution was written, not when the events it describes
+ * happened).
+ */
+export function parseDisposalFacts(attributes: Record<string, unknown>): DisposalParse {
+  if (attributes["disposal"] !== true) return { state: "not_disposal" };
+  const recordCreatedAt = attributes["recordCreatedAt"];
+  if (!isDateString(recordCreatedAt)) {
+    return { state: "malformed", reason: "a disposal execution must state recordCreatedAt as a date string." };
+  }
+  const executedAt = attributes["executedAt"];
+  if (!isDateString(executedAt)) {
+    return { state: "malformed", reason: "a disposal execution must state executedAt as a date string." };
+  }
+  return { state: "ok", facts: { recordCreatedAt, executedAt } };
+}
+
+export interface RetentionEvaluation {
+  /** The first moment at which disposal satisfies the term (ISO string). */
+  retentionDeadline: string;
+  violation: boolean;
+}
+
+/**
+ * Compare one disposal against the policy's retention term. The
+ * deadline is the retention anniversary of the record's creation:
+ * a disposal executed at or after it has kept the record for the
+ * full term and is compliant; a disposal before it has not.
+ */
+export function evaluateRetention(term: RetentionTerm, facts: DisposalFacts): RetentionEvaluation {
+  const start = new Date(Date.parse(facts.recordCreatedAt));
+  const deadline = new Date(start.getTime());
+  deadline.setUTCFullYear(deadline.getUTCFullYear() + term.retentionYears);
+  return {
+    retentionDeadline: deadline.toISOString(),
+    violation: Date.parse(facts.executedAt) < deadline.getTime(),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Detection identity (pure)
 // ---------------------------------------------------------------------------
 
@@ -205,6 +318,53 @@ export function detectionFingerprint(facts: DetectionFacts): string {
     requiredApprovals: facts.requiredApprovals,
     requiredRoles: facts.requiredRoles,
     observedApprovals: facts.observedApprovals,
+    controlNodeKeys: facts.controlNodeKeys,
+    evidenceNodeKeys: facts.evidenceNodeKeys,
+    proofNodeKeys: facts.proofNodeKeys,
+  });
+}
+
+/**
+ * The contradiction node key for one (policy, execution) retention
+ * finding. Namespaced apart from the approval-requirement key: the
+ * same pair can breach both rules, and each finding is its own node.
+ */
+export function retentionDetectionNodeKey(policyNodeKey: string, executionNodeKey: string): string {
+  const readable = `aoca:retention:${policyNodeKey}:${executionNodeKey}`;
+  if (readable.length <= MAX_NODE_KEY) return readable;
+  return `aoca:retention:${sha256Hex(`${policyNodeKey}\n${executionNodeKey}`)}`;
+}
+
+export interface RetentionDetectionFacts {
+  policyNodeKey: string;
+  policyVersion: number;
+  policyRecordHash: string;
+  executionNodeKey: string;
+  executionVersion: number;
+  executionRecordHash: string;
+  retentionYears: number;
+  recordCreatedAt: string;
+  executedAt: string;
+  retentionDeadline: string;
+  controlNodeKeys: string[];
+  evidenceNodeKeys: string[];
+  proofNodeKeys: string[];
+}
+
+/** A hash over exactly the facts a retention detection rests on — the idempotency key. */
+export function retentionDetectionFingerprint(facts: RetentionDetectionFacts): string {
+  return recordHash({
+    rule: "retention_period",
+    policyNodeKey: facts.policyNodeKey,
+    policyVersion: facts.policyVersion,
+    policyRecordHash: facts.policyRecordHash,
+    executionNodeKey: facts.executionNodeKey,
+    executionVersion: facts.executionVersion,
+    executionRecordHash: facts.executionRecordHash,
+    retentionYears: facts.retentionYears,
+    recordCreatedAt: facts.recordCreatedAt,
+    executedAt: facts.executedAt,
+    retentionDeadline: facts.retentionDeadline,
     controlNodeKeys: facts.controlNodeKeys,
     evidenceNodeKeys: facts.evidenceNodeKeys,
     proofNodeKeys: facts.proofNodeKeys,
@@ -277,9 +437,9 @@ export interface AocaDetectionEntry {
 
 export interface AocaRunResult {
   tenantId: string;
-  /** Policies carrying a requirements attribute (evaluated or skipped as malformed). */
+  /** Policies carrying a structured rule — an approval requirement or a retention term (evaluated or skipped as malformed). */
   scannedPolicies: number;
-  /** Subject (policy, execution) pairs compared against a requirement. */
+  /** Subject (policy, execution) pairs compared against a rule. */
   scannedExecutions: number;
   detections: AocaDetectionEntry[];
   skipped: { policyNodeKey: string; reason: string }[];
@@ -336,13 +496,18 @@ export async function runAocaDetection(store: Store, input: { tenantId: string; 
 
   for (const policy of policies) {
     const parsed = parseApprovalRequirement(policy.attributes);
-    if (parsed.state === "absent") continue;
+    const retentionParsed = parseRetentionTerm(policy.attributes);
+    if (parsed.state === "absent" && retentionParsed.state === "absent") continue;
     scannedPolicies += 1;
     if (parsed.state === "malformed") {
       skipped.push({ policyNodeKey: policy.nodeKey, reason: parsed.reason });
-      continue;
     }
-    const requirement = parsed.requirement;
+    if (retentionParsed.state === "malformed") {
+      skipped.push({ policyNodeKey: policy.nodeKey, reason: retentionParsed.reason });
+    }
+    const requirement = parsed.state === "ok" ? parsed.requirement : null;
+    const retentionTerm = retentionParsed.state === "ok" ? retentionParsed.term : null;
+    if (!requirement && !retentionTerm) continue;
 
     // The policy's controls and the executions linked to it, directly
     // or through a control. Proof and evidence facts are kept per
@@ -401,19 +566,106 @@ export async function runAocaDetection(store: Store, input: { tenantId: string; 
       const execution = candidate.execution;
       scannedExecutions.add(`${policy.nodeKey}\n${execution.nodeKey}`);
 
-      // The approvals recorded against this execution, and each
-      // approver's roles.
-      const approvalEdges = await listEdges(store, tenantId, execution.nodeKey, { edgeType: "approved_by", direction: "out" });
-      const observedApprovals: ObservedApproval[] = [];
-      const runProofKeys = new Set<string>();
-      const runEvidenceNodeKeys = new Set<string>();
-      for (const key of candidate.linkEdges.flatMap((edge) => edge.evidence)) runProofKeys.add(key);
+      // The proof and evidence facts both rules rest on: the link
+      // edges that make this execution a subject of the policy, and
+      // the facts of the controls it is linked through. The approval
+      // rule adds its approval-edge proof keys on top of these.
+      const baseProofKeys = new Set<string>();
+      const baseEvidenceNodeKeys = new Set<string>();
+      for (const key of candidate.linkEdges.flatMap((edge) => edge.evidence)) baseProofKeys.add(key);
       for (const controlKey of candidate.controlNodeKeys) {
         const facts = controlFacts.get(controlKey);
         if (!facts) continue;
-        for (const key of facts.proofKeys) runProofKeys.add(key);
-        for (const key of facts.evidenceNodeKeys) runEvidenceNodeKeys.add(key);
+        for (const key of facts.proofKeys) baseProofKeys.add(key);
+        for (const key of facts.evidenceNodeKeys) baseEvidenceNodeKeys.add(key);
       }
+
+      // The retention rule: a disposal this policy's term governs,
+      // executed before the term's deadline, contradicts the term.
+      if (retentionTerm) {
+        const disposal = parseDisposalFacts(execution.attributes);
+        if (disposal.state === "malformed") {
+          skipped.push({ policyNodeKey: policy.nodeKey, reason: `execution "${execution.nodeKey}": ${disposal.reason}` });
+        } else if (disposal.state === "ok") {
+          const retentionEvaluation = evaluateRetention(retentionTerm, disposal.facts);
+          if (retentionEvaluation.violation) {
+            const retentionFacts: RetentionDetectionFacts = {
+              policyNodeKey: policy.nodeKey,
+              policyVersion: policy.version,
+              policyRecordHash: policy.recordHash,
+              executionNodeKey: execution.nodeKey,
+              executionVersion: execution.version,
+              executionRecordHash: execution.recordHash,
+              retentionYears: retentionTerm.retentionYears,
+              recordCreatedAt: disposal.facts.recordCreatedAt,
+              executedAt: disposal.facts.executedAt,
+              retentionDeadline: retentionEvaluation.retentionDeadline,
+              controlNodeKeys: [...candidate.controlNodeKeys].sort(),
+              evidenceNodeKeys: [...baseEvidenceNodeKeys].sort(),
+              proofNodeKeys: [...baseProofKeys].sort(),
+            };
+            const retentionFingerprint = retentionDetectionFingerprint(retentionFacts);
+            const retentionNodeKey = retentionDetectionNodeKey(policy.nodeKey, execution.nodeKey);
+            const existingRetention = await getNode(store, tenantId, retentionNodeKey);
+            if (existingRetention) verifyNodeHash(existingRetention);
+            let retentionNode: GraphNode | null =
+              existingRetention && existingRetention.attributes["fingerprint"] === retentionFingerprint ? existingRetention : null;
+            if (!retentionNode) {
+              const retentionAttributes: Record<string, unknown> = {
+                detection: "aoca",
+                rule: "retention_period",
+                status: "open",
+                policyNodeKey: retentionFacts.policyNodeKey,
+                policyVersion: retentionFacts.policyVersion,
+                executionNodeKey: retentionFacts.executionNodeKey,
+                executionVersion: retentionFacts.executionVersion,
+                controlNodeKeys: retentionFacts.controlNodeKeys,
+                retentionYears: retentionFacts.retentionYears,
+                recordCreatedAt: retentionFacts.recordCreatedAt,
+                executedAt: retentionFacts.executedAt,
+                retentionDeadline: retentionFacts.retentionDeadline,
+                evidenceNodeKeys: retentionFacts.evidenceNodeKeys,
+                proofNodeKeys: retentionFacts.proofNodeKeys,
+                fingerprint: retentionFingerprint,
+                detectedBy: input.createdBy,
+                detectedAt: input.nowIso,
+              };
+              if (existingRetention && existingRetention.attributes["disposition"] !== undefined) {
+                retentionAttributes["priorDisposition"] = existingRetention.attributes["disposition"];
+              }
+              retentionNode = await createNode(store, {
+                tenantId,
+                nodeKey: retentionNodeKey,
+                kind: "contradiction",
+                matterId: execution.matterId ?? policy.matterId,
+                title: `Retention period not met: ${execution.nodeKey}`,
+                summary:
+                  `Execution "${execution.title}" (${execution.nodeKey}) disposed of the record on ${disposal.facts.executedAt}, ` +
+                  `before the retention deadline ${retentionEvaluation.retentionDeadline} — policy "${policy.title}" (${policy.nodeKey}, version ${policy.version}) ` +
+                  `requires records to be retained for ${retentionTerm.retentionYears} year(s) from ${disposal.facts.recordCreatedAt}. ` +
+                  `Detected by AOCA over the recorded graph state; the finding is a recorded claim, and a person disposes of it.`,
+                attributes: retentionAttributes,
+                sensitivity: "internal",
+                sourceRef: `aoca:retention_period:${policy.nodeKey}`,
+                createdBy: input.createdBy,
+                nowIso: input.nowIso,
+              });
+            }
+            await ensureEdge(store, { tenantId, edgeType: "contradicts", fromNodeKey: execution.nodeKey, toNodeKey: policy.nodeKey, evidence: retentionFacts.proofNodeKeys, createdBy: input.createdBy, nowIso: input.nowIso });
+            await ensureEdge(store, { tenantId, edgeType: "records", fromNodeKey: retentionNodeKey, toNodeKey: execution.nodeKey, evidence: retentionFacts.proofNodeKeys, createdBy: input.createdBy, nowIso: input.nowIso });
+            await ensureEdge(store, { tenantId, edgeType: "cites", fromNodeKey: retentionNodeKey, toNodeKey: policy.nodeKey, evidence: retentionFacts.proofNodeKeys, createdBy: input.createdBy, nowIso: input.nowIso });
+            detections.push({ node: retentionNode, created: retentionNode !== existingRetention, policyNodeKey: policy.nodeKey, executionNodeKey: execution.nodeKey });
+          }
+        }
+      }
+
+      // The approvals recorded against this execution, and each
+      // approver's roles. Only the approval rule reads them.
+      if (!requirement) continue;
+      const approvalEdges = await listEdges(store, tenantId, execution.nodeKey, { edgeType: "approved_by", direction: "out" });
+      const observedApprovals: ObservedApproval[] = [];
+      const runProofKeys = new Set<string>(baseProofKeys);
+      const runEvidenceNodeKeys = new Set<string>(baseEvidenceNodeKeys);
       for (const edge of approvalEdges) {
         verifyEdgeHash(edge);
         const approver = await getNode(store, tenantId, edge.toNodeKey);
