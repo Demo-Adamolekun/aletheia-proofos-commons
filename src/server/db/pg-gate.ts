@@ -25,9 +25,18 @@
 // Attaching twice, or attaching without a Postgres URL or any event
 // signer, throws.
 
+import { join } from "node:path";
 import { loadContentKek } from "../crypto/envelope.js";
 import type { AppContext } from "../context.js";
 import type { KeyServiceSigner } from "../crypto/key-service.js";
+import {
+  eventKeyHistoryPath,
+  persistEventKeyHistory,
+  readEventKeyHistory,
+  unionKeyMetadata,
+  type KeyMetadata,
+} from "../crypto/keystore.js";
+import type { EventKeyList } from "../events.js";
 import type { PgGateDeps } from "../proofspine/execution-pg.js";
 import { PostgresDatabase, migratePostgres } from "./postgres.js";
 
@@ -55,6 +64,29 @@ export async function attachPostgresGate(
     // A fetch failure here fails closed at attach, not at first execution.
     await asyncEventSigner.listAsync();
   }
+  // Event-key history (live-demo defects N1/N2, 2026-12-24): the key
+  // service rebuilds its key list from the token at every start, so a
+  // reprovisioned token makes the previous key's public metadata vanish —
+  // and because chain authentication covers the WHOLE system chain, every
+  // event that key signed then fails every gate evaluation and every
+  // exported package's verification. Persist the live event keys' public
+  // metadata into <keyDir>/event-key-history.json (public keys only) and
+  // verify chains against the union of the live keys and that history.
+  // Signing is unaffected: only the live signer signs. A malformed history
+  // file throws here and fails the attach (deploy-time, fail closed); a
+  // failed history WRITE only warns — the in-memory union still covers
+  // this process, and the warning is the operator's signal that the next
+  // token replacement would orphan the current key again.
+  const historyPath = eventKeyHistoryPath(app.config.keyDir);
+  let historyKeys: KeyMetadata[] = readEventKeyHistory(historyPath);
+  try {
+    historyKeys = persistEventKeyHistory(historyPath, eventKeys.list(), app.config.institutionName, app.clock.now().toISOString());
+  } catch (error) {
+    app.log.warn(`event-key history could not be persisted to ${historyPath}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const eventTrust: EventKeyList = {
+    list: (): KeyMetadata[] => unionKeyMetadata(eventKeys.list(), historyKeys),
+  };
   const pg = new PostgresDatabase({ connectionString: url, max: 10 });
   await pg.connect();
   try {
@@ -73,7 +105,7 @@ export async function attachPostgresGate(
   }
   const deps: PgGateDeps = {
     pg,
-    keys: { releaseSigner: app.releaseSigner, eventKeys },
+    keys: { releaseSigner: app.releaseSigner, eventKeys, eventTrust },
     contentKek,
     now: () => app.clock.now(),
     onPermit: () => app.wakeDispatcher(),

@@ -163,7 +163,10 @@ async function recheckDispatchPgInGate(deps: PgGateDeps, executionId: string, re
     }
     const { snapshot, policy } = await buildSnapshotPg(
       client,
-      { eventKeys: deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
+      // Verification trust set (live keys + event-key history) for chain
+      // authentication, as in execution-pg; signing stays on the live
+      // deps.keys.eventKeys signer.
+      { eventKeys: deps.keys.eventTrust ?? deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
       { actionId: exe.action_id, phase: "dispatch", requesterId: exe.requested_by },
     );
     void policy;

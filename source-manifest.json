@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_4bc73c242e941d3274d6e6817ef4d44a",
+  "manifestId": "srcmanifest_76b158246036f21c64deacafc35d487c",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -631,7 +631,7 @@
     },
     {
       "path": "src/server/cli.ts",
-      "sha256": "208775d0977fdb5509f54bed85ee69089211032b8b2683daee2f0a59ac6d58bb"
+      "sha256": "dd836ea5f267afcc66008b3f0a1459590d01ab3b23a7db82775c3c07d0ff7e8c"
     },
     {
       "path": "src/server/config.ts",
@@ -663,7 +663,7 @@
     },
     {
       "path": "src/server/crypto/keystore.ts",
-      "sha256": "44c85267c33fd12deb10c622695612cd75468ba4cfe61cfd40bc077f6f951e9b"
+      "sha256": "ac21c96a9ffd6e1f150cd0d618c72dc42d59f7652d3ede08dc58b914c30b6619"
     },
     {
       "path": "src/server/crypto/mock-kms-server.ts",
@@ -703,7 +703,7 @@
     },
     {
       "path": "src/server/db/pg-gate.ts",
-      "sha256": "6a2d780b34563120d09df45b2c4d3e206fd88b6d668123eb544aacb31f83e183"
+      "sha256": "fa198e4d10555d0730067160646c70dfdebe0bc4a0d835685a5e44b9926a2300"
     },
     {
       "path": "src/server/db/pg-types.d.ts",
@@ -911,7 +911,7 @@
     },
     {
       "path": "src/server/proofspine/dispatcher-pg.ts",
-      "sha256": "c1c43a50899c15bdcc4c987deadb34448febdd121fda096753fefb366ece4a24"
+      "sha256": "78723e6e485d60a164169a96433df5547e0d4ec38014f1c8369ccb2f718eb7ac"
     },
     {
       "path": "src/server/proofspine/dispatcher.ts",
@@ -923,7 +923,7 @@
     },
     {
       "path": "src/server/proofspine/execution-pg.ts",
-      "sha256": "1bf22f53298af42a38a080aac28848b6f47b41ce60a362bfb8886fb2bee46c61"
+      "sha256": "375b48baf4b90e286e0772e2a1c6fd9d781eb14f8b054581572351171ff3fe9e"
     },
     {
       "path": "src/server/proofspine/execution.ts",
@@ -931,7 +931,7 @@
     },
     {
       "path": "src/server/proofspine/export-v2.ts",
-      "sha256": "1363abecd41fc36b8cabe48bbf7037304c99c7a50222732f64a28342da55fa6f"
+      "sha256": "ae56994672acab85870173fdd17fe37359272bae58376aa69a5e408b1ad08834"
     },
     {
       "path": "src/server/proofspine/export.ts",
@@ -963,7 +963,7 @@
     },
     {
       "path": "src/server/proofspine/records-pg.ts",
-      "sha256": "559c0081e36b37e45a809307c201bcd4fb1de6f63b153d24d337dc4232f6134a"
+      "sha256": "cf709f22f0261dae0d598986655615e451f4f9529a32f337fc6345bf15a9bc41"
     },
     {
       "path": "src/server/proofspine/records.ts",
@@ -975,7 +975,7 @@
     },
     {
       "path": "src/server/proofspine/snapshot-pg.ts",
-      "sha256": "3a775b1f789d488e862c25603eac7e887745a3ee3ff7e6abb6e89aef8e1e46be"
+      "sha256": "dd44efdfea47406403ecb2090bf89fb1200c68f37e8ca1f956bcdd280f07d1d9"
     },
     {
       "path": "src/server/proofspine/snapshot-proof-objects.ts",
@@ -995,7 +995,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "c8528114cc00b953af2bf213327db32bb3a3b8fbbe8aef8da073358368911a72"
+      "sha256": "4cdfef807660bbff95e7874a3304cdad7104762b5d4f15675732ff0e5bc8afef"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1366,8 +1366,12 @@
       "sha256": "e1221cf660483f33fcb9de7f0d096280d181819b183216d1abbae4af861a3ee5"
     },
     {
+      "path": "tests/integration/event-key-trust-pg.test.ts",
+      "sha256": "25f4ee35e96d9aef323b64b3be8054ea85b72595df97ab4557a7279c29692207"
+    },
+    {
       "path": "tests/integration/evidence-export-v2.test.ts",
-      "sha256": "80120bc20ab51b0a0b3a1d2367c7290d2d4b69ea7aa998543963788ab3274bc3"
+      "sha256": "b83d4a0be656520feb4c6eb260f6e5aeb09315cf3e63d11487a898293120815d"
     },
     {
       "path": "tests/integration/evidence-tamper.test.ts",
@@ -1684,6 +1688,10 @@
     {
       "path": "tests/unit/envelope.test.ts",
       "sha256": "031224f9058ab5723b2269f6adf39ac4ce278005097f64c898288f8a5581e1ea"
+    },
+    {
+      "path": "tests/unit/event-key-history.test.ts",
+      "sha256": "fdb564f071205bde290a2b1ee101e0b3af47776e84a7d69e36535969560d8032"
     },
     {
       "path": "tests/unit/findings.test.ts",
@@ -2050,8 +2058,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 504,
-  "manifestHash": "sha256:4bc73c242e941d3274d6e6817ef4d44af4c21d6a0d2cb23a308847ad3f721119",
-  "supersedesRef": "sha256:a66b8f1df48ced163824d26f167a66ef8da7065d6b47807ec8e3ad092e32bfaa",
-  "createdAt": "2026-12-24T12:55:40.158Z"
+  "fileCount": 506,
+  "manifestHash": "sha256:76b158246036f21c64deacafc35d487c72db4aadef89baa1b1d7483fb8546aca",
+  "supersedesRef": "sha256:4bc73c242e941d3274d6e6817ef4d44af4c21d6a0d2cb23a308847ad3f721119",
+  "createdAt": "2026-12-24T14:13:48.375Z"
 }

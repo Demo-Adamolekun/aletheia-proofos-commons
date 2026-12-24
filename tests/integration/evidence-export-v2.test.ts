@@ -30,6 +30,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { verifyPackage } from "../../core/verify-core.js";
 import { packageRoot } from "../../src/server/app.js";
+import type { AppContext } from "../../src/server/context.js";
+import { KeyStore } from "../../src/server/crypto/keystore.js";
 import { revocationListDigest, signRevocationList } from "../../src/server/crypto/revocation.js";
 import { preparedNotice, startTestEnv, type TestEnv } from "../helpers/harness.js";
 
@@ -137,5 +139,59 @@ test("P1-2: HTTP evidence export serves v2 with the current revocation list boun
   } finally {
     await env.close();
     rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("N2: publications draw event keys from the gate trust set, not only the store (key-service shape)", async () => {
+  // In a key-service deployment the store binds NO file event keystore
+  // (app.ts): the signing key lives behind the Postgres gate. Before the
+  // fix, buildEvidencePackageV2 read only store.eventKeys, so the v2
+  // embedded keyset omitted the very key that signed the package's system
+  // chain (live-demo defect N2, 2026-12-24). This test simulates that
+  // shape on the file-mode harness: a real second keystore stands in for
+  // a historical event key known ONLY through the gate's trust set, and
+  // both publications — GET /api/keys/trusted and the export's embedded
+  // keyset — must carry it alongside the live event key.
+  const env = await startTestEnv();
+  const histDir = mkdtempSync(join(tmpdir(), "aletheia-hist-keys-"));
+  try {
+    const { matterId } = await preparedNotice(env);
+    const ctx = env.app.context;
+    const histMeta = KeyStore.initialize(histDir, null, env.clock.now().toISOString()).store.list()[0];
+    assert.ok(histMeta, "historical keystore must yield a key");
+    const liveEventKeys = ctx.store.eventKeys?.list() ?? [];
+    assert.ok(liveEventKeys.length > 0, "test env must have a matter-event keystore");
+    ctx.pgGate = {
+      pg: null,
+      keys: {
+        releaseSigner: ctx.releaseSigner,
+        eventKeys: ctx.store.eventKeys as never,
+        eventTrust: { list: () => [...liveEventKeys, histMeta] },
+      },
+      contentKek: null,
+    } as unknown as AppContext["pgGate"];
+    try {
+      const auditor = await env.as("auditor");
+      const trusted = (await auditor.get("/api/keys/trusted")).body as { keys: { keyId: string }[] };
+      assert.ok(
+        trusted.keys.some((k) => k.keyId === histMeta.keyId),
+        "published /api/keys/trusted must include the gate-trust historical event key",
+      );
+      const res = await auditor.get(`/api/matters/${matterId}/evidence-package?mode=full`);
+      assert.equal(res.status, 200, res.text);
+      const embedded = (res.body.embeddedKeyset as { keys: { keyId: string }[] }).keys;
+      assert.ok(
+        embedded.some((k) => k.keyId === histMeta.keyId),
+        "the v2 embedded keyset must include the gate-trust historical event key",
+      );
+      for (const k of liveEventKeys) {
+        assert.ok(embedded.some((x) => x.keyId === k.keyId), `the v2 embedded keyset must include the live event key ${k.keyId}`);
+      }
+    } finally {
+      delete ctx.pgGate;
+    }
+  } finally {
+    await env.close();
+    rmSync(histDir, { recursive: true, force: true });
   }
 });

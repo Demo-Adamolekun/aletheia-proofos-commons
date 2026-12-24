@@ -31,8 +31,7 @@ import {
   type ManualPathSnapshotRow,
 } from "./snapshot-proof-objects.js";
 import type { PgTxClient } from "../db/postgres.js";
-import type { KeyStore } from "../crypto/keystore.js";
-import type { AsyncSigner } from "../events.js";
+import type { EventKeyList } from "../events.js";
 import { openRecord, recordHash } from "../crypto/hash.js";
 import { decryptContent, type ContentEnvelope, type ContentKek } from "../crypto/envelope.js";
 import { sha256Hex } from "../crypto/hash.js";
@@ -41,10 +40,11 @@ import { defaultPolicyDefinition, type PolicyDefinition } from "../../../core/po
 import type { Recipient } from "../domain/actions.js";
 
 export interface PgGateDeps {
-  /** Event-attestation signer: the file event keystore, or an async signer
-   * (key service) when KEY_SERVICE_URL is set. Only list() is used here
-   * (chain verification); signing happens in events-pg.ts. */
-  eventKeys: KeyStore | AsyncSigner;
+  /** Event-attestation trust set: the file event keystore, an async signer
+   * (key service) when KEY_SERVICE_URL is set, or the gate's verification
+   * trust union (live keys + persisted event-key history). Only list() is
+   * used here (chain verification); signing happens in events-pg.ts. */
+  eventKeys: EventKeyList;
   /** Content KEK for envelope decryption. Null = envelope content unreadable (fail closed). */
   contentKek: ContentKek | null;
   /** Evaluated-at timestamp (ISO). The caller owns the clock. */

@@ -134,7 +134,7 @@ import { replayEvaluationAsync } from "./proofspine/replay.js";
 import { decisionLatencyHours, finalizeMatterAsync } from "./proofspine/ledger.js";
 import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
-import { publishedTrustedKeys } from "./crypto/keystore.js";
+import { eventKeysForPublication, publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
 import { signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { currentSourceManifest, verifySourceManifestDoc } from "./source-manifest.js";
@@ -3523,14 +3523,16 @@ export function buildRouter(): Router {
     path: "/api/keys/trusted",
     access: "session",
     handler: (ctx: Ctx) => {
-      // Published set must cover the EVENT keystore too (v2 packages carry
+      // Published set must cover the EVENT keys too (v2 packages carry
       // the event-signed system chain) — see publishedTrustedKeys in
       // crypto/keystore.ts; the CLI publisher in cli.ts does the same.
-      // Event keys: the file keystore bound to the store, else the Postgres
-      // gate's signer (key-service deployments, where store.eventKeys is
-      // null and the gate holds the keys), else release keys only.
-      const eventKeys = ctx.app.store.eventKeys ?? ctx.app.pgGate?.keys.eventKeys ?? null;
-      const keyset = publishedTrustedKeys(ctx.app.keystore, eventKeys, ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
+      // Event keys come from eventKeysForPublication: the union of the
+      // file keystore bound to the store and the Postgres gate's signer +
+      // verification trust set (key-service deployments bind no file
+      // event keystore, and the trust set additionally carries the
+      // persisted event-key history — a store-only read publishes a set
+      // missing the keys that signed the chain, defects N1/N2).
+      const keyset = publishedTrustedKeys(ctx.app.keystore, eventKeysForPublication(ctx.app), ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
       if (ctx.url.searchParams.get("download") === "1") {
         return { raw: { contentType: "application/json; charset=utf-8", data: `${JSON.stringify(keyset, null, 2)}\n`, filename: "aletheia-trusted-keys.json" } };
       }

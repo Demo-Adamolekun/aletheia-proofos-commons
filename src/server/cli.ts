@@ -40,7 +40,7 @@ import { join } from "node:path";
 import { initializeDeploymentAsync, openAppAsync, packageRoot } from "./app.js";
 import { appendEventStore, openStore, PostgresStore } from "./db/store.js";
 import { migratePostgres } from "./db/postgres.js";
-import { KeyStore, publishedTrustedKeys, type KeyMetadata } from "./crypto/keystore.js";
+import { KeyStore, eventKeyHistoryPath, publishedTrustedKeys, readEventKeyHistory, type KeyMetadata } from "./crypto/keystore.js";
 import { jsonLogger } from "./context.js";
 import { listEventsAsync, listScopesAsync, resolveAsyncEventSigner, SYSTEM_SCOPE, verifyAuthenticatedChain, type EventAttestation } from "./events.js";
 import { verifyEnvelope, type Envelope } from "./crypto/signing.js";
@@ -172,6 +172,15 @@ async function main(argv: string[]): Promise<number> {
         const eventLists: KeyMetadata[][] = [];
         if (eventKs) eventLists.push(eventKs.list());
         if (serviceKeys) eventLists.push(serviceKeys);
+        // The persisted event-key history (written by the app at Postgres
+        // gate attach, crypto/keystore.ts) carries the public metadata of
+        // event keys whose signer no longer exists — e.g. a key-service key
+        // orphaned by a token reprovisioning. A published set without them
+        // leaves historical packages UNTRUSTED_OR_UNKNOWN_KEY downstream,
+        // so the history is a publication source too. Read-only; a
+        // malformed history file fails the export loudly.
+        const historyKeys = readEventKeyHistory(eventKeyHistoryPath(config.keyDir));
+        if (historyKeys.length > 0) eventLists.push(historyKeys);
         const eventKeys = eventLists.length > 0 ? { list: (): KeyMetadata[] => eventLists.flat() } : null;
         const data = `${JSON.stringify(publishedTrustedKeys(ks, eventKeys, config.institutionName, now), null, 2)}\n`;
         if (out) {

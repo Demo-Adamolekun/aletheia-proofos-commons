@@ -27,6 +27,7 @@
 
 import { canonicalize } from "../../../core/canonical.js";
 import type { AppContext } from "../context.js";
+import { eventKeysForPublication } from "../crypto/keystore.js";
 import { envelopeHash, signPayloadForPurposeAsync } from "../crypto/signing.js";
 import type { AsyncSigner } from "../crypto/signer.js";
 import { TsaClient, cmsTimestampTokenRecord, type CmsTimestampToken, type TimestampToken } from "../crypto/tsa.js";
@@ -201,8 +202,12 @@ export async function buildEvidencePackageV2(
   // matter-event key, not the release key. A verifier needs that key in its
   // trusted-keys file to check the system chain; include it in the embedded
   // keyset (convenience only — the embedded keyset is never a trust anchor,
-  // docs/EVIDENCE_FORMAT.md §1).
-  const eventKeys = app.store.eventKeys?.list() ?? [];
+  // docs/EVIDENCE_FORMAT.md §1). The keys come from eventKeysForPublication
+  // (the union of the store's file event keystore and the Postgres gate's
+  // signer + trust set): in a key-service deployment store.eventKeys is
+  // null, and reading it alone embedded a keyset missing the very key that
+  // signed the package's system chain (live-demo defect N2, 2026-12-24).
+  const eventKeys = eventKeysForPublication(app)?.list() ?? [];
   const embedded = v2.embeddedKeyset as { keys: unknown[] };
   const known = new Set((embedded.keys as { keyId: string }[]).map((k) => k.keyId));
   for (const k of eventKeys) if (!known.has(k.keyId)) embedded.keys.push(k);
