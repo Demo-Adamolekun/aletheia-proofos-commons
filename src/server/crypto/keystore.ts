@@ -23,7 +23,7 @@ import {
   type KeyObject,
 } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { ServiceUnavailableError } from "../util.js";
 import { sha256Hex } from "./hash.js";
 
@@ -342,4 +342,125 @@ export function publishedTrustedKeys(
   if (!eventKeys) return set;
   for (const k of eventKeys.list()) if (!set.keys.some((x) => x.keyId === k.keyId)) set.keys.push(k);
   return set;
+}
+
+/**
+ * Union of key-metadata lists, deduped by keyId; the FIRST source wins on
+ * a collision. Callers pass live sources before recorded history, so a
+ * key's current status (from the signer that owns it) is never shadowed
+ * by a stale recorded entry — history only ADDS keys no live source
+ * still knows. Adding a key here never weakens verification:
+ * verifyEnvelope still enforces each key's own status, validity window
+ * and purpose on every signature it judges.
+ */
+export function unionKeyMetadata(...sources: readonly (readonly KeyMetadata[] | null | undefined)[]): KeyMetadata[] {
+  const seen = new Set<string>();
+  const out: KeyMetadata[] = [];
+  for (const source of sources) {
+    if (!source) continue;
+    for (const k of source) {
+      if (seen.has(k.keyId)) continue;
+      seen.add(k.keyId);
+      out.push({ ...k });
+    }
+  }
+  return out;
+}
+
+/**
+ * The event-key sources a publication (GET /api/keys/trusted, the v2
+ * embedded keyset, `aletheia keys export-trusted`) must draw from: the
+ * union of every channel through which this process can learn event-key
+ * public metadata — the file event keystore bound to the store, and the
+ * Postgres gate's signer + verification trust set. In a key-service
+ * deployment the store binds NO file event keystore (app.ts), so reading
+ * `store.eventKeys` alone publishes a set that omits the very key that
+ * signed the system chain — the downstream UNTRUSTED_OR_UNKNOWN_KEY
+ * failure (live-demo defects N1/N2, 2026-12-24). Returns null when no
+ * source knows any event key, preserving the release-keys-only export.
+ */
+export function eventKeysForPublication(app: {
+  store: { eventKeys: { list(): KeyMetadata[] } | null };
+  pgGate?: {
+    keys: {
+      eventKeys: { list(): KeyMetadata[] };
+      eventTrust?: { list(): KeyMetadata[] };
+    };
+  } | null | undefined;
+}): { list(): KeyMetadata[] } | null {
+  const lists: KeyMetadata[][] = [];
+  if (app.pgGate) {
+    if (app.pgGate.keys.eventTrust) lists.push(app.pgGate.keys.eventTrust.list());
+    lists.push(app.pgGate.keys.eventKeys.list());
+  }
+  if (app.store.eventKeys) lists.push(app.store.eventKeys.list());
+  const keys = unionKeyMetadata(...lists);
+  return keys.length > 0 ? { list: (): KeyMetadata[] => keys.map((k) => ({ ...k })) } : null;
+}
+
+// -----------------------------------------------------------------------------
+// Event-key history — the persistence the key service lacks.
+//
+// A file KeyStore accumulates every key it ever held in keyset.json
+// (rotation retires, never erases), so historical signatures stay
+// verifiable forever. The key service instead rebuilds its key list from
+// the SoftHSM token at every start (key-service.ts: entries are seeded
+// from the token alone): reprovision the token — as a workspace sync did
+// to the live demo on 2026-12-17 — and the previous key's PUBLIC metadata
+// vanishes with it, orphaning every event it signed. The gate
+// authenticates the whole system chain and exports carry it, so one lost
+// key then fails every gate evaluation (MATTER_EVENT_BAD_SIGNATURE) and
+// every package verification (UNTRUSTED_OR_UNKNOWN_KEY).
+//
+// The history file repairs that asymmetry: at Postgres-gate attach, the
+// live event keys' public metadata is merged into
+// <keyDir>/event-key-history.json (a TrustedKeySet document — public
+// keys only, never private material), and chain verification trusts the
+// union of the live signer keys and this history. Merging is RESTRICTIVE:
+// an existing entry is replaced only by a strictly more restricted one
+// (active < retired < revoked), so a recorded revocation can never be
+// overwritten back to active by a later service start.
+// -----------------------------------------------------------------------------
+
+/** Path of the persisted event-key history inside the key directory. */
+export function eventKeyHistoryPath(keyDir: string): string {
+  return join(keyDir, "event-key-history.json");
+}
+
+/**
+ * Read the persisted event-key history. A missing file is an empty
+ * history; a malformed one throws — at gate attach that fails the attach
+ * (fail closed at deploy time) rather than silently trusting less.
+ */
+export function readEventKeyHistory(path: string): KeyMetadata[] {
+  if (!existsSync(path)) return [];
+  const parsed = JSON.parse(readFileSync(path, "utf8")) as TrustedKeySet;
+  if (parsed.format !== "aletheia.trusted-keys/v1" || !Array.isArray(parsed.keys)) {
+    throw new Error(`event-key history at ${path} has an unknown format`);
+  }
+  return parsed.keys.map((k) => ({ ...k }));
+}
+
+function statusRank(status: KeyMetadata["status"]): number {
+  return status === "revoked" ? 2 : status === "retired" ? 1 : 0;
+}
+
+/**
+ * Merge `keys` (public metadata from a live signer) into the history
+ * file and return the merged history. Existing entries are only ever
+ * replaced by a strictly more restricted status (see the section note);
+ * new keyIds are appended. The write is atomic (tmp + rename).
+ */
+export function persistEventKeyHistory(path: string, keys: readonly KeyMetadata[], issuer: string, nowIso: string): KeyMetadata[] {
+  const byId = new Map<string, KeyMetadata>();
+  for (const k of readEventKeyHistory(path)) byId.set(k.keyId, k);
+  for (const k of keys) {
+    const existing = byId.get(k.keyId);
+    if (!existing || statusRank(k.status) > statusRank(existing.status)) byId.set(k.keyId, { ...k });
+  }
+  const merged = [...byId.values()];
+  mkdirSync(dirname(path), { recursive: true });
+  const doc: TrustedKeySet = { format: "aletheia.trusted-keys/v1", issuer, generatedAt: nowIso, keys: merged };
+  writeAtomic(path, `${JSON.stringify(doc, null, 2)}\n`, 0o644);
+  return merged.map((k) => ({ ...k }));
 }

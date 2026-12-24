@@ -201,6 +201,54 @@ docker compose -f docker-compose.yml -f deploy/docker-compose.demo.yml run --rm 
 docker compose -f docker-compose.yml -f deploy/docker-compose.demo.yml up -d --build
 ```
 
+### 3a. Key-service key history — the token dir must survive, and what to do when it didn't
+
+The key service rebuilds its key list from the SoftHSM token at every
+start. Everything the previous key signed — the system chain above all —
+stays in the database, and the gate authenticates that whole chain on
+every evaluation: lose the token and every gate evaluation fails with
+`MATTER_EVENT_BAD_SIGNATURE`, and every exported package fails
+verification with `UNTRUSTED_OR_UNKNOWN_KEY`, even though the hash
+chains are intact. Two defences, one procedural and one in the code:
+
+- **Keep the launcher's work dir outside anything a redeploy can
+  replace.** It holds the token; §3 step 4 already says keep it outside
+  the repo. On a workspace-synced host (the Replit deployment, where the
+  work dir is `./.aletheia-keyservice` inside the workspace) that means
+  the directory must sit in the deployment's persistent storage and must
+  not be overwritten by a workspace merge — the 2026-12-17 demo sync
+  replaced it, provisioned a fresh key, and orphaned the previous key's
+  events (defects N1/N2, found 2026-12-24).
+- **The app persists public key history itself.** At Postgres-gate
+  attach, the live event keys' public metadata is merged into
+  `<ALETHEIA_KEY_DIR>/event-key-history.json` (public keys only; merges
+  only ever restrict a recorded status, so a recorded revocation cannot
+  be overwritten back to active). Chain verification and every trusted
+  publication (`/api/keys/trusted`, the v2 embedded keyset,
+  `keys export-trusted`) then trust the union of the live keys and that
+  history. Signing is unchanged: only the live key service signs. Keep
+  the history file in the same persistent storage as the key directory.
+
+**Recovery when a token was already replaced** (the orphaned key's
+public key is not derivable from its signatures — it must come from the
+old token or from a trusted-keys file published while it was live):
+
+1. Start the key service against the OLD token work dir (the
+   `deploy/demo-key-service.mjs` launcher; it reuses an existing token).
+2. With `KEY_SERVICE_URL` / `KEY_SERVICE_TOKEN` / `KEY_SERVICE_KEY_ID`
+   pointed at that service, run `aletheia keys export-trusted` and take
+   the orphaned key's entry from the output.
+3. Add that entry to the `keys` array of
+   `<ALETHEIA_KEY_DIR>/event-key-history.json` (format
+   `aletheia.trusted-keys/v1`; create the file in that format if it does
+   not exist yet), then restart the app. The gate and the publications
+   now trust the recovered key for verification — never for signing.
+4. If the old token and every pre-replacement trusted-keys file are
+   gone, the orphaned events cannot be made to verify by any
+   configuration. Do not bypass the attestation check; the remaining
+   options are operator decisions (for a disposable demo: reseed the
+   chains on a fresh database), never a verification change.
+
 ### 4. Smoke checks (run these before announcing the demo)
 
 ```sh

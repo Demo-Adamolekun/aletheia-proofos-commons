@@ -106,7 +106,11 @@ export async function executeProtectedActionPg(deps: PgGateDeps, req: PgExecuteR
 
     const { snapshot, policy } = await buildSnapshotPg(
       client,
-      { eventKeys: deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
+      // Chain authentication inside the snapshot uses the verification
+      // trust set (live keys + persisted event-key history) when the gate
+      // supplied one; signing elsewhere in this flow still uses
+      // deps.keys.eventKeys, the live signer alone.
+      { eventKeys: deps.keys.eventTrust ?? deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
       { actionId: req.actionId, phase: "execute", requesterId: req.requesterId },
     );
     void policy;

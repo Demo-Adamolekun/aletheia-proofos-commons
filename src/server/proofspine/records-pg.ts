@@ -7,7 +7,7 @@
 import { ENGINE, type GateDecision, type GateSnapshot } from "../../../core/gate-decision.js";
 import type { PgTxClient } from "../db/postgres.js";
 import type { KeyStore } from "../crypto/keystore.js";
-import type { AsyncSigner } from "../events.js";
+import type { AsyncSigner, EventKeyList } from "../events.js";
 import { appendEventPg } from "./events-pg.js";
 import { recordHash } from "../crypto/hash.js";
 import { envelopeHash, signPayloadForPurposeAsync, type Envelope } from "../crypto/signing.js";
@@ -22,6 +22,13 @@ export interface PgPersistDeps {
   /** Event-attestation signer (signs the gate.evaluated chain event): the file
    * event keystore, or an async signer (key service) when KEY_SERVICE_URL is set. */
   eventKeys: KeyStore | AsyncSigner;
+  /** Verification-only trust set for chain authentication: the union of the
+   * live event signer's keys and the persisted event-key history
+   * (crypto/keystore.ts), built by attachPostgresGate. Chain verification
+   * prefers this over `eventKeys` so events signed by a since-replaced key
+   * service key still authenticate against its recorded public metadata.
+   * NEVER used for signing — signing is the live `eventKeys` signer alone. */
+  eventTrust?: EventKeyList;
 }
 
 /** Sign and persist a gate evaluation (PERMIT or DENY) and attest it in the matter's hash chain. Call inside a transaction. */
