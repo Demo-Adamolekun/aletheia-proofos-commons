@@ -1,80 +1,89 @@
 # Aletheia ProofOS
 
-Aletheia ProofOS is an organizational intelligence operating system built around Computational Organizational Psychology.
+Open infrastructure that lets small organizations independently test the AI systems they rely on, identify meaningful changes in observed behavior, and produce independently verifiable records of their own decisions.
 
-The vision of Aletheia is to establish computational infrastructure for organizational decision making, compliance and capital allocation.
+**[Live demo](https://aletheia-proofos-commons.replit.app)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · MPL-2.0
 
-Aletheia combines specialized organizational algorithms, computational deliberation and independently verifiable execution within a unified architecture.
+### Status
+
+Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. Every number in this README is recorded in `BUILD_VALIDATION.json` in this repository: 573 of 574 tests pass on PostgreSQL, a 20-repeat run is clean, mutation testing kills 55 of 55 mutants, and two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus. The current public validation record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
+
+### Try it in five minutes
+
+1. Open the [live demo](https://aletheia-proofos-commons.replit.app) and sign in as `caseworker@demo.invalid` with the public demo password `ProofOSDemo2026`.
+2. Open the Integrity Graph and run contradiction detection on the worked example: a records-retention policy that requires seven years, and a purge executed at year three. Detection finds the contradiction; it does not smooth it over.
+3. Open the resolution. A named person carries it — acknowledge, halt, correct — and the disposition is recorded with its authority.
+4. Export an evidence package from any matter and check it offline with either standalone verifier, against keys you choose to trust. No server, no database, no network.
+
+### What it is
+
+A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
+
+Aletheia ProofOS Commons gives small organizations practical means to close it: a toolkit for authorized behavioral testing, documented comparisons against baselines, accountable human review, and independently verifiable records of organizational decisions. A deterministic authorization layer — the Proof Spine — binds approved content, applicable rules, and released artifacts into a checkable record. The goal is not to replace one trusted intermediary with another. It is to make independent verification a capability ordinary organizations can exercise themselves.
+
+It is built first for legal aid offices, clinics, nonprofits, and community groups. The same infrastructure serves any institution whose decisions must be provable afterward: court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms, and corporate legal departments.
+
+### Method
+
+The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. That model is what the verification layer runs on — the reason a small clinic can prove what it decided is that the system understands, formally, what a decision is.
 
 ### Architecture
 
-Aletheia is designed around three foundational layers:
+Three layers carry the design:
 
-Aletheia Core: The computational engine for organizational intelligence, compliance analysis, institutional risk and decision optimization.
+**Aletheia Core** — the computational engine: organizational modeling, compliance analysis, and decision support over the institution's own records.
 
-Proof Spine: The authorization and verification infrastructure that binds institutional actions to human authority, applicable policies and supporting evidence.
+**Proof Spine** — the authorization and verification infrastructure that binds institutional actions to human authority, applicable policies, and supporting evidence. This layer is built and running today.
 
-Aletheia Runtime: The proposed programmable environment for building applications on Aletheia infrastructure.
+**Aletheia Runtime** — the proposed programmable environment for building applications on Aletheia infrastructure. AgentCounselor is the institutional application layer of Aletheia ProofOS.
 
-### Aletheia Core
-
-Aletheia Core integrates specialized computational components for modeling organizational behavior and evaluating institutional decisions.
-
-| Component | Function |
-| --- | --- |
-| Parliamentary Cognitive Architecture | Computational deliberation |
-| Integrity Graph | Organizational state |
-| Resolution Book | Intervention optimization |
-| Recursive Constitution Engine | Institutional governance |
-| Phoenix Kernel | Governed execution |
-| EdenBabel | Evidence and provenance |
-| OuroborOS | Organizational learning |
-
-### Algorithms
-
-Aletheia's algorithmic architecture applies organizational psychology and mathematical optimization to institutional behavior.
-
-AODA: Aletheia Organizational Decision Algorithm.
-
-AOCA: Aletheia Organizational Compliance Algorithm.
-
-AOPA: Aletheia Organizational Portfolio Algorithm.
-
-OII: Organizational Integrity Index.
-
-These algorithms are being developed to evaluate organizational risks, optimize institutional interventions and incorporate organizational intelligence into capital allocation.
-
-### Proof Spine
-
-The Proof Spine separates computational intelligence from execution authority.
-
-Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution.
-
-Proof artifacts can be independently evaluated through Node and Python verifiers.
+The separation the whole architecture rests on is one sentence: computational intelligence can recommend, model, and deliberate — only the Proof Spine can authorize a consequential action, and only against human authority, applicable policy, and supporting evidence.
 
 Brain may improve; Proof Spine must authorize.
 
+### Aletheia Core — components
+
+| Component | Function | Status |
+| --- | --- | --- |
+| Parliamentary Cognitive Architecture | Computational deliberation | Specified — typed advisory roles |
+| Integrity Graph | Organizational state | Running |
+| Resolution Book | Interventions and their recorded outcomes | Running |
+| Constitution Engine | Institutional governance | Running in part — rule lifecycle live, recursive engine in build |
+| Governed Execution | Governed execution | Merging — closes decide → authorize → execute → verify |
+| Concordance | Evidence and provenance | Running — provenance, signed evidence packages, independent verifiers |
+| Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |
+
+### Algorithms
+
+**AOCA**, the Aletheia Organizational Compliance Algorithm, runs today: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition.
+
+**AODA**, the Aletheia Organizational Decision Algorithm, is merged and advisory-only. It scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math a reviewer can decompose.
+
+**AOPA**, the Aletheia Organizational Portfolio Algorithm, and **OII**, the Organizational Integrity Index, are research programmes, evaluated on synthetic data only. AOPA studies how organizational evidence bears on portfolio research — research only, no live client capital, no superiority claims. OII reports evidence coverage and uncertainty alongside any score. Neither makes claims about any real institution today.
+
+The platform computes no score of any person. Its engines work over recorded states, findings, and named human decisions.
+
+### Proof Spine
+
+The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust.
+
 ### Applications
 
-Compliance: Computational organizational psychology applied to regulatory compliance, institutional risk and corrective interventions.
+**Compliance:** contradiction detection and verifiable records for regulatory compliance and corrective interventions.
 
-Portfolio Management: Organizational intelligence combined with quantitative finance to support investment research, risk assessment and portfolio optimization.
+**Governance:** computational infrastructure for institutional accountability and decision quality.
 
-Governance: Computational infrastructure for institutional accountability, decision quality and organizational effectiveness.
+**Portfolio research:** AOPA's research programme — organizational intelligence applied to investment research questions, on synthetic data.
 
-AgentCounselor: The institutional application layer of Aletheia ProofOS.
+**AgentCounselor:** the institutional application layer — the console where staff handle matters, review recommendations, approve actions, and export evidence.
 
 ### Ecosystem
 
-Aletheia Runtime is intended to enable developers to build institutional applications using shared organizational intelligence, authorization and verification infrastructure.
-
-Aletheia ProofOS Commons provides the open source foundation for this ecosystem. The reference implementation and all <!-- rfc-count -->67<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0).
+Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->67<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
 
 ### Development
 
-Aletheia is under active research and development. The Proof Spine provides the existing verification foundation, while additional computational components and scientific methodologies remain under development.
-
-The current platform is intended for synthetic evaluation only.
+Aletheia is under active research and development. The Proof Spine provides the existing verification foundation; additional computational components and scientific methodologies remain under development, and each is labeled with the status the code supports — in this README, on the documentation site, and in the console's Design Lineage view. The current platform is intended for synthetic evaluation only.
 
 ### Resources
 
@@ -92,6 +101,4 @@ Mozilla Public License 2.0.
 
 Founded by Ademola Adamolekun through the Santa Barbara Legal Clinic.
 
-Aletheia ProofOS
-
-Computational infrastructure for organizational intelligence.
+Aletheia ProofOS — independent verification infrastructure for the public interest.
