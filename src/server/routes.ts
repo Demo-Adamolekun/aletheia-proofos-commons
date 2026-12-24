@@ -90,6 +90,18 @@ import {
   listEvaluations,
   withdrawEvaluation,
 } from "./domain/aoda.js";
+import {
+  ExecutionError,
+  amendOrderIntent,
+  authorizeOrder,
+  createOrder,
+  dispatchOrder,
+  getOrder,
+  listOrderVersions,
+  listOrders,
+  reconcileOrder,
+  withdrawOrder,
+} from "./domain/governed-execution.js";
 import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
@@ -2506,6 +2518,237 @@ export function buildRouter(): Router {
         return { status: 201, body: { evaluation } };
       } catch (error) {
         return aodaError(error);
+      }
+    },
+  });
+
+  // ------------------------------------------------ Governed Execution (directive §9, Slice 6)
+  // The execution layer: an order binds a closed Resolution Book
+  // resolution by version and hash and carries one exact intent.
+  // Dispatch is gated in the domain layer — a second person must
+  // have authorized that exact intent, and dispatch re-verifies
+  // the order, the authorization binding, and every bound record
+  // before a connector acts on the tenant's Integrity Graph. A
+  // refusal writes the refused version and an RFC-080 record; a
+  // connector failure writes the failed version and no receipt.
+  // An AODA evaluation bound to an order is advisory input only.
+  const executionError = (error: unknown): never => {
+    if (error instanceof ExecutionError) {
+      if (error.code === "EXECUTION_NOT_FOUND") throw notFound("Execution order");
+      if (error.code === "EXECUTION_RESOLUTION_NOT_FOUND") throw notFound("Resolution");
+      if (error.code === "EXECUTION_EVALUATION_NOT_FOUND") throw notFound("AODA evaluation");
+      if (
+        error.code === "EXECUTION_INTEGRITY_FAILURE" ||
+        error.code === "EXECUTION_KEY_EXISTS" ||
+        error.code === "EXECUTION_IDEMPOTENCY_KEY_USED" ||
+        error.code === "EXECUTION_RESOLUTION_NOT_CLOSED" ||
+        error.code === "EXECUTION_NOT_REQUESTED" ||
+        error.code === "EXECUTION_NOT_AUTHORIZED" ||
+        error.code === "EXECUTION_AUTHORIZATION_STALE" ||
+        error.code === "EXECUTION_AUTHORIZATION_SOURCE_INVALID" ||
+        error.code === "EXECUTION_EVALUATION_SOURCE_INVALID" ||
+        error.code === "EXECUTION_SCOPE_MISMATCH" ||
+        error.code === "EXECUTION_SELF_AUTHORIZATION" ||
+        error.code === "EXECUTION_NOT_EXECUTED" ||
+        error.code === "EXECUTION_ORDER_TERMINAL"
+      ) {
+        throw conflict(error.code, error.message);
+      }
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/executions/orders",
+    access: "executions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            orderKey: v.string({ min: 1, max: 200 }),
+            idempotencyKey: v.string({ min: 1, max: 200 }),
+            actionKind: v.string({ min: 1, max: 100 }),
+            targetKey: v.string({ min: 1, max: 200 }),
+            resolutionKey: v.string({ min: 1, max: 200 }),
+            evaluationKey: v.nullable(v.string({ min: 1, max: 200 })),
+            payload: rawJson,
+          },
+          ["tenantId", "evaluationKey"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const order = await createOrder(ctx.app.store, {
+          tenantId,
+          orderKey: body.orderKey,
+          idempotencyKey: body.idempotencyKey,
+          actionKind: body.actionKind,
+          targetKey: body.targetKey,
+          payload: body.payload,
+          resolutionKey: body.resolutionKey,
+          evaluationKey: body.evaluationKey ?? null,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { order } };
+      } catch (error) {
+        return executionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/executions/orders",
+    access: "executions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      try {
+        const state = ctx.url.searchParams.get("state") ?? undefined;
+        const matterId = ctx.url.searchParams.get("matterId") ?? undefined;
+        const resolutionKey = ctx.url.searchParams.get("resolutionKey") ?? undefined;
+        return { body: { orders: await listOrders(ctx.app.store, tenantId, { state, matterId, resolutionKey }) } };
+      } catch (error) {
+        return executionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/executions/orders/:orderKey",
+    access: "executions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const order = await getOrder(ctx.app.store, tenantId, decodeURIComponent(String(ctx.params["orderKey"])));
+      if (!order) throw notFound("Execution order");
+      return { body: { order } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/executions/orders/:orderKey/versions",
+    access: "executions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const versions = await listOrderVersions(ctx.app.store, tenantId, decodeURIComponent(String(ctx.params["orderKey"])));
+      if (versions.length === 0) throw notFound("Execution order");
+      return { body: { versions } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/executions/orders/:orderKey/reconcile",
+    access: "executions.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      try {
+        const reconciliation = await reconcileOrder(ctx.app.store, { tenantId, orderKey: decodeURIComponent(String(ctx.params["orderKey"])) });
+        return { body: { reconciliation } };
+      } catch (error) {
+        return executionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/executions/orders/:orderKey/authorize",
+    access: "executions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const order = await authorizeOrder(ctx.app.store, {
+          tenantId,
+          orderKey: decodeURIComponent(String(ctx.params["orderKey"])),
+          role: ctx.user.roles[0] ?? "",
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { order } };
+      } catch (error) {
+        return executionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/executions/orders/:orderKey/amend",
+    access: "executions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            actionKind: v.string({ min: 1, max: 100 }),
+            targetKey: v.string({ min: 1, max: 200 }),
+            payload: rawJson,
+            note: v.string({ min: 1, max: 5000 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const order = await amendOrderIntent(ctx.app.store, {
+          tenantId,
+          orderKey: decodeURIComponent(String(ctx.params["orderKey"])),
+          actionKind: body.actionKind,
+          targetKey: body.targetKey,
+          payload: body.payload,
+          note: body.note,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { order } };
+      } catch (error) {
+        return executionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/executions/orders/:orderKey/dispatch",
+    access: "executions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const result = await dispatchOrder(ctx.app.store, {
+          tenantId,
+          orderKey: decodeURIComponent(String(ctx.params["orderKey"])),
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { order: result.order, receipt: result.receipt, idempotentReplay: result.idempotentReplay } };
+      } catch (error) {
+        return executionError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/executions/orders/:orderKey/withdraw",
+    access: "executions.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object({ tenantId: v.string({ min: 1, max: 200 }), rationale: v.string({ min: 1, max: 5000 }) }, ["tenantId"]),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const order = await withdrawOrder(ctx.app.store, {
+          tenantId,
+          orderKey: decodeURIComponent(String(ctx.params["orderKey"])),
+          rationale: body.rationale,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { order } };
+      } catch (error) {
+        return executionError(error);
       }
     },
   });

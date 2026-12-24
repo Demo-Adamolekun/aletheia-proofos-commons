@@ -2,7 +2,7 @@ import { useState } from "react";
 import { get, post } from "../api";
 import { useLang } from "../i18n";
 import { Empty, Field, LoadError, Notice, useAction, useLoad } from "../ui";
-import type { AocaRun, AodaEvaluation, GraphEdge, GraphNode, GraphTrace, ResolutionPath, User } from "../types";
+import type { AocaRun, AodaEvaluation, ExecutionOrder, ExecutionReconciliation, GraphEdge, GraphNode, GraphTrace, ResolutionPath, User } from "../types";
 
 // Integrity Graph page (RFC-014 record layer, AOCA Slice 2,
 // Resolution Book Slice 3): the shared map of this institution's
@@ -20,7 +20,12 @@ import type { AocaRun, AodaEvaluation, GraphEdge, GraphNode, GraphTrace, Resolut
 // amendments, closure, and withdrawal are each recorded as a new
 // version — closing one that answers an open AOCA finding disposes
 // of the finding through the same record. The graph and the book
-// record claims and decisions; they authorise nothing.
+// record claims and decisions; they authorise nothing. The
+// Governed Execution section (directive §9, Slice 6) is where a
+// closed decision is carried out: an order binds a closed
+// resolution and one exact intent, a second person authorizes that
+// intent, and dispatch re-verifies everything before a connector
+// acts on the graph — every refusal and receipt is a record too.
 const NODE_KINDS = [
   "organization",
   "department",
@@ -86,6 +91,7 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const canWrite = user.permissions.includes("graph.write");
   const canWriteResolutions = user.permissions.includes("resolutions.write");
   const canWriteAoda = user.permissions.includes("aoda.write");
+  const canWriteExecutions = user.permissions.includes("executions.write");
   const action = useAction();
   const [kindFilter, setKindFilter] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -120,6 +126,22 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
   const [evalFormError, setEvalFormError] = useState<string | null>(null);
   const [amendEvalForm, setAmendEvalForm] = useState({ title: "", rationale: "", weights: "", candidates: "", note: "" });
   const [withdrawEvalForm, setWithdrawEvalForm] = useState({ rationale: "" });
+  const [selectedOrderKey, setSelectedOrderKey] = useState<string | null>(null);
+  const [showOrderForm, setShowOrderForm] = useState(false);
+  const [orderForm, setOrderForm] = useState({
+    orderKey: "",
+    idempotencyKey: "",
+    resolutionKey: "",
+    evaluationKey: "",
+    actionKind: "apply_node_version",
+    targetKey: "",
+    payload: '{\n  "kind": "control",\n  "title": "",\n  "attributes": {}\n}',
+  });
+  const [orderFormError, setOrderFormError] = useState<string | null>(null);
+  const [amendOrderForm, setAmendOrderForm] = useState({ actionKind: "apply_node_version", targetKey: "", payload: "", note: "" });
+  const [withdrawOrderForm, setWithdrawOrderForm] = useState({ rationale: "" });
+  const [reconciliation, setReconciliation] = useState<ExecutionReconciliation | null>(null);
+  const [lastReplay, setLastReplay] = useState(false);
 
   const list = useLoad(
     () =>
@@ -182,6 +204,35 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
       rationale: evaluation.rationale,
       weights: JSON.stringify(evaluation.weights, null, 2),
       candidates: JSON.stringify(evaluation.candidates, null, 2),
+      note: "",
+    });
+  };
+
+  const ordersList = useLoad(() => get<{ orders: ExecutionOrder[] }>("/api/v1/executions/orders"), []);
+
+  const orderDetail = useLoad<{ order: ExecutionOrder; versions: ExecutionOrder[] } | null>(async () => {
+    if (!selectedOrderKey) return null;
+    const enc = encodeURIComponent(selectedOrderKey);
+    const [oneRes, versionsRes] = await Promise.all([
+      get<{ order: ExecutionOrder }>(`/api/v1/executions/orders/${enc}`),
+      get<{ versions: ExecutionOrder[] }>(`/api/v1/executions/orders/${enc}/versions`),
+    ]);
+    return { order: oneRes.order, versions: versionsRes.versions };
+  }, [selectedOrderKey]);
+
+  const refreshOrders = (): void => {
+    ordersList.reload();
+    orderDetail.reload();
+  };
+
+  const selectOrder = (order: ExecutionOrder): void => {
+    setSelectedOrderKey(order.orderKey);
+    setReconciliation(null);
+    setLastReplay(false);
+    setAmendOrderForm({
+      actionKind: order.actionKind,
+      targetKey: order.targetKey,
+      payload: JSON.stringify(order.payload, null, 2),
       note: "",
     });
   };
@@ -491,9 +542,118 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
     }
   };
 
+  const submitCreateOrder = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setOrderFormError(null);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(orderForm.payload) as unknown;
+    } catch {
+      setOrderFormError(t("graph.invalidJson"));
+      return;
+    }
+    const res = await action.run(
+      () =>
+        post<{ order: ExecutionOrder }>("/api/v1/executions/orders", {
+          orderKey: orderForm.orderKey,
+          idempotencyKey: orderForm.idempotencyKey,
+          resolutionKey: orderForm.resolutionKey,
+          evaluationKey: orderForm.evaluationKey.trim().length > 0 ? orderForm.evaluationKey : null,
+          actionKind: orderForm.actionKind,
+          targetKey: orderForm.targetKey,
+          payload,
+        }),
+      t("exec.requested"),
+    );
+    if (res) {
+      setShowOrderForm(false);
+      selectOrder(res.order);
+      refreshOrders();
+    }
+  };
+
+  const submitAuthorizeOrder = async (): Promise<void> => {
+    if (!selectedOrderKey) return;
+    const res = await action.run(
+      () => post<{ order: ExecutionOrder }>(`/api/v1/executions/orders/${encodeURIComponent(selectedOrderKey)}/authorize`, {}),
+      t("exec.authorized"),
+    );
+    if (res) refreshOrders();
+  };
+
+  const submitDispatchOrder = async (): Promise<void> => {
+    if (!selectedOrderKey) return;
+    const res = await action.run(
+      () =>
+        post<{ order: ExecutionOrder; receipt: ExecutionOrder["receipt"]; idempotentReplay: boolean }>(
+          `/api/v1/executions/orders/${encodeURIComponent(selectedOrderKey)}/dispatch`,
+          {},
+        ),
+      t("exec.dispatched"),
+    );
+    if (res) {
+      setLastReplay(res.idempotentReplay);
+      refreshOrders();
+      refresh();
+    }
+  };
+
+  const submitAmendOrder = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedOrderKey) return;
+    setOrderFormError(null);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(amendOrderForm.payload) as unknown;
+    } catch {
+      setOrderFormError(t("graph.invalidJson"));
+      return;
+    }
+    const res = await action.run(
+      () =>
+        post<{ order: ExecutionOrder }>(`/api/v1/executions/orders/${encodeURIComponent(selectedOrderKey)}/amend`, {
+          actionKind: amendOrderForm.actionKind,
+          targetKey: amendOrderForm.targetKey,
+          payload,
+          note: amendOrderForm.note,
+        }),
+      t("exec.amended"),
+    );
+    if (res) {
+      setAmendOrderForm({ ...amendOrderForm, note: "" });
+      refreshOrders();
+    }
+  };
+
+  const submitWithdrawOrder = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    if (!selectedOrderKey) return;
+    const res = await action.run(
+      () =>
+        post<{ order: ExecutionOrder }>(`/api/v1/executions/orders/${encodeURIComponent(selectedOrderKey)}/withdraw`, {
+          rationale: withdrawOrderForm.rationale,
+        }),
+      t("exec.withdrawn"),
+    );
+    if (res) {
+      setWithdrawOrderForm({ rationale: "" });
+      refreshOrders();
+    }
+  };
+
+  const runReconcile = async (): Promise<void> => {
+    if (!selectedOrderKey) return;
+    const res = await action.run(
+      () => get<{ reconciliation: ExecutionReconciliation }>(`/api/v1/executions/orders/${encodeURIComponent(selectedOrderKey)}/reconcile`),
+      t("exec.reconciled"),
+    );
+    if (res) setReconciliation(res.reconciliation);
+  };
+
   const selected = detail.data?.node ?? null;
   const selectedResolution = resolutionDetail.data?.resolution ?? null;
   const selectedEvaluation = evaluationDetail.data?.evaluation ?? null;
+  const selectedOrder = orderDetail.data?.order ?? null;
   const disposition = selected && isAocaFinding(selected) ? (selected.attributes["disposition"] as { kind?: string; rationale?: string; decidedBy?: string; decidedAt?: string } | undefined) : undefined;
   const traceNodes = detail.data
     ? [...detail.data.trace.nodes].sort((a, b) => CHAIN_ORDER.indexOf(a.kind) - CHAIN_ORDER.indexOf(b.kind) || a.nodeKey.localeCompare(b.nodeKey))
@@ -1237,6 +1397,274 @@ export function GraphPage({ user }: { user: User }): React.JSX.Element {
                   {evaluationDetail.data.versions.map((v) => (
                     <li key={v.id}>
                       {t("graph.version", { n: String(v.version) })} — {t(`aoda.op.${v.operation.kind}`)}{" "}
+                      <span className="row-meta">
+                        {v.operation.decidedBy} · {v.createdAt}
+                        {v.operation.note ? ` — ${v.operation.note}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : null}
+        </article>
+      ) : null}
+      <div className="section-head">
+        <h2>{t("exec.heading")}</h2>
+        {canWriteExecutions ? (
+          <button type="button" onClick={() => setShowOrderForm(!showOrderForm)}>
+            {t("exec.newOrder")}
+          </button>
+        ) : null}
+      </div>
+      <p className="muted">{t("exec.intro")}</p>
+
+      {showOrderForm && canWriteExecutions ? (
+        <form className="panel form-grid" onSubmit={submitCreateOrder}>
+          <Field label={t("exec.key")} id="x-create-key">
+            <input id="x-create-key" value={orderForm.orderKey} onChange={(e) => setOrderForm({ ...orderForm, orderKey: e.target.value })} required maxLength={200} />
+          </Field>
+          <Field label={t("exec.idempotencyKey")} id="x-create-idem">
+            <input id="x-create-idem" value={orderForm.idempotencyKey} onChange={(e) => setOrderForm({ ...orderForm, idempotencyKey: e.target.value })} required maxLength={200} />
+          </Field>
+          <Field label={t("exec.resolutionKey")} id="x-create-resolution">
+            <input id="x-create-resolution" value={orderForm.resolutionKey} onChange={(e) => setOrderForm({ ...orderForm, resolutionKey: e.target.value })} required maxLength={200} />
+          </Field>
+          <Field label={t("exec.evaluationKey")} id="x-create-evaluation">
+            <input id="x-create-evaluation" value={orderForm.evaluationKey} onChange={(e) => setOrderForm({ ...orderForm, evaluationKey: e.target.value })} maxLength={200} />
+          </Field>
+          <Field label={t("exec.actionKind")} id="x-create-kind">
+            <select id="x-create-kind" value={orderForm.actionKind} onChange={(e) => setOrderForm({ ...orderForm, actionKind: e.target.value })}>
+              <option value="apply_node_version">{t("exec.kind.apply_node_version")}</option>
+              <option value="record_execution_outcome">{t("exec.kind.record_execution_outcome")}</option>
+            </select>
+          </Field>
+          <Field label={t("exec.targetKey")} id="x-create-target">
+            <input id="x-create-target" value={orderForm.targetKey} onChange={(e) => setOrderForm({ ...orderForm, targetKey: e.target.value })} required maxLength={200} />
+          </Field>
+          <Field
+            label={t("exec.payload")}
+            id="x-create-payload"
+            hint={orderForm.actionKind === "apply_node_version" ? t("exec.payloadHelpApply") : t("exec.payloadHelpOutcome")}
+          >
+            <textarea id="x-create-payload" value={orderForm.payload} onChange={(e) => setOrderForm({ ...orderForm, payload: e.target.value })} required />
+          </Field>
+          {orderFormError ? <p className="error">{orderFormError}</p> : null}
+          <div className="actions">
+            <button type="submit" className="primary" disabled={action.busy}>
+              {t("exec.requestButton")}
+            </button>
+            <button type="button" onClick={() => setShowOrderForm(false)}>
+              {t("common.cancel")}
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {ordersList.error ? <LoadError error={ordersList.error} onRetry={ordersList.reload} /> : null}
+      {!ordersList.data && !ordersList.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {ordersList.data && ordersList.data.orders.length === 0 ? <Empty>{t("exec.none")}</Empty> : null}
+      {ordersList.data
+        ? ordersList.data.orders.map((order) => (
+            <article className="panel" key={order.id}>
+              <h3>
+                {order.orderKey}{" "}
+                <span className="row-meta">
+                  {t(`exec.state.${order.state}`)} · {t(`exec.kind.${order.actionKind}`)} · {t("graph.version", { n: String(order.version) })}
+                </span>
+              </h3>
+              <p className="row-meta">
+                {t("exec.target")}: {order.targetKey} · {t("exec.boundResolution")}: {order.resolutionKey}
+              </p>
+              <button type="button" className="link" onClick={() => selectOrder(order)}>
+                {t("exec.select")}
+              </button>
+            </article>
+          ))
+        : null}
+
+      {selectedOrderKey ? (
+        <article className="panel">
+          <h2>{selectedOrderKey}</h2>
+          {orderDetail.error ? <LoadError error={orderDetail.error} onRetry={orderDetail.reload} /> : null}
+          {!orderDetail.data && !orderDetail.error ? <p className="muted">{t("common.loading")}</p> : null}
+          {selectedOrder ? (
+            <>
+              <p className="row-meta">
+                {selectedOrder.orderKey} · {t(`exec.state.${selectedOrder.state}`)} · {t(`exec.kind.${selectedOrder.actionKind}`)} ·{" "}
+                {t("graph.version", { n: String(selectedOrder.version) })} · {selectedOrder.createdAt}
+              </p>
+              <ul className="rows">
+                <li>
+                  <span className="row-meta">{t("exec.target")}</span> {selectedOrder.targetKey}
+                </li>
+                <li>
+                  <span className="row-meta">{t("exec.intentHash")}</span> {selectedOrder.intentHash}
+                </li>
+                <li>
+                  <span className="row-meta">{t("exec.idempotency")}</span> {selectedOrder.idempotencyKey}
+                </li>
+                {selectedOrder.matterId ? (
+                  <li>
+                    <span className="row-meta">{t("resolution.matter")}</span> {selectedOrder.matterId}
+                  </li>
+                ) : null}
+                <li>
+                  <span className="row-meta">{t("exec.boundResolution")}</span>{" "}
+                  <button type="button" className="link" onClick={() => setSelectedResolutionKey(selectedOrder.resolutionKey)}>
+                    {selectedOrder.resolutionKey}
+                  </button>{" "}
+                  <span className="row-meta">{t("resolution.boundAt", { n: String(selectedOrder.resolutionVersion) })}</span>
+                </li>
+                {selectedOrder.evaluationKey ? (
+                  <li>
+                    <span className="row-meta">{t("exec.boundEvaluation")}</span>{" "}
+                    <button type="button" className="link" onClick={() => selectedOrder.evaluationKey && setSelectedEvaluationKey(selectedOrder.evaluationKey)}>
+                      {selectedOrder.evaluationKey}
+                    </button>{" "}
+                    <span className="row-meta">{t("resolution.boundAt", { n: String(selectedOrder.evaluationVersion ?? "") })}</span>
+                  </li>
+                ) : null}
+                <li>
+                  <span className="row-meta">{t("exec.payload")}</span>
+                  <pre className="small">{JSON.stringify(selectedOrder.payload, null, 2)}</pre>
+                </li>
+              </ul>
+
+              <h3>{t("exec.authorization")}</h3>
+              {selectedOrder.authorization ? (
+                <p>
+                  {t("exec.authorizedBy", {
+                    by: selectedOrder.authorization.recordedBy,
+                    role: selectedOrder.authorization.role,
+                    at: selectedOrder.authorization.recordedAt,
+                    n: String(selectedOrder.authorization.version),
+                  })}
+                </p>
+              ) : (
+                <p className="muted">{t("exec.notAuthorized")}</p>
+              )}
+
+              {selectedOrder.receipt ? (
+                <>
+                  <h3>{t("exec.receipt")}</h3>
+                  <p>{t(`exec.confirmation.${selectedOrder.receipt.confirmation}`)}</p>
+                  {lastReplay ? <p className="muted">{t("exec.replayed")}</p> : null}
+                  <ul className="rows">
+                    {selectedOrder.receipt.nodes.map((node) => (
+                      <li key={node.nodeKey}>
+                        <button type="button" className="link" onClick={() => setSelectedKey(node.nodeKey)}>
+                          {node.nodeKey}
+                        </button>{" "}
+                        <span className="row-meta">
+                          {t("graph.version", { n: String(node.version) })} · {node.recordHash}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="actions">
+                    <button type="button" onClick={() => void runReconcile()} disabled={action.busy}>
+                      {t("exec.reconcile")}
+                    </button>
+                  </div>
+                  {reconciliation ? (
+                    <p className={reconciliation.consistent ? "" : "error"}>
+                      {reconciliation.consistent ? t("exec.consistent") : t("exec.diverged")}
+                      {" — "}
+                      {reconciliation.items.map((item) => `${item.nodeKey}: ${t(`exec.reconcileStatus.${item.status}`)}`).join("; ")}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+
+              {selectedOrder.refusal ? (
+                <>
+                  <h3>{t("exec.refusal")}</h3>
+                  <p className="error">
+                    {selectedOrder.refusal.reasonCodes.join(", ")}{" "}
+                    <span className="row-meta">
+                      {selectedOrder.refusal.decidedBy} · {selectedOrder.refusal.decidedAt}
+                    </span>
+                  </p>
+                </>
+              ) : null}
+
+              {selectedOrder.failure ? (
+                <>
+                  <h3>{t("exec.failure")}</h3>
+                  <p className="error">
+                    {selectedOrder.failure.errorCode}{" "}
+                    <span className="row-meta">
+                      {selectedOrder.failure.decidedBy} · {selectedOrder.failure.decidedAt}
+                    </span>
+                  </p>
+                </>
+              ) : null}
+
+              {canWriteExecutions && selectedOrder.state === "requested" ? (
+                <div className="actions">
+                  <button type="button" className="primary" onClick={() => void submitAuthorizeOrder()} disabled={action.busy}>
+                    {t("exec.authorize")}
+                  </button>
+                </div>
+              ) : null}
+
+              {canWriteExecutions && selectedOrder.state === "authorized" ? (
+                <div className="actions">
+                  <button type="button" className="primary" onClick={() => void submitDispatchOrder()} disabled={action.busy}>
+                    {t("exec.dispatch")}
+                  </button>
+                </div>
+              ) : null}
+
+              {canWriteExecutions && (selectedOrder.state === "requested" || selectedOrder.state === "authorized") ? (
+                <>
+                  <form className="form-grid" onSubmit={submitAmendOrder}>
+                    <h3>{t("exec.amend")}</h3>
+                    <p className="muted small">{t("exec.amendHelp")}</p>
+                    <Field label={t("exec.actionKind")} id="x-amend-kind">
+                      <select id="x-amend-kind" value={amendOrderForm.actionKind} onChange={(e) => setAmendOrderForm({ ...amendOrderForm, actionKind: e.target.value })}>
+                        <option value="apply_node_version">{t("exec.kind.apply_node_version")}</option>
+                        <option value="record_execution_outcome">{t("exec.kind.record_execution_outcome")}</option>
+                      </select>
+                    </Field>
+                    <Field label={t("exec.targetKey")} id="x-amend-target">
+                      <input id="x-amend-target" value={amendOrderForm.targetKey} onChange={(e) => setAmendOrderForm({ ...amendOrderForm, targetKey: e.target.value })} required maxLength={200} />
+                    </Field>
+                    <Field label={t("exec.payload")} id="x-amend-payload">
+                      <textarea id="x-amend-payload" value={amendOrderForm.payload} onChange={(e) => setAmendOrderForm({ ...amendOrderForm, payload: e.target.value })} required />
+                    </Field>
+                    <Field label={t("resolution.note")} id="x-amend-note">
+                      <textarea id="x-amend-note" value={amendOrderForm.note} onChange={(e) => setAmendOrderForm({ ...amendOrderForm, note: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    {orderFormError ? <p className="error">{orderFormError}</p> : null}
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={action.busy}>
+                        {t("exec.amendButton")}
+                      </button>
+                    </div>
+                  </form>
+
+                  <form className="form-grid" onSubmit={submitWithdrawOrder}>
+                    <h3>{t("exec.withdraw")}</h3>
+                    <Field label={t("graph.rationale")} id="x-withdraw-rationale">
+                      <textarea id="x-withdraw-rationale" value={withdrawOrderForm.rationale} onChange={(e) => setWithdrawOrderForm({ rationale: e.target.value })} required maxLength={5000} />
+                    </Field>
+                    <div className="actions">
+                      <button type="submit" disabled={action.busy}>
+                        {t("exec.withdrawButton")}
+                      </button>
+                    </div>
+                  </form>
+                </>
+              ) : null}
+
+              <h3>{t("resolution.versions")}</h3>
+              {orderDetail.data ? (
+                <ul className="rows">
+                  {orderDetail.data.versions.map((v) => (
+                    <li key={v.id}>
+                      {t("graph.version", { n: String(v.version) })} — {t(`exec.op.${v.operation.kind}`)} · {t(`exec.state.${v.state}`)}{" "}
                       <span className="row-meta">
                         {v.operation.decidedBy} · {v.createdAt}
                         {v.operation.note ? ` — ${v.operation.note}` : ""}
