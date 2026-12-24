@@ -371,6 +371,95 @@ export interface AodaEvaluation {
   createdAt: string;
 }
 
+/** Governed Execution (directive §9, Slice 6): the authorization sealed into an order version — a second person's act, binding the exact version and intent hash. */
+export interface ExecutionAuthorization {
+  recordedBy: string;
+  role: string;
+  recordedAt: string;
+  version: number;
+  intentHash: string;
+}
+
+export interface ExecutionReceiptNode {
+  nodeKey: string;
+  version: number;
+  recordHash: string;
+}
+
+/** The dispatch receipt: "confirmed" means the platform performed the change and verified it by read-back; "reported" means it records the executing actor's account of an external action. */
+export interface ExecutionReceipt {
+  connectorKind: "apply_node_version" | "record_execution_outcome";
+  confirmation: "confirmed" | "reported";
+  nodes: ExecutionReceiptNode[];
+  dispatchedBy: string;
+  dispatchedAt: string;
+}
+
+export interface ExecutionRefusal {
+  reasonCodes: string[];
+  decidedBy: string;
+  decidedAt: string;
+}
+
+export interface ExecutionFailure {
+  errorCode: string;
+  decidedBy: string;
+  decidedAt: string;
+}
+
+export interface ExecutionOperation {
+  kind: "requested" | "authorized" | "amended" | "executed" | "refused" | "failed" | "withdrawn";
+  note: string | null;
+  decidedBy: string;
+  decidedAt: string;
+}
+
+/** Governed Execution (directive §9, Slice 6): one version of an execution order. Versions are append-only; a change is a new version with a lineage parent. */
+export interface ExecutionOrder {
+  schema: "aletheia.execution-order/v1";
+  id: string;
+  tenantId: string;
+  orderKey: string;
+  version: number;
+  lineageParentId: string | null;
+  matterId: string | null;
+  state: "requested" | "authorized" | "executed" | "refused" | "failed" | "withdrawn";
+  actionKind: "apply_node_version" | "record_execution_outcome";
+  targetKey: string;
+  payload: Record<string, unknown>;
+  intentHash: string;
+  idempotencyKey: string;
+  resolutionKey: string;
+  resolutionVersion: number;
+  resolutionRecordHash: string;
+  evaluationKey: string | null;
+  evaluationVersion: number | null;
+  evaluationRecordHash: string | null;
+  authorization: ExecutionAuthorization | null;
+  receipt: ExecutionReceipt | null;
+  refusal: ExecutionRefusal | null;
+  failure: ExecutionFailure | null;
+  operation: ExecutionOperation;
+  recordHash: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface ExecutionReconciliationItem {
+  nodeKey: string;
+  version: number;
+  recordHash: string;
+  status: "verified" | "missing" | "hash_mismatch";
+}
+
+export interface ExecutionReconciliation {
+  orderKey: string;
+  state: string;
+  confirmation: "confirmed" | "reported";
+  consistent: boolean;
+  items: ExecutionReconciliationItem[];
+}
+
 /** RFC-098: one piece of computed evidence for a satisfied control. */
 export interface ControlEvidence {
   objectType: string;
