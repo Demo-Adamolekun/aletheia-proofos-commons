@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Specifications (RFCs) — Aletheia ProofOS Commons v22</title>
-<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 67 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
+<meta name="description" content="The RFC series for Aletheia ProofOS Commons: 68 specifications, all at maturity M1 — Specified, not implemented in v22 (RFC-031). Generated from the RFC documents in the repository.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -111,6 +111,7 @@
           <li><a href="#rfc-067"><strong>RFC-067</strong> — Retrieval Snapshot: The Recorded Inputs of an Advisory Run</a></li>
           <li><a href="#rfc-069"><strong>RFC-069</strong> — Verifier Finding Lifecycle: Tracked Findings, Not One-Shot Verdicts</a></li>
           <li><a href="#rfc-071"><strong>RFC-071</strong> — Selective Disclosure for Evidence Packages: Revealing One Entry, Proving the Rest</a></li>
+          <li><a href="#rfc-073"><strong>RFC-073</strong> — Typed Advisory Roles: An Orchestrator for Structured Disagreement</a></li>
           <li><a href="#rfc-075"><strong>RFC-075</strong> — Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked</a></li>
       </ul>
     </nav>
@@ -917,6 +918,18 @@
             <li><span class="rfc-meta-label">Status</span> Proposal</li>
           </ul>
           <p class="rfc-summary">This proposes a selective-disclosure reveal protocol for evidence packages: the holder reveals a single entry with a Merkle inclusion proof tying it to the package's signed manifest and checkpoint, while unrevealed entries remain salted commitments</p>
+        </article>
+        <hr class="rfc-divider">
+        <article class="rfc-card" id="rfc-073">
+          <div class="rfc-card-head">
+            <h3><span class="rfc-num">RFC-073</span> — <span class="rfc-title">Typed Advisory Roles: An Orchestrator for Structured Disagreement</span></h3>
+          </div>
+          <ul class="rfc-meta">
+            <li><span class="rfc-meta-label">Tier</span> Tier 2 — build under the 2026-12-02 build program</li>
+            <li><span class="rfc-meta-label">Maturity</span> M1 — Specified</li>
+            <li><span class="rfc-meta-label">Status</span> Proposal</li>
+          </ul>
+          <p class="rfc-summary">This proposes a Typed Advisory Role orchestrator: a registry of advisory roles defined as contracts (allowed inputs, required outputs, forbidden outputs), a deterministic orchestration run that executes a configured subset of roles over one Retrieval Snapshot (RFC-067), and a Debate Package — the roles' outputs, their preserved disagreements, and the orchestrator's synthesis</p>
         </article>
         <hr class="rfc-divider">
         <article class="rfc-card" id="rfc-075">
