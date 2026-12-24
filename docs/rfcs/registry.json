@@ -825,6 +825,18 @@
       "file": "docs/rfcs/071-selective-disclosure.md"
     },
     {
+      "id": "RFC-073",
+      "title": "Typed Advisory Roles: An Orchestrator for Structured Disagreement",
+      "description": "This proposes a Typed Advisory Role orchestrator: a registry of advisory roles defined as contracts (allowed inputs, required outputs, forbidden outputs), a deterministic orchestration run that executes a configured subset of roles over one Retrieval Snapshot (RFC-067), and a Debate Package — the roles' outputs, their preserved disagreements, and the orchestrator's synthesis",
+      "tier": 2,
+      "tierLabel": "Tier 2 — build under the 2026-12-02 build program",
+      "status": "Proposal",
+      "maturity": "M1",
+      "maturityLabel": "M1 — Specified",
+      "dependsOn": "RFC-064, RFC-068, RFC-067, RFC-012",
+      "file": "docs/rfcs/073-typed-advisory-roles.md"
+    },
+    {
       "id": "RFC-075",
       "title": "Legal Analysis Structure: The Reasoning, Laid Out and Source-Linked",
       "description": "This proposes a Legal Analysis Record: a per-matter, versioned, advisory structure of issues, claims, elements, source-linked facts, authorities, counterarguments, remedies, preservation duties, and open questions, in which every assertion carries a support state (supported, partially supported, unsupported, disputed) derived from its recorded links — never from a computed score",

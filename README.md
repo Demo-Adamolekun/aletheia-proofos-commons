@@ -22,11 +22,11 @@ Aletheia Core integrates specialized computational components for modeling organ
 
 | Component | Function |
 | --- | --- |
-| Parliamentary Cognitive Architecture | Computational deliberation |
+| Parliamentary Cognitive Architecture | Computational deliberation: six typed advisory roles (RFC-073) — structured rationale and advisor provenance recorded, dissent preserved; advisory only |
 | Integrity Graph | Organizational state |
 | Resolution Book | Intervention optimization |
 | Recursive Constitution Engine | Institutional governance |
-| Phoenix Kernel | Governed execution |
+| Governed Execution | Governed execution |
 | EdenBabel | Evidence and provenance |
 | OuroborOS | Organizational learning |
 
@@ -68,7 +68,7 @@ AgentCounselor: The institutional application layer of Aletheia ProofOS.
 
 Aletheia Runtime is intended to enable developers to build institutional applications using shared organizational intelligence, authorization and verification infrastructure.
 
-Aletheia ProofOS Commons provides the open source foundation for this ecosystem. The reference implementation and all <!-- rfc-count -->67<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0).
+Aletheia ProofOS Commons provides the open source foundation for this ecosystem. The reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0).
 
 ### Development
 
