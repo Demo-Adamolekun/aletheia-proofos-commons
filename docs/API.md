@@ -208,6 +208,9 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | GET | `/api/matters/:matterId/recommendations` | `matters.read` |
 | POST | `/api/matters/:matterId/recommendations` | `recommendations.create` |
 | POST | `/api/matters/:matterId/recommendations/generate` | `recommendations.create` |
+| POST | `/api/matters/:matterId/deliberations` | `recommendations.create` |
+| GET | `/api/matters/:matterId/deliberations` | `matters.read` |
+| GET | `/api/matters/:matterId/deliberations/:deliberationId` | `matters.read` |
 | POST | `/api/matters/:matterId/contradictions` | `contradictions.raise` |
 | POST | `/api/contradictions/:contradictionId/dispose` | `contradictions.dispose` |
 | POST | `/api/matters/:matterId/manual-path` | `matters.update` |
@@ -225,6 +228,33 @@ finalize step-up test (`tests/adversarial/auth-adversarial-v21.test.ts`,
 | POST | `/api/proposals/:proposalId/decide` | `proposals.decide` |
 
 Note: `POST /api/matters/:matterId/recommendations/generate` is rate-limited per signed-in user and per client IP address, because advisor generation calls an AI model and costs money per call. Defaults are 10 generations per user and 30 per IP address per hour (environment variables `ALETHEIA_ADVISOR_RATE_LIMIT_PER_USER`, `ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP`, `ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES`). Over the limit, the endpoint returns `429` with error code `ADVISOR_RATE_LIMITED` and a `Retry-After` header. If the limit counters cannot be checked, it returns `429` with error code `ADVISOR_RATE_LIMIT_UNAVAILABLE` and generates nothing — generation is never allowed on an unverifiable budget. No other endpoint is rate-limited by this mechanism.
+
+Typed Advisory Roles (RFC-073) are advisory records: the named advisor
+substrate produces its candidate path for the matter, and the Advisory
+Orchestrator runs six typed roles — Signal Review, Impact Simulation,
+Rules and Authority Mapping, Legibility Review, Adversarial Review, and
+Consequence Review — over the one RFC-067 retrieval snapshot recorded
+for the run. Each role's analysis seals as a contribution record
+(`aletheia.advisory-contribution/v1`) carrying the substrate's full
+provenance ("Structured rationale and advisor provenance recorded" —
+records are cited by hash; per-claim source citations are RFC-072 and
+are not claimed here), and the run seals as a deliberation record
+(`aletheia.deliberation/v1`) citing every contribution by hash, with
+dissent preserved verbatim. Contributions, deliberations, and
+syntheses are advisory only: none of them is an input to the release
+gate or any authorization path, and no consensus among roles changes
+what a release requires. `POST /api/matters/:matterId/deliberations`
+takes `{advisor: "template" | "anthropic"}` and is rate-limited by the
+same advisor budget as recommendation generation, counting against the
+same per-user and per-IP limit; the list and single-record reads
+return each deliberation with its contributions and integrity flags,
+and a deliberation whose cited contributions do not verify fails the
+read closed. A constitution proposal whose `advisoryOrigin` cites a
+`debateRecordId` is validated against these records: the deliberation
+must exist and belong to a matter of the proposer's institution, or
+the proposal is refused with `DEBATE_RECORD_NOT_FOUND`. Citing a
+deliberation changes nothing about the proposal's own human decision
+path.
 | GET | `/api/matters/:matterId/risk-mode` | `matters.read` — current Matter Risk Mode record, effects, gate condition, and full mode history (RFC-056) |
 | POST | `/api/matters/:matterId/risk-mode/proposals` | `matters.read` — record a mode proposal citing measured signals; a proposal never changes the mode |
 | POST | `/api/matters/:matterId/risk-mode/enter` | `matters.read` — enter heightened-scrutiny mode; the supervisor role (reviewer or admin) is enforced in the domain, and an adviser can never enter the mode |

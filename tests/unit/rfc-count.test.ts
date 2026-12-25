@@ -57,8 +57,9 @@ describe("rfc count single-sourcing", () => {
     // (Pin extended 65 → 66 for RFC-063's arrival via PR #152, disclosed in
     // PR #146's union — the same registry-growth pin class as PR #138/#154;
     // main applied the same alignment in PR #157. Extended 66 → 67 for
-    // RFC-075's arrival via this PR, same pin class.)
-    assert.equal(docs.length, 67);
+    // RFC-075's arrival via this PR, same pin class. Extended 67 → 68 for
+    // RFC-073's publication with the PCA build on 2026-12-24, same class.)
+    assert.equal(docs.length, 68);
   });
 
   test("README and the landing page carry the derived count, never a bare stale figure", () => {

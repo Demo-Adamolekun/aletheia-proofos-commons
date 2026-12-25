@@ -112,6 +112,50 @@ export interface Recommendation {
   createdAt: string;
 }
 
+/** RFC-073 typed advisory roles: one role's sealed contribution to a deliberation. */
+export interface AdvisoryContribution {
+  id: string;
+  matterId: string;
+  deliberationId: string;
+  roleKey: string;
+  roleName: string;
+  roleVersion: number;
+  advisoryOnly: true;
+  source: { kind: string; name: string; version: string; isAiModel: boolean; model: string | null; providerRequestId: string | null };
+  snapshotId: string;
+  snapshotHash: string;
+  stance: "supports" | "concerns" | "objects" | "neutral";
+  findings: { kind: "observation" | "risk" | "objection" | "path_critique"; statement: string; recordRefs: string[] }[];
+  dissent: boolean;
+  recordHash: string;
+  integrityVerified: boolean;
+  createdAt: string;
+}
+
+/** RFC-073: a sealed deliberation — the synthesis plus every contribution it cites. */
+export interface Deliberation {
+  id: string;
+  matterId: string;
+  advisoryOnly: true;
+  source: { kind: string; name: string; version: string; isAiModel: boolean; model: string | null; providerRequestId: string | null };
+  snapshotId: string;
+  snapshotHash: string;
+  contributionIds: string[];
+  contributionHashes: string[];
+  synthesis: {
+    agreementSummary: string;
+    disagreementRegister: { topic: string; positions: { roleKey: string; roleName: string; stance: string; statement: string }[] }[];
+    dissent: { present: boolean; roleKeys: string[]; roleNames: string[]; statements: string[] };
+    provenanceNote: string;
+  };
+  dissentPresent: boolean;
+  recordHash: string;
+  integrityVerified: boolean;
+  contributions: AdvisoryContribution[];
+  requestedBy: string;
+  createdAt: string;
+}
+
 export interface Consent {
   id: string;
   subjectName: string;

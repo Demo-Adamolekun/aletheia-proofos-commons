@@ -28,6 +28,7 @@ import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAc
 import { getMatterReadinessAsync } from "./domain/readiness.js";
 import { getPortfolioBoardAsync } from "./domain/portfolio.js";
 import { generateRecommendationAsync, listRecommendationsAsync, recordHumanRecommendationAsync } from "./domain/recommendations.js";
+import { getDeliberationAsync, listDeliberationsAsync, runDeliberationAsync, validateDebateRecordAsync } from "./domain/advisory-deliberation.js";
 import {
   ActionProposalError,
   createActionProposal,
@@ -1172,6 +1173,61 @@ export function buildRouter(): Router {
     },
   });
 
+  // ------------------------------------------------- deliberations (RFC-073, advisory only)
+  // Typed advisory roles: the named substrate produces its candidate
+  // path, the Advisory Orchestrator runs the six roles over the
+  // recorded input snapshot, and the run seals as contribution and
+  // deliberation records — dissent preserved, authority unchanged.
+  // A deliberation run spends the same advisor budget as a
+  // recommendation generation, so the same fail-closed limiter caps
+  // it, counting against the same per-user and per-IP budget.
+  r.add({
+    method: "POST",
+    path: "/api/matters/:matterId/deliberations",
+    access: "recommendations.create",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const body = parse(v.object({ advisor: v.oneOf(["template", "anthropic"] as const) }), ctx.body);
+      const limit = await checkAdvisorGenerationLimitAsync(ctx.app, ctx.user.id, ctx.ip);
+      if (!limit.allowed) {
+        const minutes = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
+        const windowMinutes = ctx.app.config.advisorRateLimitWindowMinutes;
+        const windowText = windowMinutes === 60 ? "per hour" : `per ${windowMinutes} minutes`;
+        return {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSeconds) },
+          body: {
+            error: {
+              code: "ADVISOR_RATE_LIMITED",
+              message: `You have reached the limit of ${limit.limit} generated deliberations ${windowText} for this demo. Please try again in about ${minutes} minute${minutes === 1 ? "" : "s"} — everything else in the demo still works.`,
+              details: { limit: limit.limit, scope: limit.scope, retryAfterSeconds: limit.retryAfterSeconds },
+              requestId: ctx.requestId,
+            },
+          },
+        };
+      }
+      return { status: 201, body: { deliberation: await runDeliberationAsync(ctx.app, String(ctx.params["matterId"]), body.advisor, actor(ctx.user)) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/deliberations",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      return { body: { deliberations: await listDeliberationsAsync(ctx.app, String(ctx.params["matterId"])) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/deliberations/:deliberationId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      return { body: { deliberation: await getDeliberationAsync(ctx.app, String(ctx.params["matterId"]), String(ctx.params["deliberationId"])) } };
+    },
+  });
+
   // ---------------------------------------------------------------- proof objects (WP1: A1/A2/A3)
   r.add({
     method: "POST",
@@ -1581,6 +1637,14 @@ export function buildRouter(): Router {
         ctx.body ?? {},
       );
       const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      // RFC-073: a cited debate record must be a real deliberation of
+      // this institution, not an opaque string. Citing one records
+      // where the proposal's advice came from; it changes nothing
+      // about the proposal's own human decision path.
+      if (body.advisoryOrigin.debateRecordId) {
+        const cited = await validateDebateRecordAsync(ctx.app, body.advisoryOrigin.debateRecordId, tenantId);
+        if (!cited) throw badRequest("DEBATE_RECORD_NOT_FOUND", "The cited deliberation record does not exist for this institution.");
+      }
       const now = nowIso(ctx.app);
       const proposal = await withConstitutionLedger(ctx.app.store, tenantId, now, (ledger) =>
         ledger.propose(

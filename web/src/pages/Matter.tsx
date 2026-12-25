@@ -4,7 +4,7 @@ import { actionLabel, categoryLabel, originLabel, recipientLabel, reason as reas
 import { Empty, Field, Hash, LoadError, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
-import type { ActionProposal, ActionView, AdminUser, Consent, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterControlCoverage, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, RefusedActionRecord, ReplayRecord, User } from "../types";
+import type { ActionProposal, ActionView, AdminUser, Consent, Deliberation, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterControlCoverage, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, RefusedActionRecord, ReplayRecord, User } from "../types";
 import { ReadinessChecklist } from "./Readiness";
 
 const ACTION_DEFAULT_RECIPIENT: Record<string, string> = { send_client_notice: "client", release_records_to_third_party: "third_party", submit_agency_filing: "agency" };
@@ -401,9 +401,128 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
         ))}
       </section>
 
+      <DeliberationSection user={user} meta={meta} matter={matter} />
       <ProposalsSection user={user} meta={meta} matter={matter} proposals={proposals} reload={reload} />
       <ControlCoverageSection user={user} matter={matter} />
       <RefusalsSection user={user} matter={matter} />
+    </div>
+  );
+}
+
+/** RFC-073: typed advisory deliberation — the synthesis with dissent shown as dissent, and each role's contribution with its provenance. */
+function DeliberationSection({ user, meta, matter }: { user: User; meta: Meta | null; matter: MatterView }): React.JSX.Element {
+  const { t } = useLang();
+  const can = (p: string): boolean => user.permissions.includes(p);
+  const open = matter.status === "open";
+  const advisors = meta?.advisors ?? [];
+  const list = useLoad(() => get<{ deliberations: Deliberation[] }>(`/api/matters/${matter.id}/deliberations`), [matter.id]);
+  const run = useAction();
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const deliberations = list.data?.deliberations ?? [];
+  return (
+    <section>
+      <div className="section-head">
+        <h2>{t("delib.heading")}</h2>
+        {can("recommendations.create") && open ? (
+          <div className="button-row">
+            {advisors.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                disabled={run.busy}
+                onClick={() => run.run(() => post(`/api/matters/${matter.id}/deliberations`, { advisor: a.id }), t("delib.recorded")).then((r) => r && list.reload())}
+              >
+                {a.isAiModel ? t("delib.run") : t("delib.runTemplate")}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <p className="muted small">{t("delib.note")}</p>
+      <p className="muted small">{t("delib.provenance")}</p>
+      <Notice notice={run.notice} />
+      {list.error ? <LoadError error={list.error} onRetry={list.reload} /> : null}
+      {!list.data && !list.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {list.data && deliberations.length === 0 ? <Empty>{t("delib.none")}</Empty> : null}
+      {deliberations.map((d) => (
+        <article key={d.id} className="suggestion">
+          <header>
+            <strong>{d.synthesis.agreementSummary}</strong>
+            <span className={d.source.isAiModel ? "source source-ai" : "source"}>
+              {d.source.isAiModel ? t("action.sourceAi", { model: d.source.model ?? "" }) : d.source.kind === "human" ? t("action.sourceHuman") : t("action.sourceTemplate")}
+            </span>
+          </header>
+          <p>
+            <span className={d.dissentPresent ? "verdict verdict-block" : "verdict verdict-pass"}>{d.dissentPresent ? t("delib.dissent") : t("delib.noDissent")}</span>{" "}
+            <span className="muted small">
+              {t("delib.snapshot")}: {d.snapshotHash.slice(0, 12)}… · {when(d.createdAt)}
+            </span>
+          </p>
+          {d.synthesis.dissent.present ? (
+            <ul className="risks">
+              {d.synthesis.dissent.statements.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          ) : null}
+          {d.synthesis.disagreementRegister.map((entry) => (
+            <div key={entry.topic}>
+              <p className="muted small">{t("delib.register")}</p>
+              <ul className="rows">
+                {entry.positions.map((p) => (
+                  <li key={p.roleKey}>
+                    <span>{p.roleName}</span>
+                    <span className="row-meta">
+                      {t(`delib.stance.${p.stance}`)} — {p.statement}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <footer>
+            <button type="button" onClick={() => setExpanded(expanded === d.id ? null : d.id)}>
+              {expanded === d.id ? t("delib.hide") : t("delib.view")}
+            </button>
+          </footer>
+          {expanded === d.id ? <DeliberationContributions matterId={matter.id} deliberationId={d.id} /> : null}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function DeliberationContributions({ matterId, deliberationId }: { matterId: string; deliberationId: string }): React.JSX.Element {
+  const { t } = useLang();
+  const detail = useLoad(() => get<{ deliberation: Deliberation }>(`/api/matters/${matterId}/deliberations/${deliberationId}`), [matterId, deliberationId]);
+  if (detail.error) return <LoadError error={detail.error} onRetry={detail.reload} />;
+  if (!detail.data) return <p className="muted">{t("common.loading")}</p>;
+  const d = detail.data.deliberation;
+  return (
+    <div>
+      {d.contributions.map((c) => (
+        <article key={c.id} className="suggestion">
+          <header>
+            <strong>{c.roleName}</strong>
+            <span className="row-meta">
+              {t(`delib.stance.${c.stance}`)}
+              {c.dissent ? ` · ${t("delib.dissent")}` : ""}
+            </span>
+          </header>
+          <ul className="risks">
+            {c.findings.map((f, i) => (
+              <li key={i}>
+                <strong>{t(`delib.finding.${f.kind}`)}:</strong> {f.statement}
+              </li>
+            ))}
+          </ul>
+          <footer>
+            <span className="muted small">
+              {c.source.name}@{c.source.version} · {c.source.isAiModel ? t("action.sourceAi", { model: c.source.model ?? "" }) : t("action.sourceTemplate")} · {c.recordHash.slice(0, 12)}…
+            </span>
+          </footer>
+        </article>
+      ))}
     </div>
   );
 }

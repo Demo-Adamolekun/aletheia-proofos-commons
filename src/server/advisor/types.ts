@@ -46,6 +46,102 @@ export interface Advisor {
 export const ACTION_TYPE_VALUES: readonly ActionType[] = ["send_client_notice", "release_records_to_third_party", "submit_agency_filing"];
 export const RECIPIENT_KIND_VALUES: readonly RecipientKind[] = ["client", "third_party", "agency"];
 
+// ---------------------------------------------------------------------------
+// RFC-073 typed advisory roles.
+//
+// A role is a contract: a defined input view over the recorded input
+// snapshot, and a closed output shape of *analyses* — findings, cited
+// record references, risks, objections. A role output has no field that
+// can express approval, authorization, consent, or clearance, and the
+// validator below refuses any such field rather than dropping it: an
+// output that tries to carry one is rejected whole, and the rejection
+// is the record. Role outputs are advisory only, exactly like advisor
+// output: they cannot create an action, approve anything, or influence
+// the release gate.
+// ---------------------------------------------------------------------------
+
+/** The six RFC-073 role keys, in orchestration order. Public names live in roles.ts. */
+export type AdvisoryRoleKey = "sensor" | "simulator" | "rule_keeper" | "legibility" | "adversarial_critic" | "consequence_checker";
+
+export const ADVISORY_ROLE_KEYS: readonly AdvisoryRoleKey[] = ["sensor", "simulator", "rule_keeper", "legibility", "adversarial_critic", "consequence_checker"];
+
+export type RoleFindingKind = "observation" | "risk" | "objection" | "path_critique";
+export const ROLE_FINDING_KINDS: readonly RoleFindingKind[] = ["observation", "risk", "objection", "path_critique"];
+
+/** A role's position on the candidate path, stated in words. Never a score, never a vote weight. */
+export type RoleStance = "supports" | "concerns" | "objects" | "neutral";
+export const ROLE_STANCES: readonly RoleStance[] = ["supports", "concerns", "objects", "neutral"];
+
+export interface RoleFinding {
+  kind: RoleFindingKind;
+  statement: string;
+  /** References to records the finding rests on (record ids and hashes). Records, not per-claim citations (RFC-072). */
+  recordRefs: string[];
+}
+
+export interface RoleOutput {
+  roleKey: AdvisoryRoleKey;
+  stance: RoleStance;
+  findings: RoleFinding[];
+}
+
+/** Validate an advisor source (provenance) record field by field. A contribution cannot be constructed without one. */
+export function checkAdvisorSource(value: unknown): AdvisorSource {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("advisor source must be an object");
+  const v = value as Record<string, unknown>;
+  const allowed = ["kind", "name", "version", "isAiModel", "model", "providerRequestId"];
+  for (const key of Object.keys(v)) if (!allowed.includes(key)) throw new Error(`advisor source has unexpected field ${key}`);
+  if (v["kind"] !== "template" && v["kind"] !== "anthropic" && v["kind"] !== "human") throw new Error("advisor source kind is invalid");
+  if (typeof v["name"] !== "string" || v["name"].length === 0 || v["name"].length > 200) throw new Error("advisor source name is invalid");
+  if (typeof v["version"] !== "string" || v["version"].length === 0 || v["version"].length > 100) throw new Error("advisor source version is invalid");
+  if (typeof v["isAiModel"] !== "boolean") throw new Error("advisor source isAiModel is invalid");
+  if (v["model"] !== null && (typeof v["model"] !== "string" || v["model"].length > 200)) throw new Error("advisor source model is invalid");
+  if (v["providerRequestId"] !== null && (typeof v["providerRequestId"] !== "string" || v["providerRequestId"].length > 500)) throw new Error("advisor source providerRequestId is invalid");
+  return {
+    kind: v["kind"] as AdvisorSource["kind"],
+    name: v["name"] as string,
+    version: v["version"] as string,
+    isAiModel: v["isAiModel"] as boolean,
+    model: v["model"] as string | null,
+    providerRequestId: v["providerRequestId"] as string | null,
+  };
+}
+
+/**
+ * Validate a role output field by field, in the manner of checkAdvisorOutput:
+ * anything unexpected is rejected rather than repaired. In particular a role
+ * output carrying a field that purports to approve, authorize, consent to, or
+ * clear anything is refused whole — no such field exists in the shape.
+ */
+export function checkRoleOutput(value: unknown, expectedRoleKey?: AdvisoryRoleKey): RoleOutput {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("role output must be an object");
+  const v = value as Record<string, unknown>;
+  const allowed = ["roleKey", "stance", "findings"];
+  for (const key of Object.keys(v)) if (!allowed.includes(key)) throw new Error(`role output has unexpected field ${key}`);
+  if (!ADVISORY_ROLE_KEYS.includes(v["roleKey"] as AdvisoryRoleKey)) throw new Error(`unknown advisory role key ${String(v["roleKey"])}`);
+  if (expectedRoleKey !== undefined && v["roleKey"] !== expectedRoleKey) throw new Error(`role output is for ${String(v["roleKey"])}, expected ${expectedRoleKey}`);
+  if (!ROLE_STANCES.includes(v["stance"] as RoleStance)) throw new Error("role output stance is invalid");
+  const findingsRaw = v["findings"];
+  if (!Array.isArray(findingsRaw) || findingsRaw.length > 20) throw new Error("role output findings are invalid");
+  const findings: RoleFinding[] = findingsRaw.map((f) => {
+    if (typeof f !== "object" || f === null || Array.isArray(f)) throw new Error("role finding must be an object");
+    const fv = f as Record<string, unknown>;
+    const fAllowed = ["kind", "statement", "recordRefs"];
+    for (const key of Object.keys(fv)) if (!fAllowed.includes(key)) throw new Error(`role finding has unexpected field ${key}`);
+    if (!ROLE_FINDING_KINDS.includes(fv["kind"] as RoleFindingKind)) throw new Error("role finding kind is invalid");
+    if (typeof fv["statement"] !== "string" || fv["statement"].trim().length === 0 || fv["statement"].length > 2000) throw new Error("role finding statement is invalid");
+    const refs = fv["recordRefs"];
+    if (!Array.isArray(refs) || refs.length > 20 || refs.some((r) => typeof r !== "string" || r.length === 0 || r.length > 500)) throw new Error("role finding recordRefs are invalid");
+    return { kind: fv["kind"] as RoleFindingKind, statement: (fv["statement"] as string).trim(), recordRefs: refs as string[] };
+  });
+  return { roleKey: v["roleKey"] as AdvisoryRoleKey, stance: v["stance"] as RoleStance, findings };
+}
+
+/** A contribution dissents when its role objects, or carries an objection finding. Dissent is preserved verbatim, never averaged away. */
+export function isDissentingOutput(output: RoleOutput): boolean {
+  return output.stance === "objects" || output.findings.some((f) => f.kind === "objection");
+}
+
 /** Validate advisor output field by field. Anything unexpected is rejected rather than repaired. */
 export function checkAdvisorOutput(value: unknown): AdvisorOutput {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("advisor output must be an object");

@@ -45,7 +45,7 @@ Brain may improve; Proof Spine must authorize.
 
 | Component | Function | Status |
 | --- | --- | --- |
-| Parliamentary Cognitive Architecture | Computational deliberation | Specified — typed advisory roles |
+| Parliamentary Cognitive Architecture | Computational deliberation — six typed advisory roles (RFC-073); structured rationale and advisor provenance recorded, dissent preserved; advisory only | Running |
 | Integrity Graph | Organizational state | Running |
 | Resolution Book | Interventions and their recorded outcomes | Running |
 | Constitution Engine | Institutional governance | Running in part — rule lifecycle live, recursive engine in build |
@@ -79,7 +79,7 @@ The Proof Spine separates computational intelligence from execution authority. E
 
 ### Ecosystem
 
-Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->67<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
+Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
 
 ### Development
 
