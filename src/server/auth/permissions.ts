@@ -44,6 +44,9 @@ export type Permission =
   | "aoda.write"
   | "executions.read"
   | "executions.write"
+  | "financial.import"
+  | "financial.evaluate"
+  | "reports.generate"
   | "jobs.read"
   | "jobs.schedule"
   | "users.manage"
@@ -57,7 +60,7 @@ export type Permission =
 // parity rule requires every feature be openable by the demo roles.
 // grants.manage (issue / revoke) stays admin-only.
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
-  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "grants.read", "grants.manage", "constitution.read", "constitution.manage", "refusals.read", "controls.read", "controls.manage", "graph.read", "graph.write", "resolutions.read", "resolutions.write", "aoda.read", "aoda.write", "executions.read", "executions.write", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute", "proposals.read", "proposals.create", "proposals.decide"],
+  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "grants.read", "grants.manage", "constitution.read", "constitution.manage", "refusals.read", "controls.read", "controls.manage", "graph.read", "graph.write", "resolutions.read", "resolutions.write", "aoda.read", "aoda.write", "executions.read", "executions.write", "financial.import", "financial.evaluate", "reports.generate", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute", "proposals.read", "proposals.create", "proposals.decide"],
   caseworker: [
     "matters.read",
     "matters.create",
@@ -80,6 +83,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "aoda.write",
     "executions.read",
     "executions.write",
+    "financial.import",
+    "reports.generate",
     "evidence.read",
     "grants.read",
     "jobs.schedule",
@@ -110,7 +115,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "matters.finalize",
     "jobs.schedule",
   ],
-  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "learning.read", "grants.read", "constitution.read", "refusals.read", "controls.read", "graph.read", "resolutions.read", "aoda.read", "executions.read", "replay.run", "jobs.read", "keys.read", "proposals.read"],
+  auditor: ["matters.read", "evidence.read", "evidence.export", "audit.read", "learning.read", "grants.read", "constitution.read", "refusals.read", "controls.read", "graph.read", "resolutions.read", "aoda.read", "executions.read", "financial.evaluate", "replay.run", "jobs.read", "keys.read", "proposals.read"],
 });
 
 export function isRole(value: unknown): value is Role {
