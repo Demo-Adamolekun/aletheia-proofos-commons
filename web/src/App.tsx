@@ -23,7 +23,7 @@ import { ConstitutionPage } from "./pages/Constitution";
 import { ControlsPage } from "./pages/Controls";
 import { GraphPage } from "./pages/Graph";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
-import { SecurityPage } from "./pages/Security";
+import { MfaEnrolment, SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
 import { GuidePage } from "./pages/Guide";
 
@@ -332,7 +332,7 @@ export function App(): React.JSX.Element {
   }, [loadSession]);
 
   useEffect(() => {
-    if (session.user && !session.user.passwordChangeRequired) get<Meta>("/api/meta").then(setMeta, () => setMeta(null));
+    if (session.user && !session.user.passwordChangeRequired && !session.user.mfaEnrolmentRequired) get<Meta>("/api/meta").then(setMeta, () => setMeta(null));
   }, [session.user]);
 
   // The server signs the user out everywhere after a password change.
@@ -429,6 +429,19 @@ export function App(): React.JSX.Element {
           {t("nav.skip")}
         </a>
         <ChangePassword user={user} forced onChanged={passwordChanged} onSignOut={signOut} />
+      </>
+    );
+  // PRV-1: an MFA-required account with no second factor enrolled lands on
+  // the forced enrolment screen; the server refuses everything else anyway.
+  if (user.mfaEnrolmentRequired)
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <main className="page" id="main" tabIndex={-1}>
+          <MfaEnrolment user={user} onContinue={() => void loadSession()} onSignOut={signOut} />
+        </main>
       </>
     );
   const parts = path.split("/").filter(Boolean);

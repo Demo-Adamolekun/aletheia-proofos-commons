@@ -42,6 +42,8 @@ async function sessionUser(env: TestEnv, userId: string): Promise<SessionUser> {
     roles,
     createdAt: row.created_at,
     passwordChangeRequired: false,
+    mfaRequired: false,
+    mfaEnrolmentRequired: false,
     authSource: "local",
     sessionId: "airlock-audit",
     csrfToken: "",

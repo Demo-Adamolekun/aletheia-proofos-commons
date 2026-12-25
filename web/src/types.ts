@@ -9,6 +9,11 @@ export interface User {
   roles: string[];
   permissions: string[];
   passwordChangeRequired: boolean;
+  /** Server-set (PRV-1): a second factor is mandatory for this account. */
+  mfaRequired: boolean;
+  /** Server-computed per session (PRV-1): MFA is required and no factor is
+   *  enrolled yet — sign-in lands on the forced enrolment screen. */
+  mfaEnrolmentRequired?: boolean;
   status?: string;
 }
 
