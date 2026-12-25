@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_5cec5836bb4b96d3889789a62a9bf354",
+  "manifestId": "srcmanifest_32e1c496172ceda4d3e7acb699819d8b",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -543,7 +543,7 @@
     },
     {
       "path": "scripts/run-client-coverage.mjs",
-      "sha256": "795465db23b1746713542a3ffbb1da85edefc7c27e370e806ff2328e1345ff88"
+      "sha256": "9a651727558dba277998e0462aedf8bb4d2a78945800deb357bfcfef538d5811"
     },
     {
       "path": "scripts/run-v2-conformance.mjs",
@@ -1136,6 +1136,10 @@
     {
       "path": "tests/e2e/v23-client-portfolio.e2e.mjs",
       "sha256": "1612d5c3c7cc48a8c054d27010e525836de02da30568b5de74d04f3fe4b3f6a4"
+    },
+    {
+      "path": "tests/e2e/v24-client-compliance.e2e.mjs",
+      "sha256": "661229c13506b6cfcd64c3bbdfdfe03d88b879480810bba835b1c460d9a87a49"
     },
     {
       "path": "tests/e2e/webkit-csp-hook-probe.mjs",
@@ -2154,8 +2158,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 530,
-  "manifestHash": "sha256:5cec5836bb4b96d3889789a62a9bf3543f71e7d8e573fb4e3e89ae9484ae8b5d",
-  "supersedesRef": "sha256:fd40cb8f21e892430d6a3122ccf7f1c66e13097e45adb349e5a929aace96046a",
-  "createdAt": "2026-12-25T03:46:07.880Z"
+  "fileCount": 531,
+  "manifestHash": "sha256:32e1c496172ceda4d3e7acb699819d8bca3bd9a95dd0a37012a98133cf4131fb",
+  "supersedesRef": "sha256:09fa4eea41b707bfcba58e9f5207508221cfce953d672e32b27251e9fa0a7788",
+  "createdAt": "2026-12-25T06:45:27.796Z"
 }
