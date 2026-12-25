@@ -470,7 +470,7 @@ e2e; 20-repeat closed 2026-11-28 (20 clean data points).
   D1/D2/D4/D5–D8/D15 status updated in `docs/LIMITATIONS.md` and
   `docs/VERIFICATION.md` to fixed-in-v22 with residuals stated.
 - `README.md` refreshed to v22 (name, version, verified numbers,
-  honest limits).
+  known limitations).
 - See `V21_TO_V22_ENGINEERING_AUDIT.md`, `BUILD_VALIDATION.json`,
   and `RELEASE_ACCEPTANCE_MATRIX.md` (root) for the validator's
   executed evidence, scores, and classification.

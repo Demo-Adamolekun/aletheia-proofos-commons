@@ -162,7 +162,7 @@ the findings phase and recorded in the evaluation report — named,
 unnamed, or not published are all available options, and the
 choice is yours.
 
-## Honest limits
+## Limitations
 
 - No independent penetration test, human accessibility audit, or
   separate human review of the authorisation and cryptography
