@@ -18,7 +18,7 @@ import {
   resolvePilotAdvisor,
   type PilotProvisionResult,
 } from "../../src/server/pilot/provision.js";
-import { loadUserByEmailAsync } from "../../src/server/auth/users.js";
+import { createUserAsync, loadUserByEmailAsync } from "../../src/server/auth/users.js";
 import { totpCode } from "../../src/server/auth/totp.js";
 
 const DUMMY_KEY = "dummy-institution-key-for-tests-only";
@@ -68,11 +68,42 @@ describe("pilot-provision (Aletheia AI Pilot configuration)", () => {
   });
 
   test("template remains the standard configuration with no key source recorded", async () => {
-    const plan = buildPilotProvisionPlan("Template Institute", resolvePilotAdvisor("template", {}));
-    const templateResult = await provisionPilotInstanceAsync(env.app.context, plan, new Date());
-    assert.equal(templateResult.record.advisor, "template");
-    assert.ok(!("configurationName" in templateResult.record));
-    assert.ok(!("keySourceKind" in templateResult.record));
+    // PRV-2 fixture note: this test provisions a SECOND institution, so it
+    // runs against its own fresh environment — under the PRV-2 pre-flight
+    // the main environment now correctly refuses a second institution
+    // (that refusal is asserted in the PRV-2 block below). Assertions are
+    // unchanged from the original same-environment version.
+    const own = await startTestEnv();
+    try {
+      const plan = buildPilotProvisionPlan("Template Institute", resolvePilotAdvisor("template", {}));
+      const templateResult = await provisionPilotInstanceAsync(own.app.context, plan, new Date());
+      assert.equal(templateResult.record.advisor, "template");
+      assert.ok(!("configurationName" in templateResult.record));
+      assert.ok(!("keySourceKind" in templateResult.record));
+    } finally {
+      await own.close();
+    }
+  });
+
+  // ---------------------------------------------------------------- PRV-2
+  // Record truthfulness (closes staging gap G3): the record states the
+  // connected database identity as the database itself reports it, and
+  // the live signing key's fingerprint captured at provision time.
+
+  test("PRV-2: the record carries the connected database identity and the live signing key fingerprint", async () => {
+    const ctx = env.app.context;
+    assert.equal(result.record.connectedDatabase.kind, ctx.store.kind);
+    if (ctx.store.kind === "sqlite") {
+      assert.equal(result.record.connectedDatabase.name, env.config.dbPath);
+    } else {
+      const row = await ctx.store.get<{ database_name: string }>("SELECT current_database() AS database_name");
+      assert.ok(row);
+      assert.equal(result.record.connectedDatabase.name, row.database_name);
+    }
+    const meta = ctx.releaseSigner.activeKeyMetadata();
+    assert.equal(result.record.liveSigningKey.keyId, meta.keyId);
+    assert.equal(result.record.liveSigningKey.fingerprint, meta.fingerprint);
+    assert.match(result.record.liveSigningKey.fingerprint, /^[0-9a-f]{64}$/);
   });
 
   // ---------------------------------------------------------------- PRV-1
@@ -163,5 +194,46 @@ describe("pilot-provision (Aletheia AI Pilot configuration)", () => {
     assert.equal(cwLogin.body.user.mfaRequired, false);
     assert.equal(cwLogin.body.user.mfaEnrolmentRequired, false);
     assert.equal((await cwClient.get("/api/meta")).status, 200);
+  });
+});
+
+// ------------------------------------------------------------------ PRV-2
+// Pre-flight refusals (closes staging gap G1): separation is checked,
+// not assumed. Each refusal must leave the database exactly as it was —
+// no tenant, no accounts, no matters created by the refused run.
+
+describe("pilot-provision PRV-2 pre-flight refusals", () => {
+  test("refuses a database that hosts the public demo, creating nothing", async () => {
+    const own = await startTestEnv();
+    try {
+      const ctx = own.app.context;
+      await createUserAsync(ctx, { email: "caseworker@demo.invalid", displayName: "Demo Caseworker", roles: ["caseworker"], password: "demo-target-password-1" }, { kind: "system", userId: null });
+      const plan = buildPilotProvisionPlan("Refused Institute", resolvePilotAdvisor("template", {}));
+      await assert.rejects(() => provisionPilotInstanceAsync(ctx, plan, new Date()), /PILOT_TARGET_HOSTS_DEMO/);
+      const tenant = await ctx.store.get("SELECT id FROM tenants WHERE id = ?", plan.tenantId);
+      assert.equal(tenant, undefined);
+      const user = await loadUserByEmailAsync(ctx, plan.accounts[0]!.email);
+      assert.equal(user, null);
+    } finally {
+      await own.close();
+    }
+  });
+
+  test("refuses a database that already hosts another institution's tenant, creating nothing", async () => {
+    const own = await startTestEnv();
+    try {
+      const ctx = own.app.context;
+      const first = buildPilotProvisionPlan("First Institution", resolvePilotAdvisor("template", {}));
+      const firstResult = await provisionPilotInstanceAsync(ctx, first, new Date());
+      assert.ok(firstResult.record.connectedDatabase.name.length > 0);
+      const second = buildPilotProvisionPlan("Second Institution", resolvePilotAdvisor("template", {}));
+      await assert.rejects(() => provisionPilotInstanceAsync(ctx, second, new Date()), /PILOT_TARGET_HOSTS_OTHER_INSTITUTION/);
+      const tenant = await ctx.store.get("SELECT id FROM tenants WHERE id = ?", second.tenantId);
+      assert.equal(tenant, undefined);
+      const user = await loadUserByEmailAsync(ctx, second.accounts[0]!.email);
+      assert.equal(user, null);
+    } finally {
+      await own.close();
+    }
   });
 });

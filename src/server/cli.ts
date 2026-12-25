@@ -312,8 +312,9 @@ async function main(argv: string[]): Promise<number> {
         const recordPath = writePilotProvisionRecord(join(config.dataDir, "pilots"), result);
         console.log(`Pilot instance provisioned for ${plan.institution}`);
         console.log(`Tenant:              ${plan.tenantId}`);
-        console.log(`Database:            ${plan.databaseName} (separate per institution)`);
+        console.log(`Database:            ${plan.databaseName} (planned name); connected database: ${result.record.connectedDatabase.kind} — ${result.record.connectedDatabase.name} (as recorded)`);
         console.log(`Keys:                ${plan.keyDirName}; ${plan.keyService}`);
+        console.log(`Live signing key:    ${result.record.liveSigningKey.keyId} — fingerprint ${result.record.liveSigningKey.fingerprint} (as recorded)`);
         console.log(`Advisor:             ${advisor.advisorLabel}${advisor.configurationName ? ` — configuration: ${advisor.configurationName}` : " — standard configuration"}${advisor.keySourceKind ? ` (key source: ${advisor.keySourceKind})` : ""}`);
         console.log(`Provisioning record: ${recordPath}`);
         console.log("Accounts (single-use enrolment invite links — shown once; each person sets their own password; reviewers must enrol MFA — TOTP minimum, passkey preferred):");

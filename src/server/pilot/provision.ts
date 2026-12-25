@@ -25,6 +25,19 @@
 // (AI_INTEGRATIONS_ANTHROPIC_API_KEY / AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
 // mapped to ANTHROPIC_API_KEY / ALETHEIA_ANTHROPIC_BASE_URL). A key value
 // is never written into the provisioning record, the repo, or any log.
+//
+// PRV-2 (closes staging gaps G1/G3): separation is CHECKED, not assumed,
+// and the record states what was actually provisioned against.
+// provisionPilotInstanceAsync runs a pre-flight before it creates
+// anything: it refuses (fail closed, named errors below) when the
+// connected database already hosts the public demo (any @demo.invalid
+// account) or any OTHER institution's pilot tenant, and it refuses when
+// the connected database's identity or the live signing key's
+// fingerprint cannot be established. The provisioning record carries
+// both captured facts (connectedDatabase / liveSigningKey) alongside
+// the plan's intended database name, so a record issued for the wrong
+// database is impossible without the error being visible in the record
+// itself.
 
 import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -92,6 +105,94 @@ export function resolvePilotAdvisor(choice: PilotAdvisorChoice, env: NodeJS.Proc
     };
   }
   throw new Error(PILOT_ADVISOR_FAILURE_MESSAGE);
+}
+
+/** PRV-2 named pre-flight failures. The provisioning CLI surfaces these
+ *  verbatim; each one means nothing was created. */
+export const PILOT_TARGET_HOSTS_DEMO = "PILOT_TARGET_HOSTS_DEMO";
+export const PILOT_TARGET_HOSTS_OTHER_INSTITUTION = "PILOT_TARGET_HOSTS_OTHER_INSTITUTION";
+export const PILOT_TARGET_IDENTITY_UNAVAILABLE = "PILOT_TARGET_IDENTITY_UNAVAILABLE";
+
+/**
+ * What a provisioning run actually provisioned against (PRV-2, gap G3):
+ * the connected database's identity AS THE DATABASE ITSELF REPORTS IT
+ * (Postgres `current_database()`; for the test-only SQLite store, the
+ * database file from `PRAGMA database_list`) and the deployment's live
+ * signing key (key id + SHA-256 fingerprint of the raw public key) from
+ * the release signer's active key metadata — the same signer instance
+ * that signs the deployment's events and release records.
+ */
+export interface PilotTargetIdentity {
+  connectedDatabase: { kind: "postgres" | "sqlite"; name: string };
+  liveSigningKey: { keyId: string; fingerprint: string };
+}
+
+function pilotTargetIdentityError(detail: string): Error {
+  return new Error(
+    `pilot-provision: ${PILOT_TARGET_IDENTITY_UNAVAILABLE}: the connected database identity or the live signing key could not be established (${detail}). ` +
+      "Provisioning has stopped and no instance was created.",
+  );
+}
+
+/**
+ * Capture the target identity from the live connections. Fail closed:
+ * any failure — the database does not answer its own identity query,
+ * the SQLite store has no database file, the signer has no active key —
+ * throws PILOT_TARGET_IDENTITY_UNAVAILABLE rather than letting a record
+ * be issued with the identity left blank.
+ */
+export async function resolvePilotTargetIdentity(app: Pick<AppContext, "store" | "releaseSigner">): Promise<PilotTargetIdentity> {
+  const store = app.store;
+  let connectedDatabase: PilotTargetIdentity["connectedDatabase"];
+  try {
+    if (store.kind === "postgres") {
+      const row = await store.get<{ database_name: string }>("SELECT current_database() AS database_name");
+      if (!row?.database_name) throw new Error("current_database() returned no name");
+      connectedDatabase = { kind: "postgres", name: row.database_name };
+    } else {
+      const rows = await store.all<{ name: string; file: string }>("PRAGMA database_list");
+      const main = rows.find((r) => r.name === "main");
+      if (!main?.file) throw new Error("the SQLite store reports no database file (in-memory database)");
+      connectedDatabase = { kind: "sqlite", name: main.file };
+    }
+  } catch (error) {
+    throw pilotTargetIdentityError(error instanceof Error ? error.message : String(error));
+  }
+  let meta: { keyId: string; fingerprint: string };
+  try {
+    meta = app.releaseSigner.activeKeyMetadata();
+  } catch (error) {
+    throw pilotTargetIdentityError(error instanceof Error ? error.message : String(error));
+  }
+  if (!meta?.keyId || !meta?.fingerprint) throw pilotTargetIdentityError("the release signer reports no active key metadata");
+  return { connectedDatabase, liveSigningKey: { keyId: meta.keyId, fingerprint: meta.fingerprint } };
+}
+
+/**
+ * PRV-2 pre-flight (gap G1): verify, BEFORE anything is created, that
+ * the connected database is a legitimate provisioning target — it must
+ * not already host the public demo or any other institution's pilot
+ * tenant — and capture the target identity for the record (gap G3).
+ * Returns the identity on success; throws a named error otherwise and
+ * nothing has been created.
+ */
+export async function assertPilotProvisionTarget(app: Pick<AppContext, "store" | "releaseSigner">, plan: PilotProvisionPlan): Promise<PilotTargetIdentity> {
+  const store = app.store;
+  const demo = await store.get<{ n: number }>("SELECT COUNT(*) AS n FROM users WHERE email LIKE '%@demo.invalid'");
+  if (Number(demo?.n ?? 0) > 0) {
+    throw new Error(
+      `pilot-provision: ${PILOT_TARGET_HOSTS_DEMO}: the connected database already hosts the public demo (@demo.invalid accounts are present). ` +
+        "Pilot instances are provisioned only into a separate deployment with its own database. Provisioning has stopped and no instance was created.",
+    );
+  }
+  const others = await store.all<{ id: string }>("SELECT id FROM tenants WHERE id LIKE 'pilot-%' AND id <> ?", plan.tenantId);
+  if (others.length > 0) {
+    throw new Error(
+      `pilot-provision: ${PILOT_TARGET_HOSTS_OTHER_INSTITUTION}: the connected database already hosts another institution's pilot tenant (${others.map((o) => o.id).join(", ")}). ` +
+        "Each institution is provisioned into its own deployment and database. Provisioning has stopped and no instance was created.",
+    );
+  }
+  return resolvePilotTargetIdentity(app);
 }
 
 export function pilotSlug(institution: string): string {
@@ -179,9 +280,14 @@ export function buildPilotProvisionPlan(institution: string, advisor: PilotAdvis
 /**
  * The provisioning record. States which advisor the instance runs and,
  * for the Aletheia AI Pilot configuration, the key-source KIND — never a
- * key value, never an enrolment token.
+ * key value, never an enrolment token. PRV-2: it also states what the
+ * run actually provisioned against — the connected database identity
+ * and the live signing key's fingerprint, captured at provision time
+ * by the pre-flight — next to the plan's intended database name, so
+ * the record cannot silently describe a different database than the
+ * one the tenant was created in.
  */
-export function pilotProvisionRecord(plan: PilotProvisionPlan, provisionedAt: string) {
+export function pilotProvisionRecord(plan: PilotProvisionPlan, provisionedAt: string, target: PilotTargetIdentity) {
   return {
     format: "aletheia.pilot-provision/v1",
     institution: plan.institution,
@@ -189,6 +295,8 @@ export function pilotProvisionRecord(plan: PilotProvisionPlan, provisionedAt: st
     tenantId: plan.tenantId,
     provisionedAt,
     database: plan.databaseName,
+    connectedDatabase: target.connectedDatabase,
+    liveSigningKey: target.liveSigningKey,
     keyDir: plan.keyDirName,
     keyService: plan.keyService,
     advisor: plan.advisor.advisorLabel,
@@ -216,7 +324,11 @@ export interface PilotProvisionResult {
 }
 
 /**
- * Apply a plan to a deployment: create the pilot tenant, the four named
+ * Apply a plan to a deployment: FIRST the PRV-2 pre-flight
+ * (assertPilotProvisionTarget) verifies the connected database is a
+ * legitimate target and captures its identity and the live signing
+ * key's fingerprint — if the pre-flight refuses, nothing is created.
+ * Then create the pilot tenant, the four named
  * accounts with UNUSABLE random passwords plus one single-use invite
  * token each (Phase 5 enrolment — the provisioner never knows a usable
  * credential), reviewer MFA recorded on the account and enforced by the
@@ -226,6 +338,7 @@ export interface PilotProvisionResult {
  * prints the links); they are never part of the record.
  */
 export async function provisionPilotInstanceAsync(app: AppContext, plan: PilotProvisionPlan, now: Date): Promise<PilotProvisionResult> {
+  const target = await assertPilotProvisionTarget(app, plan);
   const store = app.store;
   const nowIso = now.toISOString();
   await store.run("INSERT OR IGNORE INTO tenants (id, display_name, created_at) VALUES (?, ?, ?)", plan.tenantId, plan.institution, nowIso);
@@ -257,7 +370,7 @@ export async function provisionPilotInstanceAsync(app: AppContext, plan: PilotPr
     const matter = await createMatterAsync(app, { ...m, isSynthetic: true }, { kind: "user", userId: caseworkerId });
     matterReferences.push(matter.reference);
   }
-  return { record: pilotProvisionRecord(plan, nowIso), invites, matterReferences };
+  return { record: pilotProvisionRecord(plan, nowIso, target), invites, matterReferences };
 }
 
 /** Write the provisioning record under <baseDir>/<slug>/provision-record.json. */
