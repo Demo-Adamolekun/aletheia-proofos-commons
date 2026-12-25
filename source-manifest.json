@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c9cdd4b3346080517a23e6f15669534a",
+  "manifestId": "srcmanifest_eea0a2516e485da6f41aa02dbc9826a7",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -226,6 +226,10 @@
       "sha256": "6ab7e10f9b85e9ee080ba6bfc3f2083b7308b6562009a4ffa2849edb043e0726"
     },
     {
+      "path": "migrations/035_user_mfa_required.sql",
+      "sha256": "c615bbd8a891b2c83c8d7a9bf6c2321a5e8dcacdfcb9bfd8eda680f0a1b0ab42"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -344,6 +348,10 @@
     {
       "path": "migrations/pg/040_advisory_deliberation.sql",
       "sha256": "843012e18ece3fd6fe1ca0584d9ac181781d9998d26817e529c36c22dc0578e1"
+    },
+    {
+      "path": "migrations/pg/042_user_mfa_required.sql",
+      "sha256": "019789c1b9bedad05a4b7a3ca29cb1ed63229efbba6775d99188bb84be5df2c2"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -639,7 +647,7 @@
     },
     {
       "path": "src/server/auth/users.ts",
-      "sha256": "861571d6965e15216b1549d21d1fc922506bc92f28112ff8a3048886dc5c7890"
+      "sha256": "fbb8855ba1226c8e20260562fe7da769b8e033aaae8320b06890a8b5e701ba7d"
     },
     {
       "path": "src/server/auth/webauthn.ts",
@@ -875,11 +883,11 @@
     },
     {
       "path": "src/server/http/router.ts",
-      "sha256": "284be7b6dc956bba9a539039163cfb1ffc47b9306ca0ca248e918b1368fc33b5"
+      "sha256": "ea91fa9013201790a08e58230aea91e04b822f8e2ddb9555a5ab5697a7bb624e"
     },
     {
       "path": "src/server/http/server.ts",
-      "sha256": "ddc1fbae27bfc4892ef5ec2b4aa50190ddc78227378e0bc593e741b6f5893345"
+      "sha256": "5d1be1f729b74a4527b2c4e283d105350881127a4d4227556062d9c22ebad85f"
     },
     {
       "path": "src/server/http/validate.ts",
@@ -907,7 +915,7 @@
     },
     {
       "path": "src/server/pilot/provision.ts",
-      "sha256": "90ca63de84730695563f909d883d2d175729c84c98c6c97346bb89efa924a83d"
+      "sha256": "372cf499840803089cbabbe3f5548edf5a17cfe91ea5288d45d3e30017343cc0"
     },
     {
       "path": "src/server/pilot/reviewer-grants.ts",
@@ -1015,7 +1023,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "f4bf38c6c1d6ac5e71aad8e81681b48d9b1b3a1e9d5b9bb9cb43e8634bc56580"
+      "sha256": "a625d86730c4d298526593b7b9cadf34abe8c23ec32db8863da2936753d884ca"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1331,11 +1339,11 @@
     },
     {
       "path": "tests/integration/advisory-airlock.test.ts",
-      "sha256": "af349fa0218acf0529049ac1358c3c430e21fc0038b399225b8588702d0fcf7f"
+      "sha256": "cd93009248c7b91a9ff81c7b3f0252ec877a18d5a77ef9c1a60147ce372b5254"
     },
     {
       "path": "tests/integration/advisory-deliberation-api.test.ts",
-      "sha256": "58e269bbc02d52881c24ab00c07e145a9d762b8880dee3be363d840206c8dd40"
+      "sha256": "63557bfdd84d03963583528809d89b5f39428302d2d203003878feb166738f38"
     },
     {
       "path": "tests/integration/advisory-deliberation-pg.test.ts",
@@ -1503,7 +1511,7 @@
     },
     {
       "path": "tests/integration/pilot-provision.test.ts",
-      "sha256": "2e2a8cf3a0750771a0e5cfda201aef187278e42b69de4d923d540bd4dcceabfe"
+      "sha256": "c8652aa3ccd2602f4c82610b2a107b3343c2378f7032221b6f12207dd4e7b028"
     },
     {
       "path": "tests/integration/portfolio-readiness.test.ts",
@@ -1535,7 +1543,7 @@
     },
     {
       "path": "tests/integration/postgres-migration.test.ts",
-      "sha256": "ede3d3f27453cfa5ab572a078d170ece2de3bcd331432aee965f59f62ba02bc6"
+      "sha256": "0f214d54b51f772418d16f4a91473fa161678010f2aff265ef1716b548a55c28"
     },
     {
       "path": "tests/integration/postgres-schema-currency.test.ts",
@@ -1991,7 +1999,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "ffd32903e95f0ae2d3ec98d336d7ea9a102b46b44b2b0fa61b9fc854539a2d43"
+      "sha256": "23cfccd24a3e219f5f9d63b273d1f548b38e5dbdd1e36211308b4e14e2a5a4ec"
     },
     {
       "path": "web/src/api.ts",
@@ -2011,7 +2019,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "494ae99543821fb7521125f2d0836f901fb0f001a957fcdc1405861a118831c6"
+      "sha256": "f544046da4f81daeb35eff97b755c1d01211b067e9499a64ac4701345e0e3a52"
     },
     {
       "path": "web/src/main.tsx",
@@ -2095,7 +2103,7 @@
     },
     {
       "path": "web/src/pages/Security.tsx",
-      "sha256": "7557f33e3cf173d8a7693cdd8c6cb3b01cd4fc2f25d2597b69b5001ce9d769e6"
+      "sha256": "2d1b74a8633b304cc80301da46faf5d7be78f3096626aa0fe46f5c133df7c60d"
     },
     {
       "path": "web/src/pages/Specs.tsx",
@@ -2115,7 +2123,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "bbd928f946e65af6eac6386c0301663e945bacf6a7ef1d052db1e2da63af8a7a"
+      "sha256": "cd0008947c095808aa59422dd44c32bfd476c309367dc8552f3b49d86754590a"
     },
     {
       "path": "web/src/ui.tsx",
@@ -2126,8 +2134,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 523,
-  "manifestHash": "sha256:c9cdd4b3346080517a23e6f15669534a8e19bfbb6d626da19fc7a8cb3cc9ebaa",
-  "supersedesRef": null,
-  "createdAt": "2026-12-25T07:52:36.756Z"
+  "fileCount": 525,
+  "manifestHash": "sha256:eea0a2516e485da6f41aa02dbc9826a789aeaaeea83ec45ed38ed54878a6f66f",
+  "supersedesRef": "sha256:c9cdd4b3346080517a23e6f15669534a8e19bfbb6d626da19fc7a8cb3cc9ebaa",
+  "createdAt": "2026-12-25T13:22:21.304Z"
 }
