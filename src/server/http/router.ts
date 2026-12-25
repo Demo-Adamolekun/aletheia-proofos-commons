@@ -34,6 +34,10 @@ export interface RouteDef {
   bodyLimit?: number;
   /** Reachable by a user who must still replace a password someone else set (sign out, change password). */
   allowedBeforePasswordChange?: boolean;
+  /** Reachable by an MFA-required user who has not enrolled a second factor yet (PRV-1):
+   *  the MFA enrolment routes themselves, plus the password-change set. Everything else
+   *  is refused by the dispatcher until a factor exists. */
+  allowedBeforeMfaEnrolment?: boolean;
   handler: (ctx: RequestContext & { user: SessionUser }) => Promise<HandlerResult> | HandlerResult;
   publicHandler?: (ctx: RequestContext) => Promise<HandlerResult> | HandlerResult;
 }
