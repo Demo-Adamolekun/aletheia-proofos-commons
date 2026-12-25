@@ -58,8 +58,10 @@ function DocumentView({ content, findings, selected, onToggle }: { content: stri
   );
 }
 
-/** The release gate rendered as a checklist: every condition, its state, and why. */
-function GateChecklist({ result }: { result: { decision: string; checks: GateCheck[] } | null }): React.JSX.Element | null {
+/** The release gate rendered as a checklist: every condition, its state, and why.
+ * Exported for the guided demo's Decision Authorization segment, which
+ * renders the same checklist over the same gate-preview responses. */
+export function GateChecklist({ result }: { result: { decision: string; checks: GateCheck[] } | null }): React.JSX.Element | null {
   const { t } = useLang();
   if (!result) return null;
   return (
