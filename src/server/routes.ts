@@ -70,6 +70,19 @@ import {
 } from "./domain/integrity-graph.js";
 import { AocaError, disposeGraphContradiction, runAocaDetection } from "./domain/aoca.js";
 import {
+  FinancialImportError,
+  getFinancialDataset,
+  getFinancialDatasetByIdentity,
+  importFinancialDataset,
+  listFinancialDatasets,
+  listFinancialTransactions,
+  validateFinancialDatasetPayload,
+} from "./domain/financial-import.js";
+import { generateFinancialDataset, FINANCIAL_GENERATOR_VERSION, type FinancialSplit } from "./domain/financial-dataset.js";
+import { FinancialEvaluationError, evaluateFinancialDataset } from "./domain/financial-evaluation.js";
+import { FinancialMeasurementError, measureRemediation, summarizeDatasetFindings } from "./domain/financial-measurement.js";
+import { ComplianceReportError, buildComplianceReport, getComplianceReport, renderComplianceReportHtml } from "./domain/compliance-report.js";
+import {
   ResolutionBookError,
   amendResolution,
   closeResolution,
@@ -2151,6 +2164,229 @@ export function buildRouter(): Router {
       } catch (error) {
         return aocaError(error);
       }
+    },
+  });
+
+  // ------------------------------------------------- financial workflow (Section 10)
+  // Aletheia Compliance Intelligence: the synthetic financial
+  // compliance workflow. Import materializes a versioned synthetic
+  // dataset (tables + the governed graph subset); detection is the
+  // AOCA pass above; evaluation is the only route that joins ground
+  // truth to findings and sits behind financial.evaluate, a
+  // permission no analyst role holds. Analyst payloads never carry
+  // label data (spec §3.4).
+  const financialError = (error: unknown): never => {
+    if (error instanceof FinancialImportError) {
+      if (error.code === "FINANCIAL_DATASET_EXISTS") throw conflict(error.code, error.message);
+      throw badRequest(error.code, error.message);
+    }
+    if (error instanceof FinancialEvaluationError || error instanceof FinancialMeasurementError || error instanceof ComplianceReportError) {
+      if (error.code === "FINANCIAL_DATASET_NOT_FOUND") throw notFound("Financial dataset");
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/financial/import",
+    access: "financial.import",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            split: v.oneOf(["development", "evaluation", "outcome"] as const),
+            seed: v.int({ min: 0, max: 1_000_000_000 }),
+            recordCount: v.int({ min: 1, max: 10000 }),
+            dataset: rawJson,
+            outcomeForDatasetId: v.string({ min: 1, max: 200 }),
+            executionOrderId: v.string({ min: 1, max: 200 }),
+          },
+          ["tenantId", "split", "seed", "recordCount", "dataset", "outcomeForDatasetId", "executionOrderId"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const dataset =
+          body.dataset !== undefined
+            ? validateFinancialDatasetPayload(body.dataset)
+            : generateFinancialDataset({
+                split: (body.split ?? "development") as FinancialSplit,
+                seed: body.seed ?? 1,
+                ...(body.recordCount !== undefined ? { recordCount: body.recordCount } : {}),
+              });
+        const existing = await getFinancialDatasetByIdentity(ctx.app.store, tenantId, {
+          split: dataset.split,
+          generatorVersion: dataset.generatorVersion,
+          seed: dataset.seed,
+        });
+        if (existing) throw conflict("FINANCIAL_DATASET_EXISTS", `Dataset (${dataset.split}, generator ${dataset.generatorVersion}, seed ${dataset.seed}) is already loaded as ${existing.id}.`);
+        let matterId: string | null = null;
+        if (body.outcomeForDatasetId) {
+          const pre = await getFinancialDataset(ctx.app.store, tenantId, body.outcomeForDatasetId);
+          if (!pre) throw notFound("Financial dataset");
+          matterId = pre.matterId;
+        } else {
+          const matter = await createMatterAsync(
+            ctx.app,
+            {
+              title: "SYNTHETIC: Alder Creek Community Bank — transaction compliance review",
+              category: "other",
+              clientName: "Alder Creek Community Bank (fictional)",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional institution Alder Creek Community Bank; a synthetic transaction dataset is reviewed against the dual-approval policies in force. All data is synthetic; no real customer information.",
+              isSynthetic: true,
+            },
+            { kind: "user", userId: ctx.user.id },
+          );
+          matterId = matter.id;
+        }
+        const result = await importFinancialDataset(ctx.app.store, {
+          tenantId,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+          dataset,
+          matterId,
+          outcomeForDatasetId: body.outcomeForDatasetId ?? null,
+          executionOrderId: body.executionOrderId ?? null,
+        });
+        return { status: 201, body: { dataset: result.dataset } };
+      } catch (error) {
+        return financialError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/financial/datasets",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      return { body: { datasets: await listFinancialDatasets(ctx.app.store, tenantId) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/financial/datasets/:datasetId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      try {
+        const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+        const dataset = await getFinancialDataset(ctx.app.store, tenantId, String(ctx.params["datasetId"]));
+        if (!dataset) throw notFound("Financial dataset");
+        const summary = await summarizeDatasetFindings(ctx.app.store, tenantId, dataset);
+        return { body: { dataset, summary } };
+      } catch (error) {
+        return financialError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/financial/datasets/:datasetId/transactions",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const dataset = await getFinancialDataset(ctx.app.store, tenantId, String(ctx.params["datasetId"]));
+      if (!dataset) throw notFound("Financial dataset");
+      const limit = Number(ctx.url.searchParams.get("limit") ?? 200);
+      const offset = Number(ctx.url.searchParams.get("offset") ?? 0);
+      const transactions = await listFinancialTransactions(ctx.app.store, tenantId, dataset.id, {
+        limit: Number.isFinite(limit) ? limit : 200,
+        offset: Number.isFinite(offset) ? offset : 0,
+      });
+      return { body: { transactions } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/financial/datasets/:datasetId/evaluate",
+    access: "financial.evaluate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const evaluation = await evaluateFinancialDataset(ctx.app.store, {
+          tenantId,
+          datasetId: String(ctx.params["datasetId"]),
+          nowIso: nowIso(ctx.app),
+        });
+        return { body: { evaluation } };
+      } catch (error) {
+        return financialError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/financial/datasets/:datasetId/measure",
+    access: "financial.evaluate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object({ tenantId: v.string({ min: 1, max: 200 }), outcomeDatasetId: v.string({ min: 1, max: 200 }) }, ["tenantId"]),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const measurement = await measureRemediation(ctx.app.store, {
+          tenantId,
+          preDatasetId: String(ctx.params["datasetId"]),
+          outcomeDatasetId: body.outcomeDatasetId,
+          nowIso: nowIso(ctx.app),
+        });
+        return { body: { measurement } };
+      } catch (error) {
+        return financialError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/financial/reports",
+    access: "reports.generate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            datasetId: v.string({ min: 1, max: 200 }),
+            evidencePackageHash: v.nullable(v.string({ min: 1, max: 200 })),
+          },
+          ["tenantId", "evidencePackageHash"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const dataset = await getFinancialDataset(ctx.app.store, tenantId, body.datasetId);
+        if (!dataset) throw notFound("Financial dataset");
+        const deliberationCount = dataset.matterId ? (await listDeliberationsAsync(ctx.app, dataset.matterId)).length : null;
+        const result = await buildComplianceReport(ctx.app.store, {
+          tenantId,
+          datasetId: dataset.id,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+          evidencePackageHash: body.evidencePackageHash ?? null,
+          deliberationCount,
+        });
+        return { status: 201, body: { report: result.report, html: result.html } };
+      } catch (error) {
+        return financialError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/financial/reports/:reportId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const report = await getComplianceReport(ctx.app.store, tenantId, String(ctx.params["reportId"]));
+      if (!report) throw notFound("Compliance report");
+      const format = ctx.url.searchParams.get("format");
+      if (format === "html") return { raw: { contentType: "text/html; charset=utf-8", data: renderComplianceReportHtml(report) } };
+      return { body: { report } };
     },
   });
 
