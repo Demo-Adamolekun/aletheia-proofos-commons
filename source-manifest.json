@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_fd40cb8f21e892430d6a3122ccf7f1c6",
+  "manifestId": "srcmanifest_5cec5836bb4b96d3889789a62a9bf354",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -691,7 +691,7 @@
     },
     {
       "path": "src/server/crypto/keystore.ts",
-      "sha256": "ac21c96a9ffd6e1f150cd0d618c72dc42d59f7652d3ede08dc58b914c30b6619"
+      "sha256": "dcd29926267ce8eb19150994250ef0877f41f43a37d1dccc23a01f3a8f915ea9"
     },
     {
       "path": "src/server/crypto/mock-kms-server.ts",
@@ -731,7 +731,7 @@
     },
     {
       "path": "src/server/db/pg-gate.ts",
-      "sha256": "fa198e4d10555d0730067160646c70dfdebe0bc4a0d835685a5e44b9926a2300"
+      "sha256": "6fe56c80a912e1ae2390f972c21bbafe524cacbb441282618d85c3b188bd1475"
     },
     {
       "path": "src/server/db/pg-types.d.ts",
@@ -975,7 +975,7 @@
     },
     {
       "path": "src/server/proofspine/execution-pg.ts",
-      "sha256": "375b48baf4b90e286e0772e2a1c6fd9d781eb14f8b054581572351171ff3fe9e"
+      "sha256": "8bda41da5739262a2ec4a899ef8711a1ab71bcd16b7de8c69c62e7c09ae3b817"
     },
     {
       "path": "src/server/proofspine/execution.ts",
@@ -1007,7 +1007,7 @@
     },
     {
       "path": "src/server/proofspine/preflight-pg.ts",
-      "sha256": "1af50a9f48397cf1ceb3c4873721c0771fb21201038addf0ccc675f9b1870598"
+      "sha256": "bbf9c335777eb9a7b8f13c18e0de3dcca19b1a26565be300d436ab34c6e3512e"
     },
     {
       "path": "src/server/proofspine/preflight.ts",
@@ -1431,7 +1431,7 @@
     },
     {
       "path": "tests/integration/event-key-trust-pg.test.ts",
-      "sha256": "25f4ee35e96d9aef323b64b3be8054ea85b72595df97ab4557a7279c29692207"
+      "sha256": "b17291199a58a6f0a6a5c93aaae5accc41d9203777e6722c023a38906868f38b"
     },
     {
       "path": "tests/integration/evidence-export-v2.test.ts",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "tests/unit/event-key-history.test.ts",
-      "sha256": "fdb564f071205bde290a2b1ee101e0b3af47776e84a7d69e36535969560d8032"
+      "sha256": "86cfb4564b0ba1ade94ba1d57093d55e900fb3be6e1f2076fe58a8628914375f"
     },
     {
       "path": "tests/unit/financial-dataset.test.ts",
@@ -2155,7 +2155,7 @@
     }
   ],
   "fileCount": 530,
-  "manifestHash": "sha256:fd40cb8f21e892430d6a3122ccf7f1c66e13097e45adb349e5a929aace96046a",
-  "supersedesRef": "sha256:cb69886b808ebbce3a31e8735d7a4e858415ae35eeb36d883fd1d9e249573505",
-  "createdAt": "2026-12-25T02:57:40.176Z"
+  "manifestHash": "sha256:5cec5836bb4b96d3889789a62a9bf3543f71e7d8e573fb4e3e89ae9484ae8b5d",
+  "supersedesRef": "sha256:fd40cb8f21e892430d6a3122ccf7f1c66e13097e45adb349e5a929aace96046a",
+  "createdAt": "2026-12-25T03:46:07.880Z"
 }
