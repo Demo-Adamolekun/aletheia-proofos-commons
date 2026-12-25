@@ -1,0 +1,18 @@
+{
+  "format": "aletheia.trusted-keys/v1",
+  "issuer": "Aletheia ProofOS Commons \u2014 public demo (synthetic data only)",
+  "generatedAt": "2026-12-25T05:56:36Z",
+  "keys": [
+    {
+      "keyId": "ed25519:ee052ec7f64a96e7a5422c391c480015",
+      "alg": "Ed25519",
+      "publicKey": "MFCuujCoqcduaPoin5-aadQuEyXEhcfOEkZ-0lyH0Gc",
+      "fingerprint": "ee052ec7f64a96e7a5422c391c480015c1320a3bb476dae1d55527c3d48b1aa5",
+      "status": "retired",
+      "validFrom": "2026-11-30T10:34:05.725Z",
+      "validUntil": null,
+      "revokedAt": null,
+      "revocationReason": null
+    }
+  ]
+}
