@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_8528ff3ecf463896475645f699e56f5e",
+  "manifestId": "srcmanifest_3798b1239f207af823cfd18762426f2e",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1186,6 +1186,10 @@
       "sha256": "44f96236b18de8b55b493136ca3dd8fd327a6f1683fd01cf94dde506e96d1234"
     },
     {
+      "path": "tests/fixtures/system-chain-attestations-2026-11-30.json",
+      "sha256": "3f31da5abc23b074a60934409a59a83490ba9239fd79f22ea31bc40dced58e18"
+    },
+    {
       "path": "tests/fixtures/tsa/README.md",
       "sha256": "5f1dba1120fbab36012592bace8e4ca0fac66d74f9e01b7fa317e05308a06b03"
     },
@@ -1886,6 +1890,10 @@
       "sha256": "c827bbd139b404e34d5751e4b0eae9cd632d39bb56d8735ce2d93da2f6cdfa71"
     },
     {
+      "path": "tests/unit/recovered-event-keys.test.ts",
+      "sha256": "dd5f756f34c1d24b2c56e85a3f20a491cd7ee1ed735b7ec68540c898123aac9d"
+    },
+    {
       "path": "tests/unit/redaction-performance.test.ts",
       "sha256": "fa32904d5316c01b88186a407c3e62f6e994319c69271e0812436d3954158b82"
     },
@@ -2182,8 +2190,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 537,
-  "manifestHash": "sha256:8528ff3ecf463896475645f699e56f5e7275f539adee5c705f0423a7b62b94be",
-  "supersedesRef": "sha256:32e1c496172ceda4d3e7acb699819d8bca3bd9a95dd0a37012a98133cf4131fb",
-  "createdAt": "2026-12-25T07:31:08.985Z"
+  "fileCount": 539,
+  "manifestHash": "sha256:3798b1239f207af823cfd18762426f2e12b106c4b6953b8a14b6d90c66fbedb9",
+  "supersedesRef": "sha256:8528ff3ecf463896475645f699e56f5e7275f539adee5c705f0423a7b62b94be",
+  "createdAt": "2026-12-25T13:11:44.961Z"
 }
