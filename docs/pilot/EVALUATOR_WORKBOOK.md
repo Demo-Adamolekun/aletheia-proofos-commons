@@ -9,7 +9,7 @@ circuit, first time through, reading as you go: **about 2 to
 
 **Setup.** You will use: the console (your provisioned instance,
 or the public demo for a rehearsal) with the accounts issued to
-you; and your own machine with Node.js 22+ and Python 3 for the
+you; and your own machine with Node.js 22.13.0 or later and Python 3 for the
 offline verifiers (T3–T5). Record the build you are evaluating
 before you start:
 
@@ -71,7 +71,10 @@ Passed.**
     (`REVOKED`).
 11. **T6 — Execution Ordering.** On a fresh matter, attempt to
     create a manifest or receipt before the gate has passed.
-    Expected: refused until the previous step exists.
+    Expected: refused until the previous step exists. Then
+    complete the matter through the gate and observe the
+    legitimate order: manifest follows gate pass; receipt
+    follows manifest; the sealed ledger record follows receipt.
 12. **Complete a matter through the gate and export its evidence
     package** (full mode). Keep the file — it is the input to
     T3–T5.
@@ -90,7 +93,9 @@ Passed.**
 15. **T5 — Revocation Enforcement.** Verify the kit's revoked-key
     sample package against its trust file, under the prescribed
     (fail-closed) configuration. Expected: both verifiers reject
-    it (`KEY_REVOKED`). Before running it, you may open
+    it (`KEY_REVOKED`); under fail-closed settings, an altered
+    or substituted revocation list is itself a hard error.
+    Before running it, you may open
     Admin → Keys in your instance and confirm which signing
     backend actually serves it.
 

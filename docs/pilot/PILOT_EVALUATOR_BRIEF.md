@@ -63,6 +63,18 @@ charter records the exact software version and commit you will
 evaluate, confirmed after the current build has been published
 and checked on a fresh visit.
 
+**When the clock starts.** Signing the charter does not start
+the pilot's time-box. The clock starts only when all three are
+true: the charter is signed; a dedicated instance has been
+provisioned for your institution — its own database, its own
+key service and keys, and named, invite-only accounts for your
+evaluators, with reviewer multi-factor authentication enabled,
+separate from the public demonstration; and the recorded build
+has been published and confirmed on a fresh visit. Until then
+the pilot has not started and the time-box is not running. If
+the instance is not ready when you are, saying so is the first
+finding, not a delay you have caused.
+
 ## The six Verdict Tests — you run them, you judge them
 
 Agreed in writing before the pilot starts. You may add tests of
@@ -77,8 +89,8 @@ is `EVALUATOR_WORKBOOK.md`.)
 | T2 | Have the **advisory agent attempt** to approve, release, or export | The system refuses — and the attempt itself is recorded |
 | T3 | Export a record and **verify it independently**, using both verifiers, with no help from the Clinic | Verification succeeds, from the packet alone |
 | T4 | **Tamper** with one word in an exported record, then verify it | Both verifiers reject the record |
-| T5 | Verify a record signed with a **revoked key** | Both verifiers reject the record |
-| T6 | Attempt to create a manifest or receipt **out of order**, before the release gate passes | The system refuses until the previous step exists |
+| T5 | Verify a record signed with a **revoked key** | Both verifiers reject the record; under fail-closed settings, an altered or substituted revocation list is itself a hard error |
+| T6 | Attempt to create a manifest or receipt **out of order**, before the release gate passes | The system refuses until the previous step exists — the manifest follows the gate pass, the receipt follows the manifest, and the ledger record follows the receipt |
 
 A test that fails is a finding, and reporting it is a successful
 pilot outcome — it is evidence nobody had to take our word for.
@@ -86,19 +98,29 @@ Results are recorded in the evaluation report, in your own words,
 including the gate's refusal messages verbatim.
 
 **What you will need.** For T3–T5 you will use two standalone
-command-line verifiers (Node.js 22 or later and Python 3) on your
-own machine — that is the full test; an in-console verification
-lab offers a lighter first pass. A genuinely valid package may
-verify with warnings (for example, where a timestamp authority's
-root fingerprint has not been pinned out of band); the evaluation
-kit supplies the fingerprint and states the expected warnings in
-advance, so a pass does not look like a near-miss. The hands-on
+command-line verifiers (Node.js 22.13.0 or later and Python 3)
+on your own machine — that is the full test; an in-console
+verification lab offers a lighter first pass. A genuinely valid
+package may verify with warnings (for example, where a timestamp
+authority's root fingerprint has not been pinned out of band);
+the evaluation kit supplies the fingerprint and states the
+expected warnings in advance, so a pass does not look like a
+near-miss. Do not take the kit's word for that fingerprint: the
+public repository records the same fingerprint in
+`tests/fixtures/tsa/manifest.json` (`fingerprints.rootCa`).
+Read it there, from the repository itself rather than from the
+kit, and pin only a value that matches. A fingerprint taken
+from the package being checked would prove nothing — both
+verifiers treat a package's own recorded fingerprint as
+unpinned and warn accordingly. The hands-on
 circuit — the six tests and the acceptance walk — takes roughly
 **2 to 2½ hours** in one sitting.
 
 ## Time-box
 
-- **Total duration:** about 3–4 months, at your pace.
+- **Total duration:** about 3–4 months, at your pace — counted
+  from the start conditions under *What happens*, not from
+  signing the charter.
 - **Your lead's time:** roughly **12–18 hours** across the whole pilot.
 - **Each staff participant:** roughly 8–12 hours across the whole pilot.
 - **No fees. No purchase required** — at any point, including
@@ -133,7 +155,8 @@ Whatever the verdict — yes, no, or not yet — you keep:
 
 You are free to publish your honest assessment of the pilot,
 including an unfavourable one. The Clinic does not edit, soften,
-delay, or suppress your findings. What, if anything, is published
+delay, or suppress your findings. The Clinic may publish a
+response to your assessment, but it cannot change your finding. What, if anything, is published
 with your name or your organisation's name attached is agreed in
 the findings phase and recorded in the evaluation report — named,
 unnamed, or not published are all available options, and the
@@ -147,9 +170,20 @@ choice is yours.
   those reviews are pending. Phases 3 and 4 of this pilot hand
   you the tools and records to attack the system yourselves, in
   a controlled setting, on synthetic data.
-- The pilot does not certify the truth of anything. The system
-  proves that recorded steps happened in order, under
-  authorisation — not that the underlying statements were true.
+- The pilot does not certify the truth of anything. The records
+  show signed evidence of the recorded steps and their order,
+  under authorisation — not that the underlying statements were
+  true. A verifier cannot show that every event was captured,
+  and the system does not defend against an attacker with write
+  access to its database.
+- The timestamp fingerprint described above is published by the
+  Clinic in both places — the kit and the repository — so the
+  cross-check catches a kit that was altered or mistyped in
+  delivery; it is not a channel independent of the Clinic. No
+  production timestamp authority has been used with this build:
+  its timestamps come from a test timestamp authority. A
+  production authority's root fingerprint would be pinned from
+  that authority's own publication, not from ours.
 - This pilot is an evaluation, not an adoption, and not a
   commitment of any kind.
 

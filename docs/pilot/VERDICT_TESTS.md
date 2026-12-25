@@ -86,7 +86,7 @@ produces them.
   depends on the vendor's continued existence, cooperation, or
   say-so.
 - **Required environment:** The evaluator's own machine with
-  Node.js 22+ and Python 3; the evaluation kit (both verifiers,
+  Node.js 22.13.0 or later and Python 3; the evaluation kit (both verifiers,
   the trusted-keys material, the timestamp root fingerprint);
   an evidence package the evaluator exported themselves in the
   console.
