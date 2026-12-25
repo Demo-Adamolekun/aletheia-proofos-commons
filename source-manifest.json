@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_2562b454a6a6df78a79f851c627ae9ce",
+  "manifestId": "srcmanifest_4de8eecac2be54b141b6b6b9ed8b9c5f",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1443,7 +1443,7 @@
     },
     {
       "path": "tests/integration/import-graph.test.ts",
-      "sha256": "aa2ef321fdcf63629a1dfd168db7236b1c09ad4130fc6b381734ebde9d2c1fee"
+      "sha256": "12186010934680058916e2c1cc704ef538532bf9c9eb1c7ff94e6e44594fa7a7"
     },
     {
       "path": "tests/integration/instance-signing.test.ts",
@@ -2119,7 +2119,7 @@
     }
   ],
   "fileCount": 521,
-  "manifestHash": "sha256:2562b454a6a6df78a79f851c627ae9cee8a7be0a83e57ed82bfd2100b861a80a",
-  "supersedesRef": "sha256:1a584dd743c87b050384b513f1f4f294b5b1515ce1c1d47a4dd3e27930bf97e6",
-  "createdAt": "2026-12-25T05:32:23.734Z"
+  "manifestHash": "sha256:4de8eecac2be54b141b6b6b9ed8b9c5f87d4368f5ef4fe1d32a1722e19544636",
+  "supersedesRef": "sha256:2562b454a6a6df78a79f851c627ae9cee8a7be0a83e57ed82bfd2100b861a80a",
+  "createdAt": "2026-12-25T06:15:51.807Z"
 }
