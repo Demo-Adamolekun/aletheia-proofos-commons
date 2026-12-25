@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_3edd0223597dd3e2c2da7c42cfa405cd",
+  "manifestId": "srcmanifest_763ad2e3f1773d6d0c797c071d51236d",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -222,6 +222,10 @@
       "sha256": "0be5e3c6054218f96a3d6bc47fa701b9089c8f42252cc59517a7a99da013a560"
     },
     {
+      "path": "migrations/033_advisory_deliberation.sql",
+      "sha256": "6ab7e10f9b85e9ee080ba6bfc3f2083b7308b6562009a4ffa2849edb043e0726"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -336,6 +340,10 @@
     {
       "path": "migrations/pg/038_execution_orders.sql",
       "sha256": "c07b541f49303cf4bc1b995d8b9094ba377bb182ef18d84425cac164f53e88d0"
+    },
+    {
+      "path": "migrations/pg/040_advisory_deliberation.sql",
+      "sha256": "843012e18ece3fd6fe1ca0584d9ac181781d9998d26817e529c36c22dc0578e1"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -578,12 +586,20 @@
       "sha256": "6f27078c471a68f6f20e6d30ef8ce1aa6af6d85c9ed468ab6decd7acd3b043df"
     },
     {
+      "path": "src/server/advisor/orchestrator.ts",
+      "sha256": "5d707bb2d1c8988b098a8a77ca6cc83e8b5cadce0ff823a32a9ff861dd85734a"
+    },
+    {
+      "path": "src/server/advisor/roles.ts",
+      "sha256": "b2c7c4514f322935a696bd83c5c39bc8326b7243d570b38e60b6ca79dc89cf73"
+    },
+    {
       "path": "src/server/advisor/template-advisor.ts",
       "sha256": "4696bb6d501d37e9a6dfcb1623d653361bbe26432a9d80236d39859bae2b6d40"
     },
     {
       "path": "src/server/advisor/types.ts",
-      "sha256": "fd41f037e456e098c0c96732c88bfa93c0e7c96ac83df029279c13516a33583a"
+      "sha256": "f5945f3cae30283865dfc37afccd8fde8cf8ef16eaeaf5683e2e4b5c09e9357f"
     },
     {
       "path": "src/server/app.ts",
@@ -728,6 +744,10 @@
     {
       "path": "src/server/domain/actions.ts",
       "sha256": "50652be35bea7b78701a8cc259bc4553fe53067cec365f929e3cb8df41c720e7"
+    },
+    {
+      "path": "src/server/domain/advisory-deliberation.ts",
+      "sha256": "38490348339a94d734a9650bc2d9b952ce81e53b3ea45054ee9a11f28899205b"
     },
     {
       "path": "src/server/domain/aoca.ts",
@@ -991,11 +1011,11 @@
     },
     {
       "path": "src/server/rfc-registry.ts",
-      "sha256": "25cbe9151071dfd0eee78d1decb6db65af9d5fa5d83129c98f8b3ccfea8a66e8"
+      "sha256": "82b1e903010cf65f2745c40bead366fc4c47a0ff532ea925875e44a89c9f144e"
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "4cdfef807660bbff95e7874a3304cdad7104762b5d4f15675732ff0e5bc8afef"
+      "sha256": "f4bf38c6c1d6ac5e71aad8e81681b48d9b1b3a1e9d5b9bb9cb43e8634bc56580"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1306,6 +1326,14 @@
       "sha256": "af349fa0218acf0529049ac1358c3c430e21fc0038b399225b8588702d0fcf7f"
     },
     {
+      "path": "tests/integration/advisory-deliberation-api.test.ts",
+      "sha256": "58e269bbc02d52881c24ab00c07e145a9d762b8880dee3be363d840206c8dd40"
+    },
+    {
+      "path": "tests/integration/advisory-deliberation-pg.test.ts",
+      "sha256": "4cefcd787113b13f2d91af227fb1c82ef5f64d3c5726a6753449068025183821"
+    },
+    {
       "path": "tests/integration/aoca-api.test.ts",
       "sha256": "343fff3f903415a4db1b93b33b839dce4d2f1d418b6321ec05056474fd5fd28b"
     },
@@ -1563,7 +1591,7 @@
     },
     {
       "path": "tests/integration/rfc-registry-endpoint.test.ts",
-      "sha256": "48ce83daf6ad8a5038872388d82f7fc0305cd1c406cc38caff64cb5645b052fd"
+      "sha256": "7e317cd478aad2fb59d3cee56b18f19a71a5dd2eb5ac6a6648cf9f69ece67cab"
     },
     {
       "path": "tests/integration/rule-templates.test.ts",
@@ -1640,6 +1668,10 @@
     {
       "path": "tests/unit/advisor.test.ts",
       "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
+    },
+    {
+      "path": "tests/unit/advisory-roles.test.ts",
+      "sha256": "a17b70f544f7b5ac8dfcff90e5f058d75738ed0c3dc9700e6b0110a9d3987040"
     },
     {
       "path": "tests/unit/aoca.test.ts",
@@ -1815,11 +1847,11 @@
     },
     {
       "path": "tests/unit/rfc-count.test.ts",
-      "sha256": "5993e73bf427cdca4915852e358c5059b46d85d515fbe093ceb816896f164e2e"
+      "sha256": "5656e0075bdd6b9626d3344d63c71544eee7a6a855423d6d1605c76bb066ca02"
     },
     {
       "path": "tests/unit/rfc-registry.test.ts",
-      "sha256": "58cea01f6ae07257d2c083f12fba017e206553b517935aa769df0a9dcbce4504"
+      "sha256": "4af2c7aaeb8d1fb70073bd832ae0453817b35e929610c8de0e0be3f131cce193"
     },
     {
       "path": "tests/unit/rule-templates.test.ts",
@@ -1951,7 +1983,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "791f7b840f07b4a9144a8a74d879341d6d7fc0ee782abc0c661139c6a30c1b40"
+      "sha256": "08fd498caa260dbcc6eb9fde0a76e7f36c80fb7616a013cc320e7caf29f70272"
     },
     {
       "path": "web/src/main.tsx",
@@ -2007,7 +2039,7 @@
     },
     {
       "path": "web/src/pages/Matter.tsx",
-      "sha256": "af8498de192373311a41e1f22dadc2aa1b02958c13b52c1e5690567f8c99c527"
+      "sha256": "9a577f5f7b3392682a8fb56bb9a0bfa66b3e131e3d2fbbe39724a2e8238a3448"
     },
     {
       "path": "web/src/pages/Matters.tsx",
@@ -2051,7 +2083,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "9d6c18f19059de2e24b19cedf8cf30f52454432c3de26698a396a59e10e83779"
+      "sha256": "bbd928f946e65af6eac6386c0301663e945bacf6a7ef1d052db1e2da63af8a7a"
     },
     {
       "path": "web/src/ui.tsx",
@@ -2062,8 +2094,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 507,
-  "manifestHash": "sha256:3edd0223597dd3e2c2da7c42cfa405cd5af95a197fde24e829c05982bfa8141e",
-  "supersedesRef": "sha256:1f8feb39dfdc6ad6dc6d153d7e987e62e0f48606b1b3c375e5852b0510e7b4e6",
-  "createdAt": "2026-12-25T01:43:33.707Z"
+  "fileCount": 515,
+  "manifestHash": "sha256:763ad2e3f1773d6d0c797c071d51236da3da63e58e89063de4cd4c079db041db",
+  "supersedesRef": "sha256:5bfc1056c12a4072ab76249d668cf4db529b9d8a6d675259c74a2d2f0111ab9b",
+  "createdAt": "2026-12-25T02:38:33.761Z"
 }
