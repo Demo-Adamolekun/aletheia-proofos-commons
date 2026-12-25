@@ -2,7 +2,7 @@
 
 Open infrastructure that lets small organizations independently test the AI systems they rely on, identify meaningful changes in observed behavior, and produce independently verifiable records of their own decisions.
 
-**[Live demo](https://aletheia-proofos-commons.replit.app)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · MPL-2.0
+**[Live demo](https://aletheia-proofos-commons.replit.app)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
 
 ### Status
 
@@ -14,6 +14,124 @@ Aletheia ProofOS Commons is a working prototype under active development. It is 
 2. Open the Integrity Graph and run contradiction detection on the worked example: a records-retention policy that requires seven years, and a purge executed at year three. Detection finds the contradiction; it does not smooth it over.
 3. Open the resolution. A named person carries it — acknowledge, halt, correct — and the disposition is recorded with its authority.
 4. Export an evidence package from any matter and check it offline with either standalone verifier, against keys you choose to trust. No server, no database, no network.
+
+### Institutional Pilot Evaluator Program
+
+Santa Barbara Legal Clinic, steward of Aletheia ProofOS, runs a
+structured pilot program through which institutions can evaluate
+the platform, challenge its claims, reproduce its evidence, and
+reach their own conclusions. The program's central question is
+the one the platform exists to answer:
+
+> When a consequential decision is challenged months later, can
+> your organization demonstrate who authorized it, under which
+> policy, on what evidence, and whether the resulting record
+> remains intact?
+
+**What is the program?** A time-boxed, structured evaluation of
+Aletheia ProofOS run by the participating institution and judged
+by it. The institution works synthetic institutional scenarios
+through the console, runs six defined Verdict Tests — including
+trying to release a record without approval, and trying to break
+the verification — assesses the evidence independently, and
+records its findings in its own words. The Clinic does not edit,
+soften, delay, or suppress those findings.
+
+**Who should participate?** Institutions whose consequential
+decisions are later challenged, audited, or reconstructed:
+legal services and access to justice, corporate compliance and
+governance, financial services and fiduciary oversight,
+government and public administration, universities and research
+institutions, insurance and institutional risk, human resources
+and organizational decision making, and technology and AI
+governance. Institutions may propose their own evaluation
+workflow. The founding cohort — the **Founding Institutional
+Evaluators** — is three institutions representing different
+decision workflows; the cohort is currently forming and
+applications are open. No institution is listed as a participant
+before it has agreed in writing to be named.
+
+**What will institutions evaluate?** Whether human authorization
+is actually enforced (an advisory agent may recommend; it may
+not approve, release, or export); whether an exported evidence
+record can be verified independently, without the Clinic and
+without the running platform; whether tampering and revoked keys
+are reliably rejected; and whether the workflow, the refusals,
+and the evidence records are usable by people doing real
+institutional work.
+
+**What is the time commitment?** The program runs approximately
+**3 to 4 months** at the institution's pace. The institutional
+lead commits roughly **12 to 18 hours** across the program; each
+staff participant roughly **8 to 12 hours**. The hands-on
+evaluation circuit — the six Verdict Tests and the acceptance
+walk — takes about two hours in one sitting.
+
+**What does participation cost?** Nothing. There are no
+participation fees and no purchase obligation, during or after
+the pilot. (Separately negotiated professional compensation for
+independent technical review work, where it exists, is disclosed
+by the reviewer and never depends on the review's conclusions.)
+
+**What evidence will participants retain?** Everything they
+produce: their evaluation report in their own words, every
+evidence package generated during the pilot (verification
+manifests, export receipts, ledger records, replay verification
+records), the evaluation kit and both offline verifiers, and the
+software itself — Aletheia ProofOS Commons is open source under
+the Mozilla Public License 2.0, so the records an institution
+keeps do not depend on the Clinic's systems or survival.
+Participants may withdraw at any phase, for any reason, and may
+request removal of their materials from pilot publications.
+
+**How does an institution apply?** Through the institutional
+application on the Clinic's website (link below). Applications
+are reviewed by people; no automated system accepts or rejects
+an institution. Before anything runs, both sides sign a pilot
+charter recording the workflow in scope, the institution's
+baseline, the Verdict Tests, the named people on both sides, and
+the closing decision options: **continue, revise, pause, stop, or
+proceed to a separate adoption assessment**. An unfavourable
+evaluation is a legitimate and valuable program outcome.
+
+**What are the current limitations?** Aletheia ProofOS is
+development-stage software (verified classification: development-
+only, pilot with synthetic data only, no-go for production). The
+pilot uses synthetic data exclusively; nothing connects to an
+institution's production systems. No independent penetration
+test or human accessibility audit has been performed yet. The
+system proves that recorded steps happened in order, under
+authorization — it does not certify that the underlying
+statements were true. Current, checkable status for every
+material claim is maintained in the project's claims and
+assurance documentation linked below.
+
+#### The six Verdict Tests
+
+The program's minimum evaluation framework. The participating
+institution runs them and judges them; the full definitions,
+instructions, and verdict states are in the Verdict Tests
+document linked below.
+
+| # | Test | Passes only if |
+|---|---|---|
+| T1 | Human Authorization | A release attempted without the required human approval is refused, with the missing approval identified |
+| T2 | Advisory Authority Boundary | The advisory agent's attempt to approve, release, or export is refused — and the attempt itself is recorded |
+| T3 | Independent Verification | Both offline verifiers accept an authentic exported package, with no Clinic assistance and no dependence on the running platform |
+| T4 | Evidence Integrity | Both verifiers reject the same record after one word is modified |
+| T5 | Revocation Enforcement | Both verifiers reject a record signed with a revoked key, under the documented revocation policy |
+| T6 | Execution Ordering | A manifest or receipt attempted before the preceding authorization exists is refused |
+
+#### Program links
+
+- [Apply as an Institutional Evaluator](https://santa-barbara-legal-clinic.replit.app/) — the institutional application, on the Clinic's website *(URL re-points to the canonical domain when it lands)*
+- [Explore the Live Demo](https://aletheia-proofos-commons.replit.app)
+- [Read the Pilot Evaluator Brief](docs/pilot/PILOT_EVALUATOR_BRIEF.md)
+- [Read the Evaluation Methodology](docs/pilot/EVALUATION_METHODOLOGY.md)
+- [Examine the Verdict Tests](docs/pilot/VERDICT_TESTS.md)
+- [Review the Pilot Charter](docs/pilot/PILOT_CHARTER.md)
+- [Explore the Independent Technical Review Program](docs/INDEPENDENT_ASSURANCE.md)
+- [View the Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md)
 
 ### What it is
 
