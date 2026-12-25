@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c9cdd4b3346080517a23e6f15669534a",
+  "manifestId": "srcmanifest_47695e7090b1666221e9ce71c2d0fdde",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1063,7 +1063,7 @@
     },
     {
       "path": "tests/e2e/guided-journey.e2e.mjs",
-      "sha256": "1fbdfa6e44744e1a9ab82fe2eeca23a4e62482c6f99bcb043de588f2253fd26e"
+      "sha256": "6e42c1dd001a103abf5e2c0449bf19c6d934193f13f1a77b4feb05b133b9bb0b"
     },
     {
       "path": "tests/e2e/licensing-vertical-slice.e2e.mjs",
@@ -2007,11 +2007,11 @@
     },
     {
       "path": "web/src/guide/segments.tsx",
-      "sha256": "b076f20adfee6a7658c8653b8fd0c29c6d5aff3310b4e7c1d149d3a49695c5ce"
+      "sha256": "38ffaca2faf0a045b7b40cb0d15cafbc1b35564030ec793dcbfd710cd2037d55"
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "494ae99543821fb7521125f2d0836f901fb0f001a957fcdc1405861a118831c6"
+      "sha256": "70a63949bfce74f449d6c825f2ff0eab84096f32a095175bfec631e985ec3d2a"
     },
     {
       "path": "web/src/main.tsx",
@@ -2027,7 +2027,7 @@
     },
     {
       "path": "web/src/pages/Action.tsx",
-      "sha256": "109694ce5a2adad9dcc358edd93c092869fc20068645beaf2910a4f2b32c2013"
+      "sha256": "01a76ccac9fb371d25212989c0b7235d3bfa3f60f1bb31af7eeeb47921ead933"
     },
     {
       "path": "web/src/pages/Admin.tsx",
@@ -2103,7 +2103,7 @@
     },
     {
       "path": "web/src/pages/Verify.tsx",
-      "sha256": "3fdbd3c126eca70e289ea99ab16244f0fdda1c2ba26cdaf18199248572840707"
+      "sha256": "cb4ec17e534e05388602c178f19d51851fb1f14814ed4cd61eb5ac233c4b0835"
     },
     {
       "path": "web/src/product-version.ts",
@@ -2111,7 +2111,7 @@
     },
     {
       "path": "web/src/styles.css",
-      "sha256": "181c255c34dd7454e9ab3918474143878678d6c80d4fff87978a67d4ec6e76c9"
+      "sha256": "4c7d87e322bf54110ea61bac40aba7d3d15662cac960f6555a9f4b9be86dda02"
     },
     {
       "path": "web/src/types.ts",
@@ -2127,7 +2127,7 @@
     }
   ],
   "fileCount": 523,
-  "manifestHash": "sha256:c9cdd4b3346080517a23e6f15669534a8e19bfbb6d626da19fc7a8cb3cc9ebaa",
-  "supersedesRef": null,
-  "createdAt": "2026-12-25T07:52:36.756Z"
+  "manifestHash": "sha256:47695e7090b1666221e9ce71c2d0fdded3ee972872f885a27376f30f29fb92ed",
+  "supersedesRef": "sha256:c9cdd4b3346080517a23e6f15669534a8e19bfbb6d626da19fc7a8cb3cc9ebaa",
+  "createdAt": "2026-12-25T13:45:25.505Z"
 }
