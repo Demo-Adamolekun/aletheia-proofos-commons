@@ -1,7 +1,15 @@
 {
   "format": "aletheia.trusted-keys/v1",
   "issuer": "Aletheia ProofOS Commons \u2014 public demo (synthetic data only)",
-  "generatedAt": "2026-12-25T05:56:36Z",
+  "generatedAt": "2026-12-25T15:01:21Z",
+  "notes": [
+    "Checked-in recovered event-key history for the public demo deployment (Defect 2). The operator step that applies this file to the deployment's <keyDir>/event-key-history.json is docs/DEMO_DEPLOYMENT.md \u00a73a; tests/unit/recovered-event-keys.test.ts pins every entry in it.",
+    "Entry ed25519:ee052ec7f64a96e7a5422c391c480015 (retired): the 2026-11-30 system-chain key, recovered 2026-12-25 from the pre-sync token directory in workspace git commit 3ab356d. An earlier hand-transcribed copy of this entry carried a wrong public key (one character); the entry in this file is the recovered one, and the eight 2026-11-30 system-chain attestations verify against it (8/8) and fail against the mistranscribed one (0/8).",
+    "The second pre-sync key \u2014 ed25519:5ec7f9a931667db35ec31615848a9eed, which signed two matter events on 2026-12-04 \u2014 is deliberately NOT in this file: the public-key string in its recovery record is corrupt (42 characters, 31 bytes decoded; it fails its own fingerprint), and no corrected entry may be typed from a corrupt record. It must be re-exported from the token directory in commit 5c1c836 during the deployment session and added then (docs/DEMO_DEPLOYMENT.md \u00a73a). A test pins its absence so adding it is a deliberate change.",
+    "Entry ed25519:0f4894345a97350566806cc09b4b6276 (active): the demo's CURRENT live signing key, provisioned at the 2026-12-17 token replacement. It is recorded here because the key service restamps this key's validFrom at every start and nothing else records its original window \u2014 after the 2026-12-25 republish restamped it to 2026-12-25T13:39:34.904Z, the key's own earlier signatures fell outside the restamped window (SIGNED_OUTSIDE_KEY_VALIDITY, surfaced as MATTER_EVENT_BAD_SIGNATURE) and the release gate refused every evaluation. Merged with this history entry, the trust merge (mergeKeyMetadataForTrust) keeps the earliest recorded validFrom, so a restamp can no longer shadow the true window. Its public material was taken from the 2026-12-24 live trusted-keys snapshot (trusted-live-2026-12-24.json) and is self-consistent: its fingerprint is the SHA-256 of its raw public key, pinned by test.",
+    "validFrom evidence for ed25519:0f4894345a97350566806cc09b4b6276: the 2026-12-24 click-depth audit (finding N1) read the key's original stamp from the demo's own /api/meta while the key service still carried it, before any restamp: 'The current signing key (0f489434\u2026) dates from 2026-12-17T07:31 \u2014 the Dec 17 demo sync'. Every later value is a key-service start restamp, never the original: 2026-12-24T13:34:00.819Z (the 2026-12-24 live snapshot), 2026-12-24T20:12:11Z (the 2026-12-24 afternoon republish), 2026-12-25T13:39:34.904Z (the 2026-12-25 republish).",
+    "Precision note for that validFrom: the Dec 17 provisioning is documented to the minute, not the second; the shipped value is the start of the documented minute \u2014 safe by construction because the key did not exist before that minute and cannot have signed before it existed, so the bound can widen the window by under 60 seconds but can never exclude a genuine live-key signature. Never present it as a full-precision recorded timestamp."
+  ],
   "keys": [
     {
       "keyId": "ed25519:ee052ec7f64a96e7a5422c391c480015",
@@ -10,6 +18,17 @@
       "fingerprint": "ee052ec7f64a96e7a5422c391c480015c1320a3bb476dae1d55527c3d48b1aa5",
       "status": "retired",
       "validFrom": "2026-11-30T10:34:05.725Z",
+      "validUntil": null,
+      "revokedAt": null,
+      "revocationReason": null
+    },
+    {
+      "keyId": "ed25519:0f4894345a97350566806cc09b4b6276",
+      "alg": "Ed25519",
+      "publicKey": "5wGfHy36j9d696LUfSOX66YygxgR0B3OECn4JL6wLtI",
+      "fingerprint": "0f4894345a97350566806cc09b4b6276a533531d13205d35011080791eb24e39",
+      "status": "active",
+      "validFrom": "2026-12-17T07:31:00.000Z",
       "validUntil": null,
       "revokedAt": null,
       "revocationReason": null
