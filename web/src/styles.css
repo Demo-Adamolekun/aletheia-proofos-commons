@@ -1083,6 +1083,44 @@ summary {
 .guide-handoff {
   max-width: 34rem;
 }
+.guide-refusal {
+  border-left: 3px solid var(--block, #b3261e);
+  padding-left: 1rem;
+  margin: 1rem 0;
+}
+.guide-qa {
+  margin: 0.5rem 0;
+}
+.guide-qa dt {
+  font-weight: 700;
+  margin-top: 0.6rem;
+}
+.guide-qa dd {
+  margin: 0.15rem 0 0;
+}
+.guide-stepup {
+  max-width: 24rem;
+  margin: 0.75rem 0;
+}
+.guide-stepup label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.guide-compare {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+}
+.guide-compare th,
+.guide-compare td {
+  border: 1px solid var(--border, #d8d3c3);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-compare th {
+  background: var(--surface-2, #f4f1e8);
+}
 @media (max-width: 640px) {
   .guide-example {
     grid-template-columns: minmax(0, 1fr);
