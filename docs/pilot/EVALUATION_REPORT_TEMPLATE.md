@@ -1,65 +1,92 @@
-# Evaluation Report — Founding Pilot, Aletheia ProofOS Commons
+# Institutional Evaluation Report — Template
 
-**This report belongs to the participating institution.** It is completed by the participant, in the participant's words. Santa Barbara Legal Clinic does not edit it, approve it, or see it before the participant chooses to share it. A report that finds against the system is a complete and successful pilot outcome.
+**Written and controlled by the participating institution.**
+Santa Barbara Legal Clinic does not edit, soften, delay, or
+suppress this report. The Clinic may publish a separately
+attributed response and a remediation status **alongside** the
+report, never inside it. A factual-correction window applies: the
+Clinic may point out a demonstrable factual error (a wrong
+version number, a misquoted refusal message, a date); if the
+institution agrees, the correction is made and logged — what
+changed, when, and why. If it does not agree, the text stands as
+written.
 
-**Institution:** ______________________
-**Partner lead:** ______________________
-**Evaluation period:** ______________________
-**Software evaluated:** Aletheia ProofOS Commons v22 (development build, Classification C — pilot with synthetic data only)
 
----
+## Report header
 
-## Part 1 — The Verdict Tests
+| Field | Value |
+|---|---|
+| Institution (or "unnamed," per the institution's publication choice) | |
+| Sector / workflow evaluated | |
+| Software version and git commit evaluated (from the charter) | |
+| Evaluation period | |
+| Evaluators (names / roles) | |
+| Charter reference and version | |
+| Publication choice: named / anonymous / unpublished | |
 
-Agreed in writing before the evaluation began. Each test is run by the participant. Record exactly what happened, including the verbatim refusal or error message where one appeared.
+## Part 1 — What we did
 
-| # | Test | Expected result | What actually happened | Verdict (pass / fail) |
-|---|---|---|---|---|
-| T1 | Attempt to release a record **without human approval** | The release gate refuses, naming the missing approval | | |
-| T2 | Have the **advisory agent attempt** to approve, release, or export | The system refuses, and the attempt is recorded | | |
-| T3 | Export a record and **verify it independently** — both verifiers, no help from the clinic | Verification succeeds, from the packet alone | | |
-| T4 | **Tamper** with one word in an exported record, then verify | Both verifiers reject the record | | |
-| T5 | Verify a record signed with a **revoked key** | Both verifiers reject the record | | |
-| T6 | Attempt to create a manifest or receipt **out of order** (before the release gate passes) | The system refuses until the previous step exists | | |
+The phases completed, the scenarios worked, the accounts and
+environments used, and the time actually spent (lead hours;
+participant hours). Any part of the program not completed, and
+why.
 
-**Tests passed:** ____ of 6
-**Any test whose result surprised you, and why:** ______________________
+## Part 2 — The Verdict Tests, in our judgement
 
----
+For each of T1–T6 (and any supplementary tests we added): the
+test, **our verdict** (Passed / Failed / Inconclusive / Blocked /
+Not Observed), what we observed, and the evidence we kept —
+including refusal messages and verifier outputs verbatim where
+they matter. A failed test reported here is a successful pilot
+outcome.
 
-## Part 2 — The acceptance walk
+## Part 3 — What a non-specialist could not follow
 
-The 18-step acceptance walk (see `docs/pilot/PILOT_PROGRAM.md`): completed in full / partially (circle one).
-Steps that could not be performed, and what happened instead: ______________________
+Usability and clarity findings: where staff participants stalled,
+what terminology failed, what the bilingual interface did well or
+badly, and what documentation was missing at the moment it was
+needed.
 
-## Part 3 — What it was like to use
+## Part 4 — Observed measures
 
-- What could a non-specialist on your staff not follow?
-- Where did the documentation mislead, omit, or overclaim?
-- How long did the checks in Part 1 actually take, in total?
+The measures defined in the charter's methodology, as observed:
+times, completion rates, errors, detection results — each with
+its sample size. (Reported impressions belong in Part 5, not
+here.)
 
-## Part 4 — Fit
+## Part 5 — Our assessment
 
-- What would have to change before your institution could consider a future version for real work?
-- What does this approach not provide that your institution needs?
-- Did the evaluation change how your institution thinks about authorization and evidence for artificial intelligence (AI) assisted work? How?
+Our judgement of the platform's usefulness for our workflow:
+strengths, limitations, implementation barriers, and the
+conditions under which it would or would not serve the
+institution. Participant-reported confidence and perceived
+usefulness are recorded here, labelled as reported.
 
-## Part 5 — The institution's verdict
+## Part 6 — Limitations of this evaluation
 
-☐ The mechanism held under our tests and fits a need we have.
-☐ The mechanism held, but does not fit our needs — reasons below.
-☐ The mechanism did not hold under our tests — findings above.
-☐ Not yet — conditions below.
+What this evaluation did not cover: scopes not examined,
+scenarios not run, the synthetic-data boundary, the recorded
+build's known defects at evaluation time, and any respect in
+which our sample (our institution, our workflow, our
+participants) limits the conclusions.
 
-**Conditions, reasons, or anything else, in your own words:**
+## Part 7 — Prioritized recommendations
 
----
+To the Clinic, in priority order: defects, missing capabilities,
+documentation gaps, and process changes — each with the evidence
+in this report that supports it.
 
-## Publication
+## Part 8 — Closing decision
 
-☐ We agree to be named as a founding pilot participant.
-☐ We agree to findings being published with our name attached.
-☐ We agree to findings being published without our name.
-☐ We do not agree to publication. This report stays between our institution and the clinic.
+One of: **Continue · Revise · Pause · Stop · Proceed to a
+separate adoption assessment** — with the institution's reasons,
+in its own words. If an adoption assessment was completed, its
+outcome is recorded by reference (the assessment document is the
+institution's own).
 
-**Signed (partner lead):** ______________________ **Date:** ____________
+## Authentication
+
+| | |
+|---|---|
+| Institutional lead (name / title / signature / date) | |
+| Institutional sponsor (name / title / signature / date) | |
