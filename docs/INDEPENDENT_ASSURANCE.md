@@ -1,0 +1,61 @@
+# Independent Assurance — Aletheia ProofOS Commons
+
+**Steward:** Santa Barbara Legal Clinic
+
+This document is the project's Independent Assurance Register: the
+single place where independent technical review of Aletheia
+ProofOS Commons is recorded, at the status the evidence supports
+and no higher.
+
+## How the register works
+
+- An independent technical review is recorded here at **PROPOSED**
+  when it is agreed, and it stands at PROPOSED until the reviewer
+  **authenticates their own findings**. Nothing in this register
+  describes a review as done before that authentication exists.
+- Pilot participation is not independent assurance. An
+  institution that evaluates the platform as a pilot evaluator
+  produces a pilot evaluation; a separate, separately scoped
+  independent technical review is a different engagement, with
+  its own record here. Where the same person performs both roles,
+  the prior involvement is disclosed in writing, the scopes and
+  reports are kept separate, and the disclosure travels with the
+  findings — see `docs/pilot/INDEPENDENCE_DISCLOSURE.md` and
+  `docs/pilot/ROLE_SEPARATION.md`.
+- The Clinic does not edit, soften, delay, or approve a
+  reviewer's conclusions. It may publish a separately attributed
+  response or remediation status alongside the findings, never
+  inside them.
+- A review is not a certification, and it does not certify the
+  absence of vulnerabilities. Findings cover the agreed scope and
+  the recorded software version only.
+- Reviewer compensation, where it exists under a separately
+  negotiated engagement, is disclosed in the reviewer's
+  independence disclosure and never depends on the conclusions
+  reached.
+
+## Maturity language
+
+The project distinguishes, and this register uses, these
+categories — no category automatically establishes another:
+
+**Implemented · Internally tested · Deployed · Verified live ·
+Externally evaluated · Independently reviewed · Independently
+reproduced.**
+
+Aletheia ProofOS Commons is development-stage software
+(classification C in `BUILD_VALIDATION.json`: development-only,
+pilot with synthetic data only, no-go for production). No
+independent penetration test or human accessibility audit has
+been performed yet.
+
+## Register
+
+| Review | Reviewer | Scope | Software version | Status |
+|---|---|---|---|---|
+| — | — | — | — | No review has been authenticated yet; the register carries no completed entries. |
+
+When a reviewer authenticates findings, the entry is completed
+with the reviewer, the scope, the exact software version and
+commit examined, the review period, and a link to the published
+findings with the independence disclosure attached.
