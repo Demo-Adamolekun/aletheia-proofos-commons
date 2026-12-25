@@ -282,13 +282,33 @@ the mistranscribed key, 0/8). Apply it as follows:
    keyId `ed25519:ee052ec7f64a96e7a5422c391c480015` and replace its
    `publicKey` with the value in `deploy/demo-recovered-event-keys.json`.
    Keep `validFrom` at `2026-11-30T10:34:05.725Z` and `status` at
-   `retired`; change no other field, and touch no other entry — the
-   live signing key's entry in particular stays byte-unchanged.
-2. Restart the app (republish) so gate attach re-reads the file, then
+   `retired`; change no other field of that entry.
+2. The same file must also carry the artifact's entry for the CURRENT
+   live signing key, `ed25519:0f4894345a97350566806cc09b4b6276`, with
+   `validFrom` `2026-12-17T07:31:00.000Z` and `status` `active`: add
+   the entry from `deploy/demo-recovered-event-keys.json` if it is
+   absent, or correct its `validFrom` to that value if a restamp was
+   recorded for it. (The 2026-12-25 republish applied step 1 and the
+   gate still refused every evaluation: the key service had restamped
+   the live key's `validFrom` to that morning —
+   `2026-12-25T13:39:34.904Z` — and the key's own earlier signatures
+   fell outside the restamped window,
+   `SIGNED_OUTSIDE_KEY_VALIDITY`.) The recorded `validFrom` is the
+   start of the documented minute — the 2026-12-24 audit read
+   `2026-12-17T07:31` from the demo's own `/api/meta` before any
+   restamp; the provisioning is documented to the minute, not the
+   second, so never present it as a full-precision recorded
+   timestamp. The trust merge keeps the earliest recorded
+   `validFrom`, so once this entry is in the history file a later
+   restamp cannot shadow it. The key service's own live entry — its
+   public material above all — stays byte-unchanged; this step
+   corrects only what the history file records for that keyId.
+3. Restart the app (republish) so gate attach re-reads the file, then
    confirm: `GET /api/keys/trusted` shows the `ee052ec7…` entry whose
-   `fingerprint` now equals the SHA-256 of its `publicKey`, and a
-   fresh evidence export verifies with both standalone verifiers.
-3. The second pre-sync key — `ed25519:5ec7f9a93…`, which signed two
+   `fingerprint` now equals the SHA-256 of its `publicKey`, the
+   `0f489434…` entry with `validFrom` `2026-12-17T07:31:00.000Z`, and
+   a fresh evidence export verifies with both standalone verifiers.
+4. The second pre-sync key — `ed25519:5ec7f9a93…`, which signed two
    matter events on 2026-12-04 — is not in the checked-in artifact
    yet: its public key verified self-consistent at export time, but
    the string carried into the recovery record is corrupt (42
@@ -305,6 +325,23 @@ the mistranscribed key, 0/8). Apply it as follows:
    matter M-2026-841701 remain unverifiable; every other chain is
    unaffected, and the gate keeps failing closed on that matter
    rather than exempting it.
+
+**Standing warning — the history file is the corrective of record.**
+Every publish can restamp the live key's `validFrom` in the key
+service's own record: the service rebuilds its key list at every
+start and stamps the live key with that start time, so after any
+republish the service's own record may claim the key became valid
+that morning. That restamp is expected and, on its own, harmless —
+the gate and the publications judge against the trust merge, and the
+merge keeps the earliest recorded window. What makes it harmful is
+losing the record that corrects it. So: keep
+`<keyDir>/event-key-history.json` in persistent storage alongside the
+token, re-copy the checked-in artifact
+(`deploy/demo-recovered-event-keys.json`) over it after any token or
+workspace event — a sync, a token replacement, a workspace restore —
+and never let a workspace sync overwrite the history file itself.
+If the history file is ever lost, re-apply this section's operator
+steps from the checked-in artifact before announcing the demo.
 
 ### 4. Smoke checks (run these before announcing the demo)
 
