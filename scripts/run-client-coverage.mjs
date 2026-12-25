@@ -1,4 +1,4 @@
-// Client-coverage runner: collect V8 JS coverage from the twelve coverage
+// Client-coverage runner: collect V8 JS coverage from the thirteen coverage
 // e2e scripts and convert it to the web/src branch summary with the >=80%
 // gate. This is the single command the CI client-coverage job runs.
 //
@@ -21,16 +21,18 @@
 //   slice, gap, gap2, gap3, gap4, gap5.
 // Package 2 added an eleventh, "portfolio" (v23-client-portfolio), which
 // drives the Portfolio board and the matter Readiness tab; without it the
-// new pages would sit outside the measured set.
-// Section 10 added a twelfth, "compliance" (v24-client-compliance), which
-// drives the Compliance Workspace page (import, detection, failures
+// new pages would sit outside the measured set. The guided demo
+// (Slice A) added a twelfth, "guide" (guided-journey), which drives the
+// #/guide journey shell and Segments 1–3; the same reasoning applies.
+// Section 10 added a thirteenth, "compliance" (v24-client-compliance),
+// which drives the Compliance Workspace page (import, detection, failures
 // queue, sealed report, evaluation, measurement); without it the page
 // would sit outside the measured set.
 // Each writes its raw V8 ranges to coverage-client/<name>.json (explicit
 // ALETHEIA_E2E_JS_COVERAGE_OUT per script — the scripts' built-in defaults
 // are scattered across evidence/v20, evidence/v21 and evidence/v22, so
 // relying on them would silently mix stale outputs). The converter then
-// merges the twelve and writes coverage-client/client-coverage-branch-summary.json.
+// merges the thirteen and writes coverage-client/client-coverage-branch-summary.json.
 // Its exit code IS the gate: 0 iff web/src branch >= 80%.
 // coverage-client/ is gitignored scratch output, not evidence; CI uploads
 // it as an artifact. No test is added or altered here and no coverage is
@@ -56,6 +58,7 @@ const SCRIPTS = [
   ["gap4", "tests/e2e/v22-client-gap4.e2e.mjs"],
   ["gap5", "tests/e2e/v22-client-gap5.e2e.mjs"],
   ["portfolio", "tests/e2e/v23-client-portfolio.e2e.mjs"],
+  ["guide", "tests/e2e/guided-journey.e2e.mjs"],
   ["compliance", "tests/e2e/v24-client-compliance.e2e.mjs"],
 ];
 
