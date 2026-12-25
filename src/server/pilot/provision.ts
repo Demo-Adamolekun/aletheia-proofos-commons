@@ -219,7 +219,8 @@ export interface PilotProvisionResult {
  * Apply a plan to a deployment: create the pilot tenant, the four named
  * accounts with UNUSABLE random passwords plus one single-use invite
  * token each (Phase 5 enrolment — the provisioner never knows a usable
- * credential), reviewer MFA flagged in the record, and the three
+ * credential), reviewer MFA recorded on the account and enforced by the
+ * sign-in path (PRV-1), and the three
  * synthetic seed matters owned by the pilot caseworker in the pilot
  * tenant. Invite tokens are returned to the caller exactly once (the CLI
  * prints the links); they are never part of the record.
@@ -233,7 +234,17 @@ export async function provisionPilotInstanceAsync(app: AppContext, plan: PilotPr
   for (const spec of plan.accounts) {
     const user = await createUserAsync(
       app,
-      { email: spec.email, displayName: spec.displayName, roles: spec.roles, password: randomBytes(24).toString("base64url") + randomBytes(24).toString("base64url"), passwordChangeRequired: true },
+      {
+        email: spec.email,
+        displayName: spec.displayName,
+        roles: spec.roles,
+        password: randomBytes(24).toString("base64url") + randomBytes(24).toString("base64url"),
+        passwordChangeRequired: true,
+        // PRV-1: the plan's mfaRequired flag is now recorded on the account
+        // itself, where the sign-in path enforces it (previously it existed
+        // only in this plan and the provisioning record — staging gap G2).
+        mfaRequired: spec.mfaRequired,
+      },
       { kind: "system", userId: null },
     );
     await store.run("INSERT OR IGNORE INTO user_tenants (user_id, tenant_id, granted_at) VALUES (?, ?, ?)", user.id, plan.tenantId, nowIso);

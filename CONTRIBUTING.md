@@ -90,6 +90,8 @@ approval.
 
 ## Conduct and security
 
+Participation in this project is governed by the Code of Conduct (`CODE_OF_CONDUCT.md`).
+
 - Behave according to [`docs/CODE_OF_CONDUCT.md`](docs/CODE_OF_CONDUCT.md).
 - **Do not open a public issue for a vulnerability.** Report it
   privately as described in [`SECURITY.md`](SECURITY.md).

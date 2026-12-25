@@ -18,6 +18,8 @@ import {
   resolvePilotAdvisor,
   type PilotProvisionResult,
 } from "../../src/server/pilot/provision.js";
+import { loadUserByEmailAsync } from "../../src/server/auth/users.js";
+import { totpCode } from "../../src/server/auth/totp.js";
 
 const DUMMY_KEY = "dummy-institution-key-for-tests-only";
 const ENROL_PASSWORD = "pilot-enrol-password-1";
@@ -71,5 +73,95 @@ describe("pilot-provision (Aletheia AI Pilot configuration)", () => {
     assert.equal(templateResult.record.advisor, "template");
     assert.ok(!("configurationName" in templateResult.record));
     assert.ok(!("keySourceKind" in templateResult.record));
+  });
+
+  // ---------------------------------------------------------------- PRV-1
+  // Reviewer MFA enrolment enforcement (closes staging gap G2): the plan's
+  // mfaRequired flag is recorded on the account at provisioning time, and
+  // the sign-in path enforces it — a reviewer who has not enrolled a second
+  // factor gets a session that reaches only the enrolment routes.
+
+  test("PRV-1: the MFA requirement is recorded on the provisioned accounts themselves", async () => {
+    for (const invite of result.invites) {
+      const user = await loadUserByEmailAsync(env.app.context, invite.email);
+      assert.ok(user, `account exists for ${invite.email}`);
+      assert.equal(user.mfaRequired, invite.roles.includes("reviewer"), `${invite.email} mfaRequired matches its plan flag`);
+    }
+  });
+
+  test("PRV-1: a pilot reviewer cannot use the app until a second factor is enrolled (TOTP path)", async () => {
+    const invite = result.invites.find((i) => i.email.includes("reviewer1"));
+    assert.ok(invite);
+    const client = env.client();
+    const enrolled = await client.post("/api/auth/enrol", { token: invite.token, newPassword: ENROL_PASSWORD });
+    assert.equal(enrolled.status, 200);
+    const login = await client.login(invite.email, ENROL_PASSWORD);
+    assert.equal(login.status, 200);
+    assert.equal(login.body.user.mfaRequired, true);
+    assert.equal(login.body.user.mfaEnrolmentRequired, true);
+    // A normal application route is refused while no factor is enrolled.
+    const blocked = await client.get("/api/meta");
+    assert.equal(blocked.status, 403);
+    assert.equal(blocked.body.error.code, "MFA_ENROLMENT_REQUIRED");
+    // The enrolment routes themselves stay reachable in the restricted session.
+    const setup = await client.post("/api/auth/totp/setup", {});
+    assert.equal(setup.status, 200);
+    const verify = await client.post("/api/auth/totp/verify", { code: totpCode(setup.body.secret, env.clock.now().getTime()) });
+    assert.equal(verify.status, 200);
+    // Enrolment lifts the restriction on the next request.
+    const open = await client.get("/api/meta");
+    assert.equal(open.status, 200);
+    // The security log carries the trail: restricted sign-in + blocked request.
+    const reviewer = await loadUserByEmailAsync(env.app.context, invite.email);
+    assert.ok(reviewer);
+    const rows = await env.app.context.store.all<{ kind: string }>("SELECT kind FROM security_log WHERE user_id = ?", reviewer.id);
+    assert.ok(rows.some((r) => r.kind === "login.mfa_enrolment_required"), "restricted sign-in recorded");
+    assert.ok(rows.some((r) => r.kind === "mfa_enrolment.blocked"), "blocked request recorded");
+  });
+
+  test("PRV-1: a registered passkey also satisfies the enrolment requirement", async () => {
+    const invite = result.invites.find((i) => i.email.includes("reviewer2"));
+    assert.ok(invite);
+    const client = env.client();
+    assert.equal((await client.post("/api/auth/enrol", { token: invite.token, newPassword: ENROL_PASSWORD })).status, 200);
+    const user = await loadUserByEmailAsync(env.app.context, invite.email);
+    assert.ok(user);
+    assert.equal(user.mfaRequired, true);
+    // A registered credential row is the enrolment fact the gate reads
+    // (the registration ceremony itself is exercised by the WebAuthn suites).
+    await env.app.context.store.run(
+      "INSERT INTO webauthn_credentials (id, user_id, credential_id, public_key_jwk, sign_count, transports, created_at) VALUES (?, ?, ?, ?, 0, '[]', ?)",
+      "wcr_prv1_test",
+      user.id,
+      "prv1-test-credential",
+      "{}",
+      new Date().toISOString(),
+    );
+    const login = await client.login(invite.email, ENROL_PASSWORD);
+    assert.equal(login.status, 200);
+    assert.equal(login.body.user.mfaRequired, true);
+    assert.equal(login.body.user.mfaEnrolmentRequired, false);
+    assert.equal((await client.get("/api/meta")).status, 200);
+  });
+
+  test("PRV-1: pilot accounts without the MFA flag (auditor, caseworker) sign in unrestricted", async () => {
+    const auditor = result.invites.find((i) => i.roles.includes("auditor"));
+    assert.ok(auditor);
+    const auditorClient = env.client();
+    assert.equal((await auditorClient.post("/api/auth/enrol", { token: auditor.token, newPassword: ENROL_PASSWORD })).status, 200);
+    const auditorLogin = await auditorClient.login(auditor.email, ENROL_PASSWORD);
+    assert.equal(auditorLogin.status, 200);
+    assert.equal(auditorLogin.body.user.mfaRequired, false);
+    assert.equal(auditorLogin.body.user.mfaEnrolmentRequired, false);
+    assert.equal((await auditorClient.get("/api/meta")).status, 200);
+
+    const caseworker = result.invites.find((i) => i.roles.includes("caseworker"));
+    assert.ok(caseworker);
+    const cwClient = env.client();
+    const cwLogin = await cwClient.login(caseworker.email, ENROL_PASSWORD);
+    assert.equal(cwLogin.status, 200);
+    assert.equal(cwLogin.body.user.mfaRequired, false);
+    assert.equal(cwLogin.body.user.mfaEnrolmentRequired, false);
+    assert.equal((await cwClient.get("/api/meta")).status, 200);
   });
 });

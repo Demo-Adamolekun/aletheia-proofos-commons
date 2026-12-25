@@ -334,6 +334,7 @@ export function buildRouter(): Router {
     path: "/api/auth/logout",
     access: "session",
     allowedBeforePasswordChange: true,
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       parse(emptyBody, ctx.body);
       await logoutAsync(ctx.app, ctx.user.sessionId);
@@ -374,6 +375,7 @@ export function buildRouter(): Router {
     path: "/api/auth/password",
     access: "session",
     allowedBeforePasswordChange: true,
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       const body = parse(v.object({ currentPassword: v.string({ min: 1, max: 1000, trim: false }), newPassword: v.string({ min: 12, max: 1000, trim: false }) }), ctx.body);
       await changeOwnPasswordAsync(ctx.app, ctx.user, body.currentPassword, body.newPassword);
@@ -435,6 +437,10 @@ export function buildRouter(): Router {
     method: "POST",
     path: "/api/auth/step-up",
     access: "session",
+    // PRV-1: re-authentication is part of the enrolment path (the enrolment
+    // routes demand a fresh sign-in); it verifies the password again, so a
+    // restricted session may use it to regain freshness.
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       const body = parse(
         v.object(
@@ -489,6 +495,7 @@ export function buildRouter(): Router {
     method: "POST",
     path: "/api/auth/totp/setup",
     access: "session",
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       await requireStepUpAsync(ctx.app, ctx.user);
       const secret = generateTotpSecret();
@@ -500,6 +507,7 @@ export function buildRouter(): Router {
     method: "POST",
     path: "/api/auth/totp/verify",
     access: "session",
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       // v22 (D5): enabling the second factor is a protected change — a stale
       // session cannot complete enrolment.
@@ -536,6 +544,7 @@ export function buildRouter(): Router {
     method: "GET",
     path: "/api/auth/totp/status",
     access: "session",
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       const status = await totpStatusAsync(ctx.app, ctx.user.id);
       return { body: status };
@@ -545,6 +554,7 @@ export function buildRouter(): Router {
     method: "POST",
     path: "/api/auth/webauthn/register/begin",
     access: "session",
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       await requireStepUpAsync(ctx.app, ctx.user);
       const challenge = await createChallengeAsync(ctx.app, ctx.user.id, "register");
@@ -555,6 +565,7 @@ export function buildRouter(): Router {
     method: "POST",
     path: "/api/auth/webauthn/register/finish",
     access: "session",
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => {
       const body = parse(
         v.object(
@@ -618,6 +629,7 @@ export function buildRouter(): Router {
     method: "GET",
     path: "/api/auth/webauthn/credentials",
     access: "session",
+    allowedBeforeMfaEnrolment: true,
     handler: async (ctx: Ctx) => ({ body: { credentials: await listCredentialsAsync(ctx.app, ctx.user.id) } }),
   });
   r.add({
