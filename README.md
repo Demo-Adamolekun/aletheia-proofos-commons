@@ -100,9 +100,11 @@ only, pilot with synthetic data only, no-go for production). The
 pilot uses synthetic data exclusively; nothing connects to an
 institution's production systems. No independent penetration
 test or human accessibility audit has been performed yet. The
-system proves that recorded steps happened in order, under
-authorization — it does not certify that the underlying
-statements were true. Current, checkable status for every
+records show signed evidence of the recorded steps and their
+order, under authorization — it does not certify that the
+underlying statements were true. A verifier cannot show that
+every event was captured, and the system does not defend
+against an attacker with write access to its database. Current, checkable status for every
 material claim is maintained in the project's claims and
 assurance documentation linked below.
 
