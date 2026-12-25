@@ -295,3 +295,31 @@ export function SecurityPage({ user, meta }: { user: User; meta: Meta | null }):
     </section>
   );
 }
+
+/**
+ * PRV-1 forced enrolment screen. An MFA-required account (a pilot-provisioned
+ * reviewer) that has not enrolled a second factor can reach nothing else —
+ * the server refuses every route except enrolment — so sign-in lands here,
+ * on the same TOTP and passkey panels the Security page uses; nothing is
+ * simulated. Continue re-reads the session: the server lifts the restriction
+ * on the first request after a factor exists.
+ */
+export function MfaEnrolment({ user, onContinue, onSignOut }: { user: User; onContinue: () => void; onSignOut: () => void }): React.JSX.Element {
+  const { t } = useLang();
+  return (
+    <section>
+      <h1>{t("security.mfaForcedTitle")}</h1>
+      <p className="small muted">{t("security.mfaForcedLede", { name: user.displayName })}</p>
+      <Totp />
+      <WebAuthn />
+      <div className="actions">
+        <button type="button" className="primary" onClick={onContinue}>
+          {t("security.mfaContinue")}
+        </button>
+        <button type="button" onClick={() => void onSignOut()}>
+          {t("nav.signOut")}
+        </button>
+      </div>
+    </section>
+  );
+}

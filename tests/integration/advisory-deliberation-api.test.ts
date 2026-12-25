@@ -53,7 +53,7 @@ async function sessionUser(env: TestEnv, userId: string): Promise<SessionUser> {
   const row = await db.get<{ id: string; email: string; display_name: string; status: "active" | "disabled"; created_at: string }>("SELECT id, email, display_name, status, created_at FROM users WHERE id = ?", userId);
   assert.ok(row, "user exists");
   const roles = (await db.all<{ role: SessionUser["roles"][number] }>("SELECT role FROM user_roles WHERE user_id = ?", userId)).map((r) => r.role);
-  return { id: row.id, email: row.email, displayName: row.display_name, status: row.status, roles, createdAt: row.created_at, passwordChangeRequired: false, authSource: "local", sessionId: "deliberation-test", csrfToken: "", lastAuthAt: new Date().toISOString(), authMethods: ["password"] };
+  return { id: row.id, email: row.email, displayName: row.display_name, status: row.status, roles, createdAt: row.created_at, passwordChangeRequired: false, mfaRequired: false, mfaEnrolmentRequired: false, authSource: "local", sessionId: "deliberation-test", csrfToken: "", lastAuthAt: new Date().toISOString(), authMethods: ["password"] };
 }
 
 test("deliberation: six sealed contributions and one deliberation, provenance attached, dissent preserved verbatim", async () => {

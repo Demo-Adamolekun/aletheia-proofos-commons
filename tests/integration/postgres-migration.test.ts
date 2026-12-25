@@ -87,9 +87,9 @@ async function buildFixture(dir: string): Promise<string> {
       method: "written", evidenceReference: "FORM-1", grantedAt: null, expiresAt: null,
     }, { kind: "user", userId: cw.id });
     await recordApprovalAsync(ctx, action.id, { expectedRevision: 1, decision: "approve", rationale: "Looks correct." },
-      { id: rv.id, email: rv.email, displayName: "Riley", roles: ["reviewer"], status: "active", authSource: "local", passwordChangeRequired: false, createdAt: "", sessionId: "", csrfToken: "", lastAuthAt: null, authMethods: ["password"] });
+      { id: rv.id, email: rv.email, displayName: "Riley", roles: ["reviewer"], status: "active", authSource: "local", passwordChangeRequired: false, mfaRequired: false, mfaEnrolmentRequired: false, createdAt: "", sessionId: "", csrfToken: "", lastAuthAt: null, authMethods: ["password"] });
     await recordRedactionReviewAsync(ctx, action.id, { expectedRevision: 1, decision: "changes_required", acknowledgedFingerprints: [], notes: "Needs a second look." },
-      { id: rv.id, email: rv.email, displayName: "Riley", roles: ["reviewer"], status: "active", authSource: "local", passwordChangeRequired: false, createdAt: "", sessionId: "", csrfToken: "", lastAuthAt: null, authMethods: ["password"] });
+      { id: rv.id, email: rv.email, displayName: "Riley", roles: ["reviewer"], status: "active", authSource: "local", passwordChangeRequired: false, mfaRequired: false, mfaEnrolmentRequired: false, createdAt: "", sessionId: "", csrfToken: "", lastAuthAt: null, authMethods: ["password"] });
     return config.dbPath;
   } finally {
     app.close();

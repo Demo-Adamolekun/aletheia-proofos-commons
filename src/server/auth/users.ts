@@ -18,6 +18,9 @@ export interface PublicUser {
   createdAt: string;
   /** Someone other than the user chose the current password; the user must choose their own first. */
   passwordChangeRequired: boolean;
+  /** A second factor is mandatory for this account (pilot-provisioned reviewers, PRV-1):
+   *  sign-in completes only into MFA enrolment until a factor is enrolled. */
+  mfaRequired: boolean;
   /** 'local' = email/password; 'oidc' = single sign-on only, password sign-in is refused. */
   authSource: "local" | "oidc";
 }
@@ -31,6 +34,7 @@ interface UserRow {
   failed_logins: number;
   locked_until: string | null;
   password_change_required: number;
+  mfa_required: number;
   auth_source: "local" | "oidc";
   created_at: string;
 }
@@ -57,6 +61,11 @@ export function checkRoleCombination(roles: readonly Role[], authSource: "local"
 export interface SessionUser extends PublicUser {
   sessionId: string;
   csrfToken: string;
+  /** PRV-1: this session belongs to an MFA-required account with no second factor
+   *  enrolled yet. The dispatcher refuses every route except MFA enrolment (and
+   *  the password-change set) while this is true; it is recomputed on every
+   *  session resolution, so enrolling a factor lifts it on the next request. */
+  mfaEnrolmentRequired: boolean;
   /** ISO time of the last full authentication (sign-in / step-up / OIDC / WebAuthn). */
   lastAuthAt: string | null;
   /** Authentication methods used for this session, e.g. ["password"], ["oidc"], ["password","totp"]. */
@@ -126,8 +135,30 @@ async function toPublicAsync(db: Store | TxStore, row: UserRow): Promise<PublicU
     roles: await getRolesAsync(db, row.id),
     createdAt: row.created_at,
     passwordChangeRequired: Number(row.password_change_required) === 1,
+    mfaRequired: Number(row.mfa_required ?? 0) === 1,
     authSource: row.auth_source ?? "local",
   };
+}
+
+/**
+ * PRV-1: has this account enrolled at least one second factor — an ENABLED
+ * TOTP secret or at least one registered passkey (WebAuthn) credential?
+ * Plain row checks only: an enabled TOTP row counts as enrolled even when
+ * its envelope cannot be decrypted in this process (verification itself
+ * fails closed separately, in the TOTP store). This is the enrolment fact
+ * the sign-in gate tests; it never mints or verifies a credential.
+ */
+export async function hasEnrolledSecondFactorAsync(db: Store | TxStore, userId: string): Promise<boolean> {
+  const totp = await db.get<{ enabled: number }>("SELECT enabled FROM user_totp WHERE user_id = ?", userId);
+  if (totp && Number(totp.enabled) === 1) return true;
+  const credential = await db.get<{ credential_id: string }>("SELECT credential_id FROM webauthn_credentials WHERE user_id = ?", userId);
+  return credential !== null && credential !== undefined;
+}
+
+/** PRV-1 gate predicate for one account row: MFA is required and not yet enrolled. */
+export async function mfaEnrolmentOutstandingAsync(db: Store | TxStore, user: { id: string; mfaRequired: boolean }): Promise<boolean> {
+  if (!user.mfaRequired) return false;
+  return !(await hasEnrolledSecondFactorAsync(db, user.id));
 }
 
 async function loadUserTx(db: Store | TxStore, id: string): Promise<PublicUser | null> {
@@ -155,7 +186,7 @@ export async function listUsersAsync(app: Pick<AppContext, "store">): Promise<Pu
 /** Async mirror of createUser: insert + roles + system event in one SERIALIZABLE transaction. */
 export async function createUserAsync(
   app: AppContext,
-  input: { email: string; displayName: string; roles: Role[]; password: string; passwordChangeRequired?: boolean; authSource?: "local" | "oidc"; passwordHash?: string },
+  input: { email: string; displayName: string; roles: Role[]; password: string; passwordChangeRequired?: boolean; mfaRequired?: boolean; authSource?: "local" | "oidc"; passwordHash?: string },
   actor: Actor,
 ): Promise<PublicUser> {
   const email = input.email.trim().toLowerCase();
@@ -176,12 +207,13 @@ export async function createUserAsync(
   await app.store.transaction(async (tx) => {
     if (await tx.get("SELECT 1 FROM users WHERE email = ?", email)) throw conflict("EMAIL_IN_USE", "A user with that email already exists.");
     await tx.run(
-      "INSERT INTO users (id, email, display_name, password_hash, status, failed_logins, password_change_required, auth_source, created_at, updated_at) VALUES (?, ?, ?, ?, 'active', 0, ?, ?, ?, ?)",
+      "INSERT INTO users (id, email, display_name, password_hash, status, failed_logins, password_change_required, mfa_required, auth_source, created_at, updated_at) VALUES (?, ?, ?, ?, 'active', 0, ?, ?, ?, ?, ?)",
       id,
       email,
       input.displayName.trim(),
       passwordHash,
       mustChange ? 1 : 0,
+      input.mfaRequired ? 1 : 0,
       authSource,
       now,
       now,
@@ -194,7 +226,7 @@ export async function createUserAsync(
       type: "user.created",
       actor,
       occurredAt: now,
-      payload: { userId: id, email, displayName: input.displayName.trim(), roles: [...new Set(input.roles)].sort(), authSource },
+      payload: { userId: id, email, displayName: input.displayName.trim(), roles: [...new Set(input.roles)].sort(), authSource, mfaRequired: input.mfaRequired === true },
     });
   });
   return (await loadUserAsync(app, id)) as PublicUser;
@@ -377,6 +409,14 @@ export async function loginAsync(
   }
   const session = await createSessionAsync(app, row.id, methods);
   await securityLogAsync(app, "login.succeeded", row.id, meta.ip, { methods });
+  if (session.user.mfaEnrolmentRequired) {
+    // PRV-1: the password was correct, but this MFA-required account has no
+    // second factor enrolled. The session just created is restricted to the
+    // enrolment routes by the dispatcher gate; sign-in is not complete until
+    // a factor exists. Recorded so the enrolment state is auditable (the
+    // runbook's Phase 7 evidence reads this trail from the security log).
+    await securityLogAsync(app, "login.mfa_enrolment_required", row.id, meta.ip, {});
+  }
   return session;
 }
 
@@ -414,7 +454,8 @@ export async function createSessionAsync(
     );
   });
   const user = (await loadUserAsync(app, row.id)) as PublicUser;
-  return { user: { ...user, sessionId, csrfToken, lastAuthAt: now.toISOString(), authMethods: [...new Set(methods)] }, token, expiresAt };
+  const mfaEnrolmentRequired = await mfaEnrolmentOutstandingAsync(app.store, user);
+  return { user: { ...user, sessionId, csrfToken, mfaEnrolmentRequired, lastAuthAt: now.toISOString(), authMethods: [...new Set(methods)] }, token, expiresAt };
 }
 
 /** Async mirror of resolveSession: revocation, absolute expiry, idle timeout, account status. */
@@ -432,7 +473,8 @@ export async function resolveSessionAsync(app: AppContext, token: string): Promi
     await app.store.run("UPDATE sessions SET last_seen_at = ? WHERE id = ?", now.toISOString(), session.id);
   }
   const auth = sessionAuthColumns(session);
-  return { ...user, sessionId: session.id, csrfToken: session.csrf_token, lastAuthAt: auth.lastAuthAt, authMethods: auth.authMethods };
+  const mfaEnrolmentRequired = await mfaEnrolmentOutstandingAsync(app.store, user);
+  return { ...user, sessionId: session.id, csrfToken: session.csrf_token, mfaEnrolmentRequired, lastAuthAt: auth.lastAuthAt, authMethods: auth.authMethods };
 }
 
 /** Async mirror of logout. */
