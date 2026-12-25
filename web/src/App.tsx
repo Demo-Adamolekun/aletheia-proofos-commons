@@ -26,6 +26,7 @@ import { ComplianceWorkspacePage } from "./pages/ComplianceWorkspace";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
 import { SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
+import { GuidePage } from "./pages/Guide";
 
 function useHashRoute(): { path: string; query: URLSearchParams } {
   const read = (): { path: string; query: URLSearchParams } => {
@@ -378,6 +379,25 @@ export function App(): React.JSX.Element {
         <main className="page" id="main" tabIndex={-1}>
           <VerificationLabPage />
         </main>
+      </>
+    );
+  }
+  // The guided demo starts public (like #/demo) and walks the visitor
+  // into the console: it renders with or without a session, under its
+  // own chrome, so a role hand-off's sign-in never swaps the shell
+  // mid-journey. Entry routing is unchanged — nothing points here
+  // first yet (guided-demo build spec, Slice A).
+  if (path === "/guide") {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <GuidePage
+          user={session.user}
+          onSignedIn={(user) => (setLoginNotice(null), setSession({ loading: false, user }))}
+          onSignOut={signOut}
+        />
       </>
     );
   }
