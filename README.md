@@ -175,7 +175,7 @@ Brain may improve; Proof Spine must authorize.
 
 ### Algorithms
 
-**AOCA**, the Aletheia Organizational Compliance Algorithm, runs today: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition.
+**AOCA**, the Aletheia Organizational Compliance Algorithm, runs today: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition. Its rule classes cover approval requirements, retention periods, approval sequence, approver independence and authority, exception classification, recurring failures, and evidence completeness.
 
 **AODA**, the Aletheia Organizational Decision Algorithm, is merged and advisory-only. It scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math a reviewer can decompose.
 
@@ -190,6 +190,8 @@ The Proof Spine separates computational intelligence from execution authority. E
 ### Applications
 
 **Compliance:** contradiction detection and verifiable records for regulatory compliance and corrective interventions.
+
+**Aletheia Compliance Intelligence** is the platform's first complete commercial workflow, demonstrated end to end on synthetic financial data: a versioned, seeded dataset generator produces a fictional bank's transaction records under two policy versions; bulk import materializes them; AOCA detects violations and classifies legitimate exceptions; outcomes are measured before and after an intervention window; and a sealed compliance report, bound by hash to its evidence package, closes the workflow. Ground truth is assigned by construction and held in an isolated store the detector never reads, so the precision and recall the evaluation harness reports are measured, not asserted. The console's Compliance Workspace runs the whole workflow. Dataset card and measured results: `docs/FINANCIAL_DEMO.md`.
 
 **Governance:** computational infrastructure for institutional accountability and decision quality.
 

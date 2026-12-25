@@ -50,6 +50,8 @@ import type { MatterLedgerRecord } from "./proofspine/ledger.js";
 import { isRole, type Role } from "./auth/permissions.js";
 import { createUserAsync, listUsersAsync, loadUserByEmailAsync } from "./auth/users.js";
 import { createMatterAsync } from "./domain/matters.js";
+import { generateFinancialDataset, type FinancialSplit } from "./domain/financial-dataset.js";
+import { getFinancialDatasetByIdentity, importFinancialDataset } from "./domain/financial-import.js";
 import { legalAnalysisCheckAsync } from "./domain/legal-analysis.js";
 import { createActionAsync } from "./domain/actions.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
@@ -447,6 +449,89 @@ async function main(argv: string[]): Promise<number> {
       }
       return 0;
     }
+    case "seed-financial-demo": {
+      // Section 10: the synthetic financial dataset, loaded through
+      // the same loader as the import route (one materialization
+      // path). Same production guard as seed-demo.
+      if (process.env["NODE_ENV"] === "production" && process.env["ALETHEIA_ALLOW_DEMO_SEED"] !== "1") {
+        console.error("seed-financial-demo: refusing to seed demo data in production (NODE_ENV=production). Set ALETHEIA_ALLOW_DEMO_SEED=1 only on a disposable demo deployment to override.");
+        return 1;
+      }
+      const splitRaw = arg(rest, "--split") ?? "development";
+      if (splitRaw !== "development" && splitRaw !== "evaluation" && splitRaw !== "outcome") {
+        console.error("seed-financial-demo: --split must be development, evaluation, or outcome.");
+        return 1;
+      }
+      const seed = Number(arg(rest, "--seed") ?? "1");
+      const recordCount = Number(arg(rest, "--records") ?? "10000");
+      if (!Number.isSafeInteger(seed) || seed < 0 || !Number.isSafeInteger(recordCount) || recordCount < 1 || recordCount > 10000) {
+        console.error("seed-financial-demo: --seed must be a non-negative integer and --records an integer from 1 to 10000.");
+        return 1;
+      }
+      const app = await openCliApp(config);
+      try {
+        const dataset = generateFinancialDataset({ split: splitRaw as FinancialSplit, seed, recordCount });
+        const owner =
+          (await loadUserByEmailAsync(app.context, "caseworker@demo.invalid")) ??
+          (await app.context.store.get<{ id: string }>("SELECT id FROM users ORDER BY created_at LIMIT 1"));
+        if (!owner) {
+          console.error("seed-financial-demo: no user exists to own the scenario matter; run seed-demo or init first.");
+          return 1;
+        }
+        const tenantRow = await app.context.store.get<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ? ORDER BY tenant_id LIMIT 1", owner.id);
+        const tenantId = tenantRow?.tenant_id ?? "default";
+        const existing = await getFinancialDatasetByIdentity(app.context.store, tenantId, {
+          split: dataset.split,
+          generatorVersion: dataset.generatorVersion,
+          seed: dataset.seed,
+        });
+        if (existing) {
+          console.log(`exists   dataset ${existing.id} (${existing.split}, seed ${existing.seed}) — loading the same identity twice is refused.`);
+          return 0;
+        }
+        const outcomeFor = arg(rest, "--outcome-for");
+        let matterId: string | null = null;
+        if (outcomeFor) {
+          const { getFinancialDataset } = await import("./domain/financial-import.js");
+          const pre = await getFinancialDataset(app.context.store, tenantId, outcomeFor);
+          if (!pre) {
+            console.error(`seed-financial-demo: outcome target dataset ${outcomeFor} not found.`);
+            return 1;
+          }
+          matterId = pre.matterId;
+        } else {
+          const matter = await createMatterAsync(
+            app.context,
+            {
+              title: "SYNTHETIC: Alder Creek Community Bank — transaction compliance review",
+              category: "other",
+              clientName: "Alder Creek Community Bank (fictional)",
+              description:
+                "SYNTHETIC DEMONSTRATION RECORD. Fictional institution Alder Creek Community Bank; a synthetic transaction dataset is reviewed against the dual-approval policies in force. All data is synthetic; no real customer information.",
+              isSynthetic: true,
+            },
+            { kind: "user", userId: owner.id },
+          );
+          matterId = matter.id;
+          console.log(`matter   ${matter.reference}  ${matter.title}`);
+        }
+        const result = await importFinancialDataset(app.context.store, {
+          tenantId,
+          createdBy: owner.id,
+          nowIso: new Date().toISOString(),
+          dataset,
+          matterId,
+          outcomeForDatasetId: outcomeFor ?? null,
+          executionOrderId: arg(rest, "--execution-order") ?? null,
+        });
+        console.log(`dataset  ${result.dataset.id}  split=${result.dataset.split} seed=${result.dataset.seed} records=${result.dataset.recordCount}`);
+        console.log(`hash     ${result.dataset.datasetHash}`);
+        console.log("All financial demo records are synthetic and labelled as such.");
+      } finally {
+        await app.close();
+      }
+      return 0;
+    }
     case "verify-chains": {
       // v22 (D2): verify-chains used to recompute unkeyed hashes only, so a
       // chain rebuilt by someone with database write access passed. It now
@@ -714,7 +799,7 @@ async function main(argv: string[]): Promise<number> {
       }
     }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|verify-chains|backup|routes|reveal|findings|analysis");
+      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|seed-financial-demo|verify-chains|backup|routes|reveal|findings|analysis");
       return 2;
   }
 }
