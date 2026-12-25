@@ -929,6 +929,132 @@ export interface LearningGenerateResponse {
   created: boolean;
 }
 
+// --- Section 10: Aletheia Compliance Intelligence workspace ---------
+// Analyst-facing shapes only: no ground-truth label data exists in
+// any of these payloads (the evaluation response is the one exception
+// in kind — it reports aggregate metrics computed by the evaluation
+// action, and it is served only behind financial.evaluate).
+
+export interface FinancialDataset {
+  id: string;
+  tenantId: string;
+  split: string;
+  seed: number;
+  generatorVersion: string;
+  datasetHash: string;
+  manifest: {
+    recordCount: number;
+    employeeCount: number;
+    governedCount: number;
+    classDistribution: Record<string, number>;
+    labelsSource: string;
+    datasetHash: string;
+  };
+  matterId: string | null;
+  outcomeForDatasetId: string | null;
+  executionOrderId: string | null;
+  recordCount: number;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface FinancialSummary {
+  datasetId: string;
+  recordsEvaluated: number;
+  governedTransactions: number;
+  findingsByRule: Record<string, number>;
+  executionsByRule: Record<string, number>;
+  legitimateExceptions: number;
+  recurringFailureFindings: number;
+  evidenceComplete: number;
+  evidenceCompletenessRate: number;
+}
+
+export interface FinancialDatasetsResponse {
+  datasets: FinancialDataset[];
+}
+
+export interface FinancialDatasetResponse {
+  dataset: FinancialDataset;
+  summary: FinancialSummary;
+}
+
+export interface FinancialImportResponse {
+  dataset: FinancialDataset;
+}
+
+export interface FinancialTransaction {
+  id: string;
+  executedAt: string;
+  amountCents: number;
+  initiatorKey: string;
+  departmentKey: string;
+  type: string;
+  governed: boolean;
+  policyNodeKey: string | null;
+}
+
+export interface FinancialTransactionsResponse {
+  transactions: FinancialTransaction[];
+}
+
+export interface FinancialEvaluation {
+  datasetId: string;
+  split: string;
+  seed: number;
+  generatorVersion: string;
+  transactions: number;
+  governedTransactions: number;
+  overall: {
+    precision: number;
+    recall: number;
+    falsePositiveRate: number;
+    truePositives: number;
+    falsePositives: number;
+    falseNegatives: number;
+  };
+  perClass: { label: string; precision: number; recall: number; expectedPairs: number; predictedPairs: number }[];
+  completeness: { expectedIncomplete: number; predictedIncomplete: number; precision: number; recall: number };
+  recurrence: { findings: number; designatedGroups: number; designatedGroupsFound: number };
+  evaluatedAt: string;
+}
+
+export interface FinancialEvaluationResponse {
+  evaluation: FinancialEvaluation;
+}
+
+export interface FinancialMeasurement {
+  preDatasetId: string;
+  outcomeDatasetId: string;
+  labelled: {
+    preViolations: number;
+    preGoverned: number;
+    preRatePer1000: number;
+    outcomeViolations: number;
+    outcomeGoverned: number;
+    outcomeRatePer1000: number;
+    rateChangePer1000: number;
+  };
+  recurrence: { preGroups: number; outcomeGroups: number };
+  completeness: { preRate: number; outcomeRate: number };
+  measuredAt: string;
+}
+
+export interface FinancialMeasurementResponse {
+  measurement: FinancialMeasurement;
+}
+
+export interface FinancialReportResponse {
+  report: {
+    id: string;
+    reportHash: string;
+    dataset: { id: string; split: string; seed: number; datasetHash: string };
+    evidencePackage: { matterId: string | null; packageHash: string | null };
+    generatedAt: string;
+  };
+  html: string;
+}
+
 export type ArtifactScope = "metadata_only" | "redacted_bundle" | "specific_artifacts";
 
 export interface ReviewerAccessGrant {

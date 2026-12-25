@@ -22,6 +22,7 @@ import { GrantsPage } from "./pages/Grants";
 import { ConstitutionPage } from "./pages/Constitution";
 import { ControlsPage } from "./pages/Controls";
 import { GraphPage } from "./pages/Graph";
+import { ComplianceWorkspacePage } from "./pages/ComplianceWorkspace";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
 import { SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
@@ -257,6 +258,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
     ["/constitution", t("nav.constitution"), can("constitution.read")],
     ["/controls", t("nav.controls"), can("controls.read")],
     ["/graph", t("nav.graph"), can("graph.read")],
+    ["/compliance", t("nav.compliance"), can("matters.read")],
     ["/admin", t("nav.admin"), can("users.manage") || can("policies.manage") || can("keys.read")],
   ];
   return (
@@ -449,6 +451,7 @@ export function App(): React.JSX.Element {
   else if (parts[0] === "constitution") page = <ConstitutionPage user={user} />;
   else if (parts[0] === "controls") page = <ControlsPage user={user} />;
   else if (parts[0] === "graph") page = <GraphPage user={user} />;
+  else if (parts[0] === "compliance") page = <ComplianceWorkspacePage user={user} />;
   else if (parts[0] === "account") page = <ChangePassword user={user} forced={false} onChanged={passwordChanged} onSignOut={signOut} />;
   else page = <MattersPage user={user} meta={meta} />;
 
