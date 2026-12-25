@@ -182,6 +182,14 @@ async function handle(app: AppContext, router: Router, webRoot: string | null, r
       if (user.passwordChangeRequired && !route.allowedBeforePasswordChange) {
         throw new AppError(403, "PASSWORD_CHANGE_REQUIRED", "Choose your own password before continuing. The current one was set by someone else.");
       }
+      if (user.mfaEnrolmentRequired && !route.allowedBeforeMfaEnrolment) {
+        // PRV-1: an MFA-required account (pilot-provisioned reviewer) with no
+        // second factor enrolled can reach only the enrolment routes. The
+        // flag is recomputed at session resolution, so enrolling a factor
+        // lifts this on the very next request.
+        await securityLogAsync(app, "mfa_enrolment.blocked", user.id, ip, { path: url.pathname, method });
+        throw new AppError(403, "MFA_ENROLMENT_REQUIRED", "Your account requires a second factor. Enrol an authenticator app or a passkey before continuing.");
+      }
       if (route.access !== "session" && !hasPermission(user.roles, route.access as Permission)) {
         await securityLogAsync(app, "permission.denied", user.id, ip, { path: url.pathname, method, permission: route.access });
         throw new AppError(403, "FORBIDDEN", "Your role does not permit this action.");
