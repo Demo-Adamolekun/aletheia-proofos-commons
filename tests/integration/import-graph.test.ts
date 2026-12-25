@@ -15,9 +15,13 @@
 //   tests    -> core, src, tests
 //   scripts  -> tooling: any in-repo layer (not shipped; cycle-checked)
 //
-// The single exception, mirroring .dependency-cruiser.cjs: the client's
-// Verify page may import core/verify-core.js (offline evidence checking in
-// the browser) and nothing else outside web/.
+// The exceptions, each documented where it is declared below: the
+// client's Verify page may import core/verify-core.js (offline evidence
+// checking in the browser; mirrors .dependency-cruiser.cjs), and the
+// guided demo's unit test may import the guide's pure journey state
+// model — a dependency-free module the build spec's test plan (§10)
+// requires unit tests for, with no other route to it that respects the
+// layer graph. Nothing else crosses layers.
 //
 // Cycles: the strongly connected components of the graph must equal the
 // recorded set below exactly. A new cycle — or an existing cycle growing —
@@ -43,8 +47,15 @@ const ALLOWED: Record<Layer, readonly Layer[]> = {
   scripts: ["core", "verifier", "src", "web", "tests", "scripts"],
 };
 
-/** The one documented cross-layer edge outside the table. */
-const EXCEPTION_EDGES = new Set(["web/src/pages/Verify.tsx -> core/verify-core.js"]);
+/** The documented cross-layer edges outside the table. */
+const EXCEPTION_EDGES = new Set([
+  "web/src/pages/Verify.tsx -> core/verify-core.js",
+  // Guided demo Slice A: the spec's §10 unit tests exercise the pure
+  // journey state model directly. The model imports nothing at all
+  // (no DOM, no React, no server code), so the edge carries no layer
+  // coupling beyond the model itself.
+  "tests/unit/guide-journey.test.ts -> web/src/guide/journey.ts",
+]);
 
 /** Recorded import cycles (strongly connected components, sorted). */
 const WAIVED_CYCLES: string[][] = [
