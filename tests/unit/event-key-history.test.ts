@@ -24,6 +24,7 @@ import { test } from "node:test";
 import {
   eventKeyHistoryPath,
   eventKeysForPublication,
+  mergeKeyMetadataForTrust,
   persistEventKeyHistory,
   readEventKeyHistory,
   unionKeyMetadata,
@@ -134,4 +135,88 @@ test("eventKeysForPublication unions store, gate signer and gate trust (key-serv
 
   // No source knows an event key: null, preserving release-keys-only export.
   assert.equal(eventKeysForPublication({ store: { eventKeys: null } }), null);
+});
+
+// -----------------------------------------------------------------------------
+// Defect 2 follow-up (2026-12-24): recorded validity windows never move.
+// The key service restamps the live key's validFrom at every start; the
+// afternoon republish stamped 2026-12-24T20:12:11Z onto a key that had
+// signed events earlier that day, and first-source-wins merging let the
+// restamp shadow the recorded window — SIGNED_OUTSIDE_KEY_VALIDITY on
+// the key's own signatures. These tests pin the field-wise window merge
+// in the history file, in the trust merge, and in publication.
+// -----------------------------------------------------------------------------
+
+test("history merge: a status upgrade carrying a restamped validFrom keeps the recorded window", () => {
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-key-history-"));
+  try {
+    const path = eventKeyHistoryPath(dir);
+    // First recorded while active, under its true window T0.
+    persistEventKeyHistory(path, [meta("ed25519:svc", "active", "2026-12-17T07:31:00.000Z")], "T", "2026-12-17T07:31:00.000Z");
+    // The key later retires; the retiring report comes from a service
+    // start that restamped validFrom to the publish time. The status
+    // upgrade must land WITHOUT dragging the window forward.
+    const retiredReport: KeyMetadata = {
+      ...meta("ed25519:svc", "retired", "2026-12-24T20:12:11.000Z"),
+      validUntil: "2026-12-24T20:12:11.000Z",
+    };
+    const merged = persistEventKeyHistory(path, [retiredReport], "T", "2026-12-24T20:12:11.000Z");
+    assert.equal(merged[0]?.status, "retired");
+    assert.equal(merged[0]?.validFrom, "2026-12-17T07:31:00.000Z", "recorded validFrom never moves later");
+    assert.equal(merged[0]?.validUntil, "2026-12-24T20:12:11.000Z");
+    assert.equal(readEventKeyHistory(path)[0]?.validFrom, "2026-12-17T07:31:00.000Z");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("history merge: a recorded validUntil never extends, and status restriction still wins", () => {
+  const dir = mkdtempSync(join(tmpdir(), "aletheia-key-history-"));
+  try {
+    const path = eventKeyHistoryPath(dir);
+    const retired: KeyMetadata = { ...meta("ed25519:svc", "retired", "2026-01-01T00:00:00.000Z"), validUntil: "2026-06-01T00:00:00.000Z" };
+    persistEventKeyHistory(path, [retired], "T", "2026-06-01T00:00:00.000Z");
+    // A later report claims a LATER end (or none): the recorded end stands.
+    const laterEnd: KeyMetadata = { ...meta("ed25519:svc", "revoked", "2026-01-01T00:00:00.000Z"), validUntil: "2026-09-01T00:00:00.000Z" };
+    let merged = persistEventKeyHistory(path, [laterEnd], "T", "2026-06-02T00:00:00.000Z");
+    assert.equal(merged[0]?.status, "revoked", "the more restricted status still wins");
+    assert.equal(merged[0]?.validUntil, "2026-06-01T00:00:00.000Z", "validUntil never extends");
+    const openEnd: KeyMetadata = { ...meta("ed25519:svc", "revoked", "2026-01-01T00:00:00.000Z"), validUntil: null };
+    merged = persistEventKeyHistory(path, [openEnd], "T", "2026-06-03T00:00:00.000Z");
+    assert.equal(merged[0]?.validUntil, "2026-06-01T00:00:00.000Z", "an open-ended report never clears a recorded end");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("mergeKeyMetadataForTrust: recorded window wins over a restamped live entry; status is restrictive", () => {
+  const recorded = meta("ed25519:svc", "active", "2026-12-17T07:31:00.000Z");
+  const restamped = meta("ed25519:svc", "active", "2026-12-24T20:12:11.000Z");
+  // Live list first (as gate attach passes it): the restamp must NOT win.
+  const trust = mergeKeyMetadataForTrust([restamped], [recorded]);
+  assert.equal(trust.length, 1);
+  assert.equal(trust[0]?.validFrom, "2026-12-17T07:31:00.000Z");
+  // A recorded revocation is never shadowed back to active by a live report.
+  const revokedRecord = meta("ed25519:old", "revoked", "2026-01-01T00:00:00.000Z");
+  const liveActive = meta("ed25519:old", "active", "2026-02-01T00:00:00.000Z");
+  const trust2 = mergeKeyMetadataForTrust([liveActive], [revokedRecord]);
+  assert.equal(trust2[0]?.status, "revoked");
+  assert.equal(trust2[0]?.validFrom, "2026-01-01T00:00:00.000Z");
+  // Distinct keys still union, in first-seen order.
+  const trust3 = mergeKeyMetadataForTrust([restamped], [recorded, meta("ed25519:other")]);
+  assert.deepEqual(trust3.map((k) => k.keyId), ["ed25519:svc", "ed25519:other"]);
+});
+
+test("eventKeysForPublication carries the recorded window when another channel restamps it", () => {
+  const recorded = meta("ed25519:svc", "active", "2026-12-17T07:31:00.000Z");
+  const restamped = meta("ed25519:svc", "active", "2026-12-24T20:12:11.000Z");
+  const listOf = (keys: KeyMetadata[]) => ({ list: (): KeyMetadata[] => keys.map((k) => ({ ...k })) });
+  // The gate's live signer reports the restamped window; the store
+  // channel carries the recorded one. Publication must carry the
+  // recorded window — a standalone verifier judges against this set.
+  const pub = eventKeysForPublication({
+    store: { eventKeys: listOf([recorded]) },
+    pgGate: { keys: { eventKeys: listOf([restamped]) } },
+  });
+  assert.equal(pub?.list()[0]?.validFrom, "2026-12-17T07:31:00.000Z");
 });

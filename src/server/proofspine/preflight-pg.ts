@@ -175,7 +175,13 @@ export async function runPreflightPg(
   const record = await deps.pg.transaction(async (client) => {
     const { snapshot, policy } = await buildSnapshotPg(
       client,
-      { eventKeys: deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
+      // Chain authentication uses the gate's verification trust set
+      // (live keys + persisted event-key history), exactly as execution
+      // does — release runs through this preflight, and judging its
+      // chain against the live signer alone denied releases on
+      // retired-key chains at the attestation step (Defect 2
+      // follow-up, 2026-12-24).
+      { eventKeys: deps.keys.eventTrust ?? deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
       { actionId: input.actionId, phase: "execute", requesterId: input.requesterId },
     );
     const result = decide(snapshot, policy.definition);
@@ -219,7 +225,9 @@ async function currentSnapshotHashPg(deps: PgGateDeps, record: ReleasePreflight)
     return await deps.pg.transaction(async (client) => {
       const { snapshot } = await buildSnapshotPg(
         client,
-        { eventKeys: deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt: record.createdAt },
+        // Same trust set as execution and preflight (see runPreflightPg):
+        // rebuilding a snapshot must authenticate the chain identically.
+        { eventKeys: deps.keys.eventTrust ?? deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt: record.createdAt },
         { actionId: record.actionId, phase: "execute", requesterId: record.createdBy },
       );
       return recordHash(snapshot);

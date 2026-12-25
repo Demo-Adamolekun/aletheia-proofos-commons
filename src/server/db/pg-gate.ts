@@ -31,9 +31,9 @@ import type { AppContext } from "../context.js";
 import type { KeyServiceSigner } from "../crypto/key-service.js";
 import {
   eventKeyHistoryPath,
+  mergeKeyMetadataForTrust,
   persistEventKeyHistory,
   readEventKeyHistory,
-  unionKeyMetadata,
   type KeyMetadata,
 } from "../crypto/keystore.js";
 import type { EventKeyList } from "../events.js";
@@ -85,7 +85,11 @@ export async function attachPostgresGate(
     app.log.warn(`event-key history could not be persisted to ${historyPath}: ${error instanceof Error ? error.message : String(error)}`);
   }
   const eventTrust: EventKeyList = {
-    list: (): KeyMetadata[] => unionKeyMetadata(eventKeys.list(), historyKeys),
+    // The trust merge, not first-source-wins: the live list restamps
+    // the service key's validFrom at every start, and that restamp must
+    // not shadow the window recorded in history (mergeKeyMetadataForTrust
+    // keeps the recorded window and the restrictive status).
+    list: (): KeyMetadata[] => mergeKeyMetadataForTrust(eventKeys.list(), historyKeys),
   };
   const pg = new PostgresDatabase({ connectionString: url, max: 10 });
   await pg.connect();

@@ -367,6 +367,76 @@ export function unionKeyMetadata(...sources: readonly (readonly KeyMetadata[] | 
   return out;
 }
 
+function statusRank(status: KeyMetadata["status"]): number {
+  return status === "revoked" ? 2 : status === "retired" ? 1 : 0;
+}
+
+/** The earlier of two ISO timestamps; an unparseable value loses to a real one. */
+function earlierIso(a: string, b: string): string {
+  const ta = Date.parse(a);
+  const tb = Date.parse(b);
+  if (Number.isNaN(ta)) return b;
+  if (Number.isNaN(tb)) return a;
+  return ta <= tb ? a : b;
+}
+
+/** The earlier of two nullable ISO timestamps: a recorded end is never extended, and null (open-ended) yields to a recorded end. */
+function earlierUntil(a: string | null, b: string | null): string | null {
+  if (a && b) return earlierIso(a, b);
+  return a ?? b;
+}
+
+/**
+ * Combine two metadata entries for the SAME keyId, keeping `base`'s
+ * identity fields (public material, status-side fields) but merging the
+ * validity window field-wise: the surviving validFrom is the EARLIER of
+ * the two and the surviving validUntil is the EARLIER recorded end.
+ * A recorded window therefore never moves later and never extends, no
+ * matter which source reported the key most recently (Defect 2
+ * follow-up, 2026-12-24: the key service restamps the live key's
+ * validFrom at every start, and that restamp must not invalidate
+ * signatures the key made earlier under its recorded window).
+ */
+function mergeRecordedWindow<T extends KeyMetadata>(base: T, other: KeyMetadata): T {
+  return {
+    ...base,
+    validFrom: earlierIso(base.validFrom, other.validFrom),
+    validUntil: earlierUntil(base.validUntil, other.validUntil),
+  };
+}
+
+/**
+ * Merge key-metadata lists for VERIFICATION and PUBLICATION — the trust
+ * set the gate authenticates against and the set published for
+ * standalone verifiers. Unlike unionKeyMetadata (first source wins
+ * wholesale), entries for the same keyId are COMBINED: the status is
+ * the restrictive merge (a recorded revocation is never shadowed back
+ * to active by a later live report), and the validity window is the
+ * recorded window (mergeRecordedWindow) — so a live entry whose
+ * validFrom was restamped at service start can never shadow the window
+ * history recorded for that key. Public material is identical for a
+ * given keyId by construction (the fingerprint is the keyId), so
+ * combining fields across sources cannot manufacture a key.
+ */
+export function mergeKeyMetadataForTrust(...sources: readonly (readonly KeyMetadata[] | null | undefined)[]): KeyMetadata[] {
+  const byId = new Map<string, KeyMetadata>();
+  const order: string[] = [];
+  for (const source of sources) {
+    if (!source) continue;
+    for (const k of source) {
+      const existing = byId.get(k.keyId);
+      if (!existing) {
+        byId.set(k.keyId, { ...k });
+        order.push(k.keyId);
+        continue;
+      }
+      const winner = statusRank(k.status) > statusRank(existing.status) ? k : existing;
+      byId.set(k.keyId, mergeRecordedWindow({ ...winner }, winner === k ? existing : k));
+    }
+  }
+  return order.map((id) => byId.get(id) as KeyMetadata);
+}
+
 /**
  * The event-key sources a publication (GET /api/keys/trusted, the v2
  * embedded keyset, `aletheia keys export-trusted`) must draw from: the
@@ -394,7 +464,12 @@ export function eventKeysForPublication(app: {
     lists.push(app.pgGate.keys.eventKeys.list());
   }
   if (app.store.eventKeys) lists.push(app.store.eventKeys.list());
-  const keys = unionKeyMetadata(...lists);
+  // The published set merges with the trust merge (recorded windows,
+  // restrictive status), not first-source-wins: a standalone verifier
+  // judging an export against this set must see the same validity
+  // windows the gate itself verifies under, or it would fail the
+  // same-day signatures the gate accepts (Defect 2 follow-up).
+  const keys = mergeKeyMetadataForTrust(...lists);
   return keys.length > 0 ? { list: (): KeyMetadata[] => keys.map((k) => ({ ...k })) } : null;
 }
 
@@ -419,7 +494,13 @@ export function eventKeysForPublication(app: {
 // union of the live signer keys and this history. Merging is RESTRICTIVE:
 // an existing entry is replaced only by a strictly more restricted one
 // (active < retired < revoked), so a recorded revocation can never be
-// overwritten back to active by a later service start.
+// overwritten back to active by a later service start. The validity
+// window merges field-wise alongside the status: once recorded, a
+// key's validFrom never moves later and its validUntil never extends
+// (Defect 2 follow-up, 2026-12-24) — the key service restamps the live
+// key's validFrom at every start, and without the window rule that
+// restamp shadowed the recorded window and failed the key's own
+// earlier signatures with SIGNED_OUTSIDE_KEY_VALIDITY.
 // -----------------------------------------------------------------------------
 
 /** Path of the persisted event-key history inside the key directory. */
@@ -441,22 +522,27 @@ export function readEventKeyHistory(path: string): KeyMetadata[] {
   return parsed.keys.map((k) => ({ ...k }));
 }
 
-function statusRank(status: KeyMetadata["status"]): number {
-  return status === "revoked" ? 2 : status === "retired" ? 1 : 0;
-}
-
 /**
  * Merge `keys` (public metadata from a live signer) into the history
- * file and return the merged history. Existing entries are only ever
- * replaced by a strictly more restricted status (see the section note);
- * new keyIds are appended. The write is atomic (tmp + rename).
+ * file and return the merged history. An entry's status is only ever
+ * replaced by a strictly more restricted one (see the section note),
+ * and its validity window is merged field-wise (mergeRecordedWindow):
+ * a recorded validFrom never moves later and a recorded validUntil
+ * never extends, even when the entry that wins on status carries a
+ * restamped window. New keyIds are appended. The write is atomic
+ * (tmp + rename).
  */
 export function persistEventKeyHistory(path: string, keys: readonly KeyMetadata[], issuer: string, nowIso: string): KeyMetadata[] {
   const byId = new Map<string, KeyMetadata>();
   for (const k of readEventKeyHistory(path)) byId.set(k.keyId, k);
   for (const k of keys) {
     const existing = byId.get(k.keyId);
-    if (!existing || statusRank(k.status) > statusRank(existing.status)) byId.set(k.keyId, { ...k });
+    if (!existing) {
+      byId.set(k.keyId, { ...k });
+      continue;
+    }
+    const winner = statusRank(k.status) > statusRank(existing.status) ? k : existing;
+    byId.set(k.keyId, mergeRecordedWindow({ ...winner }, winner === k ? existing : k));
   }
   const merged = [...byId.values()];
   mkdirSync(dirname(path), { recursive: true });
