@@ -955,6 +955,145 @@ summary {
   font-weight: 700;
   font-size: var(--step--1);
 }
+/* The five-minute guided demo (#/guide): shell, progress indicator,
+   signposts, hand-off screen and controls. Layout follows the console's
+   panel idiom; the progress dots carry the segment status in shape and
+   text, never colour alone. */
+.guide {
+  max-width: 62rem;
+}
+.guide-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.guide-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.guide-title {
+  font-weight: 600;
+}
+.guide-who {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.guide-who .roles {
+  margin-left: 0.4rem;
+}
+.guide-progress {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.guide-dots {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0;
+  margin: 0 0 0.5rem;
+}
+.guide-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink-soft);
+}
+.guide-dot-mark {
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.guide-dot-complete .guide-dot-mark {
+  background: var(--ledger);
+  border-color: var(--ledger);
+  color: #fff;
+}
+.guide-dot-incomplete .guide-dot-mark {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fff;
+}
+.guide-dot-skipped .guide-dot-mark {
+  background: var(--rule-soft);
+}
+.guide-dot-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+.guide-dot-current .guide-dot-mark {
+  border-color: var(--docket);
+  outline: 2px solid var(--docket);
+  outline-offset: 1px;
+}
+.guide-times {
+  margin: 0.25rem 0;
+}
+.guide-principle {
+  font-weight: 600;
+  margin: 0.25rem 0 0;
+}
+.guide-signpost {
+  border-left: 3px solid var(--docket);
+  padding-left: 1rem;
+  margin-bottom: 1rem;
+}
+.guide-where {
+  font-weight: 700;
+}
+.guide-recap {
+  font-style: italic;
+}
+.guide-example {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+.guide-depth {
+  margin-top: 0.75rem;
+}
+.guide-depth summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.guide-done {
+  font-weight: 600;
+}
+.guide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+.guide-handoff {
+  max-width: 34rem;
+}
+@media (max-width: 640px) {
+  .guide-example {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-dot-name {
+    display: none;
+  }
+  .guide-dot-current .guide-dot-name {
+    display: inline;
+  }
+}
 .verify-status {
   margin: 1.25rem 0;
 }
