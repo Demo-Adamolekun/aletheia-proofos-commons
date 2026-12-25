@@ -212,7 +212,13 @@ export async function previewGatePg(
   return deps.pg.transaction(async (client) => {
     const { snapshot, policy } = await buildSnapshotPg(
       client,
-      { eventKeys: deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
+      // Chain authentication uses the SAME verification trust set as
+      // executeProtectedActionPg (live keys + persisted event-key
+      // history): a preview must never fail a chain that execution
+      // would accept for a key-trust reason (Defect 2 follow-up,
+      // 2026-12-24 — preview previously judged against the live signer
+      // alone and 503'd on retired-key chains).
+      { eventKeys: deps.keys.eventTrust ?? deps.keys.eventKeys, contentKek: deps.contentKek, evaluatedAt },
       { actionId, phase: "execute", requesterId },
     );
     const result = decide(snapshot, policy.definition);

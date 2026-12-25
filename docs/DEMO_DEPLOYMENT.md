@@ -228,6 +228,19 @@ chains are intact. Two defences, one procedural and one in the code:
   `keys export-trusted`) then trust the union of the live keys and that
   history. Signing is unchanged: only the live key service signs. Keep
   the history file in the same persistent storage as the key directory.
+- **Two invariants the merge guarantees** (Defect 2 follow-up,
+  2026-12-24). First, *one trust set for every gate path*: chain
+  authentication in execution, gate preview, release preflight and
+  snapshot rebuild all judge against the same trust set (live keys ∪
+  history) — no gate path can fail a chain another path accepts for a
+  key-trust reason. Second, *a recorded validity window never moves*:
+  the key service restamps the live key's `validFrom` at every start,
+  but once a window is recorded in the history file, merges keep the
+  earliest recorded `validFrom` and the earliest recorded `validUntil`
+  — in the history file, in the gate's trust set, and in every
+  published trusted set — so a republish can never invalidate
+  signatures the key made earlier that day
+  (`SIGNED_OUTSIDE_KEY_VALIDITY`).
 
 **Recovery when a token was already replaced** (the orphaned key's
 public key is not derivable from its signatures — it must come from the
