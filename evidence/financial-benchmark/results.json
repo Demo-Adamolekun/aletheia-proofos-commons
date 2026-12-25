@@ -1,0 +1,135 @@
+{
+  "benchmark": "aletheia.financial-dataset-benchmark/v1",
+  "seed": 1,
+  "split": "evaluation",
+  "recordCount": 10000,
+  "datasetHash": "5b4f625a0364186383368fc1867f02b5f66b2cfdf954fd3db4c97739761f2019",
+  "governedTransactions": 7705,
+  "phasesMs": {
+    "generate": 722,
+    "import": 11918,
+    "detection": 11526,
+    "tableScan": 31,
+    "evaluation": 428
+  },
+  "detectionPlusScanMs": 11557,
+  "criterion": {
+    "name": "detection + table scan of 10,000 records < 30s",
+    "limitMs": 30000,
+    "passed": true
+  },
+  "detections": 2652,
+  "classifications": 538,
+  "scannedRows": 10000,
+  "evaluation": {
+    "precision": 1,
+    "recall": 1,
+    "falsePositiveRate": 0,
+    "completenessRecall": 1,
+    "recurrence": {
+      "findings": 361,
+      "designatedGroups": 3,
+      "designatedGroupsFound": 3
+    },
+    "perClass": [
+      {
+        "label": "approved_exception",
+        "expectedPairs": 405,
+        "predictedPairs": 405,
+        "truePositives": 405,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "duplicate_approver",
+        "expectedPairs": 462,
+        "predictedPairs": 462,
+        "truePositives": 462,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "incomplete_evidence",
+        "expectedPairs": 322,
+        "predictedPairs": 322,
+        "truePositives": 322,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "insufficient_approvals",
+        "expectedPairs": 300,
+        "predictedPairs": 300,
+        "truePositives": 300,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "late_approval",
+        "expectedPairs": 191,
+        "predictedPairs": 191,
+        "truePositives": 191,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "missing_approval",
+        "expectedPairs": 274,
+        "predictedPairs": 274,
+        "truePositives": 274,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "retroactive_exception",
+        "expectedPairs": 266,
+        "predictedPairs": 266,
+        "truePositives": 266,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "self_approval",
+        "expectedPairs": 205,
+        "predictedPairs": 205,
+        "truePositives": 205,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      {
+        "label": "unauthorized_approver",
+        "expectedPairs": 271,
+        "predictedPairs": 271,
+        "truePositives": 271,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    ]
+  },
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8321HC CPU @ 1.40GHz",
+    "cpuCount": 4,
+    "totalMemoryGiB": 7.8,
+    "platform": "linux 7.0.0-58-generic",
+    "node": "v22.23.1"
+  },
+  "recordedAt": "2026-12-25T02:41:00.104Z"
+}
