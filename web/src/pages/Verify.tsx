@@ -5,6 +5,18 @@ import type { VerifyCheck, VerifyReport } from "../types";
 import { Notice } from "../ui";
 import { t as translate, useLang } from "../i18n";
 
+/**
+ * Run the browser verifier over a package object already in memory.
+ * Exported for the guided demo's Independent Verification segment,
+ * which exports a live package and checks it in the browser; the
+ * core/verify-core.js import itself stays in this file, the only
+ * client file the module-boundary rules allow to hold it
+ * (.dependency-cruiser.cjs, client-verify-exception-scope).
+ */
+export async function verifyPackageObject(input: unknown, trustedKeys: unknown): Promise<VerifyReport> {
+  return verifyPackage(input, { trustedKeys });
+}
+
 async function readJsonFile(file: File): Promise<unknown> {
   let bytes;
   try {
