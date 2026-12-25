@@ -131,7 +131,7 @@ assessment · and the open source software under its existing
 license (MPL-2.0). Institutions retain their evaluation materials
 regardless of their closing decision.
 
-## 8. Honest limits
+## 8. Limitations
 
 Aletheia ProofOS is development-stage software (verified
 classification: development-only, pilot with synthetic data only,
