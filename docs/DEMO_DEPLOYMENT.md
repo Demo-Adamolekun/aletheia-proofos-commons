@@ -262,6 +262,50 @@ old token or from a trusted-keys file published while it was live):
    options are operator decisions (for a disposable demo: reseed the
    chains on a fresh database), never a verification change.
 
+**The 2026-12-25 recovery — the operator step for this deployment.**
+Both pre-sync keys were located in the workspace's own git history
+(the token directories survive in commits `3ab356d` and `5c1c836`) and
+exported from scratch key services against those tokens. One earlier
+attempt at this correction had written a WRONG public key for the
+2026-11-30 key into the deployment's history file by hand
+transcription — one character, `…EkZ-Oly…` for the true `…EkZ-0ly…` —
+whose SHA-256 (`36e057ab…`) is not the keyId it sits under; that entry
+can never self-correct, because nothing incoming carries that keyId
+and the merge never replaces public material for a history-only key.
+The corrected entry is checked in at
+`deploy/demo-recovered-event-keys.json` and pinned by
+`tests/unit/recovered-event-keys.test.ts` (the eight 2026-11-30
+system-chain attestations verify against it, 8/8; they fail against
+the mistranscribed key, 0/8). Apply it as follows:
+
+1. In `<ALETHEIA_KEY_DIR>/event-key-history.json`, find the entry with
+   keyId `ed25519:ee052ec7f64a96e7a5422c391c480015` and replace its
+   `publicKey` with the value in `deploy/demo-recovered-event-keys.json`.
+   Keep `validFrom` at `2026-11-30T10:34:05.725Z` and `status` at
+   `retired`; change no other field, and touch no other entry — the
+   live signing key's entry in particular stays byte-unchanged.
+2. Restart the app (republish) so gate attach re-reads the file, then
+   confirm: `GET /api/keys/trusted` shows the `ee052ec7…` entry whose
+   `fingerprint` now equals the SHA-256 of its `publicKey`, and a
+   fresh evidence export verifies with both standalone verifiers.
+3. The second pre-sync key — `ed25519:5ec7f9a93…`, which signed two
+   matter events on 2026-12-04 — is not in the checked-in artifact
+   yet: its public key verified self-consistent at export time, but
+   the string carried into the recovery record is corrupt (42
+   characters, 31 bytes decoded; it fails its own fingerprint), and a
+   corrected entry must never be typed from a corrupt record. In the
+   same workspace session, re-export it from the token directory in
+   commit `5c1c836` (steps 1–2 of the recovery procedure above),
+   check `fingerprint` == SHA-256 of the raw public key before adding
+   it anywhere, and add it — `validFrom` `2026-12-04T04:16:27Z` (the
+   commit's timestamp, the earliest documentary evidence of the key;
+   it precedes both signatures it must cover), `status` `retired` —
+   to the deployment history file and to the checked-in artifact in
+   the same change. Until that is done, the two 2026-12-04 events on
+   matter M-2026-841701 remain unverifiable; every other chain is
+   unaffected, and the gate keeps failing closed on that matter
+   rather than exempting it.
+
 ### 4. Smoke checks (run these before announcing the demo)
 
 ```sh
