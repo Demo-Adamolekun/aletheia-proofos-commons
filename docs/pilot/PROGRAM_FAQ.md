@@ -85,9 +85,11 @@ does not guarantee acceptance.
 **Is this a certification? Does participating endorse the product?**
 No. Participation does not constitute certification or
 endorsement, and the pilot does not certify the truth of
-anything: the system proves that recorded steps happened in
-order, under authorization — not that the underlying statements
-were true.
+anything: the records show signed evidence of the recorded
+steps and their order, under authorization — not that the
+underlying statements were true. A verifier cannot show that
+every event was captured, and the system does not defend
+against an attacker with write access to its database.
 
 **What is the software's current status?**
 Development-stage software, verified classification

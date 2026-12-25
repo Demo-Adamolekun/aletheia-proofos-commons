@@ -138,7 +138,10 @@ classification: development-only, pilot with synthetic data only,
 no-go for production). No independent penetration test, human
 accessibility audit, or separate human review of the
 authorization and cryptography code has been performed yet. The
-pilot does not certify the truth of anything: the system proves
-that recorded steps happened in order, under authorization — not
-that the underlying statements were true. The pilot is an
+pilot does not certify the truth of anything: the records show
+signed evidence of the recorded steps and their order, under
+authorization — not that the underlying statements were true.
+A verifier cannot show that every event was captured, and the
+system does not defend against an attacker with write access
+to its database. The pilot is an
 evaluation, not an adoption and not a commitment of any kind.
