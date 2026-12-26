@@ -35,8 +35,8 @@
  ],
  "counts_by_status": {
   "Deployed": 16,
-  "Internally tested": 17,
-  "Implemented": 8,
+  "Internally tested": 18,
+  "Implemented": 7,
   "Proposed": 4,
   "Designed": 6,
   "Contradicted": 6,
@@ -1449,19 +1449,20 @@
    "source_location": "services/advisor-science/README.md",
    "capability_category": "Advisor scientific layer",
    "property": [],
-   "status": "Implemented",
+   "status": "Internally tested",
    "legacy_status": "Unverified",
    "verified_live": false,
    "implementation_location": "services/advisor-science/ (app/main.py, app/measurement.py, app/optimization.py)",
    "test_location": "services/advisor-science/tests/test_service.py",
    "demonstration_location": null,
    "evidence_location": [
-    "services/advisor-science/Dockerfile (the suite runs in the image build's test stage)"
+    "services/advisor-science/Dockerfile (the suite runs in the image build's test stage)",
+   "Advisor Science Service workflow run 51948685726 on main (commit 02b5b4c) \u2014 Success: pytest suite and Docker image build green"
    ],
-   "known_limitations": "The service's suite has not yet run in a recorded gate: it runs inside the Docker image build and in the service's CI workflow, which is staged with the repository workflow set (workflow files move through the browser route). No scikit-learn or PyTorch is used: no function in the service trains a predictive model; the justification is recorded in the service README.",
+   "known_limitations": "The service suite has now run in a recorded gate. The Advisor Science Service workflow first run on main (51946076696) failed 5 of 9 tests, exposing three defects: ndarray .iloc indexing in the measurement path, the missing ecos dependency for the ECOS_BB solver, and a simulated-recovery fixture seed inconsistent with its own assertion. All three were fixed in PR #258 (merge commit 02b5b4c), and the workflow run on main at that commit (51948685726) completed Success with the pytest suite and the Docker image build green. The service is not deployed in the live demonstration; deployment rides the demo republication. No scikit-learn or PyTorch is used: no function in the service trains a predictive model; the justification is recorded in the service README.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
-   "commit": "951c8b292440daf97a414699cfabb134aa3d5d41",
+   "commit": "02b5b4ccfcfdc86bfa1ed6a16cbf87747e9184d1",
    "independent_reproduction_status": "None recorded",
    "external_validation_status": null,
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
