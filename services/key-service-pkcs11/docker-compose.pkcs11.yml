@@ -1,0 +1,35 @@
+# Demonstration deployment of the Python/PyKCS11 key service against a
+# SoftHSMv2 token in the same container.
+#
+#   docker compose -f services/key-service-pkcs11/docker-compose.pkcs11.yml up -d --build
+#   curl -fsS http://127.0.0.1:8081/health
+#
+# DEMO ONLY: the PINs and bearer token below are demonstration defaults,
+# documented in the README. A deployment holding real data supplies its
+# own values from a secret store and provisions its token by its own
+# runbook. SoftHSMv2 is a software token: this compose file demonstrates
+# the PKCS#11 interface, not a hardware HSM.
+services:
+  key-service-pkcs11:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: aletheia-key-service-pkcs11
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      KEY_SERVICE_BACKEND: "pkcs11"
+      KEY_SERVICE_LIBRARY: "/usr/lib/softhsm/libsofthsm2.so"
+      KEY_SERVICE_TOKEN_LABEL: "demo-key-token"
+      KEY_SERVICE_KEY_LABEL: "demo-key"
+      # Demonstration defaults — change for any non-demo use.
+      KEY_SERVICE_PIN: "1234"
+      KEY_SERVICE_SO_PIN: "12345678"
+      KEY_SERVICE_TOKEN: "demo-key-service-token"
+    volumes:
+      # The token directory persists across restarts so the key — and
+      # therefore the keyId clients trust — survives, as with
+      # deploy/demo-key-service.mjs for the TypeScript service.
+      - key-service-tokens:/var/lib/softhsm/tokens
+volumes:
+  key-service-tokens:
