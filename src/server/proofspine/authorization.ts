@@ -8,8 +8,9 @@
 // restrictions. Nothing may execute without one, and one may only ever
 // authorize the exact thing it was minted for.
 //
-// This module is PURE: no I/O, no clock reads (time is a parameter), no
-// imports from the server. The same transition table is enforced a second
+// This module is PURE: no I/O, no clock reads (time is a parameter); its
+// only import beyond types is the API-only telemetry helper (a no-op when
+// no SDK is registered). The same transition table is enforced a second
 // time at the persistence boundary by the DB trigger in
 // migrations/pg/011_v22_authorization_tenant.sql (and the SQLite mirror in
 // migrations/009_v22_authorization_tenant.sql), so even a caller that
@@ -23,6 +24,8 @@
 //   In particular there is NO edge from any unauthorized state (draft,
 //   evidence_pending, evaluation_pending, denied, failed, revoked) to
 //   executing, executed, released or verified.
+
+import { SPAN_AUTHORIZE, withSpan } from "../telemetry.js";
 
 export type AuthorizationState =
   | "draft"
@@ -216,6 +219,21 @@ export interface BindingValidation {
  * `nowMs` is epoch milliseconds (the caller owns the clock).
  */
 export function validateAuthorizationBinding(
+  auth: AuthorizationRecord | null | undefined,
+  expected: ExpectedAuthorizationContext,
+  nowMs: number,
+): BindingValidation {
+  // Manual span: the authorize domain boundary (see telemetry.ts). The
+  // span records only the operation code and the boolean outcome — never
+  // digests, ids of people, or free text.
+  return withSpan(SPAN_AUTHORIZE, { "aletheia.operation": expected.operation }, (span) => {
+    const result = validateAuthorizationBindingInner(auth, expected, nowMs);
+    span.setAttribute("aletheia.authorized", result.valid);
+    return result;
+  }) as BindingValidation;
+}
+
+function validateAuthorizationBindingInner(
   auth: AuthorizationRecord | null | undefined,
   expected: ExpectedAuthorizationContext,
   nowMs: number,

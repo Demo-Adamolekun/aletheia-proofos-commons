@@ -1,0 +1,48 @@
+2026-12-26T12:55:36.739Z	info	otelconftelemetry/tracer.go:47	Internal trace telemetry disabled	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}}
+2026-12-26T12:55:36.741Z	info	memorylimiter@v0.166.0/memorylimiter.go:110	Memory limiter configured	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.kind": "processor", "limit_mib": 256, "spike_limit_mib": 64, "check_interval": 1}
+2026-12-26T12:55:36.818Z	info	service@v0.166.0/service.go:234	Starting otelcol-contrib...	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "Version": "0.166.0", "NumCPU": 4, "FIPS140": false}
+2026-12-26T12:55:36.818Z	info	extensions/extensions.go:43	Starting extensions...	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}}
+2026-12-26T12:55:36.822Z	info	otlpreceiver@v0.166.0/otlp.go:150	Starting GRPC server	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "receiver", "endpoint": "[::]:4317"}
+2026-12-26T12:55:36.822Z	info	otlpreceiver@v0.166.0/otlp.go:205	Starting HTTP server	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "receiver", "endpoint": "[::]:4318"}
+2026-12-26T12:55:36.822Z	info	service@v0.166.0/service.go:258	Everything is ready. Begin running and processing data.	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}}
+2026-12-26T12:55:46.844Z	info	Metrics	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "metrics", "resource metrics": 1, "metrics": 7, "data points": 49}
+	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "metrics"}
+2026-12-26T12:56:11.879Z	info	Traces	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "resource spans": 1, "spans": 3}
+2026-12-26T12:56:11.889Z	info	ResourceSpans #0
+     -> service.name: Str(advisor-science)
+    Trace ID       : d39585508afdb20b89e8ede9d5074d5e
+    Name           : GET /health http send
+    Trace ID       : d39585508afdb20b89e8ede9d5074d5e
+    Name           : GET /health http send
+    Trace ID       : d39585508afdb20b89e8ede9d5074d5e
+    Name           : GET /health
+	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "traces"}
+2026-12-26T12:56:16.848Z	info	Metrics	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "metrics", "resource metrics": 1, "metrics": 15, "data points": 59}
+     -> service.name: Str(aletheia-proofos)
+	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "metrics"}
+2026-12-26T12:56:16.899Z	info	Traces	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "resource spans": 1, "spans": 3}
+2026-12-26T12:56:16.899Z	info	ResourceSpans #0
+     -> service.name: Str(aletheia-proofos)
+    Trace ID       : dcad4d162d76224587d396906eaaa7e2
+    Name           : POST
+InstrumentationScope aletheia.proofos 
+    Trace ID       : dcad4d162d76224587d396906eaaa7e2
+    Name           : aletheia.science_call
+     -> aletheia.science_path: Str(/v1/resolution/optimize)
+    Trace ID       : 685b4a1f06252565d4df6a90b9d59629
+    Name           : aletheia.verify
+     -> aletheia.event_count: Int(0)
+     -> aletheia.verified: Bool(true)
+	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "traces"}
+2026-12-26T12:56:22.004Z	info	Traces	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "resource spans": 1, "spans": 4}
+2026-12-26T12:56:22.014Z	info	ResourceSpans #0
+     -> service.name: Str(advisor-science)
+    Trace ID       : dcad4d162d76224587d396906eaaa7e2
+    Name           : POST /v1/resolution/optimize http receive
+    Trace ID       : dcad4d162d76224587d396906eaaa7e2
+    Name           : POST /v1/resolution/optimize http send
+    Trace ID       : dcad4d162d76224587d396906eaaa7e2
+    Name           : POST /v1/resolution/optimize http send
+    Trace ID       : dcad4d162d76224587d396906eaaa7e2
+    Name           : POST /v1/resolution/optimize
+	{"resource": {"service.instance.id": "23c51e42-9ada-4ba9-b54d-a1324ac4df8a", "service.name": "otelcol-contrib", "service.version": "0.166.0"}, "otelcol.component.id": "debug", "otelcol.component.kind": "exporter", "otelcol.signal": "traces"}

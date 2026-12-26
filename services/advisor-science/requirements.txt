@@ -14,6 +14,15 @@ scikit-learn==1.6.1
 torch==2.6.0+cpu
 pytest>=8.0
 httpx>=0.27
+# OpenTelemetry (January build): explicit FastAPI instrumentation +
+# OTLP/HTTP exporter. Inert unless OTEL_EXPORTER_OTLP_ENDPOINT is set
+# (see app/telemetry.py). instrumentation-* packages use the 0.x beta
+# numbering that tracks the 1.x SDK line.
+opentelemetry-api>=1.46,<1.47
+opentelemetry-sdk>=1.46,<1.47
+opentelemetry-exporter-otlp-proto-http>=1.46,<1.47
+opentelemetry-instrumentation-fastapi>=0.67b0,<0.68
+opentelemetry-instrumentation-httpx>=0.67b0,<0.68
 # Security floors (2026-12-26): minimum versions clearing the critical
 # transitive vulnerabilities Replit's publish security check blocked on.
 certifi>=2026.11.20
