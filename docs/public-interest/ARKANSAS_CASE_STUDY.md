@@ -8,6 +8,10 @@ development-only (classification C), synthetic data exclusively, MPL-2.0
 **Subject:** The score-tampering findings of the Supreme Court of
 Arkansas concerning the Arkansas bar examination, July 2020–July 2025
 **Sources:** Cited in full at the end. Accessed 2026-12-26.
+**Cite as:** Santa Barbara Legal Clinic, *When the Record Keeper Is
+the Risk — The Arkansas Bar Examination Score-Tampering Case,
+2020–2025*, Aletheia ProofOS Commons, 2026-12-26.
+`docs/public-interest/ARKANSAS_CASE_STUDY.md`.
 
 This case study examines a documented failure of examination record
 integrity in Arkansas between 2020 and 2025, and analyses what it shows
@@ -16,6 +20,71 @@ decisions. The facts below are stated as the cited sources support
 them: findings of the Supreme Court of Arkansas are written as the
 court's findings; criminal charges are written as charges, which the
 accused has denied.
+The court's per curiam order is relied on as reported and quoted
+in the sources cited at the end of this study.
+
+## Key findings
+
+- Examination scores were manipulated across eight administrations
+  of the Arkansas bar examination, from July 2020 through July 2025,
+  by two methods the Supreme Court of Arkansas described: physical
+  alteration of July 2020 multiple-choice answer sheets, and changes
+  to written scores maintained in a spreadsheet separate from the
+  scores the Board of Law Examiners had assigned, with points
+  harvested from some examinees and credited to others.
+- The court identified 82 examinees from six administrations who
+  received passing scores they did not earn. Their law licenses are
+  suspended, the suspensions delayed to February 16, 2027, with
+  provisional practice under supervision permitted through
+  April 2028, and the suspensions have been challenged in federal
+  court in *Butler v. Baker*.
+- The former executive director of the administering office has been
+  charged with 82 felony counts of tampering with a public record.
+  She has pleaded not guilty, and the criminal case is pending.
+- The manipulation required no breach of an external system: the
+  administering office held sole custody of editable records, no
+  sealed copy of the graded scores existed outside its control, and
+  the NCBE stated that it "cannot independently verify the accuracy
+  or completeness of the data Arkansas provided."
+- The manipulation surfaced five and a half years after the first
+  alteration, through a personnel change and the survival of a
+  parallel record — not through an audit.
+- This study's claims are detection and attribution: records sealed
+  at grading time, in copies verifiable outside the custodian, would
+  have made the first alteration a detectable mismatch. They would
+  not by themselves have prevented the attempt.
+
+## Contents
+
+- [Key findings](#key-findings)
+- [Chronology](#chronology)
+- [1. What happened](#1-what-happened)
+- [2. How it was possible](#2-how-it-was-possible)
+- [3. How it surfaced](#3-how-it-surfaced)
+- [4. What evidence-carrying records change](#4-what-evidence-carrying-records-change)
+- [5. Limitations](#5-limitations)
+- [6. Sources](#6-sources)
+- [Document history](#document-history)
+
+## Chronology
+
+Dates are as stated in the sources cited in §6. Events after the
+date of this study are recorded as scheduled.
+
+| Date | Event |
+| --- | --- |
+| July 2020 | First administration in which scores were manipulated: multiple-choice answer sheets of at least six examinees were physically altered before being sent to the NCBE for grading. |
+| July 2020 – July 2025 | The manipulation continued across eight administrations; in later administrations, written scores were altered after grading by the Board of Law Examiners and maintained in a spreadsheet separate from the scores the Board had assigned. |
+| February 2026 | The executive director resigned. A successor supervisor found that more than 11,000 electronic files had been deleted or rendered unavailable. |
+| April 2026 | The Arkansas State Police and the Federal Bureau of Investigation have been investigating since April 2026. |
+| November 5, 2026 | The former executive director was arrested and charged with 65 felony counts of tampering with a public record. |
+| December 7, 2026 | The Supreme Court of Arkansas issued its per curiam order (2026 Ark. 206): the findings, the identification of the 82 examinees, and the suspension of their licenses effective January 15, 2027, with provisional-practice provisions. |
+| December 15, 2026 | The charge was increased to 82 counts. The district court in *Butler v. Baker* set a tentative hearing for January 12, 2027. |
+| December 16, 2026 | The former executive director pleaded not guilty. |
+| December 23, 2026 | The court delayed the suspensions from January 15, 2027 to February 16, 2027. |
+| January 12, 2027 | Tentative hearing in *Butler v. Baker*, No. 4:26-cv-01363 (E.D. Ark.) (scheduled). |
+| February 16, 2027 | The suspensions take effect, as delayed. |
+| April 2028 | Provisional practice under the supervision of a licensed attorney runs through this month. |
 
 ## 1. What happened
 
@@ -232,3 +301,18 @@ and unverifiable.
   2027 to February 16, 2027 recorded in §1.
 
 All sources accessed 2026-12-26.
+
+## Document history
+
+Substantive corrections to this study are recorded in this section.
+The repository's commit history records every change to the file.
+
+- **2026-12-26** — First published.
+- **2026-12-26** — §1 corrected to state that the 82 examinees came
+  from six administrations, and to record the federal challenge in
+  *Butler v. Baker*, No. 4:26-cv-01363 (E.D. Ark.), with a matching
+  entry added to §6.
+- **2026-12-26** — Key findings, contents, and chronology added;
+  the reliance note for the per curiam order surfaced into the
+  introduction; a citation line added; and this history begun. No
+  fact, figure, or claim was changed.
