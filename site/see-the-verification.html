@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See the verification work — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="A five-minute, plain-language walkthrough of the Aletheia ProofOS tamper experiment: a record is sealed, one word is changed, and two independent checkers catch it. What that proves, and what it does not.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>See the verification work</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">This page is the plain-language version of the project&rsquo;s central experiment. No code, no commands, about five minutes. If you are a lawyer, a compliance officer, or a journalist, it was written for you: what the system does when somebody changes a record after the fact, shown step by step &mdash; and an equally plain account of what the experiment does <em>not</em> prove.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="https://aletheia-proofos-commons.replit.app/#/lab">Verification lab (live demo)</a>
+      <a href="evidence.html">Verify it yourself (technical)</a>
+      <a href="index.html#limits">Limits</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>The problem, in one paragraph</h2>
+    <p>An institution makes a decision &mdash; a licence granted, a file released, a score recorded &mdash; and writes it down. Months later the decision is disputed. By then, the question is no longer only <em>was the decision right?</em> It is <em>is the record in front of us the record that was actually made?</em> Records can be edited. Databases can be updated without a trace. A printed copy can differ from the file. Ordinarily, the only answer is to trust the institution that keeps the record &mdash; which is the very institution whose decision is being disputed. Aletheia ProofOS exists to give that question a better answer: a way for an outsider to check, on their own, whether a record has been altered since it was made.</p>
+  </section>
+
+  <section>
+    <h2>The experiment</h2>
+    <p>The project ran this experiment on its own software and published the full record. Here is what happened, in four steps.</p>
+
+    <h3>Step 1 &mdash; A record is sealed</h3>
+    <p>The test record is an evidence package: a bundle of recorded decisions about a fictional licensing matter, made up for the purpose (nothing in it is real). When the package was finished, the system <strong>sealed</strong> it. Sealing does two things. It takes a mathematical fingerprint of every part of the package &mdash; a long string of characters computed from the contents, which changes completely if even one character of the contents changes. And it has the package signed with a private key held by the record-keeper, the way a notary&rsquo;s stamp ties a document to the person who witnessed it. After sealing, the package can be copied freely. The seal travels with it.</p>
+
+    <h3>Step 2 &mdash; Two independent checkers confirm the seal</h3>
+    <p>The project maintains two separate <strong>verifiers</strong> &mdash; two programs, written in different programming languages by different routes, that check a sealed package. Neither needs the original system, a server, or the record-keeper&rsquo;s permission. Each was given the sealed package and the record-keeper&rsquo;s public key (the public half of the signing key, which anyone may hold). Both reported the same result: <strong>the package is intact</strong>. Fourteen separate checks passed &mdash; the signatures are genuine, the fingerprints match the contents, the chain of records has no gaps, and nothing on the list of revoked keys was used.</p>
+
+    <h3>Step 3 &mdash; One word is changed</h3>
+    <p>Then the experimenters made a copy of the package and changed exactly one thing in it: a recorded decision that read <strong>PERMIT</strong> was changed to <strong>DENY</strong>. Nothing else. The altered copy is still a perfectly well-formed file &mdash; open it, and it reads exactly like the original, except for that one word. This is the change that matters in real disputes: not a smashed database or a deleted file, but a quiet edit that leaves everything looking normal.</p>
+
+    <h3>Step 4 &mdash; The check catches it</h3>
+    <p>Both verifiers were given the altered copy. <strong>Both rejected it</strong> &mdash; and both named the same five groups of checks as failed: the fingerprints no longer match the contents, the signatures no longer cover what the package contains, and the records built on top of the changed decision no longer agree with it. Neither verifier needed to know what the original said. Neither contacted the record-keeper. The seal alone was enough to show that <em>something</em> had changed after sealing, and to point at the parts of the record the change touched.</p>
+  </section>
+
+  <section>
+    <h2>What this proves &mdash; and what it does not</h2>
+    <p>This distinction is the whole point, so it is stated as carefully here as anywhere in the project.</p>
+    <ul>
+      <li><strong>Proven: the record has not changed since it was sealed.</strong> If a package passes both verifiers, its contents are exactly what was sealed &mdash; every word, every number. Any later edit, however small, breaks the seal and is detected, and the checkers show which parts of the record the edit affects. That is detection and attribution: <em>that</em> a change happened, and <em>where</em>.</li>
+      <li><strong>Not proven: that the record was true when it was written.</strong> A seal guarantees a record was not altered <em>after</em> sealing. It cannot guarantee the record was accurate <em>at</em> sealing. If a wrong score is typed in and then sealed, the seal faithfully protects the wrong score. Closing that gap is a matter of when the seal is applied: the record has to be captured and sealed at the moment of collection, before anyone has the opportunity to adjust it. The technology makes later changes visible; it is the procedure &mdash; sealing at collection &mdash; that connects the sealed record to the real event.</li>
+      <li><strong>Shown by the record: who authorized what.</strong> The package records the approvals behind each decision, and the verifiers check them. An outsider can see which named role approved an action and under what policy the system recorded.</li>
+      <li><strong>Not addressed at all: whether the decision was fair.</strong> Verification says nothing about whether PERMIT was the right decision. It protects the evidence a fairness argument is made from; it does not make the argument.</li>
+    </ul>
+    <p>Two more limits, plainly. The experiment would not have <em>prevented</em> the edit &mdash; it makes edits detectable, not impossible, which is why it matters that copies of the sealed package can live in many hands. And everything here was done with made-up data, on a development build that is not production ready; the project&rsquo;s full limitations are on the <a href="index.html#limits">home page</a>.</p>
+  </section>
+
+  <section>
+    <h2>Why this matters outside this project</h2>
+    <p>When an examination board&rsquo;s scores are disputed, when a benefits decision is appealed, when a released document is said to differ from the one that was approved, the first fight is usually about the record itself &mdash; and it is usually unwinnable, because one side holds the only copy and asks to be trusted. A sealed record changes the shape of that fight. The record-keeper no longer has to be trusted, because the record can be checked. And an honest record-keeper gains something too: a way to prove that the record they kept is the record they made.</p>
+  </section>
+
+  <section>
+    <h2>Two doors from here</h2>
+    <div class="crosslinks" aria-label="Next steps">
+      <a class="crosslink" href="https://aletheia-proofos-commons.replit.app/#/lab">
+        <strong>Try it in the live demo &mdash; the Verification Lab</strong>
+        <span>The hands-on version, in your browser, with no sign-in: verify the sample package, then change one character yourself and watch the same checks reject the copy. Nothing is uploaded, and no server supplies the answer.</span>
+      </a>
+      <a class="crosslink" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION_DEMO.md">
+        <strong>Read the technical version &mdash; VERIFICATION_DEMO.md</strong>
+        <span>The engineer&rsquo;s document: the exact commands, the packages used, the exit codes, and the claim-by-claim results for both verifiers, so a technical reader can reproduce the experiment from a fresh copy of the repository.</span>
+      </a>
+    </div>
+    <p>The experiment on this page was executed on November 27, 2026, and its full record &mdash; including the parts that produced warnings, and what was done about them &mdash; is in the technical document behind the second door.</p>
+  </section>
+
+</main>
+
+</body>
+</html>
