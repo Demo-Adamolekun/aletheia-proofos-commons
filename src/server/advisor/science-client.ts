@@ -10,6 +10,8 @@
 // The service computes and recommends only; nothing reachable through
 // this client can execute, approve, or write anything.
 
+import { context, propagation } from "@opentelemetry/api";
+import { SPAN_SCIENCE_CALL, withSpan } from "../telemetry.js";
 import { AppError } from "../util.js";
 
 export interface ScienceObservation {
@@ -235,6 +237,18 @@ export class AdvisorScienceClient {
   }
 
   async #post<T>(path: string, body: unknown, check: (value: unknown) => T): Promise<ScienceResult<T>> {
+    // Manual span: the science-call domain boundary (TS -> HTTP -> Python).
+    // Inside the span we inject the W3C TraceContext (`traceparent`) into
+    // the outgoing headers explicitly, because this client accepts a
+    // caller-supplied fetch implementation that auto-instrumentation
+    // cannot patch. With no SDK registered the injection is a no-op and
+    // the headers are exactly as before.
+    return withSpan(SPAN_SCIENCE_CALL, { "aletheia.science_path": path }, async () => this.#postInner(path, body, check)) as Promise<
+      ScienceResult<T>
+    >;
+  }
+
+  async #postInner<T>(path: string, body: unknown, check: (value: unknown) => T): Promise<ScienceResult<T>> {
     if (this.#baseUrl === null) {
       return { ok: false, reason: "not_configured", detail: "ADVISOR_SCIENCE_URL is not set on this deployment" };
     }
@@ -243,9 +257,11 @@ export class AdvisorScienceClient {
     let text: string;
     let status: number;
     try {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      propagation.inject(context.active(), headers);
       const res = await this.#fetchImpl(`${this.#baseUrl}${path}`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body: JSON.stringify(body),
         signal: controller.signal,
       });

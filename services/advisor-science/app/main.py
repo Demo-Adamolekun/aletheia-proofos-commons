@@ -19,6 +19,7 @@ from . import __version__
 from .measurement import Observation, intervention_effect
 from .optimization import Candidate, optimize_resolution
 from .prediction import predict as run_prediction
+from .telemetry import setup_telemetry
 
 app = FastAPI(
     title="Aletheia Advisor Science Service",
@@ -30,6 +31,12 @@ app = FastAPI(
         "execute, approve, or write anything."
     ),
 )
+
+
+# OpenTelemetry: explicit FastAPI instrumentation, environment-only
+# configuration, and a no-op when OTEL_EXPORTER_OTLP_ENDPOINT is unset
+# (off-safe). See docs/observability/OPENTELEMETRY.md.
+setup_telemetry(app)
 
 
 @app.exception_handler(ValueError)

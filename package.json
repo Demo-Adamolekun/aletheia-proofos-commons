@@ -2,7 +2,7 @@
   "name": "aletheia-proofos-commons",
   "version": "22.0.1",
   "private": true,
-  "description": "Aletheia ProofOS Commons v22 \u2014 MPL-2.0 public reference implementation of the Proof Spine release-gate model: an advisory layer that may suggest, and a verification layer that alone may authorize. Development build, NOT production-ready (see docs/VERIFICATION.md).",
+  "description": "Aletheia ProofOS Commons v22 — MPL-2.0 public reference implementation of the Proof Spine release-gate model: an advisory layer that may suggest, and a verification layer that alone may authorize. Development build, NOT production-ready (see docs/VERIFICATION.md).",
   "type": "module",
   "license": "MPL-2.0",
   "engines": {
@@ -47,6 +47,12 @@
     "verify-package": "node verifier/aletheia-verify.mjs"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
+    "@opentelemetry/semantic-conventions": "^1.45.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },

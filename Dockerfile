@@ -79,9 +79,16 @@ RUN chmod -R a+rX /app
 # playwright, @types/*) so the runtime image only carries what the server can
 # import at runtime: react, react-dom (declared prod deps, unused at runtime
 # — the bundle is in dist/web) and pg (optional dep, Postgres adapter only).
+# The @types scope needs an explicit removal after the prune: several
+# @opentelemetry/instrumentation-* packages (and protobufjs) declare
+# @types/* packages as regular dependencies, so the lockfile marks them
+# production and `npm prune --omit=dev` keeps them. The @types scope is
+# type definitions only — never runtime code — so it is removed explicitly
+# here to restore the invariant this step documents.
 RUN node scripts/build.mjs \
  && node scripts/security-lint.mjs \
- && npm prune --omit=dev
+ && npm prune --omit=dev \
+ && rm -rf node_modules/@types
 
 FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
 LABEL org.opencontainers.image.title="Aletheia ProofOS Commons"
