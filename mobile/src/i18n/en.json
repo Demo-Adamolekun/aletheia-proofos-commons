@@ -389,6 +389,8 @@
     "reset.noToken": "This page needs a reset link from your email. Request a new one.",
     "reset.notConfigured": "Password reset by email is not configured on this deployment. Ask an administrator to reset your password.",
     "matters.title": "Matters",
+    "matters.advisorTitle": "Aletheia AI Advisor",
+    "matters.advisorBody": "Open a matter and ask the advisor for a structured recommendation — summary, rationale, proposed action, draft and risks — grounded in the matter's record, its controls and its evidence. The advisor recommends; it cannot approve, release or export. Only the Proof Spine authorizes.",
     "matters.new": "New matter",
     "matters.none": "No matters yet.",
     "matters.loading": "Loading matters…",

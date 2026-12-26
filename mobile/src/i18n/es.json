@@ -389,6 +389,8 @@
     "reset.noToken": "Esta página necesita un enlace de restablecimiento de su correo. Solicite uno nuevo.",
     "reset.notConfigured": "El restablecimiento de contraseña por correo no está configurado en este despliegue. Pida a un administrador que restablezca su contraseña.",
     "matters.title": "Casos",
+    "matters.advisorTitle": "Asesor Aletheia AI",
+    "matters.advisorBody": "Abra un caso y pida al asesor una recomendación estructurada — resumen, fundamento, acción propuesta, borrador y riesgos — basada en el registro del caso, sus controles y su evidencia. El asesor recomienda; no puede aprobar, divulgar ni exportar. Solo el Proof Spine autoriza.",
     "matters.new": "Nuevo caso",
     "matters.none": "Aún no hay casos.",
     "matters.loading": "Cargando casos…",

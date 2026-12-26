@@ -76,6 +76,10 @@ export function MattersPage({ user, meta }: { user: User; meta: Meta | null }): 
           </button>
         ) : null}
       </div>
+      <div className="panel">
+        <h2>{t("matters.advisorTitle")}</h2>
+        <p>{t("matters.advisorBody")}</p>
+      </div>
       {showForm ? (
         <NewMatterForm
           meta={meta}
