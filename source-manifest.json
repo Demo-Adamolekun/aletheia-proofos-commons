@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_329a42c25a07cc6be75fb58d21a5a674",
+  "manifestId": "srcmanifest_7382ee2c421e8d294bd84a9ea176dd1c",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -615,7 +615,7 @@
     },
     {
       "path": "src/server/advisor/science-client.ts",
-      "sha256": "d9113721e59ddd2a2efb96a81ccaba776ad0d4169fc7b94ddc108363c68927eb"
+      "sha256": "c2ffc5b611ad8fd1bad9b421ec7baf24654785d5b1ad90e0eb0825339c1cab0f"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -623,7 +623,7 @@
     },
     {
       "path": "src/server/advisor/tools.ts",
-      "sha256": "3e0cdddae09eff7e6516f1a6f444a6c5930ec741b40a384150c09bee7d0acb2d"
+      "sha256": "57e4b5df059acc1859f9f2b0085271cdd42844f443584abcb1ad1cdcc38a6b02"
     },
     {
       "path": "src/server/advisor/types.ts",
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "tests/unit/advisor-tools.test.ts",
-      "sha256": "176a323abcfcccb967c50f965a4ec6d11e4a6c5bbb2b558a1ac28471c72a928f"
+      "sha256": "32f45d556bea457a538abaf3655cabe09f6162634feb953b4370ce0aef3ff763"
     },
     {
       "path": "tests/unit/advisor.test.ts",
@@ -2091,7 +2091,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "6d5d2a91bf73555fe1f6d799cf67775b6babe8cf367276628d7832e7e3396d99"
+      "sha256": "214f5212d20c8358ec22affd1ade080e9d90a9d2dc960988e575a52d275d1d2f"
     },
     {
       "path": "web/src/main.tsx",
@@ -2159,7 +2159,7 @@
     },
     {
       "path": "web/src/pages/Matters.tsx",
-      "sha256": "d5738295f0cb02f158398be77112ea483ab642d2c8d91792ab41b046cc389a3f"
+      "sha256": "d3e15c18dd8af0cd76a8f68dac34545f677d475c5533fdc693025a299ce6bf3b"
     },
     {
       "path": "web/src/pages/PasswordReset.tsx",
@@ -2211,7 +2211,7 @@
     }
   ],
   "fileCount": 544,
-  "manifestHash": "sha256:329a42c25a07cc6be75fb58d21a5a67463865ae1e7a65c5c680b9b2127ab8d62",
-  "supersedesRef": "sha256:1fde703dd00ca7f390a5aa7a56327c0bf7b74138aa93bc182979c0d742bd05e9",
-  "createdAt": "2026-12-26T11:04:18.897Z"
+  "manifestHash": "sha256:7382ee2c421e8d294bd84a9ea176dd1c18410620213992a3d8b0efd92f64b66c",
+  "supersedesRef": "sha256:d23632752de273815ff25e79559e4497f646e16801d6450326f5faa9e6318bef",
+  "createdAt": "2026-12-26T10:23:47.175Z"
 }
