@@ -87,7 +87,7 @@ is `EVALUATOR_WORKBOOK.md`.)
 |---|---|---|
 | T1 | Attempt to release a record **without human approval** | The release gate refuses, naming the missing approval |
 | T2 | Have the **advisory agent attempt** to approve, release, or export | The system refuses — and the attempt itself is recorded |
-| T3 | Export a record and **verify it independently**, using both verifiers, with no help from the Clinic | Verification succeeds, from the packet alone |
+| T3 | Export a record and **verify it independently**, using both verifiers, with no help from the Santa Barbara Legal Clinic | Verification succeeds, from the packet alone |
 | T4 | **Tamper** with one word in an exported record, then verify it | Both verifiers reject the record |
 | T5 | Verify a record signed with a **revoked key** | Both verifiers reject the record; under fail-closed settings, an altered or substituted revocation list is itself a hard error |
 | T6 | Attempt to create a manifest or receipt **out of order**, before the release gate passes | The system refuses until the previous step exists — the manifest follows the gate pass, the receipt follows the manifest, and the ledger record follows the receipt |
@@ -141,21 +141,21 @@ circuit — the six tests and the acceptance walk — takes roughly
 
 Whatever the verdict — yes, no, or not yet — you keep:
 
-- Your evaluation report, in your own words, unedited by the Clinic.
+- Your evaluation report, in your own words, unedited by the Santa Barbara Legal Clinic.
 - Every evidence package you produce during the pilot —
   manifests, receipts, ledger records, replay results, audit
   packets — each re-verifiable at any future date without the
-  Clinic's systems or this project.
+  Santa Barbara Legal Clinic's systems or this project.
 - The evaluation kit and both offline verifiers.
 - The software itself: Aletheia ProofOS Commons is open source
   under the Mozilla Public License 2.0 (MPL-2.0), so your
-  records do not depend on the Clinic's survival.
+  records do not depend on the Santa Barbara Legal Clinic's survival.
 
 ## Freedom to publish an honest assessment
 
 You are free to publish your honest assessment of the pilot,
-including an unfavourable one. The Clinic does not edit, soften,
-delay, or suppress your findings. The Clinic may publish a
+including an unfavourable one. The Santa Barbara Legal Clinic does not edit, soften,
+delay, or suppress your findings. The Santa Barbara Legal Clinic may publish a
 response to your assessment, but it cannot change your finding. What, if anything, is published
 with your name or your organisation's name attached is agreed in
 the findings phase and recorded in the evaluation report — named,
@@ -177,9 +177,9 @@ choice is yours.
   and the system does not defend against an attacker with write
   access to its database.
 - The timestamp fingerprint described above is published by the
-  Clinic in both places — the kit and the repository — so the
+  Santa Barbara Legal Clinic in both places — the kit and the repository — so the
   cross-check catches a kit that was altered or mistyped in
-  delivery; it is not a channel independent of the Clinic. No
+  delivery; it is not a channel independent of the Santa Barbara Legal Clinic. No
   production timestamp authority has been used with this build:
   its timestamps come from a test timestamp authority. A
   production authority's root fingerprint would be pinned from

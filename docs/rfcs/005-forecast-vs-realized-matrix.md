@@ -25,7 +25,7 @@ Pilot claims are easy to make and hard to audit. A pilot engagement may promise,
 
 Every pilot KPI claim is registered in advance as a **signed forecast** bound to a ResolutionPath (RFC-001): metric, baseline value and its source snapshot, predicted value or delta, measurement method, horizon, and the stage(s) (RFC-004) expected to move it. When the horizon expires, a **realized measurement** is recorded from a later signed snapshot using the registered method. The system computes forecast-vs-realized per claim and renders the matrix: rows are forecasts, columns are stage attributions, cells show predicted vs. realized and the variance. A claim is *supported*, *missed*, or *indeterminate* (measurement impossible as specified) — computed by the server from signed inputs, never asserted by the claimant.
 
-Primary use: the three founding institutional pilot partners. Each pilot's claims become falsifiable artefacts that the partner and the Clinic can both verify from the export, using the offline verifiers.
+Primary use: the three founding institutional pilot partners. Each pilot's claims become falsifiable artefacts that the partner and the Santa Barbara Legal Clinic can both verify from the export, using the offline verifiers.
 
 ### Data model / schema
 

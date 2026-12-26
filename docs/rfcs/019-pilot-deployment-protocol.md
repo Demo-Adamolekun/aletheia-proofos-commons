@@ -38,7 +38,7 @@ Hard rules, binding on every pilot:
 - **Shadow Operation may not be skipped**, shortened below its pre-registered minimum window, or run concurrently with intervention in the same scope.
 - **This protocol authorises nothing itself.** Phase transitions are recorded by packets; the interventions inside Phase D are authorised, as always, by the server-decides gate and a human Commit — never by the protocol, a phase, or a schedule.
 
-This protocol is the operating procedure for the clinic's founding-pilot objective: the three founding pilots, when they exist, run under it identically so their Phase E reviews are comparable.
+This protocol is the operating procedure for the Santa Barbara Legal Clinic's founding-pilot objective: the three founding pilots, when they exist, run under it identically so their Phase E reviews are comparable.
 
 ### Data model / schema
 

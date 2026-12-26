@@ -104,7 +104,7 @@ There is deliberately no `PUT` or `PATCH` binder endpoint: binder state is deriv
 
 ### Rollout
 
-1. Requirements lists defined for one matter type (the founding clinic's drafting matters, under RFC-017) and binder derivation run in observation mode: computed and recorded, not yet gate-enforced, with divergences from reviewer judgement logged for evaluation.
+1. Requirements lists defined for one matter type (the Santa Barbara Legal Clinic's drafting matters, under RFC-017) and binder derivation run in observation mode: computed and recorded, not yet gate-enforced, with divergences from reviewer judgement logged for evaluation.
 2. Gate enforcement enabled for that matter type: RFC-002 evaluations name the binder hash and refuse on missing required fields.
 3. Requirements lists extended to further matter types; finalized-record citation required for all finalizations in scope.
 

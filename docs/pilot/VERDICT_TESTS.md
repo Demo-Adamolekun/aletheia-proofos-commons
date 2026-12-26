@@ -79,7 +79,7 @@ produces them.
 ## T3 — Independent Verification
 
 - **Purpose:** Establish that an exported evidence record can be
-  verified by its holder, independently — without the Clinic,
+  verified by its holder, independently — without the Santa Barbara Legal Clinic,
   without the running platform, without trusting the package's
   own assertions about its keys.
 - **Institutional risk addressed:** Records whose integrity
@@ -107,7 +107,7 @@ produces them.
   such a matter will fail verification today, and the correct
   verdict in that case is Failed/Blocked with the verifier
   output preserved. The offline form of this test, run against
-  the kit's sample package, was executed by the Clinic in its
+  the kit's sample package, was executed by the Santa Barbara Legal Clinic in its
   own dry run (2026-12-06) and passed under both verifiers.
 
 ## T4 — Evidence Integrity

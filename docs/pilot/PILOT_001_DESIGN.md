@@ -3,11 +3,11 @@
 **Pilot:** SBLC-PILOT-001 — Santa Barbara Legal Clinic as first user of Aletheia ProofOS Commons
 **Companion documents:** `PILOT_001_CHARTER.md` (the agreement), `PILOT_001_WEEK0_BASELINE.md`, `PILOT_001_SESSION_01_GUIDE.md`, `PILOT_001_OBSERVATION_LOG.md`, `PILOT_001_EVALUATION_REPORT.md`, `PILOT_001_PROOF_PACK.md`, `PILOT_001_LOG.md` (the track record)
 
-This is the public edition of the pilot's design. The full internal design, which maps the clinic's complete architecture canon document by document, is held by the clinic; everything that affects what the pilot *does* is stated here.
+This is the public edition of the pilot's design. The full internal design, which maps the Santa Barbara Legal Clinic's complete architecture canon document by document, is held by the Santa Barbara Legal Clinic; everything that affects what the pilot *does* is stated here.
 
 ## What the design is built from
 
-The pilot is designed from the clinic's own architecture and pilot canon: the Aletheia ProofOS architecture documents (the public product and its proof model), the clinic's institutional pilot kit (the Cathedral Key Six-Week Pilot and the 90-Day Pilot Plan), the supervision canon (how a human reviewer's judgment is itself recorded), and the integrated architecture canon that subordinates all internal cognition to one rule. Dispositions were recorded for every source: what is kept, what stays internal, what is cut, and what is deferred. Two rulings from that process bind this pilot:
+The pilot is designed from the Santa Barbara Legal Clinic's own architecture and pilot canon: the Aletheia ProofOS architecture documents (the public product and its proof model), the Santa Barbara Legal Clinic's institutional pilot kit (the Cathedral Key Six-Week Pilot and the 90-Day Pilot Plan), the supervision canon (how a human reviewer's judgment is itself recorded), and the integrated architecture canon that subordinates all internal cognition to one rule. Dispositions were recorded for every source: what is kept, what stays internal, what is cut, and what is deferred. Two rulings from that process bind this pilot:
 
 - **No composite scores.** The canon names several composite indexes. None has a validated operational definition yet, so the pilot records the raw measures instead — hours, days, counts, and the participant's own ratings — and publishes no composite score.
 - **No patent claims.** The canon's "patentable architecture" language is not used. The project has no patent filings; its public record is its published specifications (Requests for Comments (RFCs)) and its verifiable evidence packages.
@@ -46,11 +46,11 @@ The charter's six participant-judged Verdict Tests (T1–T6) are extended by the
 
 ## The staging
 
-The pilot runs the clinic's six-week template cycle (Week 0 baseline; Weeks 1–2 observation and orientation; Weeks 3–4 execution; Week 5 verification and the Proof Pack; Week 6 final report with a Go/No-Go scaling recommendation) inside a thirteen-week window: Weeks 1–3 establish the proof basics, Weeks 4–6 the planning, drafting, and approval pause, Weeks 7–10 the full release chain on every run, and Weeks 11–13 the volume target — **10 fully verified MatterLedgerRecords** — the metric report, the replication kit, and a second-site dry run. Improvement claims state their cohort, time window, and baseline, and whether they are descriptive, predictive, or causal. Targets (decision latency −30%, error and rework −50%) are hypotheses to be tested, not promises.
+The pilot runs the Santa Barbara Legal Clinic's six-week template cycle (Week 0 baseline; Weeks 1–2 observation and orientation; Weeks 3–4 execution; Week 5 verification and the Proof Pack; Week 6 final report with a Go/No-Go scaling recommendation) inside a thirteen-week window: Weeks 1–3 establish the proof basics, Weeks 4–6 the planning, drafting, and approval pause, Weeks 7–10 the full release chain on every run, and Weeks 11–13 the volume target — **10 fully verified MatterLedgerRecords** — the metric report, the replication kit, and a second-site dry run. Improvement claims state their cohort, time window, and baseline, and whether they are descriptive, predictive, or causal. Targets (decision latency −30%, error and rework −50%) are hypotheses to be tested, not promises.
 
 ## Exit — the replication kit
 
-A pilot is not complete until a second site can reproduce it. Pilot 001's exit deliverable is the clinic's replication kit: this charter and design, the session guides, the completed evaluation report, the exported evidence packages, both offline verifiers, the sample matter, the policy configuration used, and the acceptance-test record — everything another institution needs to run the same pilot without the founder in the room.
+A pilot is not complete until a second site can reproduce it. Pilot 001's exit deliverable is the Santa Barbara Legal Clinic's replication kit: this charter and design, the session guides, the completed evaluation report, the exported evidence packages, both offline verifiers, the sample matter, the policy configuration used, and the acceptance-test record — everything another institution needs to run the same pilot without the founder in the room.
 
 ## What stays out
 
