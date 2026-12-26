@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#081615">
-<title>Aletheia ProofOS Commons v22 — An organizational intelligence operating system with a Proof Spine that authorizes</title>
-<meta name="description" content="Aletheia ProofOS Commons is the open-source foundation of Aletheia ProofOS, an organizational intelligence operating system built around Computational Organizational Psychology: an Integrity Graph of organizational state, deterministic compliance detection and a Resolution Book, bound to a deterministic Proof Spine that alone authorizes execution. Built by Santa Barbara Legal Clinic. Development build, not production ready.">
+<title>Aletheia ProofOS Commons v22 — Shared security and audit infrastructure for small organizations</title>
+<meta name="description" content="Aletheia ProofOS Commons is the open-source foundation of Aletheia ProofOS, shared security and audit infrastructure for small organizations, built around Computational Organizational Psychology: an Integrity Graph of organizational state, deterministic compliance detection and a Resolution Book, bound to a deterministic Proof Spine that alone authorizes execution. Built by Santa Barbara Legal Clinic. Development build, not production ready.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,8 +23,8 @@
     <h1>Aletheia ProofOS Commons</h1>
     <p class="version">Version 22.0.1 &middot; Open source under the Mozilla Public License 2.0 &middot; Built by Santa Barbara Legal Clinic</p>
     <p class="lede"><strong>Decisions that carry their own proof &mdash; checkable by anyone, long after the fact.</strong></p>
-    <p class="lede">Aletheia ProofOS is an organizational intelligence operating system built around Computational Organizational Psychology. Aletheia ProofOS Commons is its open-source foundation: a reference implementation of proof infrastructure for consequential decisions. When an institution approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
-    <p class="lede"><strong>The advisor may improve; the Proof Spine must authorize.</strong> People decide; the Proof Spine checks their authority against policy and preserves the evidence.</p>
+    <p class="lede">Aletheia ProofOS is shared security and audit infrastructure for small organizations, built around Computational Organizational Psychology. Aletheia ProofOS Commons is its open-source foundation: a reference implementation of proof infrastructure for consequential decisions. When an institution approves an action, such as releasing a document or a decision, it can later prove who approved what, on what evidence and under which policy. Anyone can check that proof without relying on the original system or a vendor.</p>
+    <p class="lede"><strong>Intelligence may recommend. Human authority must authorize. Proof must survive.</strong> People decide; the Proof Spine checks their authority against policy and preserves the evidence.</p>
     <p class="lede">Built for regulated institutions of every kind &mdash; law firms, corporate legal departments, government agencies, court-connected programs, university clinics, healthcare and benefits administrators, legal aid and public interest organisations, and other institutions whose decisions must be provable afterwards.</p>
     <div class="first-check">
       <p><strong>Check a package yourself &mdash; three commands.</strong> From a checkout of the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">repository</a>; no server, database, or network needed:</p>
@@ -45,6 +45,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
   --trusted-keys tests/fixtures/tsa/v2-package-cms-trusted-keys.json --json
 # exit 1; valid=false</code></pre>
       <p><strong>What is and is not proven.</strong> Proven: the recorded checks in <a href="#evidence">the evidence section</a> below. Not proven: this is a development-stage build, exercised on synthetic data only; it is not production-ready, and the independent penetration test, screen-reader accessibility audit, and cryptography review are still pending.</p>
+      <p><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/site/explorer-records"><strong>Verify a sample evidence package</strong></a> &mdash; the published sample records, with the verification challenge documented in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>.</p>
     </div>
     <nav class="main-nav" aria-label="Main">
       <a href="#demo">Demo</a>
@@ -417,7 +418,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="evidence">
     <h2>The evidence</h2>
-    <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (November 29, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. Where a result comes from an earlier version, the table says so.</p>
+    <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (November 29, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. The limitations that bound these results are recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> and summarised under <a href="#limits">Current limitations</a> below. Where a result comes from an earlier version, the table says so.</p>
 
     <div class="score-grid" role="group" aria-label="Headline results">
       <div class="score-card">
@@ -510,6 +511,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
         <li><strong>Hosted demo:</strong> the application runs on Replit as a Reserved VM at <a href="https://aletheia-proofos-commons.replit.app">aletheia-proofos-commons.replit.app</a>. It is the development build, uses synthetic data only and is not production ready. Generated recommendations in the demo are capped (10 per user and 30 per network address per hour by default), because each generation is a real AI model call that costs money per call; if you reach the cap, the demo tells you when to try again and everything else keeps working.</li>
       </ul>
       <p>Before this could be considered for real use, <code>docker compose up</code> must succeed on a normal host, the Trivy exceptions must be accepted or the base image fixed, and the three outside reviews must pass. Green CI and the client-coverage gate are already met; the rest has not happened yet.</p>
+      <p>The full limitations record is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> in the repository.</p>
     </div>
   </section>
 
