@@ -136,12 +136,19 @@ try {
   // Pruned production node_modules, exactly as the Dockerfile's runtime
   // stage carries it (see the header comment): the lockfile's non-dev
   // top-level entries. `pg` is required — the Postgres adapter imports
-  // it dynamically — and no dev-only package may ride along.
+  // it dynamically — and no dev-only package may ride along. Entries
+  // under the @types/ scope are skipped even when the lockfile marks
+  // them non-dev, mirroring the Dockerfile build stage's explicit
+  // `rm -rf node_modules/@types` after its prune: several
+  // @opentelemetry/instrumentation-* packages (and protobufjs) declare
+  // @types/* as regular dependencies, and type definitions are never
+  // runtime code.
   const lock = JSON.parse(readFileSync(join(repo, "node_modules", ".package-lock.json"), "utf8"));
   const prodModules = Object.entries(lock.packages ?? {})
     .filter(([key, value]) => {
       if (!key.startsWith("node_modules/")) return false;
       const rest = key.slice("node_modules/".length);
+      if (rest.startsWith("@types/")) return false;
       const depth = rest.split("/").length;
       const isTopLevel = rest.startsWith("@") ? depth === 2 : depth === 1;
       return isTopLevel && value.dev !== true;

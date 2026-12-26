@@ -56,6 +56,7 @@ import { legalAnalysisCheckAsync } from "./domain/legal-analysis.js";
 import { createActionAsync } from "./domain/actions.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
+import { initTelemetry } from "./instrumentation.js";
 
 function arg(args: string[], name: string): string | null {
   const i = args.indexOf(name);
@@ -74,6 +75,10 @@ async function openCliApp(config: AppConfig) {
 }
 
 async function main(argv: string[]): Promise<number> {
+  // OpenTelemetry SDK wiring: a no-op unless OTEL_EXPORTER_OTLP_ENDPOINT
+  // is set, and never fatal (see instrumentation.ts). Called first so
+  // auto-instrumentation is registered before the app opens.
+  await initTelemetry();
   const [command, ...rest] = argv;
   const config = loadConfig();
   switch (command) {

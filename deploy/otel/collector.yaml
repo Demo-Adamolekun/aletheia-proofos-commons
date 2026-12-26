@@ -1,0 +1,58 @@
+# OpenTelemetry Collector — January build local/demo configuration.
+#
+# Topology: services --OTLP/HTTP :4318 (gRPC :4317 also accepted)-->
+# Collector --(memory_limiter -> batch)--> debug + file exporters.
+# Services never export to a vendor backend directly; this Collector is
+# the one place a real backend, tail sampling, or redaction is added
+# later without touching service code.
+#
+# Location: deploy/otel/ sits beside the other deployment assets
+# (deploy/docker-compose.demo.yml mounts it; deploy/ already holds the
+# Caddyfile example, alerts, and the demo env example), rather than under
+# services/ — the Collector is deployment infrastructure, not a service
+# this repo builds.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # memory_limiter MUST be first in the pipeline: it protects the
+  # Collector itself by dropping data when it approaches the limit.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+
+exporters:
+  # Human-readable spans in the Collector log (docker compose logs
+  # otel-collector) — the January "how do I see traces" answer.
+  debug:
+    verbosity: detailed
+  # Durable copy for evidence/debugging, one JSON object per line,
+  # written inside the container at the path the demo overlay mounts
+  # to a named volume.
+  file:
+    path: /var/lib/otel/traces.json
+    rotation:
+      max_megabytes: 10
+      max_days: 3
+      localtime: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug, file]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]

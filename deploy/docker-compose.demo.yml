@@ -36,6 +36,12 @@
 #      and the base file publishes no Postgres port, so those steps
 #      could not reach the database. Localhost-only, and demo-only:
 #      a real deployment must not publish its database port.
+#   5. OpenTelemetry (January build): an otel-collector service plus the
+#      advisor-science service, with OTEL_* env wired for both app and
+#      science services. Demo overlay only — the production compose's
+#      defaults stay off-safe (no OTEL env = no telemetry). Collector
+#      config: deploy/otel/collector.yaml; see
+#      docs/observability/OPENTELEMETRY.md.
 #
 # NOT YET VERIFIED: `docker compose up` has never run anywhere (see
 # docs/DEMO_DEPLOYMENT.md §0). This overlay is reviewed, not tested —
@@ -63,6 +69,58 @@ services:
       KEY_SERVICE_URL: "${KEY_SERVICE_URL:?set KEY_SERVICE_URL to http://host.docker.internal:<key-service-port> (see docs/DEMO_DEPLOYMENT.md §3 step 4)}"
       ALETHEIA_ALLOW_DEMO_SEED: "1"
       ALETHEIA_DEMO_PASSWORD: "${ALETHEIA_DEMO_PASSWORD:?set ALETHEIA_DEMO_PASSWORD — the shared password for the four demo accounts}"
+      # Science service (demo overlay service below) so the advisor's
+      # measurement/optimization tools — and their trace — have a target.
+      ADVISOR_SCIENCE_URL: "http://advisor-science:8080"
+      # OpenTelemetry (January build): ON in the demo stack only, where
+      # the Collector exists. The production compose sets none of this,
+      # so its default remains off-safe. Protocol pinned to
+      # http/protobuf for BOTH services (Python's historical default is
+      # gRPC; Node's is HTTP — see docs/observability/OPENTELEMETRY.md).
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_SERVICE_NAME: "aletheia-proofos"
+      OTEL_TRACES_SAMPLER: "parentbased_always_on"
+    depends_on:
+      otel-collector:
+        condition: service_started
+      advisor-science:
+        condition: service_started
   postgres:
     ports:
       - "127.0.0.1:5432:5432"
+
+  # Advisor Science Service (Python/FastAPI). Not part of the production
+  # compose: it is a demo-stack addition so the demo exercises the
+  # TS -> HTTP -> Python boundary end to end.
+  advisor-science:
+    build:
+      context: ./services/advisor-science
+    image: aletheia-advisor-science:january
+    restart: unless-stopped
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+      OTEL_SERVICE_NAME: "advisor-science"
+      OTEL_TRACES_SAMPLER: "parentbased_always_on"
+    depends_on:
+      otel-collector:
+        condition: service_started
+
+  # OpenTelemetry Collector (contrib: the `file` exporter and the future
+  # tail_sampling processor are contrib components). January build.
+  # Pipelines: otlp receiver -> memory_limiter -> batch -> debug + file.
+  # Ports are localhost-only, like the rest of the demo stack.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./deploy/otel/collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+      - otel-traces:/var/lib/otel
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+
+volumes:
+  otel-traces:

@@ -16,6 +16,7 @@ import { type KeyStore, type KeyMetadata } from "./crypto/keystore.js";
 import { signerFromEnv } from "./crypto/signer.js";
 import { KeyServiceSigner } from "./crypto/key-service.js";
 import { verifyMigrationCheckpoint, type SignedMigrationCheckpoint } from "./proofspine/migration-checkpoint.js";
+import { SPAN_CHAIN_APPEND, SPAN_VERIFY, withSpan } from "./telemetry.js";
 
 export interface Actor {
   kind: "user" | "system";
@@ -100,6 +101,15 @@ export async function listEventsAsync(db: Store | TxStore, scope: string, opts: 
 
 /** Recompute every hash and link in a chain. */
 export function verifyChain(events: readonly ChainEvent[]): { valid: boolean; errors: string[]; head: { seq: number; eventHash: string | null } } {
+  // Manual span: the verify domain boundary (chain / package verification).
+  return withSpan(SPAN_VERIFY, { "aletheia.event_count": events.length }, (span) => {
+    const result = verifyChainInner(events);
+    span.setAttribute("aletheia.verified", result.valid);
+    return result;
+  }) as ReturnType<typeof verifyChainInner>;
+}
+
+function verifyChainInner(events: readonly ChainEvent[]): { valid: boolean; errors: string[]; head: { seq: number; eventHash: string | null } } {
   const errors: string[] = [];
   let prev: string | null = null;
   events.forEach((e, i) => {
@@ -312,6 +322,25 @@ async function insertEvent(db: Store | TxStore, event: ChainEvent, attestation: 
  * attestation, exactly as in the sync path.
  */
 export async function appendEventAsync(
+  db: Store | TxStore,
+  input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string },
+  opts: { eventKeys?: KeyStore | null; asyncSigner?: AsyncSigner | null; maxAttempts?: number; env?: NodeJS.ProcessEnv } = {},
+): Promise<ChainEvent> {
+  // Manual span: the chain-append domain boundary. Attributes are the
+  // event type code and whether the scope is the system scope — never the
+  // payload, the actor, or a matter identifier.
+  return withSpan(
+    SPAN_CHAIN_APPEND,
+    { "aletheia.event_type": input.type, "aletheia.system_scope": input.scope === SYSTEM_SCOPE },
+    async (span) => {
+      const event = await appendEventAsyncInner(db, input, opts);
+      span.setAttribute("aletheia.event_seq", event.seq);
+      return event;
+    },
+  ) as Promise<ChainEvent>;
+}
+
+async function appendEventAsyncInner(
   db: Store | TxStore,
   input: { scope: string; type: string; actor: Actor; payload: Record<string, unknown>; subjectHash?: string | null; occurredAt: string },
   opts: { eventKeys?: KeyStore | null; asyncSigner?: AsyncSigner | null; maxAttempts?: number; env?: NodeJS.ProcessEnv } = {},
