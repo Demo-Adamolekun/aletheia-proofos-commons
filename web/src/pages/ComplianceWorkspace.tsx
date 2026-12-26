@@ -295,6 +295,7 @@ export function ComplianceWorkspacePage({ user }: { user: User }): React.JSX.Ele
           {canEvaluate && datasets.data.datasets.some((d) => d.id !== selectedId) ? (
             <>
               <h2>{t("compliance.measurementTitle")}</h2>
+              <p>{t("compliance.measurementScience")}</p>
               <p>
                 <label>
                   {t("compliance.outcomeDataset")}{" "}

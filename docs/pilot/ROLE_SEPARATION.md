@@ -49,18 +49,18 @@ statement. That separation is what this note sets down.
    with a pointer to the pilot report and to the disclosure form.
    No reader of either document can miss the dual role.
 3. **Neither set of conclusions can be edited by Santa Barbara
-   Legal Clinic.** The Clinic does not edit, soften, delay, or
+   Legal Clinic.** The Santa Barbara Legal Clinic does not edit, soften, delay, or
    suppress a pilot verdict or a review finding. For both
-   documents the Clinic's only routes are:
-   - a **factual-correction window**: the Clinic may point out a
+   documents the Santa Barbara Legal Clinic's only routes are:
+   - a **factual-correction window**: the Santa Barbara Legal Clinic may point out a
      demonstrable factual error (a wrong version number, a
      misquoted refusal message, a date). If the author agrees,
      the correction is made and **logged** — what changed, when,
      and why. If the author does not agree, the text stands as
-     written and the Clinic may note its disagreement alongside,
+     written and the Santa Barbara Legal Clinic may note its disagreement alongside,
      never inside, the document.
    - a **response or remediation status published next to** the
-     document, clearly the Clinic's own words.
+     document, clearly the Santa Barbara Legal Clinic's own words.
 4. **Evidence discipline differs, and both sides respect it.**
    Pilot verdicts rest on what the participant ran and saw.
    Review findings rest on the recorded scope, version, and

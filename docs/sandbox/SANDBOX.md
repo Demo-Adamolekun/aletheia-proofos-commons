@@ -59,7 +59,7 @@ aletheia serve
 
 Then verify the evidence the demo produces using the Proof Explorer records and commands in `docs/EXPLORER.md` — the valid, tampered, and revoked cases show what a checker sees when the record is intact, altered, or signed by a revoked key.
 
-**What is still needed.** A legal-aid-specific scenario (habitability letter, with its policy and evidence types) does not yet exist as a runnable demo path — only the licensing-decision walkthrough does. Building it is a pilot-phase-3 activity: a partner would define the policy, the evidence types, and the authorization rule, and the clinic would map them onto the existing mechanism. The scenario as written here is a design exercise, not a shipped feature.
+**What is still needed.** A legal-aid-specific scenario (habitability letter, with its policy and evidence types) does not yet exist as a runnable demo path — only the licensing-decision walkthrough does. Building it is a pilot-phase-3 activity: a partner would define the policy, the evidence types, and the authorization rule, and the Santa Barbara Legal Clinic would map them onto the existing mechanism. The scenario as written here is a design exercise, not a shipped feature.
 
 ## Scenario 2 — Nonprofit administration: an AI recommendation vs internal authorization
 

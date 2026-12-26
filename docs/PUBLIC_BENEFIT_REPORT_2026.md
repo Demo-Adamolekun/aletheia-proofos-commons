@@ -34,7 +34,7 @@ The facts that exist today, each checkable in this repository:
   institutional decisions, and two independent open-source verifiers —
   one JavaScript, one Python — check a package offline, with no server
   or account, and must agree.
-- **Pilot 001**, the Clinic's own first-user pilot, is established under
+- **Pilot 001**, the Santa Barbara Legal Clinic's own first-user pilot, is established under
   a written charter ([`pilot/PILOT_001_CHARTER.md`](pilot/PILOT_001_CHARTER.md)):
   one supervised proof workflow, synthetic data only, six
   participant-judged Verdict Tests. Pilot 001 is founder-led — the
@@ -51,7 +51,7 @@ The facts that exist today, each checkable in this repository:
 - **No external institution uses the software yet.** Pilot 001 is the
   steward's own use; Brightfield's participation is agreed, not begun.
 - **No funding has been received.** The work to date is self-funded by
-  the Clinic.
+  the Santa Barbara Legal Clinic.
 - **No independent review has been completed.** An independent
   penetration test, a screen-reader accessibility audit, and a
   cryptography review are all still pending.
