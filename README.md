@@ -6,7 +6,7 @@ It is shared security and audit infrastructure for small organizations.
 
 > **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
-**[Live demo](https://aletheia-proofos-commons.replit.app)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
+**[Live demo](https://aletheia-proofos-commons.replit.app/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml)
 
@@ -20,10 +20,16 @@ Aletheia ProofOS is development-stage software (verified classification: develop
 
 ### Try it in five minutes
 
-1. Open the [live demo](https://aletheia-proofos-commons.replit.app) and sign in as `caseworker@demo.invalid` with the public demo password `ProofOSDemo2026`.
-2. Open the Integrity Graph and run contradiction detection on the worked example: a records-retention policy that requires seven years, and a purge executed at year three. Detection finds the contradiction; it does not smooth it over.
-3. Open the resolution. A named person carries it — acknowledge, halt, correct — and the disposition is recorded with its authority.
-4. Export an evidence package from any matter and check it offline with either standalone verifier, against keys you choose to trust. No server, no database, no network.
+The live demo opens with a guided tour: seven short segments that drive the console's genuine flows, in about five minutes. Nothing in the tour simulates a verdict, a refusal, an authorization, or a verification result — every outcome shown is the system's own response, rendered.
+
+1. Open the [guided demo](https://aletheia-proofos-commons.replit.app/#/guide). It starts in public; when a segment needs a sign-in, the tour offers the public demo account (`caseworker@demo.invalid`, password `ProofOSDemo2026`) and explains each switch of person before it happens.
+2. The tour runs contradiction detection on the worked example — a records-retention policy that requires seven years, and a purge executed at year three — then deliberates on a live licensing matter, with the advisors' dissent shown as dissent.
+3. A release is drafted: the Proof Spine gate refuses it until a different person approves it, then permits it. An execution is attempted without authorization and blocked by the record; a second person authorizes it, and only then does it run.
+4. The tour exports the matter's evidence package and verifies it in your browser against the deployment's published trusted keys; a copy with one character changed fails. The same check runs offline with either standalone verifier, against keys you choose to trust — no server, no database, no network.
+
+The tour runs on the principle stated throughout: **Intelligence may recommend. Human authority must authorize. Proof must survive.**
+
+The verification path the tour depends on was repaired and verified live on 2026-12-26: gate previews return named-check decisions rather than errors, and a fresh export of the licensing matter verifies under both standalone verifiers and both published trust anchors.
 
 The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 

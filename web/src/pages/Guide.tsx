@@ -8,8 +8,9 @@
 // The page renders the same shell signed out and signed in (it starts
 // public, like #/demo, and walks the user into the console), so the
 // journey's chrome never swaps mid-journey when a hand-off signs
-// someone in. Entry routing is unchanged in this slice: nothing points
-// a first-time visitor here first — that flip is Slice C of the spec.
+// someone in. Since Slice C this page is the demo's entry: the login
+// page, the console nav and the landing page point here first, and
+// #/demo is a short pointer into the tour.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "../types";
 import { LanguageSwitcher, useLang } from "../i18n";
@@ -259,6 +260,9 @@ export function GuidePage({
                   {t("guide.restart")}
                 </button>
               </div>
+              <p className="muted small">
+                <a href="#/demo">{t("guide.summary.scenarioFiles")}</a>
+              </p>
             </section>
           ) : null}
         </>
