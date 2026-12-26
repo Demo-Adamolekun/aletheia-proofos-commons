@@ -1280,6 +1280,28 @@ export interface ConstitutionEngineEvaluateResponse {
   evaluation: PolicyEvaluationRecord;
 }
 
+export interface PolicyExceptionRecord {
+  id: string;
+  policyId: string;
+  exceptionId: string;
+  recordedAt: string;
+}
+
+export interface PolicyDelegationRecord {
+  id: string;
+  policyId: string;
+  delegationId: string;
+  recordedAt: string;
+}
+
+export interface ConstitutionEngineExceptionResponse {
+  exception: PolicyExceptionRecord;
+}
+
+export interface ConstitutionEngineDelegationResponse {
+  delegation: PolicyDelegationRecord;
+}
+
 export interface AccessReceiptResponse {
   receipt: AccessReceipt;
 }

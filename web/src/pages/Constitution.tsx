@@ -5,7 +5,9 @@ import { Empty, LoadError, Notice, useAction, useLoad } from "../ui";
 import type {
   ConstitutionAmendmentResolution,
   ConstitutionEngineDocumentsResponse,
+  ConstitutionEngineDelegationResponse,
   ConstitutionEngineEvaluateResponse,
+  ConstitutionEngineExceptionResponse,
   ConstitutionHistoryResponse,
   ConstitutionProposal,
   ConstitutionProposalDetailResponse,
@@ -32,6 +34,7 @@ import type {
 export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const canEvaluate = user.permissions.includes("constitution.evaluate");
+  const canManage = user.permissions.includes("constitution.manage");
   const docs = useLoad(() => get<ConstitutionEngineDocumentsResponse>("/api/constitution-engine/documents"), []);
   const action = useAction();
   const [policyId, setPolicyId] = useState("");
@@ -39,6 +42,9 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
   const [contextError, setContextError] = useState("");
   const [atInstant, setAtInstant] = useState("");
   const [record, setRecord] = useState<PolicyEvaluationRecord | null>(null);
+  const [exceptionText, setExceptionText] = useState("");
+  const [delegationText, setDelegationText] = useState("");
+  const [manageError, setManageError] = useState("");
 
   const listings = docs.data?.documents ?? [];
   const selected = policyId || listings.find((l) => l.effective)?.policyId || listings[0]?.policyId || "";
@@ -56,6 +62,28 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
     if (atInstant.trim()) body["atInstant"] = atInstant.trim();
     const res = await action.run(() => post<ConstitutionEngineEvaluateResponse>("/api/constitution-engine/evaluate", body), () => t("engine.evaluatedNotice"));
     if (res) setRecord(res.evaluation);
+  };
+
+  const reloadRecord = async (): Promise<void> => {
+    if (!record) return;
+    const res = await action.run(() => get<ConstitutionEngineEvaluateResponse>(`/api/constitution-engine/evaluations/${record.id}`), () => t("engine.evaluatedNotice"));
+    if (res) setRecord(res.evaluation);
+  };
+
+  const recordNamed = async (kind: "exception" | "delegation"): Promise<void> => {
+    let body: unknown;
+    try {
+      body = JSON.parse(kind === "exception" ? exceptionText : delegationText);
+      setManageError("");
+    } catch {
+      setManageError("JSON");
+      return;
+    }
+    if (kind === "exception") {
+      await action.run(() => post<ConstitutionEngineExceptionResponse>("/api/constitution-engine/exceptions", body), () => t("engine.recordedNotice"));
+    } else {
+      await action.run(() => post<ConstitutionEngineDelegationResponse>("/api/constitution-engine/delegations", body), () => t("engine.recordedNotice"));
+    }
   };
 
   return (
@@ -129,6 +157,12 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
           <h3>
             {t("engine.outcome")}: {record.evaluation.outcome}
           </h3>
+          <p>
+            {t("engine.sealedRecord")}: {record.id} — {record.recordedAt}{" "}
+            <button type="button" onClick={() => void reloadRecord()} disabled={action.busy}>
+              {t("engine.reloadRecord")}
+            </button>
+          </p>
           <dl>
             <dt>{t("engine.policyId")}</dt>
             <dd>
@@ -182,6 +216,28 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
               </>
             ) : null}
           </dl>
+        </div>
+      ) : null}
+
+      {canManage ? (
+        <div>
+          <h3>{t("engine.recordTitle")}</h3>
+          <p>{t("engine.recordIntro")}</p>
+          {manageError ? <p className="error">{manageError}</p> : null}
+          <label>
+            {t("engine.exceptionJson")}
+            <textarea value={exceptionText} onChange={(e) => setExceptionText(e.target.value)} rows={6} />
+          </label>
+          <button type="button" onClick={() => void recordNamed("exception")} disabled={action.busy || !exceptionText.trim()}>
+            {t("engine.recordException")}
+          </button>
+          <label>
+            {t("engine.delegationJson")}
+            <textarea value={delegationText} onChange={(e) => setDelegationText(e.target.value)} rows={6} />
+          </label>
+          <button type="button" onClick={() => void recordNamed("delegation")} disabled={action.busy || !delegationText.trim()}>
+            {t("engine.recordDelegation")}
+          </button>
         </div>
       ) : null}
     </div>
