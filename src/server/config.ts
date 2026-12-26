@@ -210,7 +210,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     advisorRateLimitPerIp: int(env, "ALETHEIA_ADVISOR_RATE_LIMIT_PER_IP", 30, 1, 100000),
     advisorRateLimitWindowMinutes: int(env, "ALETHEIA_ADVISOR_RATE_LIMIT_WINDOW_MINUTES", 60, 1, 7 * 24 * 60),
     anthropicApiKey: str(env, "ANTHROPIC_API_KEY"),
-    anthropicModel: env["ALETHEIA_ANTHROPIC_MODEL"] ?? "claude-sonnet-4-5",
+    anthropicModel: env["ALETHEIA_ANTHROPIC_MODEL"] ?? "claude-sonnet-5-5",
     anthropicBaseUrl: env["ALETHEIA_ANTHROPIC_BASE_URL"] ?? "https://api.anthropic.com",
     anthropicApiVersion: env["ALETHEIA_ANTHROPIC_VERSION"] ?? "2023-06-01",
     webRoot: str(env, "ALETHEIA_WEB_ROOT"),

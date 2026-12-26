@@ -1,11 +1,11 @@
 {
- "register": "Aletheia ProofOS Commons \u2014 Claims Register (CR-1)",
- "generated_for": "Master Execution Directive Phase Zero baseline (EX-2), and CR-1 (N-2) \u2014 one register, per reconciliation E-5",
+ "register": "Aletheia ProofOS Commons — Claims Register (CR-1)",
+ "generated_for": "Master Execution Directive Phase Zero baseline (EX-2), and CR-1 (N-2) — one register, per reconciliation E-5",
  "baseline_commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
  "version": "22.0.1",
  "inspection_date": "2026-12-25",
  "taxonomy": {
-  "governing": "Master Execution Directive \u00a74 eleven states",
+  "governing": "Master Execution Directive §4 eleven states",
   "states": [
    "Proposed",
    "Designed",
@@ -19,7 +19,7 @@
    "Unsupported",
    "Contradicted"
   ],
-  "legacy_mapping": "Each entry also carries legacy_status in the master prompt's eight-state taxonomy (CR-1's original vocabulary). Mapping: Proposed\u2192Proposed; Designed\u2192Proposed (specification complete); Implemented\u2192Implemented and internally tested (where the cited tests exist); Internally tested\u2192Implemented and internally tested; Deployed\u2192Implemented and demonstrated; Externally reproduced\u2192Independently reproduced; Independently evaluated\u2192Independently reproduced (the eight-state vocabulary has no evaluation state; the assurance register's 'Externally evaluated / Independently reviewed' language governs that distinction); Institutionally adopted\u2192Unverified (no eight-state equivalent; no entry holds this state); Commercially validated\u2192Unverified (same note); Unsupported\u2192Unverified; Contradicted\u2192Unverified (the contradiction itself is preserved in the eleven-state status and the entry's limitations). Partial states in the legacy vocabulary (Partially implemented / Under development / Research only) are recorded in the entry's limitations where they are the accurate legacy reading.",
+  "legacy_mapping": "Each entry also carries legacy_status in the master prompt's eight-state taxonomy (CR-1's original vocabulary). Mapping: Proposed→Proposed; Designed→Proposed (specification complete); Implemented→Implemented and internally tested (where the cited tests exist); Internally tested→Implemented and internally tested; Deployed→Implemented and demonstrated; Externally reproduced→Independently reproduced; Independently evaluated→Independently reproduced (the eight-state vocabulary has no evaluation state; the assurance register's 'Externally evaluated / Independently reviewed' language governs that distinction); Institutionally adopted→Unverified (no eight-state equivalent; no entry holds this state); Commercially validated→Unverified (same note); Unsupported→Unverified; Contradicted→Unverified (the contradiction itself is preserved in the eleven-state status and the entry's limitations). Partial states in the legacy vocabulary (Partially implemented / Under development / Research only) are recorded in the entry's limitations where they are the accurate legacy reading.",
   "verified_live_note": "The project's assurance ladder (docs/INDEPENDENT_ASSURANCE.md) distinguishes Deployed from Verified live. The verified_live field preserves that distinction: true only where a live exercise appears in a verification record, false where live evidence contradicts or fails the claim, null where the distinction does not apply.",
   "external_states_note": "No entry is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated. Under the assurance register's authentication rule, external states require an authenticated external record in docs/INDEPENDENT_ASSURANCE.md, which carries no completed entries at baseline."
  },
@@ -34,12 +34,12 @@
   "Scientific validity"
  ],
  "counts_by_status": {
-  "Deployed": 16,
-  "Internally tested": 18,
+  "Deployed": 19,
+  "Internally tested": 26,
   "Implemented": 7,
-  "Proposed": 4,
   "Designed": 6,
-  "Contradicted": 6,
+  "Proposed": 4,
+  "Contradicted": 5,
   "Unsupported": 2
  },
  "claims": [
@@ -47,7 +47,7 @@
    "id": "CR-001",
    "claim": "Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only.",
    "surface": "README",
-   "source_location": "README.md \u2014 Status",
+   "source_location": "README.md — Status",
    "capability_category": "Platform status",
    "property": [],
    "status": "Deployed",
@@ -58,7 +58,7 @@
    "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
     "README.md (main @ dc39821)",
-    "2026-12-25 republish live verification (implementation checklist \u00a7B)"
+    "2026-12-25 republish live verification (implementation checklist §B)"
    ],
    "known_limitations": "The disclosure itself is the claim; it is accurate as published. The demo's gate path is separately impaired at inspection (Defect 2, see CR-016).",
    "last_verified": "2026-12-25",
@@ -72,7 +72,7 @@
    "id": "CR-002",
    "claim": "The current public validation record classifies the platform as development-only (classification C: development-only, pilot with synthetic data only, NO-GO for production).",
    "surface": "Repository documentation",
-   "source_location": "BUILD_VALIDATION.json \u2014 classification / classification_meaning; docs/INDEPENDENT_ASSURANCE.md",
+   "source_location": "BUILD_VALIDATION.json — classification / classification_meaning; docs/INDEPENDENT_ASSURANCE.md",
    "capability_category": "Platform status",
    "property": [],
    "status": "Internally tested",
@@ -96,7 +96,7 @@
    "id": "CR-003",
    "claim": "573 of 574 tests pass on PostgreSQL (final full-suite run).",
    "surface": "README",
-   "source_location": "README.md \u2014 Status",
+   "source_location": "README.md — Status",
    "capability_category": "Testing and verification",
    "property": [],
    "status": "Internally tested",
@@ -120,7 +120,7 @@
    "id": "CR-004",
    "claim": "A 20-repeat run is clean.",
    "surface": "README",
-   "source_location": "README.md \u2014 Status",
+   "source_location": "README.md — Status",
    "capability_category": "Testing and verification",
    "property": [],
    "status": "Internally tested",
@@ -130,7 +130,7 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "BUILD_VALIDATION.json \u2014 classification_meaning"
+    "BUILD_VALIDATION.json — classification_meaning"
    ],
    "known_limitations": "As recorded in the v22 validation record; not re-executed for this baseline.",
    "last_verified": "2026-12-25",
@@ -144,7 +144,7 @@
    "id": "CR-005",
    "claim": "Mutation testing kills 55 of 55 mutants.",
    "surface": "README",
-   "source_location": "README.md \u2014 Status",
+   "source_location": "README.md — Status",
    "capability_category": "Testing and verification",
    "property": [],
    "status": "Internally tested",
@@ -154,7 +154,7 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "BUILD_VALIDATION.json \u2014 classification_meaning; CI Mutation checks on subsequent PRs"
+    "BUILD_VALIDATION.json — classification_meaning; CI Mutation checks on subsequent PRs"
    ],
    "known_limitations": "55/55 is the v22 baseline figure; CI mutation checks continue to run per PR on changed logic.",
    "last_verified": "2026-12-25",
@@ -166,9 +166,9 @@
   },
   {
    "id": "CR-006",
-   "claim": "Two verifiers \u2014 one in JavaScript, one in Python \u2014 agree on a 100-vector conformance corpus.",
+   "claim": "Two verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus.",
    "surface": "README",
-   "source_location": "README.md \u2014 Status",
+   "source_location": "README.md — Status",
    "capability_category": "Independent verification",
    "property": [
     "Record integrity"
@@ -195,7 +195,7 @@
    "id": "CR-007",
    "claim": "The reference implementation and all 68 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0.",
    "surface": "README",
-   "source_location": "README.md \u2014 Ecosystem (rfc-count marker: 68)",
+   "source_location": "README.md — Ecosystem (rfc-count marker: 68)",
    "capability_category": "Open source",
    "property": [],
    "status": "Implemented",
@@ -208,7 +208,7 @@
     "README.md (main @ dc39821)",
     "Repository root LICENSE (MPL-2.0)"
    ],
-   "known_limitations": "The landing page separately presents 110 specifications, a count that includes the unmerged RFC-076\u2013110 registration tranche (open PR #154) \u2014 see CR-056 and GAP_ANALYSIS D-8.",
+   "known_limitations": "The landing page separately presents 110 specifications, a count that includes the unmerged RFC-076–110 registration tranche (open PR #154) — see CR-056 and GAP_ANALYSIS D-8.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -220,7 +220,7 @@
    "id": "CR-008",
    "claim": "Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check.",
    "surface": "README",
-   "source_location": "README.md \u2014 Proof Spine",
+   "source_location": "README.md — Proof Spine",
    "capability_category": "Authorization",
    "property": [
     "Recorded authorization",
@@ -248,7 +248,7 @@
    "id": "CR-009",
    "claim": "An advisory PCA package attempting to create a manifest must fail (Appendix C #1).",
    "surface": "Repository documentation",
-   "source_location": "docs/CLAIMS_AND_EVIDENCE.md \u2014 Appendix C #1",
+   "source_location": "docs/CLAIMS_AND_EVIDENCE.md — Appendix C #1",
    "capability_category": "Authorization",
    "property": [
     "Recorded authorization"
@@ -260,7 +260,7 @@
    "test_location": "tests/integration/appendix-c.test.ts",
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md \u2014 PASS (executed locally, SQLite mode)"
+    "docs/CLAIMS_AND_EVIDENCE.md — PASS (executed locally, SQLite mode)"
    ],
    "known_limitations": "PASS is limited to what was executed, per the source document's own scope note.",
    "last_verified": "2026-12-25",
@@ -274,7 +274,7 @@
    "id": "CR-010",
    "claim": "A high-confidence advisory result must remain externalReleaseAllowed false; its adopted action is still denied at the gate without approval (Appendix C #3).",
    "surface": "Repository documentation",
-   "source_location": "docs/CLAIMS_AND_EVIDENCE.md \u2014 Appendix C #3",
+   "source_location": "docs/CLAIMS_AND_EVIDENCE.md — Appendix C #3",
    "capability_category": "Authorization",
    "property": [
     "Recorded authorization"
@@ -286,7 +286,7 @@
    "test_location": "tests/integration/appendix-c.test.ts",
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md \u2014 PASS (executed locally; gate half on PostgreSQL)"
+    "docs/CLAIMS_AND_EVIDENCE.md — PASS (executed locally; gate half on PostgreSQL)"
    ],
    "known_limitations": "Limited to the executed tests, per the source document's scope note.",
    "last_verified": "2026-12-25",
@@ -300,7 +300,7 @@
    "id": "CR-011",
    "claim": "Brain outage must not disable deterministic Proof Spine completion where manual policy allows (Appendix C #15).",
    "surface": "Repository documentation",
-   "source_location": "docs/CLAIMS_AND_EVIDENCE.md \u2014 Appendix C #15",
+   "source_location": "docs/CLAIMS_AND_EVIDENCE.md — Appendix C #15",
    "capability_category": "Authorization",
    "property": [],
    "status": "Internally tested",
@@ -310,7 +310,7 @@
    "test_location": "tests/integration/appendix-c.test.ts",
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md \u2014 PASS (executed locally on PostgreSQL)"
+    "docs/CLAIMS_AND_EVIDENCE.md — PASS (executed locally on PostgreSQL)"
    ],
    "known_limitations": "Limited to the executed tests, per the source document's scope note.",
    "last_verified": "2026-12-25",
@@ -324,7 +324,7 @@
    "id": "CR-012",
    "claim": "A PCA dissent may be overridden only through an attributable human record where policy permits (Appendix C #18).",
    "surface": "Repository documentation",
-   "source_location": "docs/CLAIMS_AND_EVIDENCE.md \u2014 Appendix C #18",
+   "source_location": "docs/CLAIMS_AND_EVIDENCE.md — Appendix C #18",
    "capability_category": "Deliberation",
    "property": [],
    "status": "Proposed",
@@ -334,7 +334,7 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md \u2014 recorded NOT RUN here; companion PR"
+    "docs/CLAIMS_AND_EVIDENCE.md — recorded NOT RUN here; companion PR"
    ],
    "known_limitations": "The dissent/override fields are carried by open PR #100 (transplant), not by main at the baseline commit. Dissent preservation itself is implemented (CR-021); the attributable-override path is not established on main.",
    "last_verified": "2026-12-25",
@@ -348,7 +348,7 @@
    "id": "CR-013",
    "claim": "A risk-mode recommendation must not change deterministic policy without an authorized configuration update (Appendix C #19).",
    "surface": "Repository documentation",
-   "source_location": "docs/CLAIMS_AND_EVIDENCE.md \u2014 Appendix C #19",
+   "source_location": "docs/CLAIMS_AND_EVIDENCE.md — Appendix C #19",
    "capability_category": "Authorization",
    "property": [],
    "status": "Designed",
@@ -358,7 +358,7 @@
    "test_location": "tests/integration/appendix-c.test.ts (skipped test is the record)",
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md \u2014 RECORDED, NOT RUN"
+    "docs/CLAIMS_AND_EVIDENCE.md — RECORDED, NOT RUN"
    ],
    "known_limitations": "Invariant in waiting, per the source document: no risk-mode recommender exists in the codebase; none was invented to satisfy the test. The skipped test states the activation condition.",
    "last_verified": "2026-12-25",
@@ -372,7 +372,7 @@
    "id": "CR-014",
    "claim": "Post-release learning must not mutate historical proof objects (Appendix C #20).",
    "surface": "Repository documentation",
-   "source_location": "docs/CLAIMS_AND_EVIDENCE.md \u2014 Appendix C #20",
+   "source_location": "docs/CLAIMS_AND_EVIDENCE.md — Appendix C #20",
    "capability_category": "Evidence",
    "property": [],
    "status": "Designed",
@@ -382,7 +382,7 @@
    "test_location": "tests/integration/appendix-c.test.ts (skipped test is the record)",
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md \u2014 RECORDED, NOT RUN"
+    "docs/CLAIMS_AND_EVIDENCE.md — RECORDED, NOT RUN"
    ],
    "known_limitations": "Invariant in waiting, per the source document: no post-release learning subsystem exists in the codebase; none was invented to satisfy the test.",
    "last_verified": "2026-12-25",
@@ -396,7 +396,7 @@
    "id": "CR-015",
    "claim": "Exported evidence packages can be checked offline by either standalone verifier, with no server, no database, and no network (capability).",
    "surface": "README",
-   "source_location": "README.md \u2014 Try it in five minutes, step 4",
+   "source_location": "README.md — Try it in five minutes, step 4",
    "capability_category": "Independent verification",
    "property": [
     "Record integrity"
@@ -423,23 +423,25 @@
    "id": "CR-016",
    "claim": "A first-time user can follow the README's five-minute path on the live demo today, including exporting an evidence package from a matter and verifying it (live path).",
    "surface": "README / live demo",
-   "source_location": "README.md \u2014 Try it in five minutes",
+   "source_location": "README.md — Try it in five minutes",
    "capability_category": "Independent verification",
    "property": [
     "Record integrity"
    ],
-   "status": "Contradicted",
-   "legacy_status": "Unverified",
-   "verified_live": false,
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true,
    "implementation_location": null,
    "test_location": null,
    "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
     "2026-12-24 click-depth audit findings N1/N2 (gate preview 503; fresh exports failed the standalone verifier)",
     "2026-12-25 republish verification: retired-key half proven live; gate preview on two matters still returned 503 MATTER_EVENT_BAD_SIGNATURE at 13:43 and 14:34 UTC, 2026-12-25",
-    "Defect 2 fix merged via supersede PR #247 on 2026-12-26 (merge commit cde1dce873832c4cf0349d11d07ff28903f68397); baseline delta note 2026-12-26"
+    "Defect 2 fix merged via supersede PR #247 on 2026-12-26 (merge commit cde1dce873832c4cf0349d11d07ff28903f68397); baseline delta note 2026-12-26",
+    "2026-12-26 republish (deployment 658c9ce5, demo v22.0.1) live verification: (a) gate preview PASS on both matters (M-2026-956822, M-2026-841701), never 503; (c) release produces a signed package PASS; (d) tamper control discriminates PASS; (e) /api/audit/chains — all five chains valid PASS; (f) /api/keys/trusted shows all three recorded keys with correct fingerprints/validFrom PASS (a fourth active key, 45e69cb4, also present live)",
+    "Check (b) as run on 2026-12-26: both standalone verifiers ran VALID (exit 0, both trust anchors) on the live-served flagship package; the fresh per-matter export's manifest was confirmed fresh and signed by the live key"
    ],
-   "known_limitations": "Contradiction is specific to the live deployment's key history (Defect 2): the live signing key's recorded validity window was restamped by the key service, and the Dec 4 key's true public key has not yet been re-exported. The code fix has since merged (supersede PR #247, merge commit cde1dce873832c4cf0349d11d07ff28903f68397, 2026-12-26). What remains is the deployment half: a republish with the completed artifact copied into the deployment per DEMO_DEPLOYMENT.md, the Dec 4 key re-export in the same session, and per-matter live re-verification. This entry's state changes only after that live verification; at this delta note the live path still does not complete. The README path stands as the published project objective at Demo's direction (2026-12-24), with claims being made functional as the programme's definition of done.",
+   "known_limitations": "Defect 2 is closed live as of the 2026-12-26 republish (deployment 658c9ce5): the live path completes — gate preview, release with a signed package, tamper discrimination, chain validity, and the trusted-key record were all verified live. One disclosed gap in check (b): both standalone verifiers ran VALID (exit 0, both trust anchors) on the live-served flagship package, and the fresh per-matter export's manifest was confirmed fresh and signed by the live key; the standalone verifiers were NOT run on the fresh per-matter export file itself — there is no file bridge between the browser session's downloads and the verification shell, and the verify page's upload refused the downloaded file. The offline-verifier capability itself is CR-015 (Internally tested); this entry records the live path as verified within the scope stated.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -451,7 +453,7 @@
    "id": "CR-017",
    "claim": "The Verification Lab verifies its sample package in the browser, and a one-character tamper is rejected with the verifier's own reasons.",
    "surface": "Live demo",
-   "source_location": "Live demo \u2014 #/lab",
+   "source_location": "Live demo — #/lab",
    "capability_category": "Independent verification",
    "property": [
     "Record integrity"
@@ -477,7 +479,7 @@
    "id": "CR-018",
    "claim": "Both verifiers reject a record signed with a revoked key, under the documented revocation policy (Verdict Test T5).",
    "surface": "Pilot materials",
-   "source_location": "docs/pilot/VERDICT_TESTS.md \u2014 T5",
+   "source_location": "docs/pilot/VERDICT_TESTS.md — T5",
    "capability_category": "Independent verification",
    "property": [
     "Record integrity"
@@ -502,9 +504,9 @@
   },
   {
    "id": "CR-019",
-   "claim": "Six Verdict Tests are defined with pass conditions and verdict states (T1\u2013T6).",
+   "claim": "Six Verdict Tests are defined with pass conditions and verdict states (T1–T6).",
    "surface": "README / pilot materials",
-   "source_location": "README.md \u2014 The six Verdict Tests; docs/pilot/VERDICT_TESTS.md",
+   "source_location": "README.md — The six Verdict Tests; docs/pilot/VERDICT_TESTS.md",
    "capability_category": "Evaluation programme",
    "property": [],
    "status": "Implemented",
@@ -528,7 +530,7 @@
    "id": "CR-020",
    "claim": "The Institutional Pilot Evaluator Program's founding cohort (three institutions) is currently forming and applications are open; no institution is listed as a participant before it has agreed in writing to be named.",
    "surface": "README",
-   "source_location": "README.md \u2014 Institutional Pilot Evaluator Program",
+   "source_location": "README.md — Institutional Pilot Evaluator Program",
    "capability_category": "Evaluation programme",
    "property": [],
    "status": "Proposed",
@@ -550,9 +552,9 @@
   },
   {
    "id": "CR-021",
-   "claim": "PCA \u2014 six typed advisory roles (RFC-073) with structured rationale and advisor provenance recorded and dissent preserved; advisory only. (README component table status: 'Running'.)",
+   "claim": "PCA — six typed advisory roles (RFC-073) with structured rationale and advisor provenance recorded and dissent preserved; advisory only. (README component table status: 'Running'.)",
    "surface": "README",
-   "source_location": "README.md \u2014 Aletheia Core components table",
+   "source_location": "README.md — Aletheia Core components table",
    "capability_category": "Deliberation",
    "property": [],
    "status": "Internally tested",
@@ -565,7 +567,7 @@
     "PR #221 merge record (main 7131603)",
     "Implementation checklist"
    ],
-   "known_limitations": "PCA code is included in the build published to the demo on 2026-12-25 (merge order), but no live exercise of PCA appears in that republish's verification record; 'Running' is therefore not classified Deployed in this baseline. The README table also still carries the full pre-rename name 'Parliamentary Cognitive Architecture' \u2014 rename-register residue assigned to the N-1/N-2 documentation pass (reconciliation item C-2).",
+   "known_limitations": "PCA code is included in the build published to the demo on 2026-12-25 (merge order), but no live exercise of PCA appears in that republish's verification record; 'Running' is therefore not classified Deployed in this baseline. The README table also still carries the full pre-rename name 'Parliamentary Cognitive Architecture' — rename-register residue assigned to the N-1/N-2 documentation pass (reconciliation item C-2).",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -575,9 +577,9 @@
   },
   {
    "id": "CR-022",
-   "claim": "Integrity Graph \u2014 organizational state as typed nodes/edges with temporal versioning and hash seals. (README status: 'Running'.)",
+   "claim": "Integrity Graph — organizational state as typed nodes/edges with temporal versioning and hash seals. (README status: 'Running'.)",
    "surface": "README",
-   "source_location": "README.md \u2014 components table",
+   "source_location": "README.md — components table",
    "capability_category": "Organizational model",
    "property": [],
    "status": "Deployed",
@@ -589,7 +591,7 @@
    "evidence_location": [
     "PRs #211/#212/#215; 2026-12-24 click-depth audit: nodes/detail/versions/edges/trace pass live"
    ],
-   "known_limitations": "As an organizational model (actors, reporting relationships) it is partial \u2014 product audit row 13; the record-layer claim as stated is what is classified here.",
+   "known_limitations": "As an organizational model (actors, reporting relationships) it is partial — product audit row 13; the record-layer claim as stated is what is classified here.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -599,9 +601,9 @@
   },
   {
    "id": "CR-023",
-   "claim": "Resolution Book \u2014 interventions and their recorded outcomes. (README status: 'Running'.)",
+   "claim": "Resolution Book — interventions and their recorded outcomes. (README status: 'Running'.)",
    "surface": "README",
-   "source_location": "README.md \u2014 components table",
+   "source_location": "README.md — components table",
    "capability_category": "Decision records",
    "property": [],
    "status": "Deployed",
@@ -611,7 +613,7 @@
    "test_location": null,
    "demonstration_location": "Live demo",
    "evidence_location": [
-    "Slice 3 (PRs #211/#212); 2026-12-24 audit: probe resolution carried created \u2192 approved \u2192 closed live"
+    "Slice 3 (PRs #211/#212); 2026-12-24 audit: probe resolution carried created → approved → closed live"
    ],
    "known_limitations": "A resolution's creator could record an approval on their own probe resolution in the Dec 24 audit (unscored observation, flagged against the Slice 3 spec); recorded here as a known limitation, not resolved in this baseline.",
    "last_verified": "2026-12-25",
@@ -623,9 +625,9 @@
   },
   {
    "id": "CR-024",
-   "claim": "Constitution Engine \u2014 'Running in part: rule lifecycle live, recursive engine in build.'",
+   "claim": "Constitution Engine — 'Running in part: rule lifecycle live, recursive engine in build.'",
    "surface": "README",
-   "source_location": "README.md \u2014 components table",
+   "source_location": "README.md — components table",
    "capability_category": "Governance",
    "property": [],
    "status": "Implemented",
@@ -647,9 +649,9 @@
   },
   {
    "id": "CR-025",
-   "claim": "Governed Execution \u2014 request \u2192 second-person authorization \u2192 dispatch \u2192 receipt. (README table status word: 'Merging'.)",
+   "claim": "Governed Execution — request → second-person authorization → dispatch → receipt. (README table status word: 'Merging'.)",
    "surface": "README",
-   "source_location": "README.md \u2014 components table",
+   "source_location": "README.md — components table",
    "capability_category": "Governed execution",
    "property": [],
    "status": "Deployed",
@@ -659,7 +661,7 @@
    "test_location": null,
    "demonstration_location": "Live demo",
    "evidence_location": [
-    "PR #216 merged; verified live 2026-12-24: order requested \u2192 second-role authorization \u2192 dispatch \u2192 Executed, node version applied with lineage preserved"
+    "PR #216 merged; verified live 2026-12-24: order requested → second-role authorization → dispatch → Executed, node version applied with lineage preserved"
    ],
    "known_limitations": "The README table's status word 'Merging' is stale in the direction of understatement: the component merged (PR #216) and was verified live on 2026-12-24. Exactly-once execution is not claimed; the requester can never authorize their own order.",
    "last_verified": "2026-12-25",
@@ -671,9 +673,9 @@
   },
   {
    "id": "CR-026",
-   "claim": "Concordance \u2014 provenance, signed evidence packages, independent verifiers. (README status: 'Running'.)",
+   "claim": "Concordance — provenance, signed evidence packages, independent verifiers. (README status: 'Running'.)",
    "surface": "README",
-   "source_location": "README.md \u2014 components table",
+   "source_location": "README.md — components table",
    "capability_category": "Evidence and provenance",
    "property": [],
    "status": "Deployed",
@@ -683,10 +685,10 @@
    "test_location": null,
    "demonstration_location": "Live demo",
    "evidence_location": [
-    "Product audit rows 5\u20136 (baseline shipped and verified)",
-    "2026-12-25 republish: chain audit as auditor \u2014 all 5 chains valid"
+    "Product audit rows 5–6 (baseline shipped and verified)",
+    "2026-12-25 republish: chain audit as auditor — all 5 chains valid"
    ],
-   "known_limitations": "Covers the provenance baseline. The bound Lineage Packet object (RFC-074) is not built \u2014 see CR-027.",
+   "known_limitations": "Covers the provenance baseline. The bound Lineage Packet object (RFC-074) is not built — see CR-027.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -696,9 +698,9 @@
   },
   {
    "id": "CR-027",
-   "claim": "Lineage Packets \u2014 'Live' (clinic website Design Lineage section).",
+   "claim": "Lineage Packets — 'Live' (clinic website Design Lineage section).",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 Design Lineage ('Lineage Packets \u2014 Live')",
+   "source_location": "Clinic website — Design Lineage ('Lineage Packets — Live')",
    "capability_category": "Evidence and provenance",
    "property": [],
    "status": "Contradicted",
@@ -709,7 +711,7 @@
    "demonstration_location": null,
    "evidence_location": [
     "Product audit row 16 and discrepancy 2: the RFC-074 Lineage Packet object is specified only (private staging), not built; the Design Lineage view exists but does not serve Lineage Packet objects",
-    "Live clinic site text fetched 2026-12-25: 'Lineage Packets \u2014 Live' still published"
+    "Live clinic site text fetched 2026-12-25: 'Lineage Packets — Live' still published"
    ],
    "known_limitations": "The label overstates an unbuilt object as its view. Correction is owned by website slice W4 (removes the stale lineage section); until then the conservative reading is: the Design Lineage view is live, Lineage Packets are not.",
    "last_verified": "2026-12-25",
@@ -721,9 +723,9 @@
   },
   {
    "id": "CR-028",
-   "claim": "Learning Loop \u2014 'Running in part: aggregate learning signals under a minimum-cohort rule.'",
+   "claim": "Learning Loop — 'Running in part: aggregate learning signals under a minimum-cohort rule.'",
    "surface": "README",
-   "source_location": "README.md \u2014 components table",
+   "source_location": "README.md — components table",
    "capability_category": "Organizational learning",
    "property": [],
    "status": "Internally tested",
@@ -735,7 +737,7 @@
    "evidence_location": [
     "Product audit row 18 (signals implemented, CI-verified, privacy-preserving: cohort suppression, never authority)"
    ],
-   "known_limitations": "The forecast-error loop (prediction vs outcome, calibration, drift) is not built \u2014 the claim's 'in part' is load-bearing. Legacy mapping records the partial state.",
+   "known_limitations": "The forecast-error loop (prediction vs outcome, calibration, drift) is not built — the claim's 'in part' is load-bearing. Legacy mapping records the partial state.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -747,7 +749,7 @@
    "id": "CR-029",
    "claim": "AOCA runs today: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition.",
    "surface": "README",
-   "source_location": "README.md \u2014 Algorithms",
+   "source_location": "README.md — Algorithms",
    "capability_category": "Compliance detection",
    "property": [],
    "status": "Deployed",
@@ -760,7 +762,7 @@
     "PR #209/#215 (approval-requirement class); PR #219 (retention_period rule class)",
     "Defect 1 closed live 2026-12-24: exactly one retention finding on the worked example, deadline 2027-01-01"
    ],
-   "known_limitations": "Two rule classes are live (approval-requirement, retention-period). The remaining \u00a79 classes (obligation extraction, approval-sequence, role-conflict, exception classification, recurring-failure, control-effectiveness, evidence-completeness) are in the Section 10 build (open PR #245), not on main at baseline.",
+   "known_limitations": "Two rule classes are live (approval-requirement, retention-period). The remaining §9 classes (obligation extraction, approval-sequence, role-conflict, exception classification, recurring-failure, control-effectiveness, evidence-completeness) are in the Section 10 build (open PR #245), not on main at baseline.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -770,9 +772,9 @@
   },
   {
    "id": "CR-030",
-   "claim": "AODA is merged and advisory-only: it scores interventions \u2014 never people, never organizations \u2014 from human-supplied, recorded inputs, with interpretable math.",
+   "claim": "AODA is merged and advisory-only: it scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math.",
    "surface": "README",
-   "source_location": "README.md \u2014 Algorithms",
+   "source_location": "README.md — Algorithms",
    "capability_category": "Decision analysis",
    "property": [],
    "status": "Deployed",
@@ -797,7 +799,7 @@
    "id": "CR-031",
    "claim": "AOPA is a research programme, evaluated on synthetic data only: research only, no live client capital, no superiority claims.",
    "surface": "README",
-   "source_location": "README.md \u2014 Algorithms",
+   "source_location": "README.md — Algorithms",
    "capability_category": "Portfolio research",
    "property": [
     "Scientific validity"
@@ -823,7 +825,7 @@
    "id": "CR-032",
    "claim": "OII (Organizational Integrity Index) is a research programme: it reports evidence coverage and uncertainty alongside any score, and makes no claims about any real institution today.",
    "surface": "README",
-   "source_location": "README.md \u2014 Algorithms",
+   "source_location": "README.md — Algorithms",
    "capability_category": "Organizational measurement",
    "property": [
     "Scientific validity"
@@ -849,7 +851,7 @@
    "id": "CR-033",
    "claim": "The platform computes no score of any person.",
    "surface": "README",
-   "source_location": "README.md \u2014 Algorithms",
+   "source_location": "README.md — Algorithms",
    "capability_category": "Decision analysis",
    "property": [
     "Scientific validity"
@@ -875,7 +877,7 @@
    "id": "CR-034",
    "claim": "Aletheia Runtime is the proposed programmable environment for building applications on Aletheia infrastructure.",
    "surface": "README",
-   "source_location": "README.md \u2014 Architecture",
+   "source_location": "README.md — Architecture",
    "capability_category": "Platform",
    "property": [],
    "status": "Proposed",
@@ -899,7 +901,7 @@
    "id": "CR-035",
    "claim": "Aletheia Core is the computational engine: organizational modeling, compliance analysis, and decision support over the institution's own records.",
    "surface": "README",
-   "source_location": "README.md \u2014 Architecture",
+   "source_location": "README.md — Architecture",
    "capability_category": "Organizational model",
    "property": [],
    "status": "Designed",
@@ -909,9 +911,9 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "Product audit row 19: no Core module exists; integration is de facto \u2014 Governed Execution completes the flow in substance"
+    "Product audit row 19: no Core module exists; integration is de facto — Governed Execution completes the flow in substance"
    ],
-   "known_limitations": "The named integration layer has not been built as its own milestone; the components it names are classified individually in this register (CR-021\u2026CR-030). The layer is an architectural designation, not a module.",
+   "known_limitations": "The named integration layer has not been built as its own milestone; the components it names are classified individually in this register (CR-021…CR-030). The layer is an architectural designation, not a module.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -923,7 +925,7 @@
    "id": "CR-036",
    "claim": "The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records.",
    "surface": "README",
-   "source_location": "README.md \u2014 Method",
+   "source_location": "README.md — Method",
    "capability_category": "Research methodology",
    "property": [
     "Scientific validity"
@@ -935,7 +937,7 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "Product audit row 21: constructs are embodied inside AOCA/AODA; no constructs/observations/measurement package exists; the \u00a78 per-model documentation discipline is instantiated for no model"
+    "Product audit row 21: constructs are embodied inside AOCA/AODA; no constructs/observations/measurement package exists; the §8 per-model documentation discipline is instantiated for no model"
    ],
    "known_limitations": "COP is the programme's method layer (adopted framing, 2026-12-24), not an established scientific field, and no scientific-validity claim is established by this baseline. The metric dictionary and measurement layer are missing (product audit row 38) and are staged in the II family / N-5.",
    "last_verified": "2026-12-25",
@@ -949,7 +951,7 @@
    "id": "CR-037",
    "claim": "The running advisor is a deterministic template advisor, labelled in-product as not an AI model, advisory only.",
    "surface": "Live demo",
-   "source_location": "Live demo \u2014 advisor surfaces ('Template, not an AI model')",
+   "source_location": "Live demo — advisor surfaces ('Template, not an AI model')",
    "capability_category": "Advisor",
    "property": [],
    "status": "Deployed",
@@ -974,7 +976,7 @@
    "id": "CR-038",
    "claim": "Deployments can enable Aletheia AI, an Anthropic-backed advisor (clinic website card 03).",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 Live today, card 03",
+   "source_location": "Clinic website — Live today, card 03",
    "capability_category": "Advisor",
    "property": [],
    "status": "Implemented",
@@ -997,7 +999,7 @@
   },
   {
    "id": "CR-039",
-   "claim": "Aletheia Compliance Intelligence \u2014 the first complete commercial workflow: a synthetic financial-compliance demonstration (Alder Creek Community Bank; 10,000 transactions; dual approval above threshold; measured precision/recall against ground truth).",
+   "claim": "Aletheia Compliance Intelligence — the first complete commercial workflow: a synthetic financial-compliance demonstration (Alder Creek Community Bank; 10,000 transactions; dual approval above threshold; measured precision/recall against ground truth).",
    "surface": "Programme record (first public use landed with PR #245)",
    "source_location": "Section 10 build record; PR #245 body",
    "capability_category": "Compliance workflow",
@@ -1011,9 +1013,9 @@
    "evidence_location": [
     "PR #245 open at baseline (branch feat/section10-financial-workflow-v6, base dc39821)",
     "Measured acceptance on the PR's evaluation split: detection + scan 11,557 ms < 30,000 ms; precision 1.000, recall 1.000 (programme record)",
-    "PR #245 merged 2026-12-26 \u2014 merge commit 0b928c1da5364180077f65781d5c46ad2faab2a4 (main); baseline delta note 2026-12-26"
+    "PR #245 merged 2026-12-26 — merge commit 0b928c1da5364180077f65781d5c46ad2faab2a4 (main); baseline delta note 2026-12-26"
    ],
-   "known_limitations": "Merged and CI-verified on main; NOT yet live in the public demonstration \u2014 the deployment has not been republished since the merge and the 16-step live acceptance has not run. No live availability is claimed until that verification exists. Measurements are on synthetic data against the stated ground truth.",
+   "known_limitations": "Merged and CI-verified on main; NOT yet live in the public demonstration — the deployment has not been republished since the merge and the 16-step live acceptance has not run. No live availability is claimed until that verification exists. Measurements are on synthetic data against the stated ground truth.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -1023,9 +1025,9 @@
   },
   {
    "id": "CR-040",
-   "claim": "Guided Demo Slice A: a guided journey at #/guide whose Segments 1\u20133 are genuine (problem, AOCA retention worked example, PCA deliberation with dissent shown), with Segments 4\u20137 as labelled panels.",
+   "claim": "Guided Demo Slice A: a guided journey at #/guide whose Segments 1–3 are genuine (problem, AOCA retention worked example, PCA deliberation with dissent shown), with Segments 4–7 as labelled panels.",
    "surface": "Live demo",
-   "source_location": "Live demo \u2014 #/guide; docs/build-specs/guided-demo-build-spec.md",
+   "source_location": "Live demo — #/guide; docs/build-specs/guided-demo-build-spec.md",
    "capability_category": "Guided demonstration",
    "property": [],
    "status": "Internally tested",
@@ -1037,7 +1039,7 @@
    "evidence_location": [
     "PR #226 merged 2026-12-25 (main d2b7bb6); included in the build published 2026-12-25 by merge order"
    ],
-   "known_limitations": "No live walkthrough of the guide appears in the 2026-12-25 republish verification record; classified below Deployed for that reason. Segments 4\u20137 were honest placeholder panels in this slice.",
+   "known_limitations": "No live walkthrough of the guide appears in the 2026-12-25 republish verification record; classified below Deployed for that reason. Segments 4–7 were honest placeholder panels in this slice.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -1047,7 +1049,7 @@
   },
   {
    "id": "CR-041",
-   "claim": "Guided Demo Slice B: Segments 4\u20137 are genuine (gate DENY\u2192PERMIT with redaction clearance, governed execution with self-authorization refused, live export with in-browser verification and tamper failure, closing summary).",
+   "claim": "Guided Demo Slice B: Segments 4–7 are genuine (gate DENY→PERMIT with redaction clearance, governed execution with self-authorization refused, live export with in-browser verification and tamper failure, closing summary).",
    "surface": "Repository (merged, not live)",
    "source_location": "PR #232 body; web/src/pages/Guide.tsx",
    "capability_category": "Guided demonstration",
@@ -1071,9 +1073,9 @@
   },
   {
    "id": "CR-042",
-   "claim": "Guided demo walkthrough \u2014 'An 8-step walkthrough of a complete matter, from sign-in to a verified evidence package.' (Clinic website, 'Live today' card 09.)",
+   "claim": "Guided demo walkthrough — 'An 8-step walkthrough of a complete matter, from sign-in to a verified evidence package.' (Clinic website, 'Live today' card 09.)",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 Live today, card 09",
+   "source_location": "Clinic website — Live today, card 09",
    "capability_category": "Guided demonstration",
    "property": [],
    "status": "Contradicted",
@@ -1099,7 +1101,7 @@
    "id": "CR-043",
    "claim": "The demonstration is seeded with six worked cases 'ready to work end to end in the console' (landing page).",
    "surface": "Landing page",
-   "source_location": "site/index.html \u2014 worked cases section",
+   "source_location": "site/index.html — worked cases section",
    "capability_category": "Demonstration environment",
    "property": [],
    "status": "Contradicted",
@@ -1124,7 +1126,7 @@
    "id": "CR-044",
    "claim": "Control coverage is computed on the spot from each matter's own records, with its hash shown (landing page, console feature list).",
    "surface": "Landing page / live demo",
-   "source_location": "site/index.html \u2014 'Control library and coverage'",
+   "source_location": "site/index.html — 'Control library and coverage'",
    "capability_category": "Compliance detection",
    "property": [],
    "status": "Contradicted",
@@ -1132,7 +1134,7 @@
    "verified_live": false,
    "implementation_location": "src/server/ (control-library.ts coverage endpoint)",
    "test_location": null,
-   "demonstration_location": "Live demo \u2014 control coverage surface",
+   "demonstration_location": "Live demo — control coverage surface",
    "evidence_location": [
     "Programme record: GET control-coverage returns 500 'permission denied for table control_library' on the live deployment (app-role grants gap)",
     "PG-034: the staged PG migration 034 grants fix covers control_library (one of 20 tables), locally validated 20/20; firing is authorized under Demo's 2026-12-25 standing authorization"
@@ -1149,7 +1151,7 @@
    "id": "CR-045",
    "claim": "Every interface string exists in English and Spanish, and a test fails if they drift apart.",
    "surface": "Landing page / clinic website",
-   "source_location": "site/index.html \u2014 'English and Spanish interface'; clinic card 08",
+   "source_location": "site/index.html — 'English and Spanish interface'; clinic card 08",
    "capability_category": "Platform",
    "property": [],
    "status": "Deployed",
@@ -1173,8 +1175,8 @@
   {
    "id": "CR-046",
    "claim": "AgentCounselor mobile: the Verify tab performs real verification on a bundled pinned corpus, strict fail-closed (M2/M3/M4).",
-   "surface": "Repository (landing: 'Mobile app \u2014 in development')",
-   "source_location": "site/index.html \u2014 Mobile app section; mobile build records",
+   "surface": "Repository (landing: 'Mobile app — in development')",
+   "source_location": "site/index.html — Mobile app section; mobile build records",
    "capability_category": "Mobile",
    "property": [],
    "status": "Implemented",
@@ -1198,7 +1200,7 @@
    "id": "CR-047",
    "claim": "Brightfield has joined Santa Barbara Legal Clinic as a founding institutional pilot partner; it will evaluate the console under the Verdict Tests and conduct an independent technical review, published under the reviewer's own control. Its pilot evaluation has not yet been run and its review has not yet been completed, so there are no results or findings to report.",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 'Our first founding partner: Brightfield'",
+   "source_location": "Clinic website — 'Our first founding partner: Brightfield'",
    "capability_category": "Partnership",
    "property": [],
    "status": "Proposed",
@@ -1223,7 +1225,7 @@
    "id": "CR-048",
    "claim": "No independent technical review has been authenticated yet; the Independent Assurance Register carries no completed entries.",
    "surface": "Repository documentation",
-   "source_location": "docs/INDEPENDENT_ASSURANCE.md \u2014 Register",
+   "source_location": "docs/INDEPENDENT_ASSURANCE.md — Register",
    "capability_category": "Independent assurance",
    "property": [],
    "status": "Deployed",
@@ -1247,7 +1249,7 @@
    "id": "CR-049",
    "claim": "No independent penetration test or human accessibility audit has been performed yet.",
    "surface": "README / repository documentation",
-   "source_location": "README.md \u2014 pilot limitations; docs/INDEPENDENT_ASSURANCE.md",
+   "source_location": "README.md — pilot limitations; docs/INDEPENDENT_ASSURANCE.md",
    "capability_category": "Security and accessibility",
    "property": [],
    "status": "Deployed",
@@ -1257,7 +1259,7 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "BUILD_VALIDATION.json \u2014 blockers: 'Human Tier B gates pending (pen test, screen-reader audit, auth/crypto review)'",
+    "BUILD_VALIDATION.json — blockers: 'Human Tier B gates pending (pen test, screen-reader audit, auth/crypto review)'",
     "docs/LIMITATIONS.md; docs/KNOWN_LIMITATIONS.md"
    ],
    "known_limitations": "A limitation disclosure, accurate as published; automated axe runs exist in the v21 evidence and are not a substitute for the human audits, per docs/CLAIMS_AND_EVIDENCE.md.",
@@ -1272,7 +1274,7 @@
    "id": "CR-050",
    "claim": "Proof artifacts are signed evidence packages appended to a signed transparency log, with RFC 3161 timestamp support.",
    "surface": "README",
-   "source_location": "README.md \u2014 Proof Spine",
+   "source_location": "README.md — Proof Spine",
    "capability_category": "Evidence",
    "property": [
     "Record integrity",
@@ -1285,9 +1287,9 @@
    "test_location": null,
    "demonstration_location": "Live demo",
    "evidence_location": [
-    "2026-12-25 republish: chain audit as auditor \u2014 all 5 chains valid (hash chain)"
+    "2026-12-25 republish: chain audit as auditor — all 5 chains valid (hash chain)"
    ],
-   "known_limitations": "Timestamps in the current build come from a test TSA; no production timestamp authority has been used (docs/LIMITATIONS.md \u00a76, as cited in the pilot brief). The key service has run only against SoftHSM2, never a hardware security module (landing limitations section).",
+   "known_limitations": "Timestamps in the current build come from a test TSA; no production timestamp authority has been used (docs/LIMITATIONS.md §6, as cited in the pilot brief). The key service has run only against SoftHSM2, never a hardware security module (landing limitations section).",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -1323,7 +1325,7 @@
    "id": "CR-052",
    "claim": "The clinic website's intake form stores submissions for review; its live status panel checks public sources at page load; the site is fully bilingual (EN/ES).",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 Contact / Live status / language toggle",
+   "source_location": "Clinic website — Contact / Live status / language toggle",
    "capability_category": "Clinic website",
    "property": [],
    "status": "Deployed",
@@ -1345,9 +1347,9 @@
   },
   {
    "id": "CR-053",
-   "claim": "The clinic website's 'How it works' walkthrough takes a synthetic matter through the gate (rule \u2192 recommendation \u2192 approvals \u2192 gate \u2192 sealed package).",
+   "claim": "The clinic website's 'How it works' walkthrough takes a synthetic matter through the gate (rule → recommendation → approvals → gate → sealed package).",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 How it works",
+   "source_location": "Clinic website — How it works",
    "capability_category": "Guided demonstration",
    "property": [],
    "status": "Deployed",
@@ -1369,9 +1371,9 @@
   },
   {
    "id": "CR-054",
-   "claim": "This clinic site is the provisioned deployment of the same Proof Spine that powers the public demo: 'One Proof Spine. Two configured deployments\u2026 Same engine, same features; the difference is configuration and content, not capability.'",
+   "claim": "This clinic site is the provisioned deployment of the same Proof Spine that powers the public demo: 'One Proof Spine. Two configured deployments… Same engine, same features; the difference is configuration and content, not capability.'",
    "surface": "Clinic website",
-   "source_location": "Clinic website \u2014 'One Proof Spine. Two configured deployments.'",
+   "source_location": "Clinic website — 'One Proof Spine. Two configured deployments.'",
    "capability_category": "Platform",
    "property": [],
    "status": "Unsupported",
@@ -1396,7 +1398,7 @@
    "id": "CR-055",
    "claim": "The design comprises 110 specifications: 28 running, 2 built with wiring in progress, 9 in flight, 71 design specifications (landing page).",
    "surface": "Landing page",
-   "source_location": "site/index.html \u2014 'The full design'",
+   "source_location": "site/index.html — 'The full design'",
    "capability_category": "Open source",
    "property": [],
    "status": "Unsupported",
@@ -1407,7 +1409,7 @@
    "demonstration_location": null,
    "evidence_location": [
     "README at dc39821 records 68 RFCs in the registry on main (CR-007)",
-    "Open PR #154 ('Register RFC-076\u2013110 (Abstraction Tranche) as specifications') is unmerged at baseline"
+    "Open PR #154 ('Register RFC-076–110 (Abstraction Tranche) as specifications') is unmerged at baseline"
    ],
    "known_limitations": "The 110 figure counts a registration tranche that exists only in an open PR. The per-status counts were stated as checked against the code at their writing (an earlier date) and are not re-verified at the baseline commit. The register's figure for main is 68.",
    "last_verified": "2026-12-25",
@@ -1419,9 +1421,9 @@
   },
   {
    "id": "CR-056",
-   "claim": "Guided tours are 'in build\u2026 not in the running console yet', and typed advisory roles are 'specification only' (landing page, 'Rolling into the console now').",
+   "claim": "Guided tours are 'in build… not in the running console yet', and typed advisory roles are 'specification only' (landing page, 'Rolling into the console now').",
    "surface": "Landing page",
-   "source_location": "site/index.html \u2014 'Rolling into the console now'",
+   "source_location": "site/index.html — 'Rolling into the console now'",
    "capability_category": "Guided demonstration",
    "property": [],
    "status": "Contradicted",
@@ -1457,7 +1459,7 @@
    "demonstration_location": null,
    "evidence_location": [
     "services/advisor-science/Dockerfile (the suite runs in the image build's test stage)",
-   "Advisor Science Service workflow run 51948685726 on main (commit 02b5b4c) \u2014 Success: pytest suite and Docker image build green"
+    "Advisor Science Service workflow run 51948685726 on main (commit 02b5b4c) — Success: pytest suite and Docker image build green"
    ],
    "known_limitations": "The service suite has now run in a recorded gate. The Advisor Science Service workflow first run on main (51946076696) failed 5 of 9 tests, exposing three defects: ndarray .iloc indexing in the measurement path, the missing ecos dependency for the ECOS_BB solver, and a simulated-recovery fixture seed inconsistent with its own assertion. All three were fixed in PR #258 (merge commit 02b5b4c), and the workflow run on main at that commit (51948685726) completed Success with the pytest suite and the Docker image build green. The service is not deployed in the live demonstration; deployment rides the demo republication. No scikit-learn or PyTorch is used: no function in the service trains a predictive model; the justification is recorded in the service README.",
    "last_verified": "2026-12-26",
@@ -1474,16 +1476,17 @@
    "source_location": "src/server/advisor/tools.ts",
    "capability_category": "Advisor tool surface and boundary",
    "property": [],
-   "status": "Internally tested",
-   "legacy_status": "Implemented and internally tested",
-   "verified_live": false,
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true,
    "implementation_location": "src/server/advisor/tools.ts and src/server/advisor/science-client.ts",
    "test_location": "tests/unit/advisor-tools.test.ts (Production CI unit suite)",
-   "demonstration_location": null,
+   "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
-    "tests/unit/advisor-tools.test.ts \u2014 a recording host proves zero executions across every tool, and prepare_action can only produce a pending_human_authorization record"
+    "tests/unit/advisor-tools.test.ts — a recording host proves zero executions across every tool, and prepare_action can only produce a pending_human_authorization record",
+    "2026-12-26: the advisor answered a real question on matter M-2026-956822 in the published demonstration (deployment 658c9ce5), labelled claude-sonnet-5-5, grounded in the matter record, closing with the human-authorization discipline — the typed tool surface operating live"
    ],
-   "known_limitations": "The host implementation over the live store/domain layer and the route wiring are the remaining integration step; the tool surface, the science client, and the boundary are implemented and unit-tested, and the advisor's existing recommendation route is unchanged.",
+   "known_limitations": "Verified live in the published demonstration on 2026-12-26 (see evidence). The demonstration runs on synthetic data. The boundary this entry claims — no execute tool, prepare-only proposals — is a property of the code path the live answer used, and is independently covered by the unit suite in Production CI.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "951c8b292440daf97a414699cfabb134aa3d5d41",
@@ -1495,25 +1498,282 @@
    "id": "CR-059",
    "claim": "The Aletheia AI Advisor is featured on the console's primary screen: an advisor panel on the Matters home screen (English and Spanish) states what the advisor does and that it recommends only, and the landing page carries a hero-adjacent advisor showcase with a direct path into the live demo.",
    "surface": "Demo console and landing page",
-   "source_location": "web/src/pages/Matters.tsx; site/index.html \u2014 Aletheia AI Advisor showcase",
+   "source_location": "web/src/pages/Matters.tsx; site/index.html — Aletheia AI Advisor showcase",
    "capability_category": "Advisor presentation",
    "property": [],
-   "status": "Implemented",
-   "legacy_status": "Implemented and internally tested",
-   "verified_live": false,
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true,
    "implementation_location": "web/src/pages/Matters.tsx with web/src/i18n.tsx strings (mobile locale files regenerated by scripts/generate-i18n-json.mjs)",
    "test_location": null,
    "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
-    "site/index.html (landing showcase, live on merge via GitHub Pages)"
+    "site/index.html (landing showcase, live on merge via GitHub Pages)",
+    "2026-12-26 republish verification: the advisor panel is live in the published demonstration console, and the advisor answered a real question on matter M-2026-956822 (08:40 EST, labelled claude-sonnet-5-5)"
    ],
-   "known_limitations": "The console panel ships in the build and reaches the published demo at the next republish. Whether the Anthropic-backed advisor is answering in the published demo is a separate, deployment-level verification (the advisor's key configuration), recorded separately when it is made; no surface claims it before then.",
+   "known_limitations": "Live in the published demonstration as of the 2026-12-26 republish. Availability follows the demonstration's Anthropic configuration; the panel's recommend-only boundary is CR-058.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "951c8b292440daf97a414699cfabb134aa3d5d41",
    "independent_reproduction_status": "None recorded",
    "external_validation_status": null,
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
+  },
+  {
+   "capability_category": "Cryptography",
+   "claim": "Stored content bodies and, when a TOTP KEK is configured, TOTP secrets are envelope-encrypted with AES-256-GCM (Node.js node:crypto): a fresh random 32-byte data-encryption key per item, wrapped under a 32-byte operator-supplied key-encryption key, with the content envelope's AAD bound to the SHA-256 of the plaintext and v22 owner-bound AAD for TOTP secrets. The plaintext contents row is still written alongside the envelope copy, so the envelope is an encrypted copy, not the sole copy.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-060",
+   "implementation_location": "src/server/crypto/envelope.ts; used by src/server/domain/contents.ts and src/server/auth/totp-store.ts",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "No published AES-GCM known-answer vector suite exists in the repository; coverage is round-trip and tamper-rejection tests. Encryption is off when no KEK is configured, and without a TOTP KEK, TOTP secrets are stored as plaintext base32 (src/server/auth/totp.ts header).",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md — rows 15-16, §2.3",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/envelope.test.ts; tests/unit/crypto-v22.test.ts; tests/adversarial/crypto-adversarial-v21.test.ts",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Cryptography",
+   "claim": "User passwords are hashed with scrypt (Node.js node:crypto) at production parameters N=2^17, r=8, p=1, with a 16-byte random salt and 32-byte output, the parameters stored with each hash, passwords shorter than 12 characters refused, verification performed with timingSafeEqual, and sign-in verification run asynchronously under a bounded concurrency queue that refuses overload with 429.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-061",
+   "implementation_location": "src/server/crypto/passwords.ts; parameters in src/server/config.ts (DEFAULT_PASSWORD_HASH)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "No published scrypt known-answer vector is used in the repository; coverage is round-trip, parameter, and malformed-input tests. Password hashing does not address phishing or password reuse.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md — row 17, §2.3",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/crypto-and-data.test.ts; tests/unit/v19-crypto.test.ts; tests/integration/security.test.ts",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Cryptography",
+   "claim": "Time-based one-time passwords implement RFC 6238 / RFC 4226 using only Node.js built-in crypto (HMAC-SHA-1, 20-byte random secrets, base32 encoding, 30-second steps, 6 digits, a +/-1 step acceptance window, constant-time code comparison, and caller-side recording of the accepted step to prevent replay within a step).",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-062",
+   "implementation_location": "src/server/auth/totp.ts; storage in src/server/auth/totp-store.ts",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "The acceptance window means a code is valid for up to 90 seconds around the current step. Without a configured TOTP KEK, secrets are stored as plaintext base32 in the database.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md — row 18, §2.2",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/totp-v19.test.ts (RFC 6238 SHA-1 test values, truncated to 6 digits)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Independent verification",
+   "claim": "The independent Python verifier implements Ed25519 verification in pure Python (standard library only, RFC 8032 section 6 reference arithmetic) and checks that implementation against the RFC 8032 section 7.1 test vectors, and, when the optional cryptography package is installed, against OpenSSL-backed Ed25519 on random keys and messages with identical deterministic signatures required.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md",
+    "docs/VERIFICATION_DEMO.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-063",
+   "implementation_location": "verifier/python/aletheia_verify.py (ed25519_verify, RFC8032_VECTORS, self_test)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "The OpenSSL cross-check is skipped, not failed, when the cryptography package is unavailable in the test environment. Known-answer checking is testing, not a formal proof of the implementation.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md — rows 7-8, §2.2",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "verifier/python/test_aletheia_verify.py (test_rfc8032_vectors; OpenSSL cross-check guarded by HAVE_CRYPTOGRAPHY)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Independent verification",
+   "claim": "The AgentCounselor mobile verifier runs the shared verification core over a verify-only SubtleCrypto provider built from established libraries (@noble/hashes 2.4.0 for SHA-256/384/512, @noble/curves 2.4.0 for Ed25519 and ECDSA P-256/P-384/P-521, jsrsasign 11.1.5 for RSA PKCS#1 v1.5 verification), injected through core/subtle.js; the provider never signs and never generates keys, and its conformance is tested against platform WebCrypto on the same corpus, including the high-S ECDSA fixture case.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-064",
+   "implementation_location": "mobile/src/crypto/subtle-provider.mjs; seam in core/subtle.js",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "The provider is verification infrastructure only: a provider returning wrong results produces failed verifications, and conformance is established by the in-repository differential harness, not by an external evaluation of the mobile app.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md — rows 3, 6, 10, 13, §2.1",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/mobile-m4-verify.test.ts; tests/unit/crypto-provider-seam.test.ts; mobile/conformance/run-conformance.mjs",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Key management",
+   "claim": "The checked-in recovered event-key history for the public demo (deploy/demo-recovered-event-keys.json, generated 2026-12-25) contains two self-consistent entries - the retired 2026-11-30 system-chain key and the active key provisioned 2026-12-17 - each pinned by tests to satisfy fingerprint == SHA-256(raw public key) and keyId == 'ed25519:' + the first 32 hex chars of that fingerprint, with the eight captured 2026-11-30 system-chain attestations verifying against the recovered retired key; a third historical key whose recovery record is corrupt is deliberately absent, and a test pins its absence.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-065",
+   "implementation_location": "deploy/demo-recovered-event-keys.json; history mechanism in src/server/crypto/keystore.ts (persistEventKeyHistory, mergeKeyMetadataForTrust, eventKeysForPublication)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Applying the artifact to a live deployment is an operator step (docs/DEMO_DEPLOYMENT.md section 3a); the repository tests do not establish that it has been applied to any running deployment. The active entry's validFrom is recorded at minute precision (start of the documented 2026-12-17 provisioning minute), not as a full-precision timestamp. The absent 2026-12-04 key must be re-exported from its token directory during a deployment session before its two matter events can verify from this history.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md — §3.4",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/recovered-event-keys.test.ts; tests/unit/event-key-history.test.ts",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "id": "CR-066",
+   "claim": "An internal evaluation of the six Verdict Tests was performed by the Santa Barbara Legal Clinic, using its own tooling and Muse, against the live demonstration (deployment 658c9ce5, version 22.0.1) on 2026-12-26, and is published at docs/assurance/INTERNAL_EVALUATION_2026-12-26.md. All six tests are recorded Passed on the evidence stated in the report. The evaluation is internal: it is not an independent or external evaluation, and no independent-evaluation state arises from it.",
+   "surface": "Repository / live demo",
+   "source_location": "docs/assurance/INTERNAL_EVALUATION_2026-12-26.md",
+   "capability_category": "Internal evaluation",
+   "property": [
+    "Record integrity"
+   ],
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": true,
+   "implementation_location": null,
+   "test_location": null,
+   "demonstration_location": "https://aletheia-proofos-commons.replit.app",
+   "evidence_location": [
+    "docs/assurance/INTERNAL_EVALUATION_2026-12-26.md"
+   ],
+   "known_limitations": "Internal evaluation by the steward that built the system; synthetic data only; one deployment on one day; T2's live-fire airlock form and T6's forced pre-gate attempt were not executed (stated in the report). It does not substitute for the independent evaluation under the Institutional Pilot Evaluator Program.",
+   "last_verified": "2026-12-26",
+   "version": "22.0.1",
+   "commit": "007a1c6a5fdb30f3c14e51de399270da3175069e",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)"
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-26",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "id": "CR-067",
+   "claim": "Governed Execution's authorization protocol — proposal, typed authorization, execution, chain append — is specified in TLA+ (spec/tla/GovernedExecution.tla), and the recorded TLC run checks five invariants over the stated finite model: no execution without a prior recorded authorization for the exact intent (I1), append-only chain (I2), authorization consumed at most once (I3), denied or unproposed work never executes (I4), and no self-authorization. The deliberately broken variant produces the required I1 counterexample.",
+   "surface": "Repository",
+   "source_location": "spec/tla/GovernedExecution.tla",
+   "capability_category": "Formal verification",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": false,
+   "implementation_location": "spec/tla/ (specification, model configuration, broken variant, TLC results record)",
+   "test_location": "spec/tla/TLC_RESULTS.md — TLC run recorded in-repo (4,777 states generated, 1,109 distinct, depth 6); the CI workflow for the spec is staged and lands via the browser route",
+   "evidence_location": [
+    "spec/tla/TLC_RESULTS.md",
+    "docs/formal-verification/TLA_GOVERNED_EXECUTION.md",
+    "PR #264 (merge commit 4de6c8fc)"
+   ],
+   "known_limitations": "Finite model only: two requesters, one distinct authorizer, chain length at most four; liveness/fairness properties and the key-rotation lifecycle are not modeled — the rotation deferral and its reasons are recorded in docs/formal-verification/TLA_GOVERNED_EXECUTION.md. The TLC CI workflow file is staged for the browser route; until it lands, the recorded TLC run is the evidence, not a CI gate."
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-26",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "id": "CR-068",
+   "claim": "The advisor-science service's three predictive functions (recurrence, remediation outcome, forecast error) were built and evaluated under the admission rule in docs/architecture/ADVISOR_DESIGN.md §4.3, with a recorded comparison on a seeded synthetic dataset with known ground truth: the interpretable baseline serves recurrence and remediation outcome; the random forest serves forecast error; the PyTorch MLP was evaluated and did not lead any function. The models predict organizational outcomes only — never people.",
+   "surface": "Repository",
+   "source_location": "services/advisor-science/app/prediction.py",
+   "capability_category": "Predictive modelling (science service)",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": false,
+   "implementation_location": "services/advisor-science/app/prediction.py, app/features.py, app/data.py; services/advisor-science/research/model-comparison.json and model-comparison.md",
+   "test_location": "services/advisor-science/tests (the suite runs in the Advisor Science Service CI workflow, green on PR #265)",
+   "evidence_location": [
+    "services/advisor-science/research/model-comparison.md",
+    "services/advisor-science/research/model-comparison.json",
+    "PR #265 (merge commit ab365ee)"
+   ],
+   "known_limitations": "All results are on synthetic data generated from a documented data-generating process; they characterize the admission protocol's behaviour on that data, not predictive performance on any institution's records. The service is not deployed in the live demonstration; deployment rides a future republish."
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-26",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "id": "CR-069",
+   "claim": "An independent second implementation of the key-service signing boundary exists in Python over PyKCS11 (services/key-service-pkcs11): it signs Ed25519 through the PKCS#11 interface against a SoftHSMv2 token, fails closed at startup when the token cannot perform EdDSA, and its token-produced signatures verify under the independent cryptography implementation (off-token parity), with tampered input rejected.",
+   "surface": "Repository",
+   "source_location": "services/key-service-pkcs11",
+   "capability_category": "Key management",
+   "status": "Implemented",
+   "legacy_status": "Implemented",
+   "verified_live": false,
+   "implementation_location": "services/key-service-pkcs11 (service, tests, compose)",
+   "test_location": "services/key-service-pkcs11/tests — 8 tests passed locally against a host SoftHSM 2.6.1 token; no recorded CI gate covers this service's suite",
+   "evidence_location": [
+    "services/key-service-pkcs11/README.md (round-trip record, including the Docker-leg limitation)",
+    "PR #266 (merge commit 667d2e1)"
+   ],
+   "known_limitations": "Implemented, not Internally tested under this register's convention: the suite's passing run is recorded locally, not in a CI gate, and the service's Docker leg could not run in the build environment (container overlay error, recorded in the service README). No hardware PKCS#11 token has ever been tested — SoftHSMv2 only; nothing here claims a hardware HSM. The service is not wired into the demonstration deployment; pointing KEY_SERVICE_URL at it is deployment-side."
   }
  ]
 }

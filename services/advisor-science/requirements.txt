@@ -23,3 +23,9 @@ opentelemetry-sdk>=1.46,<1.47
 opentelemetry-exporter-otlp-proto-http>=1.46,<1.47
 opentelemetry-instrumentation-fastapi>=0.67b0,<0.68
 opentelemetry-instrumentation-httpx>=0.67b0,<0.68
+# Security floors (2026-12-26): minimum versions clearing the critical
+# transitive vulnerabilities Replit's publish security check blocked on.
+certifi>=2026.11.20
+anyio>=4.16.0
+idna>=3.22
+setuptools>=84.2.1

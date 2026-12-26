@@ -152,6 +152,7 @@ document linked below.
 - [Review the Pilot Charter](docs/pilot/PILOT_CHARTER.md)
 - [Explore the Independent Technical Review Program](docs/INDEPENDENT_ASSURANCE.md)
 - [View the Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md)
+- Public-interest case studies — examination record integrity, on the documented public record: [Arkansas](docs/public-interest/ARKANSAS_CASE_STUDY.md) · [California / NCBE](docs/public-interest/CALIFORNIA_NCBE_CASE_STUDY.md) · [both studies together](docs/public-interest/EXAMINATION_RECORD_INTEGRITY_CASE_STUDIES.md)
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
@@ -194,7 +195,7 @@ That authorization protocol is also specified formally: a TLA+ model of Governed
 | Governed Execution | Governed execution | Running — closes decide → authorize → execute → verify |
 | Concordance | Evidence and provenance | Running — provenance, signed evidence packages, independent verifiers |
 | Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |
-| Aletheia AI Advisor | The console's AI advisor — structured recommendations on a matter, its controls and its evidence, inside the governed workflow; advisory only, it cannot approve, release or export | Running in part — the advisor runs in the console today; Aletheia AI (Anthropic-backed) is being enabled on the public demo |
+| Aletheia AI Advisor | The console's AI advisor — structured recommendations on a matter, its controls and its evidence, inside the governed workflow; advisory only, it cannot approve, release or export | Live — Aletheia AI (Anthropic-backed) runs in the console on the public demo today |
 
 **Aletheia AI Advisor.** The advisor works inside the governed workflow: on any matter it produces a structured recommendation — summary, rationale, proposed action, draft and risks — from the matter's record, its controls and its evidence, and the recommendation's provenance is recorded with it. It advises only. It cannot approve, release or export; every consequential step still requires human authorization through the Proof Spine.
 
@@ -210,7 +211,7 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 ### Proof Spine
 
-The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust.
+The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust. The cryptography underneath — every primitive, library, and test that covers it, including the gaps — is inventoried in [docs/assurance/CRYPTOGRAPHY_INVENTORY.md](docs/assurance/CRYPTOGRAPHY_INVENTORY.md).
 
 ### Applications
 
@@ -237,6 +238,8 @@ Aletheia is under active research and development. The Proof Spine provides the 
 [Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)
 
 [Roadmap](docs/ROADMAP.md)
+
+[Validation record](docs/validation/TEST_MATRIX.md) — the test matrix, reproduction guide, validation history, and known failures, published beside the results they bound.
 
 [GitHub](https://github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
