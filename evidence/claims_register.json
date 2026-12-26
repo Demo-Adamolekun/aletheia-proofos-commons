@@ -34,12 +34,12 @@
   "Scientific validity"
  ],
  "counts_by_status": {
-  "Deployed": 16,
-  "Internally tested": 24,
+  "Deployed": 19,
+  "Internally tested": 25,
   "Implemented": 7,
   "Designed": 6,
   "Proposed": 4,
-  "Contradicted": 6,
+  "Contradicted": 5,
   "Unsupported": 2
  },
  "claims": [
@@ -428,18 +428,20 @@
    "property": [
     "Record integrity"
    ],
-   "status": "Contradicted",
-   "legacy_status": "Unverified",
-   "verified_live": false,
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true,
    "implementation_location": null,
    "test_location": null,
    "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
     "2026-12-24 click-depth audit findings N1/N2 (gate preview 503; fresh exports failed the standalone verifier)",
     "2026-12-25 republish verification: retired-key half proven live; gate preview on two matters still returned 503 MATTER_EVENT_BAD_SIGNATURE at 13:43 and 14:34 UTC, 2026-12-25",
-    "Defect 2 fix merged via supersede PR #247 on 2026-12-26 (merge commit cde1dce873832c4cf0349d11d07ff28903f68397); baseline delta note 2026-12-26"
+    "Defect 2 fix merged via supersede PR #247 on 2026-12-26 (merge commit cde1dce873832c4cf0349d11d07ff28903f68397); baseline delta note 2026-12-26",
+    "2026-12-26 republish (deployment 658c9ce5, demo v22.0.1) live verification: (a) gate preview PASS on both matters (M-2026-956822, M-2026-841701), never 503; (c) release produces a signed package PASS; (d) tamper control discriminates PASS; (e) /api/audit/chains \u2014 all five chains valid PASS; (f) /api/keys/trusted shows all three recorded keys with correct fingerprints/validFrom PASS (a fourth active key, 45e69cb4, also present live)",
+    "Check (b) as run on 2026-12-26: both standalone verifiers ran VALID (exit 0, both trust anchors) on the live-served flagship package; the fresh per-matter export's manifest was confirmed fresh and signed by the live key"
    ],
-   "known_limitations": "Contradiction is specific to the live deployment's key history (Defect 2): the live signing key's recorded validity window was restamped by the key service, and the Dec 4 key's true public key has not yet been re-exported. The code fix has since merged (supersede PR #247, merge commit cde1dce873832c4cf0349d11d07ff28903f68397, 2026-12-26). What remains is the deployment half: a republish with the completed artifact copied into the deployment per DEMO_DEPLOYMENT.md, the Dec 4 key re-export in the same session, and per-matter live re-verification. This entry's state changes only after that live verification; at this delta note the live path still does not complete. The README path stands as the published project objective at Demo's direction (2026-12-24), with claims being made functional as the programme's definition of done.",
+   "known_limitations": "Defect 2 is closed live as of the 2026-12-26 republish (deployment 658c9ce5): the live path completes \u2014 gate preview, release with a signed package, tamper discrimination, chain validity, and the trusted-key record were all verified live. One disclosed gap in check (b): both standalone verifiers ran VALID (exit 0, both trust anchors) on the live-served flagship package, and the fresh per-matter export's manifest was confirmed fresh and signed by the live key; the standalone verifiers were NOT run on the fresh per-matter export file itself \u2014 there is no file bridge between the browser session's downloads and the verification shell, and the verify page's upload refused the downloaded file. The offline-verifier capability itself is CR-015 (Internally tested); this entry records the live path as verified within the scope stated.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -1474,16 +1476,17 @@
    "source_location": "src/server/advisor/tools.ts",
    "capability_category": "Advisor tool surface and boundary",
    "property": [],
-   "status": "Internally tested",
-   "legacy_status": "Implemented and internally tested",
-   "verified_live": false,
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true,
    "implementation_location": "src/server/advisor/tools.ts and src/server/advisor/science-client.ts",
    "test_location": "tests/unit/advisor-tools.test.ts (Production CI unit suite)",
-   "demonstration_location": null,
+   "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
-    "tests/unit/advisor-tools.test.ts \u2014 a recording host proves zero executions across every tool, and prepare_action can only produce a pending_human_authorization record"
+    "tests/unit/advisor-tools.test.ts \u2014 a recording host proves zero executions across every tool, and prepare_action can only produce a pending_human_authorization record",
+    "2026-12-26: the advisor answered a real question on matter M-2026-956822 in the published demonstration (deployment 658c9ce5), labelled claude-sonnet-5-5, grounded in the matter record, closing with the human-authorization discipline \u2014 the typed tool surface operating live"
    ],
-   "known_limitations": "The host implementation over the live store/domain layer and the route wiring are the remaining integration step; the tool surface, the science client, and the boundary are implemented and unit-tested, and the advisor's existing recommendation route is unchanged.",
+   "known_limitations": "Verified live in the published demonstration on 2026-12-26 (see evidence). The demonstration runs on synthetic data. The boundary this entry claims \u2014 no execute tool, prepare-only proposals \u2014 is a property of the code path the live answer used, and is independently covered by the unit suite in Production CI.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "951c8b292440daf97a414699cfabb134aa3d5d41",
@@ -1498,16 +1501,17 @@
    "source_location": "web/src/pages/Matters.tsx; site/index.html \u2014 Aletheia AI Advisor showcase",
    "capability_category": "Advisor presentation",
    "property": [],
-   "status": "Implemented",
-   "legacy_status": "Implemented and internally tested",
-   "verified_live": false,
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true,
    "implementation_location": "web/src/pages/Matters.tsx with web/src/i18n.tsx strings (mobile locale files regenerated by scripts/generate-i18n-json.mjs)",
    "test_location": null,
    "demonstration_location": "https://aletheia-proofos-commons.replit.app",
    "evidence_location": [
-    "site/index.html (landing showcase, live on merge via GitHub Pages)"
+    "site/index.html (landing showcase, live on merge via GitHub Pages)",
+    "2026-12-26 republish verification: the advisor panel is live in the published demonstration console, and the advisor answered a real question on matter M-2026-956822 (08:40 EST, labelled claude-sonnet-5-5)"
    ],
-   "known_limitations": "The console panel ships in the build and reaches the published demo at the next republish. Whether the Anthropic-backed advisor is answering in the published demo is a separate, deployment-level verification (the advisor's key configuration), recorded separately when it is made; no surface claims it before then.",
+   "known_limitations": "Live in the published demonstration as of the 2026-12-26 republish. Availability follows the demonstration's Anthropic configuration; the panel's recommend-only boundary is CR-058.",
    "last_verified": "2026-12-26",
    "version": "22.0.1",
    "commit": "951c8b292440daf97a414699cfabb134aa3d5d41",
@@ -1667,6 +1671,83 @@
    "test_location": "tests/unit/recovered-event-keys.test.ts; tests/unit/event-key-history.test.ts",
    "verified_live": false,
    "version": "22.0.1"
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-26",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "id": "CR-066",
+   "claim": "Governed Execution's authorization protocol \u2014 proposal, typed authorization, execution, chain append \u2014 is specified in TLA+ (spec/tla/GovernedExecution.tla), and the recorded TLC run checks five invariants over the stated finite model: no execution without a prior recorded authorization for the exact intent (I1), append-only chain (I2), authorization consumed at most once (I3), denied or unproposed work never executes (I4), and no self-authorization. The deliberately broken variant produces the required I1 counterexample.",
+   "surface": "Repository",
+   "source_location": "spec/tla/GovernedExecution.tla",
+   "capability_category": "Formal verification",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": false,
+   "implementation_location": "spec/tla/ (specification, model configuration, broken variant, TLC results record)",
+   "test_location": "spec/tla/TLC_RESULTS.md \u2014 TLC run recorded in-repo (4,777 states generated, 1,109 distinct, depth 6); the CI workflow for the spec is staged and lands via the browser route",
+   "evidence_location": [
+    "spec/tla/TLC_RESULTS.md",
+    "docs/formal-verification/TLA_GOVERNED_EXECUTION.md",
+    "PR #264 (merge commit 4de6c8fc)"
+   ],
+   "known_limitations": "Finite model only: two requesters, one distinct authorizer, chain length at most four; liveness/fairness properties and the key-rotation lifecycle are not modeled \u2014 the rotation deferral and its reasons are recorded in docs/formal-verification/TLA_GOVERNED_EXECUTION.md. The TLC CI workflow file is staged for the browser route; until it lands, the recorded TLC run is the evidence, not a CI gate."
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-26",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "id": "CR-067",
+   "claim": "The advisor-science service's three predictive functions (recurrence, remediation outcome, forecast error) were built and evaluated under the admission rule in docs/architecture/ADVISOR_DESIGN.md \u00a74.3, with a recorded comparison on a seeded synthetic dataset with known ground truth: the interpretable baseline serves recurrence and remediation outcome; the random forest serves forecast error; the PyTorch MLP was evaluated and did not lead any function. The models predict organizational outcomes only \u2014 never people.",
+   "surface": "Repository",
+   "source_location": "services/advisor-science/app/prediction.py",
+   "capability_category": "Predictive modelling (science service)",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": false,
+   "implementation_location": "services/advisor-science/app/prediction.py, app/features.py, app/data.py; services/advisor-science/research/model-comparison.json and model-comparison.md",
+   "test_location": "services/advisor-science/tests (the suite runs in the Advisor Science Service CI workflow, green on PR #265)",
+   "evidence_location": [
+    "services/advisor-science/research/model-comparison.md",
+    "services/advisor-science/research/model-comparison.json",
+    "PR #265 (merge commit ab365ee)"
+   ],
+   "known_limitations": "All results are on synthetic data generated from a documented data-generating process; they characterize the admission protocol's behaviour on that data, not predictive performance on any institution's records. The service is not deployed in the live demonstration; deployment rides a future republish."
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-26",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "id": "CR-069",
+   "claim": "An independent second implementation of the key-service signing boundary exists in Python over PyKCS11 (services/key-service-pkcs11): it signs Ed25519 through the PKCS#11 interface against a SoftHSMv2 token, fails closed at startup when the token cannot perform EdDSA, and its token-produced signatures verify under the independent cryptography implementation (off-token parity), with tampered input rejected.",
+   "surface": "Repository",
+   "source_location": "services/key-service-pkcs11",
+   "capability_category": "Key management",
+   "status": "Implemented",
+   "legacy_status": "Implemented",
+   "verified_live": false,
+   "implementation_location": "services/key-service-pkcs11 (service, tests, compose)",
+   "test_location": "services/key-service-pkcs11/tests \u2014 8 tests passed locally against a host SoftHSM 2.6.1 token; no recorded CI gate covers this service's suite",
+   "evidence_location": [
+    "services/key-service-pkcs11/README.md (round-trip record, including the Docker-leg limitation)",
+    "PR #266 (merge commit 667d2e1)"
+   ],
+   "known_limitations": "Implemented, not Internally tested under this register's convention: the suite's passing run is recorded locally, not in a CI gate, and the service's Docker leg could not run in the build environment (container overlay error, recorded in the service README). No hardware PKCS#11 token has ever been tested \u2014 SoftHSMv2 only; nothing here claims a hardware HSM. The service is not wired into the demonstration deployment; pointing KEY_SERVICE_URL at it is deployment-side."
   }
  ]
 }
