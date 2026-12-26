@@ -2,11 +2,19 @@
 
 Open infrastructure that lets small organizations independently test the AI systems they rely on, identify meaningful changes in observed behavior, and produce independently verifiable records of their own decisions.
 
+> **Intelligence may recommend. Human authority must authorize. Proof must survive.**
+
 **[Live demo](https://aletheia-proofos-commons.replit.app)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
+
+[![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml)
 
 ### Status
 
 Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. Every number in this README is recorded in `BUILD_VALIDATION.json` in this repository: 573 of 574 tests pass on PostgreSQL, a 20-repeat run is clean, mutation testing kills 55 of 55 mutants, and two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus. The current public validation record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
+
+### Scope and non-goals
+
+Aletheia ProofOS is development-stage software (verified classification: development-only, pilot with synthetic data only, no-go for production). The records show signed evidence of the recorded steps and their order, under authorization — it does not certify that the underlying statements were true. A verifier cannot show that every event was captured, and the system does not defend against an attacker with write access to its database. Aletheia ProofOS is not a certification service. The full record is `docs/LIMITATIONS.md`.
 
 ### Try it in five minutes
 
@@ -211,6 +219,8 @@ Aletheia is under active research and development. The Proof Spine provides the 
 
 [Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)
 
+[Roadmap](docs/ROADMAP.md)
+
 [GitHub](https://github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
 [Demo](https://aletheia-proofos-commons.replit.app)
@@ -222,5 +232,7 @@ Mozilla Public License 2.0.
 ### Origin
 
 Founded by Ademola Adamolekun through the Santa Barbara Legal Clinic.
+
+Contact: through the [Santa Barbara Legal Clinic website](https://santa-barbara-legal-clinic.replit.app/).
 
 Aletheia ProofOS — independent verification infrastructure for the public interest.
