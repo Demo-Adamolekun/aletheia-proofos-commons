@@ -1,0 +1,467 @@
+{
+ "view": "Phase Zero claim register — generated view of evidence/claims_register.json (the single claims register, CR-1). This file is a view, not a second register (reconciliation E-5).",
+ "generated_from": "evidence/claims_register.json",
+ "baseline_commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+ "version": "22.0.1",
+ "inspection_date": "2026-12-25",
+ "taxonomy": "Master Execution Directive §4 eleven states; per-entry legacy_status carries the master prompt eight-state mapping.",
+ "counts_by_status": {
+  "Deployed": 16,
+  "Internally tested": 16,
+  "Implemented": 6,
+  "Proposed": 4,
+  "Designed": 6,
+  "Contradicted": 6,
+  "Unsupported": 2
+ },
+ "claims": [
+  {
+   "id": "CR-001",
+   "claim": "Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only.",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-002",
+   "claim": "The current public validation record classifies the platform as development-only (classification C: development-only, pilot with synthetic data only, NO-GO for production).",
+   "surface": "Repository documentation",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-003",
+   "claim": "573 of 574 tests pass on PostgreSQL (final full-suite run).",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-004",
+   "claim": "A 20-repeat run is clean.",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-005",
+   "claim": "Mutation testing kills 55 of 55 mutants.",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-006",
+   "claim": "Two verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus.",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-007",
+   "claim": "The reference implementation and all 68 Requests for Comments (RFCs) are public under the Mozilla Public License 2.0.",
+   "surface": "README",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-008",
+   "claim": "Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check.",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-009",
+   "claim": "An advisory PCA package attempting to create a manifest must fail (Appendix C #1).",
+   "surface": "Repository documentation",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-010",
+   "claim": "A high-confidence advisory result must remain externalReleaseAllowed false; its adopted action is still denied at the gate without approval (Appendix C #3).",
+   "surface": "Repository documentation",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-011",
+   "claim": "Brain outage must not disable deterministic Proof Spine completion where manual policy allows (Appendix C #15).",
+   "surface": "Repository documentation",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-012",
+   "claim": "A PCA dissent may be overridden only through an attributable human record where policy permits (Appendix C #18).",
+   "surface": "Repository documentation",
+   "status": "Proposed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-013",
+   "claim": "A risk-mode recommendation must not change deterministic policy without an authorized configuration update (Appendix C #19).",
+   "surface": "Repository documentation",
+   "status": "Designed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-014",
+   "claim": "Post-release learning must not mutate historical proof objects (Appendix C #20).",
+   "surface": "Repository documentation",
+   "status": "Designed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-015",
+   "claim": "Exported evidence packages can be checked offline by either standalone verifier, with no server, no database, and no network (capability).",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-016",
+   "claim": "A first-time user can follow the README's five-minute path on the live demo today, including exporting an evidence package from a matter and verifying it (live path).",
+   "surface": "README / live demo",
+   "status": "Contradicted",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-017",
+   "claim": "The Verification Lab verifies its sample package in the browser, and a one-character tamper is rejected with the verifier's own reasons.",
+   "surface": "Live demo",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-018",
+   "claim": "Both verifiers reject a record signed with a revoked key, under the documented revocation policy (Verdict Test T5).",
+   "surface": "Pilot materials",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-019",
+   "claim": "Six Verdict Tests are defined with pass conditions and verdict states (T1–T6).",
+   "surface": "README / pilot materials",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-020",
+   "claim": "The Institutional Pilot Evaluator Program's founding cohort (three institutions) is currently forming and applications are open; no institution is listed as a participant before it has agreed in writing to be named.",
+   "surface": "README",
+   "status": "Proposed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-021",
+   "claim": "PCA — six typed advisory roles (RFC-073) with structured rationale and advisor provenance recorded and dissent preserved; advisory only. (README component table status: 'Running'.)",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-022",
+   "claim": "Integrity Graph — organizational state as typed nodes/edges with temporal versioning and hash seals. (README status: 'Running'.)",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-023",
+   "claim": "Resolution Book — interventions and their recorded outcomes. (README status: 'Running'.)",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-024",
+   "claim": "Constitution Engine — 'Running in part: rule lifecycle live, recursive engine in build.'",
+   "surface": "README",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-025",
+   "claim": "Governed Execution — request → second-person authorization → dispatch → receipt. (README table status word: 'Merging'.)",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-026",
+   "claim": "Concordance — provenance, signed evidence packages, independent verifiers. (README status: 'Running'.)",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-027",
+   "claim": "Lineage Packets — 'Live' (clinic website Design Lineage section).",
+   "surface": "Clinic website",
+   "status": "Contradicted",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-028",
+   "claim": "Learning Loop — 'Running in part: aggregate learning signals under a minimum-cohort rule.'",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-029",
+   "claim": "AOCA runs today: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition.",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-030",
+   "claim": "AODA is merged and advisory-only: it scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math.",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-031",
+   "claim": "AOPA is a research programme, evaluated on synthetic data only: research only, no live client capital, no superiority claims.",
+   "surface": "README",
+   "status": "Designed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-032",
+   "claim": "OII (Organizational Integrity Index) is a research programme: it reports evidence coverage and uncertainty alongside any score, and makes no claims about any real institution today.",
+   "surface": "README",
+   "status": "Designed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-033",
+   "claim": "The platform computes no score of any person.",
+   "surface": "README",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-034",
+   "claim": "Aletheia Runtime is the proposed programmable environment for building applications on Aletheia infrastructure.",
+   "surface": "README",
+   "status": "Proposed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-035",
+   "claim": "Aletheia Core is the computational engine: organizational modeling, compliance analysis, and decision support over the institution's own records.",
+   "surface": "README",
+   "status": "Designed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-036",
+   "claim": "The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records.",
+   "surface": "README",
+   "status": "Designed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-037",
+   "claim": "The running advisor is a deterministic template advisor, labelled in-product as not an AI model, advisory only.",
+   "surface": "Live demo",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-038",
+   "claim": "Deployments can enable Aletheia AI, an Anthropic-backed advisor (clinic website card 03).",
+   "surface": "Clinic website",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-039",
+   "claim": "Aletheia Compliance Intelligence — the first complete commercial workflow: a synthetic financial-compliance demonstration (Alder Creek Community Bank; 10,000 transactions; dual approval above threshold; measured precision/recall against ground truth).",
+   "surface": "Programme record (first public use landed with PR #245)",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-040",
+   "claim": "Guided Demo Slice A: a guided journey at #/guide whose Segments 1–3 are genuine (problem, AOCA retention worked example, PCA deliberation with dissent shown), with Segments 4–7 as labelled panels.",
+   "surface": "Live demo",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-041",
+   "claim": "Guided Demo Slice B: Segments 4–7 are genuine (gate DENY→PERMIT with redaction clearance, governed execution with self-authorization refused, live export with in-browser verification and tamper failure, closing summary).",
+   "surface": "Repository (merged, not live)",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-042",
+   "claim": "Guided demo walkthrough — 'An 8-step walkthrough of a complete matter, from sign-in to a verified evidence package.' (Clinic website, 'Live today' card 09.)",
+   "surface": "Clinic website",
+   "status": "Contradicted",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-043",
+   "claim": "The demonstration is seeded with six worked cases 'ready to work end to end in the console' (landing page).",
+   "surface": "Landing page",
+   "status": "Contradicted",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-044",
+   "claim": "Control coverage is computed on the spot from each matter's own records, with its hash shown (landing page, console feature list).",
+   "surface": "Landing page / live demo",
+   "status": "Contradicted",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-045",
+   "claim": "Every interface string exists in English and Spanish, and a test fails if they drift apart.",
+   "surface": "Landing page / clinic website",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-046",
+   "claim": "AgentCounselor mobile: the Verify tab performs real verification on a bundled pinned corpus, strict fail-closed (M2/M3/M4).",
+   "surface": "Repository (landing: 'Mobile app — in development')",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-047",
+   "claim": "Brightfield has joined Santa Barbara Legal Clinic as a founding institutional pilot partner; it will evaluate the console under the Verdict Tests and conduct an independent technical review, published under the reviewer's own control. Its pilot evaluation has not yet been run and its review has not yet been completed, so there are no results or findings to report.",
+   "surface": "Clinic website",
+   "status": "Proposed",
+   "legacy_status": "Proposed",
+   "verified_live": null
+  },
+  {
+   "id": "CR-048",
+   "claim": "No independent technical review has been authenticated yet; the Independent Assurance Register carries no completed entries.",
+   "surface": "Repository documentation",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": null
+  },
+  {
+   "id": "CR-049",
+   "claim": "No independent penetration test or human accessibility audit has been performed yet.",
+   "surface": "README / repository documentation",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": null
+  },
+  {
+   "id": "CR-050",
+   "claim": "Proof artifacts are signed evidence packages appended to a signed transparency log, with RFC 3161 timestamp support.",
+   "surface": "README",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-051",
+   "claim": "Pilot provisioning refuses to run against the public demo's deployment or another institution's deployment, and records the connected database identity and live signing key fingerprint (PRV-2); reviewer MFA enrolment is enforced for provisioned accounts (PRV-1).",
+   "surface": "Repository (merged, not yet live)",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": null
+  },
+  {
+   "id": "CR-052",
+   "claim": "The clinic website's intake form stores submissions for review; its live status panel checks public sources at page load; the site is fully bilingual (EN/ES).",
+   "surface": "Clinic website",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-053",
+   "claim": "The clinic website's 'How it works' walkthrough takes a synthetic matter through the gate (rule → recommendation → approvals → gate → sealed package).",
+   "surface": "Clinic website",
+   "status": "Deployed",
+   "legacy_status": "Implemented and demonstrated",
+   "verified_live": true
+  },
+  {
+   "id": "CR-054",
+   "claim": "This clinic site is the provisioned deployment of the same Proof Spine that powers the public demo: 'One Proof Spine. Two configured deployments… Same engine, same features; the difference is configuration and content, not capability.'",
+   "surface": "Clinic website",
+   "status": "Unsupported",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-055",
+   "claim": "The design comprises 110 specifications: 28 running, 2 built with wiring in progress, 9 in flight, 71 design specifications (landing page).",
+   "surface": "Landing page",
+   "status": "Unsupported",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  },
+  {
+   "id": "CR-056",
+   "claim": "Guided tours are 'in build… not in the running console yet', and typed advisory roles are 'specification only' (landing page, 'Rolling into the console now').",
+   "surface": "Landing page",
+   "status": "Contradicted",
+   "legacy_status": "Unverified",
+   "verified_live": false
+  }
+ ]
+}

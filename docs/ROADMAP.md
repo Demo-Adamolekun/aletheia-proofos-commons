@@ -1,101 +1,138 @@
-# Roadmap — Aletheia ProofOS Commons v22 (12-month research and development)
+# Roadmap — Aletheia ProofOS Commons
 
-**How to read this file.** Every item is labelled **Guaranteed** or
-**Aspirational**, and the labels mean something specific:
+This roadmap is drawn exclusively from material already public in
+this repository and on the project site. Its entries and status
+words are the specification statuses published in the landing
+page's own table (`site/index.html`, "The full design"), in the
+status vocabulary that page defines:
 
-- **Guaranteed** — work that can be done with the existing verified
-  core, by fixing, proving, or documenting what is already here. No new
-  external dependency, no unproven primitive, no human gate outside
-  our control. If it is labelled Guaranteed and it does not happen, the
-  plan failed.
-- **Aspirational** — research whose outcome is genuinely uncertain: it
-  depends on a live external service, a human gate, a design question
-  with no settled answer, or a proof that may come back negative. If it
-  is labelled Aspirational and it does not happen, the research still
-  produced knowledge (including a documented "not built" decision).
+- **Running** — implemented and reachable in the running system.
+- **Built — wiring in progress** — implemented and tested as a
+  library; wiring into the server and console is the remaining
+  build step.
+- **In flight** — built in an open pull request, on its way to
+  the main branch.
+- **Design specification** — a complete written specification;
+  its build is on the programme and has not started.
 
-Nothing here is a promise that the software will be production-ready
-by a date. Production-readiness is a property of the gate in
-`docs/VERIFICATION.md`, not of this calendar.
+A status moves only when the code does. Nothing staged or
+unpublished appears here.
 
-**Status note (2026-11-27):** written before the twelve months of
-work this roadmap describes begin. The
-v22 rebuild already closed several Months 1–3 items — **R1** (D1/D2/D4
-fixed in code, tests flipped, PG/CLI paths executed), **R2** (D5–D8
-closed, PG suite green), **R6** (`seed-demo` production guard) are
-**done**; **R3 is partial** (main `Dockerfile` built via Podman, fresh
-Trivy scan 49 findings with written exceptions; `docker compose up`
-still never ran); **R8 is partial** (ZAP baseline ran: 0 fail, 1
-informational warn, 61 pass; 20-repeat closed 2026-11-28, 20/20 clean).
-Planning that builds on this file should start from that state,
-not redo R1/R2/R6. See `docs/VERIFICATION.md` for the live gate.
+## Now — Running
 
-**Update 2026-11-29:** GitHub CI has now gone fully green twice —
-runs #31 and #37, both 10/10 (29 November 2026) — so **R5 is done**.
-Client coverage has reached **86.9% branch (1,191/1,371) measured
-locally** on 29 November 2026, so **R7 is done locally but NOT
-CI-verified** — the CI coverage job measures server/core only, and the
-new client-coverage job has not yet gone green in CI. **R3 is still
-partial**: the main `Dockerfile` builds and runs, but `docker compose
-up` has still never run anywhere.
+- **RFC-001** — ResolutionPath Ledger
+- **RFC-002** — Release Mint Guard — the fail-closed gate
+- **RFC-007** — Contradiction Propagation — records and gate block
+- **RFC-010** — Proof Pack Export Profile
+- **RFC-011** — Model &amp; Prompt Provenance
+- **RFC-013** — Counterfactual Replay
+- **RFC-014** — Integrity Graph Schema
+- **RFC-016** — Pre-Execution Shadow Review
+- **RFC-018** — Replayable Read Models &amp; Verify-Before-Dependence
+- **RFC-019** — Pilot Deployment &amp; Phase-Gate Protocol
+- **RFC-028** — Constitution Amendment Lifecycle
+- **RFC-033** — Consent Scope Records &amp; Revocation
+- **RFC-041** — Proof Readiness — a checklist of states and counts
+- **RFC-046** — Institutional Learning Signals &amp; Aggregate Benchmarks
+- **RFC-056** — Matter Risk Mode
+- **RFC-058** — Manual Path &amp; Degraded-Mode Operation
+- **RFC-060** — Retention, Legal Hold &amp; Deletion Governance
+- **RFC-062** — Rule Template System
+- **RFC-063** — Source Manifest and Code-Bound Evidence
+- **RFC-067** — Retrieval Snapshot: The Recorded Inputs of an Advisory Run
+- **RFC-069** — Verifier Finding Lifecycle
+- **RFC-071** — Selective Disclosure for Evidence Packages
+- **RFC-075** — Legal Analysis Structure
+- **RFC-076** — External Reviewer Access Grants with Receipted Access
+- **RFC-077** — Minimum Sufficient Action Proposals
+- **RFC-079** — Release Preflight
+- **RFC-080** — Refused Action Records
+- **RFC-098** — Control Libraries and Evidence Coverage Mapping
 
-## Months 1–3: correctness first (the audit's first milestone)
+## Next — Built, wiring in progress / In flight
 
-| # | Item | Class | Depends on |
-|---|---|---|---|
-| R1 | Fix D1/D2/D4 and flip their characterisation tests to expect rejection: revocation-list binding + freshness in both verifiers; `verify-chains` attestation checking + signed-head anchoring; TOTP envelope AAD bound to owner | Guaranteed | Existing code + tests; no new primitive |
-| R2 | Close auth scope gaps D5–D8: step-up on finalize/ACL/retention/legal-hold/TOTP disable; revoke prior sessions on login; reject OIDC tokens omitting `email_verified`; consent-revoke authorship | Guaranteed | Existing auth modules; pinning tests already exist |
-| R3 | Build the main `Dockerfile` + run `docker compose up` on a normal host; fresh Trivy scan; record the log as v22 evidence | Guaranteed | A normal Docker host (outside the validation environment) |
-| R4 | Regenerate the evidence matrix from the final v22 tree; fix the generator so slice-scoped NOT RUN rows cannot masquerade as project state (audit B7) | Guaranteed | `scripts/generate-evidence-matrix.mjs` |
-| R5 | First green GitHub CI run of `.github/workflows/production-ci.yml` — **done 2026-11-29**: run #31 (10/10) was the first fully green run, repeated by run #37 (10/10) | Guaranteed | The public repo + connected runner |
-| R6 | `seed-demo` production guard (audit D15): refuse to run when the target is not a demo database, or require an explicit flag | Guaranteed | CLI change + test |
+- **RFC-034** — Witness Attestations (In flight)
+- **RFC-035** — Correction by Supersession (Built — wiring in progress)
+- **RFC-036** — External Proof Availability &amp; Revocation Listings (In flight)
+- **RFC-052** — Source Lineage Anchors (In flight)
+- **RFC-055** — Clause Change Impact Simulation &amp; Commit Gate (In flight)
+- **RFC-057** — Governed Institutional Memory Deltas (Built — wiring in progress)
+- **RFC-064** — Deliberation Trace (In flight)
+- **RFC-065** — Operational Readiness Mirror (In flight)
+- **RFC-066** — Correlation Identifiers Across the Custody Chain (In flight)
+- **RFC-068** — Smallest Lawful Test: Candidate Paths in Advisory Output (In flight)
+- **RFC-072** — Advisor Output Grounding Check (In flight)
 
-## Months 4–6: proof, not prose
+## Later — Design specification
 
-| # | Item | Class | Depends on |
-|---|---|---|---|
-| R7 | Client coverage 75.0% → 80% branch — **target met locally 2026-11-29: 86.9% branch (1,191/1,371)**; still open: CI verification of client coverage (the coverage-client job exists in the workflow but has not yet gone green in CI) | Guaranteed | Test-writing effort; no design change |
-| R8 | 20-repeat suite run green (closed 2026-11-28); ZAP baseline run (closed 2026-11-27); deterministic double build re-run in v22 scope | Guaranteed | Runner time; ZAP availability |
-| R9 | Re-verification sweep (audit B8): real Keycloak login, multibrowser e2e, knip/depcruise, password-reset, Mailpit/TLS-SMTP — or explicitly downgrade each claim to "v20 evidence, not re-verified" | Guaranteed | Live Keycloak + browsers on the host |
-| R10 | Tier B packs executed: independent pen test, human screen-reader audit, separate human auth/crypto review (or a dated plan with named reviewers) | Aspirational | Independent humans; outside our control |
-| R11 | Move the auth-adversarial and e2e suites to Postgres mode (or mark SQLite-mode results as non-production evidence) — audit D28 | Guaranteed | Test-harness work |
-
-## Months 7–9: external proofs (the simulated four)
-
-| # | Item | Class | Depends on |
-|---|---|---|---|
-| R12 | Production TSA token fetched and verified (not a local openssl TSA); OCSP position decided — implement the client or document a "not built, here is the compensating control" decision | Aspirational | A production TSA; OCSP design |
-| R13 | Cloud KMS: build a real adapter against one provider, or decide explicitly "not built" with reasons | Aspirational | A KMS account + the adapter design |
-| R14 | Live Anthropic advisor contract test (real API shape, error modes, output validation against real model output) — or keep the advisor template-only and say so | Aspirational | API access + institutional approval for PII |
-| R15 | External Merkle anchoring beyond the log itself (third-party timestamp / publication of chain heads) — design + prototype | Aspirational | An anchoring mechanism with a trust story |
-| R16 | Post-purge "purged" verifier state (ADR 014): post-purge full export verifies as purged instead of failing | Guaranteed | Verifier + format change; format v2 compat rules apply |
-
-## Months 10–12: hardening and handover
-
-| # | Item | Class | Depends on |
-|---|---|---|---|
-| R17 | Distributed rate limiting (replace per-process login counting) + per-IP limits behind the proxy contract | Aspirational | Shared store design; multi-instance testing |
-| R18 | Envelope-encryption cutover decision: remove the plaintext `contents` row, or document permanent defence-in-depth status with the exact residual risk | Aspirational | Gate + snapshot path changes; migration plan |
-| R19 | Soak test + Alertmanager paging run; load re-baseline on Postgres | Guaranteed | Runner time; Alertmanager setup |
-| R20 | v23 release: full Tier A re-verification from the final tree, matrix regenerated, version recorded *before* the final runs (audit D30), publishable package (`"private"` removed only if the gate is green) | Guaranteed | All of R1–R11 + R16 done |
-| R21 | Final report for the year: what was proven, what was downgraded, what remains open — with evidence files, not adjectives | Guaranteed | The year's evidence |
-
-## Explicitly not on this roadmap
-
-- Zero-knowledge proofs, blockchain, formal verification of critical
-  flows, "trustless" operation. Correctly absent; any of these is a
-  new research programme, not a roadmap item.
-- A production deployment for real client data. That decision belongs
-  to the Tier A gate + Tier B sign-off, not to this calendar.
-- A pnpm migration, unless a real `pnpm-lock.yaml` can be produced and
-  committed (see `docs/VERIFICATION.md` §6).
-
-## What success looks like
-
-At month 12, the honest outcomes are: D1/D2/D4 fixed and their tests
-flipped; D5–D8 closed; compose-up and the main Dockerfile proven on a
-normal host; CI green on GitHub; client coverage at 80%; the
-simulated four each either proven live or downgraded in writing; and
-the Tier A gate either green for pilot/synthetic data or still
-open with named, dated reasons. Any of those is a result. A roadmap
-item silently dropped is not.
+- **RFC-003** — Dual-Verifier Divergence Gate
+- **RFC-004** — Stage-Scoped Agents
+- **RFC-005** — Forecast-vs-Realized Matrix
+- **RFC-006** — Risk Flag Half-Life (lifecycle-states form)
+- **RFC-008** — Integrity Score Snapshot (score-free form)
+- **RFC-009** — Pre-Analysis Plan Registry
+- **RFC-012** — Advisory Council Protocol
+- **RFC-015** — Determinism Boundary &amp; Model/Tool Policy
+- **RFC-017** — Legal Draft Profile
+- **RFC-020** — Telemetry Ingestion (ingestion only)
+- **RFC-021** — Bounded Autonomy &amp; Escalation Ladder
+- **RFC-022** — Cross-Institution Federation (evidence moves, scores never)
+- **RFC-023** — Kernel Loop State Machine &amp; Event Contract
+- **RFC-024** — Behavioral Health Profile: Safety Boundaries
+- **RFC-025** — External Verification Interface (evidence-sharing form)
+- **RFC-026** — Measurement Validity &amp; Claims Register
+- **RFC-027** — Canonical Event Unit Schema &amp; Confidence Bands
+- **RFC-029** — Reference Scenarios &amp; Conformance Walkthroughs
+- **RFC-030** — Graph-Level Aggregation (under the learning-signals discipline)
+- **RFC-031** — Abstraction Maturity Levels &amp; Promotion Gates
+- **RFC-032** — ProofOS Binder: Working Packet &amp; Completeness State
+- **RFC-037** — Regulatory Mapping &amp; Citation Bundles
+- **RFC-038** — Workflow Definitions &amp; Compiled Requirement Binding
+- **RFC-039** — Supervision Record
+- **RFC-040** — Supervision Quality Verdict
+- **RFC-042** — Rubber-Stamp Risk Signals &amp; Added Friction
+- **RFC-043** — Reviewer Burden Control (process counts, never per-person)
+- **RFC-044** — Release Quality Verdict &amp; Quality Extension
+- **RFC-045** — Supervision Quality Replay &amp; Attestation
+- **RFC-047** — Advisory Workspace Routing &amp; Focus Snapshots
+- **RFC-048** — Proof Formation Signals &amp; Phase Derivation
+- **RFC-049** — Workflow Pressure Field &amp; Flow Checks (descriptive form)
+- **RFC-050** — Advisory Simulation Quality Governance
+- **RFC-051** — Advisory Synthesis Posture
+- **RFC-053** — Claim Burden of Support
+- **RFC-054** — Release Capabilities: Single-Use Authority Credentials
+- **RFC-059** — Delivery, Custody &amp; Dispute Records
+- **RFC-061** — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots
+- **RFC-070** — Redline Turn Objects
+- **RFC-073** — Typed Advisory Roles
+- **RFC-074** — Lineage Packets as a Single Bound Object
+- **RFC-078** — Contradiction Records: Lifecycle, Acceptance, and Release Blocking
+- **RFC-081** — Evidence Gap Records and Collection Actions
+- **RFC-082** — Release Review Bundles as the Object of Human Approval
+- **RFC-083** — Matter Workflow Recipes
+- **RFC-084** — Recipient-Bound Release Profiles and Channels
+- **RFC-085** — External Custody Bindings for Hash-Only Artifacts
+- **RFC-086** — Source-Tethered Draft Spans
+- **RFC-087** — Claim Strength Calibration Checks
+- **RFC-088** — Snapshot Staleness Assessment and Materiality Classes
+- **RFC-089** — Governance Change Records with Human Ratification
+- **RFC-090** — Advisory Run Provenance, Context Assembly, and Input Screening
+- **RFC-091** — Governed Release Overrides with Non-Overridable Checks
+- **RFC-092** — Policy Evaluation Records as Uniform Decision Explanations
+- **RFC-093** — Approval Quorums and Sequenced Approval Workflows
+- **RFC-094** — Snapshot Change Assessments in States and Counts
+- **RFC-095** — Recommended Next Proof Actions with Stated Rationale
+- **RFC-096** — Outstanding Proof Obligations Register
+- **RFC-097** — Advisory Model Substitution Comparisons
+- **RFC-099** — Schema Migration Receipts and Replay Compatibility Classes
+- **RFC-100** — Proof Degradation Signals and Maintenance Tasks
+- **RFC-101** — Disclosure Scope Receipts for External Sharing
+- **RFC-102** — Matter Closure Records
+- **RFC-103** — Delivery Confirmation Records
+- **RFC-104** — Procedural Routes and Deadline Risk Records
+- **RFC-105** — Counterparty Response and Governed Non-Response Records
+- **RFC-106** — Proof Chain Explorer
+- **RFC-107** — Processing Pass Records as Explanation Projections
+- **RFC-108** — Audience Profiles and Disclosure Review Signals
+- **RFC-109** — Emergency Release Protocols (disabled by default; Enterprise configuration only)
+- **RFC-110** — Review Sufficiency Attestations
