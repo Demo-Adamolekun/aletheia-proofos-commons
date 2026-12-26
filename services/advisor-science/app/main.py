@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from . import __version__
 from .measurement import Observation, intervention_effect
 from .optimization import Candidate, optimize_resolution
+from .prediction import predict as run_prediction
 
 app = FastAPI(
     title="Aletheia Advisor Science Service",
@@ -66,6 +67,53 @@ class ResolutionOptimizeIn(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class RecurrenceRowIn(BaseModel):
+    prior_failure_count: float
+    windows_since_last_failure: float
+    evidence_coverage: float
+    remediation_in_prior_window: float
+    organisation_log_size: float
+    family_base_rate: float
+    period_fraction: float
+    seasonal_sin: float
+    control_family: str = Field(min_length=1, max_length=100)
+
+
+class RemediationRowIn(BaseModel):
+    severity: float
+    evidence_coverage: float
+    effort_log_days: float
+    prior_failure_count: float
+    implementation_window_days: float
+    organisation_log_size: float
+    intervention_type: str = Field(min_length=1, max_length=100)
+
+
+class ForecastErrorRowIn(BaseModel):
+    horizon_days: float
+    historical_volatility: float
+    evidence_coverage: float
+    trend_magnitude: float
+    organisation_log_size: float
+    forecast_log_value: float
+    control_family: str = Field(min_length=1, max_length=100)
+
+
+class RecurrenceIn(BaseModel):
+    inputs: list[RecurrenceRowIn]
+    seed: int = 20261226
+
+
+class RemediationIn(BaseModel):
+    inputs: list[RemediationRowIn]
+    seed: int = 20261226
+
+
+class ForecastErrorIn(BaseModel):
+    inputs: list[ForecastErrorRowIn]
+    seed: int = 20261226
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "service": "advisor-science", "version": __version__}
@@ -78,6 +126,21 @@ def post_intervention_effect(body: InterventionEffectIn) -> dict:
         for o in body.observations
     ]
     return intervention_effect(observations, seed=body.seed, bootstrap_resamples=body.bootstrap_resamples)
+
+
+@app.post("/v1/prediction/recurrence")
+def post_prediction_recurrence(body: RecurrenceIn) -> dict:
+    return run_prediction("recurrence", [r.model_dump() for r in body.inputs], seed=body.seed)
+
+
+@app.post("/v1/prediction/remediation-outcome")
+def post_prediction_remediation(body: RemediationIn) -> dict:
+    return run_prediction("remediation_outcome", [r.model_dump() for r in body.inputs], seed=body.seed)
+
+
+@app.post("/v1/prediction/forecast-error")
+def post_prediction_forecast_error(body: ForecastErrorIn) -> dict:
+    return run_prediction("forecast_error", [r.model_dump() for r in body.inputs], seed=body.seed)
 
 
 @app.post("/v1/resolution/optimize")

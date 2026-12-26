@@ -1,3 +1,7 @@
+# torch is installed from the CPU-only wheel index (see Dockerfile):
+# the default PyPI wheel bundles CUDA libraries this CPU service never
+# uses and roughly triples the image size.
+--extra-index-url https://download.pytorch.org/whl/cpu
 fastapi>=0.115,<1.0
 uvicorn>=0.30
 pydantic>=2.7
@@ -6,5 +10,7 @@ scipy>=1.13
 statsmodels>=0.14
 cvxpy>=1.5
 ecos>=2.0
+scikit-learn==1.6.1
+torch==2.6.0+cpu
 pytest>=8.0
 httpx>=0.27
