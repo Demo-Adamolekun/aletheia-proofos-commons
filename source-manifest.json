@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_1fde703dd00ca7f390a5aa7a56327c0b",
+  "manifestId": "srcmanifest_329a42c25a07cc6be75fb58d21a5a674",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -2091,7 +2091,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "214f5212d20c8358ec22affd1ade080e9d90a9d2dc960988e575a52d275d1d2f"
+      "sha256": "6d5d2a91bf73555fe1f6d799cf67775b6babe8cf367276628d7832e7e3396d99"
     },
     {
       "path": "web/src/main.tsx",
@@ -2159,7 +2159,7 @@
     },
     {
       "path": "web/src/pages/Matters.tsx",
-      "sha256": "d3e15c18dd8af0cd76a8f68dac34545f677d475c5533fdc693025a299ce6bf3b"
+      "sha256": "d5738295f0cb02f158398be77112ea483ab642d2c8d91792ab41b046cc389a3f"
     },
     {
       "path": "web/src/pages/PasswordReset.tsx",
@@ -2211,7 +2211,7 @@
     }
   ],
   "fileCount": 544,
-  "manifestHash": "sha256:1fde703dd00ca7f390a5aa7a56327c0bf7b74138aa93bc182979c0d742bd05e9",
-  "supersedesRef": "sha256:15a4f6a226ee6253240273ce2d9540dc1d94652b60924acb397991078ac39410",
-  "createdAt": "2026-12-26T10:45:50.685Z"
+  "manifestHash": "sha256:329a42c25a07cc6be75fb58d21a5a67463865ae1e7a65c5c680b9b2127ab8d62",
+  "supersedesRef": "sha256:1fde703dd00ca7f390a5aa7a56327c0bf7b74138aa93bc182979c0d742bd05e9",
+  "createdAt": "2026-12-26T11:04:18.897Z"
 }
