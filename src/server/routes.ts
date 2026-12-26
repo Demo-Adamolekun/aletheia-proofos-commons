@@ -23,7 +23,7 @@ import { performStepUpAsync, requireStepUpAsync } from "./auth/stepup.js";
 import { decidePendingChangeAsync, getPendingChangeAsync, listPendingChangesAsync, requestPendingChangeAsync } from "./domain/pending-changes.js";
 import { validatePolicyDefinition } from "../../core/policy.js";
 import { securityLogAsync } from "./auth/security-log.js";
-import { AppError, badRequest, conflict, forbidden, notFound } from "./util.js";
+import { AppError, badRequest, conflict, forbidden, newId, notFound } from "./util.js";
 import { createMatterAsync, getMatterRowAsync, listMattersForAsync, listMatterAclAsync, grantMatterAccessAsync, revokeMatterAccessAsync, setMatterWallAsync, assertMatterAccessAsync, canAccessMatterAsync, matterView, MATTER_CATEGORIES, updateMatterAsync } from "./domain/matters.js";
 import { getMatterReadinessAsync } from "./domain/readiness.js";
 import { getPortfolioBoardAsync } from "./domain/portfolio.js";
@@ -49,6 +49,7 @@ import {
 } from "./domain/refused-actions.js";
 import { readConstitutionLedger, withConstitutionLedger } from "./domain/constitution-store.js";
 import type { ConstitutionActor } from "./domain/constitution.js";
+import { createAuthorityDelegation, createPolicyException, getPolicyEvaluation, listPolicyDocuments, recordPolicyEvaluation } from "./domain/constitution-engine-store.js";
 import {
   ControlLibraryError,
   computeMatterCoverage,
@@ -1832,6 +1833,151 @@ export function buildRouter(): Router {
       const amendment = ledger.resolveRatifiedAmendment(entryId);
       if (!amendment) throw notFound("Ratified amendment");
       return { body: { amendment } };
+    },
+  });
+
+  // ------------------------------------------- constitution engine (directive Step 4)
+  // The recursive engine over the lifecycle above: a policy document
+  // (aletheia.policy-document/v1) takes effect only as a ratified
+  // ConstitutionVersion — proposed as a clause amendment whose text
+  // is the document JSON, through the same RFC-028 routes — and the
+  // engine evaluates it with a pure four-outcome evaluator (PERMIT /
+  // DENY / INDETERMINATE / NOT_APPLICABLE), leaving a sealed record
+  // with the full per-rule trace. INDETERMINATE is terminal: no route
+  // parameter coerces it, and the request schemas below are closed —
+  // an unknown field is refused, so there is no override flag to
+  // send. The engine authorises nothing; the release gate remains
+  // the sole decider for the protected action types.
+  const engineRawJson: Schema<unknown> = (value) => value;
+  r.add({
+    method: "GET",
+    path: "/api/constitution-engine/documents",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const at = ctx.url.searchParams.get("at") ?? nowIso(ctx.app);
+      const documents = await listPolicyDocuments(ctx.app.store, tenantId, at, nowIso(ctx.app));
+      return { body: { documents, at } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution-engine/evaluate",
+    access: "constitution.evaluate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            policyId: v.string({ min: 1, max: 200 }),
+            context: engineRawJson,
+            atInstant: v.string({ min: 1, max: 100 }),
+          },
+          ["tenantId", "atInstant"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const evaluation = await recordPolicyEvaluation(ctx.app.store, {
+        tenantId,
+        policyId: body.policyId,
+        context: body.context,
+        atInstant: body.atInstant ?? now,
+        evaluationId: newId("PEV"),
+        now,
+      });
+      return { status: 201, body: { evaluation } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/constitution-engine/evaluations/:evaluationId",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const evaluationId = String(ctx.params["evaluationId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM policy_evaluations WHERE id = ?", evaluationId);
+      if (!row) throw notFound("Policy evaluation");
+      const tenantId = await constitutionTenant(ctx, row.tenant_id);
+      const evaluation = await getPolicyEvaluation(ctx.app.store, tenantId, evaluationId);
+      if (!evaluation) throw notFound("Policy evaluation");
+      return { body: { evaluation } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution-engine/exceptions",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            exceptionId: v.string({ min: 1, max: 300 }),
+            policyId: v.string({ min: 1, max: 200 }),
+            scope: engineRawJson,
+            exceptedRequirements: v.array(v.string({ min: 1, max: 300 }), { min: 1, max: 100 }),
+            authorization: engineRawJson,
+            expiresAt: v.string({ min: 1, max: 100 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const exception = await createPolicyException(ctx.app.store, {
+        id: body.exceptionId,
+        tenantId,
+        policyId: body.policyId,
+        scope: body.scope,
+        exceptedRequirements: body.exceptedRequirements,
+        authorization: body.authorization ?? null,
+        expiresAt: body.expiresAt,
+        createdBy: ctx.user.id,
+        createdAt: now,
+      });
+      return { status: 201, body: { exception } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution-engine/delegations",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            delegationId: v.string({ min: 1, max: 300 }),
+            delegatorId: v.string({ min: 1, max: 300 }),
+            delegatorRoles: v.array(v.string({ min: 1, max: 300 }), { max: 100 }),
+            delegateeId: v.string({ min: 1, max: 300 }),
+            scope: engineRawJson,
+            effectiveFrom: v.string({ min: 1, max: 100 }),
+            effectiveTo: v.string({ min: 1, max: 100 }),
+            viaDelegationId: v.nullable(v.string({ min: 1, max: 300 })),
+          },
+          ["tenantId", "viaDelegationId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const delegation = await createAuthorityDelegation(ctx.app.store, {
+        id: body.delegationId,
+        tenantId,
+        delegatorId: body.delegatorId,
+        delegatorRoles: body.delegatorRoles,
+        delegateeId: body.delegateeId,
+        scope: body.scope,
+        effectiveFrom: body.effectiveFrom,
+        effectiveTo: body.effectiveTo,
+        viaDelegationId: body.viaDelegationId ?? null,
+        createdBy: ctx.user.id,
+        createdAt: now,
+      });
+      return { status: 201, body: { delegation } };
     },
   });
 
