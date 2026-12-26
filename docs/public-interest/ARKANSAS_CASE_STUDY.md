@@ -1,3 +1,5 @@
+Companion study: California and the NCBE — [California and the NCBE case study](CALIFORNIA_NCBE_CASE_STUDY.md); both studies on one page: [Examination Record Integrity — Case Studies](EXAMINATION_RECORD_INTEGRITY_CASE_STUDIES.md).
+
 # When the Record Keeper Is the Risk — The Arkansas Bar Examination Score-Tampering Case, 2020–2025
 
 **Steward:** Santa Barbara Legal Clinic
