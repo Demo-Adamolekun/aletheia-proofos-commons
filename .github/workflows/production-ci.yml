@@ -411,10 +411,10 @@ jobs:
     permissions:
       contents: read
     # Measures the web/src branch coverage that the server-only coverage
-    # job does not: the ten Playwright e2e scripts run against a
+    # job does not: the thirteen Playwright e2e scripts run against a
     # non-minified coverage build (npm run build:coverage) with
     # ALETHEIA_E2E_JS_COVERAGE=1, and
-    # scripts/convert-client-coverage-branch.mjs merges the ten V8 JSON
+    # scripts/convert-client-coverage-branch.mjs merges the thirteen V8 JSON
     # outputs and exits 1 unless web/src branch is >=80%. The gate is
     # the converter's own exit code — no threshold is re-stated here, so
     # the job cannot drift from the script it runs. Locally measured
@@ -475,9 +475,10 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run client-coverage e2e scripts and convert (gate >=80%)
-        # scripts/run-client-coverage.mjs runs the ten scripts
+        # scripts/run-client-coverage.mjs runs the thirteen scripts
         # (workflow, client-coverage, client-matter, client-admin,
-        # licensing slice, gap, gap2, gap3, gap4, gap5), each with its
+        # licensing slice, gap, gap2, gap3, gap4, gap5, portfolio, guide,
+# compliance), each with its
         # own ALETHEIA_E2E_JS_COVERAGE_OUT under coverage-client/, then
         # the branch converter. It fails fast if any script fails and
         # exits 1 if web/src branch is below 80%.
