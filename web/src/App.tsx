@@ -161,7 +161,7 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
           <a href="#/reset-password">{t("login.forgot")}</a>
         </p>
         <p>
-          <a href="#/demo">{t("login.demoLink")}</a>
+          <a href="#/guide">{t("login.demoLink")}</a>
         </p>
         <p className="fineprint">
           {t("app.poweredBy", { version: PRODUCT_VERSION })} · <LanguageSwitcher />
@@ -245,7 +245,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
   const links: [string, string, boolean][] = [
     ["/matters", t("nav.matters"), true],
     ["/portfolio", t("nav.portfolio"), can("matters.read")],
-    ["/demo", t("nav.demo"), true],
+    ["/guide", t("nav.guide"), true],
     ["/policy", t("nav.policy"), true],
     ["/verify", t("nav.verify"), true],
     ["/lab", t("nav.lab"), true],
@@ -356,7 +356,8 @@ export function App(): React.JSX.Element {
   };
 
   if (session.loading) return <p className="boot">{t("common.loading")}</p>;
-  // The demo page is public: the entry point for reviewers of the demo scenario.
+  // The demo page is public: since Slice C it is a short pointer into
+  // the guided tour, with the scenario-files section preserved.
   if (path === "/demo") {
     return (
       <>
@@ -385,8 +386,8 @@ export function App(): React.JSX.Element {
   // The guided demo starts public (like #/demo) and walks the visitor
   // into the console: it renders with or without a session, under its
   // own chrome, so a role hand-off's sign-in never swaps the shell
-  // mid-journey. Entry routing is unchanged — nothing points here
-  // first yet (guided-demo build spec, Slice A).
+  // mid-journey. Since Slice C this is the entry: the login page, the
+  // console nav and the landing page point here first.
   if (path === "/guide") {
     return (
       <>

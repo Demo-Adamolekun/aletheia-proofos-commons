@@ -28,7 +28,7 @@
 //     exported and verified in the browser (the test environment's
 //     own chains are sound); a one-character tamper copy fails.
 //   Segment 7: the closing comparison and the evidence-generated
-//     summary — and no pilot call to action (that is Slice C).
+//     summary, closing with the pilot call to action (Slice C).
 //
 // Run: npm run build && node tests/e2e/guided-journey.e2e.mjs
 //   ALETHEIA_E2E_BROWSER=chromium|firefox|webkit (default chromium)
@@ -392,20 +392,23 @@ try {
   await page.getByRole("button", { name: "Next" }).click();
 
   // Segment 7 — Institutional Value. The summary is generated from
-  // the journey's evidence; the comparison is structural; and there
-  // is no pilot call to action anywhere in the closing (Slice C).
+  // the journey's evidence; the comparison is structural; and the
+  // closing carries the pilot call to action (Slice C: enabled once
+  // the verification segment's genuine claim went live).
   await page.getByRole("heading", { name: "Institutional Value" }).waitFor();
   await page.getByRole("heading", { name: "What you did, in the tour's own evidence" }).waitFor();
   text = await bodyText();
   assert.ok(text.includes("Detection found the retention contradiction"), "the summary recaps the journey's own evidence");
   assert.ok(text.includes("Two ways to keep a record"), "the structural comparison is present");
   assert.ok(text.includes("stopped by the record itself, in front of you"), "the comparison stays structural");
-  assert.equal(await page.locator('a[href*="pilot"]').count(), 0, "the closing carries no pilot call to action (Slice C)");
+  const cta = page.locator('a[href*="pilot.html"]');
+  assert.equal(await cta.count(), 1, "the closing carries the pilot call to action (Slice C)");
+  assert.ok((await cta.getAttribute("href")).includes("demo-adamolekun.github.io/aletheia-proofos-commons/pilot.html"), "the call to action points at the pilot program page");
   await page.getByRole("button", { name: "Finish the tour" }).click();
   await page.getByRole("heading", { name: "Tour summary" }).waitFor();
   text = await bodyText();
   assert.ok(text.includes("You completed every step of the tour."), "the summary reports the completed tour");
-  step("segment 7 closed the tour from its own evidence, with no pilot call to action");
+  step("segment 7 closed the tour from its own evidence, with the pilot call to action");
 
   assert.deepEqual(consoleErrors, [], `browser console errors:\n${consoleErrors.join("\n")}`);
   step("no browser console errors");

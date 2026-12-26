@@ -1868,6 +1868,19 @@ function Segment7Panel({ journey, user, onComplete, onBeginHandoff }: SegmentPan
         </tbody>
       </table>
       <p className="guide-principle">{t("guide.principle")}</p>
+      <div className="guide-cta">
+        <h3>{t("guide.s7.ctaTitle")}</h3>
+        <p>{t("guide.s7.ctaText")}</p>
+        <p>
+          <a
+            href="https://demo-adamolekun.github.io/aletheia-proofos-commons/pilot.html"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("guide.s7.ctaLink")}
+          </a>
+        </p>
+      </div>
       {!complete ? (
         <button type="button" className="primary" onClick={() => onComplete(7, { finishedAt: new Date().toISOString() })}>
           {t("guide.s7.finishButton")}

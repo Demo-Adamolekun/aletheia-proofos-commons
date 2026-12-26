@@ -1047,6 +1047,11 @@ summary {
   font-weight: 600;
   margin: 0.25rem 0 0;
 }
+.guide-cta {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+}
 .guide-signpost {
   border-left: 3px solid var(--docket);
   padding-left: 1rem;

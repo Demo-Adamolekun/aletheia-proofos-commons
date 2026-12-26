@@ -49,7 +49,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     </div>
     <nav class="main-nav" aria-label="Main">
       <a href="#demo">Demo</a>
-      <a href="https://aletheia-proofos-commons.replit.app">Live demo</a>
+      <a href="https://aletheia-proofos-commons.replit.app/#/guide">Live demo</a>
       <a href="https://aletheia-proofos-commons.replit.app/#/lab">Verification lab</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Demo video</a>
       <a href="partners.html#brightfield">Brightfield</a>
@@ -69,9 +69,9 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
     </nav>
     <div class="crosslinks" aria-label="Start here">
-      <a class="crosslink" href="https://aletheia-proofos-commons.replit.app">
-        <strong>Live demo &mdash; AgentCounselor Console</strong>
-        <span>Run the working platform: matters, approvals, the release gate and the verification lab, on synthetic data.</span>
+      <a class="crosslink" href="https://aletheia-proofos-commons.replit.app/#/guide">
+        <strong>Live demo &mdash; the five-minute guided tour</strong>
+        <span>Seven short segments drive the console&rsquo;s genuine flows: detection, deliberation, a release the gate first refuses, an execution blocked until a second person authorizes it, and a record you verify yourself. On synthetic data.</span>
       </a>
       <a class="crosslink" href="https://santa-barbara-legal-clinic.replit.app/">
         <strong>Santa Barbara Legal Clinic</strong>
@@ -110,14 +110,15 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="demo">
     <h2>Demo: Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console</h2>
-    <p><strong><a href="https://aletheia-proofos-commons.replit.app">Open the live demo console</a></strong></p>
-    <p>Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. The demo is a development build hosted on Replit (Reserved VM). It uses synthetic data only and is not production ready.</p>
+    <p><strong><a href="https://aletheia-proofos-commons.replit.app/#/guide">Take the five-minute guided tour</a></strong></p>
+    <p>The live demo opens with a guided tour of the AgentCounselor Console: seven short segments that drive the console&rsquo;s genuine flows &mdash; contradiction detection, deliberation with its dissent shown, a release the gate refuses until a second person approves it, an execution blocked until authorized, and independent verification of a live export, closing with a structural comparison and the pilot invitation. Nothing in the tour simulates an outcome; every verdict is the system&rsquo;s own response. The tour starts in public and offers the shared public demo account where a segment needs a sign-in (<code>caseworker@demo.invalid</code> / <code>ProofOSDemo2026</code>). The full console stays open from the tour&rsquo;s end. The demo is a development build hosted on Replit (Reserved VM). It uses synthetic data only and is not production ready.</p>
     <video controls preload="metadata" src="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4" style="width:100%;max-width:880px;height:auto;display:block"></video>
     <p class="fineprint">AgentCounselor Console is the workspace where staff in a regulated institution handle matters, review recommendations, approve actions and export evidence. It runs on Aletheia ProofOS Commons v22. The recording shows an early version with synthetic cases only; no real person&rsquo;s information appears.</p>
     <p>Or watch the recording: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4">Download the demo video (MP4)</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v22.0.1">Release v22.0.1</a></p>
 
     <h3>In the console today</h3>
     <ul>
+      <li><strong>The five-minute guided tour.</strong> Seven segments that drive the console&rsquo;s genuine flows end to end &mdash; detection, deliberation, the release gate, a blocked-then-authorized execution, and independent verification of a live export &mdash; closing with the structural comparison and the pilot invitation. It is the demo&rsquo;s entry point.</li>
       <li><strong>Role-based sign-in.</strong> Four fixed roles: administrator, caseworker, reviewer and auditor. Caseworkers propose actions but cannot approve them; reviewers approve but cannot propose.</li>
       <li><strong>Matters workspace.</strong> Each matter keeps its documents, recommendations, actions, consents and signed event history together, with access set matter by matter.</li>
       <li><strong>Advisor recommendations.</strong> Structured recommendations (summary, rationale, proposed action, draft and risks), each labeled with the advisor that produced it.</li>
@@ -137,10 +138,9 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     </ul>
     <h3>Rolling into the console now</h3>
     <ul>
-      <li><strong>Guided tours</strong> (built — Segments 1–6): step-by-step walkthroughs of the console on the synthetic matters; the closing segment is in build.</li>
       <li><strong>Advisory depth:</strong> typed advisory roles (RFC-073 — built and running), with a grounding check for advisor output (RFC-072, in flight) and redline turn tracking (specification).</li>
     </ul>
-    <p class="fineprint">The closing guided-tour segment and the grounding check are not in the running console yet.</p>
+    <p class="fineprint">The grounding check for advisor output is not in the running console yet.</p>
   </section>
 
   <section id="what-it-is">
@@ -330,7 +330,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
     <h3>Annexes, and the boundaries the design draws for itself</h3>
     <p><strong>Annex A</strong> (the linkage map above) records which specifications carry each family, the hub designs the rest of the series leans on &mdash; the claims register (RFC-026), the gate (RFC-002), the determinism boundary (RFC-015), the graph schema (RFC-014), provenance (RFC-011), stage-scoped agents (RFC-004), the pre-analysis plan registry (RFC-009), the forecast matrix (RFC-005), learning signals (RFC-046) and the read models (RFC-018) &mdash; and the full cross-reference table between specifications. <strong>Appendix C</strong> holds the adversarial acceptance tests the mechanisms are held to; they run in the automated pipeline.</p>
-    <p>Two platform capabilities sit outside the specification series: the AgentCounselor mobile app &mdash; built in the repository with on-device verification; there is no installable build or store release yet &mdash; and guided console tours, built for Segments 1–6 with the closing segment in build. Four further capabilities are recorded build items, named here so their status is plain: multi-factor authentication as a check inside the gate itself, transparency-log consistency proofs carried inside exported packages, approvals bound to WebAuthn assertions, and RFC 4998 evidence-record renewal.</p>
+    <p>Two platform capabilities sit outside the specification series: the AgentCounselor mobile app &mdash; built in the repository with on-device verification; there is no installable build or store release yet &mdash; and the guided console tour — seven segments driving the console&rsquo;s genuine flows, closing with the structural comparison and the pilot invitation. Four further capabilities are recorded build items, named here so their status is plain: multi-factor authentication as a check inside the gate itself, transparency-log consistency proofs carried inside exported packages, approvals bound to WebAuthn assertions, and RFC 4998 evidence-record renewal.</p>
     <p>The design also states what it will not do, and the code holds those lines today: no computed scores of people or of matters &mdash; readiness, burden and risk are recorded as states, counts and named human judgements; no token, mint or exchange mechanics; no typing or diagnosis of persons; learning only as aggregate patterns under a minimum cohort; and emergency release protocols that exist in the design disabled by default, for provisioned Enterprise deployments only, and never in the public demo.</p>
   </section>
 
