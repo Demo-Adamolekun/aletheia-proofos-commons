@@ -59,3 +59,9 @@ When a reviewer authenticates findings, the entry is completed
 with the reviewer, the scope, the exact software version and
 commit examined, the review period, and a link to the published
 findings with the independence disclosure attached.
+
+## External validation
+
+| Item | Author | Basis | Status |
+|---|---|---|---|
+| [External validation of Aletheia ProofOS](assurance/BULKA_EXTERNAL_VALIDATION.md) | Nicholas Bulka, Brightfield — Pilot Evaluator and Independent Technical Reviewer (dual role disclosed) | The project's vision and design documents | External validation of Aletheia ProofOS, performed by Nicholas Bulka of Brightfield (2026-12-26). |

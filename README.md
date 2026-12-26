@@ -143,6 +143,8 @@ document linked below.
 - [Explore the Independent Technical Review Program](docs/INDEPENDENT_ASSURANCE.md)
 - [View the Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md)
 
+An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
+
 ### What it is
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
