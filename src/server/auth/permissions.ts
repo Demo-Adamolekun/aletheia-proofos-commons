@@ -33,6 +33,7 @@ export type Permission =
   | "grants.manage"
   | "constitution.read"
   | "constitution.manage"
+  | "constitution.evaluate"
   | "refusals.read"
   | "controls.read"
   | "controls.manage"
@@ -60,7 +61,7 @@ export type Permission =
 // parity rule requires every feature be openable by the demo roles.
 // grants.manage (issue / revoke) stays admin-only.
 export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = Object.freeze({
-  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "grants.read", "grants.manage", "constitution.read", "constitution.manage", "refusals.read", "controls.read", "controls.manage", "graph.read", "graph.write", "resolutions.read", "resolutions.write", "aoda.read", "aoda.write", "executions.read", "executions.write", "financial.import", "financial.evaluate", "reports.generate", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute", "proposals.read", "proposals.create", "proposals.decide"],
+  admin: ["matters.read", "users.manage", "policies.manage", "audit.read", "learning.read", "learning.manage", "grants.read", "grants.manage", "constitution.read", "constitution.manage", "constitution.evaluate", "refusals.read", "controls.read", "controls.manage", "graph.read", "graph.write", "resolutions.read", "resolutions.write", "aoda.read", "aoda.write", "executions.read", "executions.write", "financial.import", "financial.evaluate", "reports.generate", "evidence.read", "evidence.export", "keys.read", "keys.manage", "jobs.read", "admin.execute", "proposals.read", "proposals.create", "proposals.decide"],
   caseworker: [
     "matters.read",
     "matters.create",
@@ -75,6 +76,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "consents.revoke",
     "contradictions.raise",
     "controls.read",
+    "constitution.evaluate",
     "graph.read",
     "graph.write",
     "resolutions.read",
@@ -100,6 +102,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = O
     "actions.execute",
     "consents.revoke",
     "controls.read",
+    "constitution.evaluate",
     "graph.read",
     "graph.write",
     "resolutions.read",

@@ -382,6 +382,18 @@ The Rule Template Registry: one register for every reusable rule template versio
 | GET | `/api/v1/matters/:matterId/rule-citations` | `matters.read` — the matter's citation set, resolved |
 | POST | `/api/v1/matters/:matterId/rule-citations` | `matters.update` — record citations; only citations to active registered versions are accepted |
 
+## Constitution Engine (directive Step 4)
+
+The recursive policy evaluator over the RFC-028 lifecycle. A policy document (`aletheia.policy-document/v1`) is proposed as a clause amendment through the constitution lifecycle routes — its text is the document JSON — and takes effect only when a different authorised human ratifies it. The engine resolves the version in effect at the evaluation instant from the constitution chain (a document has no effect before ratification, outside its declared effective window, or after rollback; overlapping effective versions evaluate to INDETERMINATE, never a pick) and evaluates it with a pure four-outcome evaluator: PERMIT, DENY, INDETERMINATE, NOT_APPLICABLE. Each evaluation is a sealed record (`aletheia.policy-evaluation/v1`) citing the document id, version and definition hash, the input context hash, the outcome, and a per-rule trace — conditions evaluated, requirements checked, exceptions and delegations applied, provenance cited (a rule without provenance still evaluates; the trace says so). INDETERMINATE is terminal: the request schemas are closed, no parameter coerces it, and a re-evaluation with more input is a new record. The engine authorises nothing — an engine PERMIT is evidence an execution order may cite, never authority — and the release gate remains the sole decider for the protected action types. Exceptions and delegations act only on the requirements a policy document itself declares; an exception applies only when live, in scope, recorded with its human authorization, and named by the rule it excepts; a delegation counts only when live and in scope, never beyond the delegator's recorded authority, and re-delegation counts only where the document declares it.
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/constitution-engine/documents` | `constitution.read` — ratified policy documents with version lineage and the version in effect (`?at=` for a past instant) |
+| POST | `/api/constitution-engine/evaluate` | `constitution.evaluate` — evaluate the version in effect at `atInstant` (default: now) against a case context; 404 `POLICY_DOCUMENT_NOT_IN_EFFECT` when no version is in effect |
+| GET | `/api/constitution-engine/evaluations/:evaluationId` | `constitution.read` — one sealed evaluation record; a tampered stored row fails the read closed |
+| POST | `/api/constitution-engine/exceptions` | `constitution.manage` — record an exception (client-named `exceptionId`, scope, excepted requirements, recorded authorization, mandatory expiry) |
+| POST | `/api/constitution-engine/delegations` | `constitution.manage` — record a delegation (delegator, delegatee, scope, effective window); self-delegation is refused |
+
 ## Admin
 
 | Method | Path | Access |

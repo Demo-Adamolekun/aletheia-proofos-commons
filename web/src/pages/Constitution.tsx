@@ -4,12 +4,17 @@ import { useLang } from "../i18n";
 import { Empty, LoadError, Notice, useAction, useLoad } from "../ui";
 import type {
   ConstitutionAmendmentResolution,
+  ConstitutionEngineDocumentsResponse,
+  ConstitutionEngineDelegationResponse,
+  ConstitutionEngineEvaluateResponse,
+  ConstitutionEngineExceptionResponse,
   ConstitutionHistoryResponse,
   ConstitutionProposal,
   ConstitutionProposalDetailResponse,
   ConstitutionProposalResponse,
   ConstitutionProposalsResponse,
   ConstitutionRatifyResponse,
+  PolicyEvaluationRecord,
   User,
 } from "../types";
 
@@ -21,6 +26,224 @@ import type {
 // an immutable ConstitutionVersion. Rollback is a recorded marker on the
 // version, never a rewrite. The server enforces every step; this page
 // only presents the records and the forms.
+// Constitution Engine section: the policy documents that have taken
+// effect as ratified constitution versions, and the evaluation form
+// over them. The engine's outcomes and traces are presented exactly
+// as recorded; an evaluation is a sealed record, and INDETERMINATE
+// is presented as the terminal outcome it is.
+export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.Element {
+  const { t } = useLang();
+  const canEvaluate = user.permissions.includes("constitution.evaluate");
+  const canManage = user.permissions.includes("constitution.manage");
+  const docs = useLoad(() => get<ConstitutionEngineDocumentsResponse>("/api/constitution-engine/documents"), []);
+  const action = useAction();
+  const [policyId, setPolicyId] = useState("");
+  const [contextText, setContextText] = useState("");
+  const [contextError, setContextError] = useState("");
+  const [atInstant, setAtInstant] = useState("");
+  const [record, setRecord] = useState<PolicyEvaluationRecord | null>(null);
+  const [exceptionText, setExceptionText] = useState("");
+  const [delegationText, setDelegationText] = useState("");
+  const [manageError, setManageError] = useState("");
+
+  const listings = docs.data?.documents ?? [];
+  const selected = policyId || listings.find((l) => l.effective)?.policyId || listings[0]?.policyId || "";
+
+  const evaluate = async (): Promise<void> => {
+    let context: unknown;
+    try {
+      context = JSON.parse(contextText);
+      setContextError("");
+    } catch {
+      setContextError("JSON");
+      return;
+    }
+    const body: Record<string, unknown> = { policyId: selected, context };
+    if (atInstant.trim()) body["atInstant"] = atInstant.trim();
+    const res = await action.run(() => post<ConstitutionEngineEvaluateResponse>("/api/constitution-engine/evaluate", body), () => t("engine.evaluatedNotice"));
+    if (res) setRecord(res.evaluation);
+  };
+
+  const reloadRecord = async (): Promise<void> => {
+    if (!record) return;
+    const res = await action.run(() => get<ConstitutionEngineEvaluateResponse>(`/api/constitution-engine/evaluations/${record.id}`), () => t("engine.evaluatedNotice"));
+    if (res) setRecord(res.evaluation);
+  };
+
+  const recordNamed = async (kind: "exception" | "delegation"): Promise<void> => {
+    let body: unknown;
+    try {
+      body = JSON.parse(kind === "exception" ? exceptionText : delegationText);
+      setManageError("");
+    } catch {
+      setManageError("JSON");
+      return;
+    }
+    if (kind === "exception") {
+      await action.run(() => post<ConstitutionEngineExceptionResponse>("/api/constitution-engine/exceptions", body), () => t("engine.recordedNotice"));
+    } else {
+      await action.run(() => post<ConstitutionEngineDelegationResponse>("/api/constitution-engine/delegations", body), () => t("engine.recordedNotice"));
+    }
+  };
+
+  return (
+    <div className="card">
+      <h2>{t("engine.title")}</h2>
+      <p>{t("engine.intro")}</p>
+      <Notice notice={action.notice} onClose={() => action.setNotice(null)} />
+      <h3>{t("engine.documentsTitle")}</h3>
+      {docs.error ? <LoadError error={docs.error} onRetry={docs.reload} /> : null}
+      {listings.length === 0 ? (
+        <Empty>{t("engine.noDocuments")}</Empty>
+      ) : (
+        <ul className="record-list">
+          {listings.map((listing) => (
+            <li key={listing.policyId}>
+              <strong>{listing.policyId}</strong>
+              {listing.effective ? (
+                <span>
+                  {" "}
+                  — {t("engine.effective")}: v{listing.effective.document.version} ({listing.effective.constitutionVersionId}, {listing.effective.adoptionRef})
+                </span>
+              ) : null}
+              {listing.overlap.length > 0 ? <span> — {t("engine.overlap")}</span> : null}
+              <ul>
+                {listing.versions.map((version) => (
+                  <li key={version.constitutionVersionId}>
+                    v{version.document.version} — {version.definitionHash}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {canEvaluate ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void evaluate();
+          }}
+        >
+          <h3>{t("engine.evaluateTitle")}</h3>
+          <label>
+            {t("engine.policyId")}
+            <select value={selected} onChange={(e) => setPolicyId(e.target.value)}>
+              {listings.map((listing) => (
+                <option key={listing.policyId} value={listing.policyId}>
+                  {listing.policyId}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("engine.context")}
+            <textarea value={contextText} onChange={(e) => setContextText(e.target.value)} rows={6} required />
+          </label>
+          {contextError ? <p className="error">{contextError}</p> : null}
+          <label>
+            {t("engine.atInstant")}
+            <input value={atInstant} onChange={(e) => setAtInstant(e.target.value)} />
+          </label>
+          <button type="submit" disabled={action.busy || !selected}>
+            {t("engine.evaluateButton")}
+          </button>
+        </form>
+      ) : null}
+
+      {record ? (
+        <div>
+          <h3>
+            {t("engine.outcome")}: {record.evaluation.outcome}
+          </h3>
+          <p>
+            {t("engine.sealedRecord")}: {record.id} — {record.recordedAt}{" "}
+            <button type="button" onClick={() => void reloadRecord()} disabled={action.busy}>
+              {t("engine.reloadRecord")}
+            </button>
+          </p>
+          <dl>
+            <dt>{t("engine.policyId")}</dt>
+            <dd>
+              {record.evaluation.policyId} — {t("engine.documentVersion")} {record.evaluation.documentVersion} ({record.evaluation.documentHash})
+            </dd>
+            <dt>{t("engine.traceTitle")}</dt>
+            <dd>
+              <ul>
+                {record.evaluation.trace.map((rule) => (
+                  <li key={rule.ruleId}>
+                    <strong>{rule.ruleId}</strong> — {rule.applicable ? t("engine.applicable") : t("engine.notApplicable")}
+                    <ul>
+                      {rule.requirements.map((req, i) => (
+                        <li key={i}>
+                          {req.requirement}: {req.satisfied ? "✓" : "✗"} — {req.detail}
+                          {req.exceptedBy ? ` (${req.exceptedBy})` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                    {rule.exceptionsApplied.length > 0 ? (
+                      <div>
+                        {t("engine.exceptionsApplied")}: {rule.exceptionsApplied.join(", ")}
+                      </div>
+                    ) : null}
+                    {rule.delegationsApplied.length > 0 ? (
+                      <div>
+                        {t("engine.delegationsApplied")}: {rule.delegationsApplied.join(", ")}
+                      </div>
+                    ) : null}
+                    <div>
+                      {t("engine.provenance")}:{" "}
+                      {rule.provenanceRecorded ? rule.provenance.map((p) => `${p.source} ${p.provision} — ${p.reference}`).join("; ") : t("engine.noProvenance")}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+            {record.evaluation.conflicts.length > 0 ? (
+              <>
+                <dt>{t("engine.conflicts")}</dt>
+                <dd>
+                  <ul>
+                    {record.evaluation.conflicts.map((conflict, i) => (
+                      <li key={i}>
+                        {conflict.ruleIds.join(", ")} — {conflict.detail}
+                        {conflict.resolvedByPriority ? ` (${t("engine.resolvedByPriority")}: ${conflict.resolvedByPriority})` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            ) : null}
+          </dl>
+        </div>
+      ) : null}
+
+      {canManage ? (
+        <div>
+          <h3>{t("engine.recordTitle")}</h3>
+          <p>{t("engine.recordIntro")}</p>
+          {manageError ? <p className="error">{manageError}</p> : null}
+          <label>
+            {t("engine.exceptionJson")}
+            <textarea value={exceptionText} onChange={(e) => setExceptionText(e.target.value)} rows={6} />
+          </label>
+          <button type="button" onClick={() => void recordNamed("exception")} disabled={action.busy || !exceptionText.trim()}>
+            {t("engine.recordException")}
+          </button>
+          <label>
+            {t("engine.delegationJson")}
+            <textarea value={delegationText} onChange={(e) => setDelegationText(e.target.value)} rows={6} />
+          </label>
+          <button type="button" onClick={() => void recordNamed("delegation")} disabled={action.busy || !delegationText.trim()}>
+            {t("engine.recordDelegation")}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const canManage = user.permissions.includes("constitution.manage");
@@ -470,6 +693,8 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
           </>
         ) : null}
       </div>
+
+      <ConstitutionEngineSection user={user} />
     </section>
   );
 }
