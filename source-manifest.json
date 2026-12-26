@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_15a4f6a226ee6253240273ce2d9540dc",
+  "manifestId": "srcmanifest_1fde703dd00ca7f390a5aa7a56327c0b",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -615,7 +615,7 @@
     },
     {
       "path": "src/server/advisor/science-client.ts",
-      "sha256": "c2ffc5b611ad8fd1bad9b421ec7baf24654785d5b1ad90e0eb0825339c1cab0f"
+      "sha256": "d9113721e59ddd2a2efb96a81ccaba776ad0d4169fc7b94ddc108363c68927eb"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -623,7 +623,7 @@
     },
     {
       "path": "src/server/advisor/tools.ts",
-      "sha256": "57e4b5df059acc1859f9f2b0085271cdd42844f443584abcb1ad1cdcc38a6b02"
+      "sha256": "3e0cdddae09eff7e6516f1a6f444a6c5930ec741b40a384150c09bee7d0acb2d"
     },
     {
       "path": "src/server/advisor/types.ts",
@@ -2211,7 +2211,7 @@
     }
   ],
   "fileCount": 544,
-  "manifestHash": "sha256:15a4f6a226ee6253240273ce2d9540dc1d94652b60924acb397991078ac39410",
-  "supersedesRef": "sha256:7382ee2c421e8d294bd84a9ea176dd1c18410620213992a3d8b0efd92f64b66c",
-  "createdAt": "2026-12-26T10:40:02.314Z"
+  "manifestHash": "sha256:1fde703dd00ca7f390a5aa7a56327c0bf7b74138aa93bc182979c0d742bd05e9",
+  "supersedesRef": "sha256:15a4f6a226ee6253240273ce2d9540dc1d94652b60924acb397991078ac39410",
+  "createdAt": "2026-12-26T10:45:50.685Z"
 }
