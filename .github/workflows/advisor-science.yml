@@ -1,0 +1,34 @@
+# CI for the Advisor Science Service. Lands at
+# .github/workflows/advisor-science.yml (workflow files move through the
+# browser route in this repository, as PR #248's did).
+name: Advisor Science Service
+
+on:
+  push:
+    paths:
+      - "services/advisor-science/**"
+      - ".github/workflows/advisor-science.yml"
+  pull_request:
+    paths:
+      - "services/advisor-science/**"
+      - ".github/workflows/advisor-science.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Advisor science tests + image build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r services/advisor-science/requirements.txt
+      - name: Run the test suite
+        working-directory: services/advisor-science
+        run: python -m pytest -q tests
+      - name: Build the image (runs the suite again in the test stage)
+        run: docker build -t aletheia-advisor-science:ci services/advisor-science
