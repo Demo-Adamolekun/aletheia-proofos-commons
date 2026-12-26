@@ -1,0 +1,55 @@
+# Release attestations (Benchmark Application Plan P-5).
+#
+# When a GitHub Release is published, build the release artefacts
+# and generate GitHub artifact attestations for them, so a reader
+# can verify provenance with:
+#
+#   gh attestation verify <artefact> --repo Demo-Adamolekun/aletheia-proofos-commons
+#
+# No provenance or SLSA-level claim is made in any project copy
+# until an attestation exists and has been verified with that
+# command (docs/RELEASING.md).
+name: Release attestations
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  attest-release-artefacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tagged release tree
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install and build (materialises the full tree)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Regenerate the source manifest on the built tree
+        run: node scripts/source-manifest.mjs
+
+      - name: Collect the release artefacts
+        run: |
+          mkdir -p release-artefacts
+          cp BUILD_VALIDATION.json source-manifest.json release-artefacts/
+
+      - name: Attest the release artefacts
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release-artefacts/BUILD_VALIDATION.json
+            release-artefacts/source-manifest.json
