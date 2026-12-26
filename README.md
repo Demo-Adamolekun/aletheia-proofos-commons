@@ -175,6 +175,8 @@ The separation the whole architecture rests on is one sentence: computational in
 
 Brain may improve; Proof Spine must authorize.
 
+That authorization protocol is also specified formally: a TLA+ model of Governed Execution — no execution without a prior recorded human authorization, the proof chain append-only, an authorization consumed at most once — is model-checked with TLC, and the specification, the model bounds, and the checker's results are published in [docs/formal-verification/TLA_GOVERNED_EXECUTION.md](docs/formal-verification/TLA_GOVERNED_EXECUTION.md).
+
 ### Aletheia Core — components
 
 | Component | Function | Status |
