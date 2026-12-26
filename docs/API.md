@@ -150,6 +150,21 @@ The action kinds are a closed set of internal connectors acting only on the tena
 | POST | `/api/v1/executions/orders/:orderKey/dispatch` | `executions.write` — run the authorization gate and, if it passes, the connector (201 `{order, receipt, idempotentReplay}`; a gate refusal is the refusal's `409` code, a connector failure a `failed` order with `receipt: null`) |
 | POST | `/api/v1/executions/orders/:orderKey/withdraw` | `executions.write` — withdraw with a recorded `rationale` (201 `{order}`) |
 
+### Financial workflow — Aletheia Compliance Intelligence (directive §10)
+
+The first complete commercial workflow, over synthetic financial data only. A versioned, seeded dataset generator (schema `aletheia.financial-dataset/v1`, generator `1.0.0`) produces a fictional bank's transaction records in three splits (development, evaluation, outcome) under two policy versions; import materializes the full record set into tables and the policy-governed subset into the Integrity Graph, and AOCA detection (above) evaluates it across the approval-requirement, retention, approval-sequence, role-conflict, approver-authority, exception-classification, recurring-failure, and evidence-completeness classes. Ground truth is assigned by construction and stored in an isolated table the detector never reads; the import rejects any payload carrying label fields (`400 FINANCIAL_LABELS_REJECTED`), refuses a duplicate dataset identity (`409 FINANCIAL_DATASET_EXISTS`), and rejects unknown schema versions (`400 FINANCIAL_SCHEMA_UNSUPPORTED`). Evaluation is the only operation that joins labels to findings and sits behind `financial.evaluate` (admin, auditor) — a permission no analyst role holds; a dataset without ground truth cannot be evaluated (`400 FINANCIAL_NO_GROUND_TRUTH`). Analyst payloads never contain label data. The compliance report is a sealed record (schema `aletheia.compliance-report/v1`) generated from recorded data only, its hash bound to the evidence package it cites; measurement states violation rates before and after an outcome window with both counts shown and makes no causal claim.
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/v1/financial/import` | `financial.import` — load a dataset: generator parameters (`{split, seed, recordCount?}`) or a full label-free payload (`{dataset}`); optional `outcomeForDatasetId` / `executionOrderId` link an outcome dataset to its intervention (201 `{dataset}`) |
+| GET | `/api/v1/financial/datasets` | `matters.read` — loaded datasets with manifests (`{datasets}`; no label data) |
+| GET | `/api/v1/financial/datasets/:datasetId` | `matters.read` — one dataset plus its finding summary computed from the graph (`{dataset, summary}`) |
+| GET | `/api/v1/financial/datasets/:datasetId/transactions` | `matters.read` — transaction records, paged (`?limit&offset`; no label data) |
+| POST | `/api/v1/financial/datasets/:datasetId/evaluate` | `financial.evaluate` — run the evaluation harness: per-class and overall precision / recall / false-positive rate, completeness and recurrence accounting (`{evaluation}`) |
+| POST | `/api/v1/financial/datasets/:datasetId/measure` | `financial.evaluate` — measure recurrence and remediation against an outcome dataset (`{outcomeDatasetId}`) (`{measurement}`) |
+| POST | `/api/v1/financial/reports` | `reports.generate` — generate and seal a compliance report (`{datasetId, evidencePackageHash?}`) (201 `{report, html}`) |
+| GET | `/api/v1/financial/reports/:reportId` | `matters.read` — a sealed report (`{report}`; `?format=html` renders the HTML companion) |
+
 ## Auth
 
 | Method | Path | Access |
