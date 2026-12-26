@@ -7,7 +7,7 @@
 // continues without telemetry — telemetry must never abort the app.
 //
 // Configuration is environment-only (see docs/observability/OPENTELEMETRY.md):
-//   OTEL_EXPORTER_OTLP_ENDPOINT   e.g. http://otel-collector:4318 (required to enable)
+//   OTEL_EXPORTER_OTLP_ENDPOINT   e.g. the demo overlay's collector service on port 4318 (required to enable)
 //   OTEL_EXPORTER_OTLP_PROTOCOL   pinned to http/protobuf in compose
 //   OTEL_SERVICE_NAME             default "aletheia-proofos"
 //   OTEL_TRACES_SAMPLER           default (SDK) parentbased_always_on

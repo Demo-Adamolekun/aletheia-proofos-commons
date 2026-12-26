@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_4aafae779472c55d4213459938330092",
+  "manifestId": "srcmanifest_a13ad0a36988a88f27eaeebe0ee6e053",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -935,7 +935,7 @@
     },
     {
       "path": "src/server/instrumentation.ts",
-      "sha256": "a5515b7c968beaa70603e92288d9c69bcde9437a99bd16fb5122659456b8e76c"
+      "sha256": "c5142bf1d9637426a9f4533083cfee63c743bd7f94bf83213ea5aec20304fe68"
     },
     {
       "path": "src/server/learning/learning-reports.ts",
@@ -2223,7 +2223,7 @@
     }
   ],
   "fileCount": 547,
-  "manifestHash": "sha256:4aafae779472c55d42134599383300928e49e2de57e1df55f48c85a813654aec",
-  "supersedesRef": "sha256:354cd78fc319de0fa88fcb61d465915535739df02f77cf5af1365bd4337cf0d7",
-  "createdAt": "2026-12-26T14:51:35.560Z"
+  "manifestHash": "sha256:a13ad0a36988a88f27eaeebe0ee6e053a2fe65964e381db56f68d10aa12faccf",
+  "supersedesRef": "sha256:4aafae779472c55d42134599383300928e49e2de57e1df55f48c85a813654aec",
+  "createdAt": "2026-12-26T14:57:39.353Z"
 }
