@@ -1,0 +1,54 @@
+# OpenSSF Scorecard (Benchmark Application Plan P-18).
+#
+# Runs the OpenSSF Scorecard analysis on pushes to main and on a
+# weekly schedule, publishes the results to the repository's
+# Security tab and to the OpenSSF API, where the Scorecard badge
+# reads them. The badge and the accompanying limitations line are
+# added to the README only after a first completed run exists:
+# the checks are heuristics, with false positives and false
+# negatives, and an aggregate score does not describe individual
+# behaviours.
+name: Scorecard analysis
+
+on:
+  branch_protection_rule:
+  schedule:
+    - cron: "30 4 * * 1"
+  push:
+    branches: [main]
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run Scorecard analysis
+        uses: ossf/scorecard-action@v2.4.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: Upload the analysis artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SARIF file
+          path: results.sarif
+          retention-days: 5
+
+      - name: Upload to the code-scanning dashboard
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
