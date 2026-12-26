@@ -55,14 +55,22 @@ February 2024, and July 2024 administrations — the genuine scores of
 the affected examinees came back between 240 and 269, every one below
 the 270 passing score.
 
-The court identified 82 examinees who had received passing scores they
-did not earn. By its December 7, 2026 order, their law licenses are
-suspended effective January 15, 2027. A separate order permits
-provisional practice under the supervision of a licensed attorney
-through April 2028, and the affected licensees may appeal, retake the
-examination, or both. By a further order of December 23, 2026, the
-court delayed the suspensions to February 16, 2027, as reported by
-the Arkansas Advocate and Reuters.
+The court identified 82 examinees from six administrations who had
+received passing scores they did not earn. By its December 7, 2026
+order, their law licenses are suspended effective January 15, 2027.
+A separate order permits provisional practice under the supervision
+of a licensed attorney through April 2028, and the affected licensees
+may appeal, retake the examination, or both. By a further order of
+December 23, 2026, the court delayed the suspensions to February 16,
+2027, as reported by the Arkansas Advocate and Reuters.
+
+The suspensions have also been challenged in federal court. In
+*Butler v. Baker*, No. 4:26-cv-01363 (E.D. Ark.), one of the
+affected licensees sued the justices of the Supreme Court of
+Arkansas, contending that she is entitled to notice of the evidence
+against her and a hearing before her license is suspended. The
+district court has set a tentative hearing for January 12, 2027, on
+her request for injunctive relief.
 
 The court identified three of the 82 by their relationship to the
 court itself, "in the interest of full disclosure": the son of Chief
@@ -205,6 +213,10 @@ and unverifiable.
   named by the court, the suspension order effective January 15, 2027,
   and the provisional-practice provisions. As reported and quoted in
   the sources below.
+- *Butler v. Baker*, No. 4:26-cv-01363 (E.D. Ark.) — the federal
+  challenge to the suspensions recorded in §1; the district court's
+  order of December 15, 2026, setting a tentative hearing for
+  January 12, 2027, on the request for injunctive relief.
 - Turbay, Laura, and Rico, R.J., "Former Arkansas court official
   pleads not guilty to tampering with bar exams," Associated Press,
   December 16, 2026 — the increase of the charge to 82 felony counts,
@@ -243,11 +255,10 @@ the Supreme Court of California; the audit of the California State
 Auditor (Report 2025-051, July 2026); and the institutional role of
 the National Conference of Bar Examiners (NCBE)
 **Sources:** Cited in full at the end. Accessed 2026-12-26.
-**Revised 2026-12-26 (draft):** Sections 4–9 — threat model,
+**Revised 2026-12-26:** Sections 4–9 — threat model,
 control mapping, the four verifications, counterfactual
 limitations, reproducible simulation, and measurable results —
-were added following external critique. This document remains a
-draft for review only.
+were added following external critique.
 
 This case study examines a documented failure of examination
 administration in California in February 2025, and the institutional
