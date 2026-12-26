@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_d23632752de273815ff25e79559e4497",
+  "manifestId": "srcmanifest_7382ee2c421e8d294bd84a9ea176dd1c",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -614,8 +614,16 @@
       "sha256": "b2c7c4514f322935a696bd83c5c39bc8326b7243d570b38e60b6ca79dc89cf73"
     },
     {
+      "path": "src/server/advisor/science-client.ts",
+      "sha256": "c2ffc5b611ad8fd1bad9b421ec7baf24654785d5b1ad90e0eb0825339c1cab0f"
+    },
+    {
       "path": "src/server/advisor/template-advisor.ts",
       "sha256": "4696bb6d501d37e9a6dfcb1623d653361bbe26432a9d80236d39859bae2b6d40"
+    },
+    {
+      "path": "src/server/advisor/tools.ts",
+      "sha256": "57e4b5df059acc1859f9f2b0085271cdd42844f443584abcb1ad1cdcc38a6b02"
     },
     {
       "path": "src/server/advisor/types.ts",
@@ -1730,6 +1738,10 @@
       "sha256": "a155a5cec81686a14e04a582c87dd7a64580875720408a6051c111b768c1de1e"
     },
     {
+      "path": "tests/unit/advisor-tools.test.ts",
+      "sha256": "32f45d556bea457a538abaf3655cabe09f6162634feb953b4370ce0aef3ff763"
+    },
+    {
       "path": "tests/unit/advisor.test.ts",
       "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
     },
@@ -2079,7 +2091,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "6d5d2a91bf73555fe1f6d799cf67775b6babe8cf367276628d7832e7e3396d99"
+      "sha256": "214f5212d20c8358ec22affd1ade080e9d90a9d2dc960988e575a52d275d1d2f"
     },
     {
       "path": "web/src/main.tsx",
@@ -2147,7 +2159,7 @@
     },
     {
       "path": "web/src/pages/Matters.tsx",
-      "sha256": "d5738295f0cb02f158398be77112ea483ab642d2c8d91792ab41b046cc389a3f"
+      "sha256": "d3e15c18dd8af0cd76a8f68dac34545f677d475c5533fdc693025a299ce6bf3b"
     },
     {
       "path": "web/src/pages/PasswordReset.tsx",
@@ -2198,8 +2210,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 541,
-  "manifestHash": "sha256:d23632752de273815ff25e79559e4497f646e16801d6450326f5faa9e6318bef",
-  "supersedesRef": "sha256:23187f2a5e492ddd2dc396dfcf12829ec89cfaa2ed925bebfb489db66324a425",
-  "createdAt": "2026-12-26T07:20:17.383Z"
+  "fileCount": 544,
+  "manifestHash": "sha256:7382ee2c421e8d294bd84a9ea176dd1c18410620213992a3d8b0efd92f64b66c",
+  "supersedesRef": "sha256:d23632752de273815ff25e79559e4497f646e16801d6450326f5faa9e6318bef",
+  "createdAt": "2026-12-26T10:23:47.175Z"
 }
