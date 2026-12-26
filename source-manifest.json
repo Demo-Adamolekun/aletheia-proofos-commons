@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_d77e3990a5fe0696a72f898008c50e47",
+  "manifestId": "srcmanifest_304c8ed1b6e225d007ebd6908d94be87",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -332,6 +332,10 @@
     {
       "path": "migrations/pg/033_constitution_lifecycle.sql",
       "sha256": "22c346c984b37655aa643c1a7072cf602f284f7eb7c46456f88bcad02aa700df"
+    },
+    {
+      "path": "migrations/pg/034_app_role_grants.sql",
+      "sha256": "358b1351738e4b450b12d3521d7a1e36852ccf746dffad495d98038c6160bde8"
     },
     {
       "path": "migrations/pg/035_integrity_graph.sql",
@@ -1063,7 +1067,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "c12be62f5dac9ac0f15cd4a6e6e9d9cdbaceb9e1a737e73e12e65b554fcd0967"
+      "sha256": "111559bb49a5e71e758ba65d4d4f422c00a09b2b9b2cefa50b66b4527091b495"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1576,6 +1580,10 @@
     {
       "path": "tests/integration/postgres-adapter.test.ts",
       "sha256": "4d2db6b5b4a9fc9e76575c5396bd83acc345da7f65da4c371edea64610ae0adc"
+    },
+    {
+      "path": "tests/integration/postgres-app-role-grants.test.ts",
+      "sha256": "0bd8e91fcf2cb818322425cdde955dc71bcb56ad97186b24c5f823d529ae4ff3"
     },
     {
       "path": "tests/integration/postgres-camelcase-aliases.test.ts",
@@ -2210,8 +2218,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 544,
-  "manifestHash": "sha256:d77e3990a5fe0696a72f898008c50e47e938c80d35571485d9c2651529df1295",
-  "supersedesRef": "sha256:6bfbac33d4abd2dab276369f7e8e306e39e8173d20f296fcfed88ea818fd9bc7",
-  "createdAt": "2026-12-26T16:48:51.045Z"
+  "fileCount": 546,
+  "manifestHash": "sha256:304c8ed1b6e225d007ebd6908d94be8732c1daa599051cd786d41da8da2b8d82",
+  "supersedesRef": "sha256:d77e3990a5fe0696a72f898008c50e47e938c80d35571485d9c2651529df1295",
+  "createdAt": "2026-12-26T19:25:44.839Z"
 }
