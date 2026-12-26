@@ -202,7 +202,7 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 ### Proof Spine
 
-The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust.
+The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust. The cryptography underneath — every primitive, library, and test that covers it, including the gaps — is inventoried in [docs/assurance/CRYPTOGRAPHY_INVENTORY.md](docs/assurance/CRYPTOGRAPHY_INVENTORY.md).
 
 ### Applications
 
