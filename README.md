@@ -2,6 +2,8 @@
 
 Open infrastructure that lets small organizations independently test the AI systems they rely on, identify meaningful changes in observed behavior, and produce independently verifiable records of their own decisions.
 
+It is shared security and audit infrastructure for small organizations.
+
 > **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
 **[Live demo](https://aletheia-proofos-commons.replit.app)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
@@ -22,6 +24,8 @@ Aletheia ProofOS is development-stage software (verified classification: develop
 2. Open the Integrity Graph and run contradiction detection on the worked example: a records-retention policy that requires seven years, and a purge executed at year three. Detection finds the contradiction; it does not smooth it over.
 3. Open the resolution. A named person carries it — acknowledge, halt, correct — and the disposition is recorded with its authority.
 4. Export an evidence package from any matter and check it offline with either standalone verifier, against keys you choose to trust. No server, no database, no network.
+
+The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 
 ### Institutional Pilot Evaluator Program
 
@@ -175,13 +179,16 @@ Brain may improve; Proof Spine must authorize.
 
 | Component | Function | Status |
 | --- | --- | --- |
-| Parliamentary Cognitive Architecture | Computational deliberation — six typed advisory roles (RFC-073); structured rationale and advisor provenance recorded, dissent preserved; advisory only | Running |
+| PCA (typed advisory roles) | Computational deliberation — six typed advisory roles (RFC-073); structured rationale and advisor provenance recorded, dissent preserved; advisory only | Running |
 | Integrity Graph | Organizational state | Running |
 | Resolution Book | Interventions and their recorded outcomes | Running |
 | Constitution Engine | Institutional governance | Running in part — rule lifecycle live, recursive engine in build |
-| Governed Execution | Governed execution | Merging — closes decide → authorize → execute → verify |
+| Governed Execution | Governed execution | Running — closes decide → authorize → execute → verify |
 | Concordance | Evidence and provenance | Running — provenance, signed evidence packages, independent verifiers |
 | Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |
+| Aletheia AI Advisor | The console's AI advisor — structured recommendations on a matter, its controls and its evidence, inside the governed workflow; advisory only, it cannot approve, release or export | Running in part — the advisor runs in the console today; Aletheia AI (Anthropic-backed) is being enabled on the public demo |
+
+**Aletheia AI Advisor.** The advisor works inside the governed workflow: on any matter it produces a structured recommendation — summary, rationale, proposed action, draft and risks — from the matter's record, its controls and its evidence, and the recommendation's provenance is recorded with it. It advises only. It cannot approve, release or export; every consequential step still requires human authorization through the Proof Spine.
 
 ### Algorithms
 
