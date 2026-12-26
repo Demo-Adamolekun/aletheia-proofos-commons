@@ -1851,8 +1851,12 @@ export function buildRouter(): Router {
     path: "/api/control-library",
     access: "controls.read",
     handler: async (ctx: Ctx) => {
-      const tenantId = await grantsTenant(ctx, ctx.url.searchParams.get("tenantId"));
-      return { body: { controls: await listControls(ctx.app.store, tenantId, nowIso(ctx.app)) } };
+      try {
+        const tenantId = await grantsTenant(ctx, ctx.url.searchParams.get("tenantId"));
+        return { body: { controls: await listControls(ctx.app.store, tenantId, nowIso(ctx.app)) } };
+      } catch (error) {
+        return controlError(error);
+      }
     },
   });
   r.add({
@@ -1897,10 +1901,14 @@ export function buildRouter(): Router {
     path: "/api/matters/:matterId/control-coverage",
     access: "controls.read",
     handler: async (ctx: Ctx) => {
-      const matterId = String(ctx.params["matterId"]);
-      await requireMatter(ctx, matterId);
-      const tenantId = await matterTenant(ctx, matterId);
-      return { body: { coverage: await computeMatterCoverage(ctx.app.store, tenantId, matterId, nowIso(ctx.app)) } };
+      try {
+        const matterId = String(ctx.params["matterId"]);
+        await requireMatter(ctx, matterId);
+        const tenantId = await matterTenant(ctx, matterId);
+        return { body: { coverage: await computeMatterCoverage(ctx.app.store, tenantId, matterId, nowIso(ctx.app)) } };
+      } catch (error) {
+        return controlError(error);
+      }
     },
   });
 
