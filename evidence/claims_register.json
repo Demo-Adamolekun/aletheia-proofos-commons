@@ -35,10 +35,10 @@
  ],
  "counts_by_status": {
   "Deployed": 16,
-  "Internally tested": 18,
+  "Internally tested": 24,
   "Implemented": 7,
-  "Proposed": 4,
   "Designed": 6,
+  "Proposed": 4,
   "Contradicted": 6,
   "Unsupported": 2
  },
@@ -1457,7 +1457,7 @@
    "demonstration_location": null,
    "evidence_location": [
     "services/advisor-science/Dockerfile (the suite runs in the image build's test stage)",
-   "Advisor Science Service workflow run 51948685726 on main (commit 02b5b4c) \u2014 Success: pytest suite and Docker image build green"
+    "Advisor Science Service workflow run 51948685726 on main (commit 02b5b4c) \u2014 Success: pytest suite and Docker image build green"
    ],
    "known_limitations": "The service suite has now run in a recorded gate. The Advisor Science Service workflow first run on main (51946076696) failed 5 of 9 tests, exposing three defects: ndarray .iloc indexing in the measurement path, the missing ecos dependency for the ECOS_BB solver, and a simulated-recovery fixture seed inconsistent with its own assertion. All three were fixed in PR #258 (merge commit 02b5b4c), and the workflow run on main at that commit (51948685726) completed Success with the pytest suite and the Docker image build green. The service is not deployed in the live demonstration; deployment rides the demo republication. No scikit-learn or PyTorch is used: no function in the service trains a predictive model; the justification is recorded in the service README.",
    "last_verified": "2026-12-26",
@@ -1514,6 +1514,159 @@
    "independent_reproduction_status": "None recorded",
    "external_validation_status": null,
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
+  },
+  {
+   "capability_category": "Cryptography",
+   "claim": "Stored content bodies and, when a TOTP KEK is configured, TOTP secrets are envelope-encrypted with AES-256-GCM (Node.js node:crypto): a fresh random 32-byte data-encryption key per item, wrapped under a 32-byte operator-supplied key-encryption key, with the content envelope's AAD bound to the SHA-256 of the plaintext and v22 owner-bound AAD for TOTP secrets. The plaintext contents row is still written alongside the envelope copy, so the envelope is an encrypted copy, not the sole copy.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-060",
+   "implementation_location": "src/server/crypto/envelope.ts; used by src/server/domain/contents.ts and src/server/auth/totp-store.ts",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "No published AES-GCM known-answer vector suite exists in the repository; coverage is round-trip and tamper-rejection tests. Encryption is off when no KEK is configured, and without a TOTP KEK, TOTP secrets are stored as plaintext base32 (src/server/auth/totp.ts header).",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md \u2014 rows 15-16, \u00a72.3",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/envelope.test.ts; tests/unit/crypto-v22.test.ts; tests/adversarial/crypto-adversarial-v21.test.ts",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Cryptography",
+   "claim": "User passwords are hashed with scrypt (Node.js node:crypto) at production parameters N=2^17, r=8, p=1, with a 16-byte random salt and 32-byte output, the parameters stored with each hash, passwords shorter than 12 characters refused, verification performed with timingSafeEqual, and sign-in verification run asynchronously under a bounded concurrency queue that refuses overload with 429.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-061",
+   "implementation_location": "src/server/crypto/passwords.ts; parameters in src/server/config.ts (DEFAULT_PASSWORD_HASH)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "No published scrypt known-answer vector is used in the repository; coverage is round-trip, parameter, and malformed-input tests. Password hashing does not address phishing or password reuse.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md \u2014 row 17, \u00a72.3",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/crypto-and-data.test.ts; tests/unit/v19-crypto.test.ts; tests/integration/security.test.ts",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Cryptography",
+   "claim": "Time-based one-time passwords implement RFC 6238 / RFC 4226 using only Node.js built-in crypto (HMAC-SHA-1, 20-byte random secrets, base32 encoding, 30-second steps, 6 digits, a +/-1 step acceptance window, constant-time code comparison, and caller-side recording of the accepted step to prevent replay within a step).",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-062",
+   "implementation_location": "src/server/auth/totp.ts; storage in src/server/auth/totp-store.ts",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "The acceptance window means a code is valid for up to 90 seconds around the current step. Without a configured TOTP KEK, secrets are stored as plaintext base32 in the database.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md \u2014 row 18, \u00a72.2",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/totp-v19.test.ts (RFC 6238 SHA-1 test values, truncated to 6 digits)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Independent verification",
+   "claim": "The independent Python verifier implements Ed25519 verification in pure Python (standard library only, RFC 8032 section 6 reference arithmetic) and checks that implementation against the RFC 8032 section 7.1 test vectors, and, when the optional cryptography package is installed, against OpenSSL-backed Ed25519 on random keys and messages with identical deterministic signatures required.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md",
+    "docs/VERIFICATION_DEMO.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-063",
+   "implementation_location": "verifier/python/aletheia_verify.py (ed25519_verify, RFC8032_VECTORS, self_test)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "The OpenSSL cross-check is skipped, not failed, when the cryptography package is unavailable in the test environment. Known-answer checking is testing, not a formal proof of the implementation.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md \u2014 rows 7-8, \u00a72.2",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "verifier/python/test_aletheia_verify.py (test_rfc8032_vectors; OpenSSL cross-check guarded by HAVE_CRYPTOGRAPHY)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Independent verification",
+   "claim": "The AgentCounselor mobile verifier runs the shared verification core over a verify-only SubtleCrypto provider built from established libraries (@noble/hashes 2.4.0 for SHA-256/384/512, @noble/curves 2.4.0 for Ed25519 and ECDSA P-256/P-384/P-521, jsrsasign 11.1.5 for RSA PKCS#1 v1.5 verification), injected through core/subtle.js; the provider never signs and never generates keys, and its conformance is tested against platform WebCrypto on the same corpus, including the high-S ECDSA fixture case.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-064",
+   "implementation_location": "mobile/src/crypto/subtle-provider.mjs; seam in core/subtle.js",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "The provider is verification infrastructure only: a provider returning wrong results produces failed verifications, and conformance is established by the in-repository differential harness, not by an external evaluation of the mobile app.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md \u2014 rows 3, 6, 10, 13, \u00a72.1",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/mobile-m4-verify.test.ts; tests/unit/crypto-provider-seam.test.ts; mobile/conformance/run-conformance.mjs",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Key management",
+   "claim": "The checked-in recovered event-key history for the public demo (deploy/demo-recovered-event-keys.json, generated 2026-12-25) contains two self-consistent entries - the retired 2026-11-30 system-chain key and the active key provisioned 2026-12-17 - each pinned by tests to satisfy fingerprint == SHA-256(raw public key) and keyId == 'ed25519:' + the first 32 hex chars of that fingerprint, with the eight captured 2026-11-30 system-chain attestations verifying against the recovered retired key; a third historical key whose recovery record is corrupt is deliberately absent, and a test pins its absence.",
+   "commit": "fb871dc43126091a2b70bfa2e733c0ae29f42c0e",
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/assurance/CRYPTOGRAPHY_INVENTORY.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-065",
+   "implementation_location": "deploy/demo-recovered-event-keys.json; history mechanism in src/server/crypto/keystore.ts (persistEventKeyHistory, mergeKeyMetadataForTrust, eventKeysForPublication)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Applying the artifact to a live deployment is an operator step (docs/DEMO_DEPLOYMENT.md section 3a); the repository tests do not establish that it has been applied to any running deployment. The active entry's validFrom is recorded at minute precision (start of the documented 2026-12-17 provisioning minute), not as a full-precision timestamp. The absent 2026-12-04 key must be re-exported from its token directory during a deployment session before its two matter events can verify from this history.",
+   "last_verified": "2026-12-26",
+   "legacy_status": "Implemented and internally tested",
+   "property": [
+    "Record integrity"
+   ],
+   "source_location": "docs/assurance/CRYPTOGRAPHY_INVENTORY.md \u2014 \u00a73.4",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "tests/unit/recovered-event-keys.test.ts; tests/unit/event-key-history.test.ts",
+   "verified_live": false,
+   "version": "22.0.1"
   }
  ]
 }
