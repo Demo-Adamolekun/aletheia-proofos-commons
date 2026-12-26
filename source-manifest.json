@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_23187f2a5e492ddd2dc396dfcf12829e",
+  "manifestId": "srcmanifest_d23632752de273815ff25e79559e4497",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -1899,7 +1899,7 @@
     },
     {
       "path": "tests/unit/recovered-event-keys.test.ts",
-      "sha256": "dd5f756f34c1d24b2c56e85a3f20a491cd7ee1ed735b7ec68540c898123aac9d"
+      "sha256": "8b557d71d1e8194d28a02d8e91ccceae7c5393d9aec4f843f93eb795d4390902"
     },
     {
       "path": "tests/unit/redaction-performance.test.ts",
@@ -2199,7 +2199,7 @@
     }
   ],
   "fileCount": 541,
-  "manifestHash": "sha256:23187f2a5e492ddd2dc396dfcf12829ec89cfaa2ed925bebfb489db66324a425",
-  "supersedesRef": "sha256:55eb9269b2558a0022cf35c2f4eec91dff2766d01a029711f5d8638794df5aab",
-  "createdAt": "2026-12-25T19:59:33.977Z"
+  "manifestHash": "sha256:d23632752de273815ff25e79559e4497f646e16801d6450326f5faa9e6318bef",
+  "supersedesRef": "sha256:23187f2a5e492ddd2dc396dfcf12829ec89cfaa2ed925bebfb489db66324a425",
+  "createdAt": "2026-12-26T07:20:17.383Z"
 }
