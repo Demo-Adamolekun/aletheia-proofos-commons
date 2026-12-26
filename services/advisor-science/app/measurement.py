@@ -108,7 +108,9 @@ def intervention_effect(
         design.append(row)
         outcome.append(obs.outcome)
     model = sm.OLS(np.array(outcome, dtype=float), np.array(design, dtype=float)).fit()
-    conf_int = model.conf_int(alpha=0.05)
+    # The design is a plain ndarray (no pandas input), so conf_int returns
+    # an ndarray, not a DataFrame — index it positionally, not with .iloc.
+    conf_int = np.asarray(model.conf_int(alpha=0.05), dtype=float)
 
     return {
         "interventionCount": len(intervention),
@@ -129,7 +131,7 @@ def intervention_effect(
             "stdError": float(model.bse[1]),
             "tValue": float(model.tvalues[1]),
             "pValue": float(model.pvalues[1]),
-            "ci95": [float(conf_int.iloc[1, 0]), float(conf_int.iloc[1, 1])],
+            "ci95": [float(conf_int[1, 0]), float(conf_int[1, 1])],
             "covariates": covariate_names,
             "rSquared": float(model.rsquared),
         },
