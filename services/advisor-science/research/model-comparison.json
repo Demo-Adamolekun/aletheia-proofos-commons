@@ -1,0 +1,548 @@
+{
+  "artifact": "advisor-science-model-comparison",
+  "comparisons": [
+    {
+      "admissionRule": "candidate serves only if improvement over the frozen Statsmodels baseline exceeds the 95% cluster-bootstrap CI of the difference (lower bound > 0) and, for classifiers, its post-calibration Brier is no worse than the baseline's; ties go to the baseline",
+      "artifactId": "advisor-science-model-comparison",
+      "artifactVersion": "1.0.0",
+      "calibration": {
+        "method": "sigmoid (CalibratedClassifierCV, cv=3)",
+        "note": "isotonic requires >= 1000 calibration rows and is not used at this dataset size"
+      },
+      "candidateDecisions": {
+        "gradient_boosting": {
+          "admitted": false,
+          "bootstrapCi95OfImprovement": [
+            -0.096133,
+            0.061767
+          ],
+          "calibrationGateNote": "post-calibration Brier 0.0500 worse than baseline 0.0431",
+          "improvementOverBaseline": -0.028936,
+          "passesCalibrationGate": false,
+          "passesMargin": false,
+          "primaryMetricValue": 0.453999
+        },
+        "random_forest": {
+          "admitted": false,
+          "bootstrapCi95OfImprovement": [
+            -0.05166,
+            0.062198
+          ],
+          "calibrationGateNote": "post-calibration Brier 0.0469 worse than baseline 0.0431",
+          "improvementOverBaseline": 0.006602,
+          "passesCalibrationGate": false,
+          "passesMargin": false,
+          "primaryMetricValue": 0.489537
+        }
+      },
+      "dataset": {
+        "featureAvailability": "all features computed from windows strictly before the prediction window (look-back = 3)",
+        "features": [
+          "prior_failure_count",
+          "windows_since_last_failure",
+          "evidence_coverage",
+          "remediation_in_prior_window",
+          "organisation_log_size",
+          "family_base_rate",
+          "period_fraction",
+          "seasonal_sin",
+          "control_family"
+        ],
+        "generatorVersion": "1.0.0",
+        "hash": "3f0ea938f8341c86c91eb390ec1c418c017412117525fef0312ad0a36aff4e05",
+        "n": 3456,
+        "organisations": [
+          "org-01",
+          "org-02",
+          "org-03",
+          "org-04",
+          "org-05",
+          "org-06",
+          "org-07",
+          "org-08",
+          "org-09",
+          "org-10",
+          "org-11",
+          "org-12"
+        ],
+        "periodRange": [
+          0,
+          47
+        ],
+        "prevalence": 0.069155,
+        "seed": 20261226,
+        "signal": true,
+        "target": "failure_in_next_window"
+      },
+      "decision": {
+        "abstentionReason": "candidate did not beat baseline by more than the 95% bootstrap CI of the difference, or failed the calibration gate",
+        "servedBy": "baseline",
+        "servingModel": "statsmodels_logit"
+      },
+      "function": "recurrence",
+      "libraries": {
+        "device": "cpu",
+        "numpy": "2.5.5",
+        "python": "3.12.3",
+        "scipy": "1.18.1",
+        "sklearn": "1.6.1",
+        "statsmodels": "0.15.0",
+        "torch": "2.6.0+cpu"
+      },
+      "limitations": "Synthetic data with a documented data-generating process; results show the protocol operating as specified, not performance on real organisational outcomes.",
+      "models": {
+        "decision_tree_depth3": {
+          "groupedCvPrimary": 0.423076,
+          "metrics": {
+            "brier": 0.048158,
+            "logLoss": 0.334258,
+            "prAuc": 0.383842,
+            "precisionAtThreshold": 0.630952,
+            "prevalence": 0.06512301013024602,
+            "recallAtThreshold": 0.294444,
+            "rocAuc": 0.758292
+          },
+          "role": "baseline2"
+        },
+        "gradient_boosting": {
+          "calibratedBrier": 0.050047115496082754,
+          "calibratedPrAuc": 0.3870546043305065,
+          "groupedCvPrimary": 0.221303,
+          "metrics": {
+            "brier": 0.046257,
+            "logLoss": 0.229735,
+            "prAuc": 0.453999,
+            "precisionAtThreshold": 0.6625,
+            "prevalence": 0.06512301013024602,
+            "recallAtThreshold": 0.294444,
+            "rocAuc": 0.812325
+          },
+          "reliabilityCurveCalibrated": {
+            "fractionPositive": [
+              0.03082,
+              0.153488,
+              0.439394,
+              0.4,
+              0.545455,
+              0.8125,
+              0.75
+            ],
+            "meanPredicted": [
+              0.049756,
+              0.133734,
+              0.245913,
+              0.339193,
+              0.443039,
+              0.550231,
+              0.63437
+            ]
+          },
+          "role": "candidate"
+        },
+        "random_forest": {
+          "calibratedBrier": 0.04692844589176522,
+          "calibratedPrAuc": 0.4687469001207143,
+          "groupedCvPrimary": 0.290151,
+          "metrics": {
+            "brier": 0.044934,
+            "logLoss": 0.291431,
+            "prAuc": 0.489537,
+            "precisionAtThreshold": 0.721649,
+            "prevalence": 0.06512301013024602,
+            "recallAtThreshold": 0.388889,
+            "rocAuc": 0.834515
+          },
+          "reliabilityCurveCalibrated": {
+            "fractionPositive": [
+              0.030353,
+              0.109589,
+              0.391304,
+              0.684211,
+              0.575758,
+              0.8,
+              1.0,
+              1.0
+            ],
+            "meanPredicted": [
+              0.047539,
+              0.137759,
+              0.249314,
+              0.346738,
+              0.442994,
+              0.542764,
+              0.636409,
+              0.704394
+            ]
+          },
+          "role": "candidate"
+        },
+        "statsmodels_logit": {
+          "groupedCvPrimary": 0.434169,
+          "metrics": {
+            "brier": 0.043076,
+            "logLoss": 0.185733,
+            "prAuc": 0.482935,
+            "precisionAtThreshold": 0.733333,
+            "prevalence": 0.06512301013024602,
+            "recallAtThreshold": 0.366667,
+            "rocAuc": 0.761571
+          },
+          "role": "baseline"
+        }
+      },
+      "outOfScope": "Organizational outcomes only, on synthetic demonstration data. Not validated on real organizational outcomes. No per-person data, no per-person scores, no use for decisions about individuals.",
+      "primaryMetric": "prAuc",
+      "split": {
+        "evaluatedRows": 2764,
+        "headline": "TimeSeriesSplit(n_splits=4, gap=3)",
+        "robustness": "StratifiedGroupKFold(n_splits=3, group=organisation)"
+      }
+    },
+    {
+      "admissionRule": "candidate serves only if improvement over the frozen Statsmodels baseline exceeds the 95% cluster-bootstrap CI of the difference (lower bound > 0) and, for classifiers, its post-calibration Brier is no worse than the baseline's; ties go to the baseline",
+      "artifactId": "advisor-science-model-comparison",
+      "artifactVersion": "1.0.0",
+      "calibration": {
+        "method": "sigmoid (CalibratedClassifierCV, cv=3)",
+        "note": "isotonic requires >= 1000 calibration rows and is not used at this dataset size"
+      },
+      "candidateDecisions": {
+        "gradient_boosting": {
+          "admitted": false,
+          "bootstrapCi95OfImprovement": [
+            -0.082893,
+            -0.00632
+          ],
+          "calibrationGateNote": null,
+          "improvementOverBaseline": -0.044087,
+          "passesCalibrationGate": true,
+          "passesMargin": false,
+          "primaryMetricValue": 0.568688
+        },
+        "random_forest": {
+          "admitted": false,
+          "bootstrapCi95OfImprovement": [
+            -0.046517,
+            0.033223
+          ],
+          "calibrationGateNote": null,
+          "improvementOverBaseline": -0.01122,
+          "passesCalibrationGate": true,
+          "passesMargin": false,
+          "primaryMetricValue": 0.601555
+        }
+      },
+      "dataset": {
+        "featureAvailability": "all features computed from windows strictly before the prediction window (look-back = 3)",
+        "features": [
+          "severity",
+          "evidence_coverage",
+          "effort_log_days",
+          "prior_failure_count",
+          "implementation_window_days",
+          "organisation_log_size",
+          "intervention_type"
+        ],
+        "generatorVersion": "1.0.0",
+        "hash": "a03effe1e781982925ccbfe5748aa74ee6ddace3393c229233c4e5d605387591",
+        "n": 1400,
+        "organisations": [
+          "org-01",
+          "org-02",
+          "org-03",
+          "org-04",
+          "org-05",
+          "org-06",
+          "org-07",
+          "org-08",
+          "org-09",
+          "org-10",
+          "org-11",
+          "org-12"
+        ],
+        "periodRange": [
+          0,
+          47
+        ],
+        "prevalence": 0.467857,
+        "seed": 20261226,
+        "signal": true,
+        "target": "acceptance_criterion_met"
+      },
+      "decision": {
+        "abstentionReason": "candidate did not beat baseline by more than the 95% bootstrap CI of the difference, or failed the calibration gate",
+        "servedBy": "baseline",
+        "servingModel": "statsmodels_logit"
+      },
+      "function": "remediation_outcome",
+      "libraries": {
+        "device": "cpu",
+        "numpy": "2.5.5",
+        "python": "3.12.3",
+        "scipy": "1.18.1",
+        "sklearn": "1.6.1",
+        "statsmodels": "0.15.0",
+        "torch": "2.6.0+cpu"
+      },
+      "limitations": "Synthetic data with a documented data-generating process; results show the protocol operating as specified, not performance on real organisational outcomes.",
+      "models": {
+        "decision_tree_depth3": {
+          "groupedCvPrimary": 0.582737,
+          "metrics": {
+            "brier": 0.231528,
+            "logLoss": 0.816165,
+            "prAuc": 0.5911,
+            "precisionAtThreshold": 0.555108,
+            "prevalence": 0.46517857142857144,
+            "recallAtThreshold": 0.792706,
+            "rocAuc": 0.672786
+          },
+          "role": "baseline2"
+        },
+        "gradient_boosting": {
+          "calibratedBrier": 0.22701510598573574,
+          "calibratedPrAuc": 0.594938437547935,
+          "groupedCvPrimary": 0.616108,
+          "metrics": {
+            "brier": 0.265347,
+            "logLoss": 0.804587,
+            "prAuc": 0.568688,
+            "precisionAtThreshold": 0.586538,
+            "prevalence": 0.46517857142857144,
+            "recallAtThreshold": 0.585413,
+            "rocAuc": 0.659737
+          },
+          "reliabilityCurveCalibrated": {
+            "fractionPositive": [
+              0.2,
+              0.135135,
+              0.195489,
+              0.331551,
+              0.496403,
+              0.602317,
+              0.585635,
+              0.666667,
+              1.0
+            ],
+            "meanPredicted": [
+              0.091383,
+              0.15768,
+              0.25279,
+              0.353432,
+              0.451419,
+              0.548409,
+              0.64345,
+              0.73138,
+              0.809679
+            ]
+          },
+          "role": "candidate"
+        },
+        "random_forest": {
+          "calibratedBrier": 0.22293340176562626,
+          "calibratedPrAuc": 0.6070168538383778,
+          "groupedCvPrimary": 0.636568,
+          "metrics": {
+            "brier": 0.224611,
+            "logLoss": 0.642879,
+            "prAuc": 0.601555,
+            "precisionAtThreshold": 0.609848,
+            "prevalence": 0.46517857142857144,
+            "recallAtThreshold": 0.618042,
+            "rocAuc": 0.686531
+          },
+          "reliabilityCurveCalibrated": {
+            "fractionPositive": [
+              0.148148,
+              0.190476,
+              0.323232,
+              0.519824,
+              0.569721,
+              0.635,
+              0.6875,
+              0.0
+            ],
+            "meanPredicted": [
+              0.181013,
+              0.251808,
+              0.350428,
+              0.450824,
+              0.549209,
+              0.644348,
+              0.719499,
+              0.808141
+            ]
+          },
+          "role": "candidate"
+        },
+        "statsmodels_logit": {
+          "groupedCvPrimary": 0.640526,
+          "metrics": {
+            "brier": 0.227616,
+            "logLoss": 0.646702,
+            "prAuc": 0.612775,
+            "precisionAtThreshold": 0.605317,
+            "prevalence": 0.46517857142857144,
+            "recallAtThreshold": 0.568138,
+            "rocAuc": 0.675476
+          },
+          "role": "baseline"
+        }
+      },
+      "outOfScope": "Organizational outcomes only, on synthetic demonstration data. Not validated on real organizational outcomes. No per-person data, no per-person scores, no use for decisions about individuals.",
+      "primaryMetric": "prAuc",
+      "split": {
+        "evaluatedRows": 1120,
+        "headline": "TimeSeriesSplit(n_splits=4, gap=3)",
+        "robustness": "StratifiedGroupKFold(n_splits=3, group=organisation)"
+      }
+    },
+    {
+      "admissionRule": "candidate serves only if improvement over the frozen Statsmodels baseline exceeds the 95% cluster-bootstrap CI of the difference (lower bound > 0) and, for classifiers, its post-calibration Brier is no worse than the baseline's; ties go to the baseline",
+      "artifactId": "advisor-science-model-comparison",
+      "artifactVersion": "1.0.0",
+      "calibration": null,
+      "candidateDecisions": {
+        "gradient_boosting": {
+          "admitted": true,
+          "bootstrapCi95OfImprovement": [
+            0.170551,
+            0.221636
+          ],
+          "calibrationGateNote": null,
+          "improvementOverBaseline": 0.19363,
+          "passesCalibrationGate": true,
+          "passesMargin": true,
+          "primaryMetricValue": 0.405095
+        },
+        "pytorch_mlp": {
+          "admitted": true,
+          "bootstrapCi95OfImprovement": [
+            0.175848,
+            0.218354
+          ],
+          "calibrationGateNote": null,
+          "improvementOverBaseline": 0.195522,
+          "passesCalibrationGate": true,
+          "passesMargin": true,
+          "primaryMetricValue": 0.403203
+        },
+        "random_forest": {
+          "admitted": true,
+          "bootstrapCi95OfImprovement": [
+            0.191472,
+            0.244518
+          ],
+          "calibrationGateNote": null,
+          "improvementOverBaseline": 0.217135,
+          "passesCalibrationGate": true,
+          "passesMargin": true,
+          "primaryMetricValue": 0.381589
+        }
+      },
+      "dataset": {
+        "featureAvailability": "all features computed from windows strictly before the prediction window (look-back = 3)",
+        "features": [
+          "horizon_days",
+          "historical_volatility",
+          "evidence_coverage",
+          "trend_magnitude",
+          "organisation_log_size",
+          "forecast_log_value",
+          "control_family"
+        ],
+        "generatorVersion": "1.0.0",
+        "hash": "3b291f27ea2c5f55022eeb8f3a1cd5d1a830326c6b899c7dbeab41b143e472d2",
+        "n": 1800,
+        "organisations": [
+          "org-01",
+          "org-02",
+          "org-03",
+          "org-04",
+          "org-05",
+          "org-06",
+          "org-07",
+          "org-08",
+          "org-09",
+          "org-10",
+          "org-11",
+          "org-12"
+        ],
+        "periodRange": [
+          0,
+          47
+        ],
+        "prevalence": null,
+        "seed": 20261226,
+        "signal": true,
+        "target": "absolute_forecast_error"
+      },
+      "decision": {
+        "abstentionReason": null,
+        "servedBy": "ml",
+        "servingModel": "random_forest"
+      },
+      "function": "forecast_error",
+      "libraries": {
+        "device": "cpu",
+        "numpy": "2.5.5",
+        "python": "3.12.3",
+        "scipy": "1.18.1",
+        "sklearn": "1.6.1",
+        "statsmodels": "0.15.0",
+        "torch": "2.6.0+cpu"
+      },
+      "limitations": "Synthetic data with a documented data-generating process; results show the protocol operating as specified, not performance on real organisational outcomes.",
+      "models": {
+        "decision_tree_depth3": {
+          "groupedCvPrimary": 0.517737,
+          "metrics": {
+            "mae": 0.523126,
+            "rmse": 0.990325
+          },
+          "role": "baseline2"
+        },
+        "gradient_boosting": {
+          "groupedCvPrimary": 0.398538,
+          "metrics": {
+            "mae": 0.405095,
+            "rmse": 0.744135
+          },
+          "role": "candidate"
+        },
+        "pytorch_mlp": {
+          "groupedCvPrimary": 0.390573,
+          "metrics": {
+            "mae": 0.403203,
+            "rmse": 0.762062
+          },
+          "role": "candidate"
+        },
+        "random_forest": {
+          "groupedCvPrimary": 0.391374,
+          "metrics": {
+            "mae": 0.381589,
+            "rmse": 0.741383
+          },
+          "role": "candidate"
+        },
+        "statsmodels_ols": {
+          "groupedCvPrimary": 0.588282,
+          "metrics": {
+            "mae": 0.598724,
+            "rmse": 0.930146
+          },
+          "role": "baseline"
+        }
+      },
+      "outOfScope": "Organizational outcomes only, on synthetic demonstration data. Not validated on real organizational outcomes. No per-person data, no per-person scores, no use for decisions about individuals.",
+      "primaryMetric": "mae",
+      "split": {
+        "evaluatedRows": 1440,
+        "headline": "TimeSeriesSplit(n_splits=4, gap=3)",
+        "robustness": "GroupKFold(n_splits=3, group=organisation)"
+      }
+    }
+  ],
+  "version": "1.0.0"
+}

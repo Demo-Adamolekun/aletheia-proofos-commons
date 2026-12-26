@@ -36,6 +36,93 @@ decides, through the governed workflow.
 The OpenAPI document generated from the code is the published
 specification: `GET /openapi.json` on a running instance.
 
+## Predictive modeling (baseline-first admission)
+
+Three predictive functions, all over organisational outcomes:
+
+- `POST /v1/prediction/recurrence` — will a control family that failed
+  recur within the next window? (binary classification)
+- `POST /v1/prediction/remediation-outcome` — will an intervention
+  achieve its recorded acceptance criterion? (binary classification)
+- `POST /v1/prediction/forecast-error` — predict the absolute error of
+  the platform's recorded forecasts. (regression)
+
+**The admission rule, as executed** (ADVISOR_DESIGN §4.3): a machine
+learning method serves only after (a) the interpretable baseline exists
+and is recorded — Statsmodels Logit for the classifiers, Statsmodels
+OLS for the regression, with a depth-3 decision tree as a second
+baseline; (b) an evaluation against that baseline shows material
+improvement; and (c) the comparison is preserved in the research
+record. Concretely, per `research/ml-methodology.md`: headline
+evaluation is TimeSeriesSplit (gap = the 3-window feature look-back),
+robustness is groupKFold by organisation, preprocessing is refit
+inside every training fold, the pre-registered primary metrics are
+PR-AUC (classifiers) and MAE (regression), and a candidate serves only
+if its improvement exceeds the 95% cluster-bootstrap CI of the
+difference and — for classifiers — its post-calibration Brier score
+(sigmoid `CalibratedClassifierCV`) is no worse than the baseline's.
+Otherwise the endpoint **abstains to the baseline** and the response
+says so (`servedBy: "baseline"` with the abstention reason).
+
+**Data.** There is no real organisational outcome history yet, so the
+functions are developed and admitted against a synthetic demonstration
+dataset (`app/prediction_data.py`) whose data-generating process is
+documented in code — known ground-truth signal (additive terms plus
+interactions and threshold/quadratic terms a purely additive baseline
+cannot represent exactly) plus noise, fully seeded and reproducible.
+A no-signal variant, in which outcomes are independent of every
+feature, is used by the test suite to prove the abstention path: on
+that variant no candidate may serve, and none does.
+
+**Comparison artifact.** The full comparison is recorded in
+`research/model-comparison.json` with a rendered summary in
+`research/model-comparison.md` — dataset description and hash, seeds,
+library versions, per-function per-model metrics, the admission
+decision per function, and the out-of-scope statement. Regenerate it
+byte-stably with `python scripts/run_model_comparison.py`.
+
+**Headline results (recorded run, seed 20261226).**
+
+- *Recurrence* — **baseline serves.** Statsmodels Logit PR-AUC 0.483;
+  random forest 0.490 (improvement +0.007, 95% CI [-0.052, +0.062] —
+  inside the margin, and its post-calibration Brier 0.0469 was worse
+  than the baseline's 0.0431); gradient boosting 0.454. Neither
+  candidate was admitted; the grouped-CV robustness numbers (forest
+  0.290, boosting 0.221 vs logit 0.434) point the same way.
+- *Remediation outcome* — **baseline serves.** Logit PR-AUC 0.613;
+  random forest 0.602 (improvement -0.011, CI [-0.047, +0.033]);
+  gradient boosting 0.569 (CI entirely below zero). Neither candidate
+  was admitted.
+- *Forecast error* — **ML serves (random forest).** Statsmodels OLS
+  MAE 0.599; random forest 0.382 (improvement +0.217, 95% CI
+  [+0.191, +0.245]); gradient boosting 0.405 and the PyTorch MLP
+  0.403 were also admitted but did not lead, so the forest serves.
+  The MLP beating the linear baseline but losing to both tree
+  ensembles is the outcome the tabular-DL literature predicts at this
+  dataset size, recorded as run.
+
+Two of three functions abstaining to the baseline is the protocol
+working as specified, not a defect: the comparison, not a preference
+for ML, decides what serves.
+
+**Serving design.** Each endpoint re-runs its function's recorded
+comparison on the synthetic demonstration data (cached per seed),
+takes the serving model from that comparison's admission decision,
+refits it on the full demonstration dataset (with sigmoid calibration
+when an ML classifier serves), and predicts the caller's recorded
+input rows. Responses carry the serving model's identity, the
+comparison reference (artifact id/version and dataset hash), the
+calibrated probability where applicable, and `servedBy: ml|baseline`
+with the abstention reason where the baseline serves. Deterministic
+for a given seed. First call for a function pays the comparison cost
+(tens of seconds on CPU); later calls reuse the cache.
+
+**Boundary.** Organisational outcomes only. No per-person data is
+generated, accepted, or scored anywhere in this service, and these
+functions are not validated on real organisational outcomes — the
+recorded results show the protocol operating as specified on synthetic
+data, nothing more.
+
 ## Libraries, and why
 
 - **NumPy / SciPy** — descriptives, effect sizes, the bootstrap, and
@@ -44,12 +131,11 @@ specification: `GET /openapi.json` on a running instance.
   and confidence intervals.
 - **CVXPY** — the portfolio optimization, stated as the convex problem
   it is rather than a hand-rolled heuristic.
-- **scikit-learn / PyTorch are deliberately not used.** No function in
-  this service trains a predictive model: the measurement path is
-  classical statistical inference and the recommendation path is convex
-  optimization. A machine-learning library is added when a function
-  genuinely justifies it, and the justification is recorded here when
-  that happens.
+- **scikit-learn / PyTorch** — the predictive functions below, admitted
+  only under the baseline-first protocol described there. (Before the
+  January 2027 build this service deliberately used neither: no function
+  trained a predictive model. The predictive functions are the recorded
+  justification for adding them.)
 
 ## Run it
 
