@@ -191,7 +191,7 @@ That authorization protocol is also specified formally: a TLA+ model of Governed
 | PCA (typed advisory roles) | Computational deliberation — six typed advisory roles (RFC-073); structured rationale and advisor provenance recorded, dissent preserved; advisory only | Running |
 | Integrity Graph | Organizational state | Running |
 | Resolution Book | Interventions and their recorded outcomes | Running |
-| Constitution Engine | Institutional governance | Running in part — rule lifecycle live, recursive engine in build |
+| Constitution Engine | Institutional governance | Running — policy documents as structured data take effect only as ratified constitution versions; the engine evaluates them with four outcomes (PERMIT / DENY / INDETERMINATE / NOT_APPLICABLE), exceptions, delegated authority, regulatory provenance, and conflict detection, each evaluation a sealed record with its full trace |
 | Governed Execution | Governed execution | Running — closes decide → authorize → execute → verify |
 | Concordance | Evidence and provenance | Running — provenance, signed evidence packages, independent verifiers |
 | Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |

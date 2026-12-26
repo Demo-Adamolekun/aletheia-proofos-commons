@@ -1185,6 +1185,101 @@ export interface ConstitutionAmendmentResolution {
   proposalId: string;
 }
 
+export interface PolicyProvenance {
+  source: string;
+  provision: string;
+  reference: string;
+}
+
+export interface PolicyRule {
+  ruleId: string;
+  action: string;
+  conditions: Record<string, unknown>;
+  requirements: {
+    requiredApprovals: number;
+    requiredRoles: string[];
+    requiredEvidenceKinds: string[];
+    requiredChecks: string[];
+    forbiddenChecks: string[];
+    forbiddenEvidenceKinds: string[];
+  };
+  exceptions: string[];
+  provenance: PolicyProvenance[];
+  priority: number | null;
+}
+
+export interface PolicyDocument {
+  schema: string;
+  policyId: string;
+  version: number;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  allowRedelegation: boolean;
+  rules: PolicyRule[];
+}
+
+export interface PolicyDocumentRecord {
+  document: PolicyDocument;
+  constitutionVersionId: string;
+  clauseId: string;
+  ratifiedAt: string;
+  rolledBackAt: string | null;
+  adoptionRef: string;
+  definitionHash: string;
+}
+
+export interface PolicyDocumentListing {
+  policyId: string;
+  versions: PolicyDocumentRecord[];
+  effective: PolicyDocumentRecord | null;
+  overlap: string[];
+}
+
+export interface ConstitutionEngineDocumentsResponse {
+  documents: PolicyDocumentListing[];
+  at: string;
+}
+
+export interface PolicyRuleTrace {
+  ruleId: string;
+  action: string;
+  applicable: boolean;
+  conditions: { attribute: string; expected: unknown; actual: unknown; result: string }[];
+  requirements: { requirement: string; satisfied: boolean; exceptedBy: string | null; detail: string }[];
+  exceptionsApplied: string[];
+  delegationsApplied: string[];
+  provenance: PolicyProvenance[];
+  provenanceRecorded: boolean;
+  priority: number | null;
+  priorityApplied: boolean;
+  supersededByPriorityOf: string | null;
+}
+
+export interface PolicyEvaluation {
+  schema: string;
+  policyId: string;
+  documentVersion: number;
+  documentHash: string;
+  constitutionVersionId: string | null;
+  contextHash: string;
+  atInstant: string;
+  outcome: string;
+  conflicts: { ruleIds: string[]; detail: string; resolvedByPriority: string | null }[];
+  trace: PolicyRuleTrace[];
+  evaluatedContentHash: string;
+}
+
+export interface PolicyEvaluationRecord {
+  id: string;
+  tenantId: string;
+  recordedAt: string;
+  evaluation: PolicyEvaluation;
+}
+
+export interface ConstitutionEngineEvaluateResponse {
+  evaluation: PolicyEvaluationRecord;
+}
+
 export interface AccessReceiptResponse {
   receipt: AccessReceipt;
 }
