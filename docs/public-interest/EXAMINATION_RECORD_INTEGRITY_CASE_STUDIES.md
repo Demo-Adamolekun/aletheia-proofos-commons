@@ -3,6 +3,49 @@
 Part I — Arkansas: the score-tampering findings of the Supreme Court of Arkansas concerning the Arkansas bar examination, July 2020–July 2025.
 Part II — California and the NCBE: the February 2025 California bar examination, the State Bar of California, the Supreme Court of California, and the National Conference of Bar Examiners.
 
+**Steward:** Santa Barbara Legal Clinic · **Published:** 2026-12-26.
+This page reproduces both studies in full. Each part carries its own
+front matter, sources, and document history; the contents below
+cover both parts.
+
+## Contents
+
+- [Key findings — Part I](#key-findings)
+- [Key findings — Part II](#key-findings-1)
+
+**Part I — Arkansas** — [the study](#part-i--arkansas)
+
+- [Chronology](#chronology)
+- [1. What happened](#1-what-happened)
+- [2. How it was possible](#2-how-it-was-possible)
+- [3. How it surfaced](#3-how-it-surfaced)
+- [4. What evidence-carrying records change](#4-what-evidence-carrying-records-change)
+- [5. Limitations](#5-limitations)
+- [6. Sources](#6-sources)
+- [Document history](#document-history)
+
+**Part II — California and the NCBE** — [the study](#part-ii--california-and-the-ncbe)
+
+- [Chronology](#chronology-1)
+- [1. What happened](#1-what-happened-1)
+- [1.1 The decision to build a new examination](#11-the-decision-to-build-a-new-examination)
+- [1.2 Where the questions came from](#12-where-the-questions-came-from)
+- [1.3 The administration](#13-the-administration)
+- [1.4 The remedies](#14-the-remedies)
+- [1.5 Cost and accountability](#15-cost-and-accountability)
+- [1.6 The return to the national instrument, and NextGen](#16-the-return-to-the-national-instrument-and-nextgen)
+- [2. The verification gap](#2-the-verification-gap)
+- [3. What evidence-carrying records change](#3-what-evidence-carrying-records-change)
+- [4. Threat model](#4-threat-model)
+- [5. Control mapping](#5-control-mapping)
+- [6. The four verifications](#6-the-four-verifications)
+- [7. Counterfactual limitations](#7-counterfactual-limitations)
+- [8. Reproducible simulation and independent verification](#8-reproducible-simulation-and-independent-verification)
+- [9. Measurable results](#9-measurable-results)
+- [10. Limitations](#10-limitations)
+- [11. Sources](#11-sources)
+- [Document history](#document-history-1)
+
 ---
 
 ## Part I — Arkansas
@@ -15,6 +58,10 @@ development-only (classification C), synthetic data exclusively, MPL-2.0
 **Subject:** The score-tampering findings of the Supreme Court of
 Arkansas concerning the Arkansas bar examination, July 2020–July 2025
 **Sources:** Cited in full at the end. Accessed 2026-12-26.
+**Cite as:** Santa Barbara Legal Clinic, *When the Record Keeper Is
+the Risk — The Arkansas Bar Examination Score-Tampering Case,
+2020–2025*, Aletheia ProofOS Commons, 2026-12-26.
+`docs/public-interest/ARKANSAS_CASE_STUDY.md`.
 
 This case study examines a documented failure of examination record
 integrity in Arkansas between 2020 and 2025, and analyses what it shows
@@ -23,6 +70,59 @@ decisions. The facts below are stated as the cited sources support
 them: findings of the Supreme Court of Arkansas are written as the
 court's findings; criminal charges are written as charges, which the
 accused has denied.
+The court's per curiam order is relied on as reported and quoted
+in the sources cited at the end of this study.
+
+## Key findings
+
+- Examination scores were manipulated across eight administrations
+  of the Arkansas bar examination, from July 2020 through July 2025,
+  by two methods the Supreme Court of Arkansas described: physical
+  alteration of July 2020 multiple-choice answer sheets, and changes
+  to written scores maintained in a spreadsheet separate from the
+  scores the Board of Law Examiners had assigned, with points
+  harvested from some examinees and credited to others.
+- The court identified 82 examinees from six administrations who
+  received passing scores they did not earn. Their law licenses are
+  suspended, the suspensions delayed to February 16, 2027, with
+  provisional practice under supervision permitted through
+  April 2028, and the suspensions have been challenged in federal
+  court in *Butler v. Baker*.
+- The former executive director of the administering office has been
+  charged with 82 felony counts of tampering with a public record.
+  She has pleaded not guilty, and the criminal case is pending.
+- The manipulation required no breach of an external system: the
+  administering office held sole custody of editable records, no
+  sealed copy of the graded scores existed outside its control, and
+  the NCBE stated that it "cannot independently verify the accuracy
+  or completeness of the data Arkansas provided."
+- The manipulation surfaced five and a half years after the first
+  alteration, through a personnel change and the survival of a
+  parallel record — not through an audit.
+- This study's claims are detection and attribution: records sealed
+  at grading time, in copies verifiable outside the custodian, would
+  have made the first alteration a detectable mismatch. They would
+  not by themselves have prevented the attempt.
+
+## Chronology
+
+Dates are as stated in the sources cited in §6. Events after the
+date of this study are recorded as scheduled.
+
+| Date | Event |
+| --- | --- |
+| July 2020 | First administration in which scores were manipulated: multiple-choice answer sheets of at least six examinees were physically altered before being sent to the NCBE for grading. |
+| July 2020 – July 2025 | The manipulation continued across eight administrations; in later administrations, written scores were altered after grading by the Board of Law Examiners and maintained in a spreadsheet separate from the scores the Board had assigned. |
+| February 2026 | The executive director resigned. A successor supervisor found that more than 11,000 electronic files had been deleted or rendered unavailable. |
+| April 2026 | The Arkansas State Police and the Federal Bureau of Investigation have been investigating since April 2026. |
+| November 5, 2026 | The former executive director was arrested and charged with 65 felony counts of tampering with a public record. |
+| December 7, 2026 | The Supreme Court of Arkansas issued its per curiam order (2026 Ark. 206): the findings, the identification of the 82 examinees, and the suspension of their licenses effective January 15, 2027, with provisional-practice provisions. |
+| December 15, 2026 | The charge was increased to 82 counts. The district court in *Butler v. Baker* set a tentative hearing for January 12, 2027. |
+| December 16, 2026 | The former executive director pleaded not guilty. |
+| December 23, 2026 | The court delayed the suspensions from January 15, 2027 to February 16, 2027. |
+| January 12, 2027 | Tentative hearing in *Butler v. Baker*, No. 4:26-cv-01363 (E.D. Ark.) (scheduled). |
+| February 16, 2027 | The suspensions take effect, as delayed. |
+| April 2028 | Provisional practice under the supervision of a licensed attorney runs through this month. |
 
 ## 1. What happened
 
@@ -240,6 +340,21 @@ and unverifiable.
 
 All sources accessed 2026-12-26.
 
+## Document history
+
+Substantive corrections to this study are recorded in this section.
+The repository's commit history records every change to the file.
+
+- **2026-12-26** — First published.
+- **2026-12-26** — §1 corrected to state that the 82 examinees came
+  from six administrations, and to record the federal challenge in
+  *Butler v. Baker*, No. 4:26-cv-01363 (E.D. Ark.), with a matching
+  entry added to §6.
+- **2026-12-26** — Key findings, contents, and chronology added;
+  the reliance note for the per curiam order surfaced into the
+  introduction; a citation line added; and this history begun. No
+  fact, figure, or claim was changed.
+
 ---
 
 ## Part II — California and the NCBE
@@ -255,6 +370,10 @@ the Supreme Court of California; the audit of the California State
 Auditor (Report 2025-051, July 2026); and the institutional role of
 the National Conference of Bar Examiners (NCBE)
 **Sources:** Cited in full at the end. Accessed 2026-12-26.
+**Cite as:** Santa Barbara Legal Clinic, *When Provenance Is the
+Record — The February 2025 California Bar Examination and the
+Institutions Around It*, Aletheia ProofOS Commons, 2026-12-26.
+`docs/public-interest/CALIFORNIA_NCBE_CASE_STUDY.md`.
 **Revised 2026-12-26:** Sections 4–9 — threat model,
 control mapping, the four verifications, counterfactual
 limitations, reproducible simulation, and measurable results —
@@ -273,6 +392,84 @@ litigation are written as allegations, which the defendants dispute.
 dispute with the State Bar of California concerning his own
 examination records. This study rests exclusively on the public
 record cited below and does not address that dispute.
+
+## Key findings
+
+- Of the 200 multiple-choice questions on the February 2025
+  examination, 117 were developed by Kaplan Exam Services, 54 were
+  drawn from the First-Year Law Students' Examination, and 29 were
+  generated by ACS Ventures, the State Bar's psychometric
+  contractor, using generative artificial intelligence — 23 of them
+  among the questions ultimately scored. That composition existed
+  in no authoritative record available to the examination's
+  governors.
+- The California State Auditor found that the admissions office
+  knew ACS Ventures would generate questions using AI, did not
+  communicate that to the State Bar's executive leadership, and
+  that no one currently at the State Bar could identify who made
+  the decision.
+- ACS Ventures simultaneously developed questions, participated in
+  validating questions, and performed the post-examination
+  psychometric analysis of question performance — including
+  analysis of its own questions.
+- The use of AI became public on April 21, 2025, when the State Bar
+  disclosed it in a news release, nearly two months after the
+  examination; until that release, the Supreme Court was unaware
+  AI had been used.
+- The examination was administered under a contract awarded
+  without defined business requirements, despite the documented
+  failures of a November 2024 experiment. Of those who answered
+  the post-examination survey's technical-problems question, 57
+  percent reported computer freezes and 53 percent computer
+  crashes.
+- Outcomes were reconstructed by adjustment: four scoring
+  adjustments moved the pass rate from a pre-remediation estimate
+  of about 36 percent to 65.3 percent. The February 2025
+  examination cost $5.1 million, and the remedies at least
+  $4 million in lost revenue.
+- California has returned to the national instruments: the
+  Multistate Bar Examination for the July 2025 examination, and,
+  by the Supreme Court's order of July 15, 2026, the NextGen
+  Uniform Bar Examination from July 2028.
+- None of the documented findings in this record is a finding of
+  deliberate score manipulation. This study's claims are detection
+  and attribution.
+
+## Chronology
+
+Dates are as stated in the sources cited in §11. Events after the
+date of this study are recorded as scheduled.
+
+| Date | Event |
+| --- | --- |
+| May 2023 | The Blue Ribbon Commission on the Future of the Bar Exam recommended that California develop its own examination. |
+| September 2023 | The Board of Trustees approved fee increases; the Admissions Fund was nonetheless projected to be insolvent by the end of 2026. |
+| December 2023 | The State Bar's psychometric services contract with ACS Ventures was executed; it did not contemplate ACS Ventures creating examination questions. |
+| March 2024 | The State Bar reported that it was exploring a hybrid examination, beginning in February 2025. |
+| August 2024 | The State Bar contracted with Kaplan Exam Services to develop multiple-choice questions. |
+| September 18, 2024 | The Supreme Court denied the State Bar's first petition to modify the examination. |
+| September 30, 2024 | The Committee of Bar Examiners approved the changes; the Supreme Court approved the modified examination in October 2024. |
+| October 30, 2024 | A former program director in the admissions office emailed ACS Ventures asking it to produce additional questions. |
+| November 8–9, 2024 | An experiment with about 4,000 participants produced roughly 200 emails describing freezes, crashes, and error messages. |
+| November 2024 | The State Bar contracted with ProctorU Inc., doing business as Meazure Learning, to administer the examination — $4.1 million for the February 2025 administration. |
+| February 25–26, 2025 | The examination was administered to approximately 4,200 test takers, remotely and at test centers. |
+| March 4, 2025 | The Supreme Court directed the State Bar to plan on administering the July 2025 examination in the traditional in-person format. |
+| March 2025 | The Board of Trustees directed an internal investigation, later paused during the State Auditor's work. |
+| April 21, 2025 | The State Bar disclosed the use of AI in question drafting in a news release. |
+| May 2, 2025 | Administrative Order 2025-05-02 (S290627): the raw passing score set at 534, psychometric imputation approved, and the Multistate Bar Examination ordered for July 2025. Executive Director Leah Wilson announced the same day that she would step down. |
+| May 5, 2025 | Results were released, with a pass rate of 55.9 percent. |
+| May 2025 | The State Bar sued Meazure Learning; the allegations are stated as such in §1.5. |
+| 2025 | Test takers' federal class actions against ProctorU/Meazure Learning were consolidated as *In re ProctorU California Bar Exam Litigation*, No. 4:25-cv-02095-JST (N.D. Cal.). |
+| May–June 2025 | The Committee of Bar Examiners adopted the higher-of-two-reads policy; the Supreme Court approved performance-test score imputation and, in June, expansion of the Provisional Licensure Program (Rule 9.49, effective September 1, 2025). The final pass rate reached 65.3 percent. |
+| July 2025 | The examination was administered in person, with the Multistate Bar Examination restored as the multiple-choice component. |
+| October 1, 2025 | Rule revisions requiring a cost-benefit analysis before changes that substantially modify the method of examination administration took effect. |
+| April 2026 | The Committee of Bar Examiners adopted a risk-benefit analysis recommending adoption of the NextGen Uniform Bar Examination. |
+| May 2026 | The Board of Trustees voted unanimously to recommend NextGen adoption. |
+| July 9, 2026 | The California State Auditor issued Report 2025-051. |
+| July 15, 2026 | The Supreme Court ordered (Admin. Order 2026-07-15-01, S296951) that the NextGen UBE replace the General Bar Examination beginning with the July 2028 administration. |
+| August 5, 2026 | The Board of Trustees reported to the Supreme Court that its internal investigation found no issues warranting further independent investigation beyond the audit. |
+| September 2026 | A proposed $1.35 million settlement of the class action was filed for preliminary approval, pending a January 2027 hearing as of the reporting cited. |
+| February 26, 2027 | The date by which the Supreme Court directed the Committee of Bar Examiners to submit a proposal for a California-specific component to accompany the NextGen examination from July 2029 (scheduled). |
 
 ## 1. What happened
 
@@ -1042,3 +1239,19 @@ No other performance figures are claimed in this study.
   disputed them, and no court has found wrongdoing.
 
 All sources accessed 2026-12-26.
+
+## Document history
+
+Substantive corrections to this study are recorded in this section.
+The repository's commit history records every change to the file.
+
+- **2026-12-26** — First published.
+- **2026-12-26** — Revised: §§4–9 — threat model, control mapping,
+  the four verifications, counterfactual limitations, reproducible
+  simulation, and measurable results — were added following
+  external critique.
+- **2026-12-26** — The front-matter revision note was corrected so
+  that it no longer describes the study as a draft.
+- **2026-12-26** — Key findings, contents, and chronology added; a
+  citation line added; and this history begun. No fact, figure, or
+  claim was changed.
