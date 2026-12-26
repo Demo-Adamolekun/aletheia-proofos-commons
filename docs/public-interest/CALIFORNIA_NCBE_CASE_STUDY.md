@@ -9,11 +9,10 @@ the Supreme Court of California; the audit of the California State
 Auditor (Report 2025-051, July 2026); and the institutional role of
 the National Conference of Bar Examiners (NCBE)
 **Sources:** Cited in full at the end. Accessed 2026-12-26.
-**Revised 2026-12-26 (draft):** Sections 4–9 — threat model,
+**Revised 2026-12-26:** Sections 4–9 — threat model,
 control mapping, the four verifications, counterfactual
 limitations, reproducible simulation, and measurable results —
-were added following external critique. This document remains a
-draft for review only.
+were added following external critique.
 
 This case study examines a documented failure of examination
 administration in California in February 2025, and the institutional
