@@ -61,6 +61,7 @@ unpublished appears here.
 - **RFC-065** — Operational Readiness Mirror (In flight)
 - **RFC-066** — Correlation Identifiers Across the Custody Chain (In flight)
 - **RFC-068** — Smallest Lawful Test: Candidate Paths in Advisory Output (In flight)
+- **RFC-073** — Typed Advisory Roles
 - **RFC-072** — Advisor Output Grounding Check (In flight)
 
 ## Later — Design specification
@@ -104,7 +105,6 @@ unpublished appears here.
 - **RFC-059** — Delivery, Custody &amp; Dispute Records
 - **RFC-061** — Advisory Memory Pages, Resolvers &amp; Retrieval Snapshots
 - **RFC-070** — Redline Turn Objects
-- **RFC-073** — Typed Advisory Roles
 - **RFC-074** — Lineage Packets as a Single Bound Object
 - **RFC-078** — Contradiction Records: Lifecycle, Acceptance, and Release Blocking
 - **RFC-081** — Evidence Gap Records and Collection Actions
