@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_7f5d99800c7b00a61a5c1231fda0d2fd",
+  "manifestId": "srcmanifest_d23632752de273815ff25e79559e4497",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -226,6 +226,10 @@
       "sha256": "6ab7e10f9b85e9ee080ba6bfc3f2083b7308b6562009a4ffa2849edb043e0726"
     },
     {
+      "path": "migrations/034_financial_workflow.sql",
+      "sha256": "1d34095a8fd59593825b63ab543dc9d3f309f91f690f3a8cd86a2de2b80da22d"
+    },
+    {
       "path": "migrations/035_user_mfa_required.sql",
       "sha256": "c615bbd8a891b2c83c8d7a9bf6c2321a5e8dcacdfcb9bfd8eda680f0a1b0ab42"
     },
@@ -350,6 +354,10 @@
       "sha256": "843012e18ece3fd6fe1ca0584d9ac181781d9998d26817e529c36c22dc0578e1"
     },
     {
+      "path": "migrations/pg/041_financial_workflow.sql",
+      "sha256": "8f8218184ef8694ad8d13fabb77ec4857d654f70462b02aae00af0121277b2d5"
+    },
+    {
       "path": "migrations/pg/042_user_mfa_required.sql",
       "sha256": "019789c1b9bedad05a4b7a3ca29cb1ed63229efbba6775d99188bb84be5df2c2"
     },
@@ -412,6 +420,10 @@
     {
       "path": "scripts/failover-drill.mjs",
       "sha256": "4134fad78edf4d1ed9d7225340854bb05d9c7cdd0128bc1b36ecea130fe83b45"
+    },
+    {
+      "path": "scripts/financial-dataset-benchmark.mjs",
+      "sha256": "89e913934bf3d81161b60bf01cc3c257484d07c39eb89deac9f6998656911318"
     },
     {
       "path": "scripts/fuzz-gate.mjs",
@@ -539,7 +551,7 @@
     },
     {
       "path": "scripts/run-client-coverage.mjs",
-      "sha256": "c34d65a7141cc5fa30facf9c459d9a94347b36a30d2a42eae3c2fec8691573e5"
+      "sha256": "3105c8d942b9f84f889ee73c5a2a853111cc42c982fcfa149cd18a39cd4e19c9"
     },
     {
       "path": "scripts/run-v2-conformance.mjs",
@@ -627,7 +639,7 @@
     },
     {
       "path": "src/server/auth/permissions.ts",
-      "sha256": "496372a934ddbfa1a0411acbc7084699557122792b0320a4d33c7f37841227ca"
+      "sha256": "9673c63ad1999ed485a5e1324078cfc91f2a7f226fad6502f93b5f9e09a4ea26"
     },
     {
       "path": "src/server/auth/security-log.ts",
@@ -655,7 +667,7 @@
     },
     {
       "path": "src/server/cli.ts",
-      "sha256": "3307add4bd1b31b044d4a5021522b054c3de28057fa0dd05c2059c4cece7788a"
+      "sha256": "8e30f6df42949238ef72e4051ede1dfd8f91e5075d74240f9fcca82773055f87"
     },
     {
       "path": "src/server/config.ts",
@@ -759,7 +771,7 @@
     },
     {
       "path": "src/server/domain/aoca.ts",
-      "sha256": "64cd76bb7af145eb8197b436d62847da2b7bd1b42bfb5efe45c04e769626c609"
+      "sha256": "87cb6e5d772609d9244cc94b522bd9952a75e62d4c2773ebcb37a1d83688be0b"
     },
     {
       "path": "src/server/domain/aoda.ts",
@@ -768,6 +780,10 @@
     {
       "path": "src/server/domain/approvals.ts",
       "sha256": "12b0063d0d71bb89be83f989efdcdaf6daae4839f22eb7da919edfeefb1513bf"
+    },
+    {
+      "path": "src/server/domain/compliance-report.ts",
+      "sha256": "7d4193bfeeb90e7e0515ccd3f88267c3f1411658dc325d45f086b2a7a67ea066"
     },
     {
       "path": "src/server/domain/consents.ts",
@@ -796,6 +812,22 @@
     {
       "path": "src/server/domain/dissent-overrides.ts",
       "sha256": "164e74ffef9d500c35cc68ec3eddf74362a79fe502c30e9ac51d550e1375b938"
+    },
+    {
+      "path": "src/server/domain/financial-dataset.ts",
+      "sha256": "df54e49c966ece58785b1e1c313158d26be6df7b87407ab5d5dd781962408c7a"
+    },
+    {
+      "path": "src/server/domain/financial-evaluation.ts",
+      "sha256": "a7106c15d4b46f2b1ef9c4afc9934daef32a6aed85e1d0d7281cad757ed797d0"
+    },
+    {
+      "path": "src/server/domain/financial-import.ts",
+      "sha256": "cb2c749b155778ea9fe1d0a3fa111ddf2091b916ea1251e5069ce41dc1f2c14e"
+    },
+    {
+      "path": "src/server/domain/financial-measurement.ts",
+      "sha256": "b8abaad8bcb98ea7dc37eb5610f6cf53467f653b115b085c302e5a73fa0dd331"
     },
     {
       "path": "src/server/domain/governed-execution.ts",
@@ -1023,7 +1055,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "a625d86730c4d298526593b7b9cadf34abe8c23ec32db8863da2936753d884ca"
+      "sha256": "c12be62f5dac9ac0f15cd4a6e6e9d9cdbaceb9e1a737e73e12e65b554fcd0967"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1116,6 +1148,10 @@
     {
       "path": "tests/e2e/v23-client-portfolio.e2e.mjs",
       "sha256": "1612d5c3c7cc48a8c054d27010e525836de02da30568b5de74d04f3fe4b3f6a4"
+    },
+    {
+      "path": "tests/e2e/v24-client-compliance.e2e.mjs",
+      "sha256": "661229c13506b6cfcd64c3bbdfdfe03d88b879480810bba835b1c460d9a87a49"
     },
     {
       "path": "tests/e2e/webkit-csp-hook-probe.mjs",
@@ -1434,6 +1470,18 @@
       "sha256": "dd82afb44030bf857676da3abfcf3a49908217cc6d585ddccff48081402f906a"
     },
     {
+      "path": "tests/integration/financial-evaluation.test.ts",
+      "sha256": "b92de77026ed826af9b59ce167cd2a1eb892c3488d37a47a939201ab3f29cf8f"
+    },
+    {
+      "path": "tests/integration/financial-import-api.test.ts",
+      "sha256": "56fba891cfecaadbf7b4579a0aa06396d2421ab7ed3f1c92b20040e41b1cb990"
+    },
+    {
+      "path": "tests/integration/financial-workflow-api.test.ts",
+      "sha256": "b9fa60a157ff339369d6d766b05b2e31c0df0b7cc42fe187c149bdc909004c1b"
+    },
+    {
       "path": "tests/integration/findings-cli.test.ts",
       "sha256": "b3de7bfc5d4523d1237c9a5f34266e37ce4b5fbdf5e52d83500bde5a83b9cf10"
     },
@@ -1690,6 +1738,10 @@
       "sha256": "a17b70f544f7b5ac8dfcff90e5f058d75738ed0c3dc9700e6b0110a9d3987040"
     },
     {
+      "path": "tests/unit/aoca-rule-classes.test.ts",
+      "sha256": "4c05185f8224962a4532251a27e34c8c75c8091985e99ec253c71cbe53a562c5"
+    },
+    {
       "path": "tests/unit/aoca.test.ts",
       "sha256": "a46ee2a15bec14e5e0c223728ca23b44074fb5dac0d7853250a8c9d68ce2fa4d"
     },
@@ -1744,6 +1796,14 @@
     {
       "path": "tests/unit/event-key-history.test.ts",
       "sha256": "86cfb4564b0ba1ade94ba1d57093d55e900fb3be6e1f2076fe58a8628914375f"
+    },
+    {
+      "path": "tests/unit/financial-dataset.test.ts",
+      "sha256": "735b8b3058ccba19ef0c538dcaa78b8c04a749323a16f5ed312839ad9348f9d4"
+    },
+    {
+      "path": "tests/unit/financial-measurement.test.ts",
+      "sha256": "f37c6357fd361cd46199f474ea22f94651c5389cc54aa579ab149a11e736386e"
     },
     {
       "path": "tests/unit/findings.test.ts",
@@ -1999,7 +2059,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "23cfccd24a3e219f5f9d63b273d1f548b38e5dbdd1e36211308b4e14e2a5a4ec"
+      "sha256": "be1e911a0d1f72009932ffb1fb89fadcee281daf42dd0842fd5f72f388ec386f"
     },
     {
       "path": "web/src/api.ts",
@@ -2019,7 +2079,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "d50c764755b26d511ecd5f4c8fa0e7f8841ed6d76b7daf43cb5600b2e3ce81a1"
+      "sha256": "6d5d2a91bf73555fe1f6d799cf67775b6babe8cf367276628d7832e7e3396d99"
     },
     {
       "path": "web/src/main.tsx",
@@ -2044,6 +2104,10 @@
     {
       "path": "web/src/pages/Audit.tsx",
       "sha256": "57878c02fe0af5285a32f0fec31433eaab5b9ba39d4acf5e3404625ca6eec4d0"
+    },
+    {
+      "path": "web/src/pages/ComplianceWorkspace.tsx",
+      "sha256": "7aede454c36af18872e29ffb4b2d9106d7404c030f1e4609d98de6dc05f3634e"
     },
     {
       "path": "web/src/pages/Constitution.tsx",
@@ -2123,7 +2187,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "cd0008947c095808aa59422dd44c32bfd476c309367dc8552f3b49d86754590a"
+      "sha256": "131906588370705d5f1d053ca95965f27ca82dfc8c1176f857de5b13e3682d2e"
     },
     {
       "path": "web/src/ui.tsx",
@@ -2134,8 +2198,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 525,
-  "manifestHash": "sha256:7f5d99800c7b00a61a5c1231fda0d2fdb6b378cb62e611c44614e2f1e788d3dc",
-  "supersedesRef": "sha256:55eb9269b2558a0022cf35c2f4eec91dff2766d01a029711f5d8638794df5aab",
-  "createdAt": "2026-12-25T20:15:14.582Z"
+  "fileCount": 541,
+  "manifestHash": "sha256:d23632752de273815ff25e79559e4497f646e16801d6450326f5faa9e6318bef",
+  "supersedesRef": "sha256:23187f2a5e492ddd2dc396dfcf12829ec89cfaa2ed925bebfb489db66324a425",
+  "createdAt": "2026-12-26T07:20:17.383Z"
 }
