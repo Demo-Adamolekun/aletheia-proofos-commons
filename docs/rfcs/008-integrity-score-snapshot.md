@@ -108,7 +108,7 @@ No write endpoint exists for the score itself; it is computed by a scheduled ser
 - **Risk reasoning — why the token mechanisms are excluded.** A legal proof system sells one thing: that its records can be trusted because nothing about them is for sale. Introducing a token, a collateral multiplier (ICM), integrity-backed liquidity (IBL), or an integrity-priced exchange (ChessmanDEX) inside that system would (a) create a financial incentive to inflate the very scores and verification outcomes the system exists to keep honest; (b) make the integrity measure a tradable asset, after which Goodhart's law applies with money behind it; (c) expose a legal-services institution to financial-regulatory obligations unrelated to its mission; and (d) hand any critic a one-line rebuttal — "their proof system has a coin" — that no amount of correct cryptography answers. The trust story is the product. Token economics inside the proof system would spend it.
 - **Score gaming without tokens:** even unmonetised, inputs can be gamed (for example, registering only easy forecasts). Mitigations: inputs are ratios and medians over the full artefact set for the scope, snapshots expose their inputs, and eligibility decisions remain human.
 - **Function creep:** an advisory score tends to become a gate. The invariants above (no gate input, institutional subjects only, human effect decisions) are the control; any proposal to widen the score's effects requires a new RFC that names this one and argues the change explicitly.
-- **Reputational harm:** a low score about an institution, if published carelessly, is a claim the Clinic must be able to prove. Snapshots are therefore internal by default; publication of a scope's score requires that scope's consent and a human decision, recorded as a signed event.
+- **Reputational harm:** a low score about an institution, if published carelessly, is a claim the Santa Barbara Legal Clinic must be able to prove. Snapshots are therefore internal by default; publication of a scope's score requires that scope's consent and a human decision, recorded as a signed event.
 
 ### Tests & conformance
 
@@ -138,7 +138,7 @@ Hard non-goals — these are exclusions, not deferrals:
 
 ### Open questions
 
-- Which body is the human backstop for score-effect decisions in a pilot deployment — the Clinic's board, a named reviewer panel, or the partner's own governance for partner scopes?
+- Which body is the human backstop for score-effect decisions in a pilot deployment — the Santa Barbara Legal Clinic's board, a named reviewer panel, or the partner's own governance for partner scopes?
 - What decay window fits pilot cadence: is a 90-day window with a 45-day half-life meaningful at pilot volumes?
 - Should a subject scope be able to see its own snapshot and inputs in real time, and to append a signed response to a snapshot it disputes?
 - At what input volume does a score become statistically meaningful rather than noise — and should snapshots be suppressed below that volume?
