@@ -1,7 +1,7 @@
 # Pilot 001 — Session 1 Guide (first use)
 
 **Date:** 1 December 2026 · **Pilot:** SBLC-PILOT-001 · **Time:** ~45 minutes
-**Where:** https://aletheia-proofos-commons.replit.app — health verified live at session start (status ok, database ok, signing ok, policy ok).
+**Where:** https://aletheiaproofos.com — health verified live at session start (status ok, database ok, signing ok, policy ok).
 **Data:** synthetic only. The matter is fictional — "SYNTHETIC: Professional licensing — accommodation decision," reference **M-2026-841701**, applicant Alexandra Fictional.
 **In-app guide:** the console's own Demonstration page ("Demonstration: a licensing decision, end to end") carries these same 8 steps. Follow it on screen; this sheet is your capture list.
 

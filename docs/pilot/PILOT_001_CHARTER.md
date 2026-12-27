@@ -5,7 +5,7 @@
 **Participant institution:** Santa Barbara Legal Clinic, 3395 Padaro Lane, Carpinteria, CA 93013
 **Start date:** 1 December 2026
 **Software:** Aletheia ProofOS Commons v22 (development build, Classification C — synthetic data only, not production-ready)
-**Console:** Santa Barbara Legal Clinic's AgentCounselor Console — live demo at https://aletheia-proofos-commons.replit.app
+**Console:** Santa Barbara Legal Clinic's AgentCounselor Console — live demo at https://aletheiaproofos.com
 **Repository:** https://github.com/Demo-Adamolekun/aletheia-proofos-commons
 **Landing page:** https://demo-adamolekun.github.io/aletheia-proofos-commons/
 
