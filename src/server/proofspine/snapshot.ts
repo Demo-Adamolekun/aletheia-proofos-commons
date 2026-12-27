@@ -39,6 +39,7 @@ import {
   type DispositionSnapshotRow,
   type ManualPathSnapshotRow,
 } from "./snapshot-proof-objects.js";
+import { grievanceShadowReviewField } from "../domain/grievance-review.js";
 import type { ApprovalRecord } from "../domain/approvals.js";
 import type { ConsentRecord } from "../domain/consents.js";
 import type { RedactionReviewRecord } from "../domain/redaction-reviews.js";
@@ -251,6 +252,27 @@ export async function buildSnapshotAsync(
   );
   const manualPath = await buildManualPathBlock(manualPathRows, attested);
 
+  // GS-1 (GOLDEN-SCENARIO-SPEC §4.3): the Golden Scenario's review
+  // record is a declared requirement attached to the scenario
+  // matter. When a grievance review request exists for this matter,
+  // the RFC-016 shadow.review gate field is attached from that
+  // record — requested → incomplete (the gate denies until the
+  // review completes); completed → clear, bound to the action
+  // revision the review recorded, so a later amendment of the action
+  // mismatches and denies again. Absent a review request the field
+  // is absent and the snapshot is exactly what it was before GS-1.
+  // The deployment-wide RFC-016 mode flag continues to govern the
+  // general ResolutionPath machinery; this scenario-scoped wiring
+  // is the spec's §4.3 instance, and the general declared-requirement
+  // form remains Constitution Engine scope (GS-2).
+  const shadowReview = await grievanceShadowReviewField(
+    (sql, ...params) => db.get(sql, ...(params as (string | number | null)[])),
+    matterTenantId,
+    matter.id,
+    action.revision,
+    "?",
+  );
+
   const snapshot: GateSnapshot = {
     schema: GATE_INPUT_SCHEMA,
     phase: input.phase,
@@ -281,6 +303,7 @@ export async function buildSnapshotAsync(
     execution: { executionId: execution?.id ?? null, status: execution?.status ?? null },
     contradictions,
     manualPath,
+    ...(shadowReview ? { shadowReview } : {}),
   };
   return { snapshot, policy };
 }
