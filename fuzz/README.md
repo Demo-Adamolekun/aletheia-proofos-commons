@@ -37,4 +37,6 @@ python3 fuzz/fuzz_python_verifier.py -max_total_time=60
 
 ClusterFuzzLite (`.clusterfuzzlite/`) builds the JavaScript targets for
 pull-request and batch fuzzing in CI; see the ClusterFuzzLite workflows
-under `.github/workflows/`.
+under `.github/workflows/`. The Python target runs under Atheris in the
+same spirit; wiring it into a scheduled workflow is a follow-up, and
+until then it is run locally and on demand with the commands above.
