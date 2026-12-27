@@ -316,3 +316,25 @@ The repository's commit history records every change to the file.
   the reliance note for the per curiam order surfaced into the
   introduction; a citation line added; and this history begun. No
   fact, figure, or claim was changed.
+
+## See it demonstrated
+
+The failure documented here is examination scores altered across
+administrations — July 2020 multiple-choice answer sheets physically
+altered, and written scores in later administrations changed in a
+spreadsheet separate from the scores the Board of Law Examiners had
+assigned — while the administering office held sole custody of the
+editable records, no sealed copy of the graded scores existed outside
+its control, and the NCBE could not independently verify the accuracy
+or completeness of the data Arkansas provided (Supreme Court of
+Arkansas, per curiam, 2026 Ark. 206). Aletheia ProofOS is built so
+that a decision of this kind leaves a record that can be checked
+independently:
+
+- [The guided tour](https://aletheiaproofos.com/#/guide) — the
+  five-minute guided demonstration in the live demo (the public
+  reviewer credentials printed on the demo's login page are
+  reviewer1@demo.invalid / ProofOSDemo2026).
+- [The Verification Lab](https://aletheiaproofos.com/#/lab) — the
+  live demonstration in which a sealed evidence package is verified
+  in the browser and a tampered copy is rejected.
