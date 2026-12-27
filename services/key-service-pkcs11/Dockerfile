@@ -10,7 +10,7 @@
 # The test stage runs the software-backend suite as part of the build.
 # The SoftHSM round-trip suite needs a live token, so it runs in the
 # started container instead (see README "Verification").
-FROM python:3.12-slim AS test
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS test
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -19,7 +19,7 @@ COPY tests ./tests
 COPY conftest.py .
 RUN KEY_SERVICE_BACKEND=software python -m pytest -q tests/test_software_backend.py
 
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 RUN apt-get update \
  && apt-get install -y --no-install-recommends softhsm2 opensc \
  && rm -rf /var/lib/apt/lists/*

@@ -176,6 +176,8 @@ It is built first for legal aid offices, clinics, nonprofits, and community grou
 
 ### Method
 
+**Institutional Decision Benchmark v2.** A 100-scenario synthetic benchmark for governed institutional decision-making: ten categories, six comparison arms (from a documented manual workflow to the complete governed workflow), twelve measures, and a held-out evaluation split sealed by a recorded hash before any run. Scenario packets, ground truth, and scoring are kept in separate stores; only the evaluation harness may join them. The benchmark has been authored and has not yet been run; no results are reported here. Method and limitations: `docs/benchmarks/BENCHMARK-V2.md`.
+
 The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. That model is what the verification layer runs on — the reason a small clinic can prove what it decided is that the system understands, formally, what a decision is.
 
 ### Architecture
@@ -207,6 +209,8 @@ That authorization protocol is also specified formally: a TLA+ model of Governed
 | Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |
 | Aletheia AI Advisor | The console's AI advisor — structured recommendations on a matter, its controls and its evidence, inside the governed workflow; advisory only, it cannot approve, release or export | Live — Aletheia AI (Anthropic-backed) runs in the console on the public demo today |
 
+**Institutional role bundles.** Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters.
+
 **Aletheia AI Advisor.** The advisor works inside the governed workflow: on any matter it produces a structured recommendation — summary, rationale, proposed action, draft and risks — from the matter's record, its controls and its evidence, and the recommendation's provenance is recorded with it. It advises only. It cannot approve, release or export; every consequential step still requires human authorization through the Proof Spine.
 
 ### Algorithms
@@ -228,6 +232,8 @@ The Proof Spine separates computational intelligence from execution authority. E
 **Compliance:** contradiction detection and verifiable records for regulatory compliance and corrective interventions.
 
 **Aletheia Compliance Intelligence** is the platform's first complete commercial workflow, demonstrated end to end on synthetic financial data: a versioned, seeded dataset generator produces a fictional bank's transaction records under two policy versions; bulk import materializes them; AOCA detects violations and classifies legitimate exceptions; outcomes are measured before and after an intervention window; and a sealed compliance report, bound by hash to its evidence package, closes the workflow. Ground truth is assigned by construction and held in an isolated store the detector never reads, so the precision and recall the evaluation harness reports are measured, not asserted. The console's Compliance Workspace runs the whole workflow. Dataset card and measured results: `docs/FINANCIAL_DEMO.md`.
+
+**The Golden Scenario** is the platform's worked example of an unauthorized institutional decision, demonstrated end to end on synthetic data: at a fictional hospitality group, a manager's adverse-action recommendation rests on a deliberately compromised record — two conflicting policy versions, an expired delegation, an incomplete investigation, contradictory witness statements, an outstanding independent review, and a missing mandatory approval. The release gate denies the proposed action and names its reasons; the corrective path (dispositions, the completed review, the missing approval) is recorded; the gate then permits, the selected resolution is carried out as a governed execution order, and the evidence package verifies independently in both verifiers. Ground truth is held in an isolated store and joined to the record only by the evaluation harness. The scenario runs as the live demo's second guided journey and as a permanent regression test. Its limitations are stated in the document: the expired delegation is surfaced as data at this stage — its enforcement is the Constitution Engine layer's next increment — and evidence completeness is a computed assessment, not yet a gate input. Full account: `docs/GOLDEN_SCENARIO.md`.
 
 **Governance:** computational infrastructure for institutional accountability and decision quality.
 
