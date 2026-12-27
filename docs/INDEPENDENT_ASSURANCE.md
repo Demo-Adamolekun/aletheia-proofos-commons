@@ -60,6 +60,28 @@ with the reviewer, the scope, the exact software version and
 commit examined, the review period, and a link to the published
 findings with the independence disclosure attached.
 
+## Independent evaluations
+
+An independent evaluation has been commissioned under a signed
+agreement: Nicholas Bulka of Brightfield, pilot evaluator and
+independent technical reviewer (dual role disclosed — see the
+register entry above). A dedicated evaluation instance has been
+provisioned for the evaluation. The evaluation commences on the
+evaluator's written Week 0 confirmation; until the evaluator
+authenticates findings, the register entry stands at PROPOSED,
+and nothing in this register describes the evaluation as done.
+
+The evaluation instrument is a structured evaluation packet and
+report form that any qualified evaluator can run: the six
+Verdict Tests and the reproducibility review, worked on a
+dedicated instance and recorded by the evaluator, in the
+evaluator's own words, as the work is performed. Completed
+evaluator reports are published in full in `docs/assurance/`
+exactly as received, with the evaluator's independence
+disclosure attached. The findings in a published report are the
+evaluator's own; the Clinic publishes them, it does not shape
+them.
+
 ## External validation
 
 | Item | Author | Basis | Status |

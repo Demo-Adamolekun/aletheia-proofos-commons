@@ -158,6 +158,12 @@ document linked below.
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
+#### Independent evaluations
+
+An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
+
+The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Clinic does not edit, soften, delay, or approve them.
+
 ### What it is
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
