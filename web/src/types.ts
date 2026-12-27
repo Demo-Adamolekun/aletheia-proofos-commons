@@ -1302,6 +1302,123 @@ export interface ConstitutionEngineDelegationResponse {
   delegation: PolicyDelegationRecord;
 }
 
+// Policy as Code PC3 — the seven-state presentation layer over the
+// engine's evaluations, policy simulation, and rule translation.
+
+export interface PolicyPresentation {
+  schema: string;
+  source: string;
+  outcome: string;
+  state: string;
+  permits: boolean;
+  notice: string;
+  explanation: {
+    appliedRules: {
+      ruleId: string;
+      action: string;
+      conditionsMet: { attribute: string; expected: unknown; actual: unknown }[];
+      provenance: PolicyProvenance[];
+      provenanceRecorded: boolean;
+      exceptionsApplied: string[];
+      delegationsApplied: string[];
+      priorityApplied: boolean;
+      supersededByPriorityOf: string | null;
+    }[];
+    evidenceConsidered: { kind: string; present: boolean }[];
+    satisfied: { ruleId: string | null; requirement: string; detail: string }[];
+    unresolved: { kind: string; name: string; detail: string }[];
+    exceptionPaths: { requirement: string; exceptionId: string | null; authorizedBy: string | null; note: string }[];
+    reviewOptions: { kind: string; detail: string }[];
+  };
+}
+
+export interface ConstitutionEnginePresentationResponse {
+  presentation: PolicyPresentation;
+}
+
+export interface PolicySimulationScenarioResult {
+  scenarioId: string;
+  outcome: string;
+  state: string;
+  permits: boolean;
+  baselineOutcome: string | null;
+  baselineState: string | null;
+  newlyProhibited: boolean;
+  addedApprovals: number;
+  addedRoles: string[];
+  presentation: PolicyPresentation;
+}
+
+export interface PolicySimulationReport {
+  id: string;
+  tenantId: string;
+  recordedAt: string;
+  report: {
+    schema: string;
+    policyId: string;
+    draftVersion: number;
+    draftHash: string;
+    baseline: { version: number; hash: string } | null;
+    scenarioSetHash: string;
+    atInstant: string;
+    results: PolicySimulationScenarioResult[];
+    prohibitedScenarioIds: string[];
+    conflictsDetected: { scenarioId: string; ruleIds: string[]; detail: string; resolvedByPriority: string | null }[];
+    missingAuthority: { scenarioId: string; role: string }[];
+    bottlenecks: { scenarioId: string; approvalCountDelta: number; latencyDeltaSeconds: number | null; basis: string }[];
+    reviewChecklist: { kind: string; detail: string }[];
+    notice: string;
+    reportContentHash: string;
+  };
+}
+
+export interface ConstitutionEngineSimulationResponse {
+  report: PolicySimulationReport;
+}
+
+export interface PolicyTranslationProposal {
+  id: string;
+  tenantId: string;
+  recordedAt: string;
+  submittedBy: string;
+  proposal: {
+    schema: string;
+    policyId: string;
+    version: number;
+    provisions: { id: string; text: string }[];
+    draftDocument: unknown;
+    provisionRules: { provisionId: string; ruleIds: string[] }[];
+    ruleSources: { ruleId: string; sourceProvisionIds: string[] }[];
+    untranslatedProvisionIds: string[];
+    unsourcedRuleIds: string[];
+    ambiguities: { id: string; provisionId: string; kind: string; detail: string }[];
+    translatorSource: { kind: string; name: string; version: string; isAiModel: boolean };
+    notice: string;
+  };
+}
+
+export interface PolicyTranslationValidation {
+  schema: string;
+  id: string;
+  tenantId: string;
+  proposalId: string;
+  validatorId: string;
+  confirmedAt: string;
+  note: string;
+  ambiguityDispositions: { ambiguityId: string; disposition: string }[];
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface ConstitutionEngineTranslationResponse {
+  proposal: PolicyTranslationProposal;
+  validation?: PolicyTranslationValidation | null;
+}
+
+export interface ConstitutionEngineTranslationValidateResponse {
+  validation: PolicyTranslationValidation;
+}
+
 export interface PolicyDraftMetadata {
   name: string;
   governingAuthority: string;
