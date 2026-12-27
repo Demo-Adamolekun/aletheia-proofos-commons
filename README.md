@@ -205,6 +205,8 @@ That authorization protocol is also specified formally: a TLA+ model of Governed
 | Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |
 | Aletheia AI Advisor | The console's AI advisor — structured recommendations on a matter, its controls and its evidence, inside the governed workflow; advisory only, it cannot approve, release or export | Live — Aletheia AI (Anthropic-backed) runs in the console on the public demo today |
 
+**Institutional role bundles.** Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters.
+
 **Aletheia AI Advisor.** The advisor works inside the governed workflow: on any matter it produces a structured recommendation — summary, rationale, proposed action, draft and risks — from the matter's record, its controls and its evidence, and the recommendation's provenance is recorded with it. It advises only. It cannot approve, release or export; every consequential step still requires human authorization through the Proof Spine.
 
 ### Algorithms

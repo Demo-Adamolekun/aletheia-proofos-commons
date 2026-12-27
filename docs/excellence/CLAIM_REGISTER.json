@@ -28,7 +28,7 @@
   "Internally tested": 27,
   "Implemented": 8,
   "Designed": 6,
-  "Proposed": 3,
+  "Proposed": 4,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1791,6 +1791,28 @@
     "PR #280 (merge commit 632f0586f71d9b04589b9b6a86387aaa7747f4f4)"
    ],
    "known_limitations": "The full serve boot and live capture on the database-backed authorize/chain-append paths were not exercised; the captured trace covers the science-call path. The collector wiring reaches the demonstration at the next republish."
+  },
+  {
+   "capability_category": "Institutional roles and configuration (FI family)",
+   "claim": "Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters.",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "evidence_location": [],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-071",
+   "implementation_location": "src/server/founder/role-bundles.ts; src/server/routes.ts (GET /api/role-bundles)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Proposed on landing (FI-6, 2026-12-27); status moves only on the register owner's evidence rules. Merged to the repository; not verified live.",
+   "last_verified": "2026-12-27",
+   "legacy_status": "Proposed",
+   "property": [],
+   "source_location": "src/server/founder/role-bundles.ts; src/server/routes.ts (GET /api/role-bundles)",
+   "status": "Proposed",
+   "surface": "Repository",
+   "test_location": "tests/unit/fi-role-bundles.test.ts (Production CI unit suite)",
+   "verified_live": false,
+   "version": "22.0.1"
   }
  ]
 }
