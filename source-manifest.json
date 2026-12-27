@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c496db75854decc361b060c458a0a750",
+  "manifestId": "srcmanifest_65b21cca479e8cf5bf5675bd4754d676",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -395,7 +395,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "96a8cd061c5b76d1fa9c14c415323c4d6383b84e2f36daeb08375f5efde74588"
+      "sha256": "f7e70eda0ea91935d051b71f9898d4e5fc90dfca35e0e496a51887120384de1b"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -420,6 +420,10 @@
     {
       "path": "scripts/build.mjs",
       "sha256": "7118c2b25bd93c1e66b53f5f8c755abc7e3fb660c931c105f1897e35589137df"
+    },
+    {
+      "path": "scripts/consolidation-inventory.mjs",
+      "sha256": "25613ae56f97303011dcea515982d888392379018f1a8a7ce8643d93c09dd01b"
     },
     {
       "path": "scripts/convert-client-coverage-branch.mjs",
@@ -1498,6 +1502,10 @@
       "sha256": "58fb30ae7c74b379a9bd6a10d1fce48cfe20893315f4e9174cb13b323a53fc39"
     },
     {
+      "path": "tests/integration/consolidation-inventory.test.ts",
+      "sha256": "a20e06f6dcb95a77053e6adf6d0e59e0481f5ff9bb59d09b3bef32356be209d2"
+    },
+    {
       "path": "tests/integration/constitution-api.test.ts",
       "sha256": "53a1cc067747c09b38d1f4f823b29df766b6a31af4b2eda2b49e7affd90a5f30"
     },
@@ -2330,8 +2338,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 574,
-  "manifestHash": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
-  "supersedesRef": "sha256:78fef5063b05e869b1ffa55be241338b0d55efbc87cd5185f69b50c32d816df4",
-  "createdAt": "2026-12-27T15:43:24.630Z"
+  "fileCount": 576,
+  "manifestHash": "sha256:65b21cca479e8cf5bf5675bd4754d67638a13970526216b7023ee320f73f551a",
+  "supersedesRef": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
+  "createdAt": "2026-12-27T18:02:15.760Z"
 }
