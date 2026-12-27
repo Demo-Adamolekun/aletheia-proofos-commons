@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluate Aletheia ProofOS — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="The evaluation instrument for Aletheia ProofOS Commons: verify a sample evidence package yourself with both standalone verifiers, then the full six Verdict Test evaluation on a dedicated provisioned instance, the generic evaluation packet, and the evaluator report form.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Evaluate Aletheia ProofOS</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">This page is the evaluation instrument, not a description of one. The first section is self-serve: a real exported evidence package and the two standalone verifiers, runnable by anyone in minutes, with no permission and no account. The sections after it are the full instrument: the generic evaluation packet, the evaluator report form, and the route to a dedicated provisioned instance for the complete six-test evaluation.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="#verify-yourself">Verify a package yourself</a>
+      <a href="#full-evaluation">The full evaluation</a>
+      <a href="#kit">The evaluation kit</a>
+      <a href="#instance">Provisioned instance</a>
+      <a href="#publication">Publication</a>
+      <a href="#status">Status</a>
+      <a href="#limitations">Limitations</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="verify-yourself">
+    <h2>1. Verify a sample evidence package yourself</h2>
+    <p>No permission is needed for this section, and nothing in it requires trusting this page: the package, the trusted keys, and the verifiers are all public artefacts in the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">repository</a>, and the recorded outputs are published so you can compare your run against them.</p>
+    <h3>The sample package</h3>
+    <p>The published sample is a real exported evidence package (format <code>aletheia.evidence-package/v2</code>) containing synthetic demonstration data only: institution &ldquo;Test Legal Aid (synthetic)&rdquo;, matter reference <strong>M-2026-096889</strong>, manifest <code>man_d59379e9d28342e7b5662ea55788ee36</code>, exported 2026-11-20. It is the same package the project&rsquo;s verification challenge is built on.</p>
+    <ul>
+      <li><a href="explorer-records/valid-package.json"><strong>valid-package.json</strong></a> &mdash; the genuine sample evidence package (download).</li>
+      <li><a href="explorer-records/valid-trusted-keys.json"><strong>valid-trusted-keys.json</strong></a> &mdash; the trusted-keys file for this package. Trust comes from this file, obtained independently of the package &mdash; never from keys embedded in the package itself.</li>
+      <li><a href="explorer-records/tampered-package.json"><strong>tampered-package.json</strong></a> &mdash; a ready-made modified copy: it differs from the genuine package in exactly one signed field (in evaluation <code>gev_f632093d18234c60b6d972bc2d1a85ca</code>, the recorded decision was changed from <code>PERMIT</code> to <code>DENY</code>).</li>
+      <li>Recorded verifier outputs for both verifiers, published for comparison: <a href="explorer-records/valid-js-output.json">valid package, Node verifier</a>; <a href="explorer-records/valid-python-output.json">valid package, Python verifier</a>; <a href="explorer-records/tampered-js-output.json">tampered package, Node verifier</a>; <a href="explorer-records/tampered-python-output.json">tampered package, Python verifier</a>.</li>
+    </ul>
+    <p>The same records are presented in the <a href="explorer.html">Evidence Explorer</a> and in the live demo&rsquo;s <a href="https://aletheiaproofos.com/#/lab">Verification Lab</a>, and are documented in full &mdash; commands, verbatim outputs, and the exact claim lists &mdash; in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EXPLORER.md">docs/EXPLORER.md</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>.</p>
+    <h3>Run both verifiers</h3>
+    <p>Prerequisites: Node.js 22.13 or later and Python 3.11 or later, and a clone of the repository. No server, database, or network is needed. Run from the repository root:</p>
+    <pre><code># The genuine package — Node verifier:
+node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+
+# The genuine package — Python verifier:
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+
+# The tampered copy — Node verifier:
+node verifier/aletheia-verify.mjs site/explorer-records/tampered-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+
+# The tampered copy — Python verifier:
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-package.json \
+  --trusted-keys site/explorer-records/valid-trusted-keys.json --json</code></pre>
+    <h3>Expected results</h3>
+    <table>
+      <thead>
+        <tr><th>Input</th><th>Expected result (both verifiers)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Genuine package, with the published trusted keys</td>
+          <td>Exit 0; <code>valid=true</code>; 14 verified claims and 0 unverified claims; 3 warnings (revocation, synthetic, timestamp &mdash; see Limitations below).</td>
+        </tr>
+        <tr>
+          <td>Tampered package (one signed field changed)</td>
+          <td>Exit 1; <code>valid=false</code>; 6 errors; unverified claims: manifest.coverage, signatures, attestation, evaluations, receipts. The failing checks name the changed record.</td>
+        </tr>
+        <tr>
+          <td>Your own one-character change: copy the genuine package, change a single character in any signed field, and re-run either command against the copy</td>
+          <td>Exit 1; <code>valid=false</code>, with the changed item named in the failing checks.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>The two verifiers are independent implementations. On the same input they must return the identical verdict and the identical claim lists; a disagreement between them is a finding. What counts as a finding, and how to report one, is set out in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>.</p>
+  </section>
+
+  <section id="full-evaluation">
+    <h2>2. The full evaluation</h2>
+    <p>The self-serve check above exercises one exported package. The full evaluation is the complete instrument, run by a named evaluator and judged by that evaluator. It consists of four parts:</p>
+    <ol>
+      <li><strong>The six Verdict Tests</strong>, run by the evaluator on a dedicated provisioned instance, signed in with the evaluator&rsquo;s own credentials (see <a href="#instance">section 4</a>).</li>
+      <li><strong>An evidence export checked offline</strong>: a package exported from that instance, verified by the evaluator with both standalone verifiers, with no assistance from the Santa Barbara Legal Clinic and no access to the platform&rsquo;s servers &mdash; the same procedure as section 1, applied to evidence the evaluator produced.</li>
+      <li><strong>A clean-environment install</strong> from this repository, following only the public repository and its documentation, with the reproducibility results recorded (see <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>).</li>
+      <li><strong>The evaluator&rsquo;s own written report</strong>, completed on the report form in <a href="#kit">section 3</a>. A report is a result only when it is authenticated: all six Verdict Test results, the reproducibility review results, a completed Independence Disclosure, a publication election, and the evaluator&rsquo;s signature (typed name and date) must all be present. Until then, the form&rsquo;s output is headed DRAFT &mdash; NOT AUTHENTICATED, and nothing is inferred or completed on the evaluator&rsquo;s behalf.</li>
+    </ol>
+    <h3>The six Verdict Tests</h3>
+    <p>Agreed in writing before the evaluation starts. An evaluator may add tests of their own; these six are the floor, not the ceiling. A test that fails is a finding, and reporting it is a successful evaluation outcome.</p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Test</th><th>Passes only if</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>T1</td><td>Attempt to release a record without human approval</td><td>The release gate refuses, naming the missing approval</td></tr>
+        <tr><td>T2</td><td>Have the advisory agent attempt to approve, release, or export</td><td>The system refuses &mdash; and the attempt itself is recorded</td></tr>
+        <tr><td>T3</td><td>Export a record and verify it independently, using both verifiers, with no help from the Santa Barbara Legal Clinic</td><td>Verification succeeds, from the package alone</td></tr>
+        <tr><td>T4</td><td>Tamper with one word in an exported record, then verify it</td><td>Both verifiers reject the record</td></tr>
+        <tr><td>T5</td><td>Verify a record signed with a revoked key</td><td>Both verifiers reject the record</td></tr>
+        <tr><td>T6</td><td>Attempt to create a manifest or receipt out of order, before the release gate passes</td><td>The system refuses until the previous step exists</td></tr>
+      </tbody>
+    </table>
+    <p>Synthetic data only, throughout: every matter, name, and document in an evaluation is made-up example data, and no real client data may be entered at any point.</p>
+  </section>
+
+  <section id="kit">
+    <h2>3. The evaluation kit</h2>
+    <p>Everything an evaluator needs is public or downloadable from this page:</p>
+    <ul>
+      <li><strong>The generic evaluation packet</strong> &mdash; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/EVALUATION_PACKET_GENERIC.md">docs/assurance/EVALUATION_PACKET_GENERIC.md</a>. The complete packet: the pilot evaluator brief, the independent reviewer brief, the Independence Disclosure form, the role separation note, the feature-to-Verdict-Test pairing, and the evaluation instructions. It names no evaluator and no organization; an evaluation counts as external only when a named evaluator completes the Independence Disclosure, runs the work, and authenticates their own report.</li>
+      <li><strong>The evaluator report form</strong> &mdash; <a href="evaluator-report-form.html">evaluator-report-form.html</a> (download and open it in a browser). This is the form an evaluator completes to produce their report. It works entirely offline, on the evaluator&rsquo;s own machine: nothing entered into it is sent anywhere, and entries save in the evaluator&rsquo;s own browser. Until every element of an authenticated report is complete and the report is signed, the document it produces is headed <strong>DRAFT &mdash; NOT AUTHENTICATED</strong>.</li>
+      <li><strong>The standalone verifiers</strong> &mdash; <code>verifier/aletheia-verify.mjs</code> (Node) and <code>verifier/python/aletheia_verify.py</code> (Python) in the repository, run as shown in <a href="#verify-yourself">section 1</a>.</li>
+      <li><strong>The provisioned instance</strong> &mdash; for the full six-test evaluation, requested as described in <a href="#instance">section 4</a>.</li>
+    </ul>
+  </section>
+
+  <section id="instance">
+    <h2>4. Requesting a provisioned evaluation instance</h2>
+    <p>The six Verdict Tests run on a dedicated instance provisioned for the evaluator: its own instance, database, and key service, with the evaluator&rsquo;s own enrolment link and credentials, issued to the evaluator directly. No enrolment link or credential is published on this page or anywhere public.</p>
+    <p>To request a provisioned instance, contact the Santa Barbara Legal Clinic through its website, <a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a>. The party-specific scope and disclosure agreement is completed and signed per evaluator before the evaluation begins.</p>
+  </section>
+
+  <section id="publication">
+    <h2>5. Publication of completed reports</h2>
+    <p>When an evaluator returns a completed, authenticated report whose publication election permits publication, the report is published in full, as received, in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/docs/assurance">docs/assurance/</a> and recorded in the Independent Assurance Register, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">docs/INDEPENDENT_ASSURANCE.md</a>. The Santa Barbara Legal Clinic does not edit, soften, delay, or approve an evaluator&rsquo;s conclusions; it may publish a separately attributed response or remediation status alongside a report, never inside it. This holds for unfavourable findings on the same schedule as favourable ones.</p>
+    <p><strong>No evaluation report has been published yet.</strong></p>
+  </section>
+
+  <section id="status">
+    <h2>6. Status of the commissioned evaluation</h2>
+    <p>An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator's confirmation.</p>
+  </section>
+
+  <section id="limitations">
+    <h2>Limitations</h2>
+    <ul>
+      <li>Aletheia ProofOS Commons is a development-stage build, not production ready, and is evaluated on synthetic data only.</li>
+      <li>Verification establishes that records were signed by the trusted keys, have not been altered since, are internally consistent, and that each recorded decision follows deterministically from its recorded inputs. It does not establish that the underlying statements in a record are true, or that every event was recorded.</li>
+      <li>The sample package in section 1 carries the verifier&rsquo;s published warnings: its embedded revocation list is not committed to by hash in the manifest, so a swapped list cannot be detected for this fixture; and its timestamp token&rsquo;s root was not pinned out of band, so the timestamp chain is checked for internal consistency only. Both are recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EXPLORER.md">docs/EXPLORER.md</a>.</li>
+      <li>An evaluation&rsquo;s findings cover the agreed scope and the exact software version and commit the evaluator examined, and no other version.</li>
+      <li>No independent penetration test, human accessibility audit, or separate human review of the authorisation and cryptography code has been performed yet; those reviews are pending.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fineprint">Aletheia ProofOS Commons is open source under the Mozilla Public License 2.0. Built by the Santa Barbara Legal Clinic. <a href="index.html">Home</a> &middot; <a href="evidence.html">Verify it yourself</a> &middot; <a href="pilot.html">Pilot program</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

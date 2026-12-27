@@ -1,0 +1,8 @@
+# ClusterFuzzLite project configuration.
+# Language runtime: JavaScript (Jazzer.js) — the fuzz targets in fuzz/
+# exercise the standalone verifier's parsers (core/verify-core.js,
+# core/canonical.js, core/source-manifest.js).
+language: javascript
+primary_contact: "santabarbaralegalclinic@gmail.com"
+auto_ccs:
+  - "santabarbaralegalclinic@gmail.com"
