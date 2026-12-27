@@ -158,6 +158,12 @@ document linked below.
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
+#### Independent evaluations
+
+An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
+
+The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Clinic does not edit, soften, delay, or approve them.
+
 ### What it is
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
@@ -220,6 +226,8 @@ The Proof Spine separates computational intelligence from execution authority. E
 **Compliance:** contradiction detection and verifiable records for regulatory compliance and corrective interventions.
 
 **Aletheia Compliance Intelligence** is the platform's first complete commercial workflow, demonstrated end to end on synthetic financial data: a versioned, seeded dataset generator produces a fictional bank's transaction records under two policy versions; bulk import materializes them; AOCA detects violations and classifies legitimate exceptions; outcomes are measured before and after an intervention window; and a sealed compliance report, bound by hash to its evidence package, closes the workflow. Ground truth is assigned by construction and held in an isolated store the detector never reads, so the precision and recall the evaluation harness reports are measured, not asserted. The console's Compliance Workspace runs the whole workflow. Dataset card and measured results: `docs/FINANCIAL_DEMO.md`.
+
+**The Golden Scenario** is the platform's worked example of an unauthorized institutional decision, demonstrated end to end on synthetic data: at a fictional hospitality group, a manager's adverse-action recommendation rests on a deliberately compromised record — two conflicting policy versions, an expired delegation, an incomplete investigation, contradictory witness statements, an outstanding independent review, and a missing mandatory approval. The release gate denies the proposed action and names its reasons; the corrective path (dispositions, the completed review, the missing approval) is recorded; the gate then permits, the selected resolution is carried out as a governed execution order, and the evidence package verifies independently in both verifiers. Ground truth is held in an isolated store and joined to the record only by the evaluation harness. The scenario runs as the live demo's second guided journey and as a permanent regression test. Its limitations are stated in the document: the expired delegation is surfaced as data at this stage — its enforcement is the Constitution Engine layer's next increment — and evidence completeness is a computed assessment, not yet a gate input. Full account: `docs/GOLDEN_SCENARIO.md`.
 
 **Governance:** computational infrastructure for institutional accountability and decision quality.
 

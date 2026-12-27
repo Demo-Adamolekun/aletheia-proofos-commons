@@ -160,6 +160,13 @@ export function GuidePage({
         <p className="guide-principle">{t("guide.principle")}</p>
       </div>
 
+      <div className="notice" role="note">
+        <p>
+          {t("gg.banner.text")}{" "}
+          <a href="#/guide/grievance">{t("gg.banner.link")}</a>
+        </p>
+      </div>
+
       {resumed.current && !resumeDismissed && !finished ? (
         <div className="notice" role="status">
           <p>{t("guide.resume", { name: t(`guide.s${firstIncompleteSegment(journey) ?? current}.name`) })}</p>
