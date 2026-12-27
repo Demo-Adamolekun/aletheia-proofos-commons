@@ -134,12 +134,13 @@ if (!/^\d+\.\d+\.\d+$/.test(String(ts ?? ""))) fail(`typescript devDependency is
 //        license notice in source-file headers (v23 Phase 0, F1). It is
 //        comment text, never fetched; the exception exists so the
 //        canonical license notice can be carried verbatim.
-//      - santa-barbara-legal-clinic.replit.app, the official website of
+//      - santabarbaralegalclinic.com, the official website of
 //        the Santa Barbara Legal Clinic, which builds and stewards this
-//        software. (The Clinic's own domain, santabarbaralegalclinic.com,
-//        is not yet connected, so the live Replit address is the one
-//        used.) It appears only as the target of a user-clicked link in
-//        the console (sign-in page and top bar); the app never fetches it.
+//        software. (The Clinic's own domain was connected to its site
+//        on 2026-12-27; before that, the live Replit address was the
+//        one used.) It appears only as the target of a user-clicked
+//        link in the console (sign-in page and top bar); the app never
+//        fetches it.
 //      - demo-adamolekun.github.io, this project's own documentation
 //        site (the landing page published from this repository's site/
 //        directory). It appears only as the target of the guided tour's
@@ -147,7 +148,7 @@ if (!/^\d+\.\d+\.\d+$/.test(String(ts ?? ""))) fail(`typescript devDependency is
 //    Template-built URLs (http://${...}) are not literals and are skipped:
 //    the only such site builds the listen URL from the configured host.
 //    Anything else remote is a phone-home risk and fails the lint.
-const ALLOWED_REMOTE_HOSTS = new Set(["api.anthropic.com", "mozilla.org", "santa-barbara-legal-clinic.replit.app", "demo-adamolekun.github.io"]);
+const ALLOWED_REMOTE_HOSTS = new Set(["api.anthropic.com", "mozilla.org", "santabarbaralegalclinic.com", "demo-adamolekun.github.io"]);
 for (const file of shipped) {
   const text = readFileSync(file, "utf8");
   for (const m of text.matchAll(/https?:\/\/[A-Za-z0-9][^\s"'`)]+/g)) {

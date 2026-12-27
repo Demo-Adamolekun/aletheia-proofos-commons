@@ -167,7 +167,7 @@ function Login({ onSignedIn, notice }: { onSignedIn: (user: User) => void; notic
           {t("app.poweredBy", { version: PRODUCT_VERSION })} · <LanguageSwitcher />
         </p>
         <p className="fineprint">
-          <a href="https://santa-barbara-legal-clinic.replit.app/" target="_blank" rel="noreferrer">
+          <a href="https://santabarbaralegalclinic.com/" target="_blank" rel="noreferrer">
             {t("app.clinicWebsite")}
           </a>
         </p>
@@ -270,7 +270,7 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
             {t("app.name")}
           </a>
           <span className="brand-sub">{t("app.poweredBy", { version: PRODUCT_VERSION })}</span>
-          <a className="brand-sub" href="https://santa-barbara-legal-clinic.replit.app/" target="_blank" rel="noreferrer">
+          <a className="brand-sub" href="https://santabarbaralegalclinic.com/" target="_blank" rel="noreferrer">
             {t("app.clinicWebsite")}
           </a>
         </span>
