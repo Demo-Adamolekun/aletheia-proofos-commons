@@ -110,7 +110,7 @@ function webFiles(dir: string): string[] {
 /** "METHOD /api/..." pairs the UI calls, with template params normalized. */
 function uiCalls(): Set<string> {
   const calls = new Set<string>();
-  const re = /(get|post|patch|execute|download)(?:<[^>]+>)?\(\s*[`"'](\/api\/[^`"']+)[`"']/g;
+  const re = /(get|post|patch|put|execute|download)(?:<[^>]+>)?\(\s*[`"'](\/api\/[^`"']+)[`"']/g;
   for (const file of webFiles(join(findRoot(), "web", "src"))) {
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(re)) {

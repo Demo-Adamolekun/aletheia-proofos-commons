@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { get, post } from "../api";
+import { get, post, put } from "../api";
 import { useLang } from "../i18n";
 import { Empty, LoadError, Notice, useAction, useLoad } from "../ui";
 import type {
@@ -282,19 +282,20 @@ export function PolicyAuthoringSection({ user }: { user: User }): React.JSX.Elem
   const [changeReason, setChangeReason] = useState("");
   const [originRef, setOriginRef] = useState("");
   const [rationale, setRationale] = useState("");
+  const [editingId, setEditingId] = useState("");
 
   if (!canRead) return null;
 
   const lines = (text: string): string[] => text.split("\n").map((s) => s.trim()).filter((s) => s.length > 0);
 
-  const createDraft = async (): Promise<void> => {
+  const buildPayload = (): { document: unknown; metadata: unknown } | null => {
     let document: unknown;
     try {
       document = JSON.parse(documentText);
       setFormError("");
     } catch {
       setFormError("JSON");
-      return;
+      return null;
     }
     const escalationConditions = lines(escalation).map((line) => {
       const [condName, ...rest] = line.split("|");
@@ -311,11 +312,67 @@ export function PolicyAuthoringSection({ user }: { user: User }): React.JSX.Elem
       approvalTtlSeconds: approvalTtl.trim() ? Number(approvalTtl.trim()) : null,
       sourceText,
     };
+    return { document, metadata };
+  };
+
+  const resetForm = (): void => {
+    setEditingId("");
+    setDraftId("");
+    setName("");
+    setAuthority("");
+    setJurisdiction("");
+    setDepartments("");
+    setDecisions("");
+    setReviewProcedures("");
+    setEscalation("");
+    setApprovalTtl("");
+    setSourceText("");
+    setDocumentText("");
+    setFormError("");
+  };
+
+  const createDraft = async (): Promise<void> => {
+    const payload = buildPayload();
+    if (!payload) return;
     const res = await action.run(
-      () => post<PolicyAuthoringDraftResponse>("/api/policy-authoring/drafts", { draftId: draftId.trim(), document, metadata }),
+      () => post<PolicyAuthoringDraftResponse>("/api/policy-authoring/drafts", { draftId: draftId.trim(), ...payload }),
       () => t("authoring.createdNotice"),
     );
     if (res) {
+      draftsLoad.reload();
+      queueLoad.reload();
+    }
+  };
+
+  const loadDraftForEdit = async (id: string): Promise<void> => {
+    const res = await action.run(() => get<PolicyAuthoringDraftResponse>(`/api/policy-authoring/drafts/${encodeURIComponent(id)}`));
+    if (!res) return;
+    const record = res.draft.draft;
+    const metadata = record.metadata;
+    setEditingId(record.id);
+    setDraftId(record.id);
+    setName(metadata.name);
+    setAuthority(metadata.governingAuthority);
+    setJurisdiction(metadata.jurisdiction);
+    setDepartments(metadata.departments.join("\n"));
+    setDecisions(metadata.decisions.join("\n"));
+    setReviewProcedures(metadata.reviewProcedures.join("\n"));
+    setEscalation(metadata.escalationConditions.map((c) => `${c.name} | ${c.deadlineSeconds}`).join("\n"));
+    setApprovalTtl(metadata.approvalTtlSeconds === null ? "" : String(metadata.approvalTtlSeconds));
+    setSourceText(metadata.sourceText);
+    setDocumentText(JSON.stringify(record.document as unknown, null, 2));
+    setFormError("");
+  };
+
+  const updateDraft = async (): Promise<void> => {
+    const payload = buildPayload();
+    if (!payload) return;
+    const res = await action.run(
+      () => put<PolicyAuthoringDraftResponse>(`/api/policy-authoring/drafts/${encodeURIComponent(editingId)}`, payload),
+      () => t("authoring.updatedNotice"),
+    );
+    if (res) {
+      resetForm();
       draftsLoad.reload();
       queueLoad.reload();
     }
@@ -361,13 +418,17 @@ export function PolicyAuthoringSection({ user }: { user: User }): React.JSX.Elem
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void createDraft();
+            if (editingId) {
+              void updateDraft();
+            } else {
+              void createDraft();
+            }
           }}
         >
-          <h3>{t("authoring.createTitle")}</h3>
+          <h3>{editingId ? t("authoring.editTitle") : t("authoring.createTitle")}</h3>
           <label>
             {t("authoring.draftId")}
-            <input value={draftId} onChange={(e) => setDraftId(e.target.value)} required />
+            <input value={draftId} onChange={(e) => setDraftId(e.target.value)} required disabled={editingId !== ""} />
           </label>
           <label>
             {t("authoring.name")}
@@ -411,8 +472,13 @@ export function PolicyAuthoringSection({ user }: { user: User }): React.JSX.Elem
           </label>
           {formError ? <p className="error">{formError}</p> : null}
           <button type="submit" disabled={action.busy}>
-            {t("authoring.createButton")}
+            {editingId ? t("authoring.updateButton") : t("authoring.createButton")}
           </button>
+          {editingId ? (
+            <button type="button" disabled={action.busy} onClick={() => resetForm()}>
+              {t("authoring.cancelEdit")}
+            </button>
+          ) : null}
         </form>
       ) : null}
 
@@ -432,6 +498,11 @@ export function PolicyAuthoringSection({ user }: { user: User }): React.JSX.Elem
                   ? t("authoring.noFindings")
                   : stored.findings.map((f) => `${f.conflictClass} — ${f.detail}`).join("; ")}
               </div>
+              {canManage && stored.draft.status === "draft" ? (
+                <button type="button" disabled={action.busy} onClick={() => void loadDraftForEdit(stored.draft.id)}>
+                  {t("authoring.editButton")}
+                </button>
+              ) : null}
               {canManage && stored.draft.status === "draft" ? (
                 <form
                   onSubmit={(e) => {
