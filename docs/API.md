@@ -394,6 +394,20 @@ The recursive policy evaluator over the RFC-028 lifecycle. A policy document (`a
 | POST | `/api/constitution-engine/exceptions` | `constitution.manage` — record an exception (client-named `exceptionId`, scope, excepted requirements, recorded authorization, mandatory expiry) |
 | POST | `/api/constitution-engine/delegations` | `constitution.manage` — record a delegation (delegator, delegatee, scope, effective window); self-delegation is refused |
 
+## Policy as Code — authoring and the conflict queue (PC1, backlog item 56)
+
+The authoring layer over the lifecycle and the engine above (`docs/build-specs/policy-as-code-build-spec.md` §§2, 6, 7). An administrator authors a draft policy document version — the engine's `aletheia.policy-document/v1`, validated by the engine's own closed validator — with the authoring metadata the spec names (policy name, governing authority, jurisdiction, applicable departments, applicable decisions, review procedures, escalation conditions, the approval window, and the original policy text stored with the version). A draft has no effect. Saving a draft runs the seven static conflict checks — contradictory requirements, overlapping authority, conflicting effective dates, circular approvals, impossible conditions, undefined exceptions, incompatible deadlines — and every finding stands in the conflict queue as an append-only sealed entry naming the rules involved. The system never resolves a material conflict itself: a queue entry's standing is open, accepted (an authorized human's recorded acceptance with rationale, as a sealed disposition — never available for circular approvals or impossible conditions, which are refusals at validation and must be amended away), or superseded (an amendment removed the finding). An unresolved material conflict blocks activation: proposing a draft with one is refused `POLICY_CONFLICTS_UNRESOLVED`. Proposing creates an ordinary constitution clause amendment (`policy-documents.<policyId>`, text the document JSON) through the lifecycle routes above; the document takes effect only at ratification, when the engine materializes it. Drafts are mutable working copies while they are drafts (each row is hash-sealed and verified on read; a tampered row fails closed) and freeze once proposed. Every response carries the spec's notice: policy enforcement by this system is an evaluation against the institution's encoded rules; it is not a definitive determination of legal compliance.
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/policy-authoring/drafts` | `constitution.read` — the institution's drafts, each with the findings of its latest check run |
+| POST | `/api/policy-authoring/drafts` | `constitution.manage` — author a draft (`draftId`, `document`, `metadata`); the static checks run and their findings are queued |
+| GET | `/api/policy-authoring/drafts/:draftId` | `constitution.read` — one draft and its findings |
+| PUT | `/api/policy-authoring/drafts/:draftId` | `constitution.manage` — amend a draft that is still a draft; the checks re-run and superseded queue entries are marked at read |
+| POST | `/api/policy-authoring/drafts/:draftId/propose` | `constitution.manage` — propose the draft into the RFC-028 lifecycle; 409 `POLICY_CONFLICTS_UNRESOLVED` while a material conflict stands unresolved |
+| GET | `/api/policy-authoring/conflicts` | `constitution.read` — the conflict queue with each entry's standing and disposition |
+| POST | `/api/policy-authoring/conflicts/:entryId/dispose` | `constitution.manage` — accept an open entry with a recorded rationale (sealed disposition); 409 `POLICY_CONFLICT_NOT_ACCEPTABLE` for circular approvals and impossible conditions |
+
 ## Admin
 
 | Method | Path | Access |

@@ -1302,6 +1302,85 @@ export interface ConstitutionEngineDelegationResponse {
   delegation: PolicyDelegationRecord;
 }
 
+export interface PolicyDraftMetadata {
+  name: string;
+  governingAuthority: string;
+  jurisdiction: string;
+  departments: string[];
+  decisions: string[];
+  reviewProcedures: string[];
+  escalationConditions: { name: string; deadlineSeconds: number }[];
+  approvalTtlSeconds: number | null;
+  sourceText: string;
+}
+
+export interface PolicyDraftRecord {
+  schema: string;
+  id: string;
+  tenantId: string;
+  document: { policyId: string; version: number };
+  metadata: PolicyDraftMetadata;
+  status: string;
+  proposalId: string | null;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PolicyConflictFinding {
+  fingerprint: string;
+  conflictClass: string;
+  ruleIds: string[];
+  detail: string;
+  blocking: boolean;
+  acceptable: boolean;
+}
+
+export interface StoredPolicyDraft {
+  draft: PolicyDraftRecord;
+  findings: PolicyConflictFinding[];
+}
+
+export interface PolicyAuthoringDraftsResponse {
+  notice: string;
+  drafts: StoredPolicyDraft[];
+}
+
+export interface PolicyAuthoringDraftResponse {
+  notice: string;
+  draft: StoredPolicyDraft;
+}
+
+export interface PolicyConflictDisposition {
+  id: string;
+  queueEntryId: string;
+  disposition: string;
+  rationale: string;
+  disposedBy: string;
+  disposedAt: string;
+}
+
+export interface PolicyConflictQueueEntry {
+  id: string;
+  tenantId: string;
+  draftId: string;
+  policyId: string;
+  finding: PolicyConflictFinding;
+  detectedAt: string;
+  standing: string;
+  disposition: PolicyConflictDisposition | null;
+}
+
+export interface PolicyAuthoringQueueResponse {
+  notice: string;
+  queue: PolicyConflictQueueEntry[];
+}
+
+export interface PolicyAuthoringDispositionResponse {
+  notice: string;
+  disposition: PolicyConflictDisposition;
+}
+
 export interface AccessReceiptResponse {
   receipt: AccessReceipt;
 }

@@ -53,6 +53,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
 export const get = <T = unknown>(path: string): Promise<T> => api<T>("GET", path);
 export const post = <T = unknown>(path: string, body: unknown = {}, headers?: Record<string, string>): Promise<T> => api<T>("POST", path, body, headers);
 export const patch = <T = unknown>(path: string, body: unknown): Promise<T> => api<T>("PATCH", path, body);
+export const put = <T = unknown>(path: string, body: unknown): Promise<T> => api<T>("PUT", path, body);
 
 /** Execute with a fresh idempotency key per click; a double-click reuses the same key. */
 export function execute<T = unknown>(path: string): Promise<T> {
