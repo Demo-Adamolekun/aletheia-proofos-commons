@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_5959d9376a9bd340d7cd0e76afa2bacd",
+  "manifestId": "srcmanifest_c310d16027193eb3a7097a054471dcd0",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -246,6 +246,10 @@
       "sha256": "f6f9cab3aac51945d1335f38cfb28a30c49d47a479dabe0b9405a833e87aab54"
     },
     {
+      "path": "migrations/038_grievance_workflow.sql",
+      "sha256": "28f999e284e21eb330cc63bbd7f9ee49e4d24edffbee2c03b405372f9a7e7119"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -390,12 +394,16 @@
       "sha256": "55e7345520cf3ddf06fb0b2271cca1aa23bcdbccbaad4a3fe18f07569d451295"
     },
     {
+      "path": "migrations/pg/045_grievance_workflow.sql",
+      "sha256": "72a1c959cacc3ae70ce3e6bdef4e7b903bbf356f4d036d928b4e14df5e31d53b"
+    },
+    {
       "path": "migrations/pg/roles.sql",
       "sha256": "6cb450ea1430b9684666e54578ef29a210afda2081c0d3e526d295079fdaf05c"
     },
     {
       "path": "package.json",
-      "sha256": "96a8cd061c5b76d1fa9c14c415323c4d6383b84e2f36daeb08375f5efde74588"
+      "sha256": "f7e70eda0ea91935d051b71f9898d4e5fc90dfca35e0e496a51887120384de1b"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -420,6 +428,10 @@
     {
       "path": "scripts/build.mjs",
       "sha256": "7118c2b25bd93c1e66b53f5f8c755abc7e3fb660c931c105f1897e35589137df"
+    },
+    {
+      "path": "scripts/consolidation-inventory.mjs",
+      "sha256": "25613ae56f97303011dcea515982d888392379018f1a8a7ce8643d93c09dd01b"
     },
     {
       "path": "scripts/convert-client-coverage-branch.mjs",
@@ -675,7 +687,7 @@
     },
     {
       "path": "src/server/auth/permissions.ts",
-      "sha256": "6b7dc0fc908a87abb7db012b509a7ce54ba57561f3a6354d5df6a28b39dcb092"
+      "sha256": "e4335965d00894c83ae82815a1f501c81ed8a364606fdfab9d5675e26395746f"
     },
     {
       "path": "src/server/auth/security-log.ts",
@@ -703,7 +715,7 @@
     },
     {
       "path": "src/server/cli.ts",
-      "sha256": "61c6036cbf97bfe121969302db5fc8f55090afebe152145d08ceb56282fc2165"
+      "sha256": "738711a6241327cf762f5aedb707eb582445c78a766105e1a3d3ccee701c11c1"
     },
     {
       "path": "src/server/config.ts",
@@ -876,6 +888,26 @@
     {
       "path": "src/server/domain/governed-execution.ts",
       "sha256": "20fa9a7ee2941789be3e31658b06369aae38fec809fd76b8f0a17fb25e2087f3"
+    },
+    {
+      "path": "src/server/domain/grievance-dataset.ts",
+      "sha256": "931a26a5e2230bb24a523a9af52c75e4dcbe086ce44f3fc11396a0a7569caa82"
+    },
+    {
+      "path": "src/server/domain/grievance-evaluation.ts",
+      "sha256": "cb219954ed3aeb1210547ff12aae2a7962ef0e8db5ce5ca151dafc5701d9034a"
+    },
+    {
+      "path": "src/server/domain/grievance-import.ts",
+      "sha256": "51549fcea52c92e8e078d068f715927c884a88d71d49d41ad6aadb35b0d14af7"
+    },
+    {
+      "path": "src/server/domain/grievance-report.ts",
+      "sha256": "ffcac15ab3d20e528a5da71eb8a7ad167f4bef08d2ca23f5318add708fa127c2"
+    },
+    {
+      "path": "src/server/domain/grievance-review.ts",
+      "sha256": "7ec5c3956803a556c55a8dd061c2657a2a87f4469a18a80aa10a60a56ec5b718"
     },
     {
       "path": "src/server/domain/integrity-graph.ts",
@@ -1111,7 +1143,7 @@
     },
     {
       "path": "src/server/proofspine/snapshot-pg.ts",
-      "sha256": "dd44efdfea47406403ecb2090bf89fb1200c68f37e8ca1f956bcdd280f07d1d9"
+      "sha256": "7c3be650d423255e29ad9ce3a52db4e201630441a42d41419fc15d3be48fa109"
     },
     {
       "path": "src/server/proofspine/snapshot-proof-objects.ts",
@@ -1119,7 +1151,7 @@
     },
     {
       "path": "src/server/proofspine/snapshot.ts",
-      "sha256": "515f6e712ad49eeb68e996796229f27034585596ebb8df7801a295f8270a2c93"
+      "sha256": "a5a452f19d3e7749404e2069e038f314e57d0167923d766b6ce10091886e9cff"
     },
     {
       "path": "src/server/proofspine/transparency-log.ts",
@@ -1131,7 +1163,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "c3f87b185cc91b399cd1c6ae50616d9cb6e7f52ffc8cacdf9fbcaf5ced60a00c"
+      "sha256": "e75aff360dbff2c5e792db8b1adda272499c2389cf3f22c10b80ec8e5303289c"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1502,6 +1534,10 @@
       "sha256": "58fb30ae7c74b379a9bd6a10d1fce48cfe20893315f4e9174cb13b323a53fc39"
     },
     {
+      "path": "tests/integration/consolidation-inventory.test.ts",
+      "sha256": "a20e06f6dcb95a77053e6adf6d0e59e0481f5ff9bb59d09b3bef32356be209d2"
+    },
+    {
       "path": "tests/integration/constitution-api.test.ts",
       "sha256": "53a1cc067747c09b38d1f4f823b29df766b6a31af4b2eda2b49e7affd90a5f30"
     },
@@ -1574,6 +1610,10 @@
       "sha256": "b3de7bfc5d4523d1237c9a5f34266e37ce4b5fbdf5e52d83500bde5a83b9cf10"
     },
     {
+      "path": "tests/integration/golden-scenario.test.ts",
+      "sha256": "32dc8f5d6319449a77e83698707f540f2db061b6cbf9f6ea2c6f75bc526504a2"
+    },
+    {
       "path": "tests/integration/governed-execution-api.test.ts",
       "sha256": "4d05e419b53bb79adf8a48e8e0e51d493de2eb237c77ded84e4c82fbba26fa76"
     },
@@ -1584,6 +1624,10 @@
     {
       "path": "tests/integration/graph-console-requests.test.ts",
       "sha256": "c2aac6e243bd8b1a586e735cb7de76ea92d53143b24814b278fce002abb6f1f4"
+    },
+    {
+      "path": "tests/integration/grievance-import-api.test.ts",
+      "sha256": "e2efa6955610c95ad48467d9b8f04797bd24bc9d8eb6b21585941eb8f72298ff"
     },
     {
       "path": "tests/integration/identity-v19.test.ts",
@@ -1946,6 +1990,10 @@
       "sha256": "1270e900f8d872d67d9556cf899610474f1e6ec59813f1562e1c7a319a28dd12"
     },
     {
+      "path": "tests/unit/grievance-dataset.test.ts",
+      "sha256": "c077b3d04817cb3a27959bfac5e1ed12811d2e9595f24a2536234b38d79dd6a9"
+    },
+    {
       "path": "tests/unit/guide-journey.test.ts",
       "sha256": "6e18b73d2a654cd3973b6f54b6aee8662cdc2840cfec74b60096067fa88eb2ff"
     },
@@ -2199,11 +2247,15 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "2ba5cbedb22e059dc2012fe6cd053d06a0d4a40842d067635d7e5cfba22f90ca"
+      "sha256": "a1a79ab383f78fe8c6653323f5e6020ba1aaa05308735c470f685cba5dedab8f"
     },
     {
       "path": "web/src/api.ts",
       "sha256": "3bc181869886f4e0ecf79e6be0d3168e648dfd559d5636a8dbec51116b1aaff3"
+    },
+    {
+      "path": "web/src/guide/grievance-segments.tsx",
+      "sha256": "50b483ed6c64a26bbdda98f4a7bb7e96afb68e11a6edad42eb215cf248afddc1"
     },
     {
       "path": "web/src/guide/handoff.tsx",
@@ -2219,7 +2271,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "4e6b504a382feb092bdc25b38b108c8c85589e3c869d9968ede10c4c4a3f13da"
+      "sha256": "3f594a4e1a378b818d4abcee1412a107a9ecdcd2f24609d644e2983615ebc0b7"
     },
     {
       "path": "web/src/main.tsx",
@@ -2270,8 +2322,12 @@
       "sha256": "be89e4251cda6ad4448267a0835cdedf7263b2a1cb349da817b64c0b74495ef0"
     },
     {
+      "path": "web/src/pages/GrievanceGuide.tsx",
+      "sha256": "3461a639010e7d1ba1f6ea4bad6f267c7c52641d328c196d7abcccfe11ec97c3"
+    },
+    {
       "path": "web/src/pages/Guide.tsx",
-      "sha256": "911f88bbb5350f08bf2cb407b5a7eb6867f78edc32ac7c79cf59f14584e2723b"
+      "sha256": "533a425ac2db38e5f9c45db76a9421c42ed7dae0954db84b5e84277b46006547"
     },
     {
       "path": "web/src/pages/Learning.tsx",
@@ -2338,8 +2394,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 576,
-  "manifestHash": "sha256:5959d9376a9bd340d7cd0e76afa2bacd733bdec8ff026c9fdf4ea522fd081540",
-  "supersedesRef": "sha256:2640d04910bb0ce1b08784f795ca8fc0c9fc4e4fa1a12ad76534420129855f16",
-  "createdAt": "2026-12-27T18:59:31.512Z"
+  "fileCount": 590,
+  "manifestHash": "sha256:c310d16027193eb3a7097a054471dcd035a4dee4cc67456f15e54118bdf0b8dc",
+  "supersedesRef": "sha256:5959d9376a9bd340d7cd0e76afa2bacd733bdec8ff026c9fdf4ea522fd081540",
+  "createdAt": "2026-12-27T20:37:13.600Z"
 }
