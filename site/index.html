@@ -499,6 +499,12 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       </tbody>
     </table>
     <p class="fineprint">The 100-vector conformance result is version 19 evidence, carried forward through version 21 into version 22. The tamper demonstration, suite, coverage, mutation and ZAP results were run or re-run for version 22. Full commands and logs are in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>; the step-by-step checks are on the <a href="evidence.html">verify-it-yourself page</a>.</p>
+
+    <h3>External review &mdash; November 19, 2026</h3>
+    <p>Nicholas Bulka, Senior Software Engineer at Brightfield, reviewed Aletheia ProofOS on November 19, 2026. The review covered the project&rsquo;s design documents and source code as of that date and was conducted by reading; the system was not built or run.</p>
+    <p>The review found the core concept sound and the proof-spine core of the code coherent. It also found that the implementation at that date was an early scaffold, that several published claims ran ahead of the code, and it listed specific defects, including a release gate the application never called, shared-secret signing, a placeholder user interface, a mock AI adapter, and dependencies substituted for an offline build.</p>
+    <p>The Santa Barbara Legal Clinic&rsquo;s response, recording the current state of the platform against each finding, is published with this summary.</p>
+    <p><a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_REVIEW_2026-11-19.md">Read the review summary</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md">Read the Clinic&rsquo;s response</a></p>
   </section>
 
   <section id="limits" aria-labelledby="limits-heading">

@@ -158,6 +158,8 @@ document linked below.
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
+An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated November 19, 2026, is published [here](docs/assurance/BULKA_REVIEW_2026-11-19.md), together with the Santa Barbara Legal Clinic’s response, dated December 27, 2026, [here](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md).
+
 ### What it is
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
