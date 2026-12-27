@@ -33,7 +33,7 @@ approve, release, or export. Release requires consent, evidence,
 a named human's approval, and a redaction review, all on record,
 checked by a deterministic gate — and the resulting record can
 be re-verified later by anyone, without the system, the vendor,
-or the Clinic.
+or the Santa Barbara Legal Clinic.
 
 ## 2. Who the program is for
 
@@ -80,7 +80,7 @@ is disclosed and never depends on conclusions.
 | **1 — Institutional Discovery** | The institution's existing approval practices, evidence requirements, workflow problems, and priorities are documented (the baseline questionnaire) |
 | **2 — Guided Synthetic Demonstration** | The product is introduced through a relevant synthetic scenario and the acceptance walkthrough |
 | **3 — Controlled Evaluation** | The six Verdict Tests are executed, plus any institution-selected supplementary tests |
-| **4 — Independent Evidence Assessment** | The institution examines retained evidence and reproduces verification without Clinic assistance |
+| **4 — Independent Evidence Assessment** | The institution examines retained evidence and reproduces verification without assistance from the Santa Barbara Legal Clinic |
 | **5 — Institutional Feedback** | Findings, usability observations, implementation barriers, and prioritized recommendations are collected |
 | **6 — Evaluation Report** | The institution produces its own evaluation report recording outcomes and unresolved issues |
 | **7 — Optional Adoption Assessment** | The institution decides whether a separate adoption assessment is worthwhile. No automatic transition to production or commercial adoption is permitted |

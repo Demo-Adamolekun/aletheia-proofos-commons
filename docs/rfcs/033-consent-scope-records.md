@@ -104,7 +104,7 @@ POST   /api/v1/consents/{consentId}/evaluate            -> 200 Evaluation for a 
 
 ### Rollout
 
-1. Consent records introduced for new matters in one scope (the founding clinic's matters), with the gate check in observation mode: evaluations record what the consent check *would* have decided, alongside the existing decision, and divergences are reviewed.
+1. Consent records introduced for new matters in one scope (the Santa Barbara Legal Clinic's matters), with the gate check in observation mode: evaluations record what the consent check *would* have decided, alongside the existing decision, and divergences are reviewed.
 2. Gate enforcement enabled: disclosures without a covering record refuse.
 3. Existing matters migrated by recording consent from their existing signed agreements as chain records, marked as migrations with the paper record referenced; RFC-036 listings may not be created for a matter until its consent is on record.
 

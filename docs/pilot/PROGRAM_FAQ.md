@@ -59,7 +59,7 @@ ceiling.
 
 **What happens if a test fails — or if our verdict is negative?**
 That is a finding, and reporting it is a successful pilot
-outcome. The Clinic does not edit, soften, delay, or suppress
+outcome. The Santa Barbara Legal Clinic does not edit, soften, delay, or suppress
 your findings, and an unfavourable evaluation is a legitimate
 and valuable result of the program.
 
