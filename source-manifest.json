@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_2640d04910bb0ce1b08784f795ca8fc0",
+  "manifestId": "srcmanifest_5959d9376a9bd340d7cd0e76afa2bacd",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -2239,7 +2239,7 @@
     },
     {
       "path": "web/src/pages/Admin.tsx",
-      "sha256": "2635ba61428046227041f3b0720f115caee2876d70d9e305674429115104f51a"
+      "sha256": "4475ea07ab4cf6ff5ce64edf389cf5682475220b67ccf55c7efa66785e3eb0d3"
     },
     {
       "path": "web/src/pages/Audit.tsx",
@@ -2339,7 +2339,7 @@
     }
   ],
   "fileCount": 576,
-  "manifestHash": "sha256:2640d04910bb0ce1b08784f795ca8fc0c9fc4e4fa1a12ad76534420129855f16",
-  "supersedesRef": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
-  "createdAt": "2026-12-27T18:10:29.400Z"
+  "manifestHash": "sha256:5959d9376a9bd340d7cd0e76afa2bacd733bdec8ff026c9fdf4ea522fd081540",
+  "supersedesRef": "sha256:2640d04910bb0ce1b08784f795ca8fc0c9fc4e4fa1a12ad76534420129855f16",
+  "createdAt": "2026-12-27T18:59:31.512Z"
 }

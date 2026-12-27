@@ -562,7 +562,7 @@ export function AdminPage({ user }: { user: User }): React.JSX.Element {
     ...(can("users.manage") ? [{ id: "users", label: t("admin.usersTab") }, { id: "pending", label: t("admin.pendingTab") }, { id: "retention", label: t("admin.retentionTab") }] : []),
     ...(can("policies.manage") ? [{ id: "policies", label: t("admin.policiesTab") }] : []),
     ...(can("keys.read") ? [{ id: "keys", label: t("admin.keysTab") }] : []),
-    { id: "institution", label: t("fi.tab") },
+    ...(can("policies.manage") ? [{ id: "institution", label: t("fi.tab") }] : []),
   ];
   const [tab, setTab] = useState(tabs[0]?.id ?? "keys");
   return (
