@@ -8,11 +8,13 @@ It is shared security and audit infrastructure for small organizations.
 
 **[Live demo](https://aletheia-proofos-commons.replit.app/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
 
-[![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml)
+[![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Demo-Adamolekun/aletheia-proofos-commons/badge)](https://scorecard.dev/viewer/?uri=github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
 ### Status
 
 Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. Every number in this README is recorded in `BUILD_VALIDATION.json` in this repository: 573 of 574 tests pass on PostgreSQL, a 20-repeat run is clean, mutation testing kills 55 of 55 mutants, and two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus. The current public validation record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
+
+This repository is checked by OpenSSF Scorecard. The checks are heuristics; there are false positives and false negatives, and an aggregate score tells you nothing about what individual behaviours a repository is or is not doing.
 
 ### Scope and non-goals
 
