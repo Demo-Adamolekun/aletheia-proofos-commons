@@ -41,6 +41,12 @@ documents themselves.
 - CN-INV: Staged (2026-12-24) → **Documented** — inventory and
   canonical queue published in this set; five tree passes remain
   outstanding (INVENTORY.md §4).
+- CN-INV tree passes: Outstanding → **Executed** (2026-12-27) —
+  the five passes of INVENTORY.md §4 ran on a processed tree and
+  are recorded in INVENTORY.md §5, as code
+  (`scripts/consolidation-inventory.mjs`) with a pinning test.
+  Nothing was deleted or retired; M0 residue retirement remains
+  a per-item owner decision.
 - CN-ARCH (16A): Staged → **Documented** — definitional documents
   published; no migration proposed or applied.
 - CN-UX (19A): Staged → **Documented in part** — mapping and
