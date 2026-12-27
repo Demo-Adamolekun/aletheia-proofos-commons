@@ -1255,3 +1255,27 @@ The repository's commit history records every change to the file.
 - **2026-12-26** — Key findings, contents, and chronology added; a
   citation line added; and this history begun. No fact, figure, or
   claim was changed.
+
+## See it demonstrated
+
+The failures documented here are, in Arkansas, examination scores
+altered across administrations while the administering office held
+sole custody of editable records with no sealed copy outside its
+control, so the NCBE could not independently verify the data it was
+given (Supreme Court of Arkansas, per curiam, 2026 Ark. 206), and,
+in California, an examination programme whose question provenance
+was not recorded where it could be checked, whose decision to have
+its psychometric contractor generate questions using artificial
+intelligence could not afterward be attributed to any identifiable
+decision-maker, and whose outcomes were reconstructed by scoring
+adjustments (California State Auditor, Report 2025-051).
+Aletheia ProofOS is built so that a decision of this kind leaves a
+record that can be checked independently:
+
+- [The guided tour](https://aletheiaproofos.com/#/guide) — the
+  five-minute guided demonstration in the live demo (the public
+  reviewer credentials printed on the demo's login page are
+  reviewer1@demo.invalid / ProofOSDemo2026).
+- [The Verification Lab](https://aletheiaproofos.com/#/lab) — the
+  live demonstration in which a sealed evidence package is verified
+  in the browser and a tampered copy is rejected.
