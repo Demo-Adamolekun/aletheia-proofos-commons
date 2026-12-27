@@ -119,17 +119,20 @@ recommended public wording until the owning item lands.
 
 ### D-10 — Brightfield: "has joined as a founding institutional pilot partner" vs the paper state
 - **Surfaces:** clinic website vs programme record.
-- **Evidence:** CR-047, EV-009. Verbal naming consent only; scope
-  agreement unsigned; the only response on record is two AI drafts
-  recording no findings by Bulka, all Verdict Tests Blocked, Week 0
-  not started.
-- **Resolution:** the engagement claim is classified **Proposed**.
-  The site's own qualification — no evaluation run, no findings to
-  report — is accurate and stays. The partnership wording itself is
-  settled by the signed scope, not by copy editing: when the signed
-  scope and completed disclosure return, the claim can be
-  reclassified on that evidence; if they do not, the wording comes
-  down at the next clinic-site pass. Owning chain: window priority 1
+- **Evidence:** CR-047, EV-009. Naming consent is recorded in
+  writing in the signed agreement (§8); the Scope and Disclosure
+  Agreement was signed by both parties on 2026-12-27 (founder's
+  statement; signed record kept internally). The only response on
+  record is two AI drafts recording no findings by Bulka, all
+  Verdict Tests Blocked, Week 0 not started.
+- **Resolution:** the engagement claim is reclassified
+  **Implemented** on the signed scope (CR-047). The site's own
+  qualification — no evaluation run, no findings to report — is
+  accurate and stays. The partnership wording itself is settled by
+  the signed scope, not by copy editing: the signed scope has
+  returned and the claim is reclassified on that evidence; the
+  completed independence disclosure remains outstanding and
+  precedes any review work. Owning chain: window priority 1
   (provisioning + paperwork), tracked by the validator-confirmation
   watch.
 

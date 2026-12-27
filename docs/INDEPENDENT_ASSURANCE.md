@@ -53,7 +53,7 @@ been performed yet.
 
 | Review | Reviewer | Scope | Software version | Status |
 |---|---|---|---|---|
-| — | — | — | — | No review has been authenticated yet; the register carries no completed entries. |
+| Brightfield pilot evaluation and independent technical review | Nicholas Bulka, Brightfield — Pilot Evaluator and Independent Technical Reviewer (dual role disclosed) | Pilot evaluation under the six Verdict Tests; independent technical review on the reproducibility scope | Recorded when the review starts | PROPOSED — the Scope and Disclosure Agreement has been signed by both parties (2026-12-27). The evaluation begins on the evaluator's written Week 0 confirmation; no findings have been authenticated. |
 
 When a reviewer authenticates findings, the entry is completed
 with the reviewer, the scope, the exact software version and

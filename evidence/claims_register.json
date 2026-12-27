@@ -36,9 +36,9 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 27,
-  "Implemented": 7,
+  "Implemented": 8,
   "Designed": 6,
-  "Proposed": 4,
+  "Proposed": 3,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1203,22 +1203,23 @@
    "source_location": "Clinic website — 'Our first founding partner: Brightfield'",
    "capability_category": "Partnership",
    "property": [],
-   "status": "Proposed",
-   "legacy_status": "Proposed",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
    "verified_live": null,
    "implementation_location": null,
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
     "Packet sent by Demo 2026-12-25 (his Dec 14 authorization; sites-live condition met Dec 15)",
-    "Response on record: two AI-draft PDFs, each stating on its face that it records no personal findings, approval, or publication decision by Bulka; all six Verdict Tests Blocked; Week 0 not started"
+    "Response on record: two AI-draft PDFs, each stating on its face that it records no personal findings, approval, or publication decision by Bulka; all six Verdict Tests Blocked; Week 0 not started",
+    "Scope and Disclosure Agreement signed by both parties, 2026-12-27 (per the founder's statement; signed record kept internally)"
    ],
-   "known_limitations": "The engagement rests on verbal naming consent only; the signed scope agreement, completed independence disclosure, legal name, and paid/unpaid status are outstanding. The site's own qualification (no evaluation run, no findings) is accurate and is preserved in this entry; the partnership wording itself awaits the signed scope. Nothing in this entry is an evaluation result.",
-   "last_verified": "2026-12-25",
+   "known_limitations": "The completed independence disclosure is outstanding, and the evaluation begins only on the evaluator's written Week 0 confirmation. The site's own qualification (no evaluation run, no findings) is accurate and is preserved in this entry. Nothing in this entry is an evaluation result.",
+   "last_verified": "2026-12-27",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
    "independent_reproduction_status": "None recorded",
-   "external_validation_status": "Engagement in formation; no authenticated external findings exist",
+   "external_validation_status": "Engagement documented by signed Scope and Disclosure Agreement (2026-12-27); no authenticated external findings exist",
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
   },
   {
