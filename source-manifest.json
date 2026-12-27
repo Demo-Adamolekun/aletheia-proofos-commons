@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c496db75854decc361b060c458a0a750",
+  "manifestId": "srcmanifest_22c41014ff3ea62a3c69cbc51242eea4",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -246,6 +246,10 @@
       "sha256": "f6f9cab3aac51945d1335f38cfb28a30c49d47a479dabe0b9405a833e87aab54"
     },
     {
+      "path": "migrations/038_lineage_packets.sql",
+      "sha256": "638bc6e8de9ecdaad752bf0da455a0b132c2f93a0f9d804699b599678609c8c2"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -388,6 +392,10 @@
     {
       "path": "migrations/pg/044_policy_pc3.sql",
       "sha256": "55e7345520cf3ddf06fb0b2271cca1aa23bcdbccbaad4a3fe18f07569d451295"
+    },
+    {
+      "path": "migrations/pg/045_lineage_packets.sql",
+      "sha256": "aa5fdb0cb84d4845e03d50ac14237e5689f52d17ea433bdb2e17defac145d9bb"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -884,6 +892,14 @@
     {
       "path": "src/server/domain/legal-analysis.ts",
       "sha256": "e7b58c72c8c5d5d8b621aff426662e6745c354b65e7850ed5fb460211b096390"
+    },
+    {
+      "path": "src/server/domain/lineage-packet-store.ts",
+      "sha256": "521219ddb1c113f574fd2bf8870ed5e2efac78b3341627e6b4dce36ac3401c89"
+    },
+    {
+      "path": "src/server/domain/lineage-packet.ts",
+      "sha256": "46614ca1a6e4d7e90362b1e177f8c191ce095f573a4ab35d8a47d2247f3ecfc4"
     },
     {
       "path": "src/server/domain/manual-path.ts",
@@ -1970,6 +1986,10 @@
       "sha256": "f6d2e32f1fd7b5516c28bebc6fab9b1dfaae2b709cb57c6d6ab9bff9366f0416"
     },
     {
+      "path": "tests/unit/lineage-packet.test.ts",
+      "sha256": "cb93935d391d21bf0ab4b0d70a6c63f47ad7b989e49630c7888104bc8f802dad"
+    },
+    {
       "path": "tests/unit/migration-repair.test.ts",
       "sha256": "3fb2b3653b2e3b2962cffa36fa1de92d4a085510a6dccb9e014e3d3263fc3ea7"
     },
@@ -2330,8 +2350,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 574,
-  "manifestHash": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
-  "supersedesRef": "sha256:78fef5063b05e869b1ffa55be241338b0d55efbc87cd5185f69b50c32d816df4",
-  "createdAt": "2026-12-27T15:43:24.630Z"
+  "fileCount": 579,
+  "manifestHash": "sha256:22c41014ff3ea62a3c69cbc51242eea4928910de988951a377dc98b91dc26a2e",
+  "supersedesRef": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
+  "createdAt": "2026-12-27T18:08:39.942Z"
 }

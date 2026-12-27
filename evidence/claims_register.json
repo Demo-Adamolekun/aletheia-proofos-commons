@@ -36,7 +36,7 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 27,
-  "Implemented": 8,
+  "Implemented": 9,
   "Designed": 6,
   "Proposed": 3,
   "Contradicted": 5,
@@ -1801,6 +1801,30 @@
     "PR #280 (merge commit 632f0586f71d9b04589b9b6a86387aaa7747f4f4)"
    ],
    "known_limitations": "The full serve boot and live capture on the database-backed authorize/chain-append paths were not exercised; the captured trace covers the science-call path. The collector wiring reaches the demonstration at the next republish."
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-27",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "1a4498cb14773559065ced167a2c2cda7c56b3ea",
+   "demonstration_location": null,
+   "id": "CR-071",
+   "claim": "Lineage Packet object (RFC-074) — one sealed, hash-chained packet per significant output, citing its formation records; chain walk verifies linkage.",
+   "surface": "Repository",
+   "source_location": "src/server/domain/lineage-packet.ts",
+   "capability_category": "Lineage",
+   "status": "Implemented",
+   "legacy_status": "Implemented",
+   "verified_live": null,
+   "implementation_location": "src/server/domain/lineage-packet.ts, src/server/domain/lineage-packet-store.ts, migrations/038_lineage_packets.sql, migrations/pg/045_lineage_packets.sql",
+   "test_location": "tests/unit/lineage-packet.test.ts (Production CI unit suite)",
+   "evidence_location": [
+    "tests/unit/lineage-packet.test.ts"
+   ],
+   "known_limitations": "The object and its append-only store only: no API surface, producing-path writes, console formation view, CLI chain walk, or offline-verifier parity yet (LP-2). Producing paths, when they land, are pilot-scope only. No verification profile may cite packets until LP-2's verifier leg lands and records a run. CR-027 is not transitioned by this entry: the clinic surface does not serve packets."
   }
  ]
 }
