@@ -93,7 +93,7 @@ How the project is run, decided, and kept honest.
 
 ## Pilot — pathway to evaluation
 
-The clinic's own Pilot 001 is the first-user pilot, and Brightfield has
+The Santa Barbara Legal Clinic's own Pilot 001 is the first-user pilot, and Brightfield has
 joined as the first external founding pilot partner; its evaluation has
 not yet been run. Evaluation today runs on synthetic data only, using
 the documents below. A dedicated pilot

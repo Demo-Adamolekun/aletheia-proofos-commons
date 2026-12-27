@@ -21,7 +21,7 @@ A pilot evaluation uses, in order:
    verdict** (the evaluator's judgment, in one of the seven
    verdict states). No test defaults to Passed.
 3. **Independent evidence assessment** — the evaluator reproduces
-   verification of retained evidence without Clinic assistance,
+   verification of retained evidence without assistance from the Santa Barbara Legal Clinic,
    using the offline verifiers.
 4. **Institutional feedback** (`INSTITUTIONAL_FEEDBACK_FORM.md`)
    and the **evaluation report** (`EVALUATION_REPORT_TEMPLATE.md`),

@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_78fef5063b05e869b1ffa55be241338b",
+  "manifestId": "srcmanifest_7a55e36305ef1f1dcc32558476c35bc6",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -2211,7 +2211,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "36bf468ae1a990638fbce7f166d5e3b16d05a3ec43bd9c1cfcc17a0e69379717"
+      "sha256": "a7bbb988a70e0a3e23580f957c21f81c89c8ed2d11b20c771353de6e10869cda"
     },
     {
       "path": "web/src/main.tsx",
@@ -2239,7 +2239,7 @@
     },
     {
       "path": "web/src/pages/ComplianceWorkspace.tsx",
-      "sha256": "7aede454c36af18872e29ffb4b2d9106d7404c030f1e4609d98de6dc05f3634e"
+      "sha256": "240566cb292db4e96253a8d2b05682b029dc0cb80033633d8ee2619c9e1d7d52"
     },
     {
       "path": "web/src/pages/Constitution.tsx",
@@ -2331,7 +2331,7 @@
     }
   ],
   "fileCount": 574,
-  "manifestHash": "sha256:78fef5063b05e869b1ffa55be241338b0d55efbc87cd5185f69b50c32d816df4",
-  "supersedesRef": "sha256:044b0c337c421a96486c93da3d6685db1ec2a3c2e0bbc8017e157e549408ddc5",
-  "createdAt": "2026-12-27T14:07:43.896Z"
+  "manifestHash": "sha256:7a55e36305ef1f1dcc32558476c35bc6c1efa270d29303bad08540c69406cbaa",
+  "supersedesRef": "sha256:78fef5063b05e869b1ffa55be241338b0d55efbc87cd5185f69b50c32d816df4",
+  "createdAt": "2026-12-27T16:12:37.545Z"
 }
