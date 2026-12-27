@@ -14,11 +14,19 @@ import type {
   ConstitutionProposalResponse,
   ConstitutionProposalsResponse,
   ConstitutionRatifyResponse,
+  ConstitutionEnginePresentationResponse,
+  ConstitutionEngineSimulationResponse,
+  ConstitutionEngineTranslationResponse,
+  ConstitutionEngineTranslationValidateResponse,
   PolicyAuthoringDispositionResponse,
   PolicyAuthoringDraftResponse,
   PolicyAuthoringDraftsResponse,
   PolicyAuthoringQueueResponse,
   PolicyEvaluationRecord,
+  PolicyPresentation,
+  PolicySimulationReport,
+  PolicyTranslationProposal,
+  PolicyTranslationValidation,
   User,
 } from "../types";
 
@@ -220,8 +228,12 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
               </>
             ) : null}
           </dl>
+          <EvaluationPresentationView recordId={record.id} />
         </div>
       ) : null}
+
+      {canEvaluate ? <PolicySimulationBlock /> : null}
+      {canManage ? <PolicyTranslationBlock /> : null}
 
       {canManage ? (
         <div>
@@ -242,6 +254,388 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
           <button type="button" onClick={() => void recordNamed("delegation")} disabled={action.busy || !delegationText.trim()}>
             {t("engine.recordDelegation")}
           </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// Policy as Code PC3 section: the seven-state presentation of the
+// recorded evaluation above, policy simulation over draft documents,
+// and AI-proposed rule translation with recorded human validation.
+// The presentation renders the sealed record's own fields; exactly
+// one of the seven states permits, and nothing on this page converts
+// a blocking state into a permit.
+export function EvaluationPresentationView({ recordId }: { recordId: string }): React.JSX.Element {
+  const { t } = useLang();
+  const loaded = useLoad(() => get<ConstitutionEnginePresentationResponse>(`/api/constitution-engine/evaluations/${recordId}/presentation`), [recordId]);
+  const presentation: PolicyPresentation | null = loaded.data?.presentation ?? null;
+  if (loaded.error) return <LoadError error={loaded.error} onRetry={loaded.reload} />;
+  if (!presentation) return <p>…</p>;
+  const ex = presentation.explanation;
+  return (
+    <div>
+      <h3>{t("pc3.presentationTitle")}</h3>
+      <p>
+        <strong>
+          {t("pc3.state")}: {t(`pc3.state.${presentation.state}`)}
+        </strong>{" "}
+        — {presentation.permits ? t("pc3.permits") : t("pc3.blocks")}
+      </p>
+      <p>{presentation.notice}</p>
+      <dl>
+        <dt>{t("pc3.appliedRules")}</dt>
+        <dd>
+          <ul>
+            {ex.appliedRules.map((rule) => (
+              <li key={rule.ruleId}>
+                <strong>{rule.ruleId}</strong> — {rule.conditionsMet.map((c) => c.attribute).join(", ") || t("pc3.none")} ({t("pc3.conditionsMet")})
+              </li>
+            ))}
+          </ul>
+        </dd>
+        <dt>{t("pc3.evidenceConsidered")}</dt>
+        <dd>
+          {ex.evidenceConsidered.length === 0
+            ? t("pc3.none")
+            : ex.evidenceConsidered.map((e) => `${e.kind}: ${e.present ? t("pc3.present") : t("pc3.absent")}`).join("; ")}
+        </dd>
+        <dt>{t("pc3.satisfied")}</dt>
+        <dd>
+          <ul>
+            {ex.satisfied.map((s, i) => (
+              <li key={i}>
+                {s.requirement} — {s.detail}
+              </li>
+            ))}
+          </ul>
+        </dd>
+        <dt>{t("pc3.unresolved")}</dt>
+        <dd>
+          {ex.unresolved.length === 0 ? (
+            t("pc3.none")
+          ) : (
+            <ul>
+              {ex.unresolved.map((u, i) => (
+                <li key={i}>
+                  {u.kind}: {u.name} — {u.detail}
+                </li>
+              ))}
+            </ul>
+          )}
+        </dd>
+        <dt>{t("pc3.exceptionPaths")}</dt>
+        <dd>
+          {ex.exceptionPaths.length === 0 ? (
+            t("pc3.none")
+          ) : (
+            <ul>
+              {ex.exceptionPaths.map((p, i) => (
+                <li key={i}>
+                  {p.requirement} — {p.note}
+                </li>
+              ))}
+            </ul>
+          )}
+        </dd>
+        <dt>{t("pc3.reviewOptions")}</dt>
+        <dd>
+          <ul>
+            {ex.reviewOptions.map((o, i) => (
+              <li key={i}>{o.detail}</li>
+            ))}
+          </ul>
+        </dd>
+      </dl>
+    </div>
+  );
+}
+
+export function PolicySimulationBlock(): React.JSX.Element {
+  const { t } = useLang();
+  const action = useAction();
+  const [draftText, setDraftText] = useState("");
+  const [scenariosText, setScenariosText] = useState("");
+  const [atInstant, setAtInstant] = useState("");
+  const [formError, setFormError] = useState("");
+  const [report, setReport] = useState<PolicySimulationReport | null>(null);
+
+  const simulate = async (): Promise<void> => {
+    let draftDocument: unknown;
+    let scenarios: unknown;
+    try {
+      draftDocument = JSON.parse(draftText);
+      scenarios = JSON.parse(scenariosText);
+      setFormError("");
+    } catch {
+      setFormError("JSON");
+      return;
+    }
+    const body: Record<string, unknown> = { draftDocument, scenarios };
+    if (atInstant.trim()) body["atInstant"] = atInstant.trim();
+    const res = await action.run(() => post<ConstitutionEngineSimulationResponse>("/api/constitution-engine/simulations", body), () => t("pc3.simulatedNotice"));
+    if (res) setReport(res.report);
+  };
+
+  const reloadReport = async (): Promise<void> => {
+    if (!report) return;
+    const res = await action.run(() => get<ConstitutionEngineSimulationResponse>(`/api/constitution-engine/simulations/${report.id}`), () => t("pc3.simulatedNotice"));
+    if (res) setReport(res.report);
+  };
+
+  const r = report?.report;
+  return (
+    <div>
+      <h3>{t("pc3.simulationTitle")}</h3>
+      <p>{t("pc3.simulationIntro")}</p>
+      <Notice notice={action.notice} onClose={() => action.setNotice(null)} />
+      {formError ? <p className="error">{formError}</p> : null}
+      <label>
+        {t("pc3.draftDocument")}
+        <textarea value={draftText} onChange={(e) => setDraftText(e.target.value)} rows={6} />
+      </label>
+      <label>
+        {t("pc3.scenarios")}
+        <textarea value={scenariosText} onChange={(e) => setScenariosText(e.target.value)} rows={6} />
+      </label>
+      <label>
+        {t("engine.atInstant")}
+        <input value={atInstant} onChange={(e) => setAtInstant(e.target.value)} />
+      </label>
+      <button type="button" onClick={() => void simulate()} disabled={action.busy || !draftText.trim() || !scenariosText.trim()}>
+        {t("pc3.simulateButton")}
+      </button>
+      {report && r ? (
+        <div>
+          <p>
+            {t("engine.sealedRecord")}: {report.id} — {report.recordedAt} · {t("pc3.baseline")}:{" "}
+            {r.baseline ? `v${r.baseline.version}` : t("pc3.noBaseline")}{" "}
+            <button type="button" onClick={() => void reloadReport()} disabled={action.busy}>
+              {t("engine.reloadRecord")}
+            </button>
+          </p>
+          <ul>
+            {r.results.map((result) => (
+              <li key={result.scenarioId}>
+                <strong>{result.scenarioId}</strong> — {t(`pc3.state.${result.state}`)}
+                {result.newlyProhibited ? ` (${t("pc3.newlyProhibited")})` : ""} · {t("pc3.addedApprovals")}: {result.addedApprovals}
+                {result.addedRoles.length > 0 ? ` · ${t("pc3.addedRoles")}: ${result.addedRoles.join(", ")}` : ""}
+              </li>
+            ))}
+          </ul>
+          <dl>
+            <dt>{t("pc3.prohibitedScenarios")}</dt>
+            <dd>{r.prohibitedScenarioIds.length === 0 ? t("pc3.none") : r.prohibitedScenarioIds.join(", ")}</dd>
+            <dt>{t("pc3.conflictsDetected")}</dt>
+            <dd>
+              {r.conflictsDetected.length === 0 ? (
+                t("pc3.none")
+              ) : (
+                <ul>
+                  {r.conflictsDetected.map((c, i) => (
+                    <li key={i}>
+                      {c.scenarioId}: {c.ruleIds.join(", ")} — {c.detail}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+            <dt>{t("pc3.missingAuthority")}</dt>
+            <dd>
+              {r.missingAuthority.length === 0 ? (
+                t("pc3.none")
+              ) : (
+                <ul>
+                  {r.missingAuthority.map((m, i) => (
+                    <li key={i}>
+                      {m.scenarioId}: {m.role}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+            <dt>{t("pc3.bottlenecks")}</dt>
+            <dd>
+              {r.bottlenecks.length === 0 ? (
+                t("pc3.none")
+              ) : (
+                <ul>
+                  {r.bottlenecks.map((b, i) => (
+                    <li key={i}>
+                      {b.scenarioId}: +{b.approvalCountDelta}
+                      {b.latencyDeltaSeconds !== null ? ` · ${b.latencyDeltaSeconds}s` : ""} — {b.basis}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+            <dt>{t("pc3.reviewChecklist")}</dt>
+            <dd>
+              {r.reviewChecklist.length === 0 ? (
+                t("pc3.none")
+              ) : (
+                <ul>
+                  {r.reviewChecklist.map((item, i) => (
+                    <li key={i}>
+                      {item.kind} — {item.detail}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+          </dl>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function PolicyTranslationBlock(): React.JSX.Element {
+  const { t } = useLang();
+  const action = useAction();
+  const [policyId, setPolicyId] = useState("");
+  const [version, setVersion] = useState("1");
+  const [provisionsText, setProvisionsText] = useState("");
+  const [formError, setFormError] = useState("");
+  const [proposal, setProposal] = useState<PolicyTranslationProposal | null>(null);
+  const [validation, setValidation] = useState<PolicyTranslationValidation | null>(null);
+  const [dispositionsText, setDispositionsText] = useState("");
+  const [note, setNote] = useState("");
+
+  const translate = async (): Promise<void> => {
+    let provisions: unknown;
+    try {
+      provisions = JSON.parse(provisionsText);
+      setFormError("");
+    } catch {
+      setFormError("JSON");
+      return;
+    }
+    const res = await action.run(
+      () => post<ConstitutionEngineTranslationResponse>("/api/constitution-engine/translations", { policyId: policyId.trim(), version: Number(version), provisions }),
+      () => t("pc3.translatedNotice"),
+    );
+    if (res) {
+      setProposal(res.proposal);
+      setValidation(res.validation ?? null);
+    }
+  };
+
+  const reloadProposal = async (): Promise<void> => {
+    if (!proposal) return;
+    const res = await action.run(() => get<ConstitutionEngineTranslationResponse>(`/api/constitution-engine/translations/${proposal.id}`));
+    if (res) {
+      setProposal(res.proposal);
+      setValidation(res.validation ?? null);
+    }
+  };
+
+  const validate = async (): Promise<void> => {
+    if (!proposal) return;
+    let ambiguityDispositions: unknown = [];
+    try {
+      ambiguityDispositions = dispositionsText.trim() ? JSON.parse(dispositionsText) : [];
+      setFormError("");
+    } catch {
+      setFormError("JSON");
+      return;
+    }
+    const res = await action.run(
+      () => post<ConstitutionEngineTranslationValidateResponse>(`/api/constitution-engine/translations/${proposal.id}/validate`, { note, ambiguityDispositions }),
+      () => t("pc3.validatedNotice"),
+    );
+    if (res) setValidation(res.validation);
+  };
+
+  const p = proposal?.proposal;
+  return (
+    <div>
+      <h3>{t("pc3.translationTitle")}</h3>
+      <p>{t("pc3.translationIntro")}</p>
+      <Notice notice={action.notice} onClose={() => action.setNotice(null)} />
+      {formError ? <p className="error">{formError}</p> : null}
+      <label>
+        {t("engine.policyId")}
+        <input value={policyId} onChange={(e) => setPolicyId(e.target.value)} />
+      </label>
+      <label>
+        {t("engine.documentVersion")}
+        <input value={version} onChange={(e) => setVersion(e.target.value)} />
+      </label>
+      <label>
+        {t("pc3.provisions")}
+        <textarea value={provisionsText} onChange={(e) => setProvisionsText(e.target.value)} rows={6} />
+      </label>
+      <button type="button" onClick={() => void translate()} disabled={action.busy || !policyId.trim() || !provisionsText.trim()}>
+        {t("pc3.translateButton")}
+      </button>
+      {proposal && p ? (
+        <div>
+          <p>
+            {t("engine.sealedRecord")}: {proposal.id} — {proposal.recordedAt} · {p.translatorSource.name} ({p.translatorSource.version}){" "}
+            <button type="button" onClick={() => void reloadProposal()} disabled={action.busy}>
+              {t("engine.reloadRecord")}
+            </button>
+          </p>
+          <p>{p.notice}</p>
+          <h4>{t("pc3.sideBySide")}</h4>
+          <ul>
+            {p.provisions.map((provision) => {
+              const mapping = p.provisionRules.find((m) => m.provisionId === provision.id);
+              return (
+                <li key={provision.id}>
+                  <strong>{provision.id}</strong>: {provision.text}
+                  <br />
+                  → {mapping && mapping.ruleIds.length > 0 ? mapping.ruleIds.join(", ") : t("pc3.noRule")}
+                </li>
+              );
+            })}
+          </ul>
+          <dl>
+            <dt>{t("pc3.untranslated")}</dt>
+            <dd>{p.untranslatedProvisionIds.length === 0 ? t("pc3.none") : p.untranslatedProvisionIds.join(", ")}</dd>
+            <dt>{t("pc3.unsourced")}</dt>
+            <dd>{p.unsourcedRuleIds.length === 0 ? t("pc3.none") : p.unsourcedRuleIds.join(", ")}</dd>
+            <dt>{t("pc3.ambiguities")}</dt>
+            <dd>
+              {p.ambiguities.length === 0 ? (
+                t("pc3.none")
+              ) : (
+                <ul>
+                  {p.ambiguities.map((a) => (
+                    <li key={a.id}>
+                      {a.id} ({a.provisionId}, {a.kind}) — {a.detail}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+            <dt>{t("pc3.draftJson")}</dt>
+            <dd>
+              <pre>{p.draftDocument ? JSON.stringify(p.draftDocument, null, 2) : t("pc3.none")}</pre>
+            </dd>
+          </dl>
+          {validation ? (
+            <p>
+              {t("pc3.validated")}: {validation.validatorId} — {validation.confirmedAt} — {validation.note}
+            </p>
+          ) : (
+            <div>
+              <h4>{t("pc3.validateTitle")}</h4>
+              <p>{t("pc3.validateIntro")}</p>
+              <label>
+                {t("pc3.dispositions")}
+                <textarea value={dispositionsText} onChange={(e) => setDispositionsText(e.target.value)} rows={3} />
+              </label>
+              <label>
+                {t("pc3.validationNote")}
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
+              </label>
+              <button type="button" onClick={() => void validate()} disabled={action.busy || !note.trim()}>
+                {t("pc3.validateButton")}
+              </button>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

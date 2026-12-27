@@ -49,9 +49,12 @@ import {
 } from "./domain/refused-actions.js";
 import { readConstitutionLedger, withConstitutionLedger } from "./domain/constitution-store.js";
 import type { ConstitutionActor } from "./domain/constitution.js";
-import { createAuthorityDelegation, createPolicyException, getPolicyEvaluation, listPolicyDocuments, recordPolicyEvaluation } from "./domain/constitution-engine-store.js";
+import { createAuthorityDelegation, createPolicyException, getPolicyEvaluation, listPolicyDocuments, listPolicyExceptions, recordPolicyEvaluation } from "./domain/constitution-engine-store.js";
 import { createPolicyDraft, disposePolicyConflict, getPolicyDraft, listPolicyConflictQueue, listPolicyDrafts, proposePolicyDraft, updatePolicyDraft } from "./domain/policy-authoring-store.js";
 import { POLICY_AUTHORING_NOTICE } from "./domain/policy-authoring.js";
+import { presentPolicyEvaluation } from "./domain/policy-presentation.js";
+import { createTranslationProposal, getPolicySimulationReport, getTranslationProposal, getTranslationValidation, recordPolicySimulation, recordTranslationValidation } from "./domain/policy-pc3-store.js";
+import { FixturePolicyTranslator } from "./domain/policy-translation.js";
 import {
   ControlLibraryError,
   computeMatterCoverage,
@@ -2146,6 +2149,158 @@ export function buildRouter(): Router {
         now: nowIso(ctx.app),
       });
       return { status: 201, body: { notice: POLICY_AUTHORING_NOTICE, disposition } };
+    },
+  });
+
+  // ------------------------------------------- policy as code PC3 (seven-state face)
+  // The presentation layer over the engine above (Policy as Code
+  // spec §8; docs/build-specs/policy-as-code-pc3-build-spec.md):
+  // every recorded evaluation presents in the seven-state vocabulary
+  // with the explanation contract; a DRAFT policy document can be
+  // simulated against synthetic scenarios without taking effect;
+  // and a policy text can be submitted for AI-proposed rule
+  // translation, whose proposal is a draft that takes effect only
+  // through recorded human validation AND the RFC-028 lifecycle
+  // above. Fail-closed is total across the seven states — exactly
+  // one state permits — and the request schemas below are closed in
+  // the engine's manner, so there is no override field to send.
+  r.add({
+    method: "GET",
+    path: "/api/constitution-engine/evaluations/:evaluationId/presentation",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const evaluationId = String(ctx.params["evaluationId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM policy_evaluations WHERE id = ?", evaluationId);
+      if (!row) throw notFound("Policy evaluation");
+      const tenantId = await constitutionTenant(ctx, row.tenant_id);
+      const evaluation = await getPolicyEvaluation(ctx.app.store, tenantId, evaluationId);
+      if (!evaluation) throw notFound("Policy evaluation");
+      const exceptions = await listPolicyExceptions(ctx.app.store, tenantId, evaluation.evaluation.policyId);
+      return { body: { presentation: presentPolicyEvaluation(evaluation.evaluation, { exceptions }) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution-engine/simulations",
+    access: "constitution.evaluate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            draftDocument: engineRawJson,
+            scenarios: engineRawJson,
+            atInstant: v.string({ min: 1, max: 100 }),
+          },
+          ["tenantId", "atInstant"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const report = await recordPolicySimulation(ctx.app.store, {
+        tenantId,
+        draftDocument: body.draftDocument,
+        scenarios: body.scenarios,
+        atInstant: body.atInstant ?? now,
+        reportId: newId("PSIM"),
+        now,
+      });
+      return { status: 201, body: { report } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/constitution-engine/simulations/:reportId",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const reportId = String(ctx.params["reportId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM policy_simulation_reports WHERE id = ?", reportId);
+      if (!row) throw notFound("Policy simulation report");
+      const tenantId = await constitutionTenant(ctx, row.tenant_id);
+      const report = await getPolicySimulationReport(ctx.app.store, tenantId, reportId);
+      if (!report) throw notFound("Policy simulation report");
+      return { body: { report } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution-engine/translations",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            policyId: v.string({ min: 1, max: 200 }),
+            version: v.int({ min: 1, max: 100000 }),
+            provisions: engineRawJson,
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const proposal = await createTranslationProposal(ctx.app.store, {
+        tenantId,
+        proposalId: newId("PTRN"),
+        policyId: body.policyId,
+        version: body.version,
+        provisions: body.provisions,
+        translator: new FixturePolicyTranslator(),
+        submittedBy: ctx.user.id,
+        now,
+      });
+      return { status: 201, body: { proposal } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/constitution-engine/translations/:proposalId",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const proposalId = String(ctx.params["proposalId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM policy_translation_proposals WHERE id = ?", proposalId);
+      if (!row) throw notFound("Policy translation proposal");
+      const tenantId = await constitutionTenant(ctx, row.tenant_id);
+      const proposal = await getTranslationProposal(ctx.app.store, tenantId, proposalId);
+      if (!proposal) throw notFound("Policy translation proposal");
+      const validation = await getTranslationValidation(ctx.app.store, tenantId, proposalId);
+      return { body: { proposal, validation } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/constitution-engine/translations/:proposalId/validate",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            note: v.string({ min: 1, max: 5000 }),
+            ambiguityDispositions: engineRawJson,
+          },
+          ["tenantId", "ambiguityDispositions"],
+        ),
+        ctx.body ?? {},
+      );
+      const proposalId = String(ctx.params["proposalId"]);
+      const row = await ctx.app.store.get<{ tenant_id: string }>("SELECT tenant_id FROM policy_translation_proposals WHERE id = ?", proposalId);
+      if (!row) throw notFound("Policy translation proposal");
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? row.tenant_id);
+      const now = nowIso(ctx.app);
+      const validation = await recordTranslationValidation(ctx.app.store, {
+        tenantId,
+        proposalId,
+        validationId: newId("PTRV"),
+        validatorId: ctx.user.id,
+        note: body.note,
+        ambiguityDispositions: body.ambiguityDispositions ?? [],
+        now,
+      });
+      return { status: 201, body: { validation } };
     },
   });
 
