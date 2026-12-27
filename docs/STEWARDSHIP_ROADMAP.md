@@ -20,7 +20,7 @@ evidence honest, and holds the release decision. There is no vote, no board, no
 committee, and no formal membership. See `docs/GOVERNANCE.md` §§1–3.
 
 **Trigger to leave this stage:** any one of the following becomes true and is
-recorded by the steward — sustained contributions from outside the clinic; an
+recorded by the steward — sustained contributions from outside the Santa Barbara Legal Clinic; an
 independent implementation attempt (Stage 1 of
 `docs/spec/CONFORMANCE_ROADMAP.md`); or a second organization using the system
 in a pilot. Until then, the project stays here, and that is fine: a small
@@ -36,7 +36,7 @@ decision-making over the project as a whole: the steward still holds the
 release decision, the status verdict, and the specification.
 
 **Trigger.** Sustained outside contribution — for example, reviewed pull
-requests from at least two people outside the clinic over a sustained period,
+requests from at least two people outside the Santa Barbara Legal Clinic over a sustained period,
 or one research collaboration under `docs/research/RESEARCH_PROGRAM.md` — plus
 a steward decision, recorded in the repository, appointing the first
 participants by name and with their agreement. No one is appointed by being
@@ -76,7 +76,7 @@ example, consensus or a defined vote), how a steward leaves, and how disputes
 are resolved.
 
 **Trigger.** All of: the specification working group from Stage 2 is operating;
-at least two organizations besides the clinic are running the system in
+at least two organizations besides the Santa Barbara Legal Clinic are running the system in
 production or in a sustained pilot (not merely evaluating it); and those
 organizations have agreed, in writing, to share stewardship responsibilities
 and to fund or staff their share. No organization is named here, because none
@@ -90,7 +90,7 @@ agreement cannot weaken those; it can only add stewards bound by them.
 
 **What changes.** Stewardship passes to an independent body — for example, a
 nonprofit foundation or a consortium — that exists to hold the project for the
-public benefit, with the clinic as one participant among others. The body would
+public benefit, with the Santa Barbara Legal Clinic as one participant among others. The body would
 hold the trademark and domain, if any, and the release and status
 decisions, under the same evidence-first rules.
 

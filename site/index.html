@@ -64,8 +64,8 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="partners.html">Founding partners</a>
       <a href="pilot.html">Pilot program</a>
       <a href="rfcs.html">Specifications (RFCs)</a>
-      <a href="#clinic">The Clinic</a>
-      <a href="https://santabarbaralegalclinic.com/">Clinic website</a>
+      <a href="#clinic">The Santa Barbara Legal Clinic</a>
+      <a href="https://santabarbaralegalclinic.com/">Santa Barbara Legal Clinic website</a>
       <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
     </nav>
     <div class="crosslinks" aria-label="Start here">
@@ -75,7 +75,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       </a>
       <a class="crosslink" href="https://santabarbaralegalclinic.com/">
         <strong>Santa Barbara Legal Clinic</strong>
-        <span>The builder of Aletheia ProofOS Commons &mdash; the Clinic&rsquo;s own site, with an interactive decision simulation.</span>
+        <span>The builder of Aletheia ProofOS Commons &mdash; the Santa Barbara Legal Clinic&rsquo;s own site, with an interactive decision simulation.</span>
       </a>
       <a class="crosslink" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">
         <strong>GitHub repository</strong>
@@ -94,18 +94,18 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="clinic">
     <h2>Santa Barbara Legal Clinic</h2>
-    <p><strong><a href="https://santabarbaralegalclinic.com/">Visit the Clinic&rsquo;s official website: santabarbaralegalclinic.com</a></strong></p>
-    <p>Aletheia ProofOS Commons is built by <strong>Santa Barbara Legal Clinic</strong> in Carpinteria, Santa Barbara County. Ademola Adamolekun founded the Clinic to widen access to dispute resolution for people who found the formal legal system out of reach. The Clinic offers intake, dispute-resolution support, referrals and help organizing records. It does not give legal advice or represent anyone in court.</p>
-    <p>The Clinic builds this software for institutions whose decisions must be provable afterward: legal aid and public-interest organizations, court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms and corporate legal departments.</p>
-    <p>The Clinic&rsquo;s website is a working web application. On it you can:</p>
+    <p><strong><a href="https://santabarbaralegalclinic.com/">Visit the Santa Barbara Legal Clinic&rsquo;s official website: santabarbaralegalclinic.com</a></strong></p>
+    <p>Aletheia ProofOS Commons is built by <strong>Santa Barbara Legal Clinic</strong> in Carpinteria, Santa Barbara County. Ademola Adamolekun founded the Santa Barbara Legal Clinic to build Aletheia ProofOS — the computational organizational psychology platform that makes institutional decisions authorized by people, governed in execution, and independently verifiable long after the fact. The Santa Barbara Legal Clinic offers intake, dispute-resolution support, referrals and help organizing records. It does not give legal advice or represent anyone in court.</p>
+    <p>The Santa Barbara Legal Clinic builds this software for institutions whose decisions must be provable afterward: legal aid and public-interest organizations, court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms and corporate legal departments.</p>
+    <p>The Santa Barbara Legal Clinic&rsquo;s website is a working web application. On it you can:</p>
     <ul>
       <li><strong>Walk a decision through the gate.</strong> An interactive simulation takes a synthetic matter from a rule and an advisor&rsquo;s recommendation, through approvals from two different roles, to the release check&rsquo;s decision &mdash; PERMIT (approved to send) or DENY (refused, with the reason named). It also shows that self-approval does not count.</li>
-      <li><strong>Send a contact request</strong> through a working form that the Clinic stores and reviews.</li>
+      <li><strong>Send a contact request</strong> through a working form that the Santa Barbara Legal Clinic stores and reviews.</li>
       <li><strong>Check live status.</strong> Each time the page loads, a panel checks whether the demonstration console and this repository can be reached.</li>
       <li><strong>Read it in English or Spanish.</strong></li>
     </ul>
-    <p>Reach the Clinic at 3395 Padaro Lane, Carpinteria, CA 93013, or by phone at (805) 888-2993.</p>
-    <p class="fineprint">The website is moving to the Clinic&rsquo;s own domain, santabarbaralegalclinic.com. Until that move is complete, use the Replit address above.</p>
+    <p>Reach the Santa Barbara Legal Clinic at 3395 Padaro Lane, Carpinteria, CA 93013, or by phone at (805) 888-2993.</p>
+    <p class="fineprint">The website is moving to the Santa Barbara Legal Clinic&rsquo;s own domain, santabarbaralegalclinic.com. Until that move is complete, use the Replit address above.</p>
   </section>
 
   <section id="demo">
@@ -360,7 +360,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p><strong>Tenant isolation by construction.</strong> Every request runs inside one institution&rsquo;s boundary. Records are bound to their institution, database access is role-separated, and PostgreSQL row-level security on the authorization tables means a query that forgets its tenant filter can never return another institution&rsquo;s matters. Stored content can also be envelope-encrypted under a key-encryption key that the database does not hold.</p>
     <p><strong>Strong sign-in for the people who approve.</strong> Accounts support second factors: authenticator-app codes (TOTP) and, in an early form, WebAuthn passkeys. Sensitive operations require step-up authentication, and adding a second factor, or removing an authenticator-app factor, is itself a protected change.</p>
     <p><strong>A pilot instance per institution, provisioned in one command.</strong> Each institution in the pilot program is provisioned in one command. The command creates the institution&rsquo;s own boundary and its accounts &mdash; issued only through single-use invitation links, with no shared passwords &mdash; seeds the same three synthetic matters every evaluation starts from, so evaluations are comparable, and records the instance plan naming the separate database, keys and key service for the deployment. Reviewer accounts carry a multi-factor authentication requirement in the plan.</p>
-    <p><strong>A first external partner, evaluating independently.</strong> Brightfield has joined Santa Barbara Legal Clinic as a founding institutional pilot partner for Aletheia ProofOS. Represented by Nicholas Bulka, Senior Software Engineer, Brightfield will evaluate the AgentCounselor console on synthetic data under the pilot programme&rsquo;s participant-judged Verdict Tests, and will conduct an independent technical review, published under the reviewer&rsquo;s own control &mdash; with its pilot participation disclosed as prior involvement in that review. The clinic remains the first pilot user; Brightfield is the first external partner. Its evaluation and review are still to come, so there are no results to report yet.</p>
+    <p><strong>A first external partner, evaluating independently.</strong> Brightfield has joined Santa Barbara Legal Clinic as a founding institutional pilot partner for Aletheia ProofOS. Represented by Nicholas Bulka, Senior Software Engineer, Brightfield will evaluate the AgentCounselor console on synthetic data under the pilot programme&rsquo;s participant-judged Verdict Tests, and will conduct an independent technical review, published under the reviewer&rsquo;s own control &mdash; with its pilot participation disclosed as prior involvement in that review. The Santa Barbara Legal Clinic remains the first pilot user; Brightfield is the first external partner. Its evaluation and review are still to come, so there are no results to report yet.</p>
     <p><strong>The AgentCounselor Console.</strong> All of this sits behind a working web console, Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console, where staff take in matters, work them, review, approve and check release readiness. The proof machinery is not an audit tool bolted on afterward; it is the path everyday work already takes.</p>
     <p><strong>Raw measurements, not scores.</strong> In the pilot program, decision latency is recorded raw, in hours, and never blended into an index or score. A number a reviewer cannot recompute is a claim, and claims are what the evidence is for.</p>
     <p><strong>Legal Analysis Structure: the reasoning, laid out and source-linked.</strong> Legal work runs on structured reasoning that usually lives in people&rsquo;s heads and in prose memos, where a supervisor cannot check it quickly and an element resting on three documents reads exactly like an element resting on nothing. This feature gives each matter a versioned analysis record &mdash; its issues, claims and elements, the counterarguments, the remedy sought and the questions still open &mdash; in which every element is labelled for what it is (a fact, an assumption, an inference, or a disputed proposition) and carries a support state set by rule from its recorded source links: no links means unsupported, however confidently the element was written. Counterarguments with no response are shown as <strong>UNANSWERED</strong> &mdash; they never disappear &mdash; and anything an adviser contributed counts for nothing until a named human reviewer adopts it, on the record. A completeness check tells a reviewer, in words, what is present, what is absent and what is unanswered, so supervision starts from the reasoning itself rather than a re-derivation of it. The standing limit, stated plainly for buyers: this is structure for the humans responsible for the analysis &mdash; it is not legal advice, not a finding of law, and not a score &mdash; and as advisory work product it is never a gate input, never part of an evidence package, and never shown to a verifier. (Specification: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/rfcs/075-legal-analysis-structure.md">RFC-075, Legal Analysis Structure</a>.)</p>
@@ -499,6 +499,17 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       </tbody>
     </table>
     <p class="fineprint">The 100-vector conformance result is version 19 evidence, carried forward through version 21 into version 22. The tamper demonstration, suite, coverage, mutation and ZAP results were run or re-run for version 22. Full commands and logs are in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>; the step-by-step checks are on the <a href="evidence.html">verify-it-yourself page</a>.</p>
+  </section>
+
+  <section id="science">
+    <h2>The science and modeling layer</h2>
+    <p>The modeling layer is integrated, and every part of it is inspectable in the repository. States are the claims register&rsquo;s own; &ldquo;Internally tested&rdquo; means the project&rsquo;s own suites and recorded runs, not external validation.</p>
+    <p><strong>Statistical modeling (Statsmodels).</strong> Intervention-effect estimation runs in the advisor science service, built on NumPy, SciPy and Statsmodels. Internally tested (register CR-057). Evidence: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/services/advisor-science">the science service</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/architecture/ADVISOR_DESIGN.md">ADVISOR_DESIGN.md</a>.</p>
+    <p><strong>Machine learning, admitted by comparison.</strong> Three predictive functions &mdash; recurrence, remediation outcome, forecast error &mdash; run under a baseline-first admission rule. The interpretable baseline serves for recurrence and remediation; a random forest serves for forecast error, the one function where it beat the baseline on the recorded comparison. That split is the discipline working, not a shortfall. Internally tested (CR-068). Evidence: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/services/advisor-science/research/model-comparison.md">the recorded model comparison</a>, its <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/services/advisor-science/research/REPRODUCTION.md">reproduction note</a> (fixed seed 20261226; a clean re-run regenerates the artifacts byte-identically), and ADVISOR_DESIGN.md &sect;4.3.</p>
+    <p><strong>Constrained optimization (CVXPY).</strong> Resolution optimization in the science service evaluates competing interventions under mandatory constraints. Internally tested (CR-057). Evidence: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/services/advisor-science/app/optimization.py">the optimization module</a>.</p>
+    <p><strong>Formal verification (TLA+).</strong> The Governed Execution authorization protocol is specified in TLA+ and model-checked with TLC &mdash; 4,777 states explored, and a deliberately broken variant fails the first invariant, so the check discriminates. The specification is checked in CI. Internally tested (CR-067). Evidence: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/formal-verification/TLA_GOVERNED_EXECUTION.md">the formal verification document</a>.</p>
+    <p><strong>Key management (PKCS#11).</strong> A key service speaks the PKCS#11 interface &mdash; SoftHSM in the demonstration environment; the interface is the production shape and no hardware HSM is claimed. Implemented (CR-069). Evidence: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/services/key-service-pkcs11">the key service</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/CRYPTOGRAPHY_INVENTORY.md">cryptography inventory</a>.</p>
+    <p><strong>Telemetry (OpenTelemetry).</strong> Instrumentation is merged and internally tested (claims register CR-070): both services are instrumented, with a captured cross-service trace as evidence. It is not verified live, and it is not presented as part of the deployed demonstration.</p>
   </section>
 
   <section id="limits" aria-labelledby="limits-heading">

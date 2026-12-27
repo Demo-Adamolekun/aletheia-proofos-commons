@@ -22,7 +22,7 @@ and no higher.
   reports are kept separate, and the disclosure travels with the
   findings — see `docs/pilot/INDEPENDENCE_DISCLOSURE.md` and
   `docs/pilot/ROLE_SEPARATION.md`.
-- The Clinic does not edit, soften, delay, or approve a
+- The Santa Barbara Legal Clinic does not edit, soften, delay, or approve a
   reviewer's conclusions. It may publish a separately attributed
   response or remediation status alongside the findings, never
   inside them.
