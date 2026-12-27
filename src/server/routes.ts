@@ -85,6 +85,7 @@ import { FinancialMeasurementError, measureRemediation, summarizeDatasetFindings
 import { ComplianceReportError, buildComplianceReport, getComplianceReport, renderComplianceReportHtml } from "./domain/compliance-report.js";
 import {
   GrievanceImportError,
+  HISTORICAL_CLOSING_NOTE,
   getGrievanceDataset,
   listGrievanceDatasets,
   seedGrievanceScenario,
@@ -247,6 +248,17 @@ const idemKey = (ctx: RequestContext): string => {
  * store translates it to id), so the phase order carries it on both stores.
  */
 const EVALUATION_ORDER = "evaluated_at, CASE phase WHEN 'execute' THEN 0 WHEN 'dispatch' THEN 1 ELSE 2 END, id";
+
+/**
+ * The Golden Scenario seed's historical-matter finalization, exported
+ * for the seed CLI. Named-finalizer exclusivity (B2) reserves
+ * finalizeMatterAsync to this module: the grievance import route
+ * passes this function into seedGrievanceScenario as the finalization
+ * injection, and the CLI reaches the same path through here.
+ */
+export async function finalizeSeededHistoricalMatter(app: AppContext, matterId: string, userId: string): Promise<void> {
+  await finalizeMatterAsync(app, matterId, HISTORICAL_CLOSING_NOTE, userId);
+}
 
 async function matterDetail(app: AppContext, matterId: string) {
   const matterRow = await getMatterRowAsync(app.store, matterId);
@@ -2617,6 +2629,7 @@ export function buildRouter(): Router {
           user: ctx.user,
           dataset,
           nowIso: nowIso(ctx.app),
+          finalizeHistorical: (matterId) => finalizeSeededHistoricalMatter(ctx.app, matterId, ctx.user.id),
         });
         return {
           status: 201,

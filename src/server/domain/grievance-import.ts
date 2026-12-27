@@ -32,7 +32,6 @@ import { createEdge, createNode, getNode, listEdges, type GraphNode } from "./in
 import { createMatterAsync } from "./matters.js";
 import { raiseContradictionAsync } from "./contradictions.js";
 import { generateRecommendationAsync, recordHumanRecommendationAsync } from "./recommendations.js";
-import { finalizeMatterAsync } from "../proofspine/ledger.js";
 import { createGrievanceReviewRequest, type GrievanceReviewRequest } from "./grievance-review.js";
 import {
   DELEGATION,
@@ -556,10 +555,26 @@ export interface SeedGrievanceScenarioResult {
 
 export const GRIEVANCE_MATTER_TITLE = "SYNTHETIC: Pacific Crest Hospitality Group — scheduling-policy grievance";
 export const HISTORICAL_MATTER_TITLE = "SYNTHETIC: Pacific Crest Hospitality Group — scheduling grievance (prior, resolved after independent review)";
+export const HISTORICAL_CLOSING_NOTE =
+  "Resolved after independent review: the review found the schedule change had been posted late; the grievance was upheld in part and the location's posting practice was corrected. Closed as the previous comparable decision for the Pacific Crest grievance scenario (synthetic).";
 
 export async function seedGrievanceScenario(
   app: AppContext,
-  input: { tenantId: string; user: SessionUser; dataset: GrievanceDataset; nowIso: string },
+  input: {
+    tenantId: string;
+    user: SessionUser;
+    dataset: GrievanceDataset;
+    nowIso: string;
+    /**
+     * Finalization of the historical matter, injected by the caller.
+     * Named-finalizer exclusivity (B2) reserves the matter finalizer to
+     * the finalize route's module, so this orchestration never references
+     * it: the import route (and the seed CLI, through the route module's
+     * exported wrapper) passes the finalization in. Without it the
+     * historical matter is left open and the scenario is incomplete.
+     */
+    finalizeHistorical?: (matterId: string) => Promise<void>;
+  },
 ): Promise<SeedGrievanceScenarioResult> {
   const actor = { kind: "user" as const, userId: input.user.id };
   const existing = await getGrievanceDatasetByIdentity(app.store, input.tenantId, {
@@ -685,13 +700,10 @@ export async function seedGrievanceScenario(
   });
 
   // The historical matter closes through the platform's own
-  // finalization path, so its ledger record is a genuine record.
-  await finalizeMatterAsync(
-    app,
-    historical.id,
-    "Resolved after independent review: the review found the schedule change had been posted late; the grievance was upheld in part and the location's posting practice was corrected. Closed as the previous comparable decision for the Pacific Crest grievance scenario (synthetic).",
-    input.user.id,
-  );
+  // finalization path, so its ledger record is a genuine record. The
+  // finalizer itself is injected by the caller (see the input contract):
+  // named-finalizer exclusivity reserves it to the finalize route.
+  if (input.finalizeHistorical) await input.finalizeHistorical(historical.id);
 
   return {
     dataset: imported.dataset,

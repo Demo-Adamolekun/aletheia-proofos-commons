@@ -584,11 +584,16 @@ async function main(argv: string[]): Promise<number> {
         // actually reads (id, displayName, roles).
         const fullOwner = await loadUserByEmailAsync(app.context, "caseworker@demo.invalid");
         const user = (fullOwner ?? owner) as unknown as import("./auth/users.js").SessionUser;
+        // Finalization is injected from the route module: named-
+        // finalizer exclusivity (B2) reserves the matter finalizer
+        // to it, so the CLI reaches it through its exported wrapper.
+        const { finalizeSeededHistoricalMatter } = await import("./routes.js");
         const result = await seedGrievanceScenario(app.context, {
           tenantId,
           user,
           dataset,
           nowIso: new Date().toISOString(),
+          finalizeHistorical: (matterId) => finalizeSeededHistoricalMatter(app.context, matterId, user.id),
         });
         console.log(`matter   ${result.matterId}  (scenario) / ${result.historicalMatterId} (prior decision)`);
         console.log(`dataset  ${result.dataset.id}  split=${result.dataset.split} seed=${result.dataset.seed}`);
