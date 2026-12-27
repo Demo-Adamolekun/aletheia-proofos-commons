@@ -22,7 +22,15 @@ permissions:
 
 env:
   TLA_VERSION: "v1.8.0"
-  TLA_SHA256: "9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1"
+  # v1.8.0 is a ROLLING release: tlaplus/tlaplus rebuilds tla2tools.jar from
+  # master and re-uploads it into this release in place, so this checksum
+  # drifts over time and a verification failure here means "re-pin", not
+  # "compromise". Value verified 2026-12-27 against the official v1.8.0
+  # release asset (SHA-1 125b1b2e65ce3d6568a7a0d4b6305f3b64ecd23b, matching
+  # the checksum table in the v1.8.0 release notes); it is also the exact
+  # jar the Governed Execution specifications were model-checked against
+  # locally. Founder decision 2026-12-27: re-pin to the verified hash.
+  TLA_SHA256: "660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8"
 
 jobs:
   tlc:
