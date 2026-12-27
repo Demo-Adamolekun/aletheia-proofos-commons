@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_fe07c1dd480ea8fe0db756b2a8451d61",
+  "manifestId": "srcmanifest_d3ab6f67922a735c76c658f8eff4e325",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -603,7 +603,7 @@
     },
     {
       "path": "scripts/security-lint.mjs",
-      "sha256": "fc55745f5577461d8e6570b450dd4dce0dd66d9f54bf4605ab6646f77042c4ff"
+      "sha256": "5cbdc67e7913a85341ad2a03df8625914123d512aad338a2f9ef34a1db79a41f"
     },
     {
       "path": "scripts/softhsm-reverify.mjs",
@@ -2231,7 +2231,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "000e79f46efb76aa7c2bdf2e2138f1acdf225731675910c30cce8bb7dbbe58f8"
+      "sha256": "a1a79ab383f78fe8c6653323f5e6020ba1aaa05308735c470f685cba5dedab8f"
     },
     {
       "path": "web/src/api.ts",
@@ -2255,7 +2255,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "dc4793f13e31e3f40c5933374847357b82628ebb24dfc02ca26dfa453c1117d6"
+      "sha256": "63eee03ec6b1d1083540869b19266eb42a54830d9ed05791cee99b7571692352"
     },
     {
       "path": "web/src/main.tsx",
@@ -2379,7 +2379,7 @@
     }
   ],
   "fileCount": 586,
-  "manifestHash": "sha256:fe07c1dd480ea8fe0db756b2a8451d61fec6e3856a173302550a03d2e13deed2",
-  "supersedesRef": "sha256:1b7887b4c9562d58f91ef88f84e52c3ada754540f7917a2a77ea7881ae89eed2",
-  "createdAt": "2026-12-27T15:41:59.539Z"
+  "manifestHash": "sha256:d3ab6f67922a735c76c658f8eff4e325a29b4dd07d4ba5423879c1ff2595848a",
+  "supersedesRef": "sha256:fe07c1dd480ea8fe0db756b2a8451d61fec6e3856a173302550a03d2e13deed2",
+  "createdAt": "2026-12-27T17:21:24.545Z"
 }

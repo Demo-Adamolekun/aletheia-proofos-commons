@@ -6,7 +6,7 @@ It is shared security and audit infrastructure for small organizations.
 
 > **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
-**[Live demo](https://aletheia-proofos-commons.replit.app/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
+**[Live demo](https://aletheiaproofos.com/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Demo-Adamolekun/aletheia-proofos-commons/badge)](https://scorecard.dev/viewer/?uri=github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
@@ -24,7 +24,7 @@ Aletheia ProofOS is development-stage software (verified classification: develop
 
 The live demo opens with a guided tour: seven short segments that drive the console's genuine flows, in about five minutes. Nothing in the tour simulates a verdict, a refusal, an authorization, or a verification result — every outcome shown is the system's own response, rendered.
 
-1. Open the [guided demo](https://aletheia-proofos-commons.replit.app/#/guide). It starts in public; when a segment needs a sign-in, the tour offers the public demo account (`caseworker@demo.invalid`, password `ProofOSDemo2026`) and explains each switch of person before it happens.
+1. Open the [guided demo](https://aletheiaproofos.com/#/guide). It starts in public; when a segment needs a sign-in, the tour offers the public demo account (`caseworker@demo.invalid`, password `ProofOSDemo2026`) and explains each switch of person before it happens.
 2. The tour runs contradiction detection on the worked example — a records-retention policy that requires seven years, and a purge executed at year three — then deliberates on a live licensing matter, with the advisors' dissent shown as dissent.
 3. A release is drafted: the Proof Spine gate refuses it until a different person approves it, then permits it. An execution is attempted without authorization and blocked by the record; a second person authorizes it, and only then does it run.
 4. The tour exports the matter's evidence package and verifies it in your browser against the deployment's published trusted keys; a copy with one character changed fails. The same check runs offline with either standalone verifier, against keys you choose to trust — no server, no database, no network.
@@ -146,8 +146,8 @@ document linked below.
 
 #### Program links
 
-- [Apply as an Institutional Evaluator](https://santa-barbara-legal-clinic.replit.app/) — the institutional application, on the Clinic's website *(URL re-points to the canonical domain when it lands)*
-- [Explore the Live Demo](https://aletheia-proofos-commons.replit.app)
+- [Apply as an Institutional Evaluator](https://santabarbaralegalclinic.com/) — the institutional application, on the Clinic's website
+- [Explore the Live Demo](https://aletheiaproofos.com)
 - [Read the Pilot Evaluator Brief](docs/pilot/PILOT_EVALUATOR_BRIEF.md)
 - [Read the Evaluation Methodology](docs/pilot/EVALUATION_METHODOLOGY.md)
 - [Examine the Verdict Tests](docs/pilot/VERDICT_TESTS.md)
@@ -247,7 +247,7 @@ Aletheia is under active research and development. The Proof Spine provides the 
 
 [GitHub](https://github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
-[Demo](https://aletheia-proofos-commons.replit.app)
+[Demo](https://aletheiaproofos.com)
 
 ### License
 
@@ -257,6 +257,6 @@ Mozilla Public License 2.0.
 
 Founded by Ademola Adamolekun through the Santa Barbara Legal Clinic.
 
-Contact: through the [Santa Barbara Legal Clinic website](https://santa-barbara-legal-clinic.replit.app/).
+Contact: through the [Santa Barbara Legal Clinic website](https://santabarbaralegalclinic.com/).
 
 Aletheia ProofOS — independent verification infrastructure for the public interest.
