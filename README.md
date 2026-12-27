@@ -174,6 +174,8 @@ It is built first for legal aid offices, clinics, nonprofits, and community grou
 
 ### Method
 
+**Institutional Decision Benchmark v2.** A 100-scenario synthetic benchmark for governed institutional decision-making: ten categories, six comparison arms (from a documented manual workflow to the complete governed workflow), twelve measures, and a held-out evaluation split sealed by a recorded hash before any run. Scenario packets, ground truth, and scoring are kept in separate stores; only the evaluation harness may join them. The benchmark has been authored and has not yet been run; no results are reported here. Method and limitations: `docs/benchmarks/BENCHMARK-V2.md`.
+
 The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. That model is what the verification layer runs on — the reason a small clinic can prove what it decided is that the system understands, formally, what a decision is.
 
 ### Architecture
