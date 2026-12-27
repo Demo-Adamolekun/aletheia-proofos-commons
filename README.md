@@ -158,6 +158,8 @@ document linked below.
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
+An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated November 19, 2026, is published [here](docs/assurance/BULKA_REVIEW_2026-11-19.md), together with the Santa Barbara Legal Clinic’s response, dated December 27, 2026, [here](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md).
+
 #### Independent evaluations
 
 An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
