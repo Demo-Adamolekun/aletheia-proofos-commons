@@ -4,6 +4,7 @@ import type { Meta, User } from "./types";
 import { roleLabel } from "./messages";
 import { webauthnSignIn, webauthnSupported } from "./webauthn-client";
 import { navigate } from "./nav";
+import { NAV_FUNCTIONS, type NavLink } from "./navigation";
 import { Field, Notice, errorText } from "./ui";
 import { LanguageSwitcher, useLang } from "./i18n";
 import { PRODUCT_VERSION } from "./product-version";
@@ -242,25 +243,13 @@ function ChangePassword({ user, forced, onChanged, onSignOut }: { user: User; fo
 function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; path: string; onSignOut: () => void }): React.JSX.Element {
   const { t } = useLang();
   const can = (p: string): boolean => user.permissions.includes(p);
-  const links: [string, string, boolean][] = [
-    ["/matters", t("nav.matters"), true],
-    ["/portfolio", t("nav.portfolio"), can("matters.read")],
-    ["/guide", t("nav.guide"), true],
-    ["/policy", t("nav.policy"), true],
-    ["/verify", t("nav.verify"), true],
-    ["/lab", t("nav.lab"), true],
-    ["/specs", t("nav.specs"), true],
-    ["/lineage", t("nav.lineage"), true],
-    ["/security", t("nav.security"), true],
-    ["/audit", t("nav.audit"), can("audit.read") || can("jobs.read")],
-    ["/learning", t("nav.learning"), can("learning.read")],
-    ["/grants", t("nav.grants"), can("grants.read")],
-    ["/constitution", t("nav.constitution"), can("constitution.read")],
-    ["/controls", t("nav.controls"), can("controls.read")],
-    ["/graph", t("nav.graph"), can("graph.read")],
-    ["/compliance", t("nav.compliance"), can("matters.read")],
-    ["/admin", t("nav.admin"), can("users.manage") || can("policies.manage") || can("keys.read")],
-  ];
+  // CN-UX (19A): the principal navigation is the seven functions of
+  // web/src/navigation.ts, in lifecycle order. A function group
+  // renders only when at least one of its links is visible to this
+  // user; the account link stays outside the function groups.
+  const visible = (link: NavLink): boolean =>
+    link.permissionsAny ? link.permissionsAny.some(can) : link.permission ? can(link.permission) : true;
+  const groups = NAV_FUNCTIONS.map((fn) => ({ fn, links: fn.links.filter(visible) })).filter((g) => g.links.length > 0);
   return (
     <header className="topbar">
       <div className="brand">
@@ -277,13 +266,21 @@ function Nav({ user, meta, path, onSignOut }: { user: User; meta: Meta | null; p
         <span className="institution">{meta?.institution ?? ""}</span>
       </div>
       <nav aria-label={t("nav.main")}>
-        {links
-          .filter(([, , show]) => show)
-          .map(([href, label]) => (
-            <a key={href} href={`#${href}`} className={path.startsWith(href) ? "current" : undefined} aria-current={path.startsWith(href) ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
+        {groups.map(({ fn, links }) => (
+          <span key={fn.id} className="nav-group">
+            <span className="nav-group-label">{t(fn.labelKey)}</span>
+            {links.map((link) => (
+              <a
+                key={`${fn.id}:${link.href}:${link.labelKey}`}
+                href={`#${link.href}`}
+                className={path.startsWith(link.href) ? "current" : undefined}
+                aria-current={path.startsWith(link.href) ? "page" : undefined}
+              >
+                {t(link.labelKey)}
+              </a>
+            ))}
+          </span>
+        ))}
       </nav>
       <div className="who">
         <span>
