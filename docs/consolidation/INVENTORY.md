@@ -99,3 +99,74 @@ where that proposal belongs.
 Each requires processing a local tree. They are staged, with the
 exact approval sentence, in the consolidation run record; they are
 not silently folded into this document's counts.
+
+## 5. Tree passes — executed 2026-12-27 (CN-INV completion)
+
+The five passes above were executed on a processed tree at main
+`1a4498cb14773559065ced167a2c2cda7c56b3ea` (merge of PR #302),
+under the project owner's approval of that date. They live as code
+— `scripts/consolidation-inventory.mjs` (operator entry point:
+`npm run audit:inventory`, `--json` for the machine record) —
+pinned by `tests/integration/consolidation-inventory.test.ts`, so
+the counts below are re-derived on every run rather than copied
+from this page. Results, as found:
+
+1. **Dependencies vs imports.** 21 declared dependencies in the
+   root manifest: 15 accounted by direct import somewhere in
+   `src/`, `core/`, `web/src/`, `verifier/`, `scripts/`, `tests/`,
+   or `mobile/src/`; 6 accounted as tooling or type packages
+   (dependency-cruiser, knip, typescript via its `tsc` binary, and
+   the three `@types/*` packages). None unaccounted; no import of
+   an undeclared package. The Unused dependencies class is
+   therefore established at **zero unused**, on this evidence —
+   superseding §2's "not established".
+2. **Endpoints.** The router as built carries **209 routes**
+   (111 POST, 93 GET, 3 PATCH, 2 PUT), each with its access value
+   recorded by the script's JSON record (11 public, 21 session,
+   the remainder permission-gated, every value a permission the
+   role map actually defines). This supersedes the 2026-12-04
+   extraction of 128 recorded in §1; the per-route consumer
+   mapping remains the interface-coverage test's (every route is
+   called from the console or carries a documented exception
+   there). docs/API.md's per-route list is still the 2026-12-04
+   extraction and is due a regeneration against this count.
+3. **Migrations.** Two independent ledgers, numbered separately:
+   SQLite 32 files, numbers 001–014, 018, 021–037 (gaps at 015,
+   016, 017, 019, 020); PostgreSQL 37 files plus `roles.sql`,
+   numbers 001–004, 006–017, 023, 026–044 (gaps at 005, 018–022,
+   024, 025). Correspondence between the dialects is by slug, not
+   number: 31 slugs are shared; `v19_evidence` exists only in the
+   SQLite ledger, and six slugs (including `roles`,
+   `tenant_rls_empty_context`, `app_role_grants`) exist only in
+   the PostgreSQL ledger. The gaps are unassigned numbers in each
+   ledger's own sequence; no gap is filled or renumbered by this
+   pass.
+4. **Navigation reachability.** 21 page files under
+   `web/src/pages/`; 20 dispatched console routes; **zero
+   unreachable** — every dispatched route has an inbound link
+   somewhere in `web/src`, and every page file is imported by the
+   console (Readiness renders inside the Matter page rather than
+   as a top-level route). The Unreachable features class is
+   therefore established at zero, on this evidence.
+5. **Background processes.** The complete set, as found: the
+   dispatcher and scheduled-job loop (`src/server/proofspine/
+   dispatcher.ts`, the tree's only timer-loop file), the
+   standalone worker entry point (`aletheia worker` in
+   `src/server/cli.ts`), scheduled execution jobs and outbox
+   delivery leases (`src/server/proofspine/jobs.ts`), the key
+   service signer (`src/server/crypto/key-service.ts`), and the
+   transparency log (`src/server/proofspine/transparency-log.ts`).
+   No other timer, worker, or scheduler construct exists in
+   `src/server`.
+
+**M0 quarantine, re-verified on the tree.** The three quarantined
+terms occur 18 times, in exactly five files — the RFC registry
+and design-lineage data and their two generators, plus the
+inventory script that names them in order to check them. No
+occurrence in the console surface (`web/src`), and no quarantined
+construct exists as a code identifier anywhere in `src/`: the
+residue remains registry data whose own notes carry the
+quarantine, as §3 found. **Nothing was deleted or retired by
+these passes.** Formal retirement of any residue item remains a
+per-item decision for the project owner on an impact analysis,
+as §3 states.
