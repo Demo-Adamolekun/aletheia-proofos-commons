@@ -917,3 +917,26 @@ The repository's commit history records every change to the file.
 - **2026-12-26** — Key findings, contents, and chronology added; a
   citation line added; and this history begun. No fact, figure, or
   claim was changed.
+
+## See it demonstrated
+
+The failure documented here is an examination programme in which
+the provenance of the February 2025 examination's questions was not
+recorded in any authoritative record available to its governors,
+the decision to have the State Bar's psychometric contractor
+generate questions using artificial intelligence was not
+communicated to executive leadership and could not afterward be
+attributed to any identifiable decision-maker, and outcomes were
+reconstructed by scoring adjustments after the administration —
+the record and scoring findings the California State Auditor
+recorded in Report 2025-051. Aletheia ProofOS is built so that a
+decision of this kind leaves a record that can be checked
+independently:
+
+- [The guided tour](https://aletheiaproofos.com/#/guide) — the
+  five-minute guided demonstration in the live demo (the public
+  reviewer credentials printed on the demo's login page are
+  reviewer1@demo.invalid / ProofOSDemo2026).
+- [The Verification Lab](https://aletheiaproofos.com/#/lab) — the
+  live demonstration in which a sealed evidence package is verified
+  in the browser and a tampered copy is rejected.
