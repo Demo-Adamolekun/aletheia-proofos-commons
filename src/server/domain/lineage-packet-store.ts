@@ -65,7 +65,7 @@ async function packetsForArtifact(store: Store | TxStore, tenantId: string, arti
 
 /** The current chain head for an artifact: the packet no other packet
  * names as its predecessor, or null when the artifact has no packet. */
-export function chainHead(packets: LineagePacket[]): LineagePacket | null {
+export function packetChainHead(packets: LineagePacket[]): LineagePacket | null {
   if (packets.length === 0) return null;
   const named = new Set(packets.map((p) => p.previousPacketHash).filter((h) => h !== null));
   const heads = packets.filter((p) => !named.has(p.packetHash));
@@ -88,7 +88,7 @@ export async function recordLineagePacket(store: Store, tenantId: string, input:
   const packet = buildLineagePacket(input);
   return store.transaction(async (tx) => {
     const existing = await packetsForArtifact(tx, tenantId, packet.artifactRef);
-    const head = chainHead(existing);
+    const head = packetChainHead(existing);
     const expected = head ? head.packetHash : null;
     if (packet.previousPacketHash !== expected) {
       throw conflict(
