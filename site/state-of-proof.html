@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081615">
+<title>State of proof — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="The state of proof for Aletheia ProofOS Commons, rendered in one place from the repository's own published records: the claims register counts by state, the OpenSSF Scorecard result, the latest verification and evaluation records, and coverage and what remains open.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>State of proof</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">This page renders, in one place, what the repository&rsquo;s own published records say about the state of proof for Aletheia ProofOS Commons: how the claims in the claims register are distributed by state, the OpenSSF Scorecard result, the latest verification and evaluation records, and the coverage those records establish &mdash; including what remains open.</p>
+    <p class="fineprint">Rendered from the repository&rsquo;s published records as of commit <code>610cab9</code> &middot; 2026-12-27. This page is a rendering of the repository&rsquo;s records. It is not a live feed and it claims no live data: it updates when those documents change, and if a figure here disagrees with the source document it is rendered from, the source document wins.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="#claims-register">Claims register</a>
+      <a href="#scorecard">OpenSSF Scorecard</a>
+      <a href="#evaluation-records">Verification and evaluation records</a>
+      <a href="#coverage-and-limits">Coverage and what remains open</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="claims-register">
+    <h2>Claims register &mdash; coverage by state</h2>
+    <p>Every public claim the project makes is entered in one claims register, and each entry carries the state the evidence for it has reached. The counts below were computed from the claims array of the register of record, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json"><code>evidence/claims_register.json</code></a> (entries CR-001&ndash;CR-070), at the as-of commit above. Generated views of the same register are published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CLAIMS_REGISTER.md">docs/CLAIMS_REGISTER.md</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/excellence/CLAIM_REGISTER.json">docs/excellence/CLAIM_REGISTER.json</a>.</p>
+    <p>Read the states as coverage. <strong>Deployed</strong> means verified live. <strong>Internally tested</strong> means verified in testing, not yet live &mdash; an internally tested claim is presented as internally tested, never as deployed. <strong>Implemented</strong> means built, with the testing record stated in the entry. <strong>Designed</strong> means the specification is complete. <strong>Proposed</strong> means stated, not yet designed or built. <strong>Unsupported</strong> and <strong>Contradicted</strong> record claims the evidence does not support, or that live evidence contradicts, in the register&rsquo;s own terms.</p>
+    <table>
+      <thead><tr><th>State</th><th>Claims</th></tr></thead>
+      <tbody>
+        <tr><td>Proposed</td><td>3</td></tr>
+        <tr><td>Designed</td><td>6</td></tr>
+        <tr><td>Implemented</td><td>8</td></tr>
+        <tr><td>Internally tested</td><td>27</td></tr>
+        <tr><td>Deployed</td><td>19</td></tr>
+        <tr><td>Externally reproduced</td><td>0</td></tr>
+        <tr><td>Independently evaluated</td><td>0</td></tr>
+        <tr><td>Institutionally adopted</td><td>0</td></tr>
+        <tr><td>Commercially validated</td><td>0</td></tr>
+        <tr><td>Unsupported</td><td>2</td></tr>
+        <tr><td>Contradicted</td><td>5</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>70</strong></td></tr>
+      </tbody>
+    </table>
+    <p>No entry is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated. Under the register&rsquo;s authentication rule, external states require an authenticated external record in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">docs/INDEPENDENT_ASSURANCE.md</a>, which carries no completed entries at the register&rsquo;s baseline.</p>
+  </section>
+
+  <section id="scorecard">
+    <h2>OpenSSF Scorecard</h2>
+    <p><strong>Aggregate score: 3.1</strong>, from the successful Scorecard run of 2026-12-27 (OpenSSF Scorecard v5.6.0, 17 checks). The README carries the live badge for this result: <a href="https://scorecard.dev/viewer/?uri=github.com/Demo-Adamolekun/aletheia-proofos-commons">view the result on scorecard.dev</a> &middot; <a href="https://api.scorecard.dev/projects/github.com/Demo-Adamolekun/aletheia-proofos-commons/badge">the badge served by api.scorecard.dev</a>.</p>
+    <h3>Limitations</h3>
+    <p>This repository is checked by OpenSSF Scorecard. The checks are heuristics; there are false positives and false negatives, and an aggregate score tells you nothing about what individual behaviours a repository is or is not doing.</p>
+  </section>
+
+  <section id="evaluation-records">
+    <h2>Verification and evaluation records</h2>
+
+    <h3>Internal evaluation, 2026-12-26 &mdash; internal, not independent</h3>
+    <p>The internal evaluation of 2026-12-26 (<a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/INTERNAL_EVALUATION_2026-12-26.md">docs/assurance/INTERNAL_EVALUATION_2026-12-26.md</a>) records that the six Verdict Tests (T1&ndash;T6) passed. <strong>This is an internal evaluation.</strong> It was performed by the Santa Barbara Legal Clinic, the project&rsquo;s steward, using its own tooling, against its own published demonstration. It is <strong>not</strong> an independent evaluation and <strong>not</strong> an external evaluation: the evaluator built the system under evaluation. Its results are presented under that label so they are read at their true weight.</p>
+
+    <h3>External validation &mdash; Nicholas Bulka</h3>
+    <p>The external validation published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_EXTERNAL_VALIDATION.md">docs/assurance/BULKA_EXTERNAL_VALIDATION.md</a> is Nicholas Bulka&rsquo;s validation of the project&rsquo;s vision and design documents. It is a design-level document; it is not an evaluation of the running system, and no independent evaluation of the running system has been completed.</p>
+
+    <h3>Commissioned evaluation &mdash; status</h3>
+    <p>An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator&rsquo;s confirmation.</p>
+  </section>
+
+  <section id="coverage-and-limits">
+    <h2>Coverage and what remains open</h2>
+    <p>The records above establish what has been verified, and where. This section states the other half of the coverage picture: what has not yet been verified, and the stated limitations of what has. It renders the open entries of <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/validation/KNOWN_FAILURES.md">docs/validation/KNOWN_FAILURES.md</a>, the register the project keeps of its known failures, each with its evidence and its current disposition. An entry leaves that register only when its resolution is verified and recorded; resolved entries are kept there, marked with their resolution.</p>
+
+    <h3>Open &mdash; still to be verified or resolved</h3>
+    <table>
+      <thead><tr><th>ID</th><th>What remains open</th></tr></thead>
+      <tbody>
+        <tr><td>KF-01</td><td>OpenSSF Scorecard workflow fails before analysis</td></tr>
+        <tr><td>KF-02</td><td>Deployment security scan reports package versions absent from the project</td></tr>
+        <tr><td>KF-03</td><td>A fourth active key on the live trust surface has no established provenance</td></tr>
+        <tr><td>KF-04</td><td>Webhook HMAC is asserted for header presence only</td></tr>
+        <tr><td>KF-05</td><td>Cloud key-management paths are not live-tested; no hardware token has been tested</td></tr>
+        <tr><td>KF-06</td><td>Tier B human gates have not been performed</td></tr>
+        <tr><td>KF-07</td><td><code>docker compose up</code> has never run in the validation environment</td></tr>
+        <tr><td>KF-08</td><td>Two forms of the internal evaluation&rsquo;s tests were not executed</td></tr>
+        <tr><td>KF-09</td><td>Human comprehension and mobile passes have not been performed</td></tr>
+      </tbody>
+    </table>
+    <p class="fineprint">KF-01 is reproduced as it stands in docs/validation/KNOWN_FAILURES.md at the as-of commit; the Scorecard section above records the successful run of 2026-12-27.</p>
+
+    <h3>Environmental &mdash; recurring, dispositioned</h3>
+    <table>
+      <thead><tr><th>ID</th><th>What remains open</th></tr></thead>
+      <tbody>
+        <tr><td>KF-10</td><td>CI registry image-pull failures</td></tr>
+        <tr><td>KF-11</td><td>Sandbox-local test failures in restricted virtual machines</td></tr>
+      </tbody>
+    </table>
+
+    <p>The same document also records the resolved entries KF-12&ndash;KF-15, kept with their resolutions so the history of a failure is not lost when the failure is. Read the full document, with the evidence and disposition for every entry: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/validation/KNOWN_FAILURES.md">docs/validation/KNOWN_FAILURES.md</a>.</p>
+
+    <h3>Limitations</h3>
+    <p>The internal evaluation&rsquo;s own Limitations section is part of its record and is rendered there in full; in summary, in its own terms: the evaluator built the system; the evaluation used synthetic data only; it ran against one deployment on one day; two forms of its tests were not executed (KF-08); and verification is not truth &mdash; a valid result establishes that records were signed by the trusted keys, are unaltered since signing, are internally consistent, and that each recorded decision follows deterministically from its recorded inputs, not that the underlying statements were true or that every event was recorded.</p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons v22.0.1 &mdash; built by the Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Rendered from the repository&rsquo;s published records as of commit <code>610cab9</code> &middot; 2026-12-27: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json">evidence/claims_register.json</a>, the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> (OpenSSF Scorecard badge and limitation), <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/INTERNAL_EVALUATION_2026-12-26.md">docs/assurance/INTERNAL_EVALUATION_2026-12-26.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_EXTERNAL_VALIDATION.md">docs/assurance/BULKA_EXTERNAL_VALIDATION.md</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/validation/KNOWN_FAILURES.md">docs/validation/KNOWN_FAILURES.md</a>. This page updates when those documents change. If a figure here disagrees with those files, the files win.</p>
+  </div>
+</footer>
+
+</body>
+</html>
