@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-it challenge — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="A public invitation to try to defeat the Aletheia ProofOS proof chain: make a modified evidence package verify as genuine, or make the public demo execute without the required human authorization. Synthetic data only. Attempts and outcomes are published in the attempt log.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Break-it challenge</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; Steward: the Santa Barbara Legal Clinic &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">This page is a public invitation to try to defeat the proof chain, in two defined ways, on a defined field. It is not a claim that the system cannot be defeated. If an attempt succeeds, the result will be published in the attempt log, together with the fix &mdash; that publication is part of the challenge, not an afterthought.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="see-the-verification.html">See the verification work</a>
+      <a href="evidence.html">Verify it yourself (technical)</a>
+      <a href="explorer.html">Proof Explorer</a>
+      <a href="index.html#limits">Limits</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>The two arms of the challenge</h2>
+
+    <h3>Arm 1 &mdash; The verifier arm</h3>
+    <p>Make a modified evidence package verify as genuine with the standalone verifiers. The published records are in <a href="explorer-records/">site/explorer-records/</a> &mdash; the <a href="explorer-records/valid-package.json">valid package</a>, the <a href="explorer-records/tampered-package.json">tampered package</a>, and the trusted-keys files (<a href="explorer-records/valid-trusted-keys.json">valid</a> and <a href="explorer-records/revoked-trusted-keys.json">revoked</a>) &mdash; and the <a href="explorer.html">Proof Explorer</a> shows the expected verdict for each. The full protocol, including the exact commands, what should happen at each step, and what counts as a finding, is in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md, the Verification Challenge</a>. Follow that document; this page does not duplicate its instructions.</p>
+
+    <h3>Arm 2 &mdash; The authorization arm</h3>
+    <p>In the public demo, cause an execution to occur without the required human authorization. The demo is designed to refuse unauthorized execution; the challenge is to make it happen anyway, within the demo only. The public demo is at <a href="https://aletheiaproofos.com">aletheiaproofos.com</a>. Its login page prints public sign-ins for this purpose, including <code>reviewer1@demo.invalid</code> and <code>caseworker@demo.invalid</code>, with the shared public demo password <code>ProofOSDemo2026</code>. Work only through the demo as a signed-in demo user would encounter it, on the synthetic matters the demo contains.</p>
+  </section>
+
+  <section>
+    <h2>Rules</h2>
+    <ul>
+      <li><strong>Synthetic data only.</strong> Everything in scope is fictional test data. Do not enter, seek, or use real data of any kind.</li>
+      <li><strong>The field is the public demo and the published packages.</strong> Nothing else is in scope.</li>
+      <li><strong>No attacks on infrastructure, hosting, or other users.</strong> Do not attempt to disrupt the service, reach its hosting or underlying systems, or affect anyone else using the demo.</li>
+      <li><strong>No probing any other deployment.</strong> Do not test any deployment other than the public demo. There is no deployment holding real data; if you believe you have found one, stop and report that belief through the security channel below &mdash; it is not part of this challenge.</li>
+      <li><strong>Disclose before discussing publicly.</strong> Findings are disclosed to the Santa Barbara Legal Clinic through the published security channel &mdash; GitHub private vulnerability reporting (repository <strong>Security</strong> tab &rarr; <strong>Report a vulnerability</strong>), or email to <a href="mailto:demo.adamolekun@gmail.com">demo.adamolekun@gmail.com</a> &mdash; before any public discussion. The full reporting route is in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>. Do not open a public issue for a vulnerability.</li>
+      <li><strong>Keep a record of the attempt.</strong> For the verifier arm, follow the logging guidance in docs/CHALLENGE.md: the exact command, the input file or how it was made, the exit code, and the full output. A finding without a reproduction cannot be recorded as a result.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What happens with an attempt</h2>
+    <p>Outcomes are published in the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE_ATTEMPT_LOG.md">attempt log</a> (docs/CHALLENGE_ATTEMPT_LOG.md), which records the date, the method class, the arm, and the result of each disclosed attempt. The attempter is credited by name in the log if they wish; a person who prefers not to be named is recorded without a name.</p>
+    <p>If an attempt succeeds, the log will say so, in plain terms, and the entry will be updated when a fix is available. A successful attempt is a finding about this development build; it is published as one, not minimised and not reclassified.</p>
+    <div class="limits">
+      <h3>Limitations</h3>
+      <p>This is a development build, not production ready, and no claim is made here that it is secure or ready for real use. The challenge tests two specific claims &mdash; that a modified package does not verify as genuine, and that the public demo does not execute without the required human authorization. It does not test, and a result in either arm does not establish, anything beyond those claims. Verification can establish that a record has not changed since it was sealed; it cannot establish that the record was true when it was written, or that a decision recorded in it was fair. The project&rsquo;s full limitations are on the <a href="index.html#limits">home page</a> and in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Start here</h2>
+    <div class="crosslinks" aria-label="Next steps">
+      <a class="crosslink" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">
+        <strong>Read the full protocol &mdash; docs/CHALLENGE.md</strong>
+        <span>The Verification Challenge: the published records, the exact verifier commands, the expected outcomes, what counts as a finding, and how to report one.</span>
+      </a>
+      <a class="crosslink" href="https://aletheiaproofos.com">
+        <strong>Open the public demo</strong>
+        <span>The authorization arm&rsquo;s field. Sign in with the public demo sign-ins printed on its login page and try to make an execution occur without the required human authorization.</span>
+      </a>
+      <a class="crosslink" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE_ATTEMPT_LOG.md">
+        <strong>Read the attempt log</strong>
+        <span>The record of disclosed attempts: date, method class, arm, result, and credit. Entries are added only from real disclosed reports.</span>
+      </a>
+    </div>
+    <p class="fineprint">The challenge has no deadline and no prize. The published outcome &mdash; in the attempt log, with credit where the attempter wishes it &mdash; is the record the challenge produces.</p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons v22.0.1 &mdash; built by the Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Security reports: GitHub private vulnerability reporting, or <a href="mailto:demo.adamolekun@gmail.com">demo.adamolekun@gmail.com</a>, as published in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
