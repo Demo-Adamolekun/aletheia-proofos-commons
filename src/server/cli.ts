@@ -537,6 +537,68 @@ async function main(argv: string[]): Promise<number> {
       }
       return 0;
     }
+    case "seed-grievance-demo": {
+      // GS-1 (the Golden Scenario): the synthetic Pacific Crest
+      // grievance, seeded through the same orchestration as the
+      // import route (one materialization path). Same production
+      // guard as seed-demo.
+      if (process.env["NODE_ENV"] === "production" && process.env["ALETHEIA_ALLOW_DEMO_SEED"] !== "1") {
+        console.error("seed-grievance-demo: refusing to seed demo data in production (NODE_ENV=production). Set ALETHEIA_ALLOW_DEMO_SEED=1 only on a disposable demo deployment to override.");
+        return 1;
+      }
+      const splitRaw = arg(rest, "--split") ?? "development";
+      if (splitRaw !== "development" && splitRaw !== "evaluation") {
+        console.error("seed-grievance-demo: --split must be development or evaluation.");
+        return 1;
+      }
+      const seed = Number(arg(rest, "--seed") ?? "1");
+      if (!Number.isSafeInteger(seed) || seed < 0) {
+        console.error("seed-grievance-demo: --seed must be a non-negative integer.");
+        return 1;
+      }
+      const app = await openCliApp(config);
+      try {
+        const { generateGrievanceDataset } = await import("./domain/grievance-dataset.js");
+        const { seedGrievanceScenario, getGrievanceDatasetByIdentity } = await import("./domain/grievance-import.js");
+        const dataset = generateGrievanceDataset({ split: splitRaw as "development" | "evaluation", seed });
+        const owner =
+          (await loadUserByEmailAsync(app.context, "caseworker@demo.invalid")) ??
+          (await app.context.store.get<{ id: string }>("SELECT id FROM users ORDER BY created_at LIMIT 1"));
+        if (!owner) {
+          console.error("seed-grievance-demo: no user exists to own the scenario matter; run seed-demo or init first.");
+          return 1;
+        }
+        const tenantRow = await app.context.store.get<{ tenant_id: string }>("SELECT tenant_id FROM user_tenants WHERE user_id = ? ORDER BY tenant_id LIMIT 1", owner.id);
+        const tenantId = tenantRow?.tenant_id ?? "default";
+        const existing = await getGrievanceDatasetByIdentity(app.context.store, tenantId, {
+          split: dataset.split,
+          generatorVersion: dataset.generatorVersion,
+          seed: dataset.seed,
+        });
+        if (existing) {
+          console.log(`exists   dataset ${existing.id} (${existing.split}, seed ${existing.seed}) — loading the same identity twice is refused.`);
+          return 0;
+        }
+        // The orchestration's user parameter is the session-user
+        // shape; the CLI's loaded owner carries the fields the seed
+        // actually reads (id, displayName, roles).
+        const fullOwner = await loadUserByEmailAsync(app.context, "caseworker@demo.invalid");
+        const user = (fullOwner ?? owner) as unknown as import("./auth/users.js").SessionUser;
+        const result = await seedGrievanceScenario(app.context, {
+          tenantId,
+          user,
+          dataset,
+          nowIso: new Date().toISOString(),
+        });
+        console.log(`matter   ${result.matterId}  (scenario) / ${result.historicalMatterId} (prior decision)`);
+        console.log(`dataset  ${result.dataset.id}  split=${result.dataset.split} seed=${result.dataset.seed}`);
+        console.log(`hash     ${result.dataset.datasetHash}`);
+        console.log("All Golden Scenario records are synthetic and labelled as such.");
+      } finally {
+        await app.close();
+      }
+      return 0;
+    }
     case "verify-chains": {
       // v22 (D2): verify-chains used to recompute unkeyed hashes only, so a
       // chain rebuilt by someone with database write access passed. It now
@@ -804,7 +866,7 @@ async function main(argv: string[]): Promise<number> {
       }
     }
     default:
-      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|seed-financial-demo|verify-chains|backup|routes|reveal|findings|analysis");
+      console.error("usage: aletheia init|serve|worker|keys|users|pilot-provision|seed-demo|seed-financial-demo|seed-grievance-demo|verify-chains|backup|routes|reveal|findings|analysis");
       return 2;
   }
 }
