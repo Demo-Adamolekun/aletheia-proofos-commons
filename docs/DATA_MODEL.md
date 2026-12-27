@@ -112,8 +112,8 @@ packet proves nothing by itself and authorises nothing; it is not a
 second ledger — the event log remains the sole sequence authority.
 
 Packets persist in the append-only `lineage_packets` table
-(`migrations/038_lineage_packets.sql`; PostgreSQL
-`migrations/pg/045_lineage_packets.sql`), written through
+(`migrations/039_lineage_packets.sql`; PostgreSQL
+`migrations/pg/046_lineage_packets.sql`), written through
 `src/server/domain/lineage-packet-store.ts`, whose append checks the
 per-artifact chain head transactionally: an append naming a stale
 previous-packet hash is refused, and sealed reads fail closed on a

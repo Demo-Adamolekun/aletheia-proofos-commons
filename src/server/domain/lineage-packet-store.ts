@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
-// RFC-074 — Lineage Packet persistence (migration 038 / pg 045).
+// RFC-074 — Lineage Packet persistence (migration 039 / pg 046).
 //
 // One append-only table holds the sealed packets. The store enforces
 // the two mechanical disciplines the RFC's security section names:
