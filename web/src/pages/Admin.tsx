@@ -493,6 +493,68 @@ function Keys(): React.JSX.Element {
   );
 }
 
+interface RoleBundleView {
+  id: string;
+  label: string;
+  description: string;
+  substrateRoles: string[];
+  withheldPermissions: string[];
+  assignmentScoped: boolean;
+  permissions: string[];
+  homeSections: { id: string; permission: string }[];
+}
+
+function Institution(): React.JSX.Element {
+  const { t } = useLang();
+  const b = useLoad(() => get<{ bundles: RoleBundleView[] }>("/api/role-bundles"), []);
+  const [selected, setSelected] = useState<string | null>(null);
+  const d = useLoad(() => (selected ? get<{ bundle: RoleBundleView }>(`/api/role-bundles/${selected}`) : Promise.resolve(null)), [selected]);
+  if (b.error) return <LoadError error={b.error} onRetry={b.reload} />;
+  if (!b.data) return <p className="muted">{t("fi.loadingBundles")}</p>;
+  const detail = d.data?.bundle;
+  return (
+    <div>
+      <h3>{t("fi.bundlesTitle")}</h3>
+      <p>{t("fi.bundlesIntro")}</p>
+      <table className="table" tabIndex={0}>
+        <thead>
+          <tr>
+            <th>{t("fi.bundlesTitle")}</th>
+            <th>{t("fi.bundleSections")}</th>
+            <th>{t("fi.assignmentScoped")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {b.data.bundles.map((x) => (
+            <tr key={x.id}>
+              <td>
+                <button type="button" onClick={() => setSelected(x.id)}>
+                  {x.label}
+                </button>
+                <p className="small muted">{x.description}</p>
+              </td>
+              <td className="small">{x.homeSections.map((s) => s.id).join(", ")}</td>
+              <td className="small">{x.assignmentScoped ? t("fi.assignmentScoped") : t("fi.notScoped")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {detail ? (
+        <div className="panel">
+          <h3>{detail.label}</h3>
+          <p>{detail.description}</p>
+          <dl>
+            <dt>{t("fi.bundlePermissions")}</dt>
+            <dd className="small">{detail.permissions.join(", ")}</dd>
+            <dt>{t("fi.bundleSections")}</dt>
+            <dd className="small">{detail.homeSections.map((s) => `${s.id} (${s.permission})`).join(", ")}</dd>
+          </dl>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function AdminPage({ user }: { user: User }): React.JSX.Element {
   const { t } = useLang();
   const can = (p: string): boolean => user.permissions.includes(p);
@@ -500,6 +562,7 @@ export function AdminPage({ user }: { user: User }): React.JSX.Element {
     ...(can("users.manage") ? [{ id: "users", label: t("admin.usersTab") }, { id: "pending", label: t("admin.pendingTab") }, { id: "retention", label: t("admin.retentionTab") }] : []),
     ...(can("policies.manage") ? [{ id: "policies", label: t("admin.policiesTab") }] : []),
     ...(can("keys.read") ? [{ id: "keys", label: t("admin.keysTab") }] : []),
+    { id: "institution", label: t("fi.tab") },
   ];
   const [tab, setTab] = useState(tabs[0]?.id ?? "keys");
   return (
@@ -513,6 +576,7 @@ export function AdminPage({ user }: { user: User }): React.JSX.Element {
         {tab === "retention" ? <Retention /> : null}
         {tab === "policies" ? <Policies /> : null}
         {tab === "keys" ? <Keys /> : null}
+        {tab === "institution" ? <Institution /> : null}
       </div>
     </section>
   );

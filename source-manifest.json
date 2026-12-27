@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c496db75854decc361b060c458a0a750",
+  "manifestId": "srcmanifest_2640d04910bb0ce1b08784f795ca8fc0",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -974,6 +974,10 @@
       "sha256": "d5fedbb1aba921529b98e78d2ac9a89f827be47b71b5ec56dd8c8664261d1f2b"
     },
     {
+      "path": "src/server/founder/role-bundles.ts",
+      "sha256": "6da4df470b35b3f4e0a960d6b87502920ac9a775aef985ece9f9cf5930d9d812"
+    },
+    {
       "path": "src/server/http/advisor-rate-limit.ts",
       "sha256": "9900229a080d17aa0975a94f407486e9c56d904c3ed71be24131f1ea12a5a9b3"
     },
@@ -1127,7 +1131,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "4e1c81f453951a976e048e2267c95186b95bdc34dbd157fb8d4c4db662ece3ef"
+      "sha256": "c3f87b185cc91b399cd1c6ae50616d9cb6e7f52ffc8cacdf9fbcaf5ced60a00c"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1910,6 +1914,10 @@
       "sha256": "86cfb4564b0ba1ade94ba1d57093d55e900fb3be6e1f2076fe58a8628914375f"
     },
     {
+      "path": "tests/unit/fi-role-bundles.test.ts",
+      "sha256": "43bb729eb38eb96ba177aa739f89a6bddff2ab016056e760c9b734dc94138117"
+    },
+    {
       "path": "tests/unit/financial-dataset.test.ts",
       "sha256": "735b8b3058ccba19ef0c538dcaa78b8c04a749323a16f5ed312839ad9348f9d4"
     },
@@ -2211,7 +2219,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "9e405891f5cd3ec8a4993956024993169e36f4c5771fa38744e68e3e792f74f7"
+      "sha256": "4e6b504a382feb092bdc25b38b108c8c85589e3c869d9968ede10c4c4a3f13da"
     },
     {
       "path": "web/src/main.tsx",
@@ -2231,7 +2239,7 @@
     },
     {
       "path": "web/src/pages/Admin.tsx",
-      "sha256": "58ca6edd18f9921d9794433b7829352824e0343d9c241ca28badd9319c332047"
+      "sha256": "2635ba61428046227041f3b0720f115caee2876d70d9e305674429115104f51a"
     },
     {
       "path": "web/src/pages/Audit.tsx",
@@ -2330,8 +2338,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 574,
-  "manifestHash": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
-  "supersedesRef": "sha256:78fef5063b05e869b1ffa55be241338b0d55efbc87cd5185f69b50c32d816df4",
-  "createdAt": "2026-12-27T15:43:24.630Z"
+  "fileCount": 576,
+  "manifestHash": "sha256:2640d04910bb0ce1b08784f795ca8fc0c9fc4e4fa1a12ad76534420129855f16",
+  "supersedesRef": "sha256:c496db75854decc361b060c458a0a7506dd7176bd30d72395c3182e15d936d0a",
+  "createdAt": "2026-12-27T18:10:29.400Z"
 }
