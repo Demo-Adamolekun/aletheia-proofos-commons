@@ -44,7 +44,7 @@ pilot program publishes no prices.
 | Outcome: no further action / further evaluation required / commercial proposal requested / deferred | |
 | Conditions or requirements recorded | |
 
-The assessment is the institution's document. The Clinic receives
+The assessment is the institution's document. The Santa Barbara Legal Clinic receives
 the outcome and any requirements the institution chooses to
 record; the working answers remain the institution's unless it
 chooses to share them.
