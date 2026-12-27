@@ -50,6 +50,8 @@ import {
 import { readConstitutionLedger, withConstitutionLedger } from "./domain/constitution-store.js";
 import type { ConstitutionActor } from "./domain/constitution.js";
 import { createAuthorityDelegation, createPolicyException, getPolicyEvaluation, listPolicyDocuments, recordPolicyEvaluation } from "./domain/constitution-engine-store.js";
+import { createPolicyDraft, disposePolicyConflict, getPolicyDraft, listPolicyConflictQueue, listPolicyDrafts, proposePolicyDraft, updatePolicyDraft } from "./domain/policy-authoring-store.js";
+import { POLICY_AUTHORING_NOTICE } from "./domain/policy-authoring.js";
 import {
   ControlLibraryError,
   computeMatterCoverage,
@@ -1978,6 +1980,172 @@ export function buildRouter(): Router {
         createdAt: now,
       });
       return { status: 201, body: { delegation } };
+    },
+  });
+
+  // ------------------------------------------- policy as code PC1 (backlog item 56)
+  // Policy authoring over the lifecycle and engine above: an
+  // administrator authors a draft policy document version (the
+  // engine's aletheia.policy-document/v1, validated by the engine's
+  // own validator) with its authoring metadata; the static conflict
+  // checks run at authoring time and their findings stand in the
+  // conflict queue for authorized human review — the system never
+  // resolves a material conflict itself, and an unresolved material
+  // conflict blocks the draft's proposal into the RFC-028
+  // lifecycle. A draft has no effect; proposing creates an ordinary
+  // clause amendment (policy-documents.<policyId>) whose text is
+  // the document JSON, and effect comes only at ratification,
+  // exactly as the engine consumes it. Queue dispositions are
+  // sealed records: acceptance with a rationale, and only for the
+  // classes the spec allows to be accepted — circular approvals and
+  // impossible conditions are refusals at validation and must be
+  // amended away. Every response carries the spec §0 notice:
+  // enforcement here is an evaluation against the institution's
+  // encoded rules, not a definitive determination of legal
+  // compliance.
+  const authoringRawJson: Schema<unknown> = (value) => value;
+  r.add({
+    method: "GET",
+    path: "/api/policy-authoring/drafts",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const drafts = await listPolicyDrafts(ctx.app.store, tenantId);
+      return { body: { notice: POLICY_AUTHORING_NOTICE, drafts } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/policy-authoring/drafts",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            draftId: v.string({ min: 1, max: 300 }),
+            document: authoringRawJson,
+            metadata: authoringRawJson,
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const now = nowIso(ctx.app);
+      const draft = await createPolicyDraft(ctx.app.store, {
+        id: body.draftId,
+        tenantId,
+        document: body.document,
+        metadata: body.metadata,
+        status: "draft",
+        proposalId: null,
+        createdBy: ctx.user.id,
+        createdAt: now,
+        updatedAt: now,
+      });
+      return { status: 201, body: { notice: POLICY_AUTHORING_NOTICE, draft } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/policy-authoring/drafts/:draftId",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const draftId = String(ctx.params["draftId"]);
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const draft = await getPolicyDraft(ctx.app.store, tenantId, draftId);
+      if (!draft) throw notFound("Policy draft");
+      return { body: { notice: POLICY_AUTHORING_NOTICE, draft } };
+    },
+  });
+  r.add({
+    method: "PUT",
+    path: "/api/policy-authoring/drafts/:draftId",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const draftId = String(ctx.params["draftId"]);
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            document: authoringRawJson,
+            metadata: authoringRawJson,
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const draft = await updatePolicyDraft(ctx.app.store, tenantId, draftId, { document: body.document, metadata: body.metadata }, nowIso(ctx.app));
+      return { body: { notice: POLICY_AUTHORING_NOTICE, draft } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/policy-authoring/drafts/:draftId/propose",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const draftId = String(ctx.params["draftId"]);
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            changeReason: v.string({ min: 1, max: 5000 }),
+            originRef: v.string({ min: 1, max: 500 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const draft = await proposePolicyDraft(ctx.app.store, {
+        tenantId,
+        draftId,
+        changeReason: body.changeReason,
+        actor: constitutionActor(ctx),
+        originRef: body.originRef,
+        now: nowIso(ctx.app),
+      });
+      return { status: 201, body: { notice: POLICY_AUTHORING_NOTICE, draft } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/policy-authoring/conflicts",
+    access: "constitution.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await constitutionTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const queue = await listPolicyConflictQueue(ctx.app.store, tenantId);
+      return { body: { notice: POLICY_AUTHORING_NOTICE, queue } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/policy-authoring/conflicts/:entryId/dispose",
+    access: "constitution.manage",
+    handler: async (ctx: Ctx) => {
+      const entryId = String(ctx.params["entryId"]);
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            rationale: v.string({ min: 1, max: 5000 }),
+          },
+          ["tenantId"],
+        ),
+        ctx.body ?? {},
+      );
+      const tenantId = await constitutionTenant(ctx, body.tenantId ?? null);
+      const disposition = await disposePolicyConflict(ctx.app.store, {
+        tenantId,
+        queueEntryId: entryId,
+        dispositionId: newId("PCD"),
+        rationale: body.rationale,
+        disposedBy: ctx.user.id,
+        now: nowIso(ctx.app),
+      });
+      return { status: 201, body: { notice: POLICY_AUTHORING_NOTICE, disposition } };
     },
   });
 

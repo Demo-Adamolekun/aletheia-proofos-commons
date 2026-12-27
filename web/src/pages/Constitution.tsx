@@ -14,6 +14,10 @@ import type {
   ConstitutionProposalResponse,
   ConstitutionProposalsResponse,
   ConstitutionRatifyResponse,
+  PolicyAuthoringDispositionResponse,
+  PolicyAuthoringDraftResponse,
+  PolicyAuthoringDraftsResponse,
+  PolicyAuthoringQueueResponse,
   PolicyEvaluationRecord,
   User,
 } from "../types";
@@ -240,6 +244,259 @@ export function ConstitutionEngineSection({ user }: { user: User }): React.JSX.E
           </button>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+// Policy as Code PC1 section (backlog item 56): the authoring
+// surface over the lifecycle and the engine above. An administrator
+// authors a draft policy document version with its authoring
+// metadata; the static conflict checks run on save and their
+// findings stand in the conflict queue for authorized human review.
+// The §0 notice is displayed persistently on this surface, not as a
+// dismissible banner. A draft has no effect: proposing hands it to
+// the amendment lifecycle, and only ratification there gives it
+// effect. The system never resolves a material conflict itself —
+// the queue's only disposition is an authorized human's recorded
+// acceptance, and only for the classes that allow acceptance.
+export function PolicyAuthoringSection({ user }: { user: User }): React.JSX.Element | null {
+  const { t } = useLang();
+  const canRead = user.permissions.includes("constitution.read");
+  const canManage = user.permissions.includes("constitution.manage");
+  const draftsLoad = useLoad(() => get<PolicyAuthoringDraftsResponse>("/api/policy-authoring/drafts"), []);
+  const queueLoad = useLoad(() => get<PolicyAuthoringQueueResponse>("/api/policy-authoring/conflicts"), []);
+  const action = useAction();
+
+  const [draftId, setDraftId] = useState("");
+  const [name, setName] = useState("");
+  const [authority, setAuthority] = useState("");
+  const [jurisdiction, setJurisdiction] = useState("");
+  const [departments, setDepartments] = useState("");
+  const [decisions, setDecisions] = useState("");
+  const [reviewProcedures, setReviewProcedures] = useState("");
+  const [escalation, setEscalation] = useState("");
+  const [approvalTtl, setApprovalTtl] = useState("");
+  const [sourceText, setSourceText] = useState("");
+  const [documentText, setDocumentText] = useState("");
+  const [formError, setFormError] = useState("");
+  const [changeReason, setChangeReason] = useState("");
+  const [originRef, setOriginRef] = useState("");
+  const [rationale, setRationale] = useState("");
+
+  if (!canRead) return null;
+
+  const lines = (text: string): string[] => text.split("\n").map((s) => s.trim()).filter((s) => s.length > 0);
+
+  const createDraft = async (): Promise<void> => {
+    let document: unknown;
+    try {
+      document = JSON.parse(documentText);
+      setFormError("");
+    } catch {
+      setFormError("JSON");
+      return;
+    }
+    const escalationConditions = lines(escalation).map((line) => {
+      const [condName, ...rest] = line.split("|");
+      return { name: (condName ?? "").trim(), deadlineSeconds: Number(rest.join("|").trim()) };
+    });
+    const metadata = {
+      name: name.trim(),
+      governingAuthority: authority.trim(),
+      jurisdiction: jurisdiction.trim(),
+      departments: lines(departments),
+      decisions: lines(decisions),
+      reviewProcedures: lines(reviewProcedures),
+      escalationConditions,
+      approvalTtlSeconds: approvalTtl.trim() ? Number(approvalTtl.trim()) : null,
+      sourceText,
+    };
+    const res = await action.run(
+      () => post<PolicyAuthoringDraftResponse>("/api/policy-authoring/drafts", { draftId: draftId.trim(), document, metadata }),
+      () => t("authoring.createdNotice"),
+    );
+    if (res) {
+      draftsLoad.reload();
+      queueLoad.reload();
+    }
+  };
+
+  const proposeDraft = async (id: string): Promise<void> => {
+    const res = await action.run(
+      () => post<PolicyAuthoringDraftResponse>(`/api/policy-authoring/drafts/${id}/propose`, { changeReason, originRef: originRef.trim() }),
+      () => t("authoring.proposedNotice"),
+    );
+    if (res) draftsLoad.reload();
+  };
+
+  const acceptEntry = async (entryId: string): Promise<void> => {
+    const res = await action.run(
+      () => post<PolicyAuthoringDispositionResponse>(`/api/policy-authoring/conflicts/${encodeURIComponent(entryId)}/dispose`, { rationale }),
+      () => t("authoring.acceptedNotice"),
+    );
+    if (res) {
+      setRationale("");
+      queueLoad.reload();
+    }
+  };
+
+  const drafts = draftsLoad.data?.drafts ?? [];
+  const queue = queueLoad.data?.queue ?? [];
+
+  return (
+    <div className="card">
+      <h2>{t("authoring.title")}</h2>
+      <p>{t("authoring.intro")}</p>
+      <p>
+        <strong>{t("authoring.notice")}</strong>
+      </p>
+      <Notice notice={action.notice} onClose={() => action.setNotice(null)} />
+      <h3>{t("authoring.floorsTitle")}</h3>
+      <ul>
+        <li>{t("authoring.floorAi")}</li>
+        <li>{t("authoring.floorDelegation")}</li>
+      </ul>
+
+      {canManage ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void createDraft();
+          }}
+        >
+          <h3>{t("authoring.createTitle")}</h3>
+          <label>
+            {t("authoring.draftId")}
+            <input value={draftId} onChange={(e) => setDraftId(e.target.value)} required />
+          </label>
+          <label>
+            {t("authoring.name")}
+            <input value={name} onChange={(e) => setName(e.target.value)} required />
+          </label>
+          <label>
+            {t("authoring.authority")}
+            <input value={authority} onChange={(e) => setAuthority(e.target.value)} required />
+          </label>
+          <label>
+            {t("authoring.jurisdiction")}
+            <input value={jurisdiction} onChange={(e) => setJurisdiction(e.target.value)} required />
+          </label>
+          <label>
+            {t("authoring.departments")}
+            <textarea value={departments} onChange={(e) => setDepartments(e.target.value)} rows={2} />
+          </label>
+          <label>
+            {t("authoring.decisions")}
+            <textarea value={decisions} onChange={(e) => setDecisions(e.target.value)} rows={2} />
+          </label>
+          <label>
+            {t("authoring.reviewProcedures")}
+            <textarea value={reviewProcedures} onChange={(e) => setReviewProcedures(e.target.value)} rows={2} />
+          </label>
+          <label>
+            {t("authoring.escalation")}
+            <textarea value={escalation} onChange={(e) => setEscalation(e.target.value)} rows={2} />
+          </label>
+          <label>
+            {t("authoring.approvalTtl")}
+            <input value={approvalTtl} onChange={(e) => setApprovalTtl(e.target.value)} inputMode="numeric" />
+          </label>
+          <label>
+            {t("authoring.sourceText")}
+            <textarea value={sourceText} onChange={(e) => setSourceText(e.target.value)} rows={3} />
+          </label>
+          <label>
+            {t("authoring.documentJson")}
+            <textarea value={documentText} onChange={(e) => setDocumentText(e.target.value)} rows={8} required />
+          </label>
+          {formError ? <p className="error">{formError}</p> : null}
+          <button type="submit" disabled={action.busy}>
+            {t("authoring.createButton")}
+          </button>
+        </form>
+      ) : null}
+
+      <h3>{t("authoring.draftsTitle")}</h3>
+      {draftsLoad.error ? <LoadError error={draftsLoad.error} onRetry={draftsLoad.reload} /> : null}
+      {drafts.length === 0 ? (
+        <Empty>{t("authoring.noDrafts")}</Empty>
+      ) : (
+        <ul className="record-list">
+          {drafts.map((stored) => (
+            <li key={stored.draft.id}>
+              <strong>{stored.draft.metadata.name}</strong> — {stored.draft.document.policyId} v{stored.draft.document.version} ({stored.draft.status}
+              {stored.draft.proposalId ? ` — ${stored.draft.proposalId}` : ""})
+              <div>
+                {t("authoring.findings")}:{" "}
+                {stored.findings.length === 0
+                  ? t("authoring.noFindings")
+                  : stored.findings.map((f) => `${f.conflictClass} — ${f.detail}`).join("; ")}
+              </div>
+              {canManage && stored.draft.status === "draft" ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void proposeDraft(stored.draft.id);
+                  }}
+                >
+                  <label>
+                    {t("authoring.changeReason")}
+                    <input value={changeReason} onChange={(e) => setChangeReason(e.target.value)} required />
+                  </label>
+                  <label>
+                    {t("authoring.originRef")}
+                    <input value={originRef} onChange={(e) => setOriginRef(e.target.value)} required />
+                  </label>
+                  <button type="submit" disabled={action.busy}>
+                    {t("authoring.proposeButton")}
+                  </button>
+                  {stored.findings.some((f) => f.blocking) ? <p>{t("authoring.blockedNote")}</p> : null}
+                </form>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h3>{t("authoring.queueTitle")}</h3>
+      {queueLoad.error ? <LoadError error={queueLoad.error} onRetry={queueLoad.reload} /> : null}
+      {queue.length === 0 ? (
+        <Empty>{t("authoring.noQueue")}</Empty>
+      ) : (
+        <ul className="record-list">
+          {queue.map((entry) => (
+            <li key={entry.id}>
+              <strong>{entry.finding.conflictClass}</strong> — {t(`authoring.standing.${entry.standing}`)} — {entry.policyId} ({entry.draftId})
+              <div>{entry.finding.detail}</div>
+              {entry.disposition ? (
+                <div>
+                  {entry.disposition.disposition}: {entry.disposition.rationale} — {entry.disposition.disposedBy}
+                </div>
+              ) : null}
+              {canManage && entry.standing === "open" ? (
+                entry.finding.acceptable ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void acceptEntry(entry.id);
+                    }}
+                  >
+                    <label>
+                      {t("authoring.rationale")}
+                      <textarea value={rationale} onChange={(e) => setRationale(e.target.value)} rows={2} required />
+                    </label>
+                    <button type="submit" disabled={action.busy}>
+                      {t("authoring.acceptButton")}
+                    </button>
+                  </form>
+                ) : (
+                  <p>{t("authoring.notAcceptable")}</p>
+                )
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -695,6 +952,8 @@ export function ConstitutionPage({ user }: { user: User }): React.JSX.Element {
       </div>
 
       <ConstitutionEngineSection user={user} />
+
+      <PolicyAuthoringSection user={user} />
     </section>
   );
 }
