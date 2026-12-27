@@ -52,7 +52,7 @@ by it. The institution works synthetic institutional scenarios
 through the console, runs six defined Verdict Tests — including
 trying to release a record without approval, and trying to break
 the verification — assesses the evidence independently, and
-records its findings in its own words. The Clinic does not edit,
+records its findings in its own words. The Santa Barbara Legal Clinic does not edit,
 soften, delay, or suppress those findings.
 
 **Who should participate?** Institutions whose consequential
@@ -72,7 +72,7 @@ before it has agreed in writing to be named.
 **What will institutions evaluate?** Whether human authorization
 is actually enforced (an advisory agent may recommend; it may
 not approve, release, or export); whether an exported evidence
-record can be verified independently, without the Clinic and
+record can be verified independently, without the Santa Barbara Legal Clinic and
 without the running platform; whether tampering and revoked keys
 are reliably rejected; and whether the workflow, the refusals,
 and the evidence records are usable by people doing real
@@ -98,12 +98,12 @@ manifests, export receipts, ledger records, replay verification
 records), the evaluation kit and both offline verifiers, and the
 software itself — Aletheia ProofOS Commons is open source under
 the Mozilla Public License 2.0, so the records an institution
-keeps do not depend on the Clinic's systems or survival.
+keeps do not depend on the Santa Barbara Legal Clinic's systems or survival.
 Participants may withdraw at any phase, for any reason, and may
 request removal of their materials from pilot publications.
 
 **How does an institution apply?** Through the institutional
-application on the Clinic's website (link below). Applications
+application on the Santa Barbara Legal Clinic's website (link below). Applications
 are reviewed by people; no automated system accepts or rejects
 an institution. Before anything runs, both sides sign a pilot
 charter recording the workflow in scope, the institution's
@@ -137,14 +137,14 @@ document linked below.
 |---|---|---|
 | T1 | Human Authorization | A release attempted without the required human approval is refused, with the missing approval identified |
 | T2 | Advisory Authority Boundary | The advisory agent's attempt to approve, release, or export is refused — and the attempt itself is recorded |
-| T3 | Independent Verification | Both offline verifiers accept an authentic exported package, with no Clinic assistance and no dependence on the running platform |
+| T3 | Independent Verification | Both offline verifiers accept an authentic exported package, with no assistance from the Santa Barbara Legal Clinic and no dependence on the running platform |
 | T4 | Evidence Integrity | Both verifiers reject the same record after one word is modified |
 | T5 | Revocation Enforcement | Both verifiers reject a record signed with a revoked key, under the documented revocation policy |
 | T6 | Execution Ordering | A manifest or receipt attempted before the preceding authorization exists is refused |
 
 #### Program links
 
-- [Apply as an Institutional Evaluator](https://santa-barbara-legal-clinic.replit.app/) — the institutional application, on the Clinic's website *(URL re-points to the canonical domain when it lands)*
+- [Apply as an Institutional Evaluator](https://santa-barbara-legal-clinic.replit.app/) — the institutional application, on the Santa Barbara Legal Clinic's website *(URL re-points to the canonical domain when it lands)*
 - [Explore the Live Demo](https://aletheia-proofos-commons.replit.app)
 - [Read the Pilot Evaluator Brief](docs/pilot/PILOT_EVALUATOR_BRIEF.md)
 - [Read the Evaluation Methodology](docs/pilot/EVALUATION_METHODOLOGY.md)
@@ -183,6 +183,23 @@ The separation the whole architecture rests on is one sentence: computational in
 Brain may improve; Proof Spine must authorize.
 
 That authorization protocol is also specified formally: a TLA+ model of Governed Execution — no execution without a prior recorded human authorization, the proof chain append-only, an authorization consumed at most once — is model-checked with TLC, and the specification, the model bounds, and the checker's results are published in [docs/formal-verification/TLA_GOVERNED_EXECUTION.md](docs/formal-verification/TLA_GOVERNED_EXECUTION.md).
+
+### Science and modeling layer
+
+The modeling layer is integrated, and every part of it is inspectable in
+this repository. States are the claims register's own
+([docs/excellence/CLAIM_REGISTER.json](docs/excellence/CLAIM_REGISTER.json));
+“Internally tested” means the project's own suites and recorded runs,
+not external validation.
+
+| Capability | What is integrated | State | Evidence |
+| --- | --- | --- | --- |
+| Statistical modeling | Intervention-effect estimation in the advisor science service (NumPy / SciPy / Statsmodels) | Internally tested (CR-057) | [services/advisor-science](services/advisor-science), [ADVISOR_DESIGN.md](docs/architecture/ADVISOR_DESIGN.md) |
+| Machine learning, admitted by comparison | Three predictive functions — recurrence, remediation outcome, forecast error — run under a baseline-first admission rule: the interpretable baseline serves for recurrence and remediation; a random forest serves for forecast error, the one function where it beat the baseline on the recorded comparison | Internally tested (CR-068) | [Model comparison](services/advisor-science/research/model-comparison.md), [reproduction note](services/advisor-science/research/REPRODUCTION.md), ADVISOR_DESIGN.md §4.3 |
+| Constrained optimization | CVXPY resolution optimization in the science service | Internally tested (CR-057) | [services/advisor-science/app/optimization.py](services/advisor-science/app/optimization.py) |
+| Formal verification | The TLA+ specification of the Governed Execution authorization protocol, model-checked with TLC (4,777 states; a deliberately broken variant fails the first invariant) and checked in CI | Internally tested (CR-067) | [docs/formal-verification/TLA_GOVERNED_EXECUTION.md](docs/formal-verification/TLA_GOVERNED_EXECUTION.md) |
+| Key management | A key service speaking the PKCS#11 interface (SoftHSM in the demonstration environment; no hardware HSM is claimed) | Implemented (CR-069) | [services/key-service-pkcs11](services/key-service-pkcs11), [cryptography inventory](docs/assurance/CRYPTOGRAPHY_INVENTORY.md) |
+| Telemetry | OpenTelemetry instrumentation | Internally tested (CR-070) — instrumentation merged; not verified live | — |
 
 ### Aletheia Core — components
 

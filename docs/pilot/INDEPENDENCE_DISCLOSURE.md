@@ -35,7 +35,7 @@ related commercial products.
 | Are you being compensated for this review? (paid / unpaid) | _[TO BE CONFIRMED]_ |
 | If paid: who pays, and on what basis? | _[TO BE COMPLETED, or "not applicable"]_ |
 | Is any part of the compensation — amount, timing, or offer of further work — dependent on the review's conclusions? (The standard requires: **no**.) | _[TO BE CONFIRMED — must be "no"]_ |
-| Do you hold any equity, options, or other financial interest in the Clinic, the project, your employer's work connected to this project, or a related vendor? | _[TO BE COMPLETED]_ |
+| Do you hold any equity, options, or other financial interest in the Santa Barbara Legal Clinic, the project, your employer's work connected to this project, or a related vendor? | _[TO BE COMPLETED]_ |
 | Any other financial relationship a reader of the findings should know about? | _[TO BE COMPLETED, or "none"]_ |
 
 ## 3. Prior involvement with the project
@@ -44,7 +44,7 @@ related commercial products.
 |---|---|
 | Have you written, designed, or directed any part of the software under review? (If yes, you cannot be its independent reviewer for that part.) | _[TO BE COMPLETED]_ |
 | Have you previously contributed code, documentation, advice, or evaluation to this project in any form? Describe it, with approximate dates. | _[TO BE COMPLETED, or "none"]_ |
-| Have you had any prior professional or personal relationship with the Clinic or its founder relevant to this review? | _[TO BE COMPLETED, or "none"]_ |
+| Have you had any prior professional or personal relationship with the Santa Barbara Legal Clinic or its founder relevant to this review? | _[TO BE COMPLETED, or "none"]_ |
 
 ## 4. Dual-role disclosure — required where the reviewer also serves as pilot evaluator
 

@@ -25,7 +25,7 @@ The Santa Barbara Legal Clinic **Legal Draft Agent** from the Santa Barbara Lega
 
 ### Problem
 
-ProofOS Commons is, by design, domain-neutral proof infrastructure. Its first real user is not neutral: it is the founding clinic's own drafting work, where the cost of an AI error is specific and severe — a citation that does not say what the draft claims, an authority from the wrong jurisdiction, a paragraph whose source cannot be produced when a court or a client asks. General provenance (RFC-011) records that a model produced a text and what it was given; it does not bind *each paragraph* to the authorities it rests on, and it imposes no drafting-specific quality gates. Without a domain profile, the clinic would either use generic tooling with no verifiable source discipline, or improvise drafting checks outside the proof system — exactly the unaudited side-channel the Proof Spine exists to eliminate.
+ProofOS Commons is, by design, domain-neutral proof infrastructure. Its first real user is not neutral: it is the Santa Barbara Legal Clinic's own drafting work, where the cost of an AI error is specific and severe — a citation that does not say what the draft claims, an authority from the wrong jurisdiction, a paragraph whose source cannot be produced when a court or a client asks. General provenance (RFC-011) records that a model produced a text and what it was given; it does not bind *each paragraph* to the authorities it rests on, and it imposes no drafting-specific quality gates. Without a domain profile, the clinic would either use generic tooling with no verifiable source discipline, or improvise drafting checks outside the proof system — exactly the unaudited side-channel the Proof Spine exists to eliminate.
 
 ### Proposal
 

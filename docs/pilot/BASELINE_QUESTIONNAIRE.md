@@ -5,7 +5,7 @@ any evaluation activity, and recorded on the pilot charter. The
 baseline states, in the institution's own words, how it answers
 the program's central question **today** — so that the pilot's
 findings are measured against the institution's starting point,
-not against the Clinic's assumptions.
+not against the Santa Barbara Legal Clinic's assumptions.
 
 **Rules.** Roles, not individual names, in free-text answers
 except where a named contact is requested. No real client,

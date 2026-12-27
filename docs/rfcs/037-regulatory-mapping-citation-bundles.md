@@ -124,7 +124,7 @@ POST   /api/v1/regulatory-maps/{mapId}/check-staleness   -> 200 Per-authority ve
 
 ### Rollout
 
-1. Mapper run in candidate-only mode on one document class (the founding clinic's intake forms): maps produced and sealed, reviewed by attorneys, approval recorded — with reviewer agreement rates logged as evaluation data, not product claims.
+1. Mapper run in candidate-only mode on one document class (the Santa Barbara Legal Clinic's intake forms): maps produced and sealed, reviewed by attorneys, approval recorded — with reviewer agreement rates logged as evaluation data, not product claims.
 2. Approval flow enabled and maps admitted as diligence evidence in RFC-017 drafting reviews for the mapped document classes.
 3. Staleness checking wired to authority-version updates; maps for further document classes added only where the evaluation data supports the mapper's confidence calibration.
 
