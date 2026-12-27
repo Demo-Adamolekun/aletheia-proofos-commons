@@ -158,6 +158,8 @@ document linked below.
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
+**For reviewers:** the [For reviewers page](https://demo-adamolekun.github.io/aletheia-proofos-commons/reviewers.html) sequences the case studies, the live guided tour, the Verification Lab, the assurance register, the claims register and the commissioned evaluation, each one click from the artefact itself.
+
 #### Independent evaluations
 
 An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
