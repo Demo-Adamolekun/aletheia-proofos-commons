@@ -189,6 +189,7 @@ import {
   type ArtifactScope,
 } from "./pilot/reviewer-grants.js";
 
+import { ROLE_BUNDLE_LIST, ROLE_BUNDLES, bundlePermissions, homeSectionsFor, isRoleBundleId } from "./founder/role-bundles.js";
 import { PRODUCT_VERSION } from "./product-version.js";
 
 /** Product version (package.json, single-sourced via src/server/product-version.ts).
@@ -4679,6 +4680,41 @@ export function buildRouter(): Router {
       await requireStepUpAsync(ctx.app, ctx.user);
       parse(emptyBody, ctx.body);
       return { body: { hold: await releaseLegalHoldAsync(ctx.app, String(ctx.params["matterId"]), actor(ctx.user)) } };
+    },
+  });
+
+  // ---------------------------------------------------------------- FI-6 institutional role bundles
+  // Read-only API surface for the nine institutional role bundles over the
+  // existing permission substrate (src/server/founder/role-bundles.ts).
+  // Bundle permissions are resolved server-side through the substrate;
+  // home sections are presentation only and carry no enforcement.
+  const bundleView = (id: (typeof ROLE_BUNDLE_LIST)[number]["id"]) => {
+    const bundle = ROLE_BUNDLES[id];
+    return {
+      id: bundle.id,
+      label: bundle.label,
+      description: bundle.description,
+      substrateRoles: [...bundle.substrateRoles],
+      withheldPermissions: [...bundle.withheldPermissions],
+      assignmentScoped: bundle.assignmentScoped,
+      permissions: [...bundlePermissions(id)].sort(),
+      homeSections: homeSectionsFor(id).map((s) => ({ ...s })),
+    };
+  };
+  r.add({
+    method: "GET",
+    path: "/api/role-bundles",
+    access: "session",
+    handler: async () => ({ body: { bundles: ROLE_BUNDLE_LIST.map((b) => bundleView(b.id)) } }),
+  });
+  r.add({
+    method: "GET",
+    path: "/api/role-bundles/:bundleId",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const bundleId = String(ctx.params["bundleId"] ?? "");
+      if (!isRoleBundleId(bundleId)) throw notFound("No such institutional role bundle.");
+      return { body: { bundle: bundleView(bundleId) } };
     },
   });
 

@@ -442,6 +442,13 @@ The authoring layer over the lifecycle and the engine above (`docs/build-specs/p
 | POST | `/api/admin/matters/:matterId/legal-hold` | `users.manage` |
 | POST | `/api/admin/matters/:matterId/legal-hold/release` | `users.manage` |
 
+## Institutional role bundles (FI-6)
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/role-bundles` | session — the nine institutional role bundles with their server-resolved permissions and home sections |
+| GET | `/api/role-bundles/:bundleId` | session — one bundle by id; an unknown id is a 404 |
+
 ## What is NOT an API
 
 There is no public API for third parties to authorize releases, and no
