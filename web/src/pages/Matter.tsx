@@ -352,7 +352,7 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
         </ul>
       </section>
 
-      <section>
+      <section id="advisor-suggestions">
         <div className="section-head">
           <h2>{t("matter.advisorSuggestions")}</h2>
           {can("recommendations.create") && open ? (
@@ -1142,6 +1142,30 @@ export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | 
           </p>
         )}
       </div>
+      <section className="panel matter-guide" aria-label={t("matter.guideTitle")}>
+        <h2>{t("matter.guideTitle")}</h2>
+        <ul className="rows">
+          <li>
+            <span>{t("matter.guideAdvisor")}</span>{" "}
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setTab("work");
+                window.setTimeout(() => document.getElementById("advisor-suggestions")?.scrollIntoView(), 60);
+              }}
+            >
+              {t("matter.guideAdvisorLink")}
+            </button>
+          </li>
+          <li>
+            <span>{t("matter.guideGate")}</span> <a href="#/guide">{t("matter.guideGateLink")}</a>
+          </li>
+          <li>
+            <span>{t("matter.guideVerify")}</span> <a href="#/lab">{t("matter.guideVerifyLink")}</a>
+          </li>
+        </ul>
+      </section>
       <Tabs
         current={tab}
         onChange={setTab}
