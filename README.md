@@ -158,6 +158,8 @@ document linked below.
 
 An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
 
+**For reviewers:** the [For reviewers page](https://demo-adamolekun.github.io/aletheia-proofos-commons/reviewers.html) sequences the case studies, the live guided tour, the Verification Lab, the assurance register, the claims register and the commissioned evaluation, each one click from the artefact itself.
+
 #### Independent evaluations
 
 An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
@@ -173,6 +175,8 @@ Aletheia ProofOS Commons gives small organizations practical means to close it: 
 It is built first for legal aid offices, clinics, nonprofits, and community groups. The same infrastructure serves any institution whose decisions must be provable afterward: court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms, and corporate legal departments.
 
 ### Method
+
+**Institutional Decision Benchmark v2.** A 100-scenario synthetic benchmark for governed institutional decision-making: ten categories, six comparison arms (from a documented manual workflow to the complete governed workflow), twelve measures, and a held-out evaluation split sealed by a recorded hash before any run. Scenario packets, ground truth, and scoring are kept in separate stores; only the evaluation harness may join them. The benchmark has been authored and has not yet been run; no results are reported here. Method and limitations: `docs/benchmarks/BENCHMARK-V2.md`.
 
 The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. That model is what the verification layer runs on — the reason a small clinic can prove what it decided is that the system understands, formally, what a decision is.
 
@@ -204,6 +208,8 @@ That authorization protocol is also specified formally: a TLA+ model of Governed
 | Concordance | Evidence and provenance | Running — provenance, signed evidence packages, independent verifiers |
 | Learning Loop | Organizational learning | Running in part — aggregate learning signals under a minimum-cohort rule |
 | Aletheia AI Advisor | The console's AI advisor — structured recommendations on a matter, its controls and its evidence, inside the governed workflow; advisory only, it cannot approve, release or export | Live — Aletheia AI (Anthropic-backed) runs in the console on the public demo today |
+
+**Institutional role bundles.** Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters.
 
 **Aletheia AI Advisor.** The advisor works inside the governed workflow: on any matter it produces a structured recommendation — summary, rationale, proposed action, draft and risks — from the matter's record, its controls and its evidence, and the recommendation's provenance is recorded with it. It advises only. It cannot approve, release or export; every consequential step still requires human authorization through the Proof Spine.
 
