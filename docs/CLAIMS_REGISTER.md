@@ -10,16 +10,16 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 |---|---|
 | Proposed | 4 |
 | Designed | 6 |
-| Implemented | 6 |
-| Internally tested | 16 |
-| Deployed | 16 |
+| Implemented | 8 |
+| Internally tested | 27 |
+| Deployed | 19 |
 | Externally reproduced | 0 |
 | Independently evaluated | 0 |
 | Institutionally adopted | 0 |
 | Commercially validated | 0 |
 | Unsupported | 2 |
-| Contradicted | 6 |
-| **Total** | **56** |
+| Contradicted | 5 |
+| **Total** | **71** |
 
 No claim is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated: under the assurance register's authentication rule, external states require an authenticated external record in `docs/INDEPENDENT_ASSURANCE.md`, which carries no completed entries at baseline.
 
@@ -42,7 +42,7 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-013 | A risk-mode recommendation must not change deterministic policy without an authorized configuration update (Appendix C #19). | Repository documentation | Designed | Proposed | — |
 | CR-014 | Post-release learning must not mutate historical proof objects (Appendix C #20). | Repository documentation | Designed | Proposed | — |
 | CR-015 | Exported evidence packages can be checked offline by either standalone verifier, with no server, no database, and no network (capability). | README | Internally tested | Implemented and internally tested | — |
-| CR-016 | A first-time user can follow the README's five-minute path on the live demo today, including exporting an evidence package from a matter and verifying it (live path). | README / live demo | Contradicted | Unverified | no |
+| CR-016 | A first-time user can follow the README's five-minute path on the live demo today, including exporting an evidence package from a matter and verifying it (live path). | README / live demo | Deployed | Implemented and demonstrated | yes |
 | CR-017 | The Verification Lab verifies its sample package in the browser, and a one-character tamper is rejected with the verifier's own reasons. | Live demo | Deployed | Implemented and demonstrated | yes |
 | CR-018 | Both verifiers reject a record signed with a revoked key, under the documented revocation policy (Verdict Test T5). | Pilot materials | Internally tested | Implemented and internally tested | — |
 | CR-019 | Six Verdict Tests are defined with pass conditions and verdict states (T1–T6). | README / pilot materials | Implemented | Implemented and internally tested | — |
@@ -73,7 +73,7 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-044 | Control coverage is computed on the spot from each matter's own records, with its hash shown (landing page, console feature list). | Landing page / live demo | Contradicted | Unverified | no |
 | CR-045 | Every interface string exists in English and Spanish, and a test fails if they drift apart. | Landing page / clinic website | Deployed | Implemented and demonstrated | yes |
 | CR-046 | AgentCounselor mobile: the Verify tab performs real verification on a bundled pinned corpus, strict fail-closed (M2/M3/M4). | Repository (landing: 'Mobile app — in development') | Implemented | Implemented and internally tested | — |
-| CR-047 | Brightfield has joined Santa Barbara Legal Clinic as a founding institutional pilot partner; it will evaluate the console under the Verdict Tests and conduct an independent technical review, published under the review… | Clinic website | Proposed | Proposed | — |
+| CR-047 | Brightfield has joined Santa Barbara Legal Clinic as a founding institutional pilot partner; it will evaluate the console under the Verdict Tests and conduct an independent technical review, published under the review… | Clinic website | Implemented | Implemented and internally tested | — |
 | CR-048 | No independent technical review has been authenticated yet; the Independent Assurance Register carries no completed entries. | Repository documentation | Deployed | Implemented and demonstrated | — |
 | CR-049 | No independent penetration test or human accessibility audit has been performed yet. | README / repository documentation | Deployed | Implemented and demonstrated | — |
 | CR-050 | Proof artifacts are signed evidence packages appended to a signed transparency log, with RFC 3161 timestamp support. | README | Deployed | Implemented and demonstrated | yes |
@@ -83,5 +83,20 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-054 | This clinic site is the provisioned deployment of the same Proof Spine that powers the public demo: 'One Proof Spine. Two configured deployments… Same engine, same features; the difference is configuration and content… | Clinic website | Unsupported | Unverified | no |
 | CR-055 | The design comprises 110 specifications: 28 running, 2 built with wiring in progress, 9 in flight, 71 design specifications (landing page). | Landing page | Unsupported | Unverified | no |
 | CR-056 | Guided tours are 'in build… not in the running console yet', and typed advisory roles are 'specification only' (landing page, 'Rolling into the console now'). | Landing page | Contradicted | Unverified | no |
+| CR-057 | An Advisor Science Service (Python, FastAPI) implements the computations the Aletheia AI Advisor calls: intervention-effect measurement (NumPy/SciPy/Statsmodels) for the COP/AODA measurement path, and a CVXPY portfoli… | Repository | Internally tested | Unverified | no |
+| CR-058 | The advisor acts only through a typed tool surface: Integrity Graph reads (matter, controls, evidence, decisions), workflow status, Concordance definition lookups, Learning Loop outcome reads, scientific-layer compute… | Repository | Deployed | Implemented and demonstrated | yes |
+| CR-059 | The Aletheia AI Advisor is featured on the console's primary screen: an advisor panel on the Matters home screen (English and Spanish) states what the advisor does and that it recommends only, and the landing page car… | Demo console and landing page | Deployed | Implemented and demonstrated | yes |
+| CR-060 | Stored content bodies and, when a TOTP KEK is configured, TOTP secrets are envelope-encrypted with AES-256-GCM (Node.js node:crypto): a fresh random 32-byte data-encryption key per item, wrapped under a 32-byte operat… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-061 | User passwords are hashed with scrypt (Node.js node:crypto) at production parameters N=2^17, r=8, p=1, with a 16-byte random salt and 32-byte output, the parameters stored with each hash, passwords shorter than 12 cha… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-062 | Time-based one-time passwords implement RFC 6238 / RFC 4226 using only Node.js built-in crypto (HMAC-SHA-1, 20-byte random secrets, base32 encoding, 30-second steps, 6 digits, a +/-1 step acceptance window, constant-t… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-063 | The independent Python verifier implements Ed25519 verification in pure Python (standard library only, RFC 8032 section 6 reference arithmetic) and checks that implementation against the RFC 8032 section 7.1 test vect… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-064 | The AgentCounselor mobile verifier runs the shared verification core over a verify-only SubtleCrypto provider built from established libraries (@noble/hashes 2.4.0 for SHA-256/384/512, @noble/curves 2.4.0 for Ed25519 … | Repository | Internally tested | Implemented and internally tested | no |
+| CR-065 | The checked-in recovered event-key history for the public demo (deploy/demo-recovered-event-keys.json, generated 2026-12-25) contains two self-consistent entries - the retired 2026-11-30 system-chain key and the activ… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-066 | An internal evaluation of the six Verdict Tests was performed by the Santa Barbara Legal Clinic, using its own tooling and Muse, against the live demonstration (deployment 658c9ce5, version 22.0.1) on 2026-12-26, and … | Repository / live demo | Internally tested | Implemented and internally tested | yes |
+| CR-067 | Governed Execution's authorization protocol — proposal, typed authorization, execution, chain append — is specified in TLA+ (spec/tla/GovernedExecution.tla), and the recorded TLC run checks five invariants over the st… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-068 | The advisor-science service's three predictive functions (recurrence, remediation outcome, forecast error) were built and evaluated under the admission rule in docs/architecture/ADVISOR_DESIGN.md §4.3, with a recorded… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-069 | An independent second implementation of the key-service signing boundary exists in Python over PyKCS11 (services/key-service-pkcs11): it signs Ed25519 through the PKCS#11 interface against a SoftHSMv2 token, fails clo… | Repository | Implemented | Implemented | no |
+| CR-070 | The platform emits OpenTelemetry traces across the Node platform and the Python science service with explicit W3C trace-context propagation: a captured trace contains the Node science-call span and the Python server s… | Repository | Internally tested | Implemented and internally tested | no |
+| CR-071 | Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters. | Repository | Proposed | Proposed | no |
 
 Full claim text, evidence locations, and known limitations for every entry are in `evidence/claims_register.json`. The Phase Zero view of this register is `docs/excellence/CLAIM_REGISTER.json` (generated).
