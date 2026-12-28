@@ -1,0 +1,41 @@
+# ClusterFuzzLite — batch fuzzing of the verifier parsers.
+#
+# Longer fuzzing runs over the fuzz targets in fuzz/ on every push to
+# main that touches the verifier surface, and weekly. Batch runs start
+# from the seed corpus in the repository (no external corpus storage
+# is configured yet); crashes surface as workflow artefacts and SARIF.
+name: ClusterFuzzLite (batch)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/**"
+      - "verifier/**"
+      - "fuzz/**"
+      - ".clusterfuzzlite/**"
+      - ".github/workflows/cflite_batch.yml"
+  schedule:
+    - cron: "41 3 * * 3"
+
+permissions: read-all
+
+jobs:
+  batch:
+    name: Batch fuzzing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build fuzzers
+        uses: google/clusterfuzzlite/actions/build_fuzzers@52ecc61cb587ee99c26825a112a21abf19c7448c
+        with:
+          language: javascript
+          sanitizer: coverage
+
+      - name: Run fuzzers
+        uses: google/clusterfuzzlite/actions/run_fuzzers@52ecc61cb587ee99c26825a112a21abf19c7448c
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: 1800
+          mode: "batch"
+          sanitizer: coverage
+          output-sarif: true

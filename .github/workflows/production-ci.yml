@@ -65,8 +65,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -92,7 +92,7 @@ jobs:
           find dist -type f | sort | xargs sha256sum > /tmp/build-2-hashes.txt
           diff /tmp/build-1-hashes.txt /tmp/build-2-hashes.txt
       - name: Upload build hashes
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: double-build-hashes
           path: /tmp/build-*-hashes.txt
@@ -104,8 +104,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -146,8 +146,8 @@ jobs:
       ALETHEIA_TEST_POSTGRES_URL: postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test
       ALETHEIA_TEST_POSTGRES_APP_URL: postgres://aletheia_app:postgres@127.0.0.1:5432/aletheia_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -223,12 +223,12 @@ jobs:
       # ALETHEIA_TEST_POSTGRES_APP_URL.
       ALETHEIA_TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/aletheia_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Clean install from committed lockfile
@@ -303,8 +303,8 @@ jobs:
     env:
       ALETHEIA_E2E_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/aletheia_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -356,8 +356,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -398,7 +398,7 @@ jobs:
             2>&1 | tee coverage.log
           test -s coverage.log
       - name: Upload coverage log
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: coverage
           path: coverage.log
@@ -447,8 +447,8 @@ jobs:
     env:
       ALETHEIA_E2E_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/aletheia_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -485,7 +485,7 @@ jobs:
         run: npm run coverage:client
       - name: Upload client-coverage outputs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: client-coverage
           path: coverage-client/
@@ -520,8 +520,8 @@ jobs:
       ALETHEIA_TEST_POSTGRES_URL: postgres://aletheia_migrator:postgres@127.0.0.1:5432/aletheia_test
       ALETHEIA_TEST_POSTGRES_APP_URL: postgres://aletheia_app:postgres@127.0.0.1:5432/aletheia_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -559,7 +559,7 @@ jobs:
       - name: Mutation check (>=85% killed; survivors listed)
         run: node scripts/mutation-check.mjs --out mutation-report.md
       - name: Upload mutation report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mutation-report
           path: mutation-report.md
@@ -570,8 +570,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -586,7 +586,7 @@ jobs:
       - name: Dependency inventory SBOM (lockfile fallback)
         run: npm run sbom
       - name: Upload SBOMs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sbom
           path: |
@@ -626,8 +626,8 @@ jobs:
       # the runner-side psql / db:migrate steps can reach it.
       COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -924,7 +924,7 @@ jobs:
           curl -fsS -b /tmp/demo-cookies.txt http://127.0.0.1:8080/api/matters | grep -q 'isSynthetic'
           docker compose down -v
       - name: Trivy image scan (0 unresolved critical/high)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: aletheia-proofos-commons:${{ github.sha }}
           format: table
@@ -944,8 +944,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Regenerate matrix from evidence and fail on drift
@@ -956,7 +956,7 @@ jobs:
         run: node scripts/generate-evidence-matrix.mjs --check
       - name: Upload generated matrix on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: evidence-matrix
           path: docs/V20_EVIDENCE_MATRIX.md

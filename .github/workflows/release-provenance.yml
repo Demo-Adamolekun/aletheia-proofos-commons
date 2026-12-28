@@ -26,15 +26,20 @@ on:
         required: true
         type: string
 
+# Least privilege: the workflow default is read-only. The write
+# permissions the release upload and the attestation need are scoped
+# to the single job below, not granted workflow-wide.
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
 
 jobs:
   provenance:
     name: Archive + checksums + attestation
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Resolve tag
         id: tag
@@ -44,7 +49,7 @@ jobs:
           else
             echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ steps.tag.outputs.tag }}
       - name: Build source archive from the tagged tree
@@ -62,7 +67,7 @@ jobs:
           sha256sum ./*.tar.gz > SHA256SUMS
           cat SHA256SUMS
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: release-assets/*.tar.gz
       - name: Upload archive and checksums to the release
