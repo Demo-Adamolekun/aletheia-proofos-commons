@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081615">
+<title>For reviewers — Aletheia ProofOS Commons</title>
+<meta name="description" content="For reviewers: a short index into the real artefacts of Aletheia ProofOS Commons — the case studies, the live guided tour, the Verification Lab, the assurance register, the claims register and the commissioned evaluation. Built by the Santa Barbara Legal Clinic.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limitations</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>For reviewers</h1>
+    <p class="version">Aletheia ProofOS Commons &middot; Built by the Santa Barbara Legal Clinic</p>
+    <p class="lede">This page is an index, not a summary: six steps, each one click from the artefact itself, in the order a reviewer can work through them in a few minutes.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Landing page</a>
+      <a href="https://aletheiaproofos.com/#/guide">Live demo &mdash; guided tour</a>
+      <a href="https://aletheiaproofos.com/#/lab">Verification Lab</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">Reviewer fast path</a>
+      <a href="loi-evidence.html">The Letter of Intent, claim by claim</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="in-one-line">
+    <h2>In one line</h2>
+    <p>Decisions today are usually proved by assembling email trails and PDF documents after the fact; a ProofOS decision carries its recorded authorization and its evidence with it, in a package that can be verified independently.</p>
+    <p>One verified figure, from the project&rsquo;s own record: on 2026-12-26, the internal evaluation of the Santa Barbara Legal Clinic exported a fresh evidence package of 40 records for a synthetic matter and verified it offline with both standalone verifiers &mdash; valid, 0 errors, 15 verified claims &mdash; and both verifiers rejected a copy in which one word had been changed. This was an internal evaluation, not an independent one. Source: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/INTERNAL_EVALUATION_2026-12-26.md">docs/assurance/INTERNAL_EVALUATION_2026-12-26.md</a>.</p>
+  </section>
+
+  <section id="the-path">
+    <h2>The path</h2>
+    <ol>
+      <li>
+        <strong>The problem &mdash; examination-record case studies.</strong>
+        <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/public-interest/ARKANSAS_CASE_STUDY.md">Arkansas case study</a> &middot;
+        <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/public-interest/CALIFORNIA_NCBE_CASE_STUDY.md">California / NCBE case study</a> &middot;
+        <a href="index.html#links">the case-study material on the landing page</a>
+      </li>
+      <li>
+        <strong>The guided tour, in the live demo.</strong>
+        <a href="https://aletheiaproofos.com/#/guide">Open the guided tour</a> &mdash; sign in with the public reviewer credentials printed on the demo&rsquo;s login page: <code>reviewer1@demo.invalid</code> / <code>ProofOSDemo2026</code>.
+      </li>
+      <li>
+        <strong>Verify an evidence package yourself.</strong>
+        <a href="https://aletheiaproofos.com/#/lab">Open the Verification Lab</a> &mdash; the repository&rsquo;s recorded sample package for matter <code>M-2026-096889</code> is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/site/explorer-records/valid-package.json">site/explorer-records/valid-package.json</a>, manifest <code>man_d59379e9d28342e7b5662ea55788ee36</code>. Separately, the recorded live reviewer pass of 2026-12-26 produced package <code>man_d0d7b24fbb2b9d6c7e0b8b3d6f3f8</code> for the same matter; that identifier is a live-pass result, not a repository artefact.
+      </li>
+      <li>
+        <strong>The external review and response.</strong>
+        <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">Independent Assurance Register (docs/INDEPENDENT_ASSURANCE.md)</a>
+      </li>
+      <li>
+        <strong>The claims register.</strong>
+        70 claims as of 2026-12-25 (register version 22.0.1): 19 Deployed, 27 Internally tested, 8 Implemented, 6 Designed, 3 Proposed, 5 Contradicted, 2 Unsupported &mdash; and none classified Externally reproduced, Independently evaluated, Institutionally adopted or Commercially validated.
+        <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json">evidence/claims_register.json</a> &middot;
+        <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CLAIMS_REGISTER.md">docs/CLAIMS_REGISTER.md</a>
+      </li>
+      <li>
+        <strong>The commissioned evaluation.</strong>
+        An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator&rsquo;s confirmation.
+        <a href="evaluate.html">Evaluate &mdash; the evaluation instrument&rsquo;s public page</a> &middot;
+        <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">Independent Assurance Register (docs/INDEPENDENT_ASSURANCE.md)</a>
+      </li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons &mdash; built by <a href="https://santabarbaralegalclinic.com/">the Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p><a href="index.html">Back to the landing page</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

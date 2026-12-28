@@ -75,7 +75,9 @@ describe("CN-INV tree passes (consolidation inventory)", () => {
 
   test("every console page is navigation-reachable and the M0 quarantine holds in code", () => {
     const report = runInventory();
-    assert.equal(report.navigation.pages, 21);
+    const root = findRoot();
+    const pageFiles = readdirSync(join(root, "web", "src", "pages")).filter((f) => f.endsWith(".tsx")).length;
+    assert.equal(report.navigation.pages, pageFiles);
     assert.deepEqual(report.navigation.unreachable, []);
     assert.deepEqual(report.m0Quarantine.identifierHits, []);
     for (const f of report.m0Quarantine.files) {
