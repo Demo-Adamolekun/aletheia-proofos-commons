@@ -1,0 +1,41 @@
+# Dependabot — automated dependency update PRs.
+#
+# Keeps the GitHub Actions pins, the npm trees, the two Python services'
+# requirements, and the Docker base images current, so security fixes
+# arrive as reviewable PRs instead of being discovered by scanners.
+# Every update still lands through the normal PR + CI route; Dependabot
+# opens the PR, it does not merge it.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/mobile"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/services/advisor-science"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/services/key-service-pkcs11"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/services/advisor-science"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directory: "/services/key-service-pkcs11"
+    schedule:
+      interval: "weekly"

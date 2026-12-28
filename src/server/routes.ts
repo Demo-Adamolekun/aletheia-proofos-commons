@@ -89,6 +89,18 @@ import { FinancialEvaluationError, evaluateFinancialDataset } from "./domain/fin
 import { FinancialMeasurementError, measureRemediation, summarizeDatasetFindings } from "./domain/financial-measurement.js";
 import { ComplianceReportError, buildComplianceReport, getComplianceReport, renderComplianceReportHtml } from "./domain/compliance-report.js";
 import {
+  GrievanceImportError,
+  HISTORICAL_CLOSING_NOTE,
+  getGrievanceDataset,
+  listGrievanceDatasets,
+  seedGrievanceScenario,
+  validateGrievanceDatasetPayload,
+} from "./domain/grievance-import.js";
+import { generateGrievanceDataset, type GrievanceSplit } from "./domain/grievance-dataset.js";
+import { GrievanceEvaluationError, evaluateGrievanceDataset, grievanceDatasetSummary } from "./domain/grievance-evaluation.js";
+import { completeGrievanceReview, getGrievanceReviewRequestForDataset } from "./domain/grievance-review.js";
+import { GrievanceReportError, buildGrievanceReport, getGrievanceReport, renderGrievanceReportHtml } from "./domain/grievance-report.js";
+import {
   ResolutionBookError,
   amendResolution,
   closeResolution,
@@ -177,6 +189,7 @@ import {
   type ArtifactScope,
 } from "./pilot/reviewer-grants.js";
 
+import { ROLE_BUNDLE_LIST, ROLE_BUNDLES, bundlePermissions, homeSectionsFor, isRoleBundleId } from "./founder/role-bundles.js";
 import { PRODUCT_VERSION } from "./product-version.js";
 
 /** Product version (package.json, single-sourced via src/server/product-version.ts).
@@ -241,6 +254,17 @@ const idemKey = (ctx: RequestContext): string => {
  * store translates it to id), so the phase order carries it on both stores.
  */
 const EVALUATION_ORDER = "evaluated_at, CASE phase WHEN 'execute' THEN 0 WHEN 'dispatch' THEN 1 ELSE 2 END, id";
+
+/**
+ * The Golden Scenario seed's historical-matter finalization, exported
+ * for the seed CLI. Named-finalizer exclusivity (B2) reserves
+ * finalizeMatterAsync to this module: the grievance import route
+ * passes this function into seedGrievanceScenario as the finalization
+ * injection, and the CLI reaches the same path through here.
+ */
+export async function finalizeSeededHistoricalMatter(app: AppContext, matterId: string, userId: string): Promise<void> {
+  await finalizeMatterAsync(app, matterId, HISTORICAL_CLOSING_NOTE, userId);
+}
 
 async function matterDetail(app: AppContext, matterId: string) {
   const matterRow = await getMatterRowAsync(app.store, matterId);
@@ -2879,6 +2903,198 @@ export function buildRouter(): Router {
     },
   });
 
+  // ------------------------------------------------- golden scenario (GS-1)
+  // The Golden Scenario: the synthetic Pacific Crest Hospitality
+  // Group grievance (GOLDEN-SCENARIO-SPEC). Import seeds the whole
+  // scenario through the substrate's own domain paths — matters,
+  // the governed graph, sealed contradiction and recommendation
+  // records, and the independent-review record whose state the
+  // release gate's conditional shadow.review check reads (§4.3).
+  // Analyst payloads never carry label data: ground truth lives in
+  // the isolated store and is joined to the record only by the
+  // evaluation, behind grievance.evaluate — a permission no analyst
+  // role holds (the §10 invariant, mirroring the financial §3.4).
+  const grievanceError = (error: unknown): never => {
+    if (error instanceof GrievanceImportError) {
+      if (error.code === "GRIEVANCE_DATASET_EXISTS") throw conflict(error.code, error.message);
+      throw badRequest(error.code, error.message);
+    }
+    if (error instanceof GrievanceEvaluationError || error instanceof GrievanceReportError) {
+      if (error.code === "GRIEVANCE_DATASET_NOT_FOUND") throw notFound("Grievance dataset");
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/grievance/import",
+    access: "grievance.import",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            split: v.oneOf(["development", "evaluation"] as const),
+            seed: v.int({ min: 0, max: 1_000_000_000 }),
+            dataset: rawJson,
+          },
+          ["tenantId", "split", "seed", "dataset"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const dataset =
+          body.dataset !== undefined
+            ? validateGrievanceDatasetPayload(body.dataset)
+            : generateGrievanceDataset({ split: (body.split ?? "development") as GrievanceSplit, seed: body.seed ?? 1 });
+        const result = await seedGrievanceScenario(ctx.app, {
+          tenantId,
+          user: ctx.user,
+          dataset,
+          nowIso: nowIso(ctx.app),
+          finalizeHistorical: (matterId) => finalizeSeededHistoricalMatter(ctx.app, matterId, ctx.user.id),
+        });
+        return {
+          status: 201,
+          body: { dataset: result.dataset, matterId: result.matterId, historicalMatterId: result.historicalMatterId, reviewRequestId: result.reviewRequest.id },
+        };
+      } catch (error) {
+        return grievanceError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/grievance/datasets",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      return { body: { datasets: await listGrievanceDatasets(ctx.app.store, tenantId) } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/grievance/datasets/:datasetId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      try {
+        const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+        const dataset = await getGrievanceDataset(ctx.app.store, tenantId, String(ctx.params["datasetId"]));
+        if (!dataset) throw notFound("Grievance dataset");
+        const summary = await grievanceDatasetSummary(ctx.app.store, tenantId, dataset.id);
+        return { body: { dataset, summary } };
+      } catch (error) {
+        return grievanceError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/grievance/datasets/:datasetId/evaluate",
+    access: "grievance.evaluate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const evaluation = await evaluateGrievanceDataset(ctx.app.store, {
+          tenantId,
+          datasetId: String(ctx.params["datasetId"]),
+          nowIso: nowIso(ctx.app),
+        });
+        return { body: { evaluation } };
+      } catch (error) {
+        return grievanceError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/grievance/datasets/:datasetId/review/complete",
+    access: "grievance.review",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const datasetId = String(ctx.params["datasetId"]);
+        const dataset = await getGrievanceDataset(ctx.app.store, tenantId, datasetId);
+        if (!dataset) throw notFound("Grievance dataset");
+        const existing = await getGrievanceReviewRequestForDataset(ctx.app.store, tenantId, datasetId);
+        if (!existing) throw badRequest("GRIEVANCE_NO_REVIEW_REQUEST", "No grievance review request exists for this dataset.");
+        if (existing.status === "completed") {
+          return { body: { reviewRequest: existing, alreadyCompleted: true } };
+        }
+        // The review records the action revision it reviewed: the
+        // most recent action revision on the scenario matter. The
+        // gate's version binding then passes the check for exactly
+        // that revision (RFC-016); a later amendment re-opens it.
+        const latest = dataset.matterId
+          ? await ctx.app.store.get<{ rev: number | null }>("SELECT MAX(revision) AS rev FROM actions WHERE matter_id = ?", dataset.matterId)
+          : null;
+        if (!latest || latest.rev === null) {
+          throw badRequest(
+            "GRIEVANCE_NO_ACTION_TO_REVIEW",
+            "No action exists on the scenario matter yet: the review records the action revision it reviewed, so the proposed action must exist before the review can be completed.",
+          );
+        }
+        const reviewRequest = await completeGrievanceReview(ctx.app.store, {
+          tenantId,
+          datasetId,
+          completedBy: ctx.user.id,
+          completedAt: nowIso(ctx.app),
+          reviewedRevision: Number(latest.rev),
+        });
+        return { body: { reviewRequest } };
+      } catch (error) {
+        return grievanceError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/grievance/reports",
+    access: "reports.generate",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object(
+          {
+            tenantId: v.string({ min: 1, max: 200 }),
+            datasetId: v.string({ min: 1, max: 200 }),
+            evidencePackageHash: v.nullable(v.string({ min: 1, max: 200 })),
+          },
+          ["tenantId", "evidencePackageHash"],
+        ),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const result = await buildGrievanceReport(ctx.app.store, {
+          tenantId,
+          datasetId: body.datasetId,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+          evidencePackageHash: body.evidencePackageHash ?? null,
+        });
+        return { status: 201, body: { report: result.report, html: result.html } };
+      } catch (error) {
+        return grievanceError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/grievance/reports/:reportId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const report = await getGrievanceReport(ctx.app.store, tenantId, String(ctx.params["reportId"]));
+      if (!report) throw notFound("Grievance report");
+      const format = ctx.url.searchParams.get("format");
+      if (format === "html") return { raw: { contentType: "text/html; charset=utf-8", data: renderGrievanceReportHtml(report) } };
+      return { body: { report } };
+    },
+  });
+
   // ------------------------------------------------- resolution book
   // The Resolution Book (RFC-001, Slice 3 of the compliance-engine
   // build) is the ledger of decisions about findings: a resolution
@@ -4464,6 +4680,41 @@ export function buildRouter(): Router {
       await requireStepUpAsync(ctx.app, ctx.user);
       parse(emptyBody, ctx.body);
       return { body: { hold: await releaseLegalHoldAsync(ctx.app, String(ctx.params["matterId"]), actor(ctx.user)) } };
+    },
+  });
+
+  // ---------------------------------------------------------------- FI-6 institutional role bundles
+  // Read-only API surface for the nine institutional role bundles over the
+  // existing permission substrate (src/server/founder/role-bundles.ts).
+  // Bundle permissions are resolved server-side through the substrate;
+  // home sections are presentation only and carry no enforcement.
+  const bundleView = (id: (typeof ROLE_BUNDLE_LIST)[number]["id"]) => {
+    const bundle = ROLE_BUNDLES[id];
+    return {
+      id: bundle.id,
+      label: bundle.label,
+      description: bundle.description,
+      substrateRoles: [...bundle.substrateRoles],
+      withheldPermissions: [...bundle.withheldPermissions],
+      assignmentScoped: bundle.assignmentScoped,
+      permissions: [...bundlePermissions(id)].sort(),
+      homeSections: homeSectionsFor(id).map((s) => ({ ...s })),
+    };
+  };
+  r.add({
+    method: "GET",
+    path: "/api/role-bundles",
+    access: "session",
+    handler: async () => ({ body: { bundles: ROLE_BUNDLE_LIST.map((b) => bundleView(b.id)) } }),
+  });
+  r.add({
+    method: "GET",
+    path: "/api/role-bundles/:bundleId",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const bundleId = String(ctx.params["bundleId"] ?? "");
+      if (!isRoleBundleId(bundleId)) throw notFound("No such institutional role bundle.");
+      return { body: { bundle: bundleView(bundleId) } };
     },
   });
 
