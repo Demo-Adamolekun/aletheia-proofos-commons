@@ -33,7 +33,7 @@ used to sign with secret keys.
 from __future__ import annotations
 
 # BEGIN GENERATED PRODUCT VERSION (scripts/generate-version.mjs) — do not edit by hand.
-PRODUCT_VERSION = "22.0.1"
+PRODUCT_VERSION = "23.0.0"
 # END GENERATED PRODUCT VERSION
 
 import base64
