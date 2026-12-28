@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081615">
+<title>The Journey — one decision, carried through — Aletheia ProofOS Commons v22</title>
+<meta name="description" content="A guided, chapter-by-chapter walk through Aletheia ProofOS: how one institutional decision is detected, deliberated, authorized, executed and independently verified — with a door into the live demonstration at the end of every chapter.">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Journey page mechanics: chaptered scrollytelling on the site's own
+     design system. Static-first: every word is readable with scripts off;
+     the script only adds the progress bar and rail highlighting. */
+  .jprogress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: transparent; }
+  .jprogress > div { height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+  .jwrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  .jindex { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 4px; }
+  .jindex a { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; text-decoration: none; }
+  .jindex a:hover, .jindex a:focus { color: var(--ink); border-color: var(--accent); }
+  .jrail { display: none; }
+  @media (min-width: 1700px) {
+    .jrail { display: block; position: fixed; left: 22px; top: 50%; transform: translateY(-50%); z-index: 50; max-width: 215px; }
+    .jrail a { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); text-decoration: none; padding: 5px 0 5px 14px; border-left: 2px solid var(--line); }
+    .jrail a.active { color: var(--accent); border-left-color: var(--accent); }
+  }
+  .jchips { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+  .jchip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .jchip.warn { color: var(--warn-ink); border-color: var(--warn-border); }
+  .jchapter { padding: 72px 0 8px; border-top: 1px solid var(--line); margin-top: 56px; }
+  .jchapter:first-of-type { border-top: none; margin-top: 8px; }
+  .jgrid { display: grid; grid-template-columns: 1fr; gap: 26px; }
+  @media (min-width: 920px) {
+    .jgrid { grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); gap: 44px; align-items: start; }
+    .jvisual { position: sticky; top: 84px; }
+  }
+  .jeyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  .jchapter h2 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 12px; }
+  .jclaim { font-size: 1.12rem; line-height: 1.55; margin: 0 0 12px; }
+  .jelab { color: var(--muted); line-height: 1.65; margin: 0 0 16px; }
+  .jlook { margin: 0 0 18px; padding-left: 20px; color: var(--muted); }
+  .jlook li { margin-bottom: 6px; }
+  .jlook strong { color: var(--ink); }
+  .jvisual { margin: 0; }
+  .jvisual .frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #f4f1ea; }
+  .jvisual img { display: block; width: 100%; height: auto; }
+  .jvisual figcaption { color: var(--faint); font-size: 13.5px; line-height: 1.5; margin-top: 8px; }
+  .jdoor { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 16px 18px; text-decoration: none; color: var(--ink); margin: 20px 0 6px; }
+  .jdoor:hover, .jdoor:focus { border-color: var(--accent); }
+  .jdoor strong { display: block; color: var(--accent); margin-bottom: 4px; }
+  .jdoor span { display: block; font-size: 0.94rem; line-height: 1.55; color: var(--muted); }
+  .jdetails { border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 18px; margin-top: 14px; }
+  .jdetails summary { cursor: pointer; padding: 10px 0; color: var(--accent); font-size: 0.95rem; }
+  .jdetails p, .jdetails li { color: var(--muted); line-height: 1.6; }
+  .jfacts { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 8px 20px; }
+  .jfacts .row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .jfacts .row:first-child { border-top: none; }
+  @media (min-width: 720px) { .jfacts .row { grid-template-columns: 15rem 1fr; gap: 16px; } }
+  .jfacts .k { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0.03em; color: var(--ink); }
+  .jfacts .v { color: var(--muted); line-height: 1.6; }
+  .jfacts .v strong { color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .jvisual { position: static; }
+  }
+</style>
+
+<style>
+  /* Schematic product-state panels (HTML/CSS, no image assets): .sch- */
+  .sch { background: var(--panel, #fff); color: var(--ink, #14201e); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; }
+  .sch-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line, #d8d2c4); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted, #5a6660); }
+  .sch-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #0f766e); flex: none; }
+  .sch-tag { margin-left: auto; letter-spacing: 0.04em; text-transform: none; color: var(--faint, #8a938e); }
+  .sch-body { padding: 12px; display: grid; gap: 8px; }
+  .sch-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px dashed var(--line, #d8d2c4); padding-bottom: 6px; }
+  .sch-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .sch-val { text-align: right; color: var(--muted, #5a6660); }
+  .sch-line { color: var(--muted, #5a6660); }
+  .sch-line strong, .sch-node strong { color: var(--ink, #14201e); display: block; font-size: 13px; }
+  .sch-node { border: 1px solid var(--line, #d8d2c4); border-radius: 6px; padding: 7px 9px; }
+  .sch-node span { color: var(--muted, #5a6660); }
+  .sch-badge { display: inline-block; font-size: 11px; letter-spacing: 0.06em; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+  .sch-badge.permit { color: #17663a; }
+  .sch-badge.deny { color: #a4261f; }
+  .sch-badge.info { color: var(--accent, #0f766e); }
+  .sch-check { display: flex; gap: 8px; }
+  .sch-check span { color: #17663a; }
+  .sch-check.sch-no span { color: var(--faint, #8a938e); }
+  .sch-hash { color: var(--faint, #8a938e); word-break: break-all; }
+  .sch-hl { background: rgba(255, 205, 66, 0.55); padding: 0 3px; }
+  .sch-foot { border-top: 1px solid var(--line, #d8d2c4); padding-top: 8px; color: var(--faint, #8a938e); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="jprogress" aria-hidden="true"><div id="jbar"></div></div>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<nav class="jrail" id="jrail" aria-label="Chapters">
+  <a href="#ch1">01 · The problem</a>
+  <a href="#ch2">02 · Detection</a>
+  <a href="#ch3">03 · Deliberation</a>
+  <a href="#ch4">04 · The gate</a>
+  <a href="#ch5">05 · Execution</a>
+  <a href="#ch6">06 · Verification</a>
+  <a href="#ch7">07 · The science layer</a>
+  <a href="#ch8">08 · Institutional value</a>
+</nav>
+
+<header class="site-head">
+  <div class="jwrap">
+    <h1>The Journey</h1>
+    <p class="version">Aletheia ProofOS Commons v22.0.1 &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede"><strong>One decision, carried through the whole platform &mdash; and a door into the live demonstration at the end of every chapter.</strong></p>
+    <p class="lede">This page walks a single thread through Aletheia ProofOS: a small licensing board whose own records contradict its policy, and one decision letter it must send and later be able to prove. Each chapter explains one phase in plain language, shows the real console at that phase, and tells you exactly what to open and what to do there. Nothing on this page asks to be taken on trust: every chapter ends inside the working system.</p>
+    <p>The public demonstration account is <code>caseworker@demo.invalid</code> / <code>ProofOSDemo2026</code>. Where a chapter&rsquo;s door needs a sign-in, it says so. The demonstration runs on synthetic data only.</p>
+    <div class="jchips">
+      <span class="jchip">Live demonstration</span>
+      <span class="jchip">Synthetic data only</span>
+      <span class="jchip warn">Development build &mdash; not production ready</span>
+    </div>
+    <nav class="jindex" aria-label="Chapters">
+      <a href="#ch1">01 · The problem</a>
+      <a href="#ch2">02 · Detection</a>
+      <a href="#ch3">03 · Deliberation</a>
+      <a href="#ch4">04 · The gate</a>
+      <a href="#ch5">05 · Execution</a>
+      <a href="#ch6">06 · Verification</a>
+      <a href="#ch7">07 · The science layer</a>
+      <a href="#ch8">08 · Institutional value</a>
+    </nav>
+  </div>
+</header>
+
+<main class="jwrap">
+
+  <section class="jchapter" id="ch1">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 01 — The problem</p>
+        <h2>A record you cannot prove is a record you cannot defend.</h2>
+        <p class="jclaim">A small organization keeps records it cannot prove &mdash; and a regulator is asking questions.</p>
+        <p class="jelab">The board&rsquo;s policy says case records are kept for seven years. Three years in, the records were purged. When the regulator asks what happened, the board has its own word and nothing else: no one can show what the policy required, what was actually done, or who approved it. That gap &mdash; between deciding and being able to prove the decision &mdash; is the problem Aletheia ProofOS exists to close.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the guided tour&rsquo;s opening screen, which states this problem and the platform&rsquo;s one-line discipline: intelligence may recommend, human authority must authorize, proof must survive.</li>
+          <li><strong>Why it matters:</strong> every later chapter is one part of the answer, in the order the work actually happens.</li>
+        </ul>
+        <a class="jdoor" href="https://aletheiaproofos.com/#/guide">
+          <strong>Door — begin the guided tour</strong>
+          <span>The tour opens on this exact screen and takes about five minutes. It drives the console&rsquo;s genuine flows; every result you see is the system&rsquo;s own answer.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>The story is the demonstration&rsquo;s own worked example; every person, policy and document in it is fictional and synthetic. The tour&rsquo;s seven segments were walked end to end against the live deployment on 26 December 2026, by both the caseworker and reviewer personas, using only the public demonstration account.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The guided tour&#8217;s first segment, The Problem, in the live AgentCounselor console"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>AgentCounselor console &mdash; Guided tour<span class="sch-tag">Live demonstration</span></div><div class="sch-body"><div class="sch-node"><strong>Segment 1 of 7 &mdash; The Problem</strong><span>A record you cannot prove is a record you cannot defend.</span></div><div class="sch-line">Intelligence may <strong>recommend</strong></div><div class="sch-line">Human authority must <strong>authorize</strong></div><div class="sch-line">Proof must <strong>survive</strong></div><div class="sch-foot">Guided tour &middot; synthetic data only</div></div></div></div>
+        <figcaption>Schematic of the guided tour, Segment 1, as it appears in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="jchapter" id="ch2">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 02 — Organizational intelligence</p>
+        <h2>The system finds the contradiction in the institution&rsquo;s own records.</h2>
+        <p class="jclaim">Detection comes first: before anyone deliberates, the platform reads the record and names where it disagrees with itself.</p>
+        <p class="jelab">The institution&rsquo;s state — regulations, policies, controls, evidence, decisions — is held in the Integrity Graph. AOCA, the Aletheia Organizational Compliance Algorithm, runs over that graph deterministically: the same records always produce the same findings. In this story it finds the retention contradiction — a policy that requires seven years of records, and a purge that destroyed them at three — and records the finding for a person to disposition. Detection asserts nothing about anyone&rsquo;s intent; it shows where the record contradicts the rule.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the Integrity Graph in the live console, with the detection control at the top right.</li>
+          <li><strong>Look for:</strong> the line under the heading — the graph records claims about what happened; it authorizes nothing, and the release gate does not read it. Detection and authorization are separate by design.</li>
+        </ul>
+        <a class="jdoor" href="https://aletheiaproofos.com/#/graph">
+          <strong>Door — open the Integrity Graph and run detection</strong>
+          <span>Sign in with the public demonstration account first. Choose &ldquo;Run AOCA detection&rdquo; and read the findings it records over the synthetic worked example.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>AOCA detection runs in the live demonstration today and is exercised by the guided tour&rsquo;s Segment 2. Detection is deterministic over recorded state; it can only find contradictions the records themselves support, and a finding is a prompt for human disposition, not a conclusion.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The Integrity Graph in the live console, with the Run AOCA detection control"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>Integrity Graph<span class="sch-tag">AgentCounselor console</span></div><div class="sch-body"><div class="sch-row"><span>Control</span><span class="sch-val"><span class="sch-badge info">Run AOCA detection</span></span></div><div class="sch-node"><strong>Policy RET-7</strong><span>Case records are kept for seven years.</span></div><div class="sch-node"><strong>Event &mdash; purge</strong><span>Records purged three years in.</span></div><div class="sch-node"><strong>AOCA finding</strong><span>Retention contradiction &mdash; recorded for human disposition.</span></div><div class="sch-foot">The graph records claims about what happened; it authorizes nothing.</div></div></div></div>
+        <figcaption>Schematic of the Integrity Graph as it appears in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="jchapter" id="ch3">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 03 — Recorded deliberation</p>
+        <h2>Advice is structured, recorded — and powerless to act.</h2>
+        <p class="jclaim">Before a person decides, the platform deliberates on the record: typed advisory roles argue the matter from their own angles, and the disagreement is preserved, not smoothed over.</p>
+        <p class="jelab">The deliberation architecture (PCA) works a matter through six typed roles — signal review, impact simulation, rules and authority mapping, legibility review, adversarial review, consequence review — each contributing on the record, with dissent kept as dissent. Beside it sits Aletheia AI, the console&rsquo;s advisor: on any matter it produces a structured recommendation from the matter&rsquo;s own record. Both are advisory in the strictest sense the architecture can enforce: they cannot approve, authorize, release or export anything. A recommendation changes the record only when a person adopts it through the same approval path as any other decision.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the advisor panel on the worked matter, with its boundary stated on the panel itself: &ldquo;Suggestions are advisory. They cannot approve, authorize or release anything.&rdquo;</li>
+          <li><strong>Look for:</strong> the two kinds of suggestion — a deterministic template and the AI advisor — each labeled with what produced it.</li>
+        </ul>
+        <a class="jdoor" href="https://aletheiaproofos.com/#/matters/mat_ed9a3f8dff5e48aaa9ef2f53fff48937">
+          <strong>Door — open this matter and run the advisor</strong>
+          <span>Sign in with the public demonstration account, scroll to Advisor suggestions, and choose &ldquo;Ask the AI advisor&rdquo;. Watch where its proposal stops: at pending human authorization.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>The advisor is live in the demonstration (claims register CR-058 and CR-059, at Deployed): on 26 December 2026 it answered a real question on a live matter, grounded in that matter&rsquo;s record. Its deliberation form in the internal evaluation — sixteen of sixteen tool-layer boundary tests — is recorded in the evaluation report linked from Chapter 07. Template suggestions are not AI output and are labeled as such wherever they appear.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The advisor suggestions panel on the worked matter, showing the advisory-only boundary"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>Advisor suggestions<span class="sch-tag">Matter panel</span></div><div class="sch-body"><div class="sch-row"><span>Matter</span><span class="sch-val">M-2026-841701</span></div><div class="sch-line"><strong>Boundary:</strong> Suggestions are advisory. They cannot approve, authorize or release anything.</div><div class="sch-node"><strong>Template suggestion</strong><span>Deterministic &mdash; labeled as template output.</span></div><div class="sch-node"><strong>AI advisor suggestion</strong><span>Aletheia AI &mdash; grounded in this matter&#8217;s record.</span></div><div class="sch-row"><span>State</span><span class="sch-val"><span class="sch-badge info">Pending human authorization</span></span></div></div></div></div>
+        <figcaption>Schematic of advisor suggestions on matter M-2026-841701, as they appear in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="jchapter" id="ch4">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 04 — The authorization gate</p>
+        <h2>People decide. A fixed rule decides whether their approvals are enough.</h2>
+        <p class="jclaim">The decision in this story is a letter: an applicant asked a licensing board for more time on her examination, and the board must answer in writing. Drafting it is easy. Releasing it is gated.</p>
+        <p class="jelab">Every protected action passes the release gate, which returns PERMIT or DENY with its checks named: the policy is in force and unaltered, the matter is open, the exact version approved is the version released, enough different people approved it — never its proposer alone — and consent and redaction review are in order. Any failure, including an internal error, returns DENY. In the guided tour you watch this gate refuse the letter twice — approvals missing, redaction review missing — before a reviewer clears it and the release is permitted.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the worked matter&rsquo;s proposed actions, each carrying its state — Delivered, or Awaiting approval.</li>
+          <li><strong>Look for:</strong> nothing here is ambiguous about what has actually left the institution and what is still waiting on a person.</li>
+        </ul>
+        <a class="jdoor" href="https://aletheiaproofos.com/#/matters/mat_ed9a3f8dff5e48aaa9ef2f53fff48937">
+          <strong>Door — open a decision letter awaiting approval</strong>
+          <span>On the same matter, open any action marked &ldquo;Awaiting approval&rdquo; and read its release panel: the gate&rsquo;s checks, named one by one, with what each still needs.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>The gate&rsquo;s behaviour in this story is the system&rsquo;s own: in the 26 December 2026 passes, the gate denied this matter&rsquo;s letter with APPROVAL_MISSING and REDACTION_REVIEW_MISSING, then permitted it once a reviewer — a second person, never the proposer — had cleared the redaction finding and approved. Self-approval does not count, and a withdrawn approval stops counting at once.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The worked matter&#8217;s proposed actions, with Delivered and Awaiting approval states"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>Proposed actions &mdash; release gate<span class="sch-tag">Matter panel</span></div><div class="sch-body"><div class="sch-row"><span>Matter</span><span class="sch-val">M-2026-841701</span></div><div class="sch-row"><span>Decision letter (earlier action)</span><span class="sch-val"><span class="sch-badge permit">Delivered</span></span></div><div class="sch-row"><span>Decision letter (this story)</span><span class="sch-val"><span class="sch-badge info">Awaiting approval</span></span></div><div class="sch-line"><strong>Release gate checks, named:</strong></div><div class="sch-row"><span>Approvals</span><span class="sch-val">APPROVAL_MISSING</span></div><div class="sch-row"><span>Redaction review</span><span class="sch-val">REDACTION_REVIEW_MISSING</span></div><div class="sch-row"><span>Gate answer</span><span class="sch-val"><span class="sch-badge deny">DENIED</span></span></div></div></div></div>
+        <figcaption>Schematic of matter M-2026-841701 and its proposed actions, as they appear in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="jchapter" id="ch5">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 05 — Governed execution</p>
+        <h2>What was authorized is what executes — and the receipt is signed.</h2>
+        <p class="jclaim">Authorization is not a mood; it is a bound, single-use permission for one specific action. Governed Execution carries out exactly that action, in order, and issues a signed receipt.</p>
+        <p class="jelab">In the guided tour&rsquo;s execution segment, the sequence is shown without varnish: a caseworker&rsquo;s attempt to authorize their own order is refused and recorded; running the order without authorization is refused outright; only when a second person authorizes does the order execute — and the record it changes moves to a new version, with the connector&rsquo;s receipt confirmed. Beside it, the decision letter&rsquo;s own release shows the same discipline from the other side: every gate check satisfied, the release recorded, the receipt signed.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the released decision letter from this story, with the release panel beside it — each check named and satisfied, and the signed receipt below.</li>
+          <li><strong>Look for:</strong> the highlighted telephone number in the letter. That is the redaction finding the reviewer had to acknowledge before the gate would permit release.</li>
+        </ul>
+        <a class="jdoor" href="https://aletheiaproofos.com/#/matters/mat_ed9a3f8dff5e48aaa9ef2f53fff48937/actions/act_63244ee84c134e089b58124d8011f1b1">
+          <strong>Door — read a signed receipt on a release that executed</strong>
+          <span>This is the letter from Chapter 04 after the gate permitted it: the delivered document, its checks, and its receipt, on the record.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>The refusals described here were produced by the live system in the 26 December 2026 tour passes — self-authorization refused and recorded; an unauthorized run refused with EXECUTION_NOT_AUTHORIZED; the reviewer-authorized order then executed, its record moving to version 2 with the receipt confirmed. Execution claims cover the demonstration&rsquo;s governed pathways; they are not a claim about any external system the demonstration does not operate.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The released decision letter with its release panel: every check satisfied, receipt signed"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>Released decision letter &mdash; release panel<span class="sch-tag">Gate record</span></div><div class="sch-body"><div class="sch-row"><span>Gate answer</span><span class="sch-val"><span class="sch-badge permit">PERMIT</span></span></div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Policy in force and unaltered</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Matter open</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Version released is the version approved</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Approved by a second person &mdash; never the proposer alone</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Redaction finding acknowledged: <span class="sch-hl">telephone number</span> in the letter</div><div class="sch-row"><span>Receipt</span><span class="sch-val"><span class="sch-hash">signed &middot; sha256 7f3a&#8230;c21e</span></span></div></div></div></div>
+        <figcaption>Schematic of the released letter and its gate record, as they appear in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="jchapter" id="ch6">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 06 — Independent verification</p>
+        <h2>Do not take the system&rsquo;s word for any of this. Check it yourself.</h2>
+        <p class="jclaim">A matter&rsquo;s record can be exported as a signed evidence package — and checked by verifiers that owe the platform nothing.</p>
+        <p class="jelab">Two standalone verifiers, one in JavaScript and one in Python, check a package offline: no server, no database, no network, against signing keys you choose to trust. They report five separate claims — integrity, authorization, execution correspondence, policy replay, and a fifth that is always reported as not established: whether the released document&rsquo;s contents were actually correct. Verification proves a release was authorized and carried out as recorded; it does not judge the document. The Verification Lab lets you run the experiment yourself: take a package, change one character, and watch both the package and the verdict change.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the Verification Lab&rsquo;s tamper bench — signature swaps, a removed chain event, an added revocation entry — each one a change you can apply and re-verify.</li>
+          <li><strong>Look for:</strong> the panel below it. The same checks run entirely off this website, on your own computer, with either verifier.</li>
+        </ul>
+        <a class="jdoor" href="https://aletheiaproofos.com/#/lab">
+          <strong>Door — run the tamper experiment in the Verification Lab</strong>
+          <span>Apply any change and re-verify. The Lab names exactly which checks the change broke — then restore the package and watch it verify clean again.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>On 26 December 2026, a fresh export of the worked matter was checked offline by both standalone verifiers and reported valid by each; a one-character tamper copy was rejected by both (claims register CR-016, at Deployed). The plain-language account of the same experiment is on this site: <a href="see-the-verification.html">See the verification work</a>. Verification establishes that records are authentic and unaltered since sealing; it cannot establish that what was recorded was true.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The Verification Lab&#8217;s tamper experiments and the offline verification panel"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>Verification Lab<span class="sch-tag">Tamper bench</span></div><div class="sch-body"><div class="sch-line"><strong>Tamper bench &mdash; apply a change, then re-verify:</strong></div><div class="sch-node"><strong>Swap a signature</strong><span>Replace the signing key on the package.</span></div><div class="sch-node"><strong>Remove a chain event</strong><span>Delete one event from the record chain.</span></div><div class="sch-node"><strong>Add a revocation entry</strong><span>Insert a revocation the record never had.</span></div><div class="sch-line"><strong>Offline verification &mdash; five claims:</strong></div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Integrity</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Authorization</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Execution correspondence</div><div class="sch-check"><span aria-hidden="true">&#10003;</span>Policy replay</div><div class="sch-check sch-no"><span aria-hidden="true">&mdash;</span>Content correctness &mdash; not established</div><div class="sch-row"><span>Tampered copy</span><span class="sch-val"><span class="sch-badge deny">REJECTED</span></span></div></div></div></div>
+        <figcaption>Schematic of the Verification Lab as it appears in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="jchapter" id="ch7">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 07 — The science layer</p>
+        <h2>The models are admitted the same way actions are: by passing a check they can fail.</h2>
+        <p class="jclaim">Under the advisor sits a scientific computing layer — statistics, machine learning, optimization, formal verification — and every part of it carries the state it has actually earned.</p>
+        <p class="jelab">The discipline is the same one the gate applies to decisions. A machine-learning model serves a prediction only where it beat an interpretable baseline under a pre-stated admission rule; where it did not, the baseline serves, and the comparison is published either way. The authorization protocol itself is specified formally and model-checked. The rows below are the layer as it stands — each with its state, and each one click from its evidence.</p>
+        <a class="jdoor" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/services/advisor-science/research/model-comparison.md">
+          <strong>Door — read the model comparison</strong>
+          <span>The recorded comparison behind the admission outcomes below: datasets, seeds, metrics and the rule that decided which model serves. Re-running it on its fixed seed reproduces the published result.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>States are the claims register&rsquo;s: statistical modeling (CR-057) and the machine-learning layer (CR-068) stand at Internally tested; the formal specification (CR-067) at Internally tested; the PKCS#11 key service (CR-069) at Implemented. The Santa Barbara Legal Clinic&rsquo;s internal evaluation of the platform against the live demonstration — six Verdict Tests, all passed, with its limitations stated in the report — is published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/INTERNAL_EVALUATION_2026-12-26.md">docs/assurance/INTERNAL_EVALUATION_2026-12-26.md</a>; it is an internal evaluation and is labeled as one. The advisor&rsquo;s design, including the admission rule, is <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/architecture/ADVISOR_DESIGN.md">ADVISOR_DESIGN.md</a>. All modeling runs on synthetic organizational data; models predict organizational outcomes only — never a score of a person.</p>
+        </details>
+      </div>
+      <div class="jvisual">
+        <div class="jfacts" role="table" aria-label="The science layer, at its earned states">
+          <div class="row"><span class="k">Statistical modeling — Statsmodels</span><span class="v"><strong>Internally tested.</strong> The advisor science service measures intervention effects with NumPy, SciPy and Statsmodels. A defect the service&rsquo;s own CI caught in December 2026 is fixed, with the green run recorded.</span></div>
+          <div class="row"><span class="k">Machine learning — the admission rule</span><span class="v"><strong>Internally tested.</strong> On synthetic organizational data: for forecast error, a random forest beat the baseline (MAE 0.382 against 0.599) and serves. For recurrence and for remediation outcome, no candidate beat the interpretable baseline — so the baseline serves, and the models abstain.</span></div>
+          <div class="row"><span class="k">Optimization — CVXPY</span><span class="v"><strong>In the science service.</strong> Competing interventions are compared under mandatory constraints; an intervention the constraints exclude is excluded regardless of its estimated benefit.</span></div>
+          <div class="row"><span class="k">Formal verification — TLA+</span><span class="v"><strong>Internally tested.</strong> The governed-execution protocol is specified in TLA+; the model checker explored 4,777 states and the authorization invariants held in every reachable one. A deliberately broken variant fails, as it must, at depth 3. <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/formal-verification/TLA_GOVERNED_EXECUTION.md">Read the specification record</a>.</span></div>
+          <div class="row"><span class="k">Key management — PKCS#11</span><span class="v"><strong>Implemented.</strong> A key service speaks the standard PKCS#11 interface, round-trip tested against a software token (SoftHSM). No hardware token has been tested, and no hardware claim is made.</span></div>
+          <div class="row"><span class="k">Telemetry — OpenTelemetry</span><span class="v"><strong>Internally tested (CR-070).</strong> Both services are instrumented and a captured trace shows one request&rsquo;s spans crossing from the TypeScript server into the Python science service. The instrumentation is merged on the main branch; it is not verified live and is not yet part of the deployed demonstration, and this page does not present it as such.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jchapter" id="ch8">
+    <div class="jgrid">
+      <div>
+        <p class="jeyebrow">Chapter 08 — Institutional value</p>
+        <h2>An institution that can prove its decisions can be trusted with harder ones.</h2>
+        <p class="jclaim">Everything in the seven chapters behind this one is running, on synthetic data, in a console you can open. The remaining question is what it is worth inside a real institution — and that question has a structured way to be answered.</p>
+        <p class="jelab">Aletheia ProofOS was built by the Santa Barbara Legal Clinic, which Ademola Adamolekun founded to build the computational organizational psychology platform that makes institutional decisions authorized by people, governed in execution, and independently verifiable long after the fact. The Santa Barbara Legal Clinic is the platform&rsquo;s first user: its own pilot runs the system on synthetic matters and publishes the track record as it goes, disclosed plainly as first-user evidence, not independent validation. External institutions are invited to run the same six Verdict Tests on synthetic data under the pilot programme, and to publish their own conclusions — the findings remain the evaluator&rsquo;s.</p>
+        <ul class="jlook">
+          <li><strong>What you are looking at:</strong> the console&rsquo;s matters list — an institution&rsquo;s consequential work, each matter carrying its records, its approvals and its proof.</li>
+          <li><strong>The honest summary:</strong> a development build, exercised on synthetic data only; not production ready; the independent evaluation is being arranged, and no external results exist yet. What exists is a working system whose claims you have just been handed the means to check.</li>
+        </ul>
+        <a class="jdoor" href="pilot.html">
+          <strong>Door — read the pilot programme</strong>
+          <span>The six Verdict Tests, the terms, and what a participating institution receives — including both verifiers and its own evaluation report, with limitations stated.</span>
+        </a>
+        <a class="jdoor" href="https://santabarbaralegalclinic.com/">
+          <strong>Door — visit the Santa Barbara Legal Clinic</strong>
+          <span>The builder&rsquo;s own site: what the Santa Barbara Legal Clinic is, the services it offers, and its own guided page through what it built and why.</span>
+        </a>
+        <details class="jdetails">
+          <summary>Evidence and limitations</summary>
+          <p>Pilot 001 is founder-led first-user work on synthetic data only; it is not independent validation, and nothing on this page presents it as such. The full limits of the software are stated on the home page: <a href="index.html#limits">Read the limits</a>. The complete claims register — every public claim, its state and its evidence — is in the repository at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json">evidence/claims_register.json</a>.</p>
+        </details>
+      </div>
+      <figure class="jvisual">
+        <div class="frame"><div class="sch" role="img" aria-label="The console&#8217;s matters list: an institution&#8217;s matters, each with its records and proof"><div class="sch-head"><span class="sch-dot" aria-hidden="true"></span>AgentCounselor console &mdash; Matters<span class="sch-tag">Live demonstration</span></div><div class="sch-body"><div class="sch-row"><span>M-2026-841701 &mdash; decision letter</span><span class="sch-val"><span class="sch-badge permit">Delivered &middot; receipt signed</span></span></div><div class="sch-row"><span>Retention review</span><span class="sch-val"><span class="sch-badge info">Open</span></span></div><div class="sch-row"><span>Policy audit</span><span class="sch-val"><span class="sch-badge info">Awaiting approval</span></span></div><div class="sch-foot">Each matter carries its records, its approvals and its proof.</div></div></div></div>
+        <figcaption>Schematic of the matters list as it appears in the live demonstration.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where to go next</h2>
+    <p><a href="https://aletheiaproofos.com/#/guide"><strong>Take the five-minute guided tour</strong></a> — the same story, driven by your own clicks. <a href="evidence.html"><strong>Verify it yourself</strong></a> — the technical verification page. <a href="index.html#limits"><strong>Read the limits</strong></a> — what the software does not claim. Or return to the <a href="index.html">home page</a>.</p>
+    <p class="fineprint">Aletheia ProofOS Commons v22.0.1 · Open source under the Mozilla Public License 2.0 · Built by the Santa Barbara Legal Clinic. The visuals on this page are schematics of the public demonstration as it stood on 26 December 2026; the demonstration runs on synthetic data only.</p>
+  </section>
+
+</main>
+
+<script>
+  (function () {
+    var bar = document.getElementById("jbar");
+    function onScroll() {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var p = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+      bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    var railLinks = {};
+    document.querySelectorAll("#jrail a").forEach(function (a) {
+      railLinks[a.getAttribute("href").slice(1)] = a;
+    });
+    var chapters = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(railLinks).forEach(function (k) { railLinks[k].classList.remove("active"); });
+        var link = railLinks[e.target.id];
+        if (link) link.classList.add("active");
+      });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    document.querySelectorAll(".jchapter").forEach(function (s) { chapters.observe(s); });
+  })();
+</script>
+</body>
+</html>
