@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_ca1f583e4c672ee8501c1804e59256c1",
+  "manifestId": "srcmanifest_b62693042224074ea2c5e93f26ab8908",
   "version": "22.0.1",
   "scope": {
     "include": [
@@ -468,6 +468,10 @@
     {
       "path": "scripts/fuzz-gate.mjs",
       "sha256": "272c1a795fab4f75d9f0391a8b3abb7feaa32925db49228d0f19001ad55cdad2"
+    },
+    {
+      "path": "scripts/generate-claims-register.mjs",
+      "sha256": "4d6e7c7282251f0d836ba7c18a26a622e2f47bd1102cee9f17bf78bf0a32408b"
     },
     {
       "path": "scripts/generate-design-lineage.mjs",
@@ -2394,8 +2398,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 590,
-  "manifestHash": "sha256:ca1f583e4c672ee8501c1804e59256c1d8b76ded6ee782bf93fffdbd95434dff",
-  "supersedesRef": "sha256:5caf57b758807b3ff345f3bd449d6356a870267be988abe8787867916953494c",
-  "createdAt": "2026-12-28T02:37:51.004Z"
+  "fileCount": 591,
+  "manifestHash": "sha256:b62693042224074ea2c5e93f26ab8908c08e99564a167ad7cbe8936525f4442c",
+  "supersedesRef": "sha256:ca1f583e4c672ee8501c1804e59256c1d8b76ded6ee782bf93fffdbd95434dff",
+  "createdAt": "2026-12-28T12:05:00.000Z"
 }
