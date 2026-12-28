@@ -29,6 +29,7 @@
       <a href="#kit">The evaluation kit</a>
       <a href="#instance">Provisioned instance</a>
       <a href="#publication">Publication</a>
+      <a href="#open-window">Open evaluation window</a>
       <a href="#status">Status</a>
       <a href="#limitations">Limitations</a>
     </nav>
@@ -41,7 +42,7 @@
     <h2>1. Verify a sample evidence package yourself</h2>
     <p>No permission is needed for this section, and nothing in it requires trusting this page: the package, the trusted keys, and the verifiers are all public artefacts in the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">repository</a>, and the recorded outputs are published so you can compare your run against them.</p>
     <h3>The sample package</h3>
-    <p>The published sample is a real exported evidence package (format <code>aletheia.evidence-package/v2</code>) containing synthetic demonstration data only: institution &ldquo;Test Legal Aid (synthetic)&rdquo;, matter reference <strong>M-2026-096889</strong>, manifest <code>man_d59379e9d28342e7b5662ea55788ee36</code>, exported 2026-11-20. It is the same package the project&rsquo;s verification challenge is built on.</p>
+    <p>The published sample is a real exported evidence package (format <code>aletheia.evidence-package/v2</code>) containing synthetic demonstration data only: institution &ldquo;Test Legal Aid (synthetic)&rdquo;, matter reference <strong>M-2026-096889</strong>, manifest <code>man_d59379e9d28342e7b5662ea55788ee36</code>, exported 2026-11-20. It is the same package the project&rsquo;s <a href="challenge.html">verification challenge</a> is built on.</p>
     <ul>
       <li><a href="explorer-records/valid-package.json"><strong>valid-package.json</strong></a> &mdash; the genuine sample evidence package (download).</li>
       <li><a href="explorer-records/valid-trusted-keys.json"><strong>valid-trusted-keys.json</strong></a> &mdash; the trusted-keys file for this package. Trust comes from this file, obtained independently of the package &mdash; never from keys embedded in the package itself.</li>
@@ -139,8 +140,20 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
     <p><strong>No evaluation report has been published yet.</strong></p>
   </section>
 
+  <section id="open-window">
+    <h2>6. The January 2027 open evaluation window</h2>
+    <p>For January 2027, the evaluation is open. Any qualified engineer or researcher may request a provisioned instance, run the six Verdict Tests with the <a href="evaluator-report-form.html">evaluator report form</a>, and have their completed, authenticated report published unedited, as received, under the publication commitment stated in <a href="#publication">section 5</a>.</p>
+    <p><strong>Who qualifies.</strong> Professional software engineers, security and audit researchers, and academics working in a relevant field. The Santa Barbara Legal Clinic may decline a request it cannot provision, and a declined request carries no implication about the requester.</p>
+    <p><strong>What the evaluator receives.</strong> A dedicated provisioned instance with its own database and key service, the evaluator&rsquo;s own enrolment link and credentials &mdash; issued to the evaluator directly and never published &mdash; the generic evaluation packet, and the report form. The kit is described in <a href="#kit">section 3</a> and the instance in <a href="#instance">section 4</a>.</p>
+    <p><strong>Time.</strong> The hands-on circuit &mdash; the six Verdict Tests and the acceptance walk &mdash; takes roughly 2 to 2&frac12; hours in one sitting. The report is the evaluator&rsquo;s own, written at their own pace.</p>
+    <p><strong>Pre-registration.</strong> This page is the pre-registration for the window, dated 2026-12-27. The protocol &mdash; the six Verdict Tests as defined in <a href="#full-evaluation">section 2</a> &mdash; and the success criteria &mdash; each test&rsquo;s &ldquo;passes only if&rdquo; condition in section 2&rsquo;s table &mdash; are fixed in advance, before any window evaluation runs. Reports will be published as received, including unfavourable ones, on the same schedule as favourable ones.</p>
+    <p><strong>How to request.</strong> Through the Santa Barbara Legal Clinic&rsquo;s <a href="https://santabarbaralegalclinic.com/institutional-pilots">institutional pilots page</a>. Requests also open by email to the Santa Barbara Legal Clinic at <a href="mailto:demo.adamolekun@gmail.com">demo.adamolekun@gmail.com</a>, with the subject line &ldquo;Open evaluation window &mdash; [name / affiliation]&rdquo;.</p>
+    <p>The commissioned evaluation described in <a href="#status">section 7</a> is the window&rsquo;s first engagement.</p>
+    <p><strong>Cohort offer.</strong> During the fellowship year, the Santa Barbara Legal Clinic will run its evaluation protocol &mdash; the six Verdict Tests and the reproducibility review &mdash; without charge on another Mozilla Fellowship applicant&rsquo;s or fellow&rsquo;s system, on request, on the same publication terms. This is an offer of the Santa Barbara Legal Clinic&rsquo;s own work.</p>
+  </section>
+
   <section id="status">
-    <h2>6. Status of the commissioned evaluation</h2>
+    <h2>7. Status of the commissioned evaluation</h2>
     <p>An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator's confirmation.</p>
   </section>
 
