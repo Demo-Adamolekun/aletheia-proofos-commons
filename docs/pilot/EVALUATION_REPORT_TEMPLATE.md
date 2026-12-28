@@ -2,10 +2,10 @@
 
 **Written and controlled by the participating institution.**
 Santa Barbara Legal Clinic does not edit, soften, delay, or
-suppress this report. The Clinic may publish a separately
+suppress this report. The Santa Barbara Legal Clinic may publish a separately
 attributed response and a remediation status **alongside** the
 report, never inside it. A factual-correction window applies: the
-Clinic may point out a demonstrable factual error (a wrong
+Santa Barbara Legal Clinic may point out a demonstrable factual error (a wrong
 version number, a misquoted refusal message, a date); if the
 institution agrees, the correction is made and logged — what
 changed, when, and why. If it does not agree, the text stands as
@@ -72,7 +72,7 @@ participants) limits the conclusions.
 
 ## Part 7 — Prioritized recommendations
 
-To the Clinic, in priority order: defects, missing capabilities,
+To the Santa Barbara Legal Clinic, in priority order: defects, missing capabilities,
 documentation gaps, and process changes — each with the evidence
 in this report that supports it.
 

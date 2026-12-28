@@ -11,7 +11,7 @@ This questionnaire is how an institution expresses interest in becoming one of t
 
 ## How to submit
 
-Complete the questionnaire below — as briefly or as fully as you like — and send it by private email to the clinic contact address.
+Complete the questionnaire below — as briefly or as fully as you like — and send it by private email to the Santa Barbara Legal Clinic contact address.
 
 > **Contact address: demo.adamolekun@gmail.com** — founding-partner
 > enquiries for Aletheia ProofOS Commons, Santa Barbara Legal Clinic.
@@ -21,7 +21,7 @@ Suggested subject line:
 
 > Founding pilot partner — Expression of interest — [Organization name]
 
-The clinic will reply to arrange a first conversation. There is no deadline and no obligation attached to sending the questionnaire. If your organization prefers to discuss first and complete the questionnaire afterwards, say so in your email — that is fine.
+The Santa Barbara Legal Clinic will reply to arrange a first conversation. There is no deadline and no obligation attached to sending the questionnaire. If your organization prefers to discuss first and complete the questionnaire afterwards, say so in your email — that is fine.
 
 ## The questionnaire
 
@@ -77,7 +77,7 @@ The clinic will reply to arrange a first conversation. There is no deadline and 
 
 ### 9. Anything else
 
-- Is there anything else the clinic should know before a first conversation?
+- Is there anything else the Santa Barbara Legal Clinic should know before a first conversation?
 
 ---
 
