@@ -37,6 +37,7 @@ import { decryptContent, type ContentEnvelope, type ContentKek } from "../crypto
 import { sha256Hex } from "../crypto/hash.js";
 import { ServiceUnavailableError, notFound } from "../util.js";
 import { defaultPolicyDefinition, type PolicyDefinition } from "../../../core/policy.js";
+import { grievanceShadowReviewField } from "../domain/grievance-review.js";
 import type { Recipient } from "../domain/actions.js";
 
 export interface PgGateDeps {
@@ -377,6 +378,20 @@ export async function buildSnapshotPg(
   ).rows;
   const manualPath = await buildManualPathBlock(manualPathRows, attested);
 
+  // GS-1 (GOLDEN-SCENARIO-SPEC §4.3): the Postgres mirror of the
+  // block in snapshot.ts — when a grievance review request exists
+  // for this matter, the RFC-016 shadow.review gate field is
+  // attached from that record; absent one, the field stays absent
+  // and the snapshot is exactly what it was before GS-1. See
+  // snapshot.ts for the full rationale.
+  const shadowReview = await grievanceShadowReviewField(
+    async (sql, ...params) => (await client.query<{ status: string; reviewed_revision: number | null }>(sql, params as unknown[])).rows[0],
+    matterTenantId,
+    matter.id,
+    action.revision,
+    "$n",
+  );
+
   const snapshot: GateSnapshot = {
     schema: GATE_INPUT_SCHEMA,
     phase: input.phase,
@@ -407,6 +422,7 @@ export async function buildSnapshotPg(
     execution: { executionId: execution?.id ?? null, status: execution?.status ?? null },
     contradictions,
     manualPath,
+    ...(shadowReview ? { shadowReview } : {}),
   };
   return { snapshot, policy };
 }

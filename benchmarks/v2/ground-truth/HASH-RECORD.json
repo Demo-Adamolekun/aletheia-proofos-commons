@@ -1,0 +1,11 @@
+{
+  "recorded": "2026-12-27",
+  "recordedBy": "BM2 staging run (workspace, not a repository clone)",
+  "files": {
+    "scenarios/scenarios.json": "d6bd121c6eb8887ed4992431890672f6aecb89ce3d84197bb354cc95a79d0661",
+    "ground-truth/benchmark_ground_truth.json": "039a6386eec9d8c579fd668330ee337f2d6b7589c1cdac1d6603552d4c2d43ec",
+    "splits/splits.json": "1e0497101cca211de257286fdd71b0500179ec277580abc32afb8d86a0ab5ed6"
+  },
+  "heldOutSeal": "SHA-256 of benchmark_ground_truth.json above seals the held-out ground truth as authored. Any change after a run begins requires a written amendment in the publication package; silent re-scoring voids the run (spec section 1.2).",
+  "status": "Hash-recorded before any run. No run has occurred."
+}

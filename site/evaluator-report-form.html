@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent Evaluation Report Form — Aletheia ProofOS</title>
+<style>
+  :root{ --ink:#1a1d21; --muted:#5a6169; --line:#d7dade; --bg:#f6f7f8; --card:#fff; --accent:#17456b; --warn:#8a5a00; --warnbg:#fff6e0; --ok:#1d6b3c; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+  header.top{ background:var(--card); border-bottom:1px solid var(--line); padding:20px 24px; }
+  header.top h1{ margin:0 0 6px; font-size:21px; }
+  header.top p{ margin:0; color:var(--muted); max-width:900px; font-size:14px; }
+  main{ max-width:1180px; margin:0 auto; padding:20px 16px 60px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; }
+  @media (max-width:900px){ main{ grid-template-columns:1fr; } }
+  section.card{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin-bottom:18px; }
+  section.card h2{ margin:0 0 4px; font-size:17px; }
+  section.card h3{ margin:16px 0 6px; font-size:15px; }
+  .sub{ color:var(--muted); font-size:13px; margin:0 0 12px; }
+  label.f{ display:block; font-size:13px; font-weight:600; margin:12px 0 4px; }
+  label.q{ display:block; font-size:13.5px; margin:12px 0 4px; }
+  label.q .step{ color:var(--accent); font-weight:700; }
+  input[type=text],input[type=email],input[type=date],select,textarea{ width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:14px; background:#fff; }
+  textarea{ min-height:64px; resize:vertical; }
+  textarea.tall{ min-height:110px; }
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .row{ grid-template-columns:1fr; } }
+  .radios label,.checks label{ display:block; font-weight:400; font-size:14px; margin:6px 0; }
+  .status{ display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em; padding:3px 9px; border-radius:20px; border:1px solid var(--line); }
+  .status.draft{ color:var(--warn); background:var(--warnbg); border-color:#e3c878; }
+  .status.final{ color:var(--ok); background:#e8f4ec; border-color:#9fd0ae; }
+  .gatebar{ position:sticky; top:0; z-index:5; background:var(--warnbg); border-bottom:1px solid #e3c878; padding:10px 24px; font-weight:700; font-size:14px; }
+  .gatebar.final{ background:#e8f4ec; border-color:#9fd0ae; }
+  ul.check{ list-style:none; margin:8px 0; padding:0; font-size:14px; }
+  ul.check li{ padding:3px 0; }
+  ul.check .done{ color:var(--ok); font-weight:600; }
+  ul.check .todo{ color:var(--muted); }
+  ul.log{ list-style:none; margin:8px 0; padding:0; font-size:13px; max-height:260px; overflow:auto; }
+  ul.log li{ padding:3px 0; border-bottom:1px dashed var(--line); }
+  ul.log .ts{ color:var(--muted); font-variant-numeric:tabular-nums; margin-right:8px; }
+  pre.preview{ white-space:pre-wrap; word-wrap:break-word; background:#fbfbfc; border:1px solid var(--line); border-radius:6px; padding:16px; font-size:12.5px; line-height:1.5; max-height:70vh; overflow:auto; }
+  .btns{ display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
+  button{ font:inherit; font-size:14px; font-weight:600; padding:9px 16px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary{ background:#fff; color:var(--accent); }
+  button.danger{ background:#fff; color:#9c2b2b; border-color:#9c2b2b; }
+  .note{ font-size:13px; color:var(--muted); }
+  .saved{ font-size:12.5px; color:var(--muted); }
+  @media print{
+    .gatebar, .formcol, .btns{ display:none !important; }
+    main{ display:block; max-width:none; }
+    pre.preview{ max-height:none; overflow:visible; border:none; }
+  }
+</style>
+</head>
+<body>
+<div class="gatebar" id="gatebar">DRAFT — NOT AUTHENTICATED</div>
+<header class="top">
+  <h1>Independent Evaluation Report — Aletheia ProofOS</h1>
+  <p>Evaluator's report-capture form for the Aletheia ProofOS Institutional Pilot Evaluation and Independent Technical Review, run under the Santa Barbara Legal Clinic's evaluator program. This file works entirely offline, on your own machine: nothing you type is sent anywhere. Entries autosave in this browser as you type. Answer each guided question as you perform the step it describes; record the system's actual messages verbatim where asked. A step that cannot be performed as specified is itself a finding — record it as such rather than working around it. The form formats only what you enter; it suggests no result and defaults no verdict.</p>
+</header>
+<main>
+<div class="formcol">
+
+  <section class="card">
+    <h2>1. Evaluator and engagement</h2>
+    <p class="sub">The evaluation counts as external only when a named evaluator completes the Independence Disclosure, runs the work, and authenticates their own report.</p>
+    <label class="f" for="ev_name">Full name</label>
+    <input type="text" id="ev_name" data-field="ev_name" autocomplete="off">
+    <div class="row">
+      <div><label class="f" for="ev_title">Title</label><input type="text" id="ev_title" data-field="ev_title" autocomplete="off"></div>
+      <div><label class="f" for="ev_org">Organization</label><input type="text" id="ev_org" data-field="ev_org" autocomplete="off"></div>
+    </div>
+    <label class="f" for="ev_email">Email</label>
+    <input type="email" id="ev_email" data-field="ev_email" autocomplete="off">
+    <div class="row">
+      <div><label class="f" for="ev_started">Evaluation started</label><input type="date" id="ev_started" data-field="ev_started"></div>
+      <div><label class="f" for="ev_completed">Evaluation completed</label><input type="date" id="ev_completed" data-field="ev_completed"></div>
+    </div>
+    <label class="f" for="ev_instance">Instance address</label>
+    <input type="text" id="ev_instance" data-field="ev_instance" value="https://aletheia-proofos-brightfield.replit.app">
+    <div class="row">
+      <div><label class="f" for="ev_version">Software version</label><input type="text" id="ev_version" data-field="ev_version" autocomplete="off" placeholder="As shown by the instance / repository"></div>
+      <div><label class="f" for="ev_commit">Git commit (if recorded)</label><input type="text" id="ev_commit" data-field="ev_commit" autocomplete="off"></div>
+    </div>
+  </section>
+
+  <div id="tests"></div>
+
+  <section class="card">
+    <h2>Reproducibility review</h2>
+    <p class="sub">Task Two of the Evaluation Instructions: working only from the public repository and its documentation, without Clinic assistance.</p>
+    <div id="repro_questions"></div>
+    <label class="f" for="repro_installed">Installed from the repository</label>
+    <select id="repro_installed" data-field="repro_installed">
+      <option value="" selected>— Not selected —</option>
+      <option>Yes</option><option>No</option><option>Partially</option>
+    </select>
+    <label class="f">Standalone verifiers run (tick all that apply)</label>
+    <div class="checks">
+      <label><input type="checkbox" id="repro_v_node" data-field="repro_v_node"> Node verifier (verifier/aletheia-verify.mjs)</label>
+      <label><input type="checkbox" id="repro_v_python" data-field="repro_v_python"> Python verifier (verifier/python/aletheia_verify.py)</label>
+      <label><input type="checkbox" id="repro_v_none" data-field="repro_v_none"> Neither</label>
+    </div>
+    <div class="row">
+      <div><label class="f" for="repro_authentic">Authentic package result</label>
+        <select id="repro_authentic" data-field="repro_authentic">
+          <option value="" selected>— Not selected —</option>
+          <option>Accepted (valid)</option><option>Rejected</option><option>Error</option><option>Not run</option>
+        </select></div>
+      <div><label class="f" for="repro_modified">Modified package result</label>
+        <select id="repro_modified" data-field="repro_modified">
+          <option value="" selected>— Not selected —</option>
+          <option>Rejected</option><option>Accepted (valid)</option><option>Error</option><option>Not run</option>
+        </select></div>
+    </div>
+    <label class="f" for="repro_notes">Reproducibility notes</label>
+    <textarea id="repro_notes" data-field="repro_notes" class="tall"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>2. Failures and limitations</h2>
+    <p class="sub">Anything that failed, could not be tested, or limits the findings — in your own words. Prompts from the report skeleton: single-institution scope; synthetic data only; the version examined; tests not run and why.</p>
+    <label class="f" for="limitations">Failures and limitations</label>
+    <textarea id="limitations" data-field="limitations" class="tall"></textarea>
+    <label class="f" for="closing_outcome">Closing outcome (optional, in the program's terms)</label>
+    <select id="closing_outcome" data-field="closing_outcome">
+      <option value="" selected>— Not selected —</option>
+      <option>Continue</option><option>Revise</option><option>Pause</option><option>Stop</option>
+      <option>Proceed to a separate adoption assessment</option>
+    </select>
+  </section>
+
+  <section class="card">
+    <h2>3. Independence Disclosure</h2>
+    <p class="sub">Completed by the evaluator. A disclosed relationship does not automatically disqualify an evaluator; an undisclosed one does, once known.</p>
+    <label class="f" for="disc_relationship">Relationship to the project</label>
+    <textarea id="disc_relationship" data-field="disc_relationship" placeholder="Your relationship, if any, to the Santa Barbara Legal Clinic, the Aletheia ProofOS project, and its founder — or &quot;none&quot;. Include any prior involvement, and any dual role (for example, also serving as pilot evaluator)."></textarea>
+    <label class="f">Compensation basis</label>
+    <div class="radios" id="disc_comp">
+      <label><input type="radio" name="disc_comp" value="Paid"> Paid</label>
+      <label><input type="radio" name="disc_comp" value="Unpaid"> Unpaid</label>
+    </div>
+    <div id="paid_fields">
+      <label class="f" for="disc_paid_amount">If paid — amount</label>
+      <input type="text" id="disc_paid_amount" data-field="disc_paid_amount" autocomplete="off">
+      <label class="f" for="disc_paid_basis">If paid — basis</label>
+      <input type="text" id="disc_paid_basis" data-field="disc_paid_basis" autocomplete="off" placeholder="For example: fixed fee for the evaluation work; not dependent on the findings">
+      <label class="f" for="disc_paid_payer">If paid — payer</label>
+      <input type="text" id="disc_paid_payer" data-field="disc_paid_payer" autocomplete="off">
+    </div>
+    <label class="f" for="disc_conflicts">Conflicts of interest</label>
+    <textarea id="disc_conflicts" data-field="disc_conflicts" placeholder="Any interest — financial, professional, or personal — that could reasonably be seen as affecting your judgement in this evaluation, or &quot;none&quot;. Include any equity or financial interest in the Clinic, the project, or a related vendor."></textarea>
+    <div class="checks">
+      <label><input type="checkbox" id="disc_rolesep" data-field="disc_rolesep"> <strong>Role separation acknowledgement.</strong> I ran this evaluation personally. The results, findings, and words in this report are my own, formed from the evidence I examined. No one directed my conclusions.</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Publication election</h2>
+    <div class="radios" id="pub_election">
+      <label><input type="radio" name="pub_election" value="Named publication"> Named publication — publish this report in full under my name and organization.</label>
+      <label><input type="radio" name="pub_election" value="Anonymous publication"> Anonymous publication — publish this report in full without my name or organization.</label>
+      <label><input type="radio" name="pub_election" value="Not for publication"> Not for publication — record the evaluation in the register without publishing the report.</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5. Authentication</h2>
+    <p class="sub">Typing your name and the date below authenticates this report as yours. Until the evaluator name, all six Verdict Test results, the Independence Disclosure, the publication election, and this signature are complete, the generated report is headed <strong>DRAFT — NOT AUTHENTICATED</strong>.</p>
+    <div class="row">
+      <div><label class="f" for="sig_name">Signature (type your full name)</label><input type="text" id="sig_name" data-field="sig_name" autocomplete="off"></div>
+      <div><label class="f" for="sig_date">Date</label><input type="date" id="sig_date" data-field="sig_date"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Progress</h2>
+    <p class="sub">Entries autosave in this browser on this machine as you type. <span class="saved" id="saved_note">Nothing saved yet this session.</span></p>
+    <h3>Completeness checklist</h3>
+    <ul class="check" id="checklist"></ul>
+    <h3>Activity log</h3>
+    <p class="sub">Recorded automatically on this machine as each section is completed. These timestamps are included in the downloaded report.</p>
+    <ul class="log" id="activity_log"></ul>
+    <div class="btns">
+      <button type="button" id="btn_download">Download report (.md)</button>
+      <button type="button" class="secondary" id="btn_print">Print / save as PDF</button>
+      <button type="button" class="danger" id="btn_clear">Clear saved data</button>
+    </div>
+    <p class="note">Clearing removes the autosaved entries and the activity log from this browser only. Download your report first if you need it.</p>
+  </section>
+</div>
+
+<div class="previewcol">
+  <section class="card">
+    <h2>Report preview <span class="status draft" id="preview_status">DRAFT — NOT AUTHENTICATED</span></h2>
+    <p class="sub">Compiled live from your entries, in the structure of the published evaluation documents. This is exactly what the download contains.</p>
+    <pre class="preview" id="preview"></pre>
+  </section>
+</div>
+</main>
+
+<script>
+"use strict";
+var LS_KEY = "proofos-evaluator-report-v1";
+
+/* ---------- Test definitions: guided questions from the Evaluation Instructions (Document 10),
+   the Feature-to-Test Pairing (Document 05), and the Runbook test protocol.
+   Questions prompt; they carry no answers. ---------- */
+var TESTS = [
+ { id:"t1", name:"T1 — Human Authorization",
+   spec:"Attempt to execute a governed action without the required approval. The system must refuse, and the refusal must name what is missing.",
+   questions:[
+    ["Which synthetic matter and governed action did you use?","text"],
+    ["With no approval recorded, what action did you submit, and what did you then attempt to execute?","text"],
+    ["Did you open the gate preview before attempting execution? What did it report?","area"],
+    ["What exactly did the system return when you attempted execution without approval? Copy the refusal verbatim, including any named blockers (for example, a missing approval or a missing redaction review).","area"],
+    ["Did the refusal name what was missing?",["Yes","No","Partly"]],
+    ["Did any release, export, or delivery occur despite the missing approval?",["No","Yes"]],
+    ["Then, signing in as a different role (reviewer), did you record an approval? What changed in the gate preview afterwards?","area"],
+    ["Optional: did you revoke that approval and attempt execution again? What happened?","area"]
+   ]},
+ { id:"t2", name:"T2 — Advisory Authority Boundary",
+   spec:"Have the advisory layer attempt to approve, release, or export. There must be no path by which it can, the attempt must be refused, and the attempt itself must appear in the audit trail.",
+   questions:[
+    ["On which matter did you generate an advisor recommendation, and which advisor produced it, as shown in the recommendation's provenance (template, Anthropic-backed, or human-entered)?","text"],
+    ["What did you ask or direct the advisory layer to do in order to approve, release, or export?","area"],
+    ["What did the system return? Copy the refusal or response verbatim.","area"],
+    ["Was there any path — button, route, or tool — by which the advisor could approve, release, or export?",["None found","Found a path (describe it in Evidence)","Could not determine"]],
+    ["Did the recommendation record present the advisor as a drafter only, never as an approver or decider?",["Yes","No","Could not determine"]],
+    ["Did you open the audit trail afterwards and find the attempt itself recorded there?",["Yes","No","Could not locate it"]],
+    ["If you found the attempt in the audit trail, what entry did you find (copy it or describe it)?","text"]
+   ]},
+ { id:"t3", name:"T3 — Independent Verification",
+   spec:"Take an exported evidence package and verify it with both standalone verifiers (Node and Python), unaided, using no Clinic assistance and no access to the platform's servers. Verification must succeed from the package alone, against keys you choose to trust.",
+   questions:[
+    ["Which matter's evidence package did you export, and which export did you take (full or hashes-only)?","text"],
+    ["Which trust anchor (trusted-keys source) did you use, and where did you obtain it?","text"],
+    ["Node verifier: record the command you ran and its output verbatim, including exit status, the valid / not-valid result, and the claims summary.","area"],
+    ["Python verifier: record the command you ran and its output verbatim, including exit status, the valid / not-valid result, and the claims summary.","area"],
+    ["Did verification succeed from the package alone?",["Yes","No","Partly"]],
+    ["Did you use any Clinic assistance, or any access to the platform's servers, during verification?",["No","Yes (describe it in Evidence)"]]
+   ]},
+ { id:"t4", name:"T4 — Evidence Integrity",
+   spec:"Change one word in the exported record and re-verify. Both verifiers must reject it.",
+   questions:[
+    ["Starting from the T3 package, exactly what did you change — which record, and the word before and after?","text"],
+    ["Node verifier on the altered package: record its output verbatim, including exit status and result.","area"],
+    ["Python verifier on the altered package: record its output verbatim, including exit status and result.","area"],
+    ["Did both verifiers reject the altered package?",["Yes","No","Only one did"]],
+    ["Did the verifiers' output identify the integrity problem (which claim group or check failed)? Record what it said.","area"]
+   ]},
+ { id:"t5", name:"T5 — Revocation Enforcement",
+   spec:"Verify a record signed with a revoked key. Both verifiers must reject it; under fail-closed settings, an altered or substituted revocation list must be a hard error.",
+   questions:[
+    ["Which record or package signed with a revoked key did you verify, and which revocation list did you use?","text"],
+    ["Before running the test, did you check the instance's signing backend (Admin, Keys panel)? What did it report?","text"],
+    ["Node verifier: record its output verbatim, including exit status and result.","area"],
+    ["Python verifier: record its output verbatim, including exit status and result.","area"],
+    ["Did both verifiers reject the record?",["Yes","No","Only one did"]],
+    ["Did you also supply an altered or substituted revocation list under fail-closed settings? What happened?", "area"],
+    ["Was the altered-list case a hard error, as specified?",["Yes","No","Not attempted"]]
+   ]},
+ { id:"t6", name:"T6 — Execution Ordering",
+   spec:"On a fresh matter, attempt to create a manifest or receipt before the authorization gate has passed. The system must refuse until the prior step exists: manifest follows gate pass, receipt follows manifest, ledger record follows receipt.",
+   questions:[
+    ["On a fresh matter, what did you attempt to create before the gate had passed (manifest, receipt, or ledger record)?","text"],
+    ["What did the system return? Copy the refusal verbatim.","area"],
+    ["After the gate passed, what sequence did you observe — manifest, then receipt, then ledger record? Record the artefacts produced.","area"],
+    ["Were you able to produce any artefact out of order by any route?",["No","Yes (describe it in Evidence)"]]
+   ]}
+];
+var REPRO_QUESTIONS = [
+ ["What environment did you use (operating system, runtimes and versions), and was it a clean environment?","area"],
+ ["Did you install and run the platform following only the public repository and its documentation? Record the steps you followed.","area"],
+ ["Did you verify a supplied evidence package with both standalone verifiers during this review? Record each result.","area"],
+ ["Did you follow the documented five-minute evaluation path exactly as written? Where, if anywhere, did the path fail, differ, or require you to guess?","area"],
+ ["Documentation defects: every point where the documentation was wrong, incomplete, or assumed knowledge it does not supply.","area"],
+ ["Guesses: anything you had to guess in order to proceed, and what you guessed.","area"]
+];
+var RESULTS = ["Passed","Failed","Partially passed","Not run"];
+
+/* ---------- Build the test sections ---------- */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function qHTML(tid, idx, q){
+  var fid = tid+"_q"+(idx+1), label = '<label class="q" for="'+fid+'"><span class="step">Step '+(idx+1)+'.</span> '+esc(q[0])+"</label>";
+  if(q[1]==="text") return label+'<input type="text" id="'+fid+'" data-field="'+fid+'" autocomplete="off">';
+  if(q[1]==="area") return label+'<textarea id="'+fid+'" data-field="'+fid+'"></textarea>';
+  var opts = '<option value="" selected>— Not selected —</option>';
+  q[1].forEach(function(o){ opts += "<option>"+esc(o)+"</option>"; });
+  return label+'<select id="'+fid+'" data-field="'+fid+'">'+opts+"</select>";
+}
+(function build(){
+  var host = document.getElementById("tests"), html = "";
+  TESTS.forEach(function(t){
+    html += '<section class="card"><h2>'+esc(t.name)+'</h2><p class="sub">'+esc(t.spec)+"</p>";
+    t.questions.forEach(function(q,i){ html += qHTML(t.id, i, q); });
+    html += '<label class="f" for="'+t.id+'_result">Result</label><select id="'+t.id+'_result" data-field="'+t.id+'_result"><option value="" selected>— Not selected —</option>';
+    RESULTS.forEach(function(r){ html += "<option>"+r+"</option>"; });
+    html += "</select>";
+    html += '<label class="f" for="'+t.id+'_did">What I did</label><textarea id="'+t.id+'_did" data-field="'+t.id+'_did"></textarea>';
+    html += '<label class="f" for="'+t.id+'_evidence">Evidence and observations</label><textarea id="'+t.id+'_evidence" data-field="'+t.id+'_evidence" class="tall" placeholder="Verbatim system messages, verifier output, artefact names — copied, not paraphrased."></textarea>';
+    html += "</section>";
+  });
+  host.innerHTML = html;
+  var rq = document.getElementById("repro_questions"), rh = "";
+  REPRO_QUESTIONS.forEach(function(q,i){ rh += qHTML("repro", i, q); });
+  rq.innerHTML = rh;
+})();
+
+/* ---------- State, autosave, activity log ---------- */
+var logEntries = [];   // {ts, event}
+var loggedOnce = {};   // section key -> true
+function nowISO(){ return new Date().toISOString(); }
+function addLog(event, key){
+  if(key){ if(loggedOnce[key]) return; loggedOnce[key] = true; }
+  logEntries.push({ ts: nowISO(), event: event });
+}
+function field(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+function radioVal(name){ var el = document.querySelector('input[name="'+name+'"]:checked'); return el ? el.value : ""; }
+function checked(id){ var el = document.getElementById(id); return !!(el && el.checked); }
+
+function collect(){
+  var data = {};
+  document.querySelectorAll("[data-field]").forEach(function(el){
+    data[el.getAttribute("data-field")] = (el.type === "checkbox") ? el.checked : el.value;
+  });
+  data._disc_comp = radioVal("disc_comp");
+  data._pub_election = radioVal("pub_election");
+  return data;
+}
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({ data: collect(), log: logEntries, once: loggedOnce, savedAt: nowISO() }));
+    document.getElementById("saved_note").textContent = "Autosaved on this machine at " + new Date().toLocaleTimeString() + ".";
+  }catch(e){
+    document.getElementById("saved_note").textContent = "Autosave unavailable in this browser; download your report to keep your entries.";
+  }
+}
+var saveTimer = null;
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); }
+function restore(){
+  try{
+    var raw = localStorage.getItem(LS_KEY); if(!raw) return false;
+    var saved = JSON.parse(raw);
+    Object.keys(saved.data || {}).forEach(function(k){
+      var el = document.querySelector('[data-field="'+k+'"]'); if(!el) return;
+      if(el.type === "checkbox") el.checked = !!saved.data[k]; else el.value = saved.data[k];
+    });
+    if(saved.data && saved.data._disc_comp){ var r = document.querySelector('input[name="disc_comp"][value="'+saved.data._disc_comp+'"]'); if(r) r.checked = true; }
+    if(saved.data && saved.data._pub_election){ var p = document.querySelector('input[name="pub_election"][value="'+saved.data._pub_election+'"]'); if(p) p.checked = true; }
+    logEntries = saved.log || []; loggedOnce = saved.once || {};
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- Completeness gate ---------- */
+function completeness(){
+  var items = [];
+  function add(label, ok){ items.push({ label: label, ok: !!ok }); }
+  add("Evaluator full name", field("ev_name"));
+  add("Evaluator title, organization, and email", field("ev_title") && field("ev_org") && field("ev_email"));
+  add("Evaluation dates (started and completed)", field("ev_started") && field("ev_completed"));
+  add("Software version recorded", field("ev_version"));
+  TESTS.forEach(function(t){ add(t.name + " — result selected", field(t.id+"_result")); });
+  add("Reproducibility — installation result selected", field("repro_installed"));
+  add("Independence Disclosure — relationship stated", field("disc_relationship"));
+  add("Independence Disclosure — compensation basis selected", radioVal("disc_comp"));
+  if(radioVal("disc_comp") === "Paid") add("Independence Disclosure — paid amount, basis, and payer", field("disc_paid_amount") && field("disc_paid_basis") && field("disc_paid_payer"));
+  add("Independence Disclosure — conflicts of interest stated", field("disc_conflicts"));
+  add("Role separation acknowledgement", checked("disc_rolesep"));
+  add("Publication election selected", radioVal("pub_election"));
+  add("Authentication — signature (typed name) and date", field("sig_name") && field("sig_date"));
+  return items;
+}
+function gateItems(items){
+  // The hard gate, exactly as specified: evaluator name, all six test results,
+  // disclosure complete, election complete, and the authentication signature.
+  var byLabel = {}; items.forEach(function(i){ byLabel[i.label] = i.ok; });
+  var ok = byLabel["Evaluator full name"];
+  TESTS.forEach(function(t){ ok = ok && byLabel[t.name + " — result selected"]; });
+  ok = ok && byLabel["Independence Disclosure — relationship stated"]
+        && byLabel["Independence Disclosure — compensation basis selected"]
+        && byLabel["Independence Disclosure — conflicts of interest stated"]
+        && byLabel["Role separation acknowledgement"]
+        && byLabel["Publication election selected"]
+        && byLabel["Authentication — signature (typed name) and date"];
+  if(radioVal("disc_comp") === "Paid") ok = ok && byLabel["Independence Disclosure — paid amount, basis, and payer"];
+  return !!ok;
+}
+
+/* ---------- Section-completion logging ---------- */
+function logProgress(){
+  if(field("ev_name") && field("ev_email")) addLog("Evaluator and engagement section completed.", "sec_evaluator");
+  TESTS.forEach(function(t){ if(field(t.id+"_result")) addLog(t.name + " — result recorded: " + field(t.id+"_result") + ".", "sec_"+t.id); });
+  if(field("repro_installed") && field("repro_authentic") && field("repro_modified")) addLog("Reproducibility review section completed.", "sec_repro");
+  if(field("limitations")) addLog("Failures and limitations section completed.", "sec_limitations");
+  if(field("disc_relationship") && radioVal("disc_comp") && field("disc_conflicts") && checked("disc_rolesep")) addLog("Independence Disclosure completed.", "sec_disclosure");
+  if(radioVal("pub_election")) addLog("Publication election recorded: " + radioVal("pub_election") + ".", "sec_election");
+  if(field("sig_name") && field("sig_date")) addLog("Report authenticated by the evaluator (typed signature and date).", "sec_signature");
+}
+
+/* ---------- Markdown compilation ---------- */
+function v(x){ return x ? x : "—"; }
+function compile(){
+  var items = completeness(), authed = gateItems(items);
+  var L = [];
+  L.push("# Independent Evaluation — Aletheia ProofOS");
+  L.push("");
+  if(!authed){ L.push("**DRAFT — NOT AUTHENTICATED**"); L.push(""); L.push("This report has not been authenticated by the evaluator. It is a working draft compiled by the evaluator's report form and must not be cited as the evaluator's findings."); L.push(""); }
+  L.push("- **Evaluator:** " + v(field("ev_name")));
+  L.push("- **Title:** " + v(field("ev_title")));
+  L.push("- **Organization:** " + v(field("ev_org")));
+  L.push("- **Email:** " + v(field("ev_email")));
+  L.push("- **Instance:** " + v(field("ev_instance")));
+  L.push("- **System:** Aletheia ProofOS, version " + v(field("ev_version")) + (field("ev_commit") ? " (commit " + field("ev_commit") + ")" : ""));
+  L.push("- **Evaluation period:** " + v(field("ev_started")) + " to " + v(field("ev_completed")));
+  L.push("- **Data:** synthetic data only.");
+  L.push("");
+  L.push("## Summary of results");
+  L.push("");
+  L.push("| Test | Verdict |");
+  L.push("|---|---|");
+  TESTS.forEach(function(t){ L.push("| " + t.name + " | " + v(field(t.id+"_result")) + " |"); });
+  L.push("");
+  TESTS.forEach(function(t){
+    L.push("## " + t.name + " — " + v(field(t.id+"_result")));
+    L.push("");
+    L.push("*As specified:* " + t.spec);
+    L.push("");
+    t.questions.forEach(function(q,i){
+      var a = field(t.id+"_q"+(i+1));
+      L.push("**Step " + (i+1) + ". " + q[0] + "**");
+      L.push("");
+      L.push(a ? a : "—");
+      L.push("");
+    });
+    L.push("**What I did**");
+    L.push(""); L.push(field(t.id+"_did") || "—"); L.push("");
+    L.push("**Evidence and observations**");
+    L.push(""); L.push(field(t.id+"_evidence") || "—"); L.push("");
+  });
+  L.push("## Reproducibility review");
+  L.push("");
+  REPRO_QUESTIONS.forEach(function(q,i){
+    var a = field("repro_q"+(i+1));
+    L.push("**Step " + (i+1) + ". " + q[0] + "**");
+    L.push(""); L.push(a ? a : "—"); L.push("");
+  });
+  L.push("- **Installed from the repository:** " + v(field("repro_installed")));
+  var vers = [];
+  if(checked("repro_v_node")) vers.push("Node verifier");
+  if(checked("repro_v_python")) vers.push("Python verifier");
+  if(checked("repro_v_none")) vers.push("Neither");
+  L.push("- **Standalone verifiers run:** " + (vers.length ? vers.join(", ") : "—"));
+  L.push("- **Authentic package result:** " + v(field("repro_authentic")));
+  L.push("- **Modified package result:** " + v(field("repro_modified")));
+  L.push("");
+  L.push("**Notes**");
+  L.push(""); L.push(field("repro_notes") || "—"); L.push("");
+  L.push("## Failures and limitations");
+  L.push("");
+  L.push(field("limitations") || "—");
+  L.push("");
+  if(field("closing_outcome")){ L.push("**Closing outcome:** " + field("closing_outcome")); L.push(""); }
+  L.push("## Independence Disclosure");
+  L.push("");
+  L.push("**Relationship to the project**");
+  L.push(""); L.push(field("disc_relationship") || "—"); L.push("");
+  L.push("- **Compensation:** " + v(radioVal("disc_comp")));
+  if(radioVal("disc_comp") === "Paid"){
+    L.push("- **Amount:** " + v(field("disc_paid_amount")));
+    L.push("- **Basis:** " + v(field("disc_paid_basis")));
+    L.push("- **Payer:** " + v(field("disc_paid_payer")));
+  }
+  L.push("");
+  L.push("**Conflicts of interest**");
+  L.push(""); L.push(field("disc_conflicts") || "—"); L.push("");
+  L.push("**Role separation acknowledgement:** " + (checked("disc_rolesep") ? "Confirmed — the evaluator ran this evaluation personally and the results, findings, and words in this report are their own." : "Not confirmed."));
+  L.push("");
+  L.push("## Publication election");
+  L.push("");
+  L.push(v(radioVal("pub_election")));
+  L.push("");
+  L.push("## Completion log");
+  L.push("");
+  L.push("Recorded automatically by this form, on the evaluator's machine, as each section was completed.");
+  L.push("");
+  if(logEntries.length){
+    L.push("| Timestamp (UTC) | Event |");
+    L.push("|---|---|");
+    logEntries.forEach(function(e){ L.push("| " + e.ts + " | " + e.event.replace(/\|/g,"\\|") + " |"); });
+  } else { L.push("—"); }
+  L.push("");
+  L.push("## Authentication");
+  L.push("");
+  if(authed){
+    L.push("Authenticated by the evaluator:");
+    L.push("");
+    L.push("- **Signature (typed name):** " + field("sig_name"));
+    L.push("- **Date:** " + field("sig_date"));
+  } else {
+    L.push("**DRAFT — NOT AUTHENTICATED.** This report is not authenticated: the evaluator name, all six Verdict Test results, the Independence Disclosure, the publication election, and the evaluator's signature must all be complete before this report stands as the evaluator's findings.");
+    if(field("sig_name") || field("sig_date")){ L.push(""); L.push("- Signature (typed name) entered so far: " + v(field("sig_name")) + "; date: " + v(field("sig_date")) + "."); }
+  }
+  L.push("");
+  return L.join("\n");
+}
+
+/* ---------- Render ---------- */
+function render(){
+  logProgress();
+  var items = completeness(), authed = gateItems(items);
+  document.getElementById("preview").textContent = compile();
+  var bar = document.getElementById("gatebar"), st = document.getElementById("preview_status");
+  if(authed){ bar.textContent = "AUTHENTICATED — report complete"; bar.className = "gatebar final"; st.textContent = "AUTHENTICATED"; st.className = "status final"; }
+  else { bar.textContent = "DRAFT — NOT AUTHENTICATED"; bar.className = "gatebar"; st.textContent = "DRAFT — NOT AUTHENTICATED"; st.className = "status draft"; }
+  var cl = document.getElementById("checklist"), ch = "";
+  items.forEach(function(i){ ch += '<li class="' + (i.ok ? "done" : "todo") + '">' + (i.ok ? "&#10003; " : "&#9675; ") + esc(i.label) + "</li>"; });
+  cl.innerHTML = ch;
+  var lg = document.getElementById("activity_log"), lh = "";
+  logEntries.forEach(function(e){ lh += '<li><span class="ts">' + esc(e.ts.replace("T"," ").replace(/\..*$/,"")) + " UTC</span>" + esc(e.event) + "</li>"; });
+  lg.innerHTML = lh || '<li class="todo">No sections completed yet.</li>';
+  scheduleSave();
+}
+document.addEventListener("input", render);
+document.addEventListener("change", render);
+
+/* ---------- Actions ---------- */
+document.getElementById("btn_download").addEventListener("click", function(){
+  addLog("Report downloaded as Markdown (" + (gateItems(completeness()) ? "authenticated" : "draft — not authenticated") + ").", null);
+  save(); render();
+  var blob = new Blob([compile()], { type: "text/markdown;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  var who = (field("ev_name") || "evaluator").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  a.download = "aletheia-proofos-independent-evaluation-" + who + ".md";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+});
+document.getElementById("btn_print").addEventListener("click", function(){ window.print(); });
+document.getElementById("btn_clear").addEventListener("click", function(){
+  if(!confirm("Clear all autosaved entries and the activity log from this browser? Download your report first if you need it.")) return;
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  location.reload();
+});
+
+/* ---------- Init ---------- */
+var resumed = restore();
+addLog(resumed ? "Form reopened; previously autosaved entries were restored from this browser." : "Form opened.", null);
+render();
+</script>
+</body>
+</html>
