@@ -113,6 +113,17 @@ for the consolidation clone:
   `App.tsx` dispatches, and every label key exists in both string
   tables. The full test suite and client coverage run in CI on
   the build's pull request.
+- **Landing note (same day).** The build was based on a tree that
+  predated GS-1; on the combined tree two consistency items were
+  resolved inside this build's pull request. The GS-1 grievance
+  guide page — the guided demo's second scenario, dispatched on
+  its own public route and reached from the guide surface — is
+  placed in the model's entry set alongside the demo page. And
+  the CN-INV navigation sweep (`scripts/consolidation-inventory
+  .mjs`) now also reads the model's `href:` entries as inbound
+  navigation links, since the model is where the tree keeps the
+  top-bar links; the sweep reports zero unreachable routes on
+  the combined tree.
 
 Merged + blob-verified on the repository is the standard for
 this build; no statement here claims the seven-function

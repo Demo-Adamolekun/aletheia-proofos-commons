@@ -28,6 +28,7 @@ import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordRes
 import { MfaEnrolment, SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
 import { GuidePage } from "./pages/Guide";
+import { GrievanceGuidePage } from "./pages/GrievanceGuide";
 
 function useHashRoute(): { path: string; query: URLSearchParams } {
   const read = (): { path: string; query: URLSearchParams } => {
@@ -392,6 +393,22 @@ export function App(): React.JSX.Element {
           {t("nav.skip")}
         </a>
         <GuidePage
+          user={session.user}
+          onSignedIn={(user) => (setLoginNotice(null), setSession({ loading: false, user }))}
+          onSignOut={signOut}
+        />
+      </>
+    );
+  }
+  // The GS-1 Executive Demonstration: the guided demo's second
+  // scenario, under the same public-shell treatment as #/guide.
+  if (path === "/guide/grievance") {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <GrievanceGuidePage
           user={session.user}
           onSignedIn={(user) => (setLoginNotice(null), setSession({ loading: false, user }))}
           onSignOut={signOut}

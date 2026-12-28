@@ -112,9 +112,12 @@ export const NAV_FUNCTIONS: NavFunction[] = [
  * Entry and account surfaces: not function surfaces (UX_NAVIGATION
  * §1). They are dispatched by App.tsx outside the function groups —
  * the demo and password-reset pages are public, the guide is both a
- * public entry and the Discover surface.
+ * public entry and the Discover surface. The grievance guide is the
+ * guided demo's second scenario, dispatched on its own public route
+ * (App.tsx treats it under the same public shell as the guide) and
+ * reached from the guide surface rather than the function groups.
  */
-export const ENTRY_COMPONENTS: string[] = ["DemoPage", "RequestPasswordResetPage", "ResetPasswordPage"];
+export const ENTRY_COMPONENTS: string[] = ["DemoPage", "RequestPasswordResetPage", "ResetPasswordPage", "GrievanceGuidePage"];
 
 /** Every top-level href the function navigation can render. */
 export function navHrefs(): string[] {
