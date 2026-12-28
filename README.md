@@ -10,6 +10,13 @@ It is shared security and audit infrastructure for small organizations.
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Demo-Adamolekun/aletheia-proofos-commons/badge)](https://scorecard.dev/viewer/?uri=github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
+[![Watch the walkthrough — Chapter 1 of 7: The Problem](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-v3-still-ch1.jpg)](https://demo-adamolekun.github.io/aletheia-proofos-commons/)
+
+Watch the four-minute walkthrough — deliberation, the authorization gate, governed execution, and verification you can run yourself.
+
+What would your institution need to be able to prove about last quarter's decisions?
+
+
 ### Status
 
 Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. Every number in this README is recorded in `BUILD_VALIDATION.json` in this repository: 573 of 574 tests pass on PostgreSQL, a 20-repeat run is clean, mutation testing kills 55 of 55 mutants, and two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus. The current public validation record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
