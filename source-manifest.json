@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_cbfee5196abeb5abac5c5b63a88f028d",
+  "manifestId": "srcmanifest_a17a436e8dd3bce483172c3af031a04c",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -2034,6 +2034,10 @@
       "sha256": "1270e900f8d872d67d9556cf899610474f1e6ec59813f1562e1c7a319a28dd12"
     },
     {
+      "path": "tests/unit/governed-learning-boundary.test.ts",
+      "sha256": "9af95d64947bcd912ebb89ee039aaee6e8dc1de935f8b7d6bdca362bb8bd5f2c"
+    },
+    {
       "path": "tests/unit/grievance-constitution.test.ts",
       "sha256": "da90e392734b0db5fb26b6bca7a1e1c017e72d833aec98ecbdf9e59460b89312"
     },
@@ -2446,8 +2450,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 603,
-  "manifestHash": "sha256:cbfee5196abeb5abac5c5b63a88f028d016063d61feada3a6a8b9afc3e32df98",
-  "supersedesRef": "sha256:2d8039990f3a7ce0e095c60a14ebb9940bf98b683ae6d13a0ac5602fede5b224",
-  "createdAt": "2026-12-29T21:12:56.826Z"
+  "fileCount": 604,
+  "manifestHash": "sha256:a17a436e8dd3bce483172c3af031a04ce6cf3286b08b03b8e1e52f941154f331",
+  "supersedesRef": "sha256:cbfee5196abeb5abac5c5b63a88f028d016063d61feada3a6a8b9afc3e32df98",
+  "createdAt": "2026-12-29T23:16:08.538Z"
 }

@@ -38,7 +38,7 @@
   "Internally tested": 27,
   "Implemented": 10,
   "Designed": 6,
-  "Proposed": 4,
+  "Proposed": 5,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1871,6 +1871,28 @@
    "status": "Implemented",
    "surface": "Repository",
    "test_location": "tests/unit/decision-receipt.test.ts (Production CI unit suite)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Governed learning (II family)",
+   "claim": "The governed-learning enforcement inventory maps each of the seven §14 protected objects — authorization rules, evidence requirements, institutional policies, release conditions, verification requirements, historical decisions, and access permissions — to the concrete mechanism preventing silent modification by learning-path code, and a boundary test suite proves, for every object, that a learning-path write across the boundary fails or is structurally impossible.",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "evidence_location": [],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-074",
+   "implementation_location": "docs/institutional-intelligence/GOVERNED_LEARNING_INVENTORY.md",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Proposed on landing (II-14, 2026-12-28); status moves only on the register owner's evidence rules. Merged to the repository; not verified live. The inventory proves the boundary for learning-path code existing at landing; later learning slices must extend it when they land.",
+   "last_verified": "2026-12-28",
+   "legacy_status": "Proposed",
+   "property": [],
+   "source_location": "docs/institutional-intelligence/GOVERNED_LEARNING_INVENTORY.md",
+   "status": "Proposed",
+   "surface": "Repository",
+   "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
   }
