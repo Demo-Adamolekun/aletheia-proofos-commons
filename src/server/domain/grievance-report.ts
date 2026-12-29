@@ -176,7 +176,7 @@ export async function buildGrievanceReport(
   for (const deficiency of evaluation.deficiencies.observed) {
     if (deficiency === "expired_delegation") {
       required.push({
-        item: "Renew or replace the expired delegation of authority before any scheduling determination relies on it. (At GS-1 the expired instrument is surfaced as data; delegation enforcement is GS-2.)",
+        item: "Renew or replace the expired delegation of authority before any scheduling determination relies on it. (The Constitution Engine evaluation of the blocked attempt records the rejection: the expired delegation lends no approval role after expiry, and its delegationsApplied list is empty.)",
         recordRef: "approval:pc-delegation-scheduling-manager",
       });
     }
@@ -234,9 +234,9 @@ export async function buildGrievanceReport(
         "Verification establishes the integrity and authorization provenance of the record — that the evaluations, approvals, and artefacts in the evidence package are the ones that were recorded, unaltered. It does not establish that the underlying evidence is true, or that a decision was correct.",
     },
     limitations: [
-      "Expired delegation (spec §4.1): at GS-1 the delegation is a seeded record — readable, displayed, and cited — and the release gate does not reject an action because of it. Delegation enforcement is GS-2, over the Constitution Engine layer (PC2/PC3). The §16 criterion 'expired authority rejected' is partially met until GS-2 and is never rounded up.",
-      "Evidence completeness (spec §4.5): at GS-1 completeness is a computed, displayed assessment that a human reviewer acts on; it is not a gate input. The gate-input form (Route B) is GS-2.",
-      "Mandatory review (spec §4.3): the scenario instance is enforced through the gate's conditional shadow.review check, wired to this scenario's review record. The general form — a policy-declared requirement any institution can author for any action class — is Constitution Engine scope (GS-2).",
+      "Expired delegation (spec §4.1): the delegation is recorded as a sealed Constitution Engine delegation record, and the engine's evaluation of the blocked attempt rejects the approval offered under it after expiry — no delegation is applied, and the required HR Director approval does not count. The §16 criterion 'expired authority rejected' is met at the Constitution Engine layer for institution-defined action classes. The release gate remains the sole decider for its protected action types, and the gate does not reject an action because of a delegation record: this evaluation is a record beside the gate, not an authorization pathway.",
+      "Evidence completeness (spec §4.5): completeness is a Constitution Engine evaluation input (Route B) — an absent required evidence kind fails the policy rule and the evaluation outcome is DENY, recorded in the sealed evaluation. The computed, displayed assessment remains for human reviewers. The release gate's own check list is unchanged.",
+      "Mandatory review (spec §4.3): the pack's policy document declares the completed independent review as rule data (requiredChecks) — the general declared-requirement form, authorable by any institution for any action class the engine governs. The scenario instance is also enforced through the gate's conditional shadow.review check, wired to this scenario's review record.",
       "This scenario is synthetic end to end. Its counts are counts of this run's records; they are not results for any real institution.",
     ],
     generatedBy: input.createdBy,

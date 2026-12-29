@@ -17,8 +17,11 @@
 //   * the evidence-completeness assessment — the investigation's
 //     required-evidence list against the evidence records on file.
 //     An assessment, displayed and acted on by human reviewers; at
-//     GS-1 it is NOT a gate input (spec §4.5 — the gate-input form
-//     is GS-2, Route B, over the Constitution Engine layer);
+//     GS-1 it was NOT a gate input (spec §4.5). At GS-2 completeness
+//     is also a Constitution Engine evaluation input (Route B): the
+//     sealed evaluation of the blocked attempt, recorded at seed,
+//     is read here and exposed as the enforcing record behind the
+//     expired_delegation and unmet_required_evidence deficiencies;
 //   * the confirmed deficiencies — record states (an expired
 //     instrument, an unmet evidence entry, an open material
 //     contradiction, an outstanding review, a missing mandatory
@@ -31,7 +34,8 @@
 
 import type { Store } from "../db/store.js";
 import { getNode, listNodes } from "./integrity-graph.js";
-import { getGrievanceDataset, getGrievanceGroundTruth, type GrievanceDatasetRow } from "./grievance-import.js";
+import { getGrievanceDataset, getGrievanceGroundTruth, grievanceBlockedAttemptEvaluationId, type GrievanceDatasetRow } from "./grievance-import.js";
+import { getPolicyEvaluation } from "./constitution-engine-store.js";
 import { getGrievanceReviewRequestForDataset, type GrievanceReviewRequest } from "./grievance-review.js";
 import { AODA_CRITERIA } from "./aoda.js";
 import {
@@ -84,6 +88,16 @@ export interface GrievanceEvaluation {
     matched: string[];
     evaluationsSeen: number;
   };
+  /** GS-2: the sealed Constitution Engine evaluation of the blocked
+   * attempt, recorded at seed — the enforcing record behind the
+   * expired_delegation and unmet_required_evidence deficiencies.
+   * Null only for a dataset whose seed predates GS-2. */
+  constitutionEvaluation: {
+    evaluationId: string;
+    outcome: string;
+    evaluatedContentHash: string;
+    unsatisfiedRequirements: string[];
+  } | null;
   resolutionBook: {
     barred: string[];
     selectable: string[];
@@ -300,6 +314,24 @@ export async function evaluateGrievanceDataset(
   }
   const gateMatched = expectedDenials.filter((id) => observedDenyChecks.includes(id));
 
+  // --- The Constitution Engine join (GS-2) ---------------------------
+  // The sealed evaluation of the blocked attempt, recorded at seed.
+  // Read here as a record; the deficiency set above is computed from
+  // the graph and the record state, never from this evaluation — the
+  // regression test asserts the two agree, neither asserted from the
+  // other alone.
+  const storedEvaluation = await getPolicyEvaluation(store, input.tenantId, grievanceBlockedAttemptEvaluationId(dataset.split));
+  const constitutionEvaluation = storedEvaluation
+    ? {
+        evaluationId: storedEvaluation.id,
+        outcome: storedEvaluation.evaluation.outcome,
+        evaluatedContentHash: storedEvaluation.evaluation.evaluatedContentHash,
+        unsatisfiedRequirements: storedEvaluation.evaluation.trace.flatMap((rule) =>
+          rule.requirements.filter((r) => !r.satisfied).map((r) => r.requirement),
+        ),
+      }
+    : null;
+
   // --- Resolution Book consistency -------------------------------------
   const barred = GRIEVANCE_RESOLUTION_OPTIONS.filter((o) => !o.permitted).map((o) => o.candidateKey);
   const selectable = GRIEVANCE_RESOLUTION_OPTIONS.filter((o) => o.permitted).map((o) => o.candidateKey);
@@ -328,6 +360,7 @@ export async function evaluateGrievanceDataset(
       matched: gateMatched,
       evaluationsSeen: evaluations.length,
     },
+    constitutionEvaluation,
     resolutionBook: { barred, selectable, labelsBarred, labelsSelectable, consistent },
     evaluatedAt: input.nowIso,
   };

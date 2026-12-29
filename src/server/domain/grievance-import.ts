@@ -33,6 +33,16 @@ import { createMatterAsync } from "./matters.js";
 import { raiseContradictionAsync } from "./contradictions.js";
 import { generateRecommendationAsync, recordHumanRecommendationAsync } from "./recommendations.js";
 import { createGrievanceReviewRequest, type GrievanceReviewRequest } from "./grievance-review.js";
+import { readConstitutionLedger, withConstitutionLedger } from "./constitution-store.js";
+import type { ConstitutionActor } from "./constitution.js";
+import { getPolicyEvaluation } from "./constitution-engine-store.js";
+import {
+  GRIEVANCE_ATTEMPT_AT,
+  GRIEVANCE_POLICY_CLAUSE,
+  evaluateGrievanceAction,
+  grievancePolicyDocument,
+  recordGrievanceDelegation,
+} from "./grievance-constitution.js";
 import {
   DELEGATION,
   GRIEVANCE_DATASET_SCHEMA,
@@ -53,6 +63,7 @@ import {
   STATEMENT_GRIEVANT_AT,
   STATEMENT_SUPERVISOR_AT,
   grievanceDatasetHash,
+  grievanceSplitNamespace,
   type GrievanceDataset,
   type GrievanceDatasetManifest,
   type GrievanceSplit,
@@ -416,8 +427,10 @@ export async function importGrievanceDataset(store: Store, input: ImportGrievanc
     await ensureEdgeOnce(store, { ...base, edgeType: "governs", fromNodeKey: policyVersion.nodeKey, toNodeKey: policyVersion.controlNodeKey, evidence: [proofKey] });
   }
 
-  // Artefact 4 — the expired delegation, seeded as data (spec §4.1:
-  // readable, displayed, cited; its enforcement is GS-2).
+  // Artefact 4 — the expired delegation (spec §4.1: readable,
+  // displayed, cited; at GS-2 also recorded as a sealed Constitution
+  // Engine delegation record by seedGrievanceScenario, and rejected
+  // by the engine's evaluation of the blocked attempt).
   await ensureNode(store, {
     ...base,
     nodeKey: DELEGATION.nodeKey,
@@ -426,7 +439,7 @@ export async function importGrievanceDataset(store: Store, input: ImportGrievanc
     title: "Delegation of scheduling-determination authority — Robin Fictional (EXPIRED)",
     summary:
       `The HR Director delegated scheduling-determination authority at the Airport Lodge to the Department Manager, effective ${DELEGATION.effectiveFrom} until ${DELEGATION.effectiveTo}. ` +
-      `The instrument expired before the grievance was filed. Seeded as a record the deliberation and the executive report cite; at GS-1 the release gate does not enforce delegation records — that enforcement is GS-2, over the Constitution Engine layer.`,
+      `The instrument expired before the grievance was filed. Seeded as a record the deliberation and the executive report cite; the seed also records it as a sealed delegation in the Constitution Engine store, whose evaluation rejects approvals offered under it after expiry. The release gate does not enforce delegation records — the evaluation is a record beside the gate, not an authorization pathway.`,
     attributes: {
       delegation: {
         schema: "aletheia.delegation-record/v1",
@@ -551,6 +564,104 @@ export interface SeedGrievanceScenarioResult {
   contradictionIds: { witness: string; policy: string };
   reviewRequest: GrievanceReviewRequest;
   recommendationIds: { manager: string; advisor: string };
+  /** GS-2: the sealed Constitution Engine evaluation of the blocked
+   * attempt, recorded at seed (the join point the evaluation harness
+   * reads — grievance-evaluation.ts). */
+  constitutionEvaluationId: string;
+}
+
+/** The sealed evaluation id for the pack's blocked attempt,
+ * namespaced per split the same way the dataset namespaces its
+ * record ids. Deterministic, so the evaluation harness reads the
+ * record the seed wrote without a stored pointer. */
+export function grievanceBlockedAttemptEvaluationId(split: GrievanceSplit): string {
+  return `evaluation:pc-grievance-blocked-attempt:${grievanceSplitNamespace(split)}`;
+}
+
+/**
+ * GS-2 seed wiring (DESIGN §§2.1–2.2): ratify the pack's policy
+ * document into the tenant's constitution chain, record the pack's
+ * delegation as a sealed Constitution Engine delegation, and record
+ * the sealed evaluation of the blocked attempt. The lifecycle runs
+ * through the same ledger transitions the constitution routes use
+ * (propose → shadow-review → commit → verification → ratify), with
+ * synthetic seed actors recorded as seed data exactly as the pack's
+ * other artefacts are; ratification is a different actor from the
+ * proposer and holds the ratifier role, as the lifecycle requires.
+ * The lifecycle's instant is the policy document's own effectiveFrom
+ * — the version in force at filing — never wall-clock now, because
+ * the engine resolves the document in effect at the scenario
+ * instant. Idempotent in the dataset import's existing manner: a
+ * chain that already carries this document version is left as
+ * ratified, and the delegation/evaluation records are append-only
+ * records the seed writes once.
+ */
+async function seedGrievanceConstitution(app: AppContext, input: { tenantId: string; user: SessionUser; split: GrievanceSplit; nowIso: string }): Promise<string> {
+  const document = grievancePolicyDocument();
+  const text = JSON.stringify(document);
+  const ratifiedAt = document.effectiveFrom ?? "2025-11-01T00:00:00.000Z";
+  const proposer: ConstitutionActor = { kind: "user", actorId: input.user.id, roles: [...input.user.roles] };
+  const ratifier: ConstitutionActor = { kind: "user", actorId: "seed:golden-scenario-constitution-ratifier", roles: ["admin"] };
+
+  const ledger = await readConstitutionLedger(app.store, input.tenantId);
+  const alreadyRatified = ledger
+    .snapshotState()
+    .versions.some((version) => version.clauseId === GRIEVANCE_POLICY_CLAUSE && version.text === text && !version.rolledBack);
+  if (!alreadyRatified) {
+    const proposal = await withConstitutionLedger(app.store, input.tenantId, ratifiedAt, (l) =>
+      l.propose(
+        {
+          tenantId: input.tenantId,
+          clauseId: GRIEVANCE_POLICY_CLAUSE,
+          proposedText: text,
+          changeReason: "Golden Scenario seed (synthetic): the Pacific Crest scheduling policy v3, authored as a policy document so the Constitution Engine evaluates the pack's blocked attempt against the rules in force at filing.",
+          proposedBy: proposer,
+          advisoryOrigin: { originKind: "human", originRef: "golden-scenario-seed", debateRecordId: null },
+          emergencyWindow: null,
+        },
+        ratifiedAt,
+      ),
+    );
+    await withConstitutionLedger(app.store, input.tenantId, ratifiedAt, (l) =>
+      l.recordShadowReview(proposal.id, { reviewRef: "golden-scenario-seed:shadow-review", reviewer: proposer }, ratifiedAt),
+    );
+    await withConstitutionLedger(app.store, input.tenantId, ratifiedAt, (l) =>
+      l.commit(
+        proposal.id,
+        {
+          actor: proposer,
+          commitRef: "golden-scenario-seed:commit",
+          dissent: [],
+          rollbackConditions: [{ kind: "time_bound", detail: "Reassess after 90 days" }],
+        },
+        ratifiedAt,
+      ),
+    );
+    await withConstitutionLedger(app.store, input.tenantId, ratifiedAt, (l) =>
+      l.recordVerification(proposal.id, { verificationRef: "golden-scenario-seed:verification", passed: true }, ratifiedAt),
+    );
+    await withConstitutionLedger(app.store, input.tenantId, ratifiedAt, (l) =>
+      l.ratify(proposal.id, { actor: ratifier, rationale: "Ratified as Golden Scenario seed data (synthetic): the policy version in force at filing." }, ratifiedAt),
+    );
+  }
+
+  const splitNamespace = grievanceSplitNamespace(input.split);
+  await recordGrievanceDelegation(app.store, splitNamespace, input.tenantId);
+
+  const evaluationId = grievanceBlockedAttemptEvaluationId(input.split);
+  const existingEvaluation = await getPolicyEvaluation(app.store, input.tenantId, evaluationId);
+  if (!existingEvaluation) {
+    await evaluateGrievanceAction(app.store, {
+      tenantId: input.tenantId,
+      atInstant: GRIEVANCE_ATTEMPT_AT,
+      evaluationId,
+      now: input.nowIso,
+      approvals: [{ actorId: DELEGATION.delegateeKey, roles: ["department-manager"] }],
+      evidenceKinds: SEEDED_EVIDENCE_KEYS,
+      independentReviewCompleted: false,
+    });
+  }
+  return evaluationId;
 }
 
 export const GRIEVANCE_MATTER_TITLE = "SYNTHETIC: Pacific Crest Hospitality Group — scheduling-policy grievance";
@@ -699,6 +810,17 @@ export async function seedGrievanceScenario(
     nowIso: input.nowIso,
   });
 
+  // GS-2 — the Constitution Engine layer for the pack: the policy
+  // document ratified, the delegation recorded as a sealed record,
+  // and the blocked attempt's evaluation sealed (see
+  // seedGrievanceConstitution).
+  const constitutionEvaluationId = await seedGrievanceConstitution(app, {
+    tenantId: input.tenantId,
+    user: input.user,
+    split: input.dataset.split,
+    nowIso: input.nowIso,
+  });
+
   // The historical matter closes through the platform's own
   // finalization path, so its ledger record is a genuine record. The
   // finalizer itself is injected by the caller (see the input contract):
@@ -712,5 +834,6 @@ export async function seedGrievanceScenario(
     contradictionIds: { witness: witness.id, policy: policy.id },
     reviewRequest,
     recommendationIds: { manager: managerRec.id, advisor: advisorRec.id },
+    constitutionEvaluationId,
   };
 }

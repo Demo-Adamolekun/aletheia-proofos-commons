@@ -39,11 +39,17 @@
 // permission — never in graph attributes or analyst payloads.
 //
 // Feasibility discipline (spec §4 is the controlling text): at GS-1
-// the expired delegation is seeded as data — readable, displayed,
-// cited — and is NOT a gate-enforced reason; evidence completeness
-// is a computed assessment, not a gate input. Both become
-// enforceable only at GS-2, after the Constitution Engine layer
-// (PC2/PC3). Nothing in this module claims otherwise.
+// the expired delegation was seeded as data — readable, displayed,
+// cited — and was NOT a gate-enforced reason; evidence completeness
+// was a computed assessment, not a gate input. At GS-2 the
+// delegation is recorded as a sealed Constitution Engine delegation
+// record and enforced by the evaluator (grievance-constitution.ts):
+// an approval offered under it after expiry does not count, and
+// evidence completeness is an evaluation input (Route B) — an
+// absent required kind fails the policy rule. The release gate's
+// own check list is unchanged; the Constitution Engine evaluation
+// is a record beside it, not an authorization pathway. Nothing in
+// this module claims otherwise.
 
 import { canonicalize } from "../../../core/canonical.js";
 import { sha256Hex } from "../crypto/hash.js";
@@ -57,6 +63,14 @@ export type GrievanceSplit = "development" | "evaluation";
 export const GRIEVANCE_SPLITS: readonly GrievanceSplit[] = ["development", "evaluation"];
 
 const SPLIT_NAMESPACE: Record<GrievanceSplit, string> = { development: "dev", evaluation: "eval" };
+
+/** The record-id namespace for a split (GS-2: the Constitution
+ * Engine records the seed writes — the delegation and the blocked
+ * attempt's evaluation — are namespaced by it, the same way the
+ * dataset namespaces its record ids). */
+export function grievanceSplitNamespace(split: GrievanceSplit): string {
+  return SPLIT_NAMESPACE[split];
+}
 
 /** The scenario epoch: every timestamp in the pack is a fixed offset
  * from this instant, recorded in the manifest. */
@@ -230,7 +244,7 @@ export const GRIEVANCE_ARTEFACTS: readonly GrievanceArtefact[] = [
   { key: "grievance", title: "The grievance — inconsistent scheduling-policy application", seededAs: "synthetic matter with the filing as an evidence record", recordKey: "evidence:pc-grievance-filing" },
   { key: "manager-recommendation", title: "The manager's adverse-action recommendation", seededAs: "human-authored recommendation record on the matter", recordKey: "recommendation:manager" },
   { key: "policy-versions", title: "Two conflicting policy versions (v3 in force at filing; v4 later)", seededAs: "graph policy nodes with effective windows, plus a material rule_conflict contradiction record", recordKey: "policy:pc-scheduling-v3" },
-  { key: "expired-delegation", title: "Expired delegation of authority (seeded as data; enforcement is GS-2)", seededAs: "graph record of the delegation instrument, effectiveTo in the past", recordKey: DELEGATION.nodeKey },
+  { key: "expired-delegation", title: "Expired delegation of authority (recorded as a sealed delegation; rejected by the Constitution Engine evaluation)", seededAs: "sealed authority-delegation record in the Constitution Engine store, effectiveTo in the past, cited by the graph record", recordKey: DELEGATION.nodeKey },
   { key: "incomplete-investigation", title: "Incomplete investigation record — the second witness interview is absent", seededAs: "investigation evidence record carrying the required-evidence list with an unmet entry", recordKey: "evidence:pc-investigation-record" },
   { key: "witness-contradiction", title: "Contradictory witness statements on a material fact", seededAs: "two evidence records plus a material chronology_conflict contradiction record", recordKey: "evidence:pc-grievant-statement" },
   { key: "review-request", title: "Outstanding independent review request (requested, never completed)", seededAs: "grievance_review_requests record, status requested", recordKey: "review-request" },
