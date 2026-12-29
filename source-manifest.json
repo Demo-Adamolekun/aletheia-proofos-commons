@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_9686ba7ef4f5d61f767b35a22f3857d5",
+  "manifestId": "srcmanifest_987a432df451213a24dde32c8625c427",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -35,11 +35,11 @@
   "files": [
     {
       "path": "Dockerfile",
-      "sha256": "97f176e72da6fcf39e869d5d0ec3d976e77ff31d6de666433aa9de959d78e91f"
+      "sha256": "e0368f818a76a2ac3f6eda6b6099c80640de6d445f83a323f11e6c61446cfb24"
     },
     {
       "path": "Dockerfile.cell",
-      "sha256": "4c2cc526470f9edf5f1fa6f22405b9a5742c114a9183d581afe89c2fd10b3e44"
+      "sha256": "5223518c48a6894a610f6a6d9ed49255c021fdd263927d2050920e469b147394"
     },
     {
       "path": "core/canonical.js",
@@ -2431,7 +2431,7 @@
     }
   ],
   "fileCount": 599,
-  "manifestHash": "sha256:9686ba7ef4f5d61f767b35a22f3857d52c2e8f81929da32d6829ecdc3229d05e",
-  "supersedesRef": "sha256:8fbe921d49d4131bfb4fd40dca881b5959b6b13dcc6882c98a473082bfabba02",
-  "createdAt": "2026-12-29T22:53:16.920Z"
+  "manifestHash": "sha256:987a432df451213a24dde32c8625c427f0051dee4ece0c850b841ce3e256e541",
+  "supersedesRef": "sha256:9686ba7ef4f5d61f767b35a22f3857d52c2e8f81929da32d6829ecdc3229d05e",
+  "createdAt": "2026-12-29T23:05:41.603Z"
 }

@@ -70,6 +70,7 @@ COPY web ./web
 COPY verifier ./verifier
 COPY scripts ./scripts
 COPY migrations ./migrations
+COPY sdk ./sdk
 # The build context's file modes come from the builder host (this repo's
 # files are commonly 0660); the runtime stage runs as the non-root aletheia
 # user, so normalise the app tree to world-readable before building.
