@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081615">
+<title>Since the Letter of Intent — Aletheia ProofOS Commons</title>
+<meta name="description" content="What has been published since the Santa Barbara Legal Clinic submitted its Letter of Intent to the Mozilla Foundation on 2026-11-28: dated, each item linked to its evidence, with what has not happened stated plainly.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Since the Letter of Intent</h1>
+    <p class="version">Aletheia ProofOS Commons &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">The Santa Barbara Legal Clinic submitted its Letter of Intent to the Mozilla Foundation on <strong>2026-11-28</strong>. The Letter&rsquo;s text is fixed as submitted. This page records, in date order, what has been published since that submission &mdash; each item linked to the artefact or record that establishes it &mdash; and states plainly what has not happened yet.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="loi-evidence.html">The Letter of Intent, claim by claim</a>
+      <a href="reviewers.html">For reviewers</a>
+      <a href="state-of-proof.html">State of proof</a>
+      <a href="evaluate.html">Evaluate ProofOS</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="timeline">
+    <h2>What has landed since 2026-11-28</h2>
+
+    <h3>2026-12-26 &mdash; Internal evaluation, published under its own label</h3>
+    <p>The Santa Barbara Legal Clinic ran its six Verdict Tests against the live demonstration and published the result as an internal evaluation: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/INTERNAL_EVALUATION_2026-12-26.md">docs/assurance/INTERNAL_EVALUATION_2026-12-26.md</a>. The report is internal &mdash; the evaluator built the system under evaluation &mdash; and it is presented under that label, with its Limitations section, so it is read at its true weight. It is not an independent evaluation.</p>
+
+    <h3>2026-12-27 &mdash; Break-it challenge opened</h3>
+    <p>A public challenge to defeat the proof chain in two defined ways &mdash; make a modified evidence package verify as genuine, or cause the public demo to execute without the required human authorization &mdash; was published at <a href="challenge.html">the break-it challenge page</a>, with its protocol in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a> and its outcomes recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE_ATTEMPT_LOG.md">the challenge attempt log</a>. The log records the opening and, as of this page&rsquo;s date, no attempts: no attempt has been disclosed through the published security channel yet.</p>
+
+    <h3>2026-12-27 &mdash; Examination Integrity open dataset published</h3>
+    <p>A structured, machine-readable dataset of the documented events in the project&rsquo;s two published examination-record case studies: 44 events &mdash; 13 from Arkansas and 31 from California &mdash; each with its primary source citation, in CSV and JSON form. <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/public-interest/dataset/README.md">docs/public-interest/dataset/README.md</a>.</p>
+
+    <h3>2026-12-27 &mdash; Open evaluation window pre-registered</h3>
+    <p>The January 2027 open evaluation window was pre-registered on <a href="evaluate.html#open-window">the evaluation page</a>, dated 2026-12-27: the protocol &mdash; the six Verdict Tests &mdash; and each test&rsquo;s success criterion were fixed in advance, before any window evaluation runs, and reports will be published as received, including unfavourable ones.</p>
+
+    <h3>2026-12-28 &mdash; External review and response published</h3>
+    <p>An external review dated 2026-11-19 &mdash; a read-only assessment of the code as it stood on that date, which states on its face that its author did not build or run the system &mdash; was published in full: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_REVIEW_2026-11-19.md">External review &mdash; November 19, 2026 (docs/assurance/BULKA_REVIEW_2026-11-19.md)</a>, together with the Santa Barbara Legal Clinic&rsquo;s point-by-point response: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md">docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md</a>.</p>
+
+    <h3>2026-12-28 &mdash; Validation campaign run first-hand</h3>
+    <p>A validation campaign exercised the current tree directly and recorded the results in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (dated 2026-12-28, version 23.0.0): build, typecheck and lint clean; integration tests on a disposable PostgreSQL 16 &mdash; 457 passed, 0 failed, 5 skipped of 462; security suite 112 of 112; the browser end-to-end workflow passed in Chromium; both standalone verifiers produced the documented outcomes on the published sample packages; and the TLA+ Governed Execution specification was model-checked with no error found, with its broken variant failing invariant I1 as required. The classification remains C &mdash; development-only, pilot with synthetic data only &mdash; and the record names what did not run, including a Docker container run, in its blockers.</p>
+
+    <h3>2026-12-29 &mdash; Release v23.0.0 published, with provenance and attestation</h3>
+    <p>Release <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v23.0.0">v23.0.0</a> was published on 2026-12-29 (the release&rsquo;s changelog entry is dated 2026-12-28). Its release-provenance and release-attestation workflows completed successfully. The release carries the source archive, a SHA256SUMS file, and the current demonstration video, so a reader can download the exact code, check it against the published checksums, and verify the build attestation. A numbered path for doing so is at <a href="verify-release.html">Verify v23.0.0 yourself</a>.</p>
+
+    <h3>The claims register, as of 2026-12-29</h3>
+    <p>The claims register of record, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json">evidence/claims_register.json</a>, stands at <!-- register-total -->73<!-- /register-total --> claims: 19 Deployed, 27 Internally tested, 10 Implemented, 6 Designed, 4 Proposed, 5 Contradicted and 2 Unsupported. No entry is classified Externally reproduced, Independently evaluated, Institutionally adopted or Commercially validated. The generated public view, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CLAIMS_REGISTER.md">docs/CLAIMS_REGISTER.md</a>, is produced from the register by <code>scripts/generate-claims-register.mjs</code>, and the <a href="state-of-proof.html">State of proof</a> page renders the same counts.</p>
+  </section>
+
+  <section id="not-yet">
+    <h2>What has not happened</h2>
+    <p><strong>The commissioned hands-on evaluation has not commenced.</strong> An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator&rsquo;s confirmation.</p>
+    <p><strong>The live demo is temporarily offline</strong> while its hosting is restored. Until it returns, the recorded walkthrough of the demonstration is the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/tag/v23.0.0">demonstration video published with release v23.0.0</a>, and the verification route that needs no server is at <a href="verify-release.html">Verify v23.0.0 yourself</a> and <a href="evidence.html">Verify it yourself</a>.</p>
+    <p><strong>No external validation state has been entered in the claims register.</strong> Under the register&rsquo;s authentication rule, the states Externally reproduced, Independently evaluated, Institutionally adopted and Commercially validated require an authenticated external record; none has been recorded, and none is claimed on this page.</p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons &mdash; built by the Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Every dated item on this page links to the record that establishes it. If a statement here disagrees with the record it links to, the record wins.</p>
+  </div>
+</footer>
+
+</body>
+</html>
