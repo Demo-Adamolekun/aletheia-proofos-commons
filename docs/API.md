@@ -424,6 +424,15 @@ The authoring layer over the lifecycle and the engine above (`docs/build-specs/p
 | GET | `/api/policy-authoring/conflicts` | `constitution.read` — the conflict queue with each entry's standing and disposition |
 | POST | `/api/policy-authoring/conflicts/:entryId/dispose` | `constitution.manage` — accept an open entry with a recorded rationale (sealed disposition); 409 `POLICY_CONFLICT_NOT_ACCEPTABLE` for circular approvals and impossible conditions |
 
+## Decision Receipts (DR-1)
+
+Decision Receipts are issued by the gate-decision recording path when a gate evaluation is recorded — never by a client request, so these routes are read-only. Each receipt is the `aletheia.decision-receipt/v1` record described in `docs/DECISION_RECEIPT.md`: append-only, Ed25519-signed, verified on every read.
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/matters/:matterId/decision-receipts` | `evidence.read` — the matter's Decision Receipts, in issuance order |
+| GET | `/api/decision-receipts/:receiptId` | `evidence.read` — one Decision Receipt by id |
+
 ## Admin
 
 | Method | Path | Access |

@@ -49,6 +49,7 @@ after `008` does not re-grant UPDATE/DELETE on append-only tables.
 | `executions`, `outbox` | Protected executions + dispatch outbox (lifecycle tables the dispatcher must UPDATE — excluded from the append-only revoke list) |
 | `scheduled_jobs` | Scheduled releases |
 | `export_receipts` | Delivery outcomes, bound to the authorizing + dispatch-time evaluations |
+| `decision_receipts` | Decision outcomes' receipts, bound to the authorizing evaluation and the chain head at issuance |
 | `replay_verifications` | Auditor/reviewer replays proving a recorded decision follows from its recorded inputs |
 | `ledger_records` | Matter-close seals: hash-chain head + every evaluation and receipt |
 | `manifests` | Evidence-export manifests (hash of every item + chain head) |

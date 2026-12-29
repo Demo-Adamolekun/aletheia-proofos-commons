@@ -2,7 +2,8 @@
 // (VerificationManifest, ReplayVerification and MatterLedgerRecord live in export.ts, replay.ts, ledger.ts.)
 
 import { ENGINE, type GateDecision, type GateSnapshot } from "../../../core/gate-decision.js";
-import { appendEventAsync, matterScope, type AsyncSigner } from "../events.js";
+import { appendEventAsync, matterScope, resolveAsyncEventSigner, type AsyncSigner } from "../events.js";
+import { issueReceiptForEvaluation } from "../domain/decision-receipt-store.js";
 import { type Store, type TxStore } from "../db/store.js";
 import type { KeyStore } from "../crypto/keystore.js";
 import { recordHash } from "../crypto/hash.js";
@@ -166,6 +167,33 @@ export async function persistEvaluationAsync(
     subjectHash: hash,
     payload: { evaluationId: payload.evaluationId, actionId: payload.actionId, phase: payload.phase, origin: payload.origin, decision: payload.decision, reasons: payload.reasons, envelopeHash: hash },
   }, { eventKeys, asyncSigner: opts.asyncSigner ?? null });
+  // DR-1: every recorded gate decision issues exactly one Decision
+  // Receipt, bound to this evaluation, the human authority recorded
+  // on it, the policy version in force, and the chain head the
+  // gate.evaluated append just produced. Fail-closed: no signer, no
+  // receipt, and this transaction (evaluation included) aborts.
+  const receiptSigner = opts.asyncSigner
+    ? { sign: (m: Uint8Array) => opts.asyncSigner!.signAsync(m) }
+    : eventKeys
+      ? { sign: (m: Uint8Array) => eventKeys.sign(m) }
+      : await (async () => {
+          const resolved = await resolveAsyncEventSigner();
+          return resolved ? { sign: (m: Uint8Array) => resolved.signAsync(m) } : null;
+        })();
+  if (!receiptSigner) throw new Error("decision receipt issuance refused: no event signer available for the recorded gate decision");
+  const approving = s.approvals.find((a) => a.decision === "approve");
+  await issueReceiptForEvaluation(db, receiptSigner, {
+    receiptId: newId("drc"),
+    evaluationId: payload.evaluationId,
+    matterId: payload.matterId,
+    outcome: payload.decision,
+    evaluationHash: hash,
+    decidedBy: approving
+      ? { actorId: approving.reviewerId, role: approving.reviewerRoles[0] ?? "reviewer" }
+      : { actorId: s.requester.userId, role: s.requester.roles[0] ?? "requester" },
+    policyVersion: `${s.policy.policyId}/${s.policy.version}`,
+    issuedAt: payload.evaluatedAt,
+  });
   return { evaluationId: payload.evaluationId, envelope, envelopeHash: hash };
 }
 

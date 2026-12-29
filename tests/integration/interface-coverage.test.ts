@@ -159,6 +159,11 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/analysis/check",
   "POST /api/matters/:p/analysis/elements/:p/adopt",
   "POST /api/auth/enrol",
+  // DR-1: Decision Receipts are issued by the gate-decision recording
+  // path and read through these two routes; the console surface is the
+  // Verify page's Decision Receipt panel, which lands with DR-2.
+  "GET /api/matters/:p/decision-receipts",
+  "GET /api/decision-receipts/:p",
 ]);
 
 describe("interface coverage: every API route is reachable in the UI", () => {

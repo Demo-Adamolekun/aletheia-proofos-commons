@@ -15,6 +15,22 @@ import type { AsyncSigner as ReleaseSigner } from "../crypto/signer.js";
 import { newId } from "../util.js";
 import type { ReleaseGateEvaluation, EvaluationOrigin, ExportReceipt } from "./records.js";
 import { severityForGateReasons, validateRefusalInput } from "../domain/refused-actions.js";
+import { issueReceiptForEvaluation } from "../domain/decision-receipt-store.js";
+import type { Store } from "../db/store.js";
+
+/** Minimal Store-shaped adapter over the raw PG transaction client, for
+ *  domain helpers (DR-1 issuance) that speak the Store's `?` placeholders. */
+function pgClientDb(client: PgTxClient): Store {
+  const translate = (sql: string): string => {
+    let i = 0;
+    return sql.replace(/\?/g, () => `$${++i}`);
+  };
+  return {
+    get: async (sql: string, ...params: unknown[]) => (await client.query(translate(sql), params)).rows[0],
+    all: async (sql: string, ...params: unknown[]) => (await client.query(translate(sql), params)).rows,
+    run: async (sql: string, ...params: unknown[]) => ({ changes: (await client.query(translate(sql), params)).rowCount ?? 0 }),
+  } as unknown as Store;
+}
 
 export interface PgPersistDeps {
   /** WP2: release signer (signs the evaluation/receipt envelopes) — the key service in production, never a file keystore. */
@@ -108,6 +124,26 @@ export async function persistEvaluationPg(
     occurredAt: payload.evaluatedAt,
     subjectHash: hash,
     payload: { evaluationId: payload.evaluationId, actionId: payload.actionId, phase: payload.phase, origin: payload.origin, decision: payload.decision, reasons: payload.reasons, envelopeHash: hash },
+  });
+  // DR-1: the Postgres mirror of the Decision Receipt issuance in
+  // records.ts — exactly one receipt per recorded gate decision,
+  // fail-closed inside this transaction.
+  const receiptSigner =
+    "signAsync" in deps.eventKeys
+      ? { sign: (m: Uint8Array) => (deps.eventKeys as AsyncSigner).signAsync(m) }
+      : { sign: (m: Uint8Array) => (deps.eventKeys as KeyStore).sign(m) };
+  const approving = s.approvals.find((a) => a.decision === "approve");
+  await issueReceiptForEvaluation(pgClientDb(client), receiptSigner, {
+    receiptId: newId("drc"),
+    evaluationId: payload.evaluationId,
+    matterId: payload.matterId,
+    outcome: payload.decision,
+    evaluationHash: hash,
+    decidedBy: approving
+      ? { actorId: approving.reviewerId, role: approving.reviewerRoles[0] ?? "reviewer" }
+      : { actorId: s.requester.userId, role: s.requester.roles[0] ?? "requester" },
+    policyVersion: `${s.policy.policyId}/${s.policy.version}`,
+    issuedAt: payload.evaluatedAt,
   });
   return { evaluationId: payload.evaluationId, envelope, envelopeHash: hash };
 }
