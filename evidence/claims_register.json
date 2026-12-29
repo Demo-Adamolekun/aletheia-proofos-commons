@@ -35,7 +35,7 @@
  ],
  "counts_by_status": {
   "Deployed": 19,
-  "Internally tested": 27,
+  "Internally tested": 28,
   "Implemented": 9,
   "Designed": 6,
   "Proposed": 4,
@@ -1849,6 +1849,31 @@
    "test_location": "tests/unit/decision-receipt.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-29",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": null,
+   "demonstration_location": null,
+   "id": "CR-080",
+   "claim": "The Aletheia Runtime SDK provides a TypeScript runtime client and a Python verification client over the Institutional Intelligence API surface: scoped-credential auth, idempotency keys, cursor pagination, structured errors, and the blocked authorization outcome as a first-class result.",
+   "surface": "Repository",
+   "source_location": "sdk/typescript/src/; sdk/python/aletheia_sdk/",
+   "capability_category": "Runtime SDK",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": false,
+   "implementation_location": "sdk/typescript/src/client.ts; sdk/typescript/src/errors.ts; sdk/typescript/src/verification.ts; sdk/python/aletheia_sdk/__init__.py",
+   "test_location": "tests/unit/runtime-sdk.test.ts (synthetic in-memory transport; Production CI unit suite)",
+   "evidence_location": [
+    "tests/unit/runtime-sdk.test.ts",
+    "docs/sdk/RUNTIME_SDK.md"
+   ],
+   "known_limitations": "Built on the API-1/API-2 surface as specified; the parallel lane's generated types are the re-binding point. Tested against synthetic transports only — no live-server claim."
   }
  ]
 }

@@ -275,6 +275,8 @@ Aletheia ProofOS Commons is the open-source foundation: the reference implementa
 
 ### Development
 
+A Runtime SDK (`sdk/`) wraps the API surface for integrators: a TypeScript runtime client (scoped-credential auth, idempotency keys, cursor pagination, structured errors, and the blocked authorization outcome as a first-class result) and a Python verification client. See `docs/sdk/RUNTIME_SDK.md`.
+
 Aletheia is under active research and development. The Proof Spine provides the existing verification foundation; additional computational components and scientific methodologies remain under development, and each is labeled with the status the code supports — in this README, on the documentation site, and in the console's Design Lineage view. The current platform is intended for synthetic evaluation only.
 
 ### Resources

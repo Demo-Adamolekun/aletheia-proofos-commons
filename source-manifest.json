@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_8fbe921d49d4131bfb4fd40dca881b59",
+  "manifestId": "srcmanifest_9686ba7ef4f5d61f767b35a22f3857d5",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -2158,6 +2158,10 @@
       "sha256": "56def99e341e1f53ab6f686bf2d9ce20d9d481789afd173423551043c312546b"
     },
     {
+      "path": "tests/unit/runtime-sdk.test.ts",
+      "sha256": "f30b53e7d832e59c6d29fc779881ad4f01d78690819427cafb1a9f640b1fd69f"
+    },
+    {
       "path": "tests/unit/shadow-review.test.ts",
       "sha256": "18a15220ae72205e5ea36106ca9481dd9dbc69fa30c9d9ee06f8d8c09907f1c9"
     },
@@ -2426,8 +2430,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 598,
-  "manifestHash": "sha256:8fbe921d49d4131bfb4fd40dca881b5959b6b13dcc6882c98a473082bfabba02",
-  "supersedesRef": "sha256:2bd7a0334ebe16f81fb8d440f86ea909811ff83335db2463c133ee19cd112b40",
-  "createdAt": "2026-12-29T19:56:04.849Z"
+  "fileCount": 599,
+  "manifestHash": "sha256:9686ba7ef4f5d61f767b35a22f3857d52c2e8f81929da32d6829ecdc3229d05e",
+  "supersedesRef": "sha256:8fbe921d49d4131bfb4fd40dca881b5959b6b13dcc6882c98a473082bfabba02",
+  "createdAt": "2026-12-29T22:53:16.920Z"
 }
