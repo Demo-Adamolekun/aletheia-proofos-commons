@@ -51,6 +51,7 @@ import { readConstitutionLedger, withConstitutionLedger } from "./domain/constit
 import type { ConstitutionActor } from "./domain/constitution.js";
 import { createAuthorityDelegation, createPolicyException, getPolicyEvaluation, listPolicyDocuments, listPolicyExceptions, recordPolicyEvaluation } from "./domain/constitution-engine-store.js";
 import { createPolicyDraft, disposePolicyConflict, getPolicyDraft, listPolicyConflictQueue, listPolicyDrafts, proposePolicyDraft, updatePolicyDraft } from "./domain/policy-authoring-store.js";
+import { DecisionReceiptStore } from "./domain/decision-receipt-store.js";
 import { POLICY_AUTHORING_NOTICE } from "./domain/policy-authoring.js";
 import { presentPolicyEvaluation } from "./domain/policy-presentation.js";
 import { createTranslationProposal, getPolicySimulationReport, getTranslationProposal, getTranslationValidation, recordPolicySimulation, recordTranslationValidation } from "./domain/policy-pc3-store.js";
@@ -4107,6 +4108,36 @@ export function buildRouter(): Router {
           .map((row) => ({ ...(JSON.parse(row.envelope_json) as Record<string, unknown>), envelopeHash: row.envelope_hash })),
       },
       };
+    },
+  });
+  // ---------------------------------------------------------- Decision Receipts (DR-1)
+  // Read-only: receipts are issued by the gate-decision recording
+  // path (proofspine/records.ts / records-pg.ts), never by a client
+  // request, so there is deliberately no POST route here.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/decision-receipts",
+    access: "evidence.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const matter = await ctx.app.store.get<{ tenant_id: string | null }>("SELECT tenant_id FROM matters WHERE id = ?", matterId);
+      const receipts = await new DecisionReceiptStore(ctx.app.store).forMatter(matter?.tenant_id ?? "default", matterId);
+      return { body: { receipts } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/decision-receipts/:receiptId",
+    access: "evidence.read",
+    handler: async (ctx: Ctx) => {
+      const receiptId = String(ctx.params["receiptId"]);
+      const row = await ctx.app.store.get<{ matter_id: string; tenant_id: string }>("SELECT matter_id, tenant_id FROM decision_receipts WHERE id = ?", receiptId);
+      if (!row) throw notFound("Decision receipt");
+      await requireMatter(ctx, row.matter_id);
+      const receipt = await new DecisionReceiptStore(ctx.app.store).byId(row.tenant_id, receiptId);
+      if (!receipt) throw notFound("Decision receipt");
+      return { body: { receipt } };
     },
   });
   r.add({

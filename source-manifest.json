@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_2bd7a0334ebe16f81fb8d440f86ea909",
+  "manifestId": "srcmanifest_8fbe921d49d4131bfb4fd40dca881b59",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -250,6 +250,10 @@
       "sha256": "28f999e284e21eb330cc63bbd7f9ee49e4d24edffbee2c03b405372f9a7e7119"
     },
     {
+      "path": "migrations/040_decision_receipts.sql",
+      "sha256": "d715f413e217dbb9eb0480cfb830cae18e81adfc5b7b46548009c46ce47bd7e2"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -396,6 +400,10 @@
     {
       "path": "migrations/pg/045_grievance_workflow.sql",
       "sha256": "72a1c959cacc3ae70ce3e6bdef4e7b903bbf356f4d036d928b4e14df5e31d53b"
+    },
+    {
+      "path": "migrations/pg/047_decision_receipts.sql",
+      "sha256": "92dfd76147e3413805aa5839cea986963d9f88787e7edfebc0eba2682a718033"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -870,6 +878,14 @@
       "sha256": "b57813aef6c58fd88a73651be4809b539b10f8a0d4b686af84798db4c22bebe6"
     },
     {
+      "path": "src/server/domain/decision-receipt-store.ts",
+      "sha256": "c2b661a971890c944ef6049d395ea5c27e8d5703b53813204eca58c3b821e383"
+    },
+    {
+      "path": "src/server/domain/decision-receipt.ts",
+      "sha256": "8961f4b93aa304f6e65ff4bee11613ee551e3b0b922c6a0b3dd35ca04ec5a813"
+    },
+    {
       "path": "src/server/domain/dissent-overrides.ts",
       "sha256": "164e74ffef9d500c35cc68ec3eddf74362a79fe502c30e9ac51d550e1375b938"
     },
@@ -1139,11 +1155,11 @@
     },
     {
       "path": "src/server/proofspine/records-pg.ts",
-      "sha256": "cf709f22f0261dae0d598986655615e451f4f9529a32f337fc6345bf15a9bc41"
+      "sha256": "c581024a9ccd09b23468e0b6dce84ba43a03a8f081a47304389c334f0f0761a9"
     },
     {
       "path": "src/server/proofspine/records.ts",
-      "sha256": "4e4c2e29049e6b101da834bd98cff16ff3aaaca07a9a1b8f6b45f5c7e3f7472e"
+      "sha256": "0d250d8f450ff10fe244b01933a0231b517496562aab8497d7f1f036b4877b60"
     },
     {
       "path": "src/server/proofspine/replay.ts",
@@ -1171,7 +1187,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "e75aff360dbff2c5e792db8b1adda272499c2389cf3f22c10b80ec8e5303289c"
+      "sha256": "2e2a40e95b828b1e22e0b5820abc8f54ea938fdbfec640f5ce698c1b4331c063"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1659,7 +1675,7 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "1a168845299271ab4617b0f0eda5742996e40e8bfb47ce6b7189076375aa855f"
+      "sha256": "09f8078f434c938f4829845df6fe5a8ceaea7f7e45a4105f23c8a55093543e5e"
     },
     {
       "path": "tests/integration/learning-signals-api.test.ts",
@@ -1952,6 +1968,10 @@
     {
       "path": "tests/unit/decision-latency.test.ts",
       "sha256": "473569bea86d93b9725919cb546b2f21e943e8e9e670a37c8db87a3b528ac4aa"
+    },
+    {
+      "path": "tests/unit/decision-receipt.test.ts",
+      "sha256": "669039b63c346bac5e78d79d4f4faeb3ff1b7814acf9a4f4c3930b48b6e2ae0e"
     },
     {
       "path": "tests/unit/design-lineage.test.ts",
@@ -2406,8 +2426,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 593,
-  "manifestHash": "sha256:2bd7a0334ebe16f81fb8d440f86ea909811ff83335db2463c133ee19cd112b40",
-  "supersedesRef": "sha256:9bfb7d07cb2e33551c46db40e63f7e71118bd714f5a55b8f0ddcc4139d803520",
-  "createdAt": "2026-12-29T11:38:36.596Z"
+  "fileCount": 598,
+  "manifestHash": "sha256:8fbe921d49d4131bfb4fd40dca881b5959b6b13dcc6882c98a473082bfabba02",
+  "supersedesRef": "sha256:2bd7a0334ebe16f81fb8d440f86ea909811ff83335db2463c133ee19cd112b40",
+  "createdAt": "2026-12-29T19:56:04.849Z"
 }

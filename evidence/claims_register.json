@@ -36,7 +36,7 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 27,
-  "Implemented": 8,
+  "Implemented": 9,
   "Designed": 6,
   "Proposed": 4,
   "Contradicted": 5,
@@ -1823,6 +1823,30 @@
    "status": "Proposed",
    "surface": "Repository",
    "test_location": "tests/unit/fi-role-bundles.test.ts (Production CI unit suite)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Decision records (DR family)",
+   "claim": "When a gate decision is authorized and recorded, the platform issues exactly one Decision Receipt (aletheia.decision-receipt/v1): an append-only, Ed25519-signed record binding the decision to its authorizing evaluation, the deciding human authority, the policy version in force, and the matter event-chain head at issuance. Issuance is fail-closed and idempotent; the receipt contains no computed per-person score.",
+   "commit": null,
+   "demonstration_location": null,
+   "evidence_location": [
+    "tests/unit/decision-receipt.test.ts"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-073",
+   "implementation_location": "migrations/040_decision_receipts.sql; migrations/pg/047_decision_receipts.sql; src/server/domain/decision-receipt.ts; src/server/domain/decision-receipt-store.ts; src/server/proofspine/records.ts; src/server/proofspine/records-pg.ts; src/server/routes.ts (GET /api/matters/:matterId/decision-receipts; GET /api/decision-receipts/:receiptId)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Implemented on landing (DR-1, 2026-12-28); status moves only on the register owner's evidence rules. Merged to the repository on landing; not verified live (no republish). Offline third-party verification of a receipt is the DR-2 entry's claim, not this one.",
+   "last_verified": "2026-12-28",
+   "legacy_status": "Implemented",
+   "property": [],
+   "source_location": "src/server/domain/decision-receipt.ts; src/server/domain/decision-receipt-store.ts",
+   "status": "Implemented",
+   "surface": "Repository",
+   "test_location": "tests/unit/decision-receipt.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
   }
