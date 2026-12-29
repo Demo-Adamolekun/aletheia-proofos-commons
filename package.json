@@ -72,6 +72,6 @@
     "v8-to-istanbul": "9.3.0"
   },
   "optionalDependencies": {
-    "pg": "8.16.3"
+    "pg": "8.23.1"
   }
 }
