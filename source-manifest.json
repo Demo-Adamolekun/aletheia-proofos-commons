@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_8fbe921d49d4131bfb4fd40dca881b59",
+  "manifestId": "srcmanifest_cbfee5196abeb5abac5c5b63a88f028d",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -250,6 +250,10 @@
       "sha256": "28f999e284e21eb330cc63bbd7f9ee49e4d24edffbee2c03b405372f9a7e7119"
     },
     {
+      "path": "migrations/039_lineage_packets.sql",
+      "sha256": "4c0230b2b60b285401dcdd8c5de2fb39b8c9b0c3aa7583ddcc24af20cd3982bf"
+    },
+    {
       "path": "migrations/040_decision_receipts.sql",
       "sha256": "d715f413e217dbb9eb0480cfb830cae18e81adfc5b7b46548009c46ce47bd7e2"
     },
@@ -400,6 +404,10 @@
     {
       "path": "migrations/pg/045_grievance_workflow.sql",
       "sha256": "72a1c959cacc3ae70ce3e6bdef4e7b903bbf356f4d036d928b4e14df5e31d53b"
+    },
+    {
+      "path": "migrations/pg/046_lineage_packets.sql",
+      "sha256": "1d2feaaee2e6002f94078066c8d38d7436ed4249e8e3d2092050e4ef1e3397f4"
     },
     {
       "path": "migrations/pg/047_decision_receipts.sql",
@@ -940,6 +948,14 @@
     {
       "path": "src/server/domain/legal-analysis.ts",
       "sha256": "e7b58c72c8c5d5d8b621aff426662e6745c354b65e7850ed5fb460211b096390"
+    },
+    {
+      "path": "src/server/domain/lineage-packet-store.ts",
+      "sha256": "0cd51cf6713a9f76128fef0be9ece7b7bd07c4bf5e0db73f650ef9e5ca53c0d0"
+    },
+    {
+      "path": "src/server/domain/lineage-packet.ts",
+      "sha256": "46614ca1a6e4d7e90362b1e177f8c191ce095f573a4ab35d8a47d2247f3ecfc4"
     },
     {
       "path": "src/server/domain/manual-path.ts",
@@ -2058,6 +2074,10 @@
       "sha256": "f6d2e32f1fd7b5516c28bebc6fab9b1dfaae2b709cb57c6d6ab9bff9366f0416"
     },
     {
+      "path": "tests/unit/lineage-packet.test.ts",
+      "sha256": "cb93935d391d21bf0ab4b0d70a6c63f47ad7b989e49630c7888104bc8f802dad"
+    },
+    {
       "path": "tests/unit/migration-repair.test.ts",
       "sha256": "3fb2b3653b2e3b2962cffa36fa1de92d4a085510a6dccb9e014e3d3263fc3ea7"
     },
@@ -2426,8 +2446,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 598,
-  "manifestHash": "sha256:8fbe921d49d4131bfb4fd40dca881b5959b6b13dcc6882c98a473082bfabba02",
-  "supersedesRef": "sha256:2bd7a0334ebe16f81fb8d440f86ea909811ff83335db2463c133ee19cd112b40",
-  "createdAt": "2026-12-29T19:56:04.849Z"
+  "fileCount": 603,
+  "manifestHash": "sha256:cbfee5196abeb5abac5c5b63a88f028d016063d61feada3a6a8b9afc3e32df98",
+  "supersedesRef": "sha256:2d8039990f3a7ce0e095c60a14ebb9940bf98b683ae6d13a0ac5602fede5b224",
+  "createdAt": "2026-12-29T21:12:56.826Z"
 }
