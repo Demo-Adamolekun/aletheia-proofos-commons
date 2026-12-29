@@ -83,6 +83,22 @@ evaluation harness, behind a permission no analyst role holds.
   conditional check, wired to this scenario's review record), and
   material contradictions stand undisposed (`contradictions`). The
   blocked attempt is preserved in the matter's history.
+- **Constitution Engine evaluation (GS-2).** The pack's scheduling
+  policy (v3, in force at filing) is authored as a policy document
+  and ratified into the tenant's constitution chain at seed; the
+  manager's delegation instrument is recorded as a sealed
+  authority-delegation record in the engine's store. The engine's
+  evaluation of the blocked attempt — sealed at seed and read by
+  the evaluation harness as the enforcing record behind the
+  expired-delegation and unmet-evidence deficiencies — answers
+  **DENY**: the expired delegation applies no delegation and lends
+  no HR Director role, so the required approval does not count;
+  the absent second witness interview fails the rule's required
+  evidence; and the outstanding independent review is recorded as
+  a failed declared check. The evaluation governs the
+  institution-defined action class only; the release gate remains
+  the sole decider for its protected action types, and an engine
+  PERMIT here would authorize nothing by itself.
 - **The corrective path.** The witness contradiction is disposed
   as preserved dissent (both statements stand); the policy
   contradiction is resolved on the record (v3 was in force at
@@ -129,27 +145,37 @@ evaluation harness, behind a permission no analyst role holds.
   runs the full transition sequence against the live system and
   asserts each stage, including the DENY with its named checks,
   both verifiers, and the tamper rejection. Its assertion set is
-  versioned with the feasibility audit: when GS-2 lands, the set
-  grows to the full five blocking reasons.
+  versioned with the feasibility audit: GS-1 asserted the gate's
+  three denial checks; GS-2 grows the set to the full five
+  blocking reasons, adding the Constitution Engine evaluation's
+  delegation and evidence requirements, with positive and negative
+  controls proving the enforcement is the delegation itself.
 
 ## Limitations
 
-- **Expired delegation (§4.1).** At GS-1 the delegation is a
-  seeded record — readable, displayed, and cited — and the release
-  gate does not reject an action because of it. The action the
-  manager's recommendation proposed fails on the approval,
-  review, and contradiction reasons that do exist. Delegation
-  enforcement is GS-2, over the Constitution Engine layer
-  (PC2/PC3). The acceptance criterion "expired authority rejected"
-  is **partially met** until GS-2 and is never rounded up.
-- **Evidence completeness (§4.5).** At GS-1 completeness is a
-  computed, displayed assessment a human reviewer acts on; it is
-  not a gate input. The gate-input form is GS-2.
-- **Mandatory review (§4.3).** The scenario instance is enforced
+- **Expired delegation (§4.1).** The delegation is recorded as a
+  sealed Constitution Engine delegation record, and the engine's
+  evaluation of the blocked attempt rejects the approval offered
+  under it after expiry. The acceptance criterion "expired
+  authority rejected" is **met** at the Constitution Engine layer
+  for institution-defined action classes. The release gate does
+  not reject an action because of a delegation record: its check
+  list is unchanged, and this evaluation is a record beside it,
+  not an authorization pathway.
+- **Evidence completeness (§4.5).** Completeness is a
+  Constitution Engine evaluation input (Route B): an absent
+  required evidence kind fails the policy rule and the evaluation
+  outcome is DENY, recorded in the sealed evaluation. The
+  computed, displayed assessment remains for human reviewers. No
+  protected action type gains an evidence or delegation check at
+  the release gate (Route A remains a future showing).
+- **Mandatory review (§4.3).** The pack's policy document
+  declares the completed independent review as rule data
+  (`requiredChecks`) — the general declared-requirement form, now
+  in place: any institution can author it for any action class
+  the engine governs. The scenario instance is also enforced
   through the gate's conditional `shadow.review` check, wired to
-  this scenario's review record. The general form — a
-  policy-declared requirement any institution can author for any
-  action class — is Constitution Engine scope (GS-2).
+  this scenario's review record.
 - The scenario is synthetic end to end. Its counts are counts of
   its own run's records; they are not results for any real
   institution, and human task performance on it has not been

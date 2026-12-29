@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_9bfb7d07cb2e33551c46db40e63f7e71",
+  "manifestId": "srcmanifest_2bd7a0334ebe16f81fb8d440f86ea909",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -894,20 +894,24 @@
       "sha256": "20fa9a7ee2941789be3e31658b06369aae38fec809fd76b8f0a17fb25e2087f3"
     },
     {
+      "path": "src/server/domain/grievance-constitution.ts",
+      "sha256": "7ba8b2015c37e8db6e0ca3d8339acd5f11e244f7bb5ec9964e512deacf981109"
+    },
+    {
       "path": "src/server/domain/grievance-dataset.ts",
-      "sha256": "931a26a5e2230bb24a523a9af52c75e4dcbe086ce44f3fc11396a0a7569caa82"
+      "sha256": "6a5926d988fdc2c88598ae7707b6950bb0f2491f4efde931c1c983f4c8c46dea"
     },
     {
       "path": "src/server/domain/grievance-evaluation.ts",
-      "sha256": "cb219954ed3aeb1210547ff12aae2a7962ef0e8db5ce5ca151dafc5701d9034a"
+      "sha256": "5f4d498563c1cddcfae9d98e9e8346f7083e95e1bd3a58d115d8da9120b4153f"
     },
     {
       "path": "src/server/domain/grievance-import.ts",
-      "sha256": "51549fcea52c92e8e078d068f715927c884a88d71d49d41ad6aadb35b0d14af7"
+      "sha256": "a76e94727698f1f9b9419c531b19218411431c9f227f6b379723a2087a67c4b7"
     },
     {
       "path": "src/server/domain/grievance-report.ts",
-      "sha256": "ffcac15ab3d20e528a5da71eb8a7ad167f4bef08d2ca23f5318add708fa127c2"
+      "sha256": "b2dccb7c3a4a8ad94b0579ca29f28a5950223f10956b3830a7f65168774aa238"
     },
     {
       "path": "src/server/domain/grievance-review.ts",
@@ -1615,7 +1619,7 @@
     },
     {
       "path": "tests/integration/golden-scenario.test.ts",
-      "sha256": "32dc8f5d6319449a77e83698707f540f2db061b6cbf9f6ea2c6f75bc526504a2"
+      "sha256": "9e35d4472d93147ce827ead4dbce3e9a1f6033b7ed015aa7037bc9dc15319639"
     },
     {
       "path": "tests/integration/governed-execution-api.test.ts",
@@ -1992,6 +1996,10 @@
     {
       "path": "tests/unit/governed-execution.test.ts",
       "sha256": "1270e900f8d872d67d9556cf899610474f1e6ec59813f1562e1c7a319a28dd12"
+    },
+    {
+      "path": "tests/unit/grievance-constitution.test.ts",
+      "sha256": "da90e392734b0db5fb26b6bca7a1e1c017e72d833aec98ecbdf9e59460b89312"
     },
     {
       "path": "tests/unit/grievance-dataset.test.ts",
@@ -2398,8 +2406,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 591,
-  "manifestHash": "sha256:9bfb7d07cb2e33551c46db40e63f7e71118bd714f5a55b8f0ddcc4139d803520",
-  "supersedesRef": "sha256:0c3d7c86d898761e694d6caf3f0d0172238d0d98a16552ba2b456cf3f38585ee",
-  "createdAt": "2026-12-28T18:26:07.743Z"
+  "fileCount": 593,
+  "manifestHash": "sha256:2bd7a0334ebe16f81fb8d440f86ea909811ff83335db2463c133ee19cd112b40",
+  "supersedesRef": "sha256:9bfb7d07cb2e33551c46db40e63f7e71118bd714f5a55b8f0ddcc4139d803520",
+  "createdAt": "2026-12-29T11:38:36.596Z"
 }

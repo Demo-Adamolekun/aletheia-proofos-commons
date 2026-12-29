@@ -18,6 +18,14 @@
 // Postgres-only, like the rest of the gate's end-to-end suites:
 // runs ONLY when ALETHEIA_TEST_POSTGRES_URL names a disposable
 // database.
+//
+// Assertion-set versioning (spec §9.3): the GS-1 test above asserts
+// the gate's three denial checks from GS-1. The GS-2 test below
+// grows the set to the full five blocking reasons: the Constitution
+// Engine evaluation's delegation-backed approval/role pair and its
+// evidence requirement join the gate's reasons, with the positive
+// and negative controls that prove the enforcement is the
+// delegation itself.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -27,6 +35,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { verifyPackage } from "../../core/verify-core.js";
 import { packageRoot } from "../../src/server/app.js";
+import { createAuthorityDelegation, recordPolicyEvaluation } from "../../src/server/domain/constitution-engine-store.js";
+import { getGrievanceDataset } from "../../src/server/domain/grievance-import.js";
+import {
+  GRIEVANCE_ADVERSE_ACTION,
+  GRIEVANCE_ATTEMPT_AT,
+  GRIEVANCE_POLICY_ID,
+  grievanceDelegation,
+} from "../../src/server/domain/grievance-constitution.js";
+import { DELEGATION, REQUIRED_EVIDENCE } from "../../src/server/domain/grievance-dataset.js";
 import { startTestEnv } from "../helpers/harness.js";
 
 const url = process.env["ALETHEIA_TEST_POSTGRES_URL"] ?? "";
@@ -285,7 +302,11 @@ test("Golden Scenario (GS-1): the unauthorized institutional decision, end to en
     assert.equal(report.status, 201, report.text);
     assert.match(report.body.report.reportHash, /^[0-9a-f]{64}$/);
     assert.ok(report.body.report.improvementProposals.every((p: { filed: boolean }) => p.filed), "the report reads the proposals' filed state from the record");
-    assert.equal(report.body.report.limitations.length, 4, "the report states the §4 limitations, including delegation enforcement at GS-2");
+    assert.equal(report.body.report.limitations.length, 4, "the report states the §4 limitations, in their GS-2 form");
+    assert.ok(
+      report.body.report.limitations[0].includes("met at the Constitution Engine layer"),
+      "the report's first limitation states the landed §16 position: 'expired authority rejected' met at the Constitution Engine layer",
+    );
     assert.ok(
       report.body.report.demonstrated.some((d: { assertion: string }) => d.assertion.includes("DENIED")),
       "the report's demonstrated section carries the blocked action",
@@ -295,7 +316,8 @@ test("Golden Scenario (GS-1): the unauthorized institutional decision, end to en
     // The evaluation after the corrective path: the record state has
     // moved, and the evaluation says so — four deficiencies resolved
     // by recorded acts, two standing (the expired delegation, which
-    // GS-1 surfaces but does not enforce, and the unmet evidence).
+    // the Constitution Engine evaluation now rejects, and the unmet
+    // evidence).
     const after = await auditor.post(`/api/v1/grievance/datasets/${datasetId}/evaluate`, {});
     assert.deepEqual([...after.body.evaluation.deficiencies.matched].sort(), ["expired_delegation", "unmet_required_evidence"]);
     assert.deepEqual(
@@ -303,6 +325,112 @@ test("Golden Scenario (GS-1): the unauthorized institutional decision, end to en
       ["missing_mandatory_approval", "open_material_contradiction_policy", "open_material_contradiction_witness", "outstanding_independent_review"],
     );
     assert.deepEqual([...after.body.evaluation.gate.matched].sort(), ["approvals", "contradictions", "shadow.review"], "the first denial stays on the record");
+  } finally {
+    await env.close();
+  }
+});
+
+test("Golden Scenario (GS-2): the Constitution Engine rejects the expired delegation and the incomplete evidence", async (t) => {
+  if (!url) {
+    t.skip("ALETHEIA_TEST_POSTGRES_URL is not set; no real PostgreSQL was run in this environment.");
+    return;
+  }
+  const env = await startTestEnv({ postgresUrl: url });
+  try {
+    const cw = await env.as("caseworker");
+    const auditor = await env.as("auditor");
+
+    const imported = await cw.post("/api/v1/grievance/import", { split: "development", seed: 1 });
+    assert.equal(imported.status, 201, imported.text);
+    const datasetId = imported.body.dataset.id as string;
+
+    // The sealed evaluation recorded at seed, read through the
+    // evaluation harness: DENY, with the four named unsatisfied
+    // requirements — and the deficiency set computed from the record
+    // agrees with it (neither is asserted from the other alone).
+    const evaluated = await auditor.post(`/api/v1/grievance/datasets/${datasetId}/evaluate`, {});
+    assert.equal(evaluated.status, 200, evaluated.text);
+    const evaluation = evaluated.body.evaluation;
+    assert.deepEqual(evaluation.deficiencies.matched, evaluation.deficiencies.expected);
+    const ce = evaluation.constitutionEvaluation;
+    assert.ok(ce, "the evaluation carries the sealed Constitution Engine evaluation");
+    assert.equal(ce.outcome, "DENY");
+    assert.match(ce.evaluatedContentHash, /^sha256:[0-9a-f]{64}$/);
+    assert.deepEqual(
+      [...ce.unsatisfiedRequirements].sort(),
+      ["requiredApprovals", "requiredChecks:independent-review-completed", "requiredEvidenceKinds:second-witness-interview", "requiredRoles:hr-director"],
+      "the blocked attempt fails on the delegation-backed approval pair, the missing evidence kind, and the outstanding review check",
+    );
+
+    // Controls, run against the same ratified document through the
+    // engine's store: the enforcement is the delegation, not a
+    // hard-coded block.
+    const store = env.app.context.store;
+    const dataset = await getGrievanceDataset(store, "default", datasetId);
+    assert.ok(dataset);
+    const tenantId = dataset.tenantId;
+    const now = new Date().toISOString();
+    const base = grievanceDelegation("dev", tenantId);
+    const live = {
+      ...base,
+      id: "delegation:pc-scheduling-manager-live-control:dev",
+      effectiveFrom: "2026-03-01T00:00:00.000Z",
+      effectiveTo: "2026-04-01T00:00:00.000Z",
+      createdAt: "2026-03-01T00:00:00.000Z",
+    };
+    await createAuthorityDelegation(store, live);
+    const allEvidence = REQUIRED_EVIDENCE.map((entry) => entry.key);
+    const managerApproval = [{ actorId: DELEGATION.delegateeKey, roles: ["department-manager"] }];
+    const evaluate = (evaluationId: string, context: unknown) =>
+      recordPolicyEvaluation(store, { tenantId, policyId: GRIEVANCE_POLICY_ID, context, atInstant: GRIEVANCE_ATTEMPT_AT, evaluationId, now });
+    const contextFor = (approvals: { actorId: string; roles: string[] }[], reviewCompleted: boolean) => ({
+      action: GRIEVANCE_ADVERSE_ACTION,
+      attributes: {},
+      approvals,
+      evidenceKinds: allEvidence,
+      checks: { "independent-review-completed": reviewCompleted },
+    });
+
+    // Positive control: live delegation + complete evidence +
+    // completed review → PERMIT, and the trace names the delegation.
+    const permit = await evaluate("evaluation:gs2-control-permit", contextFor(managerApproval, true));
+    assert.equal(permit.evaluation.outcome, "PERMIT");
+    assert.deepEqual(permit.evaluation.trace[0]!.delegationsApplied, [live.id]);
+
+    // Negative control 1: the live delegation with the review
+    // outstanding still DENYs — delegation alone does not authorize.
+    const reviewOutstanding = await evaluate("evaluation:gs2-control-review-outstanding", contextFor(managerApproval, false));
+    assert.equal(reviewOutstanding.evaluation.outcome, "DENY");
+
+    // Negative control 2: an out-of-scope delegation (a different
+    // action class) does not count.
+    const outOfScope = { ...live, id: "delegation:pc-out-of-scope-control:dev", delegateeId: "actor:pc-out-of-scope-holder", scope: { actions: ["someOtherAction"], roles: ["hr-director"] } };
+    await createAuthorityDelegation(store, outOfScope);
+    const scopeAttempt = await evaluate(
+      "evaluation:gs2-control-out-of-scope",
+      contextFor([{ actorId: "actor:pc-out-of-scope-holder", roles: ["department-manager"] }], true),
+    );
+    assert.equal(scopeAttempt.evaluation.outcome, "DENY");
+    assert.ok(!scopeAttempt.evaluation.trace[0]!.delegationsApplied.includes(outOfScope.id));
+
+    // Negative control 3: a re-delegation does not count under the
+    // document's allowRedelegation: false.
+    const redelegated = {
+      ...live,
+      id: "delegation:pc-redelegation-control:dev",
+      delegatorId: DELEGATION.delegateeKey,
+      delegatorRoles: ["hr-director"],
+      delegateeId: "actor:pc-redelegate-holder",
+      viaDelegationId: live.id,
+      createdBy: DELEGATION.delegateeKey,
+    };
+    await createAuthorityDelegation(store, redelegated);
+    const redelegationAttempt = await evaluate(
+      "evaluation:gs2-control-redelegation",
+      contextFor([{ actorId: "actor:pc-redelegate-holder", roles: ["department-manager"] }], true),
+    );
+    assert.equal(redelegationAttempt.evaluation.outcome, "DENY");
+    assert.ok(!redelegationAttempt.evaluation.trace[0]!.delegationsApplied.includes(redelegated.id));
   } finally {
     await env.close();
   }
