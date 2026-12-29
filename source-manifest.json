@@ -1,7 +1,7 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_b62693042224074ea2c5e93f26ab8908",
-  "version": "22.0.1",
+  "manifestId": "srcmanifest_9bfb7d07cb2e33551c46db40e63f7e71",
+  "version": "23.0.0",
   "scope": {
     "include": [
       "src/",
@@ -35,7 +35,7 @@
   "files": [
     {
       "path": "Dockerfile",
-      "sha256": "65eecb9437a52615f88f2a7661c6a9941f01ee7223537a885752d1ce413be123"
+      "sha256": "97f176e72da6fcf39e869d5d0ec3d976e77ff31d6de666433aa9de959d78e91f"
     },
     {
       "path": "Dockerfile.cell",
@@ -111,7 +111,7 @@
     },
     {
       "path": "docker-compose.yml",
-      "sha256": "c5b0b892d5ec84f9ad7b050032721997bc560fdcf387b41f31e7c2fea7c71cb2"
+      "sha256": "ee0ffe6c3f8b9daf73d10292cb73096545e57e54348ca46ca64a70fdd931e71a"
     },
     {
       "path": "knip.json",
@@ -403,7 +403,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "f7e70eda0ea91935d051b71f9898d4e5fc90dfca35e0e496a51887120384de1b"
+      "sha256": "ba0a2fa910b76682f0948e4b45cef24cd5012cb1af575a4f05b3895ba91faada"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -1067,7 +1067,7 @@
     },
     {
       "path": "src/server/product-version.ts",
-      "sha256": "7ace0b9803ba5ee66cd4d7c68a7496ba89acb53badced93597a211c006ce3652"
+      "sha256": "e165448b5b81c3f98658d5fc7c9ee2651e81edacc38b313011e689fd0607f600"
     },
     {
       "path": "src/server/proofspine/advisory-airlock.ts",
@@ -2219,15 +2219,15 @@
     },
     {
       "path": "verifier/aletheia-verify.mjs",
-      "sha256": "2bffadeb3b29df3a0af2bbbb711ae28f5c508a96ae0e2a6e65570da5702c42c9"
+      "sha256": "743cec27d1a43cabc27f852d9f0a4695372837b0382ac87cc6a1f3c00d4ac6cd"
     },
     {
       "path": "verifier/product-version.mjs",
-      "sha256": "7ace0b9803ba5ee66cd4d7c68a7496ba89acb53badced93597a211c006ce3652"
+      "sha256": "e165448b5b81c3f98658d5fc7c9ee2651e81edacc38b313011e689fd0607f600"
     },
     {
       "path": "verifier/python/aletheia_verify.py",
-      "sha256": "3795f67c2e8d9cd7c99ec871aea4a19e27fab60827bad77fa20b03f391a19c10"
+      "sha256": "f4f9ec79891987e3cb4516434353b29f42c3f29f24bdb7a424db80c38651ffdb"
     },
     {
       "path": "verifier/python/batch_verify.py",
@@ -2379,7 +2379,7 @@
     },
     {
       "path": "web/src/product-version.ts",
-      "sha256": "7ace0b9803ba5ee66cd4d7c68a7496ba89acb53badced93597a211c006ce3652"
+      "sha256": "e165448b5b81c3f98658d5fc7c9ee2651e81edacc38b313011e689fd0607f600"
     },
     {
       "path": "web/src/styles.css",
@@ -2399,7 +2399,7 @@
     }
   ],
   "fileCount": 591,
-  "manifestHash": "sha256:b62693042224074ea2c5e93f26ab8908c08e99564a167ad7cbe8936525f4442c",
-  "supersedesRef": "sha256:ca1f583e4c672ee8501c1804e59256c1d8b76ded6ee782bf93fffdbd95434dff",
-  "createdAt": "2026-12-28T12:05:00.000Z"
+  "manifestHash": "sha256:9bfb7d07cb2e33551c46db40e63f7e71118bd714f5a55b8f0ddcc4139d803520",
+  "supersedesRef": "sha256:0c3d7c86d898761e694d6caf3f0d0172238d0d98a16552ba2b456cf3f38585ee",
+  "createdAt": "2026-12-28T18:26:07.743Z"
 }

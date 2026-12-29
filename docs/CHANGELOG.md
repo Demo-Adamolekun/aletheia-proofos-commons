@@ -12,6 +12,73 @@ the baseline audit (Agent A). If a source change is not listed below,
 it is not because it did not happen; it is because it is not this
 agent's to record.
 
+## 23.0.0 — 2026-12-28
+
+The first release prepared under the releasing practice in
+`docs/RELEASING.md`: a first-hand validation campaign was run against
+this tree before the release was prepared, and its record is
+`BUILD_VALIDATION.json` at the repository root (campaign of
+2026-12-28, validated commit `8d652d0`; the campaign record states
+its results, its environment, and its limitations, including the
+suites it could not run). Summary of what has merged since v22.0.1
+(tag on `be6333bf`):
+
+- **Governed policy and constitution work.** Policy authoring (PC1),
+  the Constitution Engine (PC2: policy documents as data, four-outcome
+  evaluator, exceptions and delegations as sealed records), and the
+  seven-state policy lifecycle (PC3) merged, with migrations through
+  SQLite 037 / PostgreSQL 044.
+- **Golden Scenario GS-1.** The Pacific Crest Hospitality Group
+  grievance pack: a second guided journey (`#/guide/grievance`,
+  English/Spanish), gate wiring with conditional shadow review, and a
+  permanent PostgreSQL end-to-end regression test. The expired
+  delegation in the pack is surfaced as data, not gate-enforced;
+  specification §16 stands partially met until GS-2.
+- **January science and platform build.** Machine-learning model
+  comparison on synthetic organizational data with a verified
+  reproduction record; the TLA+ Governed Execution specification
+  (TLC-checked, broken variant fails as required); the PKCS#11 key
+  service (interface against SoftHSM; no hardware HSM is claimed);
+  the cryptography inventory; OpenTelemetry integration.
+- **Defect 2 closure.** The control-coverage defect was root-caused
+  (missing PostgreSQL grants) and fixed (PG-034); Defect 2 closed
+  live on 2026-12-26 and the claims register entry CR-016 moved to
+  Deployed.
+- **Assurance record.** An internal evaluation (six Verdict Tests,
+  all passed, performed by the Santa Barbara Legal Clinic with its
+  own tooling — internal, not independent); the limitations set
+  published beside the results (test matrix, reproduction guide,
+  validation history, known failures KF-01…KF-15); the November 19,
+  2026 external review by Nicholas Bulka of Brightfield published as
+  a summary entry with the Clinic's point-by-point response.
+- **Judge and evaluator surfaces.** The reviewers' path, the
+  evaluator's chair (run-it-yourself evaluation instrument), the
+  State of proof page, the January 2027 open evaluation window, the
+  public break-it challenge with its attempt log, the
+  examination-integrity dataset (44 sourced rows), the LOI evidence
+  index, the vision-alignment naming pass, the demo signposting
+  strip, and the repository-state badge on the landing page.
+- **Security and supply chain.** OpenSSF Scorecard remediation:
+  workflow payloads with SHA-pinned actions and least-privilege
+  permissions, CodeQL, ClusterFuzzLite fuzzing configuration,
+  Dependabot, pinned container bases and vulnerability floors; the
+  Scorecard badge published with its 3.1 score stated plainly.
+- **Institutional programme.** The pilot registration path
+  (database-backed), the commissioned-evaluation scaffolding and
+  publication pipeline, the consolidation document family, the
+  commercial document set, and the OII/AOPA Stage 4 programme
+  documents (no result is claimed for either programme).
+- **Claims register.** 71 claims at this release: 19 Deployed,
+  27 Internally tested, 8 Implemented, 6 Designed, 4 Proposed,
+  5 Contradicted, 2 Unsupported.
+
+Classification remains C — development-only / pilot with synthetic
+data only, NO-GO for production. `docker compose up` has still never
+run on a normal host, the human Tier B gates (penetration test,
+screen-reader audit, commissioned cryptographic review) remain
+pending, and no independent evaluation report has been received or
+published.
+
 ## Unreleased — five-claim verification view (2026-12-05)
 
 - **Milestone 1: verifiers report five claims, not just a verdict.** Both
