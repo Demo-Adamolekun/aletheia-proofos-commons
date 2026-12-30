@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_46b256c7c4d046fcdcc9ca5406a0dbeb",
+  "manifestId": "srcmanifest_4792792e5e5b81dd69e15346c2a18246",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -434,6 +434,10 @@
       "sha256": "6ad0b2bfd0406b50e1489c3ff80b98f3776c569b6d9e82ed7df5c780e62283d7"
     },
     {
+      "path": "scripts/ai-output-gate-demo.mjs",
+      "sha256": "86fc736770e623d37c149a29edeaf18454497a7602207c13a1a124154245292b"
+    },
+    {
       "path": "scripts/api-invariant-10000.mjs",
       "sha256": "bb3371f2a40bbbd926617c5b9afe67f0849ff44951b67cd90fe254a6d2acfe73"
     },
@@ -472,14 +476,6 @@
     {
       "path": "scripts/differential-check.mjs",
       "sha256": "5ed766b5ea626ee135b2c5fdcce3dd55b92221bb81832edfe12f9523167a8902"
-    },
-    {
-      "path": "scripts/eval-gate-verifiers.mjs",
-      "sha256": "e5c0783471346c5b32b2e86a7c68521b27d1bd906ce168a11fa8744e4877e392"
-    },
-    {
-      "path": "scripts/eval-gate.mjs",
-      "sha256": "b619f7e37ac7bb18252db6145bebf111d7c4735469ff2afd6da3a6164617614d"
     },
     {
       "path": "scripts/failover-drill.mjs",
@@ -2482,8 +2478,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 612,
-  "manifestHash": "sha256:46b256c7c4d046fcdcc9ca5406a0dbeb140b5fdb20e5afd613867c62d8dd61bf",
-  "supersedesRef": "sha256:c6b2bc03ad3b0e39884e880dc552f35eb532bb53331c7741eca33d76c982bc4c",
-  "createdAt": "2026-12-30T15:52:36.285Z"
+  "fileCount": 611,
+  "manifestHash": "sha256:4792792e5e5b81dd69e15346c2a18246ecec1d1f24ef61ed5100ea4d3de804f3",
+  "supersedesRef": "sha256:da2f3ba6bf011b729afe19342aae06e861dd47242cf263410cce7010d4fca57a",
+  "createdAt": "2026-12-30T15:39:16.383Z"
 }
