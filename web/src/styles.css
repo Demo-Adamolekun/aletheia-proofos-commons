@@ -205,6 +205,21 @@ code,
   color: var(--ink);
   border-bottom-color: var(--docket);
 }
+/* CN-UX seven-function navigation groups: the function label sits
+   over its links as a small cluster heading. */
+.topbar nav .nav-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+}
+.topbar nav .nav-group-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
 .who {
   display: flex;
   align-items: center;

@@ -71,3 +71,61 @@ build with its own approval text in the consolidation run record.
 No page was moved, renamed, or regrouped by this document, and no
 surface should be described as carrying the seven-function
 navigation until that build lands and is verified in the demo.
+
+## 5. The navigation build — executed 2026-12-27
+
+The build landed the same day, under the project owner's approval
+for the consolidation clone:
+
+- **The model is code.** `web/src/navigation.ts` records the
+  seven functions in lifecycle order, the top-level links under
+  each (with the permission rule each link already carried), and
+  every page component's placement — including the subroute
+  surfaces with no top-level link (the Action page, reached
+  through a matter; the Authorize group's top-level entry is
+  therefore the matters list, where the matter whose action is
+  to be authorized is picked). Demo and password-reset remain
+  entry surfaces, outside the functions, as §1 records.
+- **The top bar renders the model.** `App.tsx`'s Nav groups its
+  links under the seven function labels (new `nav.fn.*` strings,
+  English and Spanish, with the mobile locale artefacts
+  regenerated from the same sources). No page was moved, renamed,
+  or regrouped in its routing; every link keeps the href and
+  label it had, and the permission visibility rules are the ones
+  the flat list carried (including Audit's audit-or-jobs rule and
+  Admin's three-permission rule).
+- **Terminology.** Navigation labels are the customer-facing
+  words of §1 and the ARCHITECTURE.md §5 table; a test asserts no
+  navigation label uses architectural vocabulary (Proof Spine,
+  Parliamentary, AOCA) — those names remain section labels inside
+  their function, as §3 prescribes.
+- **Error contract, confirmed on the wire.**
+  `tests/integration/error-contract.test.ts` drives the
+  representative error classes over HTTP — unauthenticated,
+  unknown route, permission refusal, validation refusal, CSRF
+  refusal — and asserts the single contract shape
+  (`{ error: { code, message, details, requestId } }` with the
+  HTTP status) for each. No surface in the set keeps a private
+  error vocabulary.
+- **Pinning.** `tests/unit/navigation.test.ts` pins the model to
+  the tree: every page-level component exported from
+  `web/src/pages/` is placed, every navigation href is a route
+  `App.tsx` dispatches, and every label key exists in both string
+  tables. The full test suite and client coverage run in CI on
+  the build's pull request.
+- **Landing note (same day).** The build was based on a tree that
+  predated GS-1; on the combined tree two consistency items were
+  resolved inside this build's pull request. The GS-1 grievance
+  guide page — the guided demo's second scenario, dispatched on
+  its own public route and reached from the guide surface — is
+  placed in the model's entry set alongside the demo page. And
+  the CN-INV navigation sweep (`scripts/consolidation-inventory
+  .mjs`) now also reads the model's `href:` entries as inbound
+  navigation links, since the model is where the tree keeps the
+  top-bar links; the sweep reports zero unreachable routes on
+  the combined tree.
+
+Merged + blob-verified on the repository is the standard for
+this build; no statement here claims the seven-function
+navigation is live on any deployment until a republish carries
+it.

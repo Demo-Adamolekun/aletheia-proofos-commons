@@ -52,6 +52,10 @@ documents themselves.
 - CN-UX (19A): Staged → **Documented in part** — mapping and
   standards published; the console navigation build remains
   staged.
+- CN-UX (19A) navigation build: Staged → **Built** (2026-12-27) —
+  seven-function navigation model in `web/src/navigation.ts`,
+  top bar renders it, error contract confirmed on the wire;
+  recorded in UX_NAVIGATION.md §5.
 - CN-AI (26C): Staged → **Documented in part** — inventory and
   discipline published; the executed airlock audit remains staged.
 - CN-AI (26C) executed audit: Staged → **Executed** (2026-12-27) —
