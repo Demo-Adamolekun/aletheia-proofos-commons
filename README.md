@@ -1,6 +1,6 @@
 # Aletheia ProofOS
 
-Open infrastructure that lets small organizations independently test the AI systems they rely on, identify meaningful changes in observed behavior, and produce independently verifiable records of their own decisions.
+Open infrastructure that lets small organizations produce independently verifiable records of their own decisions, and test the claims their governed workflows make: that a human authorized each consequential action, that advisory AI stayed inside its authority, and that the evidence still verifies independently afterward.
 
 It is shared security and audit infrastructure for small organizations.
 
@@ -19,7 +19,7 @@ What would your institution need to be able to prove about last quarter's decisi
 
 ### Status
 
-Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. Every number in this README is recorded in `BUILD_VALIDATION.json` in this repository: 573 of 574 tests pass on PostgreSQL, a 20-repeat run is clean, mutation testing kills 55 of 55 mutants, and two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus. The current public validation record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
+Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. The current public validation record, `BUILD_VALIDATION.json` in this repository (2026-12-28), records the platform's present test position on PostgreSQL: 457 of 462 integration tests pass with no failures — five are skipped by design, as environment gates — 112 of 112 security tests pass, and 696 of 698 unit tests pass. The one unit-test failure is environmental: in the campaign sandbox a proxy routed a loopback address the key-service test expected to be refused, so its refusal assertion timed out; the same test is green in CI, and the record states the cause rather than smoothing it over (the one cancellation in that run followed from the same hang). Two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus and on the published sample packages. Mutation testing was not re-run locally for this record; the CI Mutation check on the release pull request is its evidence, and the record says so. The record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
 
 This repository is checked by OpenSSF Scorecard. The checks are heuristics; there are false positives and false negatives, and an aggregate score tells you nothing about what individual behaviours a repository is or is not doing.
 
@@ -179,7 +179,7 @@ The evaluation instrument is a structured evaluation packet and report form that
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
 
-Aletheia ProofOS Commons gives small organizations practical means to close it: a toolkit for authorized behavioral testing, documented comparisons against baselines, accountable human review, and independently verifiable records of organizational decisions. A deterministic authorization layer — the Proof Spine — binds approved content, applicable rules, and released artifacts into a checkable record. The goal is not to replace one trusted intermediary with another. It is to make independent verification a capability ordinary organizations can exercise themselves.
+Aletheia ProofOS Commons gives small organizations practical means to close it: a toolkit for testing authorization claims against defined verdict tests, accountable human review, and independently verifiable records of organizational decisions. Its own predictive functions are admitted only where they beat an interpretable baseline on a recorded comparison. A deterministic authorization layer — the Proof Spine — binds approved content, applicable rules, and released artifacts into a checkable record. The goal is not to replace one trusted intermediary with another. It is to make independent verification a capability ordinary organizations can exercise themselves.
 
 It is built first for legal aid offices, clinics, nonprofits, and community groups. The same infrastructure serves any institution whose decisions must be provable afterward: court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms, and corporate legal departments.
 
@@ -191,7 +191,7 @@ Every authorized decision issues a Decision Receipt: a signed, append-only recor
 
 ### Method
 
-The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. That model is what the verification layer runs on — the reason a small clinic can prove what it decided is that the system understands, formally, what a decision is.
+The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. The model defines what a decision record must contain — who decided, under which policy, on what evidence. What makes the record provable afterward is the Proof Spine's mechanism, not the model: the decision is bound into a signed, append-only record that an independent verifier can check offline, against keys the verifier chooses to trust, with no server, no database, and no network.
 
 ### Architecture
 
@@ -201,7 +201,7 @@ Three layers carry the design:
 
 **Proof Spine** — the authorization and verification infrastructure that binds institutional actions to human authority, applicable policies, and supporting evidence. This layer is built and running today.
 
-**Aletheia Runtime** — the proposed programmable environment for building applications on Aletheia infrastructure. AgentCounselor is the institutional application layer of Aletheia ProofOS.
+**Aletheia Runtime** — the proposed programmable environment for building applications on Aletheia infrastructure. It is a proposal, not a running layer. AgentCounselor, the institutional application layer, is separate from it: the console in use today in the Santa Barbara Legal Clinic deployment, running on Aletheia Core and the Proof Spine.
 
 The separation the whole architecture rests on is one sentence: computational intelligence can recommend, model, and deliberate — only the Proof Spine can authorize a consequential action, and only against human authority, applicable policy, and supporting evidence.
 
@@ -268,12 +268,12 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 **AODA**, the Aletheia Organizational Decision Algorithm, is merged and advisory-only. It scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math a reviewer can decompose.
 
-**AOPA**, the Aletheia Organizational Portfolio Algorithm, and **OII**, the Organizational Integrity Index, are research programmes, evaluated on synthetic data only. AOPA studies how organizational evidence bears on portfolio research — research only, no live client capital, no superiority claims. OII reports evidence coverage and uncertainty alongside any score. Neither makes claims about any real institution today.
+**AOPA**, the Aletheia Organizational Portfolio Algorithm, and **OII**, the Organizational Integrity Index, are research programmes, evaluated on synthetic data only. AOPA studies how organizational evidence bears on portfolio research — research only, no live client capital, no superiority claims. OII, as specified, computes a weighted score — over synthetic organizations only — across seven dimensions of human-supplied, recorded governance values (governance accountability, compliance performance, control effectiveness, evidence reliability, incentive alignment, remediation effectiveness, organizational adaptability). Evidence coverage and uncertainty are inseparable parts of the same record, and the method abstains rather than score when coverage is inadequate. No OII score is computed anywhere in the running system; it assigns no worth to any institution and makes no creditworthiness claim. Neither makes claims about any real institution today.
 
 **Portfolio research:** AOPA's research programme — organizational intelligence applied to investment research questions, on synthetic data.
 ### Ecosystem
 
-Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
+Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
 
 ### Development
 
