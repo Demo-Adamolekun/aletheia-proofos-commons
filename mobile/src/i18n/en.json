@@ -621,6 +621,7 @@
     "delib.finding.risk": "Risk",
     "delib.finding.objection": "Objection",
     "delib.finding.path_critique": "Path critique",
+    "delib.finding.hypothesis": "Hypothesis",
     "delib.register": "Disagreement register",
     "delib.snapshot": "Input snapshot",
     "proposals.heading": "Minimum sufficient action proposals",

@@ -76,13 +76,21 @@ export type AdvisoryRoleKey = "sensor" | "simulator" | "rule_keeper" | "legibili
 
 export const ADVISORY_ROLE_KEYS: readonly AdvisoryRoleKey[] = ["sensor", "simulator", "rule_keeper", "legibility", "adversarial_critic", "consequence_checker"];
 
-export type RoleFindingKind = "observation" | "risk" | "objection" | "path_critique";
-export const ROLE_FINDING_KINDS: readonly RoleFindingKind[] = ["observation", "risk", "objection", "path_critique"];
+export type RoleFindingKind = "observation" | "risk" | "objection" | "path_critique" | "hypothesis";
+export const ROLE_FINDING_KINDS: readonly RoleFindingKind[] = ["observation", "risk", "objection", "path_critique", "hypothesis"];
 
 /** A role's position on the candidate path, stated in words. Never a score, never a vote weight. */
 export type RoleStance = "supports" | "concerns" | "objects" | "neutral";
 export const ROLE_STANCES: readonly RoleStance[] = ["supports", "concerns", "objects", "neutral"];
 
+/**
+ * One role finding. A "hypothesis" finding states an explanation the
+ * record supports as a possibility — a training gap, a shortcut
+ * incentive — with the records it rests on. A hypothesis is never a
+ * finding of fact: it is preserved unresolved, beside any competing
+ * hypothesis, for a human to test (the record-state / hypothesis
+ * split the grievance spec §2 mandates, applied to deliberation).
+ */
 export interface RoleFinding {
   kind: RoleFindingKind;
   statement: string;

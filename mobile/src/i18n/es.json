@@ -621,6 +621,7 @@
     "delib.finding.risk": "Riesgo",
     "delib.finding.objection": "Objeción",
     "delib.finding.path_critique": "Crítica de la ruta",
+    "delib.finding.hypothesis": "Hipótesis",
     "delib.register": "Registro de desacuerdos",
     "delib.snapshot": "Instantánea de entrada",
     "proposals.heading": "Propuestas de acción mínima suficiente",

@@ -30,6 +30,18 @@ export interface RoleAnalysisContext {
   snapshotHash: string;
   /** The matter record's id — the record reference findings cite for matter facts. */
   matterRecordRef: string;
+  /**
+   * The records each competing explanation of a pattern in the
+   * matter rests on, when the run's input names them: the training
+   * explanation's records and the incentive explanation's records.
+   * The two sets are cited disjointly, always — an explanation is
+   * never evidenced by the other explanation's records. Absent, a
+   * hypothesis finding cites the canonical anchors: the matter
+   * record for the training account (a claim about the actors the
+   * matter records) and the run's snapshot for the incentive account
+   * (a claim about the pattern in the recorded inputs).
+   */
+  explanationEvidence?: { training: readonly string[]; incentive: readonly string[] };
 }
 
 export interface AdvisoryRoleDefinition {
@@ -208,6 +220,14 @@ const legibility: AdvisoryRoleDefinition = {
 // failure cases, and alternative explanations for the candidate path.
 // Its objections are the deliberation's preserved dissent.
 // ---------------------------------------------------------------------------
+
+/** The two explanation families the review tests the record for, by
+ * their markers in the candidate path's stated basis. A family is
+ * carried only when the record states it — the review preserves the
+ * explanations the record carries; it manufactures none. */
+const TRAINING_EXPLANATION_MARKERS: readonly string[] = ["untrained", "never trained", "not trained", "no training", "lacked training", "without training", "training gap", "onboarding"];
+const INCENTIVE_EXPLANATION_MARKERS: readonly string[] = ["deadline pressure", "time pressure", "shortcut", "incentive", "rushed", "quarter-end", "quarter end", "workload pressure"];
+
 const adversarialCritic: AdvisoryRoleDefinition = {
   key: "adversarial_critic",
   name: "Adversarial Review",
@@ -239,13 +259,58 @@ const adversarialCritic: AdvisoryRoleDefinition = {
     for (const risk of out.risks) {
       findings.push(finding("path_critique", `Counterexample pressure on the candidate path: ${risk}`, [ctx.snapshotId]));
     }
+    // Competing explanations: when the candidate path's stated basis
+    // carries an explanation of the pattern it addresses — a training
+    // gap, a shortcut incentive, or both — each explanation the
+    // record carries is preserved as a hypothesis on its own
+    // evidence, unresolved. Neither is adopted, neither is dropped,
+    // and the two are never evidenced by each other's records. A
+    // path that would act on an explanation this record leaves
+    // unresolved draws an objection: acting as though the premise
+    // were established risks treating the wrong cause.
+    const basisText = `${out.summary} ${out.rationale} ${out.risks.join(" ")}`.toLowerCase();
+    const trainingCarried = TRAINING_EXPLANATION_MARKERS.some((m) => basisText.includes(m));
+    const incentiveCarried = INCENTIVE_EXPLANATION_MARKERS.some((m) => basisText.includes(m));
+    if (trainingCarried || incentiveCarried) {
+      const trainingRefs = ctx.explanationEvidence?.training ?? [ctx.matterRecordRef];
+      const incentiveRefs = ctx.explanationEvidence?.incentive ?? [ctx.snapshotId];
+      if (trainingCarried) {
+        findings.push(
+          finding(
+            "hypothesis",
+            "Hypothesis, unresolved — training gap: the record behind the candidate path states that the actors whose acts are in question had not been trained on the requirement the path addresses. The explanation rests on the records cited here and on no others. It is preserved as a hypothesis, not adopted as a finding of fact: this record does not test it, and it stands beside any competing explanation the record carries, undecided.",
+            [...trainingRefs],
+          ),
+        );
+      }
+      if (incentiveCarried) {
+        findings.push(
+          finding(
+            "hypothesis",
+            "Hypothesis, unresolved — shortcut incentive: the record behind the candidate path states that the acts in question clustered where bypassing the requirement saved time under deadline pressure. The explanation rests on the records cited here and on no others — a disjoint set from the training hypothesis's records. It is preserved as a hypothesis, not adopted as a finding of fact: this record does not test it, and it stands beside any competing explanation the record carries, undecided.",
+            [...incentiveRefs],
+          ),
+        );
+      }
+      if (out.proposedActionType !== null) {
+        findings.push(
+          finding(
+            "objection",
+            trainingCarried && incentiveCarried
+              ? "The candidate path acts on one explanation of the pattern while the record carries a competing one. Neither hypothesis recorded here is established by this record; adopting the path as though its premise were proven risks treating the wrong cause. Both hypotheses are preserved in this contribution, unresolved, for the human decision-maker."
+              : "The candidate path acts on a single explanation of the pattern, preserved here as an unresolved hypothesis. No competing explanation appears in this record; that absence is not evidence the stated explanation is the right one, and the hypothesis is not established by this record.",
+            [ctx.snapshotId],
+          ),
+        );
+      }
+    }
     if (findings.length === 0) {
       findings.push(
         finding("observation", "No counterexample was constructed against the candidate path from this record. That is a statement about this record, not a clearance: this review does not approve the path.", [ctx.snapshotId]),
       );
     }
     const objects = findings.some((f) => f.kind === "objection");
-    return { roleKey: "adversarial_critic", stance: objects ? "objects" : findings.some((f) => f.kind === "path_critique") ? "concerns" : "neutral", findings };
+    return { roleKey: "adversarial_critic", stance: objects ? "objects" : findings.some((f) => f.kind === "path_critique" || f.kind === "hypothesis") ? "concerns" : "neutral", findings };
   },
 };
 
