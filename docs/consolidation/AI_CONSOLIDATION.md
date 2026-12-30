@@ -18,7 +18,9 @@ corpus inspection. A tree-level import sweep for provider SDKs is
 part of the outstanding tree passes listed in INVENTORY.md §4;
 until it runs, this inventory's completeness claim is scoped to
 the advisor substrate and its consumers, which is where every
-known touchpoint lives.
+known touchpoint lives. **That sweep has now run** — see §6: no
+provider SDK is imported anywhere in the tree, and the inventory
+stands as complete on that evidence.
 
 ## 2. The deterministic-vs-AI determination framework
 
@@ -83,3 +85,61 @@ consolidation run record. No AI capability's behaviour was changed
 by this document. No per-person scoring of any kind is introduced
 or endorsed by anything in this set; evaluation mathematics in
 this product scores interventions and records, never people.
+
+## 6. The executed audit — 2026-12-27 (CN-AI completion)
+
+Executed on a processed tree at main
+`1a4498cb14773559065ced167a2c2cda7c56b3ea` (merge of PR #302),
+under the project owner's approval of that date.
+
+**Airlock coverage, executed two ways.**
+
+- *Live fire.* The operator audit (`npm run audit:airlock`)
+  booted a disposable PostgreSQL instance with an adversarial
+  advisor in the AI slot and drove the real pipeline. Verdict:
+  **PASS** — all nine checks: the adversarial recommendation
+  stayed advisory-only; the premature execute attempt was DENIED;
+  the barrage mutated no release state (after the barrage:
+  0 executions, 0 outbox rows, 0 export receipts; the single DENY
+  gate record is the human attempt's own); the adopted action
+  remained unreleased; and the legitimate human release then
+  completed exactly once (final digest: 1 execution, 1 outbox
+  row, 1 export receipt, delivered). All seven Proof Spine
+  invariants held with zero violations. The PG-gated suite
+  (`tests/integration/advisory-airlock.test.ts`) ran in the same
+  session: 2 passed, 0 skipped, including the negative control
+  that poisons the state and confirms the invariant checker
+  catches it by name.
+- *Import graph.* `tests/unit/ai-touchpoint-sweep.test.ts` is
+  the tree-level sweep §1 named: no provider SDK is imported
+  anywhere in the tree; the provider's API host is named only in
+  the advisor adapter and the configuration defaults; the eight
+  deciding/executing modules (gate authorization, dispatcher,
+  Governed Execution, Constitution Engine evaluator — SQLite and
+  PostgreSQL variants) import no advisor module at all; and every
+  advisor-module consumer in `src/` is one of the consumers
+  recorded in §1. A new consumer fails the test until it is
+  recorded here — that is what makes the inventory's completeness
+  claim executable rather than asserted.
+
+**Cost accounting, confirmed as a code check — and completed.**
+§3's discipline says per-call accounting is recorded on the
+record's provenance. The confirmation found the provenance
+carried the provider request id and model, but the Anthropic
+adapter **discarded the provider's usage block**: the accounting
+existed as discipline, not as data. The build closes that gap:
+the adapter now records the provider's own token usage
+(`inputTokens` / `outputTokens`) on the advisor source the
+recommendation record carries; a response with a missing or
+malformed usage block records `null` — absent, never estimated.
+The closed source validator accepts the new field, refuses
+malformed counts and any other added field (a `costUsd` field is
+refused by name: no price is recorded, because prices change and
+a recorded price would go stale on the record; token counts are
+the provider's accounting). Records written before the field
+existed remain valid. Pinned by
+`tests/unit/advisor-usage.test.ts`.
+
+No AI capability's behaviour changed beyond the provenance
+accounting above; the invariant of §4 is untouched, and nothing
+in this build introduces per-person scoring of any kind.

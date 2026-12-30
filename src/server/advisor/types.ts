@@ -34,6 +34,17 @@ export interface AdvisorSource {
   isAiModel: boolean;
   model: string | null;
   providerRequestId: string | null;
+  /**
+   * Per-call cost accounting (CN-AI, AI_CONSOLIDATION.md §3): the
+   * provider's own token usage for the call that produced this
+   * record, recorded on the record's provenance. Token counts are
+   * the provider's accounting; no price is recorded, because prices
+   * change and a recorded price would go stale on the record.
+   * Absent when the substrate reports no usage (the deterministic
+   * template advisor, human entry, and records written before this
+   * field existed).
+   */
+  usage?: { inputTokens: number; outputTokens: number } | null;
 }
 
 export interface Advisor {
@@ -89,7 +100,7 @@ export interface RoleOutput {
 export function checkAdvisorSource(value: unknown): AdvisorSource {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("advisor source must be an object");
   const v = value as Record<string, unknown>;
-  const allowed = ["kind", "name", "version", "isAiModel", "model", "providerRequestId"];
+  const allowed = ["kind", "name", "version", "isAiModel", "model", "providerRequestId", "usage"];
   for (const key of Object.keys(v)) if (!allowed.includes(key)) throw new Error(`advisor source has unexpected field ${key}`);
   if (v["kind"] !== "template" && v["kind"] !== "anthropic" && v["kind"] !== "human") throw new Error("advisor source kind is invalid");
   if (typeof v["name"] !== "string" || v["name"].length === 0 || v["name"].length > 200) throw new Error("advisor source name is invalid");
@@ -97,6 +108,21 @@ export function checkAdvisorSource(value: unknown): AdvisorSource {
   if (typeof v["isAiModel"] !== "boolean") throw new Error("advisor source isAiModel is invalid");
   if (v["model"] !== null && (typeof v["model"] !== "string" || v["model"].length > 200)) throw new Error("advisor source model is invalid");
   if (v["providerRequestId"] !== null && (typeof v["providerRequestId"] !== "string" || v["providerRequestId"].length > 500)) throw new Error("advisor source providerRequestId is invalid");
+  let usage: AdvisorSource["usage"];
+  if ("usage" in v) {
+    const u = v["usage"];
+    if (u === null) {
+      usage = null;
+    } else {
+      if (typeof u !== "object" || Array.isArray(u)) throw new Error("advisor source usage is invalid");
+      const uv = u as Record<string, unknown>;
+      const uAllowed = ["inputTokens", "outputTokens"];
+      for (const key of Object.keys(uv)) if (!uAllowed.includes(key)) throw new Error(`advisor source usage has unexpected field ${key}`);
+      const isCount = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= 100_000_000;
+      if (!isCount(uv["inputTokens"]) || !isCount(uv["outputTokens"])) throw new Error("advisor source usage counts are invalid");
+      usage = { inputTokens: uv["inputTokens"], outputTokens: uv["outputTokens"] };
+    }
+  }
   return {
     kind: v["kind"] as AdvisorSource["kind"],
     name: v["name"] as string,
@@ -104,6 +130,7 @@ export function checkAdvisorSource(value: unknown): AdvisorSource {
     isAiModel: v["isAiModel"] as boolean,
     model: v["model"] as string | null,
     providerRequestId: v["providerRequestId"] as string | null,
+    ...(usage !== undefined ? { usage } : {}),
   };
 }
 
