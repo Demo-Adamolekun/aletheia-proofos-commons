@@ -1,7 +1,7 @@
 fastapi>=0.115,<1.0
 uvicorn>=0.30
 pydantic>=2.7
-PyKCS11>=1.5
+PyKCS11>=1.5.21
 cryptography>=49.0.0
 pytest>=9.0.3
 httpx>=0.27
