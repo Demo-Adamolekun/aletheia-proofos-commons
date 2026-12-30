@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_4b9420d3e302ab90e3ee2e9bb498d067",
+  "manifestId": "srcmanifest_22bb265ca3b8b089851cba6e8eccccc8",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -444,6 +444,10 @@
     {
       "path": "scripts/audit-advisory-airlock.mjs",
       "sha256": "c05046d5e61e57cb0b5426f1e2346594a3345163ba299ad94f5be2d5fb2fdc4e"
+    },
+    {
+      "path": "scripts/baseline-comparison.mjs",
+      "sha256": "38735566d94206749805a3d5b0313522d2897b7113553f0a390c149c0c5aaaf0"
     },
     {
       "path": "scripts/build.mjs",
@@ -2486,8 +2490,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 613,
-  "manifestHash": "sha256:4b9420d3e302ab90e3ee2e9bb498d067da8de87a89d64c9b6a2ca1ea3174df3f",
-  "supersedesRef": "sha256:4792792e5e5b81dd69e15346c2a18246ecec1d1f24ef61ed5100ea4d3de804f3",
-  "createdAt": "2026-12-30T17:00:39.585Z"
+  "fileCount": 614,
+  "manifestHash": "sha256:22bb265ca3b8b089851cba6e8eccccc8b10e2120064d8d3225511bc6fc11f2ea",
+  "supersedesRef": "sha256:4b9420d3e302ab90e3ee2e9bb498d067da8de87a89d64c9b6a2ca1ea3174df3f",
+  "createdAt": "2026-12-30T19:41:03.193Z"
 }

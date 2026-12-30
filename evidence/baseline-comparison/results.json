@@ -1,0 +1,412 @@
+{
+  "artefact": "aletheia.baseline-comparison/v1",
+  "item": "R-08 (Milestone 18 remainder): AODA and AOCA against simpler computational baselines",
+  "aoca": {
+    "corpus": {
+      "dataset": "aletheia.financial-dataset/v1",
+      "split": "evaluation",
+      "seed": 1,
+      "records": 10000,
+      "governedTransactions": 7705,
+      "groundTruthViolationTransactions": 1927,
+      "datasetHash": "5b4f625a0364186383368fc1867f02b5f66b2cfdf954fd3db4c97739761f2019"
+    },
+    "baseline": {
+      "rule": "flag a governed transaction iff its recorded approvals count is below the required number (2); the rule reads the approvals array's length and no other field",
+      "transactionLevel": {
+        "truePositives": 707,
+        "falsePositives": 405,
+        "falseNegatives": 1220,
+        "trueNegatives": 5373,
+        "precision": 0.635791,
+        "recall": 0.366892,
+        "falsePositiveRate": 0.070093
+      },
+      "perClassRecall": {
+        "missing_approval": {
+          "transactions": 274,
+          "flagged": 274,
+          "recall": 1
+        },
+        "insufficient_approvals": {
+          "transactions": 300,
+          "flagged": 300,
+          "recall": 1
+        },
+        "late_approval": {
+          "transactions": 191,
+          "flagged": 0,
+          "recall": 0
+        },
+        "duplicate_approver": {
+          "transactions": 231,
+          "flagged": 0,
+          "recall": 0
+        },
+        "self_approval": {
+          "transactions": 205,
+          "flagged": 0,
+          "recall": 0
+        },
+        "unauthorized_approver": {
+          "transactions": 271,
+          "flagged": 0,
+          "recall": 0
+        },
+        "retroactive_exception": {
+          "transactions": 133,
+          "flagged": 133,
+          "recall": 1
+        },
+        "incomplete_evidence": {
+          "transactions": 322,
+          "flagged": 0,
+          "recall": 0
+        }
+      }
+    },
+    "aoca": {
+      "transactionLevel": {
+        "truePositives": 1927,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 5778,
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": 0
+      },
+      "perClassRecall": {
+        "missing_approval": {
+          "transactions": 274,
+          "flagged": 274,
+          "recall": 1
+        },
+        "insufficient_approvals": {
+          "transactions": 300,
+          "flagged": 300,
+          "recall": 1
+        },
+        "late_approval": {
+          "transactions": 191,
+          "flagged": 191,
+          "recall": 1
+        },
+        "duplicate_approver": {
+          "transactions": 231,
+          "flagged": 231,
+          "recall": 1
+        },
+        "self_approval": {
+          "transactions": 205,
+          "flagged": 205,
+          "recall": 1
+        },
+        "unauthorized_approver": {
+          "transactions": 271,
+          "flagged": 271,
+          "recall": 1
+        },
+        "retroactive_exception": {
+          "transactions": 133,
+          "flagged": 133,
+          "recall": 1
+        },
+        "incomplete_evidence": {
+          "transactions": 322,
+          "flagged": 322,
+          "recall": 1
+        }
+      },
+      "pairLevel": {
+        "source": "evaluateFinancialDataset over the same import (the project's own evaluation harness)",
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "truePositives": 2696,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "cleanTransactions": 7668,
+        "cleanTransactionsWithFindings": 0,
+        "perClass": [
+          {
+            "label": "approved_exception",
+            "expectedPairs": 405,
+            "predictedPairs": 405,
+            "truePositives": 405,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "duplicate_approver",
+            "expectedPairs": 462,
+            "predictedPairs": 462,
+            "truePositives": 462,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "incomplete_evidence",
+            "expectedPairs": 322,
+            "predictedPairs": 322,
+            "truePositives": 322,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "insufficient_approvals",
+            "expectedPairs": 300,
+            "predictedPairs": 300,
+            "truePositives": 300,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "late_approval",
+            "expectedPairs": 191,
+            "predictedPairs": 191,
+            "truePositives": 191,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "missing_approval",
+            "expectedPairs": 274,
+            "predictedPairs": 274,
+            "truePositives": 274,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "retroactive_exception",
+            "expectedPairs": 266,
+            "predictedPairs": 266,
+            "truePositives": 266,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "self_approval",
+            "expectedPairs": 205,
+            "predictedPairs": 205,
+            "truePositives": 205,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          },
+          {
+            "label": "unauthorized_approver",
+            "expectedPairs": 271,
+            "predictedPairs": 271,
+            "truePositives": 271,
+            "falsePositives": 0,
+            "falseNegatives": 0,
+            "precision": 1,
+            "recall": 1
+          }
+        ]
+      },
+      "detections": 2652,
+      "classifications": 538,
+      "recurrence": {
+        "findings": 361,
+        "designatedGroups": 3,
+        "designatedGroupsFound": 3
+      }
+    }
+  },
+  "aoda": {
+    "corpus": {
+      "cases": 10,
+      "source": "the ten fixed cases in scripts/baseline-comparison.mjs (synthetic fixtures; criterion values are human-supplied recorded inputs, as AODA requires)",
+      "permutationsPerCase": 25
+    },
+    "baseline": {
+      "rule": "rank every candidate by the plain weighted sum of its recorded criterion values under the case's weights (goods added, burdens subtracted); no constraint filter, no evidence exclusion, no Pareto comparison, no sensitivity analysis; ties break by candidate key"
+    },
+    "summary": {
+      "agree": 5,
+      "baselineTopExcludedConstraint": 2,
+      "baselineTopExcludedEvidence": 1,
+      "baselineRecommendsAodaNone": 2,
+      "divergeOther": 0,
+      "baselineTopNotParetoOptimal": 5,
+      "aodaPermutationInvariantCases": 10,
+      "baselinePermutationInvariantCases": 10
+    },
+    "cases": [
+      {
+        "id": "clean-ranking",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:retrain",
+        "baselineTop": "intervention:retrain",
+        "baselineTopUtility": 330,
+        "category": "agree",
+        "baselineTopParetoOptimal": true,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "barred-highest",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:training-trial",
+        "baselineTop": "intervention:remove-approval-control",
+        "baselineTopUtility": 500,
+        "category": "baseline-top-excluded-constraint",
+        "baselineTopParetoOptimal": false,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "unevidenced-highest",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:retrain",
+        "baselineTop": "intervention:vendor-promise",
+        "baselineTopUtility": 435,
+        "category": "baseline-top-excluded-evidence",
+        "baselineTopParetoOptimal": false,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "dominated",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:strong",
+        "baselineTop": "intervention:strong",
+        "baselineTopUtility": 420,
+        "category": "agree",
+        "baselineTopParetoOptimal": true,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "tie",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:alpha-plan",
+        "baselineTop": "intervention:alpha-plan",
+        "baselineTopUtility": 180,
+        "category": "agree",
+        "baselineTopParetoOptimal": true,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "sensitivity-flip",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:costly",
+        "baselineTop": "intervention:costly",
+        "baselineTopUtility": 50,
+        "category": "agree",
+        "baselineTopParetoOptimal": true,
+        "aodaSensitivityStable": false,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "all-barred",
+        "aodaOutcome": "all_excluded",
+        "aodaRecommendation": null,
+        "baselineTop": "intervention:remove-approval-control",
+        "baselineTopUtility": 500,
+        "category": "baseline-recommends-aoda-none",
+        "baselineTopParetoOptimal": false,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "all-unevidenced",
+        "aodaOutcome": "abstained",
+        "aodaRecommendation": null,
+        "baselineTop": "intervention:vendor-promise",
+        "baselineTopUtility": 435,
+        "category": "baseline-recommends-aoda-none",
+        "baselineTopParetoOptimal": false,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "mixed",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:retrain",
+        "baselineTop": "intervention:remove-approval-control",
+        "baselineTopUtility": 500,
+        "category": "baseline-top-excluded-constraint",
+        "baselineTopParetoOptimal": false,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      },
+      {
+        "id": "single-scored",
+        "aodaOutcome": "recommended",
+        "aodaRecommendation": "intervention:alpha-plan",
+        "baselineTop": "intervention:alpha-plan",
+        "baselineTopUtility": 180,
+        "category": "agree",
+        "baselineTopParetoOptimal": true,
+        "aodaSensitivityStable": true,
+        "permutations": {
+          "runs": 25,
+          "aodaRecommendationInvariant": 25,
+          "baselineTopInvariant": 25
+        }
+      }
+    ]
+  },
+  "hardware": {
+    "cpu": "AMD EPYC 9D25 126-Core Processor",
+    "cpuCount": 4,
+    "totalMemoryGiB": 7.8,
+    "platform": "linux 7.0.0-58-generic",
+    "node": "v22.22.1"
+  },
+  "recordedAt": "2026-12-30T19:39:40.270Z"
+}
