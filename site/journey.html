@@ -78,14 +78,15 @@
   .sch-node { border: 1px solid var(--line, #d8d2c4); border-radius: 6px; padding: 7px 9px; }
   .sch-node span { color: var(--muted, #5a6660); }
   .sch-badge { display: inline-block; font-size: 11px; letter-spacing: 0.06em; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
-  .sch-badge.permit { color: #17663a; }
-  .sch-badge.deny { color: #a4261f; }
+  .sch-badge.permit { color: #57cc8a; }
+  .sch-badge.deny { color: #ff9d8a; }
   .sch-badge.info { color: var(--accent, #0f766e); }
   .sch-check { display: flex; gap: 8px; }
   .sch-check span { color: #17663a; }
   .sch-check.sch-no span { color: var(--faint, #8a938e); }
   .sch-hash { color: var(--faint, #8a938e); word-break: break-all; }
   .sch-hl { background: rgba(255, 205, 66, 0.55); padding: 0 3px; }
+  .sch-check .sch-hl { color: #000; }
   .sch-foot { border-top: 1px solid var(--line, #d8d2c4); padding-top: 8px; color: var(--faint, #8a938e); font-size: 12px; }
 </style>
 </head>
@@ -317,7 +318,7 @@
         </details>
       </div>
       <div class="jvisual">
-        <div class="jfacts" role="table" aria-label="The science layer, at its earned states">
+        <div class="jfacts" role="group" aria-label="The science layer, at its earned states">
           <div class="row"><span class="k">Statistical modeling — Statsmodels</span><span class="v"><strong>Internally tested.</strong> The advisor science service measures intervention effects with NumPy, SciPy and Statsmodels. A defect the service&rsquo;s own CI caught in December 2026 is fixed, with the green run recorded.</span></div>
           <div class="row"><span class="k">Machine learning — the admission rule</span><span class="v"><strong>Internally tested.</strong> On synthetic organizational data: for forecast error, a random forest beat the baseline (MAE 0.382 against 0.599) and serves. For recurrence and for remediation outcome, no candidate beat the interpretable baseline — so the baseline serves, and the models abstain.</span></div>
           <div class="row"><span class="k">Optimization — CVXPY</span><span class="v"><strong>In the science service.</strong> Competing interventions are compared under mandatory constraints; an intervention the constraints exclude is excluded regardless of its estimated benefit.</span></div>
