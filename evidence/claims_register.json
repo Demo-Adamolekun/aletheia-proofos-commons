@@ -36,8 +36,8 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 29,
-  "Implemented": 10,
-  "Designed": 6,
+  "Implemented": 11,
+  "Designed": 5,
   "Proposed": 5,
   "Contradicted": 5,
   "Unsupported": 2
@@ -932,19 +932,20 @@
    "property": [
     "Scientific validity"
    ],
-   "status": "Designed",
-   "legacy_status": "Proposed",
+   "status": "Implemented",
+   "legacy_status": "Implemented and internally tested",
    "verified_live": null,
-   "implementation_location": null,
-   "test_location": null,
+   "implementation_location": "docs/research/COP_MEASUREMENT_PACKAGE.md (measurement package v1); evidence/cop-constructs/constructs.json + constructs.schema.json (constructs schema); services/advisor-science/app/labelling.py (executable labelling discipline)",
+   "test_location": "services/advisor-science/tests/test_labelling.py — labelling round trips for all four labels, refusal of an observation mislabelled as an independently verified event, and constructs-schema completeness",
    "demonstration_location": null,
    "evidence_location": [
-    "Product audit row 21: constructs are embodied inside AOCA/AODA; no constructs/observations/measurement package exists; the §8 per-model documentation discipline is instantiated for no model"
+    "COP measurement package v1 (2026-12-30): the four running models documented with operational definitions, units, missingness, confounders and falsifiable hypotheses — docs/research/COP_MEASUREMENT_PACKAGE.md, evidence/cop-constructs/constructs.json",
+    "Product audit row 21 (state before this package): constructs are embodied inside AOCA/AODA; no constructs/observations/measurement package exists; the §8 per-model documentation discipline is instantiated for no model"
    ],
-   "known_limitations": "COP is the programme's method layer (adopted framing, 2026-12-24), not an established scientific field, and no scientific-validity claim is established by this baseline. The metric dictionary and measurement layer are missing (product audit row 38) and are staged in the II family / N-5.",
-   "last_verified": "2026-12-25",
-   "version": "22.0.1",
-   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "known_limitations": "COP is the programme's method layer (adopted framing, 2026-12-24), not an established scientific field, and no scientific-validity claim is established by this package. Measurement package v1 covers only the four models running in the science service; the platform-wide metric dictionary is still missing (product audit row 38) and remains staged in the II family / N-5. The prediction functions are admitted against synthetic demonstration data under the baseline-first protocol; no real organisational outcome history exists yet.",
+   "last_verified": "2026-12-30",
+   "version": "23.0.0",
+   "commit": null,
    "independent_reproduction_status": "None recorded",
    "external_validation_status": "None",
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
