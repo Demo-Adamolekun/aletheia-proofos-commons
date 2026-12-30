@@ -197,6 +197,12 @@ const inbound = new Set();
 for (const m of webText.matchAll(/#\/([a-z-]+)/g)) inbound.add(m[1]);
 for (const m of webText.matchAll(/navigate\(`?\"?\/([a-z-]+)/g)) inbound.add(m[1]);
 for (const m of appTsx.matchAll(/\["(\/[a-z-]+)",\s*t\("nav\./g)) inbound.add(m[1].slice(1));
+// CN-UX moved the top-bar links into the navigation model
+// (web/src/navigation.ts), where each link is an `href: "/route"`
+// entry rendered by App.tsx. Those entries are inbound navigation
+// links for this sweep's purposes — the model is where the tree
+// now keeps them.
+for (const m of webText.matchAll(/href: "\/([a-z-]+)"/g)) inbound.add(m[1]);
 const unreachable = [...dispatched].filter((s) => !inbound.has(s));
 for (const s of unreachable) fail("navigation", `dispatched route /${s} has no inbound navigation link anywhere in web/src`);
 const pageFiles = readdirSync(join(root, "web", "src", "pages")).filter((f) => f.endsWith(".tsx"));
