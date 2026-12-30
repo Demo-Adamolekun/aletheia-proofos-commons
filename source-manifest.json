@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_a96f4380e9f1c410a84dede33a701c39",
+  "manifestId": "srcmanifest_7437dd8c4f287b9800f7fdebe54adefa",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -438,6 +438,10 @@
       "sha256": "86fc736770e623d37c149a29edeaf18454497a7602207c13a1a124154245292b"
     },
     {
+      "path": "scripts/aoca-rule-class-battery.mjs",
+      "sha256": "49c8347e5acdfe104a94071b46b40e9219574eff0247ead0484412b6924778de"
+    },
+    {
       "path": "scripts/api-invariant-10000.mjs",
       "sha256": "bb3371f2a40bbbd926617c5b9afe67f0849ff44951b67cd90fe254a6d2acfe73"
     },
@@ -855,7 +859,7 @@
     },
     {
       "path": "src/server/domain/aoca.ts",
-      "sha256": "87cb6e5d772609d9244cc94b522bd9952a75e62d4c2773ebcb37a1d83688be0b"
+      "sha256": "83f07c7eb68eef5ce455e32200baf5b91621b025b707996bceac6b3add4905ee"
     },
     {
       "path": "src/server/domain/aoda.ts",
@@ -1534,6 +1538,10 @@
       "sha256": "1ab5212926ae245587121036687d11ac1705a339d131b900655d36f0b014e38c"
     },
     {
+      "path": "tests/helpers/aoca-rule-class-battery.ts",
+      "sha256": "6d4ac670abef68c60d0c94ee987dc41ff6c06e6501dffe3553c340f8c26f7c27"
+    },
+    {
       "path": "tests/helpers/harness.ts",
       "sha256": "d7bed385a5f4cb695b1145c629dd1679c7d58b65ba5569890ee7b5e291e4291f"
     },
@@ -1983,7 +1991,7 @@
     },
     {
       "path": "tests/unit/aoca-rule-classes.test.ts",
-      "sha256": "4c05185f8224962a4532251a27e34c8c75c8091985e99ec253c71cbe53a562c5"
+      "sha256": "9fdf15704af6ecea56198b8aac9a787b3bad3b19418b7c1961fc8a772079d2a9"
     },
     {
       "path": "tests/unit/aoca.test.ts",
@@ -2514,8 +2522,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 620,
-  "manifestHash": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
-  "supersedesRef": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
-  "createdAt": "2026-12-30T20:11:29.999Z"
+  "fileCount": 622,
+  "manifestHash": "sha256:7437dd8c4f287b9800f7fdebe54adefa52947e1a338a3d1175d2678688e17fa4",
+  "supersedesRef": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
+  "createdAt": "2026-12-30T22:33:02.321Z"
 }
