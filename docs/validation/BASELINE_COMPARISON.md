@@ -27,7 +27,13 @@ The baseline is the simplest count rule a reviewer would write first:
 > the required number (2). The rule reads the approvals array's length and
 > no other field — no timing, identity, authority, exception, or evidence.
 
-AOCA's side is the production detector's recorded run over the same import,
+The rule-class estate scored here is the one on main at the base revision —
+the five classes exercised by `tests/unit/aoca-rule-classes.test.ts`. The
+incentive rule class (R-06 in the Milestone 00 reconciliation) had not
+landed at the base revision and is not part of what was scored; when it
+lands, its battery joins this comparison by re-running the generator, and
+this artefact's AOCA figures are superseded by that run. AOCA's side is the
+production detector's recorded run over the same import,
 scored two ways: by the project's own evaluation harness
 (`evaluateFinancialDataset`; the unit is the (transaction, rule) pair), and at
 transaction level, where a transaction counts as flagged when it carries a
