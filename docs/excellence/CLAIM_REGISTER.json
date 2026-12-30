@@ -26,8 +26,8 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 27,
-  "Implemented": 10,
-  "Designed": 6,
+  "Implemented": 12,
+  "Designed": 4,
   "Proposed": 5,
   "Contradicted": 5,
   "Unsupported": 2
@@ -796,8 +796,8 @@
    "property": [
     "Scientific validity"
    ],
-   "status": "Designed",
-   "legacy_status": "Proposed",
+   "status": "Implemented",
+   "legacy_status": "Implemented",
    "verified_live": null,
    "implementation_location": null,
    "test_location": null,
@@ -805,8 +805,8 @@
    "evidence_location": [
     "Product audit row 30: no AOPA code; src/server/domain/portfolio.ts is a cross-matter operations board, explicitly not AOPA"
    ],
-   "known_limitations": "Documentation/design only at baseline. Reinstated by Demo 2026-12-24 at Stage 4 under research guardrails. Legacy status: Research only.",
-   "last_verified": "2026-12-25",
+   "known_limitations": "Documentation/design only at baseline. Reinstated by Demo 2026-12-24 at Stage 4 under research guardrails. Legacy status: Research only. Research modules landed 2026-12-30 (supersede of PR #328); no programme run was executed and no result is claimed for the programme.",
+   "last_verified": "2026-12-30",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
    "independent_reproduction_status": "None recorded",
@@ -822,8 +822,8 @@
    "property": [
     "Scientific validity"
    ],
-   "status": "Designed",
-   "legacy_status": "Proposed",
+   "status": "Implemented",
+   "legacy_status": "Implemented",
    "verified_live": null,
    "implementation_location": null,
    "test_location": null,
@@ -831,8 +831,8 @@
    "evidence_location": [
     "Product audit row 29: no code; nearest designs RFC-008 / RFC-030 are design-only"
    ],
-   "known_limitations": "Documentation/design only at baseline; no OII score is computed, shown, or exported anywhere in the running system. Legacy status: Research only.",
-   "last_verified": "2026-12-25",
+   "known_limitations": "Documentation/design only at baseline; no OII score is computed, shown, or exported anywhere in the running system. Legacy status: Research only. Research modules landed 2026-12-30 (supersede of PR #328); no programme run was executed and no result is claimed for the programme.",
+   "last_verified": "2026-12-30",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
    "independent_reproduction_status": "None recorded",
