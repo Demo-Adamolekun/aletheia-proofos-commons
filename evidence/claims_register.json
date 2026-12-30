@@ -38,7 +38,7 @@
   "Internally tested": 27,
   "Implemented": 10,
   "Designed": 6,
-  "Proposed": 5,
+  "Proposed": 6,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1896,6 +1896,31 @@
    "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
+  },
+  {
+   "capability_category": "Independent evaluation (CB family)",
+   "claim": "An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest conforming to evidence-pack/1.0. Proposed claims are carried in a separate, clearly labelled section with no evidence asserted for them, and two exports from unchanged state produce identical manifests and identical archives.",
+   "commit": null,
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/EVIDENCE_PACK.md",
+    "scripts/verify-evidence-pack.mjs"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-082",
+   "implementation_location": "src/server/evidence-pack.ts; src/server/zip.ts; src/server/routes.ts (GET /api/evidence-pack; GET /api/evidence-pack/manifest)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Proposed on landing (CB-01 PR 1, 2026-12-30): the pack builder, the evidence-pack/1.0 manifest, and the independent verifier are landed with tests; the console download surface follows in CB-01 PR 2 and live-demo verification follows the next republish, so the claim is not yet verified live. The pack bundles each evidence reference that resolves to a file in the repository; a reference that names no repository file is carried verbatim in the extract as a reference, not a file.",
+   "last_verified": "2026-12-30",
+   "legacy_status": "Proposed",
+   "property": [],
+   "source_location": "docs/EVIDENCE_PACK.md",
+   "status": "Proposed",
+   "surface": "Console / API",
+   "test_location": "tests/integration/evidence-pack.test.ts; tests/unit/zip.test.ts",
+   "verified_live": false,
+   "version": "23.0.0"
   }
  ]
 }
