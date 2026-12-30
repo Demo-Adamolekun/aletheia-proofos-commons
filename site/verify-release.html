@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081615">
+<title>Verify v23.0.0 yourself — Aletheia ProofOS Commons</title>
+<meta name="description" content="A numbered path, about ten minutes: download release v23.0.0, check it against its published checksums, verify its build attestation, and run both standalone verifiers against the bundled sample packages — then change one record and watch them refuse.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="status-banner">
+  <div class="wrap">
+    <p><strong>Development build &mdash; not production ready.</strong>
+    For pilots with synthetic (made-up) data only.
+    <a href="index.html#limits">Read the limits</a> before you use this software.</p>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Verify v23.0.0 yourself</h1>
+    <p class="version">Aletheia ProofOS Commons &middot; <a href="index.html">&larr; Back to the home page</a></p>
+    <p class="lede">Release v23.0.0 can be checked without trusting this site, the repository host, or the Santa Barbara Legal Clinic. The path below takes about ten minutes: download the release archive, check it against its published checksums, verify the build attestation, and run both standalone verifiers against the sample evidence packages bundled in the release &mdash; first as published, then altered. Every step states the result to expect.</p>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="evidence.html">Verify it yourself</a>
+      <a href="challenge.html">Break-it challenge</a>
+      <a href="reviewers.html">For reviewers</a>
+      <a href="state-of-proof.html">State of proof</a>
+      <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="before-you-start">
+    <h2>Before you start</h2>
+    <p>You need Node.js 22.13 or later and Python 3.11 or later. Steps 3&ndash;6 run entirely offline: no server, no database, no account, and nothing is uploaded. Step 2 uses the GitHub CLI (<code>gh</code>); if you do not have it, skip to step 3 &mdash; the verifier steps do not depend on it.</p>
+    <p>What a successful run establishes: the archive is the one the release published; the release was built by the project&rsquo;s own release workflow from the tagged source; and the sample packages are internally consistent and signed by the keys in the trusted-keys file you choose. What it does not establish: that the statements inside a package are true, or that every event that should have been recorded was. Verification is consistency and provenance, not truth.</p>
+  </section>
+
+  <section id="steps">
+    <h2>The path</h2>
+
+    <h3>1. Download the release archive and its checksums, and check them</h3>
+    <pre><code>curl -LO https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v23.0.0/aletheia-proofos-commons-v23.0.0.tar.gz
+curl -LO https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v23.0.0/SHA256SUMS
+sha256sum -c SHA256SUMS</code></pre>
+    <p>Expected: <code>./aletheia-proofos-commons-v23.0.0.tar.gz: OK</code>, exit code 0.</p>
+
+    <h3>2. Verify the build attestation</h3>
+    <pre><code>gh attestation verify aletheia-proofos-commons-v23.0.0.tar.gz --repo Demo-Adamolekun/aletheia-proofos-commons</code></pre>
+    <p>Expected: the command reports that the archive&rsquo;s digest matches a signed provenance attestation, issued by the repository&rsquo;s release-provenance workflow running on the v23.0.0 tag. The attestation is a SLSA provenance record: it names the workflow, the tag, and the source commit the archive was built from.</p>
+
+    <h3>3. Extract, and run the JavaScript verifier on the valid sample package</h3>
+    <pre><code>tar -xzf aletheia-proofos-commons-v23.0.0.tar.gz
+cd aletheia-proofos-commons-v23.0.0
+node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json --trusted-keys site/explorer-records/valid-trusted-keys.json --json</code></pre>
+    <p>Expected: exit code 0, with <code>valid: true</code>, 14 verified claims and 0 errors. The output also reports warnings &mdash; among them that this sample package predates the source-manifest citation, so code binding is unchecked for it. A warning is not an error: the verdict is carried by the error count and the <code>valid</code> field.</p>
+
+    <h3>4. Run the Python verifier on the same package</h3>
+    <pre><code>python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-package.json --trusted-keys site/explorer-records/valid-trusted-keys.json --json</code></pre>
+    <p>Expected: exit code 0, the same verdict, the same verified and unverified claim lists as step 3. The two verifiers are independent implementations; they are published so that a result does not rest on one codebase being believed.</p>
+
+    <h3>5. Run both verifiers on the tampered sample package</h3>
+    <pre><code>node verifier/aletheia-verify.mjs site/explorer-records/tampered-package.json --trusted-keys site/explorer-records/valid-trusted-keys.json --json
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-package.json --trusted-keys site/explorer-records/valid-trusted-keys.json --json</code></pre>
+    <p>Expected: exit code 1 from both, <code>valid: false</code>, 6 errors &mdash; including a manifest hash mismatch on a record that was modified after signing, and a signature failure. The tampered package is bundled so this step needs no editing of your own.</p>
+
+    <h3>6. Run both verifiers against the revoked keys</h3>
+    <pre><code>node verifier/aletheia-verify.mjs site/explorer-records/valid-package.json --trusted-keys site/explorer-records/revoked-trusted-keys.json --json
+python3 -I verifier/python/aletheia_verify.py site/explorer-records/valid-package.json --trusted-keys site/explorer-records/revoked-trusted-keys.json --json</code></pre>
+    <p>Expected: exit code 1 from both, <code>valid: false</code>, 9 errors, with <code>KEY_REVOKED</code> reported for the signatures. The package bytes are the valid package&rsquo;s; what changed is the trust material &mdash; the signing key has been revoked, so signatures made under it no longer verify. Which keys to trust is the reader&rsquo;s decision, made from the keys file they choose; the verifiers enforce it.</p>
+
+    <h3>7. Make one change of your own, and re-verify</h3>
+    <pre><code>cp site/explorer-records/valid-package.json /tmp/my-package.json
+# change one character in any recorded value in /tmp/my-package.json —
+# for example, one digit of the matter identifier
+node verifier/aletheia-verify.mjs /tmp/my-package.json --trusted-keys site/explorer-records/valid-trusted-keys.json --json</code></pre>
+    <p>Expected: exit code 1, <code>valid: false</code>. The number of errors depends on the change you made; the verdict does not.</p>
+  </section>
+
+  <section id="what-this-establishes">
+    <h2>What this establishes, and what it does not</h2>
+    <p>Completing the path establishes three things, each by a check you ran yourself: the archive you hold is the archive the release published (step 1); it was built by the project&rsquo;s release workflow from the tagged source (step 2); and evidence packages in the published format verify offline under keys you select, and fail when a record is altered or a key is revoked (steps 3&ndash;7).</p>
+    <p>It does not establish that the platform is production ready &mdash; release v23.0.0 is classification C, development-only, for pilots with synthetic data &mdash; and it does not establish that the contents of any package are true. The project&rsquo;s own statement of its limitations is on the <a href="index.html#limits">landing page</a>, and the register of what remains open is the <a href="state-of-proof.html">State of proof</a> page.</p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Aletheia ProofOS Commons &mdash; built by the Santa Barbara Legal Clinic. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
+    <p>Every command on this page was run against the published v23.0.0 release artefacts before this page was written, and the expected results are the results those runs produced.</p>
+  </div>
+</footer>
+
+</body>
+</html>
