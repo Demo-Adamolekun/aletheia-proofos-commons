@@ -177,6 +177,8 @@ An independent evaluation of Aletheia ProofOS has been commissioned under a sign
 
 The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Clinic does not edit, soften, delay, or approve them.
 
+**Evaluator Evidence Pack.** An evaluator working in the console can download the complete evidence pack in one action. It is generated from live system state at the moment of the request and contains the claims register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest (evidence-pack/1.0). Proposed claims are carried in a separate section, with no evidence asserted for them. The repository ships an independent verifier (`scripts/verify-evidence-pack.mjs`) that re-checks every hash in the pack and re-derives from the register of record the artefacts the pack must contain. The format is specified in [docs/EVIDENCE_PACK.md](docs/EVIDENCE_PACK.md).
+
 ### What it is
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
