@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_fbe31d760babc81cb3401eba618662cb",
+  "manifestId": "srcmanifest_c6b2bc03ad3b0e39884e880dc552f35e",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -35,7 +35,7 @@
   "files": [
     {
       "path": "Dockerfile",
-      "sha256": "97f176e72da6fcf39e869d5d0ec3d976e77ff31d6de666433aa9de959d78e91f"
+      "sha256": "11915e0e35b66e12b199369cce63ec9fea7c13de6da811e1c35c4ca40071779c"
     },
     {
       "path": "Dockerfile.cell",
@@ -472,14 +472,6 @@
     {
       "path": "scripts/differential-check.mjs",
       "sha256": "5ed766b5ea626ee135b2c5fdcce3dd55b92221bb81832edfe12f9523167a8902"
-    },
-    {
-      "path": "scripts/eval-gate-verifiers.mjs",
-      "sha256": "e5c0783471346c5b32b2e86a7c68521b27d1bd906ce168a11fa8744e4877e392"
-    },
-    {
-      "path": "scripts/eval-gate.mjs",
-      "sha256": "b619f7e37ac7bb18252db6145bebf111d7c4735469ff2afd6da3a6164617614d"
     },
     {
       "path": "scripts/failover-drill.mjs",
@@ -2482,8 +2474,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 612,
-  "manifestHash": "sha256:fbe31d760babc81cb3401eba618662cb77350f3c20421e4009624f966c60df9b",
+  "fileCount": 610,
+  "manifestHash": "sha256:c6b2bc03ad3b0e39884e880dc552f35eb532bb53331c7741eca33d76c982bc4c",
   "supersedesRef": "sha256:e9a0c9f1c50aa43572ed98ba03208c8b970416df25a5d2de376fa2ebc030e4f3",
-  "createdAt": "2026-12-30T15:03:03.330Z"
+  "createdAt": "2026-12-30T14:23:14.019Z"
 }
