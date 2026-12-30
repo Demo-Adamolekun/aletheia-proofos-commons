@@ -120,6 +120,9 @@ export function ComplianceWorkspacePage({ user }: { user: User }): React.JSX.Ele
       <p className="notice notice-info">{t("compliance.syntheticNotice")}</p>
       <Notice notice={action.notice} onClose={() => action.setNotice(null)} />
 
+      <h2>{t("compliance.scenarioTitle")}</h2>
+      <p>{t("compliance.scenarioBody")}</p>
+
       <h2>{t("compliance.datasetsTitle")}</h2>
       {datasets.data.datasets.length === 0 ? (
         <Empty>{t("compliance.noDatasets")}</Empty>

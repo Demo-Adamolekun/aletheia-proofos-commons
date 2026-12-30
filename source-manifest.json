@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_6441477b6f060bb3c38c9bdbd0694ce2",
+  "manifestId": "srcmanifest_2b431795fac5d87c85cd1689e18f85d1",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -662,10 +662,6 @@
       "sha256": "d02e4bf4693db15925ab46b0ef7f7e774bfe1255d25c37828fb2af23e1fc1374"
     },
     {
-      "path": "scripts/verify-evidence-pack.mjs",
-      "sha256": "af41dd5c863e1fbd17b4cef10fac52dd86cd8c748bd2c5f1e94ae19e1c263393"
-    },
-    {
       "path": "scripts/walkthrough-v20.mjs",
       "sha256": "50a83fec24ce384815c7ee9e8557f39886f0158fb263ba1989f9289d4091290c"
     },
@@ -1062,10 +1058,6 @@
       "sha256": "d5fedbb1aba921529b98e78d2ac9a89f827be47b71b5ec56dd8c8664261d1f2b"
     },
     {
-      "path": "src/server/evidence-pack.ts",
-      "sha256": "92f8a526004c22be5689d36ec12d5b923ca3150a59bbcf27bf70c40015a72b4f"
-    },
-    {
       "path": "src/server/founder/role-bundles.ts",
       "sha256": "6da4df470b35b3f4e0a960d6b87502920ac9a775aef985ece9f9cf5930d9d812"
     },
@@ -1223,7 +1215,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "9f447b438919615176c860427465581a8a35e6caeb5c1d740800dcf784cc3e51"
+      "sha256": "2e2a40e95b828b1e22e0b5820abc8f54ea938fdbfec640f5ce698c1b4331c063"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1244,10 +1236,6 @@
     {
       "path": "src/server/util.ts",
       "sha256": "6a67e9bc46f2687d9c363406099154e6586093de7847fc8eb8ce9c983c3652bb"
-    },
-    {
-      "path": "src/server/zip.ts",
-      "sha256": "945bd3ac6cb305fdd8e364c1492c3cec711696633267be15d091d4b6a59c3a2a"
     },
     {
       "path": "tests/adversarial/advisor-boundary-v22.test.ts",
@@ -1650,10 +1638,6 @@
       "sha256": "b83d4a0be656520feb4c6eb260f6e5aeb09315cf3e63d11487a898293120815d"
     },
     {
-      "path": "tests/integration/evidence-pack.test.ts",
-      "sha256": "8e7fdfa4ec4192203978c65ae75eccefd51568e022af0be7150ed5ebb1233e0b"
-    },
-    {
       "path": "tests/integration/evidence-tamper.test.ts",
       "sha256": "3ca72458ec0ffb1e455487e670aa6f1d8d66674ee624297db21b327093af6ce5"
     },
@@ -1712,6 +1696,10 @@
     {
       "path": "tests/integration/instance-signing.test.ts",
       "sha256": "66b216e386c63f708363f01c83947b72e796e2e3fcb9220e093a7f84da8bfc73"
+    },
+    {
+      "path": "tests/integration/integrated-compliance-scenario.test.ts",
+      "sha256": "354054eea94492c8bf2a06bdfa4a3ca141a50105e3fc3a012d7168cd95b6ecbf"
     },
     {
       "path": "tests/integration/integrity-graph-api.test.ts",
@@ -2310,10 +2298,6 @@
       "sha256": "eef4512fccfc99650ccef400f078092b1db155671cb4e54f5d6e0629fb49fdd9"
     },
     {
-      "path": "tests/unit/zip.test.ts",
-      "sha256": "4179abb70ca1970c6302e0b902ea85cb42591a62f180d26b72b63e17803f804a"
-    },
-    {
       "path": "tsconfig.json",
       "sha256": "7db7fc03a9eb76a0e8e00830034298d9cb02694c6cf8d773a0feb3ced8843c2b"
     },
@@ -2379,7 +2363,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "9cd14451011f3ecb213f37f2479384aa0f62818201c148814f263209a6d3af24"
+      "sha256": "b3f90fe6cfa58d79ef3e6c1f6a170eb108d2abc873973ff07a22a7eed35857b2"
     },
     {
       "path": "web/src/main.tsx",
@@ -2411,7 +2395,7 @@
     },
     {
       "path": "web/src/pages/ComplianceWorkspace.tsx",
-      "sha256": "240566cb292db4e96253a8d2b05682b029dc0cb80033633d8ee2619c9e1d7d52"
+      "sha256": "b06209e5f305d474764512b937c5631028cb3479398d25d90e077e4eaddc242d"
     },
     {
       "path": "web/src/pages/Constitution.tsx",
@@ -2483,7 +2467,7 @@
     },
     {
       "path": "web/src/pages/Verify.tsx",
-      "sha256": "e21680860de068ed3af6e34c497e684f8a32a7b9052e26d7af87019ccfabff13"
+      "sha256": "cb4ec17e534e05388602c178f19d51851fb1f14814ed4cd61eb5ac233c4b0835"
     },
     {
       "path": "web/src/product-version.ts",
@@ -2506,8 +2490,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 618,
-  "manifestHash": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
-  "supersedesRef": "sha256:4b9420d3e302ab90e3ee2e9bb498d067da8de87a89d64c9b6a2ca1ea3174df3f",
-  "createdAt": "2026-12-30T19:03:41.339Z"
+  "fileCount": 614,
+  "manifestHash": "sha256:2b431795fac5d87c85cd1689e18f85d1f8d06e575ef7cce759d064b61b05805e",
+  "supersedesRef": "sha256:e6b90b31bb470ab79eeabe5af19e487c46bdbc21cae789402643870f6a2ef168",
+  "createdAt": "2026-12-30T20:14:24.732Z"
 }

@@ -9,7 +9,7 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 | Status | Count |
 |---|---|
 | Proposed | 5 |
-| Designed | 6 |
+| Designed | 5 |
 | Implemented | 10 |
 | Internally tested | 29 |
 | Deployed | 19 |
@@ -19,7 +19,7 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 | Commercially validated | 0 |
 | Unsupported | 2 |
 | Contradicted | 5 |
-| **Total** | **76** |
+| **Total** | **75** |
 
 No claim is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated: under the assurance register's authentication rule, external states require an authenticated external record in `docs/INDEPENDENT_ASSURANCE.md`, which carries no completed entries at baseline.
 
@@ -61,7 +61,7 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-032 | OII (Organizational Integrity Index) is a research programme: it reports evidence coverage and uncertainty alongside any score, and makes no claims about any real institution today. | README | Designed | Proposed | — |
 | CR-033 | The platform computes no score of any person. | README | Internally tested | Implemented and internally tested | — |
 | CR-034 | Aletheia Runtime is the proposed programmable environment for building applications on Aletheia infrastructure. | README | Proposed | Proposed | — |
-| CR-035 | Aletheia Core is the computational engine: organizational modeling, compliance analysis, and decision support over the institution's own records. | README | Designed | Proposed | — |
+| CR-035 | Aletheia Core is the computational engine: organizational modeling, compliance analysis, and decision support over the institution's own records. | README | Internally tested | Proposed | — |
 | CR-036 | The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. | README | Designed | Proposed | — |
 | CR-037 | The running advisor is a deterministic template advisor, labelled in-product as not an AI model, advisory only. | Live demo | Deployed | Implemented and demonstrated | yes |
 | CR-038 | Deployments can enable Aletheia AI, an Anthropic-backed advisor (clinic website card 03). | Clinic website | Implemented | Implemented and internally tested | — |
@@ -102,6 +102,5 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-073 | When a gate decision is authorized and recorded, the platform issues exactly one Decision Receipt (aletheia.decision-receipt/v1): an append-only, Ed25519-signed record binding the decision to its authorizing evaluatio… | Repository | Implemented | Implemented | no |
 | CR-074 | The governed-learning enforcement inventory maps each of the seven §14 protected objects — authorization rules, evidence requirements, institutional policies, release conditions, verification requirements, historical … | Repository | Proposed | Proposed | no |
 | CR-075 | An end-to-end demonstration in the repository runs a recorded Aletheia AI advisor output through the production release gate twice — once as produced, and once with a single change (the draft it proposes has gained a … | Repository | Internally tested | Internally tested | no |
-| CR-082 | An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemen… | Console / API | Internally tested | Implemented and internally tested | no |
 
 Full claim text, evidence locations, and known limitations for every entry are in `evidence/claims_register.json`. The Phase Zero view of this register is `docs/excellence/CLAIM_REGISTER.json` (generated).

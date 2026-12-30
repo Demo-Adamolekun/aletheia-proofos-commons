@@ -37,7 +37,7 @@
   "Deployed": 19,
   "Internally tested": 29,
   "Implemented": 10,
-  "Designed": 6,
+  "Designed": 5,
   "Proposed": 5,
   "Contradicted": 5,
   "Unsupported": 2
@@ -906,19 +906,20 @@
    "source_location": "README.md — Architecture",
    "capability_category": "Organizational model",
    "property": [],
-   "status": "Designed",
+   "status": "Internally tested",
    "legacy_status": "Proposed",
    "verified_live": null,
-   "implementation_location": null,
-   "test_location": null,
-   "demonstration_location": null,
+   "implementation_location": "The Core is exercised as one orchestrated run over the existing modules — financial-import.ts / financial-dataset.ts (ingest), integrity-graph.ts + aoca.ts (detection), advisory-deliberation.ts (PCA), aoda.ts, resolution-book.ts, constitution-engine.ts, the Proof Spine release gate, governed-execution.ts, the evidence-package export, financial-measurement.ts, learning/* — composed by tests/integration/integrated-compliance-scenario.test.ts. No separate Core module exists.",
+   "test_location": "tests/integration/integrated-compliance-scenario.test.ts (PostgreSQL integration battery; one matter through every stage, blocked and successful gate runs, both standalone verifiers at exit 0 on the package and exit 1 on a tampered copy)",
+   "demonstration_location": "docs/INTEGRATED_SCENARIO.md; evidence/integrated-scenario/scenario-record.json (one recorded run's stage outputs)",
    "evidence_location": [
-    "Product audit row 19: no Core module exists; integration is de facto — Governed Execution completes the flow in substance"
+    "Product audit row 19: no Core module exists; integration is de facto — Governed Execution completes the flow in substance",
+    "Integrated compliance scenario run, 2026-12-30: one synthetic matter through ingest, detection, deliberation, AODA evaluation, resolution, constitutional evaluation, the release gate (three refusals, then PERMIT and delivery), governed execution, both-verifier package verification, outcome measurement, and the learning report — recorded in evidence/integrated-scenario/scenario-record.json"
    ],
-   "known_limitations": "The named integration layer has not been built as its own milestone; the components it names are classified individually in this register (CR-021…CR-030). The layer is an architectural designation, not a module.",
-   "last_verified": "2026-12-25",
-   "version": "22.0.1",
-   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "known_limitations": "The Core is a formalized orchestration over the existing modules, not a separate engine module; the components it names are classified individually in this register (CR-021…CR-030). The integrated run is synthetic end to end and runs in the integration battery against a disposable database; it has not run against a live institution's records.",
+   "last_verified": "2026-12-30",
+   "version": "23.0.0",
+   "commit": "099114d68401f666765b7800528b6c5c6a2e364d",
    "independent_reproduction_status": "None recorded",
    "external_validation_status": "None",
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
@@ -1920,31 +1921,6 @@
    "status": "Internally tested",
    "surface": "Repository",
    "test_location": "scripts/ai-output-gate-demo.mjs (self-verifying: runs both standalone verifiers over the produced package and the tampered copy as subprocesses and exits non-zero unless all ten recorded expectations hold)",
-   "verified_live": false,
-   "version": "23.0.0"
-  },
-  {
-   "capability_category": "Independent evaluation (CB family)",
-   "claim": "An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest conforming to evidence-pack/1.0. Proposed claims are carried in a separate, clearly labelled section with no evidence asserted for them, and two exports from unchanged state produce identical manifests and identical archives.",
-   "commit": null,
-   "demonstration_location": null,
-   "evidence_location": [
-    "docs/EVIDENCE_PACK.md",
-    "scripts/verify-evidence-pack.mjs"
-   ],
-   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
-   "external_validation_status": null,
-   "id": "CR-082",
-   "implementation_location": "src/server/evidence-pack.ts; src/server/zip.ts; src/server/routes.ts (GET /api/evidence-pack; GET /api/evidence-pack/manifest)",
-   "independent_reproduction_status": "None recorded",
-   "known_limitations": "Entered at Internally tested on landing (CB-01, 2026-12-30), on the strength of the integration suite landed with it: the routes serve the pack to evidence.export holders and refuse other roles, the console download surface is in the same landing, the independent verifier accepts the exported pack, and two exports from unchanged state are byte-identical. Not verified live: the unassisted download from the live demo follows the next republish, and Implemented requires that check. The pack bundles each evidence reference that resolves to a file in the repository; a reference that names no repository file is carried verbatim in the extract as a reference, not a file.",
-   "last_verified": "2026-12-30",
-   "legacy_status": "Implemented and internally tested",
-   "property": [],
-   "source_location": "docs/EVIDENCE_PACK.md",
-   "status": "Internally tested",
-   "surface": "Console / API",
-   "test_location": "tests/integration/evidence-pack.test.ts; tests/unit/zip.test.ts",
    "verified_live": false,
    "version": "23.0.0"
   }

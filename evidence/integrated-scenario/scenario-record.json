@@ -1,0 +1,131 @@
+{
+  "scenario": "integrated-compliance-scenario",
+  "recordedAt": "2026-12-30T19:57:01.267Z",
+  "provenance": {
+    "baseRevision": "099114d68401f666765b7800528b6c5c6a2e364d",
+    "command": "npm run build, then node --test dist/tests/integration/integrated-compliance-scenario.test.js with ALETHEIA_TEST_POSTGRES_URL and ALETHEIA_TEST_POSTGRES_APP_URL set (the CI integration environment)",
+    "environment": "Disposable PostgreSQL 16, roles and migrations applied with the CI-identical bootstrap (migrations/pg/roles.sql, npm run db:migrate)"
+  },
+  "parameters": {
+    "seed": 20261230,
+    "recordCount": 400,
+    "preSplit": "development",
+    "outcomeSplit": "outcome"
+  },
+  "matterId": "mat_bd0ab60cebd9472c871fbb1a15ce5d8d",
+  "stages": {
+    "ingest": {
+      "datasetId": "fds_bfc92ae4c0c44feb81e2b3e61fd4cdc5",
+      "recordsEvaluated": 400,
+      "governedTransactions": 306
+    },
+    "detection": {
+      "findings": 120,
+      "approvalRequirementFindings": 48,
+      "recurrenceFinding": "aoca:recurrence:policy:acbb-dual-approval-v1:control:control:acbb-dual-approval-v1:approval_requirement",
+      "findingNodeKey": "aoca:policy:acbb-dual-approval-v1:txn:dev-000001"
+    },
+    "deliberation": {
+      "roles": [
+        "sensor",
+        "simulator",
+        "rule_keeper",
+        "legibility",
+        "adversarial_critic",
+        "consequence_checker"
+      ],
+      "dissentPresent": true,
+      "dissentRoleKeys": [
+        "adversarial_critic"
+      ],
+      "disagreementEntries": 1
+    },
+    "aoda": {
+      "evaluationKey": "aoda:integrated-scenario-fds_bfc92ae4c0c44feb81e2b3e61fd4cdc5",
+      "candidates": [
+        {
+          "candidateKey": "intervention:training-trial",
+          "status": "scored",
+          "rank": 2
+        },
+        {
+          "candidateKey": "intervention:control-change",
+          "status": "scored",
+          "rank": 1
+        },
+        {
+          "candidateKey": "intervention:remove-approval-requirement",
+          "status": "excluded_constraint",
+          "rank": null
+        }
+      ],
+      "recommendedCandidateKey": "intervention:control-change"
+    },
+    "resolution": {
+      "resolutionKey": "resolution:integrated-scenario-fds_bfc92ae4c0c44feb81e2b3e61fd4cdc5",
+      "outcome": "closed"
+    },
+    "constitutionEngine": {
+      "policyId": "AC-INTERVENTION-AUTHORIZATION",
+      "noApprover": "DENY",
+      "singleApprover": "DENY",
+      "twoDistinctApprovers": "PERMIT"
+    },
+    "releaseGate": {
+      "actionId": "act_89b95ece811b429c99eed4fc47e290ac",
+      "blockedNoApproval": {
+        "decision": "DENY",
+        "reasons": [
+          "APPROVAL_MISSING",
+          "REDACTION_REVIEW_MISSING"
+        ]
+      },
+      "selfApprovalStatus": 403,
+      "duplicateApprovalStatus": 409,
+      "blockedSingleApprover": {
+        "decision": "DENY",
+        "reasons": [
+          "INSUFFICIENT_VALID_APPROVALS",
+          "REDACTION_REVIEW_MISSING"
+        ]
+      },
+      "permitted": {
+        "decision": "PERMIT",
+        "executionId": "exe_158b127b76ec470c8d4e787dc0c5bed9"
+      },
+      "delivered": "delivered",
+      "deliveries": 1
+    },
+    "governedExecution": {
+      "orderKey": "execution-order:integrated-scenario-fds_bfc92ae4c0c44feb81e2b3e61fd4cdc5",
+      "selfAuthorizationCode": "EXECUTION_SELF_AUTHORIZATION",
+      "finalState": "executed"
+    },
+    "verification": {
+      "packageFormat": "aletheia.evidence-package/v2",
+      "packageManifestEnvelopeHash": "092c75b5bd20e4d966fb81de2f3c8caade0ad1612fbda61ea17ced67330976dc",
+      "nodeVerifierValidExit": 0,
+      "pythonVerifierValidExit": 0,
+      "nodeVerifierTamperedExit": 1,
+      "pythonVerifierTamperedExit": 1
+    },
+    "measurement": {
+      "preViolations": 84,
+      "preGoverned": 306,
+      "preRatePer1000": 274.5098039215687,
+      "outcomeViolations": 42,
+      "outcomeGoverned": 292,
+      "outcomeRatePer1000": 143.83561643835617,
+      "rateChangePer1000": -130.6741874832125
+    },
+    "complianceReport": {
+      "reportHash": "5f9c150b16e7e5799c4113c9ee3ce6e0acae7e7e2fe363f3965e4b8bdcd70568",
+      "evidencePackageHash": "092c75b5bd20e4d966fb81de2f3c8caade0ad1612fbda61ea17ced67330976dc"
+    },
+    "learningLoop": {
+      "reportId": "ilr_2c2d43ac97ece0420cb48763bce0eddc",
+      "schema": "aletheia.institutional-learning-report/v1",
+      "contentHash": "2c2d43ac97ece0420cb48763bce0eddc54f6e46686ebade739a09f824e41bc75"
+    }
+  }
+}
