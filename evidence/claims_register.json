@@ -35,7 +35,7 @@
  ],
  "counts_by_status": {
   "Deployed": 19,
-  "Internally tested": 27,
+  "Internally tested": 28,
   "Implemented": 10,
   "Designed": 6,
   "Proposed": 5,
@@ -1896,6 +1896,31 @@
    "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
+  },
+  {
+   "capability_category": "Independent evaluation (CB family)",
+   "claim": "An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest conforming to evidence-pack/1.0. Proposed claims are carried in a separate, clearly labelled section with no evidence asserted for them, and two exports from unchanged state produce identical manifests and identical archives.",
+   "commit": null,
+   "demonstration_location": null,
+   "evidence_location": [
+    "docs/EVIDENCE_PACK.md",
+    "scripts/verify-evidence-pack.mjs"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-082",
+   "implementation_location": "src/server/evidence-pack.ts; src/server/zip.ts; src/server/routes.ts (GET /api/evidence-pack; GET /api/evidence-pack/manifest)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Internally tested on landing (CB-01, 2026-12-30), on the strength of the integration suite landed with it: the routes serve the pack to evidence.export holders and refuse other roles, the console download surface is in the same landing, the independent verifier accepts the exported pack, and two exports from unchanged state are byte-identical. Not verified live: the unassisted download from the live demo follows the next republish, and Implemented requires that check. The pack bundles each evidence reference that resolves to a file in the repository; a reference that names no repository file is carried verbatim in the extract as a reference, not a file.",
+   "last_verified": "2026-12-30",
+   "legacy_status": "Implemented and internally tested",
+   "property": [],
+   "source_location": "docs/EVIDENCE_PACK.md",
+   "status": "Internally tested",
+   "surface": "Console / API",
+   "test_location": "tests/integration/evidence-pack.test.ts; tests/unit/zip.test.ts",
+   "verified_live": false,
+   "version": "23.0.0"
   }
  ]
 }
