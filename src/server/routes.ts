@@ -166,6 +166,7 @@ import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync 
 import { replayEvaluationAsync } from "./proofspine/replay.js";
 import { decisionLatencyHours, finalizeMatterAsync } from "./proofspine/ledger.js";
 import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
+import { buildEvidencePack, buildEvidencePackManifest } from "./evidence-pack.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
 import { eventKeysForPublication, publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
@@ -4210,6 +4211,33 @@ export function buildRouter(): Router {
           contentType: "application/json; charset=utf-8",
           data: `${JSON.stringify(pkg, null, 2)}\n`,
           filename: `aletheia-evidence-${reference}-${mode}.json`,
+        },
+      };
+    },
+  });
+  // ------------------------------------------------- evaluator evidence pack
+  // CB-01: one action produces the complete evaluator evidence pack from
+  // live system state (register extract, artefacts for claims at
+  // Implemented or above, limitations text, SHA-256 manifest —
+  // evidence-pack/1.0; docs/EVIDENCE_PACK.md). The manifest route serves
+  // the same manifest the archive carries, for console preview.
+  r.add({
+    method: "GET",
+    path: "/api/evidence-pack/manifest",
+    access: "evidence.export",
+    handler: async () => ({ body: buildEvidencePackManifest() }),
+  });
+  r.add({
+    method: "GET",
+    path: "/api/evidence-pack",
+    access: "evidence.export",
+    handler: async () => {
+      const pack = buildEvidencePack();
+      return {
+        raw: {
+          contentType: "application/zip",
+          data: pack.zip,
+          filename: "aletheia-evidence-pack.zip",
         },
       };
     },
