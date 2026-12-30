@@ -458,6 +458,13 @@ Decision Receipts are issued by the gate-decision recording path when a gate eva
 | GET | `/api/role-bundles` | session — the nine institutional role bundles with their server-resolved permissions and home sections |
 | GET | `/api/role-bundles/:bundleId` | session — one bundle by id; an unknown id is a 404 |
 
+## Institutional configuration environment (FI-2)
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/api/configuration/preview` | session — validate a configuration snapshot (four validators) and report whether it can be activated; stateless, nothing is persisted or activated |
+| POST | `/api/configuration/diff` | session — structural diff between two configuration snapshots, by section |
+
 ## What is NOT an API
 
 There is no public API for third parties to authorize releases, and no

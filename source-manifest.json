@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_a96f4380e9f1c410a84dede33a701c39",
+  "manifestId": "srcmanifest_be7406809a01d764a4d44c99a3d24e33",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1066,6 +1066,10 @@
       "sha256": "92f8a526004c22be5689d36ec12d5b923ca3150a59bbcf27bf70c40015a72b4f"
     },
     {
+      "path": "src/server/founder/config-validators.ts",
+      "sha256": "d9431d5f8bb7adc13d4c8512576e65ae557d8d4cb2c3706bbcc635212cacb3d3"
+    },
+    {
       "path": "src/server/founder/role-bundles.ts",
       "sha256": "6da4df470b35b3f4e0a960d6b87502920ac9a775aef985ece9f9cf5930d9d812"
     },
@@ -1227,7 +1231,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "9f447b438919615176c860427465581a8a35e6caeb5c1d740800dcf784cc3e51"
+      "sha256": "be69bcec7713090ff12806275b40617436585f6bd098c12cd61e7256aa02361b"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -2054,6 +2058,10 @@
       "sha256": "86cfb4564b0ba1ade94ba1d57093d55e900fb3be6e1f2076fe58a8628914375f"
     },
     {
+      "path": "tests/unit/fi-config-validators.test.ts",
+      "sha256": "ee67acf2077c1f3a4a74f392c2be7e851700a6d1e074e360faf19e12a7adde55"
+    },
+    {
       "path": "tests/unit/fi-role-bundles.test.ts",
       "sha256": "43bb729eb38eb96ba177aa739f89a6bddff2ab016056e760c9b734dc94138117"
     },
@@ -2387,7 +2395,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "9cd14451011f3ecb213f37f2479384aa0f62818201c148814f263209a6d3af24"
+      "sha256": "08c35ad1c32e04c666da704de36e35ec2d340ad4453cd2d253918620a52da2c5"
     },
     {
       "path": "web/src/main.tsx",
@@ -2411,7 +2419,7 @@
     },
     {
       "path": "web/src/pages/Admin.tsx",
-      "sha256": "4475ea07ab4cf6ff5ce64edf389cf5682475220b67ccf55c7efa66785e3eb0d3"
+      "sha256": "ea81f2a3a47a514d873f4f1c259cfb16d7430b9b087af3b7b18a91bd5dc8bb20"
     },
     {
       "path": "web/src/pages/Audit.tsx",
@@ -2514,8 +2522,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 620,
-  "manifestHash": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
-  "supersedesRef": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
-  "createdAt": "2026-12-30T20:11:29.999Z"
+  "fileCount": 622,
+  "manifestHash": "sha256:be7406809a01d764a4d44c99a3d24e3325a8779ab17f3a7945ae86df39e38e5c",
+  "supersedesRef": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
+  "createdAt": "2026-12-30T22:56:59.109Z"
 }

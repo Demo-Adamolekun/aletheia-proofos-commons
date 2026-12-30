@@ -280,6 +280,8 @@ not external validation.
 
 **Institutional role bundles.** Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters.
 
+**Institutional configuration environment.** An institutional configuration environment validates a workspace before it can be activated: missing authority, circular approvals, contradictory requirements, and unreachable workflow states are reported, and a configuration with a blocking result cannot be activated.
+
 **Aletheia AI Advisor.** The advisor works inside the governed workflow: on any matter it produces a structured recommendation — summary, rationale, proposed action, draft and risks — from the matter's record, its controls and its evidence, and the recommendation's provenance is recorded with it. It advises only. It cannot approve, release or export; every consequential step still requires human authorization through the Proof Spine.
 
 ### Algorithms

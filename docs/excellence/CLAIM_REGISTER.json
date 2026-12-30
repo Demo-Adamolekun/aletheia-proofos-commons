@@ -28,7 +28,7 @@
   "Internally tested": 27,
   "Implemented": 10,
   "Designed": 6,
-  "Proposed": 5,
+  "Proposed": 6,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1882,6 +1882,28 @@
    "status": "Proposed",
    "surface": "Repository",
    "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Institutional roles and configuration (FI family)",
+   "claim": "An institutional configuration environment validates a workspace before it can be activated: missing authority, circular approvals, contradictory requirements, and unreachable workflow states are reported, and a configuration with a blocking result cannot be activated.",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "evidence_location": [],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-083",
+   "implementation_location": "src/server/founder/config-validators.ts; src/server/routes.ts (POST /api/configuration/preview, /api/configuration/diff)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Proposed on landing (FI-2, 2026-12-30); status moves only on the register owner's evidence rules. Merged to the repository; not verified live. Preview/diff are stateless; activated ConfigurationVersion persistence is recorded remaining integration work in the FI-2 build spec.",
+   "last_verified": "2026-12-30",
+   "legacy_status": "Proposed",
+   "property": [],
+   "source_location": "src/server/founder/config-validators.ts; src/server/routes.ts (POST /api/configuration/preview, /api/configuration/diff)",
+   "status": "Proposed",
+   "surface": "Repository",
+   "test_location": "tests/unit/fi-config-validators.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
   }
