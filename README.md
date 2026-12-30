@@ -42,6 +42,8 @@ The verification path the tour depends on was repaired and verified live on 2026
 
 The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 
+**An AI output, tested end to end.** `scripts/ai-output-gate-demo.mjs` runs a recorded Aletheia AI advisor output through the release gate twice: once as produced, and once with a single change — the draft it proposes has gained a government identifier. The platform's own redaction scan finds the identifier, and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (`REDACTION_BLOCKING_FINDINGS`); the other ten are unchanged, and the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. The recorded run and the package are in `evidence/ai-output-gate-demo/`; what the demonstration shows, and what it does not, is stated in `docs/AI_OUTPUT_GATE_DEMO.md`.
+
 ### Institutional Pilot Evaluator Program
 
 Santa Barbara Legal Clinic, steward of Aletheia ProofOS, runs a

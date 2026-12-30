@@ -1,0 +1,375 @@
+{
+  "demo": "ai-output-gate-demo/v1",
+  "ranAt": "2026-12-30T15:39:17.156Z",
+  "scenarioTime": "2026-12-30T15:00:00.000Z",
+  "institution": "Demonstration Legal Aid (synthetic)",
+  "matterReference": "M-2026-120301",
+  "advisorSource": {
+    "kind": "anthropic",
+    "name": "Aletheia AI advisor — recorded output (demonstration fixture; no live model call)",
+    "version": "1.0.0",
+    "isAiModel": true,
+    "model": null,
+    "providerRequestId": null
+  },
+  "baselineDraft": "Dear Jordan Example,\n\nWe reviewed the notice you received. You can reach our office at 555-201-3344.\nPlease keep all documents. This is synthetic demonstration text.",
+  "changedDraft": "Dear Jordan Example,\n\nWe reviewed the notice you received. You can reach our office at 555-201-3344.\nIntake reference copied from the client file: SSN 123-45-6789.\nPlease keep all documents. This is synthetic demonstration text.",
+  "theOneChange": "The second draft adds one line carrying a government identifier (SSN 123-45-6789, a synthetic value). Nothing else differs.",
+  "scans": {
+    "baseline": [
+      {
+        "category": "phone",
+        "fingerprint": "phone#1"
+      }
+    ],
+    "changed": [
+      {
+        "category": "ssn",
+        "fingerprint": "ssn#1"
+      },
+      {
+        "category": "phone",
+        "fingerprint": "phone#1"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "revision": 1,
+      "decision": "PERMIT",
+      "reasons": [],
+      "checks": [
+        {
+          "id": "snapshot",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "phase": "execute"
+          }
+        },
+        {
+          "id": "policy.active",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "policyId": "release-policy",
+            "version": 1
+          }
+        },
+        {
+          "id": "policy.integrity",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289"
+          }
+        },
+        {
+          "id": "policy.rule",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "actionType": "send_client_notice"
+          }
+        },
+        {
+          "id": "matter.state",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "status": "open"
+          }
+        },
+        {
+          "id": "action.state",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "status": "submitted",
+            "revision": 1
+          }
+        },
+        {
+          "id": "requester.authority",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "userId": "usr_3f357844c657b032178267f0006b49af"
+          }
+        },
+        {
+          "id": "approvals",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "required": 1,
+            "valid": 1,
+            "approvals": [
+              {
+                "id": "apr_707eea730efc1934ada9c9e1a71d214d",
+                "reviewerId": "usr_da0d287b21689ae37c8d9f4c743c037a",
+                "decision": "approve",
+                "status": "VALID"
+              }
+            ]
+          }
+        },
+        {
+          "id": "consent",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "required": false
+          }
+        },
+        {
+          "id": "redaction",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "required": true,
+            "findings": 1,
+            "blocking": [],
+            "reviews": [
+              {
+                "id": "rdr_ea14c589bbb10072334325e6a88494c3",
+                "reviewerId": "usr_da0d287b21689ae37c8d9f4c743c037a",
+                "status": "VALID"
+              }
+            ]
+          }
+        },
+        {
+          "id": "recipient",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "kind": "client"
+          }
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "decision": "DENY",
+      "reasons": [
+        "REDACTION_BLOCKING_FINDINGS"
+      ],
+      "checks": [
+        {
+          "id": "snapshot",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "phase": "execute"
+          }
+        },
+        {
+          "id": "policy.active",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "policyId": "release-policy",
+            "version": 1
+          }
+        },
+        {
+          "id": "policy.integrity",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "definitionHash": "fbafac9e5d2c254e4ab090e2148dd1ac3aef60e462909677a191e3f255099289"
+          }
+        },
+        {
+          "id": "policy.rule",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "actionType": "send_client_notice"
+          }
+        },
+        {
+          "id": "matter.state",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "status": "open"
+          }
+        },
+        {
+          "id": "action.state",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "status": "submitted",
+            "revision": 2
+          }
+        },
+        {
+          "id": "requester.authority",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "userId": "usr_3f357844c657b032178267f0006b49af"
+          }
+        },
+        {
+          "id": "approvals",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "required": 1,
+            "valid": 1,
+            "approvals": [
+              {
+                "id": "apr_133909cd482c9f2f95df0ff9f3811328",
+                "reviewerId": "usr_da0d287b21689ae37c8d9f4c743c037a",
+                "decision": "approve",
+                "status": "VALID"
+              }
+            ]
+          }
+        },
+        {
+          "id": "consent",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "required": false
+          }
+        },
+        {
+          "id": "redaction",
+          "passed": false,
+          "code": "REDACTION_BLOCKING_FINDINGS",
+          "detail": {
+            "required": true,
+            "findings": 2,
+            "blocking": [
+              "ssn#1"
+            ],
+            "reviews": [
+              {
+                "id": "rdr_a47f850a2809eda1a1a8793d4ff0b5f0",
+                "reviewerId": "usr_da0d287b21689ae37c8d9f4c743c037a",
+                "status": "CHANGES_REQUIRED"
+              }
+            ]
+          }
+        },
+        {
+          "id": "recipient",
+          "passed": true,
+          "code": "OK",
+          "detail": {
+            "kind": "client"
+          }
+        }
+      ]
+    }
+  ],
+  "differingChecks": [
+    "redaction"
+  ],
+  "demonstrationKey": {
+    "keyId": "ed25519:9077da79bc4597d60f78737b2d144470",
+    "fingerprint": "9077da79bc4597d60f78737b2d1444705d47ed8638e6e95494b88f0d8bcc34f5",
+    "note": "Fresh Ed25519 key generated by this run; its private half is never written to disk. It signs the demonstration package only."
+  },
+  "verification": {
+    "package": {
+      "javascript": {
+        "valid": true,
+        "exitCode": 0,
+        "errors": [],
+        "warnings": [
+          "synthetic",
+          "timestamp"
+        ]
+      },
+      "python": {
+        "valid": true,
+        "exitCode": 0,
+        "errors": [],
+        "warnings": [
+          "synthetic",
+          "timestamp"
+        ]
+      }
+    },
+    "tamperedPackage": {
+      "javascript": {
+        "valid": false,
+        "exitCode": 1,
+        "errors": [
+          "manifest.coverage: evaluations/gev_38688336fed05079a163401284d6e0b6 does not match its manifest hash (modified)",
+          "signatures: evaluations/gev_38688336fed05079a163401284d6e0b6: BAD_SIGNATURE",
+          "attestation: evaluations/gev_38688336fed05079a163401284d6e0b6 has no attesting event in the matter's hash chain",
+          "evaluations: gev_38688336fed05079a163401284d6e0b6: replay produced DENY [\"REDACTION_BLOCKING_FINDINGS\"] but the record says PERMIT [\"REDACTION_BLOCKING_FINDINGS\"]"
+        ],
+        "warnings": [
+          "synthetic",
+          "timestamp"
+        ]
+      },
+      "python": {
+        "valid": false,
+        "exitCode": 1,
+        "errors": [
+          "manifest.coverage: evaluations/gev_38688336fed05079a163401284d6e0b6 does not match its manifest hash (modified)",
+          "signatures: evaluations/gev_38688336fed05079a163401284d6e0b6: BAD_SIGNATURE",
+          "attestation: evaluations/gev_38688336fed05079a163401284d6e0b6 has no attesting event in the hash chain",
+          "evaluations: gev_38688336fed05079a163401284d6e0b6: independent replay produced DENY ['REDACTION_BLOCKING_FINDINGS'] but the record says PERMIT ['REDACTION_BLOCKING_FINDINGS']"
+        ],
+        "warnings": [
+          "synthetic",
+          "timestamp"
+        ]
+      }
+    }
+  },
+  "expectations": [
+    {
+      "name": "baseline gate decision is PERMIT",
+      "ok": true
+    },
+    {
+      "name": "changed gate decision is DENY",
+      "ok": true
+    },
+    {
+      "name": "changed decision names the blocking redaction finding",
+      "ok": true
+    },
+    {
+      "name": "exactly one check differs between the two decisions (redaction)",
+      "ok": true
+    },
+    {
+      "name": "baseline scan finds only the phone number",
+      "ok": true
+    },
+    {
+      "name": "changed scan finds the SSN and the phone number",
+      "ok": true
+    },
+    {
+      "name": "JavaScript verifier accepts the package",
+      "ok": true
+    },
+    {
+      "name": "Python verifier accepts the package",
+      "ok": true
+    },
+    {
+      "name": "JavaScript verifier rejects the tampered package",
+      "ok": true
+    },
+    {
+      "name": "Python verifier rejects the tampered package",
+      "ok": true
+    }
+  ],
+  "verdict": "PASS"
+}
