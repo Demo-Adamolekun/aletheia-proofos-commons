@@ -183,7 +183,7 @@ Everything the reviewer needs is public. No special access, account, or Clinic a
 
 - **Public repository:** https://github.com/Demo-Adamolekun/aletheia-proofos-commons
 - **Landing page / project site:** https://demo-adamolekun.github.io/aletheia-proofos-commons/
-- **Live demo (synthetic data only):** https://aletheia-proofos-commons.replit.app
+- **Live demo (synthetic data only):** https://aletheiaproofos.com
 
 Supporting repository documents the reviewer may wish to start from: `docs/VERIFICATION.md` and `BUILD_VALIDATION.json` (the project's own verified record, including its current development-stage classification), `docs/INDEPENDENT_ASSURANCE.md` (the register this review will be entered in), `docs/REVIEWER_INDEPENDENCE.md`, `docs/ASSURANCE_SCOPE.md` (the limits of what any review establishes), and `docs/SECURITY_REVIEW_PACK.md`.
 
@@ -356,7 +356,7 @@ Synthetic data only, throughout. Nothing in this document is a result: no test h
 
 | | Public demonstration console | [Organization] pilot instance |
 |---|---|---|
-| Address | https://aletheia-proofos-commons.replit.app | Provisioned for [Organization] alone; address issued at provisioning |
+| Address | https://aletheiaproofos.com | Provisioned for [Organization] alone; address issued at provisioning |
 | Who can open it | Anyone — it is the try-it-yourself version | [Organization]'s named people only |
 | Purpose | A visitor works the synthetic matters and sees the mechanism | The controlled evaluation: the partner runs the Verdict Tests and judges them |
 | Accounts | One public sign-in, shared by design (`caseworker@demo.invalid`) | **Named accounts issued by invite** — no shared passwords |
