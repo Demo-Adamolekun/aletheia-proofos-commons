@@ -86,8 +86,7 @@ programme holds: the Independent Assurance Register carries no
 authenticated review (CR-048); the one external exercise on record
 (2026-12-03) is unauthenticated in the register and therefore does
 not lift any claim (EV-012); the Brightfield engagement is in
-formation, its only response two AI drafts that record no findings
-(CR-047, EV-009). Nothing in this baseline is externally validated,
+formation (CR-047). Nothing in this baseline is externally validated,
 and nothing is written as if it were.
 
 The six Contradicted entries are all live-surface claims, and five
