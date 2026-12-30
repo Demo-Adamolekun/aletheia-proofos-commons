@@ -63,18 +63,33 @@ test("executeProtectedAction is gone entirely (v21 full cutover)", () => {
   assert.deepEqual(writers(/executeProtectedAction\(/), []);
 });
 
-test("executeProtectedActionAsync is reached only from the HTTP routes, the job runner, the airlock audit harness and its own definition", () => {
+test("executeProtectedActionAsync is reached only from the job runner, the airlock audit harness, the explained wrapper and its own definition", () => {
   // The async seam: Postgres gate when pgDeps is supplied, SQLite gate
-  // otherwise. Callers are the HTTP routes and the async job runner; the
-  // definition itself lives in execution.ts. The fourth caller is the
-  // advisory-airlock audit harness (B1): it drives this seam directly,
-  // like every other step it drives at the domain layer, to prove a
-  // premature execute is denied. It runs only against disposable
-  // instances — imported solely by its integration test and the operator
-  // script (scripts/audit-advisory-airlock.mjs); nothing in the serving
-  // path imports it. Registering it here is deliberate: any FURTHER file
-  // reaching for the seam fails this test.
-  assert.deepEqual(writers(/executeProtectedActionAsync\(/), ["src/server/proofspine/advisory-airlock.ts", "src/server/proofspine/execution.ts", "src/server/proofspine/jobs.ts", "src/server/routes.ts"]);
+  // otherwise. Callers are the async job runner and the definition
+  // itself in execution.ts. The third caller is the advisory-airlock
+  // audit harness (B1): it drives this seam directly, like every other
+  // step it drives at the domain layer, to prove a premature execute is
+  // denied. It runs only against disposable instances — imported solely
+  // by its integration test and the operator script
+  // (scripts/audit-advisory-airlock.mjs); nothing in the serving path
+  // imports it. The HTTP routes no longer call the seam directly
+  // (walkthrough fix, 2026-12-30): they call the explained wrapper
+  // registered in the next test, which is the fourth reference, inside
+  // execution.ts itself. Registering this set here is deliberate: any
+  // FURTHER file reaching for the seam fails this test.
+  assert.deepEqual(writers(/executeProtectedActionAsync\(/), ["src/server/proofspine/advisory-airlock.ts", "src/server/proofspine/execution.ts", "src/server/proofspine/jobs.ts"]);
+});
+
+test("executeProtectedActionExplainedAsync is reached only from the HTTP routes and its own definition", () => {
+  // The explained wrapper (walkthrough fix, 2026-12-30): the routes'
+  // execute endpoints call it so an attempt that fails inside the gate
+  // is re-reported naming the failing checks the read-only preview
+  // computes, instead of surfacing as a bare failure. It adds no second
+  // execution path — it delegates to the seam above and to the preview,
+  // which authorizes nothing. Registering its caller set here is
+  // deliberate, on the same terms as the seam's: any FURTHER file
+  // reaching for it fails this test.
+  assert.deepEqual(writers(/executeProtectedActionExplainedAsync\(/), ["src/server/proofspine/execution.ts", "src/server/routes.ts"]);
 });
 
 test("the gate decision function is only invoked by execution, dispatch, replay and the preflight rehearsal", () => {
