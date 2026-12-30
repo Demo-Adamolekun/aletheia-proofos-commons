@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_e9a0c9f1c50aa43572ed98ba03208c8b",
+  "manifestId": "srcmanifest_b7eb83311da3293b25b6c00955d6b43c",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1810,6 +1810,10 @@
       "sha256": "edbe20e609ab343f32142fbed01fea12305105799ccb3859dab1595c42f7b24b"
     },
     {
+      "path": "tests/integration/regression-matrix.test.ts",
+      "sha256": "b4801ddca9e516d39b2596512d8d370be156ab8a3e83f9939c2ed4e74ed8b243"
+    },
+    {
       "path": "tests/integration/release-chain-ordering.test.ts",
       "sha256": "c9091c80b6a65a1aa14adf2c9527bdbb8128dfcf76ceaed504509b0636876f97"
     },
@@ -2474,8 +2478,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 610,
-  "manifestHash": "sha256:e9a0c9f1c50aa43572ed98ba03208c8b970416df25a5d2de376fa2ebc030e4f3",
-  "supersedesRef": "sha256:9ea213cf5b01d4ac1bd0a65e143503a8bf76683cdffefc9d011ad84cce4dd06c",
-  "createdAt": "2026-12-30T06:37:31.494Z"
+  "fileCount": 611,
+  "manifestHash": "sha256:b7eb83311da3293b25b6c00955d6b43cd5783209659f5fb6b66a314fb1930070",
+  "supersedesRef": "sha256:5740090253380f6b90f095243aab2da126ea2815a0215ed17d8ea1a1606464e6",
+  "createdAt": "2026-12-30T11:52:20.566Z"
 }
