@@ -40,15 +40,15 @@
 
   <section id="claims-register">
     <h2>Claims register &mdash; coverage by state</h2>
-    <p>Every public claim the project makes is entered in one claims register, and each entry carries the state the evidence for it has reached. The counts below were computed from the claims array of the register of record, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json"><code>evidence/claims_register.json</code></a> (entries CR-001&ndash;CR-070), at the as-of commit above. Generated views of the same register are published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CLAIMS_REGISTER.md">docs/CLAIMS_REGISTER.md</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/excellence/CLAIM_REGISTER.json">docs/excellence/CLAIM_REGISTER.json</a>.</p>
+    <p>Every public claim the project makes is entered in one claims register, and each entry carries the state the evidence for it has reached. The counts below were computed from the claims array of the register of record, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/evidence/claims_register.json"><code>evidence/claims_register.json</code></a> (entries <!-- register-range:start -->CR-001&ndash;CR-082<!-- register-range:end -->). The counts in the table below are generated from that register by <code>scripts/generate-state-of-proof.mjs</code> and checked against it; the rest of this page is rendered as of the commit above. Generated views of the same register are published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CLAIMS_REGISTER.md">docs/CLAIMS_REGISTER.md</a> and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/excellence/CLAIM_REGISTER.json">docs/excellence/CLAIM_REGISTER.json</a>.</p>
     <p>Read the states as coverage. <strong>Deployed</strong> means verified live. <strong>Internally tested</strong> means verified in testing, not yet live &mdash; an internally tested claim is presented as internally tested, never as deployed. <strong>Implemented</strong> means built, with the testing record stated in the entry. <strong>Designed</strong> means the specification is complete. <strong>Proposed</strong> means stated, not yet designed or built. <strong>Unsupported</strong> and <strong>Contradicted</strong> record claims the evidence does not support, or that live evidence contradicts, in the register&rsquo;s own terms.</p>
     <table>
       <thead><tr><th>State</th><th>Claims</th></tr></thead>
-      <tbody>
-        <tr><td>Proposed</td><td>3</td></tr>
+      <tbody><!-- claims-counts:start -->
+        <tr><td>Proposed</td><td>5</td></tr>
         <tr><td>Designed</td><td>6</td></tr>
-        <tr><td>Implemented</td><td>8</td></tr>
-        <tr><td>Internally tested</td><td>27</td></tr>
+        <tr><td>Implemented</td><td>10</td></tr>
+        <tr><td>Internally tested</td><td>29</td></tr>
         <tr><td>Deployed</td><td>19</td></tr>
         <tr><td>Externally reproduced</td><td>0</td></tr>
         <tr><td>Independently evaluated</td><td>0</td></tr>
@@ -56,7 +56,8 @@
         <tr><td>Commercially validated</td><td>0</td></tr>
         <tr><td>Unsupported</td><td>2</td></tr>
         <tr><td>Contradicted</td><td>5</td></tr>
-        <tr><td><strong>Total</strong></td><td><strong>70</strong></td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>76</strong></td></tr>
+      <!-- claims-counts:end -->
       </tbody>
     </table>
     <p>No entry is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated. Under the register&rsquo;s authentication rule, external states require an authenticated external record in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">docs/INDEPENDENT_ASSURANCE.md</a>, which carries no completed entries at the register&rsquo;s baseline.</p>
@@ -75,8 +76,8 @@
     <h3>Internal evaluation, 2026-12-26 &mdash; internal, not independent</h3>
     <p>The internal evaluation of 2026-12-26 (<a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/INTERNAL_EVALUATION_2026-12-26.md">docs/assurance/INTERNAL_EVALUATION_2026-12-26.md</a>) records that the six Verdict Tests (T1&ndash;T6) passed. <strong>This is an internal evaluation.</strong> It was performed by the Santa Barbara Legal Clinic, the project&rsquo;s steward, using its own tooling, against its own published demonstration. It is <strong>not</strong> an independent evaluation and <strong>not</strong> an external evaluation: the evaluator built the system under evaluation. Its results are presented under that label so they are read at their true weight.</p>
 
-    <h3>External validation &mdash; Nicholas Bulka</h3>
-    <p>The external validation published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_EXTERNAL_VALIDATION.md">docs/assurance/BULKA_EXTERNAL_VALIDATION.md</a> is Nicholas Bulka&rsquo;s validation of the project&rsquo;s vision and design documents. It is a design-level document; it is not an evaluation of the running system, and no independent evaluation of the running system has been completed.</p>
+    <h3>External review &mdash; Nicholas Bulka</h3>
+    <p>An early document by Nicholas Bulka, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_EXTERNAL_VALIDATION.md">docs/assurance/BULKA_EXTERNAL_VALIDATION.md</a>, comments on the project&rsquo;s vision and design documents. It is a design-level commentary; it is not a validation of the running system and not an evaluation of it. The review of record is his external review of November 19, 2026 &mdash; a read of the design documents and source code; the system was not built or run &mdash; published at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/BULKA_REVIEW_2026-11-19.md">docs/assurance/BULKA_REVIEW_2026-11-19.md</a> with the Santa Barbara Legal Clinic&rsquo;s response of December 27, 2026 at <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md">docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md</a>. No independent evaluation of the running system has been completed.</p>
 
     <h3>Commissioned evaluation &mdash; status</h3>
     <p>An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator&rsquo;s confirmation.</p>
