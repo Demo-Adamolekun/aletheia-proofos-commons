@@ -74,6 +74,32 @@ register (`docs/INDEPENDENT_ASSURANCE.md`), which is the register of
 record for external reviews and the source from which any public
 statement about them is drawn.
 
+## 2026-12-30 — Baseline comparison and scientific-validity statement (R-08)
+
+The Milestone 18 remainder was executed at main `099114d6`: AOCA and
+AODA were each run against a simpler computational baseline over fixed
+synthetic corpora, and the divergences were counted and published as
+`docs/validation/BASELINE_COMPARISON.md` with its machine record at
+`evidence/baseline-comparison/results.json` (generator:
+`scripts/baseline-comparison.mjs`). Over the 7,705 governed transactions
+of the financial evaluation dataset, the approval-count baseline reached
+precision 0.636 and recall 0.367 at transaction level, missing every
+violation class whose approval count is satisfied; AOCA's recorded run
+scored 1.000 on both measures at transaction level and at the harness's
+(transaction, rule) pair level. Over AODA's ten fixed cases, the plain
+weighted-sum baseline's top candidate was the prohibited or
+unevidenced candidate in 3 cases and stood where AODA makes no
+recommendation in 2 more. The financial benchmark was re-run for this
+entry and reproduced the committed evaluation figures exactly. The
+CB-03 evaluation gate was run the same day: all six suites passed
+against the thresholds in `eval-gates/gates.json`. A standing statement
+of the project's scientific position was published as
+`docs/validation/SCIENTIFIC_VALIDITY.md`: the validation record is
+software-correctness evidence, the models are experimental, and no
+scientific validation is claimed. No claims-register transition was
+made: no registered claim asserts the comparison, and none was amended
+to borrow its figures.
+
 ## Register growth
 
 The claims register's classified totals, by landing: 56 claims at the

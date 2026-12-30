@@ -322,7 +322,7 @@ Aletheia is under active research and development. The Proof Spine provides the 
 
 [Roadmap](docs/ROADMAP.md)
 
-[Validation record](docs/validation/TEST_MATRIX.md) — the test matrix, reproduction guide, validation history, and known failures, published beside the results they bound.
+[Validation record](docs/validation/TEST_MATRIX.md) — the test matrix, reproduction guide, validation history, and known failures, the baseline comparison of AOCA and AODA against simpler methods, and the scientific-validity statement that bounds what any of it means, published beside the results they bound.
 
 [GitHub](https://github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
