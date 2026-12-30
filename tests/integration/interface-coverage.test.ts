@@ -159,6 +159,16 @@ const EXCEPTIONS = new Set([
   "GET /api/matters/:p/analysis/check",
   "POST /api/matters/:p/analysis/elements/:p/adopt",
   "POST /api/auth/enrol",
+  // RL-9 (backlog 18A): the resource-allocation exercise routes are
+  // API-only in this slice; the console surface (the tradeoff and
+  // sensitivity page) is RL-10's manifest, which removes these
+  // exceptions when it lands.
+  "POST /api/v1/resource-allocation/exercises",
+  "GET /api/v1/resource-allocation/exercises",
+  "GET /api/v1/resource-allocation/exercises/:p",
+  "GET /api/v1/resource-allocation/exercises/:p/versions",
+  "POST /api/v1/resource-allocation/exercises/:p/amend",
+  "POST /api/v1/resource-allocation/exercises/:p/withdraw",
   // DR-1: Decision Receipts are issued by the gate-decision recording
   // path and read through these two routes; the console surface is the
   // Verify page's Decision Receipt panel, which lands with DR-2.

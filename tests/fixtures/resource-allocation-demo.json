@@ -1,0 +1,1132 @@
+{
+  "synthetic": true,
+  "label": "SYNTHETIC DEMONSTRATION DATA \u2014 a fictional organization. Every figure in this fixture is an authored constant for demonstration; it is not a measurement of any real institution, person, or organization.",
+  "organization": {
+    "name": "Fictional Demonstration Institution",
+    "departments": [
+      "Intake",
+      "Review",
+      "Records",
+      "Hearings",
+      "Administration"
+    ],
+    "matters": [
+      {
+        "matterKey": "matter:synthetic-01",
+        "title": "Synthetic unresolved matter 01",
+        "department": "Intake"
+      },
+      {
+        "matterKey": "matter:synthetic-02",
+        "title": "Synthetic unresolved matter 02",
+        "department": "Review"
+      },
+      {
+        "matterKey": "matter:synthetic-03",
+        "title": "Synthetic unresolved matter 03",
+        "department": "Records"
+      },
+      {
+        "matterKey": "matter:synthetic-04",
+        "title": "Synthetic unresolved matter 04",
+        "department": "Hearings"
+      },
+      {
+        "matterKey": "matter:synthetic-05",
+        "title": "Synthetic unresolved matter 05",
+        "department": "Administration"
+      },
+      {
+        "matterKey": "matter:synthetic-06",
+        "title": "Synthetic unresolved matter 06",
+        "department": "Intake"
+      },
+      {
+        "matterKey": "matter:synthetic-07",
+        "title": "Synthetic unresolved matter 07",
+        "department": "Review"
+      },
+      {
+        "matterKey": "matter:synthetic-08",
+        "title": "Synthetic unresolved matter 08",
+        "department": "Records"
+      },
+      {
+        "matterKey": "matter:synthetic-09",
+        "title": "Synthetic unresolved matter 09",
+        "department": "Hearings"
+      },
+      {
+        "matterKey": "matter:synthetic-10",
+        "title": "Synthetic unresolved matter 10",
+        "department": "Administration"
+      },
+      {
+        "matterKey": "matter:synthetic-11",
+        "title": "Synthetic unresolved matter 11",
+        "department": "Intake"
+      },
+      {
+        "matterKey": "matter:synthetic-12",
+        "title": "Synthetic unresolved matter 12",
+        "department": "Review"
+      },
+      {
+        "matterKey": "matter:synthetic-13",
+        "title": "Synthetic unresolved matter 13",
+        "department": "Records"
+      },
+      {
+        "matterKey": "matter:synthetic-14",
+        "title": "Synthetic unresolved matter 14",
+        "department": "Hearings"
+      },
+      {
+        "matterKey": "matter:synthetic-15",
+        "title": "Synthetic unresolved matter 15",
+        "department": "Administration"
+      },
+      {
+        "matterKey": "matter:synthetic-16",
+        "title": "Synthetic unresolved matter 16",
+        "department": "Intake"
+      },
+      {
+        "matterKey": "matter:synthetic-17",
+        "title": "Synthetic unresolved matter 17",
+        "department": "Review"
+      },
+      {
+        "matterKey": "matter:synthetic-18",
+        "title": "Synthetic unresolved matter 18",
+        "department": "Records"
+      },
+      {
+        "matterKey": "matter:synthetic-19",
+        "title": "Synthetic unresolved matter 19",
+        "department": "Hearings"
+      },
+      {
+        "matterKey": "matter:synthetic-20",
+        "title": "Synthetic unresolved matter 20",
+        "department": "Administration"
+      }
+    ]
+  },
+  "weights": {
+    "benefit": 3,
+    "effectiveness": 2,
+    "fairness": 2,
+    "reversibility": 1,
+    "learning": 1,
+    "cost": 2,
+    "risk": 3,
+    "uncertainty": 1
+  },
+  "feasibleExercise": {
+    "title": "Synthetic demonstration exercise \u2014 feasible variant",
+    "rationale": "Demonstrate the resource model, constraint management, and the AODA feasible-set extension end to end on synthetic data.",
+    "model": {
+      "budget": 480000,
+      "staffCapacity": [
+        {
+          "department": "Intake",
+          "role": "Analyst",
+          "hours": 300
+        },
+        {
+          "department": "Review",
+          "role": "Attorney",
+          "hours": 260
+        },
+        {
+          "department": "Records",
+          "role": "Specialist",
+          "hours": 240
+        },
+        {
+          "department": "Hearings",
+          "role": "Coordinator",
+          "hours": 160
+        },
+        {
+          "department": "Administration",
+          "role": "Administrator",
+          "hours": 200
+        }
+      ],
+      "administrativeHours": 220,
+      "responsibilities": [
+        {
+          "department": "Intake",
+          "description": "Standing responsibilities of the synthetic Intake department."
+        },
+        {
+          "department": "Review",
+          "description": "Standing responsibilities of the synthetic Review department."
+        },
+        {
+          "department": "Records",
+          "description": "Standing responsibilities of the synthetic Records department."
+        },
+        {
+          "department": "Hearings",
+          "description": "Standing responsibilities of the synthetic Hearings department."
+        },
+        {
+          "department": "Administration",
+          "description": "Standing responsibilities of the synthetic Administration department."
+        }
+      ],
+      "deadlines": [
+        {
+          "deadlineKey": "deadline:quarter-filings",
+          "description": "Quarterly filings fall due inside the exercise window.",
+          "dueDate": "2027-03-31"
+        },
+        {
+          "deadlineKey": "deadline:hearings-calendar",
+          "description": "The standing hearings calendar is fixed for the window.",
+          "dueDate": "2027-02-15"
+        }
+      ],
+      "mandatoryObligations": [
+        {
+          "obligationKey": "obligation:statutory-filings",
+          "title": "Statutory filings that must be made in the window",
+          "cost": 90000,
+          "staffHours": [
+            {
+              "department": "Records",
+              "role": "Specialist",
+              "hours": 80
+            }
+          ],
+          "administrativeHours": 40
+        },
+        {
+          "obligationKey": "obligation:standing-hearings-calendar",
+          "title": "The standing hearings calendar",
+          "cost": 60000,
+          "staffHours": [
+            {
+              "department": "Hearings",
+              "role": "Coordinator",
+              "hours": 60
+            }
+          ],
+          "administrativeHours": 20
+        }
+      ],
+      "projectDependencies": [
+        {
+          "fromKey": "intervention:admin-automation-pilot",
+          "toKey": "intervention:records-digitization",
+          "description": "The automation pilot builds on the digitized records."
+        }
+      ],
+      "priorities": [
+        {
+          "priorityKey": "priority:deadline-relief",
+          "description": "Relieve the competing deadlines first.",
+          "rank": 1
+        },
+        {
+          "priorityKey": "priority:records-backlog",
+          "description": "Reduce the records backlog.",
+          "rank": 2
+        }
+      ]
+    },
+    "interventions": [
+      {
+        "interventionKey": "intervention:expedite-intake-triage",
+        "subjectKind": "intervention",
+        "title": "Expedite intake triage with a recorded checklist",
+        "summary": null,
+        "cost": 60000,
+        "personnel": [
+          {
+            "department": "Intake",
+            "role": "Analyst",
+            "hours": 120
+          }
+        ],
+        "administrativeHours": 20,
+        "completionDays": 30,
+        "dependencies": [],
+        "servesDepartments": [
+          "Intake"
+        ],
+        "expectedBenefit": 80,
+        "uncertainty": 30,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 80,
+          "effectiveness": 75,
+          "fairness": 70,
+          "reversibility": 85,
+          "learning": 60,
+          "cost": 35,
+          "risk": 25,
+          "uncertainty": 30
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:records-digitization",
+        "subjectKind": "intervention",
+        "title": "Digitize the standing records backlog",
+        "summary": null,
+        "cost": 90000,
+        "personnel": [
+          {
+            "department": "Records",
+            "role": "Specialist",
+            "hours": 100
+          }
+        ],
+        "administrativeHours": 30,
+        "completionDays": 60,
+        "dependencies": [],
+        "servesDepartments": [
+          "Records"
+        ],
+        "expectedBenefit": 75,
+        "uncertainty": 35,
+        "reversibilityClass": "partially_reversible",
+        "values": {
+          "benefit": 75,
+          "effectiveness": 80,
+          "fairness": 65,
+          "reversibility": 70,
+          "learning": 75,
+          "cost": 45,
+          "risk": 30,
+          "uncertainty": 35
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:hearing-prep-support",
+        "subjectKind": "intervention",
+        "title": "Add hearing preparation support",
+        "summary": null,
+        "cost": 45000,
+        "personnel": [
+          {
+            "department": "Hearings",
+            "role": "Coordinator",
+            "hours": 70
+          }
+        ],
+        "administrativeHours": 15,
+        "completionDays": 21,
+        "dependencies": [],
+        "servesDepartments": [
+          "Hearings"
+        ],
+        "expectedBenefit": 70,
+        "uncertainty": 25,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 70,
+          "effectiveness": 70,
+          "fairness": 75,
+          "reversibility": 80,
+          "learning": 55,
+          "cost": 30,
+          "risk": 20,
+          "uncertainty": 25
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:review-queue-rebalancing",
+        "subjectKind": "intervention",
+        "title": "Rebalance the review queue by deadline",
+        "summary": null,
+        "cost": 30000,
+        "personnel": [
+          {
+            "department": "Review",
+            "role": "Attorney",
+            "hours": 90
+          }
+        ],
+        "administrativeHours": 10,
+        "completionDays": 14,
+        "dependencies": [],
+        "servesDepartments": [
+          "Review"
+        ],
+        "expectedBenefit": 65,
+        "uncertainty": 20,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 65,
+          "effectiveness": 70,
+          "fairness": 80,
+          "reversibility": 90,
+          "learning": 50,
+          "cost": 25,
+          "risk": 15,
+          "uncertainty": 20
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:admin-automation-pilot",
+        "subjectKind": "intervention",
+        "title": "Pilot administrative automation for routine filings",
+        "summary": null,
+        "cost": 120000,
+        "personnel": [
+          {
+            "department": "Administration",
+            "role": "Administrator",
+            "hours": 150
+          },
+          {
+            "department": "Intake",
+            "role": "Analyst",
+            "hours": 40
+          }
+        ],
+        "administrativeHours": 60,
+        "completionDays": 90,
+        "dependencies": [
+          "intervention:records-digitization"
+        ],
+        "servesDepartments": [
+          "Administration",
+          "Intake"
+        ],
+        "expectedBenefit": 85,
+        "uncertainty": 55,
+        "reversibilityClass": "partially_reversible",
+        "values": {
+          "benefit": 85,
+          "effectiveness": 85,
+          "fairness": 60,
+          "reversibility": 50,
+          "learning": 80,
+          "cost": 60,
+          "risk": 45,
+          "uncertainty": 55
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:external-case-management-purchase",
+        "subjectKind": "intervention",
+        "title": "Purchase an external case-management system",
+        "summary": null,
+        "cost": 200000,
+        "personnel": [
+          {
+            "department": "Administration",
+            "role": "Administrator",
+            "hours": 40
+          }
+        ],
+        "administrativeHours": 25,
+        "completionDays": 120,
+        "dependencies": [],
+        "servesDepartments": [
+          "Intake",
+          "Review",
+          "Records",
+          "Hearings",
+          "Administration"
+        ],
+        "expectedBenefit": 70,
+        "uncertainty": 60,
+        "reversibilityClass": "irreversible",
+        "values": {
+          "benefit": 70,
+          "effectiveness": 75,
+          "fairness": 55,
+          "reversibility": 30,
+          "learning": 65,
+          "cost": 80,
+          "risk": 50,
+          "uncertainty": 60
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:weekend-hearings-blitz",
+        "subjectKind": "intervention",
+        "title": "Clear the hearings backlog with weekend sessions",
+        "summary": null,
+        "cost": 80000,
+        "personnel": [
+          {
+            "department": "Hearings",
+            "role": "Coordinator",
+            "hours": 120
+          }
+        ],
+        "administrativeHours": 10,
+        "completionDays": 10,
+        "dependencies": [],
+        "servesDepartments": [
+          "Hearings"
+        ],
+        "expectedBenefit": 90,
+        "uncertainty": 40,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 90,
+          "effectiveness": 80,
+          "fairness": 70,
+          "reversibility": 85,
+          "learning": 40,
+          "cost": 55,
+          "risk": 35,
+          "uncertainty": 40
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:unrecorded-initiative",
+        "subjectKind": "intervention",
+        "title": "A proposed initiative with no recorded evidence basis",
+        "summary": null,
+        "cost": 10000,
+        "personnel": [],
+        "administrativeHours": 5,
+        "completionDays": 7,
+        "dependencies": [],
+        "servesDepartments": [
+          "Intake"
+        ],
+        "expectedBenefit": 50,
+        "uncertainty": 50,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 50,
+          "effectiveness": 50,
+          "fairness": 50,
+          "reversibility": 50,
+          "learning": 50,
+          "cost": 50,
+          "risk": 50,
+          "uncertainty": 50
+        },
+        "evidenceRefs": []
+      }
+    ],
+    "constraints": [
+      {
+        "constraintKey": "constraint:budget-ceiling",
+        "kind": "budget_limit",
+        "hardness": "hard",
+        "description": "Total spending, mandatory obligations included, must not exceed the recorded budget.",
+        "maxCost": 480000,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:admin-capacity-ceiling",
+        "kind": "department_capacity",
+        "hardness": "hard",
+        "description": "Administration / Administrator hours used by any single intervention must stay within the recorded departmental ceiling.",
+        "maxCost": null,
+        "department": "Administration",
+        "role": "Administrator",
+        "maxHours": 200,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:records-minimum-service",
+        "kind": "minimum_service_level",
+        "hardness": "hard",
+        "description": "At least one feasible intervention must serve the Records department.",
+        "maxCost": null,
+        "department": "Records",
+        "role": null,
+        "maxHours": null,
+        "minInterventions": 1,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:statutory-filings-stand",
+        "kind": "required_obligation",
+        "hardness": "hard",
+        "description": "The statutory filings obligation must stand committed.",
+        "maxCost": null,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": "obligation:statutory-filings"
+      },
+      {
+        "constraintKey": "constraint:vendor-purchase-approval",
+        "kind": "approval_requirement",
+        "hardness": "hard",
+        "description": "Purchasing an external case-management system would require procurement approval before any action.",
+        "maxCost": null,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": "intervention:external-case-management-purchase",
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:soft-spending-preference",
+        "kind": "budget_limit",
+        "hardness": "soft",
+        "description": "Preference: keep total spending, mandatory obligations and the feasible set included, at or below 600000.",
+        "maxCost": 600000,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:sequencing",
+        "kind": "implementation_sequencing",
+        "hardness": "hard",
+        "description": "An intervention's recorded dependencies must be recorded in the same exercise.",
+        "maxCost": null,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      }
+    ]
+  },
+  "infeasibleExercise": {
+    "title": "Synthetic demonstration exercise \u2014 deliberately infeasible variant",
+    "rationale": "The same exercise with a budget below its mandatory obligations: the output is the named infeasibility, not a relaxed answer.",
+    "model": {
+      "budget": 120000,
+      "staffCapacity": [
+        {
+          "department": "Intake",
+          "role": "Analyst",
+          "hours": 300
+        },
+        {
+          "department": "Review",
+          "role": "Attorney",
+          "hours": 260
+        },
+        {
+          "department": "Records",
+          "role": "Specialist",
+          "hours": 240
+        },
+        {
+          "department": "Hearings",
+          "role": "Coordinator",
+          "hours": 160
+        },
+        {
+          "department": "Administration",
+          "role": "Administrator",
+          "hours": 200
+        }
+      ],
+      "administrativeHours": 220,
+      "responsibilities": [
+        {
+          "department": "Intake",
+          "description": "Standing responsibilities of the synthetic Intake department."
+        },
+        {
+          "department": "Review",
+          "description": "Standing responsibilities of the synthetic Review department."
+        },
+        {
+          "department": "Records",
+          "description": "Standing responsibilities of the synthetic Records department."
+        },
+        {
+          "department": "Hearings",
+          "description": "Standing responsibilities of the synthetic Hearings department."
+        },
+        {
+          "department": "Administration",
+          "description": "Standing responsibilities of the synthetic Administration department."
+        }
+      ],
+      "deadlines": [
+        {
+          "deadlineKey": "deadline:quarter-filings",
+          "description": "Quarterly filings fall due inside the exercise window.",
+          "dueDate": "2027-03-31"
+        },
+        {
+          "deadlineKey": "deadline:hearings-calendar",
+          "description": "The standing hearings calendar is fixed for the window.",
+          "dueDate": "2027-02-15"
+        }
+      ],
+      "mandatoryObligations": [
+        {
+          "obligationKey": "obligation:statutory-filings",
+          "title": "Statutory filings that must be made in the window",
+          "cost": 90000,
+          "staffHours": [
+            {
+              "department": "Records",
+              "role": "Specialist",
+              "hours": 80
+            }
+          ],
+          "administrativeHours": 40
+        },
+        {
+          "obligationKey": "obligation:standing-hearings-calendar",
+          "title": "The standing hearings calendar",
+          "cost": 60000,
+          "staffHours": [
+            {
+              "department": "Hearings",
+              "role": "Coordinator",
+              "hours": 60
+            }
+          ],
+          "administrativeHours": 20
+        }
+      ],
+      "projectDependencies": [
+        {
+          "fromKey": "intervention:admin-automation-pilot",
+          "toKey": "intervention:records-digitization",
+          "description": "The automation pilot builds on the digitized records."
+        }
+      ],
+      "priorities": [
+        {
+          "priorityKey": "priority:deadline-relief",
+          "description": "Relieve the competing deadlines first.",
+          "rank": 1
+        },
+        {
+          "priorityKey": "priority:records-backlog",
+          "description": "Reduce the records backlog.",
+          "rank": 2
+        }
+      ]
+    },
+    "interventions": [
+      {
+        "interventionKey": "intervention:expedite-intake-triage",
+        "subjectKind": "intervention",
+        "title": "Expedite intake triage with a recorded checklist",
+        "summary": null,
+        "cost": 60000,
+        "personnel": [
+          {
+            "department": "Intake",
+            "role": "Analyst",
+            "hours": 120
+          }
+        ],
+        "administrativeHours": 20,
+        "completionDays": 30,
+        "dependencies": [],
+        "servesDepartments": [
+          "Intake"
+        ],
+        "expectedBenefit": 80,
+        "uncertainty": 30,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 80,
+          "effectiveness": 75,
+          "fairness": 70,
+          "reversibility": 85,
+          "learning": 60,
+          "cost": 35,
+          "risk": 25,
+          "uncertainty": 30
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:records-digitization",
+        "subjectKind": "intervention",
+        "title": "Digitize the standing records backlog",
+        "summary": null,
+        "cost": 90000,
+        "personnel": [
+          {
+            "department": "Records",
+            "role": "Specialist",
+            "hours": 100
+          }
+        ],
+        "administrativeHours": 30,
+        "completionDays": 60,
+        "dependencies": [],
+        "servesDepartments": [
+          "Records"
+        ],
+        "expectedBenefit": 75,
+        "uncertainty": 35,
+        "reversibilityClass": "partially_reversible",
+        "values": {
+          "benefit": 75,
+          "effectiveness": 80,
+          "fairness": 65,
+          "reversibility": 70,
+          "learning": 75,
+          "cost": 45,
+          "risk": 30,
+          "uncertainty": 35
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:hearing-prep-support",
+        "subjectKind": "intervention",
+        "title": "Add hearing preparation support",
+        "summary": null,
+        "cost": 45000,
+        "personnel": [
+          {
+            "department": "Hearings",
+            "role": "Coordinator",
+            "hours": 70
+          }
+        ],
+        "administrativeHours": 15,
+        "completionDays": 21,
+        "dependencies": [],
+        "servesDepartments": [
+          "Hearings"
+        ],
+        "expectedBenefit": 70,
+        "uncertainty": 25,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 70,
+          "effectiveness": 70,
+          "fairness": 75,
+          "reversibility": 80,
+          "learning": 55,
+          "cost": 30,
+          "risk": 20,
+          "uncertainty": 25
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:review-queue-rebalancing",
+        "subjectKind": "intervention",
+        "title": "Rebalance the review queue by deadline",
+        "summary": null,
+        "cost": 30000,
+        "personnel": [
+          {
+            "department": "Review",
+            "role": "Attorney",
+            "hours": 90
+          }
+        ],
+        "administrativeHours": 10,
+        "completionDays": 14,
+        "dependencies": [],
+        "servesDepartments": [
+          "Review"
+        ],
+        "expectedBenefit": 65,
+        "uncertainty": 20,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 65,
+          "effectiveness": 70,
+          "fairness": 80,
+          "reversibility": 90,
+          "learning": 50,
+          "cost": 25,
+          "risk": 15,
+          "uncertainty": 20
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:admin-automation-pilot",
+        "subjectKind": "intervention",
+        "title": "Pilot administrative automation for routine filings",
+        "summary": null,
+        "cost": 120000,
+        "personnel": [
+          {
+            "department": "Administration",
+            "role": "Administrator",
+            "hours": 150
+          },
+          {
+            "department": "Intake",
+            "role": "Analyst",
+            "hours": 40
+          }
+        ],
+        "administrativeHours": 60,
+        "completionDays": 90,
+        "dependencies": [
+          "intervention:records-digitization"
+        ],
+        "servesDepartments": [
+          "Administration",
+          "Intake"
+        ],
+        "expectedBenefit": 85,
+        "uncertainty": 55,
+        "reversibilityClass": "partially_reversible",
+        "values": {
+          "benefit": 85,
+          "effectiveness": 85,
+          "fairness": 60,
+          "reversibility": 50,
+          "learning": 80,
+          "cost": 60,
+          "risk": 45,
+          "uncertainty": 55
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:external-case-management-purchase",
+        "subjectKind": "intervention",
+        "title": "Purchase an external case-management system",
+        "summary": null,
+        "cost": 200000,
+        "personnel": [
+          {
+            "department": "Administration",
+            "role": "Administrator",
+            "hours": 40
+          }
+        ],
+        "administrativeHours": 25,
+        "completionDays": 120,
+        "dependencies": [],
+        "servesDepartments": [
+          "Intake",
+          "Review",
+          "Records",
+          "Hearings",
+          "Administration"
+        ],
+        "expectedBenefit": 70,
+        "uncertainty": 60,
+        "reversibilityClass": "irreversible",
+        "values": {
+          "benefit": 70,
+          "effectiveness": 75,
+          "fairness": 55,
+          "reversibility": 30,
+          "learning": 65,
+          "cost": 80,
+          "risk": 50,
+          "uncertainty": 60
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:weekend-hearings-blitz",
+        "subjectKind": "intervention",
+        "title": "Clear the hearings backlog with weekend sessions",
+        "summary": null,
+        "cost": 80000,
+        "personnel": [
+          {
+            "department": "Hearings",
+            "role": "Coordinator",
+            "hours": 120
+          }
+        ],
+        "administrativeHours": 10,
+        "completionDays": 10,
+        "dependencies": [],
+        "servesDepartments": [
+          "Hearings"
+        ],
+        "expectedBenefit": 90,
+        "uncertainty": 40,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 90,
+          "effectiveness": 80,
+          "fairness": 70,
+          "reversibility": 85,
+          "learning": 40,
+          "cost": 55,
+          "risk": 35,
+          "uncertainty": 40
+        },
+        "evidenceRefs": [
+          "synthetic:demo-basis"
+        ]
+      },
+      {
+        "interventionKey": "intervention:unrecorded-initiative",
+        "subjectKind": "intervention",
+        "title": "A proposed initiative with no recorded evidence basis",
+        "summary": null,
+        "cost": 10000,
+        "personnel": [],
+        "administrativeHours": 5,
+        "completionDays": 7,
+        "dependencies": [],
+        "servesDepartments": [
+          "Intake"
+        ],
+        "expectedBenefit": 50,
+        "uncertainty": 50,
+        "reversibilityClass": "reversible",
+        "values": {
+          "benefit": 50,
+          "effectiveness": 50,
+          "fairness": 50,
+          "reversibility": 50,
+          "learning": 50,
+          "cost": 50,
+          "risk": 50,
+          "uncertainty": 50
+        },
+        "evidenceRefs": []
+      }
+    ],
+    "constraints": [
+      {
+        "constraintKey": "constraint:budget-ceiling",
+        "kind": "budget_limit",
+        "hardness": "hard",
+        "description": "Total spending, mandatory obligations included, must not exceed the recorded budget.",
+        "maxCost": 480000,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:admin-capacity-ceiling",
+        "kind": "department_capacity",
+        "hardness": "hard",
+        "description": "Administration / Administrator hours used by any single intervention must stay within the recorded departmental ceiling.",
+        "maxCost": null,
+        "department": "Administration",
+        "role": "Administrator",
+        "maxHours": 200,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:records-minimum-service",
+        "kind": "minimum_service_level",
+        "hardness": "hard",
+        "description": "At least one feasible intervention must serve the Records department.",
+        "maxCost": null,
+        "department": "Records",
+        "role": null,
+        "maxHours": null,
+        "minInterventions": 1,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:statutory-filings-stand",
+        "kind": "required_obligation",
+        "hardness": "hard",
+        "description": "The statutory filings obligation must stand committed.",
+        "maxCost": null,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": "obligation:statutory-filings"
+      },
+      {
+        "constraintKey": "constraint:vendor-purchase-approval",
+        "kind": "approval_requirement",
+        "hardness": "hard",
+        "description": "Purchasing an external case-management system would require procurement approval before any action.",
+        "maxCost": null,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": "intervention:external-case-management-purchase",
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:soft-spending-preference",
+        "kind": "budget_limit",
+        "hardness": "soft",
+        "description": "Preference: keep total spending, mandatory obligations and the feasible set included, at or below 600000.",
+        "maxCost": 600000,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      },
+      {
+        "constraintKey": "constraint:sequencing",
+        "kind": "implementation_sequencing",
+        "hardness": "hard",
+        "description": "An intervention's recorded dependencies must be recorded in the same exercise.",
+        "maxCost": null,
+        "department": null,
+        "role": null,
+        "maxHours": null,
+        "minInterventions": null,
+        "interventionKey": null,
+        "obligationKey": null
+      }
+    ]
+  }
+}

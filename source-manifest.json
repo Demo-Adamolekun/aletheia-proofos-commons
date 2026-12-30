@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_a96f4380e9f1c410a84dede33a701c39",
+  "manifestId": "srcmanifest_360432858a9b6a4922ec572ba09a3bed",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -258,6 +258,10 @@
       "sha256": "d715f413e217dbb9eb0480cfb830cae18e81adfc5b7b46548009c46ce47bd7e2"
     },
     {
+      "path": "migrations/041_resource_allocation.sql",
+      "sha256": "11acc9f5175ee9e45b1c7d375bf60943c8d4dc49109f8f66504e6b735533c89a"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -412,6 +416,10 @@
     {
       "path": "migrations/pg/047_decision_receipts.sql",
       "sha256": "92dfd76147e3413805aa5839cea986963d9f88787e7edfebc0eba2682a718033"
+    },
+    {
+      "path": "migrations/pg/048_resource_allocation.sql",
+      "sha256": "cfda6524a6e6fe3c34248ebdcf946eebe998cef72514b89fe6f819cdf0e81b1e"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -859,7 +867,7 @@
     },
     {
       "path": "src/server/domain/aoda.ts",
-      "sha256": "6e1a5958c7be7a73c161b61d2daf57343a13b36d75ebf1db746c26d9cdbf98b8"
+      "sha256": "f2a985068e2f80b3507186c3ecd049b45d1e56f7d5447f7700f457b069671b4b"
     },
     {
       "path": "src/server/domain/approvals.ts",
@@ -1040,6 +1048,10 @@
     {
       "path": "src/server/domain/resolution-book.ts",
       "sha256": "cab4236db8feb9fedb2ddc56066c609204bb2da3bbe2f32a0d5b4018460e859e"
+    },
+    {
+      "path": "src/server/domain/resource-allocation.ts",
+      "sha256": "bb5d35b212907e92ed7737a1563c29e5188d024b34e74cebeacc6f9a869fbe33"
     },
     {
       "path": "src/server/domain/retention.ts",
@@ -1227,7 +1239,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "9f447b438919615176c860427465581a8a35e6caeb5c1d740800dcf784cc3e51"
+      "sha256": "6d45e3a82b49e366c9de93018b4025d7aaeeae60112574ca1b5818bc762ae74d"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1372,6 +1384,10 @@
     {
       "path": "tests/fixtures/py_batch.py",
       "sha256": "44f96236b18de8b55b493136ca3dd8fd327a6f1683fd01cf94dde506e96d1234"
+    },
+    {
+      "path": "tests/fixtures/resource-allocation-demo.json",
+      "sha256": "8c1b7f161ffeb4a9fa1c966fd57a53a90055c763ecf7ccfc245b28d564298ebf"
     },
     {
       "path": "tests/fixtures/system-chain-attestations-2026-11-30.json",
@@ -1727,7 +1743,7 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "09f8078f434c938f4829845df6fe5a8ceaea7f7e45a4105f23c8a55093543e5e"
+      "sha256": "3a98a344a6b89b0ef08267605c152be84f96f74fd194adb7f14242d53b2ccb42"
     },
     {
       "path": "tests/integration/learning-signals-api.test.ts",
@@ -2214,6 +2230,14 @@
       "sha256": "cb60e9196add95ae7af59486cbd14e9543114924e3f2e34614029878ce1636a2"
     },
     {
+      "path": "tests/unit/resource-allocation-no-execution.test.ts",
+      "sha256": "c43ba55411002af4f99df2f9a884e20e62f2698f562142abac200db76f8a3a6f"
+    },
+    {
+      "path": "tests/unit/resource-allocation.test.ts",
+      "sha256": "98fec8d5e21fc2774fd5a89560ae7a1d2e0210c51537861222c80a9e6a4f1006"
+    },
+    {
       "path": "tests/unit/retrieval-snapshot.test.ts",
       "sha256": "573c0c883c7617a181858b987f7e15922ee27cef8d6d87847e1a21cfd6382288"
     },
@@ -2514,8 +2538,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 620,
-  "manifestHash": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
-  "supersedesRef": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
-  "createdAt": "2026-12-30T20:11:29.999Z"
+  "fileCount": 626,
+  "manifestHash": "sha256:360432858a9b6a4922ec572ba09a3bed84e555a3b017b165ea8a198fe6f0f8ea",
+  "supersedesRef": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
+  "createdAt": "2026-12-30T22:55:12.761Z"
 }

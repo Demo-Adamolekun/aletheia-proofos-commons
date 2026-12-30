@@ -124,6 +124,15 @@ import {
   withdrawEvaluation,
 } from "./domain/aoda.js";
 import {
+  ResourceAllocationError,
+  amendExercise,
+  createExercise,
+  getExercise,
+  listExerciseVersions,
+  listExercises,
+  withdrawExercise,
+} from "./domain/resource-allocation.js";
+import {
   ExecutionError,
   amendOrderIntent,
   authorizeOrder,
@@ -3525,6 +3534,156 @@ export function buildRouter(): Router {
         return { status: 201, body: { evaluation } };
       } catch (error) {
         return aodaError(error);
+      }
+    },
+  });
+
+  // ------------------------------------------------ Resource allocation exercises (RL-9, backlog 18A)
+  // The resource layer over AODA: an exercise records its resource
+  // model (mandatory obligations subtracted first and shown as
+  // committed), its per-intervention requirements, and its
+  // hard/soft constraints exactly as a person supplied them, and the
+  // server computes feasibility, the binding constraints when the
+  // exercise is infeasible, the soft trades with their cost, the
+  // opportunity cost against the feasible set, and AODA's weighted
+  // evaluation over the feasible candidates only into the same
+  // sealed record. Interventions are the only subject; the domain
+  // layer refuses any other. The result is advisory: these routes
+  // record, read, amend, and withdraw exercises — there is no
+  // execution path from an allocation record to any transfer,
+  // purchase, employment action, or financial commitment.
+  const allocationError = (error: unknown): never => {
+    if (error instanceof ResourceAllocationError) {
+      if (error.code === "RA_NOT_FOUND") throw notFound("Resource allocation exercise");
+      if (error.code === "RA_INTEGRITY_FAILURE" || error.code === "RA_NOT_RECORDED" || error.code === "RA_KEY_EXISTS") {
+        throw conflict(error.code, error.message);
+      }
+      throw badRequest(error.code, error.message);
+    }
+    throw error;
+  };
+  const allocationBody = {
+    tenantId: v.string({ min: 1, max: 200 }),
+    title: v.string({ min: 1, max: 300 }),
+    rationale: v.string({ min: 1, max: 5000 }),
+    model: rawJson,
+    interventions: rawJson,
+    constraints: rawJson,
+    weights: rawJson,
+  };
+  r.add({
+    method: "POST",
+    path: "/api/v1/resource-allocation/exercises",
+    access: "aoda.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(
+        v.object({ ...allocationBody, exerciseKey: v.string({ min: 1, max: 200 }), matterId: v.nullable(v.string({ min: 1, max: 200 })) }, ["tenantId", "matterId"]),
+        ctx.body ?? {},
+      );
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const exercise = await createExercise(ctx.app.store, {
+          tenantId,
+          exerciseKey: body.exerciseKey,
+          matterId: body.matterId ?? null,
+          title: body.title,
+          rationale: body.rationale,
+          model: body.model,
+          interventions: body.interventions,
+          constraints: body.constraints,
+          weights: body.weights,
+          createdBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { exercise } };
+      } catch (error) {
+        return allocationError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/resource-allocation/exercises",
+    access: "aoda.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      try {
+        const state = ctx.url.searchParams.get("state") ?? undefined;
+        const outcome = ctx.url.searchParams.get("outcome") ?? undefined;
+        const matterId = ctx.url.searchParams.get("matterId") ?? undefined;
+        return { body: { exercises: await listExercises(ctx.app.store, tenantId, { state, outcome, matterId }) } };
+      } catch (error) {
+        return allocationError(error);
+      }
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/resource-allocation/exercises/:exerciseKey",
+    access: "aoda.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const exercise = await getExercise(ctx.app.store, tenantId, String(ctx.params["exerciseKey"]));
+      if (!exercise) throw notFound("Resource allocation exercise");
+      return { body: { exercise } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/v1/resource-allocation/exercises/:exerciseKey/versions",
+    access: "aoda.read",
+    handler: async (ctx: Ctx) => {
+      const tenantId = await graphTenant(ctx, ctx.url.searchParams.get("tenantId"));
+      const versions = await listExerciseVersions(ctx.app.store, tenantId, String(ctx.params["exerciseKey"]));
+      if (versions.length === 0) throw notFound("Resource allocation exercise");
+      return { body: { versions } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resource-allocation/exercises/:exerciseKey/amend",
+    access: "aoda.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ ...allocationBody, note: v.string({ min: 1, max: 5000 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const exercise = await amendExercise(ctx.app.store, {
+          tenantId,
+          exerciseKey: String(ctx.params["exerciseKey"]),
+          title: body.title,
+          rationale: body.rationale,
+          model: body.model,
+          interventions: body.interventions,
+          constraints: body.constraints,
+          weights: body.weights,
+          note: body.note,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { exercise } };
+      } catch (error) {
+        return allocationError(error);
+      }
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/v1/resource-allocation/exercises/:exerciseKey/withdraw",
+    access: "aoda.write",
+    handler: async (ctx: Ctx) => {
+      const body = parse(v.object({ tenantId: v.string({ min: 1, max: 200 }), rationale: v.string({ min: 1, max: 5000 }) }, ["tenantId"]), ctx.body ?? {});
+      try {
+        const tenantId = await graphTenant(ctx, body.tenantId ?? null);
+        const exercise = await withdrawExercise(ctx.app.store, {
+          tenantId,
+          exerciseKey: String(ctx.params["exerciseKey"]),
+          rationale: body.rationale,
+          decidedBy: ctx.user.id,
+          nowIso: nowIso(ctx.app),
+        });
+        return { status: 201, body: { exercise } };
+      } catch (error) {
+        return allocationError(error);
       }
     },
   });
