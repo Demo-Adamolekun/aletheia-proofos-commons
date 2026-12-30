@@ -56,6 +56,19 @@ function walk(dir: string, extensions: string[]): string[] {
   return out;
 }
 
+const PROVIDER_HOST = "api.anthropic.com";
+
+/** True when the text names the provider host as a hostname token —
+ *  the host itself or a subdomain of it — rather than as an arbitrary
+ *  substring (a longer hostname that merely contains the string, such
+ *  as another provider's domain, does not name this host). */
+function namesProviderHost(text: string): boolean {
+  return text
+    .split(/[^A-Za-z0-9.-]+/)
+    .map((tok) => tok.replace(/^\.+|\.+$/g, ""))
+    .some((tok) => tok === PROVIDER_HOST || tok.endsWith(`.${PROVIDER_HOST}`));
+}
+
 const PROVIDER_SDKS = ["@anthropic-ai/", "openai", "@google/generative-ai", "@google-cloud/aiplatform", "cohere-ai", "@mistralai/", "@aws-sdk/client-bedrock"];
 const PROVIDER_HOST_ALLOWED = new Set(["src/server/advisor/anthropic-advisor.ts", "src/server/config.ts", "scripts/security-lint.mjs", "tests/unit/ai-touchpoint-sweep.test.ts"]);
 
@@ -87,7 +100,7 @@ describe("CN-AI advisory-airlock coverage audit (tree sweep)", () => {
       for (const sdk of PROVIDER_SDKS) {
         if (new RegExp(`(?:from\\s+|import\\s*\\(|require\\()\\s*["'][^"']*${sdk.replace("/", "\\/")}`).test(text)) sdkHits.push(`${rel(file)} imports ${sdk}`);
       }
-      if (text.includes("api.anthropic.com") && !PROVIDER_HOST_ALLOWED.has(rel(file))) hostHits.push(rel(file));
+      if (namesProviderHost(text) && !PROVIDER_HOST_ALLOWED.has(rel(file))) hostHits.push(rel(file));
     }
     assert.deepEqual(sdkHits, [], `provider SDK imports outside the advisor adapter: ${sdkHits.join(", ")}`);
     assert.deepEqual(hostHits, [], `provider host named outside the adapter/configuration: ${hostHits.join(", ")}`);

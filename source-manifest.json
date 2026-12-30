@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f30a73a4af17ae110088f6bfb2deb064",
+  "manifestId": "srcmanifest_ca1036d04fcb00496eaf40dd1c2ee641",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1939,7 +1939,7 @@
     },
     {
       "path": "tests/unit/ai-touchpoint-sweep.test.ts",
-      "sha256": "990ab2aa1238501523a6c8840f33c188cf40d43132eab4068f01957c23d060c2"
+      "sha256": "a2a5606aff504221816a443f56716986923f21fce0f6442932f9c5e858c2794b"
     },
     {
       "path": "tests/unit/aoca-rule-classes.test.ts",
@@ -2459,7 +2459,7 @@
     }
   ],
   "fileCount": 606,
-  "manifestHash": "sha256:f30a73a4af17ae110088f6bfb2deb06483fc41bcd8cd865dd1e890fab69ce830",
-  "supersedesRef": "sha256:a17a436e8dd3bce483172c3af031a04ce6cf3286b08b03b8e1e52f941154f331",
-  "createdAt": "2026-12-30T00:13:40.901Z"
+  "manifestHash": "sha256:ca1036d04fcb00496eaf40dd1c2ee641b7e4c128c2a34a504345d4254dcaefa9",
+  "supersedesRef": "sha256:f30a73a4af17ae110088f6bfb2deb06483fc41bcd8cd865dd1e890fab69ce830",
+  "createdAt": "2026-12-30T00:18:13.620Z"
 }
