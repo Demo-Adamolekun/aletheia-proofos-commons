@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_6441477b6f060bb3c38c9bdbd0694ce2",
+  "manifestId": "srcmanifest_403024f3d8df26e9a532a032a33ab88b",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -419,7 +419,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ba0a2fa910b76682f0948e4b45cef24cd5012cb1af575a4f05b3895ba91faada"
+      "sha256": "197dd6ebb0dd90b7d9682d9c18425dae77e4ee829080e8397a286bc95bc2de58"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -467,7 +467,7 @@
     },
     {
       "path": "scripts/db-migrate.mjs",
-      "sha256": "daa2fb02ae6aaeca1f21574d647ad735dae8dc35e8c8c5d836d058248454362f"
+      "sha256": "a9c72dcb5f8f544c5930e3697295b1848e679ca88227694da2e127c7242a3c0a"
     },
     {
       "path": "scripts/decode-tsa-fixtures.mjs",
@@ -2507,7 +2507,7 @@
     }
   ],
   "fileCount": 618,
-  "manifestHash": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
-  "supersedesRef": "sha256:4b9420d3e302ab90e3ee2e9bb498d067da8de87a89d64c9b6a2ca1ea3174df3f",
-  "createdAt": "2026-12-30T19:03:41.339Z"
+  "manifestHash": "sha256:403024f3d8df26e9a532a032a33ab88b44aa5e1fd219b3baf6380b9f5842a904",
+  "supersedesRef": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
+  "createdAt": "2026-12-30T21:19:57.245Z"
 }
