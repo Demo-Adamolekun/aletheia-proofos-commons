@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_e96c8a305aca6cda25d2f0b6b5b32734",
+  "manifestId": "srcmanifest_6441477b6f060bb3c38c9bdbd0694ce2",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1638,10 +1638,6 @@
       "sha256": "e1221cf660483f33fcb9de7f0d096280d181819b183216d1abbae4af861a3ee5"
     },
     {
-      "path": "tests/integration/dispatcher-connector-fixture.test.ts",
-      "sha256": "365693f0146cff60daf1d35153bd0cf21e1e1a0518a0c0edb8684bd9d6bab563"
-    },
-    {
       "path": "tests/integration/error-contract.test.ts",
       "sha256": "46580a528acf7bcb462c803362138bef63617e53619ccc5b574d403a50ffb105"
     },
@@ -2510,8 +2506,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 619,
-  "manifestHash": "sha256:e96c8a305aca6cda25d2f0b6b5b3273432a69d1fa83b16e3e2657241ae33e5d6",
-  "supersedesRef": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
-  "createdAt": "2026-12-30T21:18:17.583Z"
+  "fileCount": 618,
+  "manifestHash": "sha256:6441477b6f060bb3c38c9bdbd0694ce21acace214f8b6c99544c8131a44ffa20",
+  "supersedesRef": "sha256:4b9420d3e302ab90e3ee2e9bb498d067da8de87a89d64c9b6a2ca1ea3174df3f",
+  "createdAt": "2026-12-30T19:03:41.339Z"
 }
