@@ -205,6 +205,8 @@ Brain may improve; Proof Spine must authorize.
 
 That authorization protocol is also specified formally: a TLA+ model of Governed Execution — no execution without a prior recorded human authorization, the proof chain append-only, an authorization consumed at most once — is model-checked with TLC, and the specification, the model bounds, and the checker's results are published in [docs/formal-verification/TLA_GOVERNED_EXECUTION.md](docs/formal-verification/TLA_GOVERNED_EXECUTION.md).
 
+The key-service rotation and revocation lifecycle is specified in TLA+ (`spec/tla/KeyRotation.tla`) and model-checked with TLC over a finite model (3 keys, at most 2 modelled signatures per key; 525 states generated, 309 distinct): exactly one active key, the revocation list always signed by the current active key, and no signature from a retired or revoked key, in every reachable state. The deliberately broken variant fails as required. The specification, model bounds, and checker results are published in [docs/formal-verification/TLA_KEY_ROTATION.md](docs/formal-verification/TLA_KEY_ROTATION.md).
+
 ### Science and modeling layer
 
 The modeling layer is integrated, and every part of it is inspectable in

@@ -1704,7 +1704,7 @@
   {
    "property": [],
    "version": "22.0.1",
-   "last_verified": "2026-12-26",
+   "last_verified": "2026-12-29",
    "independent_reproduction_status": "None recorded",
    "external_validation_status": null,
    "evidence_owner": "Santa Barbara Legal Clinic (steward)",
@@ -1723,9 +1723,11 @@
    "evidence_location": [
     "spec/tla/TLC_RESULTS.md",
     "docs/formal-verification/TLA_GOVERNED_EXECUTION.md",
-    "PR #264 (merge commit 4de6c8fc)"
+    "PR #264 (merge commit 4de6c8fc)",
+    "spec/tla/TLC_RESULTS_KEY_ROTATION.md",
+    "docs/formal-verification/TLA_KEY_ROTATION.md"
    ],
-   "known_limitations": "Finite model only: two requesters, one distinct authorizer, chain length at most four; liveness/fairness properties and the key-rotation lifecycle are not modeled — the rotation deferral and its reasons are recorded in docs/formal-verification/TLA_GOVERNED_EXECUTION.md. The TLC CI workflow file is staged for the browser route; until it lands, the recorded TLC run is the evidence, not a CI gate."
+   "known_limitations": "Finite model only: two requesters, one distinct authorizer, chain length at most four; liveness/fairness properties are not modeled for the authorization protocol. The key-rotation lifecycle is modeled separately in spec/tla/KeyRotation.tla, with the TLC run recorded in spec/tla/TLC_RESULTS_KEY_ROTATION.md (finite model: 3 keys, at most 2 modelled signatures per key; 525 states generated, 309 distinct; the deliberately broken variant violates K3 at depth 3). The KeyRotation steps for the TLC CI workflow are staged for the browser route; until they land, the recorded TLC run is the evidence for the rotation model, not a CI gate."
   },
   {
    "property": [],
