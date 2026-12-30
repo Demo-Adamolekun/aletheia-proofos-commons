@@ -119,11 +119,10 @@ recommended public wording until the owning item lands.
 
 ### D-10 — Brightfield: "has joined as a founding institutional pilot partner" vs the paper state
 - **Surfaces:** clinic website vs programme record.
-- **Evidence:** CR-047, EV-009. Naming consent is recorded in
+- **Evidence:** CR-047. Naming consent is recorded in
   writing in the signed agreement (§8); the Scope and Disclosure
   Agreement was signed by both parties on 2026-12-27 (founder's
-  statement; signed record kept internally). The only response on
-  record is two AI drafts recording no findings by Bulka, all
+  statement; signed record kept internally). All
   Verdict Tests Blocked, Week 0 not started.
 - **Resolution:** the engagement claim is reclassified
   **Implemented** on the signed scope (CR-047). The site's own

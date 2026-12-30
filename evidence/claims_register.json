@@ -1213,7 +1213,6 @@
    "demonstration_location": null,
    "evidence_location": [
     "Packet sent by Demo 2026-12-25 (his Dec 14 authorization; sites-live condition met Dec 15)",
-    "Response on record: two AI-draft PDFs, each stating on its face that it records no personal findings, approval, or publication decision by Bulka; all six Verdict Tests Blocked; Week 0 not started",
     "Scope and Disclosure Agreement signed by both parties, 2026-12-27 (per the founder's statement; signed record kept internally)"
    ],
    "known_limitations": "The completed independence disclosure is outstanding, and the evaluation begins only on the evaluator's written Week 0 confirmation. The site's own qualification (no evaluation run, no findings) is accurate and is preserved in this entry. Nothing in this entry is an evaluation result.",
@@ -1240,7 +1239,7 @@
    "evidence_location": [
     "docs/INDEPENDENT_ASSURANCE.md at dc39821: register table carries the single 'no review authenticated' line"
    ],
-   "known_limitations": "A statement about the register itself, verified against the register at the baseline commit. The Brightfield drafts (CR-047) are not authenticated findings and do not change this entry.",
+   "known_limitations": "A statement about the register itself, verified against the register at the baseline commit.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
