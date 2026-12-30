@@ -261,6 +261,8 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 **Governance:** computational infrastructure for institutional accountability and decision quality.
 
+**The Institutional Sandbox** packages fictional institutions as versioned, seeded content packs on the same generator discipline as the financial dataset: organizational structure, fictional personnel labelled synthetic, authority relationships as data, versioned policies with at least one superseded version, historical decisions whose deficiencies are assigned by construction and held isolated from the operational records, and baseline metrics computed as counts over the pack's own records. Two packs are in the repository: Alder Creek Community Bank, which wraps the Section 10 dataset rather than authoring a second bank dataset, and a fictional private university with native grievance and appeals structures. Each pack loads into an isolated sandbox session — a tenant scope under a reserved tenant class that the load path refuses to leave — and a session resets to its initialized state byte-identically, discarding everything created inside it. No pack computes a score of any person. Full account: `docs/sandbox/INSTITUTIONAL_SANDBOX.md`.
+
 **AgentCounselor:** the institutional application layer — the console where staff handle matters, review recommendations, approve actions, and export evidence.
 
 ### Research programme

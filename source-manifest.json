@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_9ea213cf5b01d4ac1bd0a65e143503a8",
+  "manifestId": "srcmanifest_544dee2931374bb7b928bfff50361d0a",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -735,7 +735,7 @@
     },
     {
       "path": "src/server/cli.ts",
-      "sha256": "738711a6241327cf762f5aedb707eb582445c78a766105e1a3d3ccee701c11c1"
+      "sha256": "2d55fae79243344594b71743cbdaaf03a54dd21400b7adb145180f7fcaed823e"
     },
     {
       "path": "src/server/config.ts",
@@ -1036,6 +1036,22 @@
     {
       "path": "src/server/domain/rule-templates.ts",
       "sha256": "c44a0d6acb4a97c22a858572c0e5e5d46cf2927285e2f21ae8642a345515ad02"
+    },
+    {
+      "path": "src/server/domain/sandbox-alder-creek.ts",
+      "sha256": "fd35c2a7c40763bf62e6d71b537f1140a075ec9a84ea27e4199533c9ea5fd4fd"
+    },
+    {
+      "path": "src/server/domain/sandbox-pack.ts",
+      "sha256": "1d279c785c932c8e15f0d0838ecf745b9b25db713f3d803d652ceda1013eb742"
+    },
+    {
+      "path": "src/server/domain/sandbox-session.ts",
+      "sha256": "ff1848c796549894406efc2902a35db97d40fa42fc2a60ac5ab455f1a498753c"
+    },
+    {
+      "path": "src/server/domain/sandbox-university.ts",
+      "sha256": "644f54f87d145887b3b515a2bf5759b6871e15b4178cf415d9cbb978c2211384"
     },
     {
       "path": "src/server/domain/shadow-review.ts",
@@ -2194,6 +2210,18 @@
       "sha256": "56def99e341e1f53ab6f686bf2d9ce20d9d481789afd173423551043c312546b"
     },
     {
+      "path": "tests/unit/sandbox-alder-creek.test.ts",
+      "sha256": "7e1e16ed3d9af16927b718b0320c4ff22d7e8f816388fcfbb68871f0c4b594df"
+    },
+    {
+      "path": "tests/unit/sandbox-pack.test.ts",
+      "sha256": "0ba884c66a9233863432bb1c030e7d591bad209d6b5460c926583c669208819c"
+    },
+    {
+      "path": "tests/unit/sandbox-session.test.ts",
+      "sha256": "44e37e6eeb62719d01d6cedf535b2d9754a424f84bb11ab6283ea9b35fd3204e"
+    },
+    {
       "path": "tests/unit/shadow-review.test.ts",
       "sha256": "18a15220ae72205e5ea36106ca9481dd9dbc69fa30c9d9ee06f8d8c09907f1c9"
     },
@@ -2462,8 +2490,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 607,
-  "manifestHash": "sha256:9ea213cf5b01d4ac1bd0a65e143503a8bf76683cdffefc9d011ad84cce4dd06c",
-  "supersedesRef": "sha256:ca1036d04fcb00496eaf40dd1c2ee641b7e4c128c2a34a504345d4254dcaefa9",
-  "createdAt": "2026-12-30T01:24:46.743Z"
+  "fileCount": 614,
+  "manifestHash": "sha256:544dee2931374bb7b928bfff50361d0a354a0e624581cec5b4e9377f74a04d7a",
+  "supersedesRef": "sha256:66dea833182dceac807d0c53037211823e2d5187e5fb91665f9bab45fa100e56",
+  "createdAt": "2026-12-30T06:51:58.834Z"
 }
