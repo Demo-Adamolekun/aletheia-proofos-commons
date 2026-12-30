@@ -65,3 +65,21 @@ jobs:
             exit 1
           fi
           echo "Broken variant failed TLC as required (invariants are load-bearing)."
+
+      - name: TLC -- Key Rotation (must pass)
+        working-directory: spec/tla
+        run: |
+          java -XX:+UseParallelGC -cp ../../tla2tools.jar tlc2.TLC \
+            -config KeyRotation.cfg KeyRotation.tla
+
+      - name: TLC -- Key Rotation deliberately broken variant (must FAIL K3)
+        working-directory: spec/tla
+        run: |
+          # The broken variant proves K3 is load-bearing.
+          # This step succeeds only when TLC rejects the variant.
+          if java -XX:+UseParallelGC -cp ../../tla2tools.jar tlc2.TLC \
+              -config KeyRotationBroken.cfg KeyRotationBroken.tla; then
+            echo "::error::Broken Key Rotation variant passed TLC -- K3 is vacuous; failing the build."
+            exit 1
+          fi
+          echo "Broken Key Rotation variant failed TLC as required (K3 is load-bearing)."
