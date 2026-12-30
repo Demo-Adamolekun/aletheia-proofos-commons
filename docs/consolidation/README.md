@@ -54,9 +54,19 @@ documents themselves.
   staged.
 - CN-AI (26C): Staged → **Documented in part** — inventory and
   discipline published; the executed airlock audit remains staged.
+- CN-AI (26C) executed audit: Staged → **Executed** (2026-12-27) —
+  live-fire airlock audit PASS on PostgreSQL, import-graph sweep
+  landed as a test, and per-call token accounting completed in
+  the Anthropic adapter (it previously discarded the provider's
+  usage block); recorded in AI_CONSOLIDATION.md §6.
 - CN-VER (25D): Staged → **Documented in part** — plan published,
   live-arm gate recorded as met; the confirmation run remains
   staged.
+- CN-VER (25D) confirmation run: Staged → **Executed**
+  (2026-12-27) — five-artefact conformance on PostgreSQL, verifier
+  parity re-run, and per-key-era regression cases landed as
+  `tests/integration/verification-conformance.test.ts`;
+  recorded in VERIFICATION_INTEROPERABILITY.md §5.
 - CN-REG (40A): Staged → **Documented in part** — matrix published
   as the suite's coverage contract; the fixture build remains
   staged; cases 5, 11, and 12 recorded partial/blocked.

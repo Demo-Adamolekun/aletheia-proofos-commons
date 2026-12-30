@@ -56,3 +56,66 @@ executes and its record lands, no statement in this set claims
 the five-artefact conformance as proven beyond the CI parity and
 live-closure evidence that already exists; the run's record, when
 it lands, supersedes this section.
+
+## 5. The confirmation run — executed 2026-12-27 (CN-VER completion)
+
+The run executed the same day, under the project owner's
+approval for the consolidation clone, and is landed as a
+permanent suite: `tests/integration/verification-conformance
+.test.ts`. This section is the run's record; it supersedes §4's
+reservation.
+
+**Conformance (PostgreSQL, actual application state).** One
+synthetic matter was driven through the real HTTP workflow —
+draft, submit, redaction review, approval, execute, dispatch,
+delivered — and all five artefacts were generated for it and
+cross-referenced, assertion by assertion:
+
+- the **ExportReceipt** cites the execute-phase
+  **ReleaseGateEvaluation** as its authorization (evaluation id
+  and envelope hash) and the dispatch-phase evaluation as its
+  dispatch authorization, with the execution id matching the
+  execute call's;
+- a **ReplayVerification** was produced for each evaluation,
+  binding the exact evaluation envelope hash, signature valid,
+  and the recorded decision reproducing from its recorded inputs
+  (`matches: true`) — the replay, never the export itself, is
+  the independently-verified state, as §1's mapping requires;
+- the **VerificationManifest** of the exported package binds
+  both evaluations and the receipt as entries, and its chain
+  head equals the matter chain's head read immediately before
+  the export (replays append their own events, so the head is
+  read before, not after);
+- after finalization, the **MatterLedgerRecord** cites both
+  evaluations (id, envelope hash, PERMIT) and the receipt (id,
+  envelope hash, DELIVERED), and seals the chain head as it
+  stood when finalization began; the post-finalize package,
+  ledger record included, verifies again.
+
+Local execution: 2 tests passed, 0 skipped, on a disposable
+PostgreSQL instance. In CI the suite runs wherever
+`ALETHEIA_TEST_POSTGRES_URL` is set (the Integration (Postgres)
+suite) and records a skip — reported as a skip, never folded
+into passes — where it is not.
+
+**Verifier parity, re-run as a consolidation gate.** On the
+identical fresh package from the run, the JS core, the Python
+verifier, and the standalone Node verifier CLI agree: same
+validity verdict, same verified-claims set, same warning-claims
+set, exit statuses consistent with the verdict.
+
+**Per-key-era regression cases.** Three eras, all still
+verifying: (1) the v21-era flagship export, whose revocation
+list is unbound — it verifies in default mode and still carries
+its era's legacy revocation warning, reported rather than
+silently upgraded; (2) the current re-export of the same matter
+— bound list, revocation fully verified, only the synthetic
+notice remaining; (3) the 2026-11-30 system-chain key era (the
+Defect 2 era) — all eight live attestations of that era verify
+against the recovered key published in the key-history
+artefact (`deploy/demo-recovered-event-keys.json`).
+
+No statement here claims anything about the live deployment
+beyond the Defect 2 closure already recorded in §3: this run
+proves the five artefacts' conformance on application state in
+a test deployment, which is what §2's plan asked for.

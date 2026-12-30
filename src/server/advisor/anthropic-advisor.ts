@@ -112,7 +112,7 @@ export class AnthropicAdvisor implements Advisor {
       await this.logUpstreamError(response);
       throw new AppError(502, "ADVISOR_ERROR", `The AI advisor returned HTTP ${response.status}. No recommendation was recorded.`);
     }
-    let body: { id?: unknown; content?: unknown; stop_reason?: unknown };
+    let body: { id?: unknown; content?: unknown; stop_reason?: unknown; usage?: unknown };
     try {
       body = (await response.json()) as typeof body;
     } catch {
@@ -134,6 +134,16 @@ export class AnthropicAdvisor implements Advisor {
         reason: error instanceof Error ? error.message : String(error),
       });
     }
+    // Per-call cost accounting (CN-AI): the provider's own token
+    // usage for this call, recorded on the source provenance that
+    // the recommendation record carries. A response whose usage
+    // block is missing or malformed records null — the accounting
+    // is absent, never estimated.
+    const usageRaw = body.usage as { input_tokens?: unknown; output_tokens?: unknown } | null | undefined;
+    const usage =
+      usageRaw && typeof usageRaw === "object" && Number.isInteger(usageRaw.input_tokens) && Number.isInteger(usageRaw.output_tokens) && (usageRaw.input_tokens as number) >= 0 && (usageRaw.output_tokens as number) >= 0
+        ? { inputTokens: usageRaw.input_tokens as number, outputTokens: usageRaw.output_tokens as number }
+        : null;
     return {
       output,
       source: {
@@ -143,6 +153,7 @@ export class AnthropicAdvisor implements Advisor {
         isAiModel: true,
         model: this.options.model,
         providerRequestId: typeof body.id === "string" ? body.id.slice(0, 200) : null,
+        usage,
       },
     };
   }

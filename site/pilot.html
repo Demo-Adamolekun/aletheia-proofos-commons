@@ -26,7 +26,7 @@
     box-shadow: 0 1px 4px rgba(26, 29, 33, 0.08);
   }
   .console-bar {
-    background: var(--ink);
+    background: var(--panel);
     color: #fff;
     padding: 8px 14px;
     font-size: 0.85rem;
@@ -38,7 +38,7 @@
   .console-bar .dots { letter-spacing: 3px; color: #9aa7b4; }
   .console-bar .mock-tag {
     background: var(--warn-border);
-    color: #fff;
+    color: #000;
     border-radius: 4px;
     padding: 1px 8px;
     font-weight: 700;
@@ -84,10 +84,10 @@
     letter-spacing: 0.03em;
     white-space: nowrap;
   }
-  .badge.ok { background: #e2f2e6; color: var(--good); border: 1px solid var(--good); }
+  .badge.ok { background: #e2f2e6; color: #17663a; border: 1px solid #17663a; }
   .badge.blocked { background: #fbe7e7; color: var(--no-go-bg); border: 1px solid var(--no-go-bg); }
   .badge.warn { background: var(--panel-warn); color: var(--warn-ink); border: 1px solid var(--warn-border); }
-  .badge.info { background: #e5edf6; color: var(--accent); border: 1px solid var(--accent); }
+  .badge.info { background: #e5edf6; color: #0b5e52; border: 1px solid #0b5e52; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
   .workflow-caption { font-size: 0.95rem; margin: 4px 0 0; }
   .workflow-caption strong { color: var(--accent); }
@@ -210,8 +210,8 @@
 
     <h3>Workflow 1 — Intake &amp; consent</h3>
     <div class="console" role="img" aria-label="Mockup of the MatterOverview panel showing the Demo Administrative Review Matter with consent granted and a restricted use of no autonomous release">
-      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
-      <div class="console-body">
+      <div class="console-bar" aria-hidden="true"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body" aria-hidden="true">
         <div class="panel">
           <h4>MatterOverview</h4>
           <div class="kv"><span class="k">Title</span><span class="v">Demo Administrative Review Matter</span></div>
@@ -233,8 +233,8 @@
 
     <h3>Workflow 2 — Documents &amp; timeline</h3>
     <div class="console" role="img" aria-label="Mockup of the BinderPanel showing a hashed decision notice and the ProofTimeline showing the event Notice received">
-      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
-      <div class="console-body">
+      <div class="console-bar" aria-hidden="true"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body" aria-hidden="true">
         <div class="panel">
           <h4>BinderPanel — Documents</h4>
           <div class="kv"><span class="k">decision-notice.pdf</span><span class="v"><span class="badge ok">HASHED</span></span></div>
@@ -256,8 +256,8 @@
 
     <h3>Workflow 3 — Claims, evidence &amp; the contradiction</h3>
     <div class="console" role="img" aria-label="Mockup of the EvidencePanel showing the deadline claim, the timestamped submission receipt bound to it, and a high-severity ContradictionFlag">
-      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
-      <div class="console-body">
+      <div class="console-bar" aria-hidden="true"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body" aria-hidden="true">
         <div class="panel">
           <h4>EvidencePanel — Claim &amp; evidence</h4>
           <p><strong>ExtractedClaim</strong> <span class="fineprint">(institutional statement, from decision-notice.pdf)</span></p>
@@ -278,8 +278,8 @@
 
     <h3>Workflow 4 — Advisory &amp; draft</h3>
     <div class="console" role="img" aria-label="Mockup of the AdvisoryPanel proposing a resolution path, the BrainBoundaryPanel listing what the advisory agent may and may not do, and the DraftPanel staging a review request">
-      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
-      <div class="console-body">
+      <div class="console-bar" aria-hidden="true"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body" aria-hidden="true">
         <div class="panel">
           <h4>AdvisoryPanel — AdvisoryWorkProduct</h4>
           <p><strong>Candidate supervised next step</strong> <span class="badge info">ADVISORY ONLY</span></p>
@@ -313,8 +313,8 @@
       <p><strong>The moment of truth.</strong> This is the workflow the whole pilot is staged around: the work is ready, the advisory agent has done its job — and the gate refuses, naming what is missing. Watch the refusal first. It is the product.</p>
     </div>
     <div class="console" role="img" aria-label="Mockup of the ReleaseGatePanel blocked because human approval is missing and redaction review is incomplete, then the ApprovalQueue and RedactionPanel completing, and the gate passing">
-      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
-      <div class="console-body">
+      <div class="console-bar" aria-hidden="true"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body" aria-hidden="true">
         <div class="panel">
           <h4>ReleaseGatePanel — Evaluation 1</h4>
           <ul>
@@ -343,8 +343,8 @@
 
     <h3>Workflow 6 — Release &amp; proof</h3>
     <div class="console" role="img" aria-label="Mockup of the ManifestPanel, ReceiptPanel, ReplayPanel, and AuditPacketPanel showing the finalized, replayable record">
-      <div class="console-bar"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
-      <div class="console-body">
+      <div class="console-bar" aria-hidden="true"><span class="dots">&#9679;&#9679;&#9679;</span> AgentCounselor Console <span class="mock-tag">MOCKUP</span> <span class="matter-name">Demo Administrative Review Matter</span></div>
+      <div class="console-body" aria-hidden="true">
         <div class="panel">
           <h4>ManifestPanel</h4>
           <div class="kv"><span class="k">VerificationManifest</span><span class="v"><span class="badge ok">CREATED</span></span></div>

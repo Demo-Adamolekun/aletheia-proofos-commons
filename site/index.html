@@ -64,10 +64,12 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
       <a href="evidence.html">Verify it yourself</a>
+      <a href="verify-release.html">Verify v23.0.0 yourself</a>
       <a href="evaluate.html">Evaluate ProofOS</a>
       <a href="state-of-proof.html">State of proof</a>
       <a href="partners.html">Founding partners</a>
       <a href="pilot.html">Institutional Pilots</a>
+      <a href="operating-model.html">Operating model</a>
       <a href="rfcs.html">Specifications (RFCs)</a>
       <a href="#clinic">The Santa Barbara Legal Clinic</a>
       <a href="https://santabarbaralegalclinic.com/">Santa Barbara Legal Clinic website</a>
@@ -123,7 +125,11 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="demo">
     <h2>Demo: Santa Barbara Legal Clinic&rsquo;s AgentCounselor Console</h2>
-    <p><strong><a href="https://aletheiaproofos.com/#/guide">Take the five-minute guided tour</a></strong></p>
+    <p id="demo-cta"><strong><a href="https://aletheiaproofos.com/#/guide">Take the five-minute guided tour</a></strong></p>
+    <div id="demo-offline-fallback" hidden>
+      <p><strong>The live demo is temporarily offline.</strong></p>
+      <p>While the hosted demonstration is unavailable, the recorded walkthrough shows the same guided tour: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v23.0.0/demo-v3-2026-12-26.mp4">watch the demonstration video published with release v23.0.0</a>. Verification needs no server: <a href="evidence.html">verify an evidence package yourself, offline</a>, or take the <a href="challenge.html">break-it challenge</a>.</p>
+    </div>
     <p>The live demo opens with a guided tour of the AgentCounselor Console: seven short segments that drive the console&rsquo;s genuine flows &mdash; contradiction detection, deliberation with its dissent shown, a release the gate refuses until a second person approves it, an execution blocked until authorized, and independent verification of a live export, closing with a structural comparison and the pilot invitation. Nothing in the tour simulates an outcome; every verdict is the system&rsquo;s own response. The tour starts in public and offers the shared public demo account where a segment needs a sign-in (<code>caseworker@demo.invalid</code> / <code>ProofOSDemo2026</code>). The full console stays open from the tour&rsquo;s end. The demo is a development build hosted on Replit (Reserved VM). It uses synthetic data only and is not production ready.</p>
     <video controls preload="metadata" src="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-final-2026-11-29.mp4" style="width:100%;max-width:880px;height:auto;display:block"></video>
     <p class="fineprint">AgentCounselor Console is the workspace where staff in a regulated institution handle matters, review recommendations, approve actions and export evidence. It runs on Aletheia ProofOS Commons v22. The recording shows an early version with synthetic cases only; no real person&rsquo;s information appears.</p>
@@ -601,6 +607,43 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p>Figures on this page are as of November 29, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
 </footer>
+
+<script>
+(function () {
+  // Demo reachability check. The demonstration console serves its logo as
+  // an image asset; while the hosting is down, the host answers every path
+  // with an HTML placeholder page, which an image load rejects. If neither
+  // demo host serves the image while a known-live control image loads, the
+  // guided-tour call to action is replaced in place with the recorded
+  // walkthrough and the offline verification route. If the control image
+  // also fails, the visitor's own connection is the likelier problem and
+  // the page is left unchanged.
+  var cta = document.getElementById('demo-cta');
+  var fallback = document.getElementById('demo-offline-fallback');
+  if (!cta || !fallback) return;
+  var settled = false;
+  function leaveUnchanged() { settled = true; }
+  function showFallback() {
+    if (settled) return;
+    settled = true;
+    cta.style.display = 'none';
+    fallback.hidden = false;
+  }
+  function probe(src, onLoad, onFail) {
+    var img = new Image();
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; onFail(); } }, 8000);
+    img.onload = function () { if (!done) { done = true; clearTimeout(timer); onLoad(); } };
+    img.onerror = function () { if (!done) { done = true; clearTimeout(timer); onFail(); } };
+    img.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'probe=' + Date.now();
+  }
+  probe('https://github.com/favicon.ico', function () {
+    probe('https://aletheiaproofos.com/assets/sblc-logo.png', leaveUnchanged, function () {
+      probe('https://aletheia-proofos-commons.replit.app/assets/sblc-logo.png', leaveUnchanged, showFallback);
+    });
+  }, leaveUnchanged);
+})();
+</script>
 
 </body>
 </html>

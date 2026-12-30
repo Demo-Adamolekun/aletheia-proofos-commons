@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_41e5d03032d8e053377d565d686d521f",
+  "manifestId": "srcmanifest_92d83062b5cf00a87a99e461038b2dcb",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -663,7 +663,7 @@
     },
     {
       "path": "src/server/advisor/anthropic-advisor.ts",
-      "sha256": "6f27078c471a68f6f20e6d30ef8ce1aa6af6d85c9ed468ab6decd7acd3b043df"
+      "sha256": "333ad620ddad8888348e7f0e5564a36d6c345f6bd147f86992784ff75d060e0d"
     },
     {
       "path": "src/server/advisor/orchestrator.ts",
@@ -687,7 +687,7 @@
     },
     {
       "path": "src/server/advisor/types.ts",
-      "sha256": "f5945f3cae30283865dfc37afccd8fde8cf8ef16eaeaf5683e2e4b5c09e9357f"
+      "sha256": "d51aa44206beb1a467f0691bf5542514ae111f435b08ba495fd5166abe471017"
     },
     {
       "path": "src/server/app.ts",
@@ -1906,6 +1906,10 @@
       "sha256": "7251b019c2871ed5afbfdd80aafda01e3cbe5354e1061625bc1e91c7063d25b2"
     },
     {
+      "path": "tests/integration/verification-conformance.test.ts",
+      "sha256": "3a5e88e5bc2f5c6da12851d2c855f2d6da3e784e36745db45ca4d1b5283c105e"
+    },
+    {
       "path": "tests/integration/whole-package-tamper.test.ts",
       "sha256": "15c92105bec5d4424abdedcb81ffa5a6b7867f35cbb36ae8682020311821af29"
     },
@@ -1926,12 +1930,20 @@
       "sha256": "32f45d556bea457a538abaf3655cabe09f6162634feb953b4370ce0aef3ff763"
     },
     {
+      "path": "tests/unit/advisor-usage.test.ts",
+      "sha256": "dfb3024a8365a97fb8dfe5b91a085cc41452e8316473591bdca9b6d56d419a64"
+    },
+    {
       "path": "tests/unit/advisor.test.ts",
       "sha256": "b3a3dc7e1b6a6a3de5bcba1a8b88440a31c735c2c79d238437ca6c9f97e0cb81"
     },
     {
       "path": "tests/unit/advisory-roles.test.ts",
       "sha256": "a17b70f544f7b5ac8dfcff90e5f058d75738ed0c3dc9700e6b0110a9d3987040"
+    },
+    {
+      "path": "tests/unit/ai-touchpoint-sweep.test.ts",
+      "sha256": "a2a5606aff504221816a443f56716986923f21fce0f6442932f9c5e858c2794b"
     },
     {
       "path": "tests/unit/aoca-rule-classes.test.ts",
@@ -2454,8 +2466,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 605,
-  "manifestHash": "sha256:41e5d03032d8e053377d565d686d521f4923403f0c18ff45483b60d597162314",
-  "supersedesRef": "sha256:a17a436e8dd3bce483172c3af031a04ce6cf3286b08b03b8e1e52f941154f331",
-  "createdAt": "2026-12-30T01:10:44.357Z"
+  "fileCount": 608,
+  "manifestHash": "sha256:92d83062b5cf00a87a99e461038b2dcb7d30c83931ea97a28711ddb971beabe7",
+  "supersedesRef": "sha256:9ea213cf5b01d4ac1bd0a65e143503a8bf76683cdffefc9d011ad84cce4dd06c",
+  "createdAt": "2026-12-30T06:33:01.051Z"
 }

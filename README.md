@@ -183,9 +183,13 @@ Aletheia ProofOS Commons gives small organizations practical means to close it: 
 
 It is built first for legal aid offices, clinics, nonprofits, and community groups. The same infrastructure serves any institution whose decisions must be provable afterward: court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms, and corporate legal departments.
 
-### Method
+### Proof Spine
 
-**Institutional Decision Benchmark v2.** A 100-scenario synthetic benchmark for governed institutional decision-making: ten categories, six comparison arms (from a documented manual workflow to the complete governed workflow), twelve measures, and a held-out evaluation split sealed by a recorded hash before any run. Scenario packets, ground truth, and scoring are kept in separate stores; only the evaluation harness may join them. The benchmark has been authored and has not yet been run; no results are reported here. Method and limitations: `docs/benchmarks/BENCHMARK-V2.md`.
+The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust.
+
+Every authorized decision issues a Decision Receipt: a signed, append-only record binding the decision to the evaluation that authorized it, the person who decided it, and the policy version in force — verifiable offline with the signer's public key. See [docs/DECISION_RECEIPT.md](docs/DECISION_RECEIPT.md). The cryptography underneath — every primitive, library, and test that covers it, including the gaps — is inventoried in [docs/assurance/CRYPTOGRAPHY_INVENTORY.md](docs/assurance/CRYPTOGRAPHY_INVENTORY.md).
+
+### Method
 
 The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. Incentives, authority, approvals, and behavior are represented as computational variables, so a decision can be modeled, checked for contradictions across the institution's own governing texts, and traced to the people and rules behind it. That model is what the verification layer runs on — the reason a small clinic can prove what it decided is that the system understands, formally, what a decision is.
 
@@ -245,17 +249,7 @@ not external validation.
 
 **AOCA**, the Aletheia Organizational Compliance Algorithm, runs today: it detects contradictions across the Integrity Graph deterministically and records each finding for human disposition. Its rule classes cover approval requirements, retention periods, approval sequence, approver independence and authority, exception classification, recurring failures, and evidence completeness.
 
-**AODA**, the Aletheia Organizational Decision Algorithm, is merged and advisory-only. It scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math a reviewer can decompose.
-
-**AOPA**, the Aletheia Organizational Portfolio Algorithm, and **OII**, the Organizational Integrity Index, are research programmes, evaluated on synthetic data only. AOPA studies how organizational evidence bears on portfolio research — research only, no live client capital, no superiority claims. OII reports evidence coverage and uncertainty alongside any score. Neither makes claims about any real institution today.
-
 The platform computes no score of any person. Its engines work over recorded states, findings, and named human decisions.
-
-### Proof Spine
-
-The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust.
-
-Every authorized decision issues a Decision Receipt: a signed, append-only record binding the decision to the evaluation that authorized it, the person who decided it, and the policy version in force — verifiable offline with the signer's public key. See [docs/DECISION_RECEIPT.md](docs/DECISION_RECEIPT.md). The cryptography underneath — every primitive, library, and test that covers it, including the gaps — is inventoried in [docs/assurance/CRYPTOGRAPHY_INVENTORY.md](docs/assurance/CRYPTOGRAPHY_INVENTORY.md).
 
 ### Applications
 
@@ -267,10 +261,16 @@ Every authorized decision issues a Decision Receipt: a signed, append-only recor
 
 **Governance:** computational infrastructure for institutional accountability and decision quality.
 
-**Portfolio research:** AOPA's research programme — organizational intelligence applied to investment research questions, on synthetic data.
-
 **AgentCounselor:** the institutional application layer — the console where staff handle matters, review recommendations, approve actions, and export evidence.
 
+### Research programme
+**Institutional Decision Benchmark v2.** A 100-scenario synthetic benchmark for governed institutional decision-making: ten categories, six comparison arms (from a documented manual workflow to the complete governed workflow), twelve measures, and a held-out evaluation split sealed by a recorded hash before any run. Scenario packets, ground truth, and scoring are kept in separate stores; only the evaluation harness may join them. The benchmark has been authored and has not yet been run; no results are reported here. Method and limitations: `docs/benchmarks/BENCHMARK-V2.md`.
+
+**AODA**, the Aletheia Organizational Decision Algorithm, is merged and advisory-only. It scores interventions — never people, never organizations — from human-supplied, recorded inputs, with interpretable math a reviewer can decompose.
+
+**AOPA**, the Aletheia Organizational Portfolio Algorithm, and **OII**, the Organizational Integrity Index, are research programmes, evaluated on synthetic data only. AOPA studies how organizational evidence bears on portfolio research — research only, no live client capital, no superiority claims. OII reports evidence coverage and uncertainty alongside any score. Neither makes claims about any real institution today.
+
+**Portfolio research:** AOPA's research programme — organizational intelligence applied to investment research questions, on synthetic data.
 ### Ecosystem
 
 Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
