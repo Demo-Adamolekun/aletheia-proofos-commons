@@ -9,6 +9,13 @@
 //   aletheia pilot-provision <institution> [--advisor template|aletheia-ai]
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
 //   aletheia verify-chains        recompute every hash chain in the database
+//   aletheia packets verify --artifact <id> [--matter <id>]
+//                                 RFC-074: walk one artifact's Lineage Packet
+//                                 chain in the database and report the first
+//                                 break, or confirm the chain
+//   aletheia packets verify --file <packets.json>
+//                                 the same walk over a JSON file of packets
+//                                 (offline; no database)
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
 //   aletheia reveal --package <package.json> --entry <entryId> [--collection <name>]
@@ -54,6 +61,8 @@ import { generateFinancialDataset, type FinancialSplit } from "./domain/financia
 import { getFinancialDatasetByIdentity, importFinancialDataset } from "./domain/financial-import.js";
 import { legalAnalysisCheckAsync } from "./domain/legal-analysis.js";
 import { createActionAsync } from "./domain/actions.js";
+import { verifyLineagePacketChain, type LineagePacket } from "./domain/lineage-packet.js";
+import { listLineagePacketChain } from "./domain/lineage-packet-store.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
 import { initTelemetry } from "./instrumentation.js";
@@ -683,6 +692,63 @@ async function main(argv: string[]): Promise<number> {
         await app.close();
       }
       return bad === 0 ? 0 : 1;
+    }
+    case "packets": {
+      // RFC-074: `aletheia packets verify` — walk one artifact's
+      // Lineage Packet chain: recompute every packet hash, check
+      // every previous-hash link, report the first break or confirm
+      // the chain. The same walk is implemented in both offline
+      // verifiers (core/verify-core.js, verifier/python) from the
+      // same conformance vectors.
+      const [sub, ...subRest] = rest;
+      if (sub !== "verify") {
+        console.error("usage: aletheia packets verify --artifact <id> [--matter <id>] | --file <packets.json>");
+        return 1;
+      }
+      const file = arg(subRest, "--file");
+      if (file) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(readFileSync(file, "utf8"));
+        } catch (e) {
+          console.error(`packets verify: cannot read ${file}: ${e instanceof Error ? e.message : String(e)}`);
+          return 1;
+        }
+        const packets = (Array.isArray(parsed) ? parsed : ((parsed as { packets?: unknown }).packets ?? [])) as LineagePacket[];
+        const walk = verifyLineagePacketChain(packets);
+        if (walk.ok) {
+          console.log(`ok      artifact=${packets[0]!.artifactRef} packets=${walk.ordered.length} chain recomputes and links`);
+          return 0;
+        }
+        console.error(`INVALID artifact=${packets[0]?.artifactRef ?? "?"}  ${walk.errors[0] ?? "chain does not walk"}`);
+        return 1;
+      }
+      const artifact = arg(subRest, "--artifact");
+      if (!artifact) {
+        console.error("usage: aletheia packets verify --artifact <id> [--matter <id>] | --file <packets.json>");
+        return 1;
+      }
+      const app = await openCliApp(config);
+      try {
+        const row = await app.context.store.get<{ matter_id: string; tenant_id: string }>(
+          "SELECT matter_id, tenant_id FROM lineage_packets WHERE artifact_ref = ? ORDER BY created_at LIMIT 1",
+          artifact,
+        );
+        if (!row) {
+          console.error(`packets verify: no packets recorded for artifact ${artifact}`);
+          return 1;
+        }
+        const matterId = arg(subRest, "--matter") ?? row.matter_id;
+        const chain = await listLineagePacketChain(app.context.store, row.tenant_id, matterId, artifact);
+        if (chain.chainOk && chain.packets.length > 0) {
+          console.log(`ok      artifact=${artifact} packets=${chain.packets.length} chain recomputes and links`);
+          return 0;
+        }
+        console.error(`INVALID artifact=${artifact}  ${chain.chainErrors[0] ?? "no packets recorded for this matter and artifact"}`);
+        return 1;
+      } finally {
+        await app.close();
+      }
     }
     case "backup": {
       const [target] = rest;

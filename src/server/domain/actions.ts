@@ -15,6 +15,7 @@ import { appendEventStore, type Store, type TxStore } from "../db/store.js";
 import { getContentAsync } from "./contents.js";
 import { getMatterRowAsync } from "./matters.js";
 import { putContentAsync } from "./contents.js";
+import { actionRevisionRef, appendActionLineagePacket } from "./lineage-packet-writes.js";
 
 export interface Recipient {
   kind: string;
@@ -174,13 +175,45 @@ export async function createActionAsync(
     );
     const row = await getActionRowAsync(tx, id);
     const revisionHash = await writeRevisionAsync(tx, row, "created", actor.userId, now);
-    await appendEventStore(tx, db.eventKeys, {
+    const createdEvent = await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(matterId),
       type: "action.created",
       actor,
       occurredAt: now,
       subjectHash: revisionHash,
       payload: { actionId: id, revision: 1, actionType: input.type, payloadHash, revisionHash, recommendationId: input.recommendationId },
+    });
+    // RFC-074 LP-2 (pilot scope): the action's first Lineage Packet,
+    // written in this transaction. Its advisory lineage cites the
+    // recommendation the action was drafted from, where one exists,
+    // including that run's RFC-067 snapshot hash.
+    let snapshotHashHex: string | null = null;
+    if (input.recommendationId) {
+      const recRow = await tx.get<{ record_json: string }>("SELECT record_json FROM recommendations WHERE id = ?", input.recommendationId);
+      if (recRow) {
+        try {
+          const rec = JSON.parse(recRow.record_json) as { snapshotHash?: string };
+          snapshotHashHex = rec.snapshotHash ?? null;
+        } catch {
+          snapshotHashHex = null;
+        }
+      }
+    }
+    await appendActionLineagePacket(tx, {
+      tenantId: matter.tenant_id ?? "default",
+      matterId,
+      actionId: id,
+      stage: "intake",
+      artifactVersion: 1,
+      now,
+      outputHashHex: payloadHash,
+      sourceHashHexes: [payloadHash],
+      snapshotHashHex,
+      configurationRef: `action-formation; actionType=${input.type}`,
+      recommendationRef: input.recommendationId,
+      draftRevisionRefs: [actionRevisionRef(id, 1)],
+      decisionRef: null,
+      eventSeq: createdEvent.seq,
     });
     return actionView(row);
   });
@@ -218,13 +251,32 @@ export async function reviseActionAsync(
     );
     const next = await getActionRowAsync(tx, actionId);
     const revisionHash = await writeRevisionAsync(tx, next, change, actor.userId, now);
-    await appendEventStore(tx, db.eventKeys, {
+    const revisedEvent = await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(row.matter_id),
       type: "action.revised",
       actor,
       occurredAt: now,
       subjectHash: revisionHash,
       payload: { actionId, revision, payloadHash, revisionHash, change },
+    });
+    // RFC-074 LP-2 (pilot scope): a draft-stage packet for this
+    // revision, in the same transaction as the revision's own write.
+    const matterRow = await getMatterRowAsync(tx, row.matter_id);
+    await appendActionLineagePacket(tx, {
+      tenantId: matterRow.tenant_id ?? "default",
+      matterId: row.matter_id,
+      actionId,
+      stage: "draft",
+      artifactVersion: revision,
+      now,
+      outputHashHex: payloadHash,
+      sourceHashHexes: [row.payload_hash],
+      snapshotHashHex: null,
+      configurationRef: `action-revision; change=${change}`,
+      recommendationRef: row.recommendation_id,
+      draftRevisionRefs: [actionRevisionRef(actionId, revision)],
+      decisionRef: null,
+      eventSeq: revisedEvent.seq,
     });
     return actionView(next);
   });
@@ -251,12 +303,31 @@ export async function submitActionAsync(app: AppContext, actionId: string, input
     requireRevision(row, input.expectedRevision);
     if ((await getMatterRowAsync(tx, row.matter_id)).status !== "open") throw conflict("MATTER_CLOSED", "This matter is closed.");
     await tx.run("UPDATE actions SET status = 'submitted', updated_at = ? WHERE id = ? AND status = 'draft'", now, actionId);
-    await appendEventStore(tx, db.eventKeys, {
+    const submittedEvent = await appendEventStore(tx, db.eventKeys, {
       scope: matterScope(row.matter_id),
       type: "action.submitted",
       actor,
       occurredAt: now,
       payload: { actionId, revision: row.revision, payloadHash: row.payload_hash },
+    });
+    // RFC-074 LP-2 (pilot scope): a review-stage packet on submission,
+    // in the same transaction.
+    const matterRow = await getMatterRowAsync(tx, row.matter_id);
+    await appendActionLineagePacket(tx, {
+      tenantId: matterRow.tenant_id ?? "default",
+      matterId: row.matter_id,
+      actionId,
+      stage: "review",
+      artifactVersion: row.revision,
+      now,
+      outputHashHex: row.payload_hash,
+      sourceHashHexes: [row.payload_hash],
+      snapshotHashHex: null,
+      configurationRef: "action-submission",
+      recommendationRef: row.recommendation_id,
+      draftRevisionRefs: [actionRevisionRef(actionId, row.revision)],
+      decisionRef: null,
+      eventSeq: submittedEvent.seq,
     });
     return actionView(await getActionRowAsync(tx, actionId));
   });

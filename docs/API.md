@@ -53,6 +53,17 @@ Aggregate patterns over matters and processes, under a minimum-cohort rule (seri
 | POST | `/api/learning/reports` | `learning.manage` — generate and retain a snapshot (`{report, created}`; identical records produce the identical report, stored once) |
 | GET | `/api/learning/reports/:reportId` | `learning.read` — one retained snapshot, content hash re-verified on read |
 
+## Lineage Packets (RFC-074)
+
+One sealed, hash-chained packet per significant output, citing its formation records by hash and reference (cited, not carried). Packets are matter-confidential: both reads are tenant- and matter-scoped behind matter read permission, and the single-packet read resolves cited records to references (existence and record hash), never to bodies. Only the existence-and-recomputation fact for a released artifact may ever be public. In the LP-2 pilot scope, packets are written for action outputs (creation, revision, submission) in the same transaction as the output's own write; a recommendation that never becomes an action gets no packet yet.
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/matters/:matterId/artifacts/:artifactRef/packets` | `matters.read` — the artifact's packet chain, newest first, with the chain walk's verdict (`{chain}`) |
+| GET | `/api/packets/:packetId` | `matters.read` — one packet with its citation check (`{packet, citations}`); matter access is enforced from the packet's matter before anything is returned |
+
+The chain walk is also available offline: `aletheia packets verify --artifact <id>` against the database, `aletheia packets verify --file <packets.json>` over a JSON file, and the same walk in both offline verifiers (`core/verify-core.js`, `verifier/python/aletheia_verify.py`) from the shared conformance vectors in `tests/fixtures/lineage-packets/chain.json`.
+
 ## Reviewer access grants (RFC-076)
 
 | Method | Path | Access |

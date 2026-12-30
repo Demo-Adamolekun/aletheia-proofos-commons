@@ -83,33 +83,47 @@ export function packetChainHead(packets: LineagePacket[]): LineagePacket | null 
  * write wherever the output is store-backed (RFC-074 rollout step
  * 2's transactional discipline, applied at the store boundary here).
  */
-export async function recordLineagePacket(store: Store, tenantId: string, input: LineagePacketInput): Promise<LineagePacket> {
+/** The append itself, for callers already inside a transaction — the
+ * producing paths (LP-2) call this in the same transaction as the
+ * output's own write, which is the RFC's chain-denial discipline:
+ * the output does not exist in its next stage until its packet does. */
+export async function recordLineagePacketInTx(tx: TxStore, tenantId: string, input: LineagePacketInput): Promise<LineagePacket> {
   if (input.tenantId !== tenantId) throw new AppError(400, "LINEAGE_TENANT_MISMATCH", "The packet's tenant does not match the recording tenant.");
   const packet = buildLineagePacket(input);
-  return store.transaction(async (tx) => {
-    const existing = await packetsForArtifact(tx, tenantId, packet.artifactRef);
-    const head = packetChainHead(existing);
-    const expected = head ? head.packetHash : null;
-    if (packet.previousPacketHash !== expected) {
-      throw conflict(
-        "LINEAGE_CHAIN_HEAD_MISMATCH",
-        `The packet names previous packet ${packet.previousPacketHash ?? "null"} but the chain head for this artifact is ${expected ?? "null"}; a packet whose previous-hash does not match the current chain head is non-conformant on its face.`,
-      );
-    }
-    const sealed = sealRecord(packet);
-    await tx.run(
-      "INSERT INTO lineage_packets (id, tenant_id, matter_id, artifact_ref, packet_hash, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      packet.packetId,
-      packet.tenantId,
-      packet.matterId,
-      packet.artifactRef,
-      packet.packetHash,
-      sealed.json,
-      sealed.hash,
-      packet.createdAt,
+  const existing = await packetsForArtifact(tx, tenantId, packet.artifactRef);
+  const head = packetChainHead(existing);
+  const expected = head ? head.packetHash : null;
+  if (packet.previousPacketHash !== expected) {
+    throw conflict(
+      "LINEAGE_CHAIN_HEAD_MISMATCH",
+      `The packet names previous packet ${packet.previousPacketHash ?? "null"} but the chain head for this artifact is ${expected ?? "null"}; a packet whose previous-hash does not match the current chain head is non-conformant on its face.`,
     );
-    return packet;
-  });
+  }
+  const sealed = sealRecord(packet);
+  await tx.run(
+    "INSERT INTO lineage_packets (id, tenant_id, matter_id, artifact_ref, packet_hash, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    packet.packetId,
+    packet.tenantId,
+    packet.matterId,
+    packet.artifactRef,
+    packet.packetHash,
+    sealed.json,
+    sealed.hash,
+    packet.createdAt,
+  );
+  return packet;
+}
+
+export async function recordLineagePacket(store: Store, tenantId: string, input: LineagePacketInput): Promise<LineagePacket> {
+  return store.transaction(async (tx) => recordLineagePacketInTx(tx, tenantId, input));
+}
+
+/** The artifact's current chain state inside a transaction: packet
+ * count and head hash, for a producing path about to append. */
+export async function lineageChainStateInTx(tx: TxStore, tenantId: string, artifactRef: string): Promise<{ count: number; headHash: string | null }> {
+  const packets = await packetsForArtifact(tx, tenantId, artifactRef);
+  if (packets.length === 0) return { count: 0, headHash: null };
+  return { count: packets.length, headHash: packetChainHead(packets)!.packetHash };
 }
 
 export interface LineagePacketChainView {

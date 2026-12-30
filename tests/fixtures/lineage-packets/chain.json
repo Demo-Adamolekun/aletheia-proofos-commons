@@ -1,0 +1,419 @@
+{
+ "description": "RFC-074 Lineage Packet chain-walk conformance vectors, shared by the server module, the JS offline verifier (core/verify-core.js) and the Python verifier (verifier/python/aletheia_verify.py). Generated from the pure builder in src/server/domain/lineage-packet.ts; regenerate by rebuilding and re-running the builder over these inputs, never by hand-editing hashes.",
+ "cases": [
+  {
+   "name": "three-packet chain walks clean",
+   "packets": [
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_66666666-6666-4666-8666-666666666666",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 3,
+     "stage": "review",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [
+       "record_rev1"
+      ],
+      "decisionRef": "record_dec1"
+     },
+     "outputHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "eventSpan": {
+      "fromSeq": 10,
+      "toSeq": 12
+     },
+     "previousPacketHash": "sha256:aa4cf29be578440cea4bbe4a30f3395f0abe79b697cd5614d4d1310586ffb136",
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T02:00:00.000Z",
+     "packetHash": "sha256:3bc0ebd314cf47c4d8f8d006ab5d118240199048a6e6adb4818a124c1a541c30"
+    },
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_11111111-1111-4111-8111-111111111111",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 1,
+     "stage": "intake",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "eventSpan": {
+      "fromSeq": 1,
+      "toSeq": 4
+     },
+     "previousPacketHash": null,
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T00:00:00.000Z",
+     "packetHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf"
+    },
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_55555555-5555-4555-8555-555555555555",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 2,
+     "stage": "advisory",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": "record_rec1",
+      "traceHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "eventSpan": {
+      "fromSeq": 5,
+      "toSeq": 9
+     },
+     "previousPacketHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf",
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T01:00:00.000Z",
+     "packetHash": "sha256:aa4cf29be578440cea4bbe4a30f3395f0abe79b697cd5614d4d1310586ffb136"
+    }
+   ],
+   "expectedOk": true,
+   "expectedErrorIncludes": null
+  },
+  {
+   "name": "middle packet removed breaks the chain at that link",
+   "packets": [
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_11111111-1111-4111-8111-111111111111",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 1,
+     "stage": "intake",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "eventSpan": {
+      "fromSeq": 1,
+      "toSeq": 4
+     },
+     "previousPacketHash": null,
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T00:00:00.000Z",
+     "packetHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf"
+    },
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_66666666-6666-4666-8666-666666666666",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 3,
+     "stage": "review",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [
+       "record_rev1"
+      ],
+      "decisionRef": "record_dec1"
+     },
+     "outputHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "eventSpan": {
+      "fromSeq": 10,
+      "toSeq": 12
+     },
+     "previousPacketHash": "sha256:aa4cf29be578440cea4bbe4a30f3395f0abe79b697cd5614d4d1310586ffb136",
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T02:00:00.000Z",
+     "packetHash": "sha256:3bc0ebd314cf47c4d8f8d006ab5d118240199048a6e6adb4818a124c1a541c30"
+    }
+   ],
+   "expectedOk": false,
+   "expectedErrorIncludes": "broken at that link"
+  },
+  {
+   "name": "a lineage field altered after writing fails the hash recompute",
+   "packets": [
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_11111111-1111-4111-8111-111111111111",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 1,
+     "stage": "intake",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "eventSpan": {
+      "fromSeq": 1,
+      "toSeq": 4
+     },
+     "previousPacketHash": null,
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T00:00:00.000Z",
+     "packetHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf"
+    },
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_55555555-5555-4555-8555-555555555555",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 2,
+     "stage": "advisory",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": "record_rec1",
+      "traceHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+     "eventSpan": {
+      "fromSeq": 5,
+      "toSeq": 9
+     },
+     "previousPacketHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf",
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T01:00:00.000Z",
+     "packetHash": "sha256:aa4cf29be578440cea4bbe4a30f3395f0abe79b697cd5614d4d1310586ffb136"
+    },
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_66666666-6666-4666-8666-666666666666",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 3,
+     "stage": "review",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [
+       "record_rev1"
+      ],
+      "decisionRef": "record_dec1"
+     },
+     "outputHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "eventSpan": {
+      "fromSeq": 10,
+      "toSeq": 12
+     },
+     "previousPacketHash": "sha256:aa4cf29be578440cea4bbe4a30f3395f0abe79b697cd5614d4d1310586ffb136",
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T02:00:00.000Z",
+     "packetHash": "sha256:3bc0ebd314cf47c4d8f8d006ab5d118240199048a6e6adb4818a124c1a541c30"
+    }
+   ],
+   "expectedOk": false,
+   "expectedErrorIncludes": "does not recompute"
+  },
+  {
+   "name": "a packet from another artifact's chain is non-conformant",
+   "packets": [
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_11111111-1111-4111-8111-111111111111",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_33333333-3333-4333-8333-333333333333",
+     "artifactVersion": 1,
+     "stage": "intake",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "eventSpan": {
+      "fromSeq": 1,
+      "toSeq": 4
+     },
+     "previousPacketHash": null,
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T00:00:00.000Z",
+     "packetHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf"
+    },
+    {
+     "schema": "aletheia.lineage-packet/v1",
+     "type": "lineage_packet",
+     "packetId": "packet_77777777-7777-4777-8777-777777777777",
+     "tenantId": "tenant_default",
+     "matterId": "matter_22222222-2222-4222-8222-222222222222",
+     "artifactRef": "record_99999999-9999-4999-8999-999999999999",
+     "artifactVersion": 1,
+     "stage": "advisory",
+     "correlationId": "corr_44444444-4444-4444-8444-444444444444",
+     "inputLineage": {
+      "sourceHashes": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshotHash": null,
+      "configurationRef": "template:template@1.0.0; policy:v1"
+     },
+     "advisoryLineage": {
+      "recommendationRef": null,
+      "traceHash": null,
+      "debatePackageHash": null,
+      "stressTestRef": null
+     },
+     "humanLineage": {
+      "draftRevisionRefs": [],
+      "decisionRef": null
+     },
+     "outputHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "eventSpan": {
+      "fromSeq": 5,
+      "toSeq": 6
+     },
+     "previousPacketHash": "sha256:c9e08a1d1dc0c0cc46251f71afe1e483c9936174b25ac111c9366c9003ff1fcf",
+     "retrospective": false,
+     "writerKind": "service",
+     "createdAt": "2026-12-27T03:00:00.000Z",
+     "packetHash": "sha256:fd0e5a57d98fe8fad7c7d09612594d1e2420183b8af836204123b10c3aa994cd"
+    }
+   ],
+   "expectedOk": false,
+   "expectedErrorIncludes": "per artifact"
+  }
+ ]
+}

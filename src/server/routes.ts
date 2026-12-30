@@ -139,6 +139,8 @@ import type { ActionType } from "./advisor/types.js";
 import { CONTRADICTION_KINDS, disposeContradictionAsync, listContradictionsAsync, raiseContradictionAsync } from "./domain/contradictions.js";
 import { MANUAL_PATH_ADVISOR_STATES, listManualPathSelectionsAsync, recordManualPathSelectionAsync } from "./domain/manual-path.js";
 import { getSnapshotByIdAsync, getSnapshotForRecommendationAsync } from "./domain/retrieval-snapshots.js";
+import { getLineagePacket, listLineagePacketChain } from "./domain/lineage-packet-store.js";
+import { verifyPacketCitations } from "./domain/lineage-packet.js";
 import { listDissentOverridesAsync, recordDissentOverrideAsync } from "./domain/dissent-overrides.js";
 import { MatterRiskModeController, RISK_SIGNAL_TYPES } from "./domain/matter-risk-mode.js";
 import { checkAdvisorGenerationLimitAsync } from "./http/advisor-rate-limit.js";
@@ -1450,6 +1452,57 @@ export function buildRouter(): Router {
       if (!snapshot) throw notFound("Retrieval snapshot was not found.");
       await requireMatter(ctx, snapshot.matterId);
       return { body: { snapshot } };
+    },
+  });
+
+  // ------------------------------------------------- lineage packets (RFC-074, Concordance LP-2)
+  // Packets are matter-confidential: both reads are tenant- and
+  // matter-scoped behind matter read permission. The single-packet
+  // read resolves cited records to references (existence + record
+  // hash), never to bodies.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/artifacts/:artifactRef/packets",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      const matterId = String(ctx.params["matterId"]);
+      await requireMatter(ctx, matterId);
+      const matter = await getMatterRowAsync(ctx.app.store, matterId);
+      const chain = await listLineagePacketChain(ctx.app.store, matter.tenant_id ?? "default", matterId, String(ctx.params["artifactRef"]));
+      return { body: { chain } };
+    },
+  });
+  r.add({
+    method: "GET",
+    path: "/api/packets/:packetId",
+    access: "matters.read",
+    handler: async (ctx: Ctx) => {
+      // Tenant is resolved from the packet's matter once the packet is
+      // located; the lookup itself scans by id, then matter access is
+      // enforced before anything is returned.
+      const packetId = String(ctx.params["packetId"]);
+      const probe = await ctx.app.store.get<{ matter_id: string; tenant_id: string }>("SELECT matter_id, tenant_id FROM lineage_packets WHERE id = ?", packetId);
+      if (!probe) throw notFound("Lineage packet was not found.");
+      await requireMatter(ctx, probe.matter_id);
+      const packet = await getLineagePacket(ctx.app.store, probe.tenant_id, packetId);
+      if (!packet) throw notFound("Lineage packet was not found.");
+      const resolve = async (ref: string): Promise<string | null> => {
+        const store = ctx.app.store;
+        const rec = await store.get<{ record_hash: string }>("SELECT record_hash FROM recommendations WHERE id = ?", ref);
+        if (rec) return rec.record_hash;
+        const appr = await store.get<{ record_hash: string }>("SELECT record_hash FROM approvals WHERE id = ?", ref);
+        if (appr) return appr.record_hash;
+        const at = ref.lastIndexOf("@");
+        if (at > 0) {
+          const rev = await store.get<{ record_hash: string }>("SELECT record_hash FROM action_revisions WHERE action_id = ? AND revision = ?", ref.slice(0, at), Number(ref.slice(at + 1)));
+          if (rev) return rev.record_hash;
+        }
+        const act = await store.get<{ payload_hash: string }>("SELECT payload_hash FROM actions WHERE id = ?", ref);
+        if (act) return act.payload_hash;
+        return null;
+      };
+      const citations = await verifyPacketCitations(packet, resolve);
+      return { body: { packet, citations } };
     },
   });
 
