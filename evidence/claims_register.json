@@ -36,9 +36,9 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 28,
-  "Implemented": 9,
+  "Implemented": 10,
   "Designed": 6,
-  "Proposed": 4,
+  "Proposed": 5,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1704,7 +1704,7 @@
   {
    "property": [],
    "version": "22.0.1",
-   "last_verified": "2026-12-26",
+   "last_verified": "2026-12-29",
    "independent_reproduction_status": "None recorded",
    "external_validation_status": null,
    "evidence_owner": "Santa Barbara Legal Clinic (steward)",
@@ -1723,9 +1723,11 @@
    "evidence_location": [
     "spec/tla/TLC_RESULTS.md",
     "docs/formal-verification/TLA_GOVERNED_EXECUTION.md",
-    "PR #264 (merge commit 4de6c8fc)"
+    "PR #264 (merge commit 4de6c8fc)",
+    "spec/tla/TLC_RESULTS_KEY_ROTATION.md",
+    "docs/formal-verification/TLA_KEY_ROTATION.md"
    ],
-   "known_limitations": "Finite model only: two requesters, one distinct authorizer, chain length at most four; liveness/fairness properties and the key-rotation lifecycle are not modeled — the rotation deferral and its reasons are recorded in docs/formal-verification/TLA_GOVERNED_EXECUTION.md. The TLC CI workflow file is staged for the browser route; until it lands, the recorded TLC run is the evidence, not a CI gate."
+   "known_limitations": "Finite model only: two requesters, one distinct authorizer, chain length at most four; liveness/fairness properties are not modeled for the authorization protocol. The key-rotation lifecycle is modeled separately in spec/tla/KeyRotation.tla, with the TLC run recorded in spec/tla/TLC_RESULTS_KEY_ROTATION.md (finite model: 3 keys, at most 2 modelled signatures per key; 525 states generated, 309 distinct; the deliberately broken variant violates K3 at depth 3). The KeyRotation steps for the TLC CI workflow are staged for the browser route; until they land, the recorded TLC run is the evidence for the rotation model, not a CI gate."
   },
   {
    "property": [],
@@ -1827,6 +1829,30 @@
    "version": "22.0.1"
   },
   {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-27",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": "9b329992576701f65400dbe9119488be9ce8932e",
+   "demonstration_location": null,
+   "id": "CR-072",
+   "claim": "Lineage Packet object (RFC-074) — one sealed, hash-chained packet per significant output, citing its formation records; chain walk verifies linkage.",
+   "surface": "Repository",
+   "source_location": "src/server/domain/lineage-packet.ts",
+   "capability_category": "Lineage",
+   "status": "Implemented",
+   "legacy_status": "Implemented",
+   "verified_live": null,
+   "implementation_location": "src/server/domain/lineage-packet.ts, src/server/domain/lineage-packet-store.ts, migrations/039_lineage_packets.sql, migrations/pg/046_lineage_packets.sql",
+   "test_location": "tests/unit/lineage-packet.test.ts (Production CI unit suite)",
+   "evidence_location": [
+    "tests/unit/lineage-packet.test.ts"
+   ],
+   "known_limitations": "The object and its append-only store only: no API surface, producing-path writes, console formation view, CLI chain walk, or offline-verifier parity yet (LP-2). Producing paths, when they land, are pilot-scope only. No verification profile may cite packets until LP-2's verifier leg lands and records a run. CR-027 is not transitioned by this entry: the clinic surface does not serve packets."
+  },
+  {
    "capability_category": "Decision records (DR family)",
    "claim": "When a gate decision is authorized and recorded, the platform issues exactly one Decision Receipt (aletheia.decision-receipt/v1): an append-only, Ed25519-signed record binding the decision to its authorizing evaluation, the deciding human authority, the policy version in force, and the matter event-chain head at issuance. Issuance is fail-closed and idempotent; the receipt contains no computed per-person score.",
    "commit": null,
@@ -1847,6 +1873,28 @@
    "status": "Implemented",
    "surface": "Repository",
    "test_location": "tests/unit/decision-receipt.test.ts (Production CI unit suite)",
+   "verified_live": false,
+   "version": "22.0.1"
+  },
+  {
+   "capability_category": "Governed learning (II family)",
+   "claim": "The governed-learning enforcement inventory maps each of the seven §14 protected objects — authorization rules, evidence requirements, institutional policies, release conditions, verification requirements, historical decisions, and access permissions — to the concrete mechanism preventing silent modification by learning-path code, and a boundary test suite proves, for every object, that a learning-path write across the boundary fails or is structurally impossible.",
+   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "demonstration_location": null,
+   "evidence_location": [],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-074",
+   "implementation_location": "docs/institutional-intelligence/GOVERNED_LEARNING_INVENTORY.md",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Proposed on landing (II-14, 2026-12-28); status moves only on the register owner's evidence rules. Merged to the repository; not verified live. The inventory proves the boundary for learning-path code existing at landing; later learning slices must extend it when they land.",
+   "last_verified": "2026-12-28",
+   "legacy_status": "Proposed",
+   "property": [],
+   "source_location": "docs/institutional-intelligence/GOVERNED_LEARNING_INVENTORY.md",
+   "status": "Proposed",
+   "surface": "Repository",
+   "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
   },

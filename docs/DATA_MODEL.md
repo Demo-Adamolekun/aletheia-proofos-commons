@@ -96,6 +96,32 @@ records. See `docs/CRYPTOGRAPHY.md` §3 and `docs/THREAT_MODEL.md`
   `POSTGRES_GATE_UNAVAILABLE`.
 - **Fixed in v22 (audit D1/D2, HIGH — code fixed, pure paths executed under bun; PG/CLI paths not yet executed):** the v2 evidence manifest now commits to its embedded revocation list via `revocationListHash` (SHA-256 of the canonical list JSON, `src/server/proofspine/export-v2.ts`), and both verifiers reject a swapped list (`revocation.binding`) and union an external list instead of letting it replace the embedded one; `aletheia verify-chains` now requires a valid attestation for every non-legacy event and anchors chain heads to signed ledger records. Residual: v21-era exports carry an unbound list — the verifiers warn and still apply it after signature verification, so a swapped list cannot be detected for those legacy packages (re-export binds them).
 
+## Lineage Packets (RFC-074, Concordance)
+
+A Lineage Packet is one sealed, hash-chained record per significant
+output (`src/server/domain/lineage-packet.ts`): scope (tenant, matter,
+artifact and version, stage, RFC-066 correlation identifier), input
+lineage (source hashes, RFC-067 snapshot hash, configuration
+reference), advisory lineage (recommendation, RFC-064 trace, RFC-073
+package, RFC-016 stress-test record — absent elements recorded as
+nulls, and the nulls are covered by the packet hash), human lineage
+(draft revisions, approval or override record), the output hash, the
+event-sequence span, and the hash of the previous packet for the same
+artifact. Packets are cited, not carried: they hold hashes and
+references only, and the records they cite remain the evidence. A
+packet proves nothing by itself and authorises nothing; it is not a
+second ledger — the event log remains the sole sequence authority.
+
+Packets persist in the append-only `lineage_packets` table
+(`migrations/039_lineage_packets.sql`; PostgreSQL
+`migrations/pg/046_lineage_packets.sql`), written through
+`src/server/domain/lineage-packet-store.ts`, whose append checks the
+per-artifact chain head transactionally: an append naming a stale
+previous-packet hash is refused, and sealed reads fail closed on a
+tampered row. Packet contents are matter-confidential; only the
+existence-and-recomputation fact for a released artifact may ever be
+public.
+
 ## What is NOT in the database
 
 - **Private keys.** Matter-event signing keys live in the key service

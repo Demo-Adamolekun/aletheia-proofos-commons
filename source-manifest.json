@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_34c06ed44da5e3a0aa74dead58e5128c",
+  "manifestId": "srcmanifest_9aca78179e4eb3695b8d0a46a4c4c783",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -250,6 +250,10 @@
       "sha256": "28f999e284e21eb330cc63bbd7f9ee49e4d24edffbee2c03b405372f9a7e7119"
     },
     {
+      "path": "migrations/039_lineage_packets.sql",
+      "sha256": "4c0230b2b60b285401dcdd8c5de2fb39b8c9b0c3aa7583ddcc24af20cd3982bf"
+    },
+    {
       "path": "migrations/040_decision_receipts.sql",
       "sha256": "d715f413e217dbb9eb0480cfb830cae18e81adfc5b7b46548009c46ce47bd7e2"
     },
@@ -400,6 +404,10 @@
     {
       "path": "migrations/pg/045_grievance_workflow.sql",
       "sha256": "72a1c959cacc3ae70ce3e6bdef4e7b903bbf356f4d036d928b4e14df5e31d53b"
+    },
+    {
+      "path": "migrations/pg/046_lineage_packets.sql",
+      "sha256": "1d2feaaee2e6002f94078066c8d38d7436ed4249e8e3d2092050e4ef1e3397f4"
     },
     {
       "path": "migrations/pg/047_decision_receipts.sql",
@@ -940,6 +948,14 @@
     {
       "path": "src/server/domain/legal-analysis.ts",
       "sha256": "e7b58c72c8c5d5d8b621aff426662e6745c354b65e7850ed5fb460211b096390"
+    },
+    {
+      "path": "src/server/domain/lineage-packet-store.ts",
+      "sha256": "0cd51cf6713a9f76128fef0be9ece7b7bd07c4bf5e0db73f650ef9e5ca53c0d0"
+    },
+    {
+      "path": "src/server/domain/lineage-packet.ts",
+      "sha256": "46614ca1a6e4d7e90362b1e177f8c191ce095f573a4ab35d8a47d2247f3ecfc4"
     },
     {
       "path": "src/server/domain/manual-path.ts",
@@ -2018,6 +2034,10 @@
       "sha256": "1270e900f8d872d67d9556cf899610474f1e6ec59813f1562e1c7a319a28dd12"
     },
     {
+      "path": "tests/unit/governed-learning-boundary.test.ts",
+      "sha256": "9af95d64947bcd912ebb89ee039aaee6e8dc1de935f8b7d6bdca362bb8bd5f2c"
+    },
+    {
       "path": "tests/unit/grievance-constitution.test.ts",
       "sha256": "da90e392734b0db5fb26b6bca7a1e1c017e72d833aec98ecbdf9e59460b89312"
     },
@@ -2056,6 +2076,10 @@
     {
       "path": "tests/unit/license-lint.test.ts",
       "sha256": "f6d2e32f1fd7b5516c28bebc6fab9b1dfaae2b709cb57c6d6ab9bff9366f0416"
+    },
+    {
+      "path": "tests/unit/lineage-packet.test.ts",
+      "sha256": "cb93935d391d21bf0ab4b0d70a6c63f47ad7b989e49630c7888104bc8f802dad"
     },
     {
       "path": "tests/unit/migration-repair.test.ts",
@@ -2430,8 +2454,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 599,
-  "manifestHash": "sha256:34c06ed44da5e3a0aa74dead58e5128c831c8aeb24db6d916eb7cecd34e29707",
-  "supersedesRef": "sha256:987a432df451213a24dde32c8625c427f0051dee4ece0c850b841ce3e256e541",
-  "createdAt": "2026-12-30T00:17:09.545Z"
+  "fileCount": 605,
+  "manifestHash": "sha256:9aca78179e4eb3695b8d0a46a4c4c783ed8d22dd628de30ecf70a2562a20ad0c",
+  "supersedesRef": "sha256:a17a436e8dd3bce483172c3af031a04ce6cf3286b08b03b8e1e52f941154f331",
+  "createdAt": "2026-12-30T01:11:52.224Z"
 }
