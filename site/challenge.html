@@ -67,6 +67,11 @@
   </section>
 
   <section>
+    <h2>An AI output, tested end to end</h2>
+    <p>The repository contains a recorded end-to-end test of an AI advisor&rsquo;s output through the release gate: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/scripts/ai-output-gate-demo.mjs"><code>scripts/ai-output-gate-demo.mjs</code></a> runs a recorded advisor output through the gate twice &mdash; once as produced, and once with a single change, the draft it proposes having gained a government identifier. The platform&rsquo;s own redaction scan finds the identifier, and the gate&rsquo;s decision flips from PERMIT to DENY on exactly one of its eleven checks (<code>REDACTION_BLOCKING_FINDINGS</code>); the other ten are unchanged, and the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. The recorded run and the package are in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/evidence/ai-output-gate-demo"><code>evidence/ai-output-gate-demo/</code></a>; what the demonstration shows, and what it does not, is stated in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/AI_OUTPUT_GATE_DEMO.md">docs/AI_OUTPUT_GATE_DEMO.md</a>.</p>
+  </section>
+
+  <section>
     <h2>Start here</h2>
     <div class="crosslinks" aria-label="Next steps">
       <a class="crosslink" href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">

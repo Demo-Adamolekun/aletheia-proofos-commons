@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c0a14fb3299a90deee0c2dfd96a3b7d1",
+  "manifestId": "srcmanifest_318e9040bf1bafdc91dbb01b3877eda7",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -432,6 +432,10 @@
     {
       "path": "scripts/a11y-check.mjs",
       "sha256": "6ad0b2bfd0406b50e1489c3ff80b98f3776c569b6d9e82ed7df5c780e62283d7"
+    },
+    {
+      "path": "scripts/ai-output-gate-demo.mjs",
+      "sha256": "86fc736770e623d37c149a29edeaf18454497a7602207c13a1a124154245292b"
     },
     {
       "path": "scripts/api-invariant-10000.mjs",
@@ -2478,8 +2482,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 611,
-  "manifestHash": "sha256:c0a14fb3299a90deee0c2dfd96a3b7d164454129cfdf8d7cb94acf73bf860f4d",
-  "supersedesRef": "sha256:2594f8701ab5e4772d5cb6d8daea87ecda50004b12a07521a78d6b36d11ed741",
-  "createdAt": "2026-12-30T16:51:17.259Z"
+  "fileCount": 612,
+  "manifestHash": "sha256:318e9040bf1bafdc91dbb01b3877eda73d17acdd51c4c15882ebf5fab5608178",
+  "supersedesRef": "sha256:4792792e5e5b81dd69e15346c2a18246ecec1d1f24ef61ed5100ea4d3de804f3",
+  "createdAt": "2026-12-30T18:01:52.796Z"
 }
