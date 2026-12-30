@@ -156,6 +156,21 @@ export function Empty({ children }: { children: ReactNode }): ReactNode {
   return <p className="empty">{children}</p>;
 }
 
+/**
+ * The console's loading affordance (walkthrough fix, 2026-12-30): a
+ * visible spinner beside the label, announced politely. Lists and detail
+ * pages previously sat on a bare "Loading…" line for seconds with no
+ * sign that work was in progress.
+ */
+export function Loading({ label }: { label: string }): ReactNode {
+  return (
+    <p className="loading" role="status">
+      <span className="spinner" aria-hidden="true" />
+      {label}
+    </p>
+  );
+}
+
 export interface Tab {
   id: string;
   label: string;
