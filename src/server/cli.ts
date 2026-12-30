@@ -8,6 +8,10 @@
 //   aletheia users list|add --email E --name N --roles r1,r2
 //   aletheia pilot-provision <institution> [--advisor template|aletheia-ai]
 //   aletheia seed-demo            create clearly-labelled synthetic users and matters
+//   aletheia seed-sandbox-pack --pack <alder-creek|university> --seed <n>
+//                                 SB-1: create an isolated sandbox session and load its pack
+//   aletheia reset-sandbox-session --session <id>
+//                                 SB-1: reset a sandbox session to its initialized state
 //   aletheia verify-chains        recompute every hash chain in the database
 //   aletheia backup <file>        Postgres backup instruction (pg_dump; VACUUM INTO was SQLite-only)
 //   aletheia routes               print every HTTP route with its access rule
@@ -53,6 +57,15 @@ import { createMatterAsync } from "./domain/matters.js";
 import { generateFinancialDataset, type FinancialSplit } from "./domain/financial-dataset.js";
 import { getFinancialDatasetByIdentity, importFinancialDataset } from "./domain/financial-import.js";
 import { legalAnalysisCheckAsync } from "./domain/legal-analysis.js";
+import {
+  SandboxRefusalError,
+  createSandboxSession,
+  loadPackIntoSession,
+  resetSandboxSession,
+  resolveSandboxPackDefinition,
+  sandboxPackIds,
+  sandboxSessionStore,
+} from "./domain/sandbox-session.js";
 import { createActionAsync } from "./domain/actions.js";
 import { buildPilotProvisionPlan, provisionPilotInstanceAsync, resolvePilotAdvisor, writePilotProvisionRecord, type PilotAdvisorChoice } from "./pilot/provision.js";
 import { buildRouter } from "./routes.js";
@@ -534,6 +547,87 @@ async function main(argv: string[]): Promise<number> {
         console.log("All financial demo records are synthetic and labelled as such.");
       } finally {
         await app.close();
+      }
+      return 0;
+    }
+    case "seed-sandbox-pack": {
+      // SB-1 (the Institutional Sandbox): create a sandbox session
+      // and load its pack through the guarded load path — the one
+      // materialization code path any route surface would share.
+      // Sessions live in the hosting process's registry, so this
+      // command exercises the same machinery in-process and prints
+      // the resulting manifest. Same production guard as seed-demo.
+      if (process.env["NODE_ENV"] === "production" && process.env["ALETHEIA_ALLOW_DEMO_SEED"] !== "1") {
+        console.error("seed-sandbox-pack: refusing to seed demo data in production (NODE_ENV=production). Set ALETHEIA_ALLOW_DEMO_SEED=1 only on a disposable demo deployment to override.");
+        return 1;
+      }
+      const packId = arg(rest, "--pack") ?? "";
+      if (!sandboxPackIds().includes(packId)) {
+        console.error(`seed-sandbox-pack: --pack must be one of ${sandboxPackIds().join(", ")}.`);
+        return 1;
+      }
+      const seed = Number(arg(rest, "--seed") ?? "1");
+      if (!Number.isSafeInteger(seed) || seed < 0) {
+        console.error("seed-sandbox-pack: --seed must be a non-negative integer.");
+        return 1;
+      }
+      try {
+        const definition = resolveSandboxPackDefinition(packId);
+        const session = createSandboxSession(sandboxSessionStore, packId, seed);
+        const loaded = loadPackIntoSession(sandboxSessionStore, {
+          sessionId: session.sessionId,
+          tenantId: session.tenantId,
+          tenantClass: session.tenantClass,
+        });
+        const manifest = loaded.pack?.manifest;
+        if (!manifest) throw new Error("seed-sandbox-pack: the pack did not materialize");
+        console.log(`session  ${session.sessionId}`);
+        console.log(`tenant   ${session.tenantId} (class ${session.tenantClass})`);
+        console.log(`pack     ${definition.displayName}  version=${manifest.packVersion} seed=${manifest.seed}`);
+        console.log(`records  ${Object.entries(manifest.recordCounts).map(([k, v]) => `${k}=${v}`).join(" ")}`);
+        console.log(`metrics  ${manifest.baselineMetrics.map((m) => `${m.label}: ${m.value}`).join("; ")}`);
+        console.log(`hash     ${manifest.packHash}`);
+        console.log("All sandbox pack records are synthetic and labelled as such.");
+      } catch (err) {
+        if (err instanceof SandboxRefusalError) {
+          console.error(`seed-sandbox-pack: ${err.message}`);
+          return 1;
+        }
+        throw err;
+      }
+      return 0;
+    }
+    case "reset-sandbox-session": {
+      // SB-1: reset a sandbox session to its pack's initialized
+      // state through the same isolation guard as the load path.
+      // A session id this process's registry did not create is
+      // refused — that refusal is the isolation rule working, not an
+      // error path around it. Same production guard as seed-demo.
+      if (process.env["NODE_ENV"] === "production" && process.env["ALETHEIA_ALLOW_DEMO_SEED"] !== "1") {
+        console.error("reset-sandbox-session: refusing to seed demo data in production (NODE_ENV=production). Set ALETHEIA_ALLOW_DEMO_SEED=1 only on a disposable demo deployment to override.");
+        return 1;
+      }
+      const sessionId = arg(rest, "--session") ?? "";
+      if (!sessionId) {
+        console.error("reset-sandbox-session: --session <id> is required.");
+        return 1;
+      }
+      const known = sandboxSessionStore.get(sessionId);
+      try {
+        const reset = resetSandboxSession(sandboxSessionStore, {
+          sessionId,
+          tenantId: known?.tenantId ?? "sandbox-tenant:unknown",
+          tenantClass: known?.tenantClass ?? "sandbox",
+        });
+        console.log(`session  ${reset.sessionId} reset to its initialized state`);
+        console.log(`hash     ${reset.pack?.manifest.packHash ?? "(not loaded)"}`);
+        console.log("Session-created records were discarded, not archived.");
+      } catch (err) {
+        if (err instanceof SandboxRefusalError) {
+          console.error(`reset-sandbox-session: ${err.message}`);
+          return 1;
+        }
+        throw err;
       }
       return 0;
     }

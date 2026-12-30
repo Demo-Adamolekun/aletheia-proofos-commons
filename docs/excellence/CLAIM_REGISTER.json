@@ -28,7 +28,7 @@
   "Internally tested": 27,
   "Implemented": 10,
   "Designed": 6,
-  "Proposed": 5,
+  "Proposed": 6,
   "Contradicted": 5,
   "Unsupported": 2
  },
@@ -1885,6 +1885,32 @@
    "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
+  },
+  {
+  "capability_category": "Institutional Sandbox (SB family)",
+  "claim": "The Institutional Sandbox provides versioned, seeded institution packs (aletheia.sandbox-pack/v1) on the Section 10 generator discipline: each pack carries organizational structure, synthetic-labelled fictional personnel, authority relationships as data, versioned policies including a superseded version, historical decisions whose ground truth is assigned by construction and held isolated from the operational records, and baseline metrics computed as counts over the pack's own records. Packs load only into isolated sessions under a reserved sandbox tenant class — the load and reset paths refuse any non-sandbox target and any session not created by the session factory — and a session resets to its initialized state byte-identically, discarding session-created records. Two packs are implemented: Alder Creek Community Bank as a wrapper over the Section 10 dataset (no second bank dataset), and a fictional university pack.",
+  "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+  "demonstration_location": null,
+  "evidence_location": [
+   "tests/unit/sandbox-pack.test.ts",
+   "tests/unit/sandbox-alder-creek.test.ts",
+   "tests/unit/sandbox-session.test.ts"
+  ],
+  "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+  "external_validation_status": null,
+  "id": "CR-081",
+  "implementation_location": "src/server/domain/sandbox-pack.ts; src/server/domain/sandbox-alder-creek.ts; src/server/domain/sandbox-university.ts; src/server/domain/sandbox-session.ts; src/server/cli.ts (seed-sandbox-pack, reset-sandbox-session)",
+  "independent_reproduction_status": "None recorded",
+  "known_limitations": "Entered at Proposed on landing (SB-1, 2026-12-30); status moves only on the register owner's evidence rules. Merged to the repository; not verified live. SB-1 is the pack machinery, the Alder Creek wrap, the university pack, and session isolation/reset; the remaining three packs and the eight interactive scenarios are SB-2, and the exploration/evaluation modes and the session summary are SB-3 — neither is built. The university pack's grievance template activation depends on FI-3 (backlog item 40), which has not landed; the pack supplies the scenario data side only. Role assumption uses the platform's existing RBAC roles named in each pack's authority data; FI-6 role-bundle alignment is a recorded follow-up. Sessions are held in the hosting process's registry; cross-process session persistence is deployment wiring, not pack machinery.",
+  "last_verified": "2026-12-30",
+  "legacy_status": "Proposed",
+  "property": [],
+  "source_location": "docs/sandbox/INSTITUTIONAL_SANDBOX.md",
+  "status": "Proposed",
+  "surface": "Repository",
+  "test_location": "tests/unit/sandbox-pack.test.ts; tests/unit/sandbox-alder-creek.test.ts; tests/unit/sandbox-session.test.ts (Production CI unit suite)",
+  "verified_live": false,
+  "version": "22.0.1"
   }
  ]
 }
