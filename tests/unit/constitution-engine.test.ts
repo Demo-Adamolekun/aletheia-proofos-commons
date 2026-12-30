@@ -15,6 +15,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   evaluatePolicyDocument,
+  overlappingVersionsEvaluation,
   resolveEffectiveVersion,
   validateAuthorityDelegation,
   validateEvaluationContext,
@@ -298,4 +299,200 @@ test("a rule without provenance still evaluates, and the trace says so", () => {
   assert.equal(result.outcome, "PERMIT");
   assert.equal(result.trace[0]!.provenanceRecorded, false);
   assert.deepEqual(result.trace[0]!.provenance, []);
+});
+
+// --------------------------------------------------------------------
+// Amendment battery (Milestone 04 acceptance residue, R-03a).
+//
+// The cases above cover the evaluator's matrix; this battery covers
+// the AMENDMENT dimension the milestone names: a stale (superseded)
+// amendment must not govern, an amendment has no effect before its
+// ratification, overlapping effective versions are a recorded
+// conflict rather than a pick, and rule conflicts resolve only by
+// the document's own declared, differing priorities — equal or
+// one-sided priorities resolve nothing.
+// --------------------------------------------------------------------
+
+function amendmentVersions(): PolicyDocumentVersion[] {
+  const v1 = validatePolicyDocument({
+    policyId: "POL005",
+    version: 1,
+    effectiveFrom: "2026-01-01T00:00:00.000Z",
+    effectiveTo: "2026-07-01T00:00:00.000Z",
+    rules: [{ ruleId: "release-approvals", action: "release", conditions: {}, requirements: { requiredApprovals: 1 } }],
+  });
+  const v2 = validatePolicyDocument({
+    policyId: "POL005",
+    version: 2,
+    effectiveFrom: "2026-07-01T00:00:00.000Z",
+    effectiveTo: null,
+    rules: [{ ruleId: "release-approvals", action: "release", conditions: {}, requirements: { requiredApprovals: 2 } }],
+  });
+  return [
+    { document: v1, constitutionVersionId: "CE_amd_v1", ratifiedAt: "2025-12-20T00:00:00.000Z", rolledBackAt: null },
+    { document: v2, constitutionVersionId: "CE_amd_v2", ratifiedAt: "2025-12-20T00:00:00.000Z", rolledBackAt: null },
+  ];
+}
+
+const oneApprovalContext = { action: "release", attributes: {}, approvals: [{ actorId: "officer-1", roles: [] }], evidenceKinds: [], checks: {} };
+
+test("amendment battery: a stale amendment does not govern after its successor takes effect", () => {
+  const versions = amendmentVersions();
+  // Inside v1's window the resolved version is v1, and one approval PERMITs.
+  const before = resolveEffectiveVersion(versions, "2026-03-01T00:00:00.000Z");
+  assert.equal(before.status, "one");
+  const v1 = (before as { version: PolicyDocumentVersion }).version;
+  assert.equal(v1.document.version, 1);
+  assert.equal(evaluatePolicyDocument(v1.document, oneApprovalContext, "2026-03-01T00:00:00.000Z").outcome, "PERMIT");
+  // After the amendment takes effect the SAME context is decided by
+  // v2's tightened requirement: the stale version's terms do not
+  // govern, and one approval now DENYs.
+  const after = resolveEffectiveVersion(versions, "2026-09-01T00:00:00.000Z");
+  assert.equal(after.status, "one");
+  const v2 = (after as { version: PolicyDocumentVersion }).version;
+  assert.equal(v2.document.version, 2);
+  assert.equal(evaluatePolicyDocument(v2.document, oneApprovalContext, "2026-09-01T00:00:00.000Z").outcome, "DENY");
+});
+
+test("amendment battery: an amendment has no effect before its ratification, even inside its declared window", () => {
+  const v2 = validatePolicyDocument({
+    policyId: "POL005",
+    version: 2,
+    effectiveFrom: "2026-06-01T00:00:00.000Z",
+    effectiveTo: null,
+    rules: [{ ruleId: "release-approvals", action: "release", conditions: {}, requirements: { requiredApprovals: 2 } }],
+  });
+  const notYetRatified: PolicyDocumentVersion[] = [
+    { document: v2, constitutionVersionId: "CE_amd_v2", ratifiedAt: "2026-06-20T00:00:00.000Z", rolledBackAt: null },
+  ];
+  // 2026-06-15 is inside the declared window but before ratification:
+  // nothing is in effect.
+  assert.equal(resolveEffectiveVersion(notYetRatified, "2026-06-15T00:00:00.000Z").status, "none");
+  // With the prior version also in the chain, the prior version — not
+  // the unratified amendment — is what governs at that instant.
+  const versions = amendmentVersions();
+  versions[1] = { ...versions[1]!, ratifiedAt: "2026-06-20T00:00:00.000Z", document: { ...versions[1]!.document, effectiveFrom: "2026-06-01T00:00:00.000Z" } };
+  const resolved = resolveEffectiveVersion(versions, "2026-06-15T00:00:00.000Z");
+  assert.equal(resolved.status, "one");
+  assert.equal((resolved as { version: PolicyDocumentVersion }).version.document.version, 1);
+});
+
+test("amendment battery: overlapping effective versions are a recorded conflict, never a pick", () => {
+  const v1 = validatePolicyDocument({
+    policyId: "POL005",
+    version: 1,
+    effectiveFrom: "2026-01-01T00:00:00.000Z",
+    effectiveTo: null,
+    rules: [{ ruleId: "release-approvals", action: "release", conditions: {}, requirements: { requiredApprovals: 1 } }],
+  });
+  const v2 = validatePolicyDocument({
+    policyId: "POL005",
+    version: 2,
+    effectiveFrom: "2026-07-01T00:00:00.000Z",
+    effectiveTo: null,
+    rules: [{ ruleId: "release-approvals", action: "release", conditions: {}, requirements: { requiredApprovals: 2 } }],
+  });
+  const versions: PolicyDocumentVersion[] = [
+    { document: v1, constitutionVersionId: "CE_amd_v1", ratifiedAt: "2025-12-20T00:00:00.000Z", rolledBackAt: null },
+    { document: v2, constitutionVersionId: "CE_amd_v2", ratifiedAt: "2026-06-20T00:00:00.000Z", rolledBackAt: null },
+  ];
+  // The stale version's window was never closed, so both are in
+  // effect: resolution reports the overlap and picks neither.
+  const resolution = resolveEffectiveVersion(versions, "2026-09-01T00:00:00.000Z");
+  assert.equal(resolution.status, "overlap");
+  assert.deepEqual((resolution as { versions: PolicyDocumentVersion[] }).versions.map((v) => v.constitutionVersionId), ["CE_amd_v1", "CE_amd_v2"]);
+  const evaluation = overlappingVersionsEvaluation("POL005", (resolution as { versions: PolicyDocumentVersion[] }).versions, oneApprovalContext, "2026-09-01T00:00:00.000Z");
+  assert.equal(evaluation.outcome, "INDETERMINATE");
+  assert.equal(evaluation.conflicts.length, 1);
+  assert.equal(evaluation.conflicts[0]!.resolvedByPriority, null);
+  assert.match(evaluation.conflicts[0]!.detail, /CE_amd_v1/);
+  assert.match(evaluation.conflicts[0]!.detail, /CE_amd_v2/);
+});
+
+test("amendment battery: equal priorities resolve nothing, and a one-sided priority resolves nothing", () => {
+  const context = { action: "release", attributes: {}, approvals: [], evidenceKinds: [], checks: { dualReview: true } };
+  const tied = evaluatePolicyDocument(conflictDocument(5, 5), context, AT);
+  assert.equal(tied.outcome, "INDETERMINATE");
+  assert.equal(tied.conflicts.length, 1);
+  assert.equal(tied.conflicts[0]!.resolvedByPriority, null);
+  assert.equal(tied.trace.find((t) => t.ruleId === "needs-review")!.supersededByPriorityOf, null);
+  assert.equal(tied.trace.find((t) => t.ruleId === "no-review")!.supersededByPriorityOf, null);
+
+  const oneSided = evaluatePolicyDocument(conflictDocument(10, null), context, AT);
+  assert.equal(oneSided.outcome, "INDETERMINATE");
+  assert.equal(oneSided.conflicts[0]!.resolvedByPriority, null);
+  const mirror = evaluatePolicyDocument(conflictDocument(null, 10), context, AT);
+  assert.equal(mirror.outcome, "INDETERMINATE");
+  assert.equal(mirror.conflicts[0]!.resolvedByPriority, null);
+});
+
+test("amendment battery: priority supersedes only among applicable rules", () => {
+  const doc = validatePolicyDocument({
+    policyId: "POL006",
+    version: 1,
+    rules: [
+      { ruleId: "needs-review", action: "release", conditions: { riskClass: "high" }, requirements: { requiredChecks: ["dualReview"] }, priority: 10 },
+      { ruleId: "no-review", action: "release", conditions: {}, requirements: { forbiddenChecks: ["dualReview"] }, priority: 1 },
+    ],
+  });
+  // riskClass is low, so the high-priority rule is not applicable:
+  // there is no conflict to resolve, the applicable rule governs
+  // alone, and its forbidden check is present — DENY, with no rule
+  // recorded as superseded.
+  const result = evaluatePolicyDocument(doc, { action: "release", attributes: { riskClass: "low" }, approvals: [], evidenceKinds: [], checks: { dualReview: true } }, AT);
+  assert.equal(result.outcome, "DENY");
+  assert.deepEqual(result.conflicts, []);
+  assert.equal(result.trace.find((t) => t.ruleId === "no-review")!.supersededByPriorityOf, null);
+  assert.equal(result.trace.find((t) => t.ruleId === "needs-review")!.priorityApplied, false);
+});
+
+test("amendment battery: an exception that excepts a shared requirement for one rule but not another is a conflict", () => {
+  const doc = validatePolicyDocument({
+    policyId: "POL007",
+    version: 1,
+    rules: [
+      { ruleId: "rule-a", action: "payment", conditions: {}, requirements: { requiredApprovals: 2 }, exceptions: ["EXC-A"] },
+      { ruleId: "rule-b", action: "payment", conditions: {}, requirements: { requiredApprovals: 2 } },
+    ],
+  });
+  const exception: PolicyException = {
+    schema: "aletheia.policy-exception/v1",
+    id: "EXC-A",
+    tenantId: "default",
+    policyId: "POL007",
+    scope: { kind: "rule", ruleId: "rule-a" },
+    exceptedRequirements: ["requiredApprovals"],
+    authorization: { authorizedBy: "board-secretary", rationale: "Recorded board authorization.", recordedAt: "2026-06-01T00:00:00.000Z" },
+    expiresAt: "2026-12-31T00:00:00.000Z",
+    createdBy: "admin-1",
+    createdAt: "2026-06-01T00:00:00.000Z",
+  };
+  const context = { action: "payment", attributes: {}, approvals: [{ actorId: "officer-1", roles: [] }], evidenceKinds: [], checks: {} };
+  // Without the exception both rules simply fail: DENY, no conflict.
+  const plain = evaluatePolicyDocument(doc, context, AT);
+  assert.equal(plain.outcome, "DENY");
+  assert.deepEqual(plain.conflicts, []);
+  // With it, rule-a is excepted but rule-b — which imposes the same
+  // requirement and is not named by the exception — is not: the
+  // collision is recorded as a conflict and, with no declared
+  // priorities, resolves nothing.
+  const collided = evaluatePolicyDocument(doc, context, AT, { exceptions: [exception] });
+  assert.equal(collided.outcome, "INDETERMINATE");
+  assert.equal(collided.conflicts.length, 1);
+  assert.deepEqual(collided.conflicts[0]!.ruleIds, ["rule-a", "rule-b"]);
+  assert.equal(collided.conflicts[0]!.resolvedByPriority, null);
+  assert.match(collided.conflicts[0]!.detail, /EXC-A/);
+  // With differing declared priorities the same collision resolves
+  // to the higher-priority rule, and the outcome follows it.
+  const prioritised = validatePolicyDocument({
+    policyId: "POL007",
+    version: 1,
+    rules: [
+      { ruleId: "rule-a", action: "payment", conditions: {}, requirements: { requiredApprovals: 2 }, exceptions: ["EXC-A"], priority: 10 },
+      { ruleId: "rule-b", action: "payment", conditions: {}, requirements: { requiredApprovals: 2 }, priority: 1 },
+    ],
+  });
+  const resolved = evaluatePolicyDocument(prioritised, context, AT, { exceptions: [exception] });
+  assert.equal(resolved.conflicts[0]!.resolvedByPriority, "rule-a");
+  assert.equal(resolved.outcome, "PERMIT");
 });
