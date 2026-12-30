@@ -500,7 +500,54 @@ try {
   await cw.getByRole("heading", { name: "Matters" }).waitFor();
   step("Spanish locale visited (matter + action pages), back to English");
 
-  // 14. Sign out; wrong password fails; sign in again.
+  // 14. Walkthrough fixes (2026-12-30): direct navigation between
+  // matters (and between actions) never shows the previous record under
+  // the new URL — while the addressed record loads, the page shows the
+  // loading state; and the Audit view tells a role with no audit access
+  // which roles may view it, instead of mounting a tab whose only
+  // outcome is the server's bare refusal. The addressed record's GET is
+  // held at the route so the intermediate state is observed, not raced.
+  const matter2 = await api(cw, "POST", "/api/matters", {
+    title: "SYNTHETIC: Second matter for navigation", category: "housing",
+    clientName: "Jamie Example", description: "Synthetic navigation target.", isSynthetic: true,
+  });
+  const matter2Url = `${url}/#/matters/${matter2.matter.id}`;
+  await nav(cw, matterUrl);
+  await cw.locator(".doc-title").waitFor();
+  let releaseMatter2;
+  const matter2Held = new Promise((r) => { releaseMatter2 = r; });
+  await cw.route(`**/api/matters/${matter2.matter.id}`, async (route) => {
+    await matter2Held;
+    await route.continue();
+  });
+  await cw.goto(matter2Url);
+  await cw.getByText("Loading matter…").waitFor();
+  assert.equal(await cw.locator(".doc-title").count(), 0);
+  releaseMatter2();
+  await cw.locator(".doc-title").waitFor();
+  await cw.getByText("SYNTHETIC: Second matter for navigation").waitFor();
+  await cw.unroute(`**/api/matters/${matter2.matter.id}`);
+  const action2Id = action2Url.split("/actions/")[1];
+  await nav(cw, action1Url);
+  await cw.locator(".doc-title").waitFor();
+  let releaseAction2;
+  const action2Held = new Promise((r) => { releaseAction2 = r; });
+  await cw.route(`**/api/actions/${action2Id}`, async (route) => {
+    await action2Held;
+    await route.continue();
+  });
+  await cw.goto(action2Url);
+  await cw.getByText("Loading action…").waitFor();
+  assert.equal(await cw.locator(".doc-title").count(), 0);
+  releaseAction2();
+  await cw.locator(".doc-title").waitFor();
+  await cw.unroute(`**/api/actions/${action2Id}`);
+  step("navigation: the displayed matter/action always matches the URL (loading state, never the previous record)");
+  await cw.goto(`${url}/#/audit`);
+  await cw.getByText(/The audit trail is available to administrators and auditors/).waitFor();
+  step("audit view: a role with no audit access is told which roles may view it");
+
+  // 15. Sign out; wrong password fails; sign in again.
   await cw.getByRole("button", { name: "Sign out" }).click();
   await cw.getByLabel("Email").waitFor();
   await cw.getByLabel("Email").fill("casey@demo.invalid");
