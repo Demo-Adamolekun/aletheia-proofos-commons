@@ -397,10 +397,16 @@ try {
 
   // 10. Evidence tab: hashes-only download, evaluations (PERMIT with no
   // reasons, dispatch DENY with reasons), receipts DELIVERED + HALTED,
-  // replays; caseworker sees no export/finalize; reviewer closes the matter.
+  // replays; the caseworker sees the export control but, holding no
+  // evidence.export permission, is refused by name when they try it
+  // (walkthrough fix, 2026-12-30 — the control is never silently
+  // absent); reviewer closes the matter.
   await nav(cw, matterUrl);
   await cw.getByRole("tab", { name: "Evidence" }).click();
-  assert.equal(await cw.getByRole("button", { name: "Download evidence package" }).count(), 0);
+  await cw.getByText(/Exporting evidence is a permissioned act/).waitFor();
+  assert.equal(await cw.getByRole("button", { name: "Download evidence package" }).count(), 1);
+  await cw.getByRole("button", { name: "Download evidence package" }).click();
+  await cw.getByText("Your role does not permit this action.").waitFor();
   await cw.getByText("Not yet closed.").waitFor();
   await nav(rv, matterUrl);
   await rv.getByRole("tab", { name: "Evidence" }).click();

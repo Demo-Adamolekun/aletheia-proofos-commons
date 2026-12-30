@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_c88f5285aa7c99259cac356b9fca2d8e",
+  "manifestId": "srcmanifest_ab57dbdf0b0ba969f93f1813578033f8",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1283,7 +1283,7 @@
     },
     {
       "path": "tests/e2e/v21-client-matter.e2e.mjs",
-      "sha256": "99bf2d74a4f86efaf17d665f270dd05eae54fc3c28b8f86746e4b15face3ddee"
+      "sha256": "51ebe4e8026ff1c9ad1adb987ccfa132095a25f768b36875534d74b7671c4037"
     },
     {
       "path": "tests/e2e/v22-client-gap.e2e.mjs",
@@ -1295,7 +1295,7 @@
     },
     {
       "path": "tests/e2e/v22-client-gap3.e2e.mjs",
-      "sha256": "2dda790a88648ff99f06f1fe5288c7fa31ad0406db4c0e3cb9b173c38171772f"
+      "sha256": "9c7df691b4dce5457fa3e8adb0c04ccdf7a0716894546e136befd1379aa76f56"
     },
     {
       "path": "tests/e2e/v22-client-gap4.e2e.mjs",
@@ -2495,7 +2495,7 @@
     }
   ],
   "fileCount": 615,
-  "manifestHash": "sha256:c88f5285aa7c99259cac356b9fca2d8e335bc937016280f1acb7c64c8dd5814a",
-  "supersedesRef": "sha256:145723c5cbf5268495903a357cb0d820295776fc04f98e4c430bef428c8ada24",
-  "createdAt": "2026-12-30T20:39:01.477Z"
+  "manifestHash": "sha256:ab57dbdf0b0ba969f93f1813578033f80ae30b118e6ba2357877937717a70f1b",
+  "supersedesRef": "sha256:c88f5285aa7c99259cac356b9fca2d8e335bc937016280f1acb7c64c8dd5814a",
+  "createdAt": "2026-12-30T21:17:29.493Z"
 }
