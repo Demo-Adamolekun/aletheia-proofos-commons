@@ -193,6 +193,21 @@ RUN groupadd --system aletheia \
 # postdates the §2/§3 scan record in docs/TRIVY_EXCEPTIONS.md and has
 # no §3 rows. Applied but UNVERIFIED until a rebuilt image is rescanned
 # by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 6.
+# 2026-12-30 (CI fix round 12): the Trivy step in PR #402's CI runs
+# (run 52745071277, job 163251187673, and run 52745043484) reported
+# exactly 2 fixable HIGH findings, 0 CRITICAL, both in the Node.js
+# package target and both in one package: tar 8.1.0 — CVE-2026-162092
+# (fixed in 8.1.4) and CVE-2026-162048 (fixed in 8.1.5). That is the
+# bundled-tar copy the round-9 swap installed over npm 12.2.3's
+# bundled 7.5.22. Bump the swap to tar 8.1.5 — at or above both fixed
+# versions; tar 8.x has no runtime dependencies and supports
+# node >=22 (verified from the published tarball) — same npm-pack +
+# version-assert pattern. The swap was rehearsed locally against a
+# real npm 12.2.3 install: bundled tar read 7.5.22 before, 8.1.5
+# after the swap, and `npm --version` still ran with the tar module
+# loading. npm is never executed at runtime (see the 2026-11-28 note
+# above). Applied but UNVERIFIED until a rebuilt image is rescanned
+# by CI Trivy — see docs/TRIVY_EXCEPTIONS.md addendum 7.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libpam0g=1.5.2-6+deb12u3 \
@@ -215,12 +230,12 @@ RUN apt-get update \
       passwd=1:4.13.1+dfsg1-0+deb12u1 \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g npm@12.2.3 \
- && npm pack --pack-destination /tmp tar@8.1.0 \
+ && npm pack --pack-destination /tmp tar@8.1.5 \
  && rm -rf /usr/local/lib/node_modules/npm/node_modules/tar \
  && mkdir /usr/local/lib/node_modules/npm/node_modules/tar \
- && tar -xzf /tmp/tar-8.1.0.tgz --strip-components=1 -C /usr/local/lib/node_modules/npm/node_modules/tar \
- && rm -f /tmp/tar-8.1.0.tgz \
- && node -e "const fs=require('node:fs');const v=JSON.parse(fs.readFileSync('/usr/local/lib/node_modules/npm/node_modules/tar/package.json','utf8')).version;if(v!=='8.1.0'){console.error('bundled tar is '+v+', expected 8.1.0');process.exit(1)}"
+ && tar -xzf /tmp/tar-8.1.5.tgz --strip-components=1 -C /usr/local/lib/node_modules/npm/node_modules/tar \
+ && rm -f /tmp/tar-8.1.5.tgz \
+ && node -e "const fs=require('node:fs');const v=JSON.parse(fs.readFileSync('/usr/local/lib/node_modules/npm/node_modules/tar/package.json','utf8')).version;if(v!=='8.1.5'){console.error('bundled tar is '+v+', expected 8.1.5');process.exit(1)}"
 COPY --from=build /app/package.json /app/package-lock.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
