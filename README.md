@@ -62,7 +62,7 @@ The same check runs without the demo: the published sample records in `site/expl
 
 **Hardware.** No specialized hardware. The demonstration runs on a hosted deployment (Replit); a self-hosted pilot instance needs one small server or virtual machine, and the key service runs on a software PKCS#11 token (SoftHSM2) — no hardware token is used or claimed.
 
-**Running cost.** The Santa Barbara Legal Clinic's actual spend on the demonstration deployment in December 2026 was a $20 hosting top-up, and the AI advisor runs on Anthropic API credit ($5 added the same month). Participation in the pilot program costs an institution nothing, as stated below. A self-hosting institution's costs are its own hosting and database, at the same small scale.
+**Running cost.** The Santa Barbara Legal Clinic's actual spend on the demonstration deployment in December 2026: a $20 hosting top-up (December 29) and the hosting subscription's $21.94 monthly renewal (December 30, Replit Core). The AI advisor runs on Anthropic API credit ($5 added the same month). Participation in the pilot program costs an institution nothing, as stated below. A self-hosting institution's costs are its own hosting and database, at the same small scale.
 
 **Skill.** Evaluating needs no engineering skill: the Verdict Tests are worked in the console, in a browser, and the tour teaches the flows it uses. Self-hosting needs working familiarity with Node.js and PostgreSQL operations; nothing in the deployment requires a specialist.
 
