@@ -115,7 +115,7 @@ Whatever the verdict — yes, no, or not yet — you keep:
 
 You are free to publish your honest assessment of the pilot, including an unfavourable one. The Clinic does not edit, soften, delay, or suppress your findings. What, if anything, is published with your name or your organisation's name attached is agreed in the findings phase and recorded in the evaluation report — named, unnamed, or not published are all available options, and the choice is yours.
 
-## Honest limits
+## Limitations
 
 - No independent penetration test, human accessibility audit, or separate human review of the authorisation and cryptography code has been performed yet; reviewer packs are prepared and those reviews are pending. Phases 3 and 4 of this pilot hand you the tools and records to attack the system yourselves, in a controlled setting, on synthetic data.
 - The pilot does not certify the truth of anything. The system proves that recorded steps happened in order, under authorisation — not that the underlying statements were true.
