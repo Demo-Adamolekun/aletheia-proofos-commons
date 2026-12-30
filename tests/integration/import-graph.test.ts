@@ -55,6 +55,12 @@ const EXCEPTION_EDGES = new Set([
   // (no DOM, no React, no server code), so the edge carries no layer
   // coupling beyond the model itself.
   "tests/unit/guide-journey.test.ts -> web/src/guide/journey.ts",
+  // CN-UX navigation build: the navigation unit test pins the pure
+  // navigation model directly. The model imports nothing at all
+  // (no DOM, no React, no server code — labels are plain i18n key
+  // strings), so the edge carries no layer coupling beyond the
+  // model itself, on the guide-journey precedent above.
+  "tests/unit/navigation.test.ts -> web/src/navigation.ts",
 ]);
 
 /** Recorded import cycles (strongly connected components, sorted). */
