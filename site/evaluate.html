@@ -124,6 +124,7 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
       <li><strong>The generic evaluation packet</strong> &mdash; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/assurance/EVALUATION_PACKET_GENERIC.md">docs/assurance/EVALUATION_PACKET_GENERIC.md</a>. The complete packet: the pilot evaluator brief, the independent reviewer brief, the Independence Disclosure form, the role separation note, the feature-to-Verdict-Test pairing, and the evaluation instructions. It names no evaluator and no organization; an evaluation counts as external only when a named evaluator completes the Independence Disclosure, runs the work, and authenticates their own report.</li>
       <li><strong>The evaluator report form</strong> &mdash; <a href="evaluator-report-form.html">evaluator-report-form.html</a> (download and open it in a browser). This is the form an evaluator completes to produce their report. It works entirely offline, on the evaluator&rsquo;s own machine: nothing entered into it is sent anywhere, and entries save in the evaluator&rsquo;s own browser. Until every element of an authenticated report is complete and the report is signed, the document it produces is headed <strong>DRAFT &mdash; NOT AUTHENTICATED</strong>.</li>
       <li><strong>The standalone verifiers</strong> &mdash; <code>verifier/aletheia-verify.mjs</code> (Node) and <code>verifier/python/aletheia_verify.py</code> (Python) in the repository, run as shown in <a href="#verify-yourself">section 1</a>.</li>
+      <li><strong>The Evaluator Evidence Pack</strong> &mdash; inside the console, one download produces the complete evidence pack from live system state: the claims register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest (evidence-pack/1.0). Proposed claims are carried in a separate section, with no evidence asserted for them. The repository&rsquo;s independent verifier (<code>scripts/verify-evidence-pack.mjs</code>) re-checks every hash in the pack and re-derives the artefacts it must contain; the format is specified in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/EVIDENCE_PACK.md">docs/EVIDENCE_PACK.md</a>.</li>
       <li><strong>The provisioned instance</strong> &mdash; for the full six-test evaluation, requested as described in <a href="#instance">section 4</a>.</li>
     </ul>
   </section>
@@ -154,7 +155,7 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
 
   <section id="status">
     <h2>7. Status of the commissioned evaluation</h2>
-    <p>An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator's confirmation.</p>
+    <p>An independent evaluation by Nicholas Bulka of Brightfield has been commissioned under a signed agreement. A dedicated evaluation instance has been provisioned; the evaluation commences on the evaluator's confirmation. The arrangement is recorded on the <a href="partners.html#brightfield">founding partner page</a>.</p>
   </section>
 
   <section id="limitations">

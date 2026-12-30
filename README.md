@@ -214,6 +214,8 @@ The plan the $125,000 fellowship request was written against, stated as a plan. 
 
 The binding constraint is the one the Status section states: the platform is development-only. The year's work — an authenticated independent evaluation, pilot evidence from institutions other than the steward, and the verification build-out — is what would have to be true before any stronger classification is claimed.
 
+**Evaluator Evidence Pack.** An evaluator working in the console can download the complete evidence pack in one action. It is generated from live system state at the moment of the request and contains the claims register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest (evidence-pack/1.0). Proposed claims are carried in a separate section, with no evidence asserted for them. The repository ships an independent verifier (`scripts/verify-evidence-pack.mjs`) that re-checks every hash in the pack and re-derives from the register of record the artefacts the pack must contain. The format is specified in [docs/EVIDENCE_PACK.md](docs/EVIDENCE_PACK.md).
+
 ### What it is
 
 A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
