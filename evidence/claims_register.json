@@ -35,7 +35,7 @@
  ],
  "counts_by_status": {
   "Deployed": 19,
-  "Internally tested": 27,
+  "Internally tested": 28,
   "Implemented": 10,
   "Designed": 6,
   "Proposed": 5,
@@ -1896,6 +1896,32 @@
    "test_location": "tests/unit/governed-learning-boundary.test.ts (Production CI unit suite)",
    "verified_live": false,
    "version": "22.0.1"
+  },
+  {
+   "capability_category": "Advisor",
+   "claim": "An end-to-end demonstration in the repository runs a recorded Aletheia AI advisor output through the production release gate twice — once as produced, and once with a single change (the draft it proposes has gained a government identifier) — and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (redaction: REDACTION_BLOCKING_FINDINGS). Both runs are recorded in an evidence package (aletheia.evidence-package/v2) that both standalone verifiers accept and replay without mismatch, and a copy with the denial flipped back to PERMIT is rejected by both verifiers.",
+   "commit": null,
+   "demonstration_location": "evidence/ai-output-gate-demo/ (run-output.json is the recorded transcript; evidence-package.json the verifiable record; tampered-package.json the rejected copy)",
+   "evidence_location": [
+    "scripts/ai-output-gate-demo.mjs",
+    "evidence/ai-output-gate-demo/run-output.json",
+    "docs/AI_OUTPUT_GATE_DEMO.md"
+   ],
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-075",
+   "implementation_location": "scripts/ai-output-gate-demo.mjs, driving core/gate-decision.js (decide), core/redaction-scan.js (scanForEvidence) and core/policy.js (defaultPolicyDefinition) — the same core functions the server calls and both verifiers replay",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Internally tested on landing (2026-12-30). The advisor outputs are recorded fixtures in the advisor-output format; no live model was called, and the demonstration measures the gate's response to a changed output, not any model's quality. The package is assembled by the demonstration script in the evidence-package v2 format, not exported by a running deployment (the deployment gate and export path require PostgreSQL). Not verified live on the hosted demo: the demonstration is a repository artefact, and its verification path is the two standalone verifiers, which any reader can run. Full limitations: docs/AI_OUTPUT_GATE_DEMO.md.",
+   "last_verified": "2026-12-30",
+   "legacy_status": "Internally tested",
+   "property": [],
+   "source_location": "scripts/ai-output-gate-demo.mjs",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "scripts/ai-output-gate-demo.mjs (self-verifying: runs both standalone verifiers over the produced package and the tampered copy as subprocesses and exits non-zero unless all ten recorded expectations hold)",
+   "verified_live": false,
+   "version": "23.0.0"
   }
  ]
 }
