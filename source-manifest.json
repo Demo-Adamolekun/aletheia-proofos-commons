@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_544dee2931374bb7b928bfff50361d0a",
+  "manifestId": "srcmanifest_6c75bc358d0f68c22420e1cf6c44c660",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1043,7 +1043,7 @@
     },
     {
       "path": "src/server/domain/sandbox-pack.ts",
-      "sha256": "1d279c785c932c8e15f0d0838ecf745b9b25db713f3d803d652ceda1013eb742"
+      "sha256": "b6251cb3fef243ad75fbcebc675e34c8550865e6c61d7b5e0563c6981f289500"
     },
     {
       "path": "src/server/domain/sandbox-session.ts",
@@ -2491,7 +2491,7 @@
     }
   ],
   "fileCount": 614,
-  "manifestHash": "sha256:544dee2931374bb7b928bfff50361d0a354a0e624581cec5b4e9377f74a04d7a",
-  "supersedesRef": "sha256:66dea833182dceac807d0c53037211823e2d5187e5fb91665f9bab45fa100e56",
-  "createdAt": "2026-12-30T06:51:58.834Z"
+  "manifestHash": "sha256:6c75bc358d0f68c22420e1cf6c44c66062132493c6a8a2cfe8a63e3d29fb0613",
+  "supersedesRef": "sha256:544dee2931374bb7b928bfff50361d0a354a0e624581cec5b4e9377f74a04d7a",
+  "createdAt": "2026-12-30T07:23:47.945Z"
 }

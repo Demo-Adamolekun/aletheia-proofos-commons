@@ -24,9 +24,9 @@
 // Binding rules enforced at validation: every participant is
 // fictional and carries the synthetic marking; baseline metrics are
 // counts computed from the pack's own records, never authored
-// figures; the M0-quarantine field names (Pattern Integrity Score,
-// Compliance Load Index, "fractal indexing") are refused at
-// validation, so no pack can carry them into a session.
+// figures; the M0-quarantine field names (the three artefacts named
+// in the registry record) are refused at validation, so no pack can
+// carry them into a session.
 
 import { canonicalize } from "../../../core/canonical.js";
 import { sha256Hex } from "../crypto/hash.js";
