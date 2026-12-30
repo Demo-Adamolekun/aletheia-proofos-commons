@@ -560,6 +560,28 @@ export function computeAodaResult(weights: AodaWeights, candidates: AodaCandidat
   return { outcome, recommendedCandidateKey, explanation, candidates: results, paretoFrontier, sensitivity, sensitivityStable };
 }
 
+/**
+ * The feasible-set entry point (RL-9, backlog 18A): AODA's weighted
+ * evaluation applied over a named subset of the recorded candidates
+ * — the candidates a resource-allocation exercise found feasible
+ * under its hard constraints. The evaluation itself is unchanged:
+ * the same constraint filter, evidence adequacy, weighted utility,
+ * Pareto comparison, and sensitivity, computed by computeAodaResult
+ * over exactly the named candidates, in their recorded order. A key
+ * that names no recorded candidate is refused, so a feasible set can
+ * never silently widen or narrow the evaluation.
+ */
+export function computeAodaResultForCandidates(weights: AodaWeights, candidates: AodaCandidate[], candidateKeys: readonly string[]): AodaResult {
+  const known = new Set(candidates.map((candidate) => candidate.candidateKey));
+  for (const key of candidateKeys) {
+    if (!known.has(key)) {
+      throw new AodaError("AODA_FEASIBLE_KEY_UNKNOWN", `Feasible-set key "${key}" names no candidate in this evaluation; the feasible set is computed from the recorded candidates, never extended by the caller.`);
+    }
+  }
+  const selected = new Set(candidateKeys);
+  return computeAodaResult(weights, candidates.filter((candidate) => selected.has(candidate.candidateKey)));
+}
+
 // ---------------------------------------------------------------------------
 // Hash seal (the graph idiom: recordHash over the version's own fields)
 // ---------------------------------------------------------------------------
