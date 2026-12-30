@@ -504,6 +504,108 @@ interface RoleBundleView {
   homeSections: { id: string; permission: string }[];
 }
 
+const SYNTHETIC_SNAPSHOT = {
+  departments: ["Operations"],
+  assignedBundles: ["institutional-administrator", "decision-maker"],
+  approvalChains: [{ actionClass: "release", steps: ["decision-maker"] }],
+  policyRequirements: [],
+  workflowStates: ["open", "decided"],
+  workflowInitialState: "open",
+  workflowTransitions: [{ from: "open", to: "decided" }],
+};
+const EMPTY_SNAPSHOT = {
+  departments: [],
+  assignedBundles: [],
+  approvalChains: [],
+  policyRequirements: [],
+  workflowStates: [],
+  workflowInitialState: "open",
+  workflowTransitions: [],
+};
+
+interface ConfigPreview {
+  results: { code: string; severity: string; message: string; path: string }[];
+  activatable: boolean;
+  effectiveChains: { actionClass: string; steps: string[] }[];
+}
+
+function ConfigurationPreview(): React.JSX.Element {
+  const { t } = useLang();
+  const act = useAction();
+  const [text, setText] = useState(JSON.stringify(SYNTHETIC_SNAPSHOT, null, 2));
+  const [ack, setAck] = useState(false);
+  const [preview, setPreview] = useState<ConfigPreview | null>(null);
+  const [diff, setDiff] = useState<{ section: string; added: string[]; removed: string[] }[] | null>(null);
+  const parsed = (): unknown => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  };
+  return (
+    <div>
+      <h3>{t("fi.configTitle")}</h3>
+      <p>{t("fi.configIntro")}</p>
+      <Field label={t("fi.configSnapshot")} id="fi-config-snapshot">
+        <textarea id="fi-config-snapshot" rows={12} value={text} onChange={(e) => setText(e.target.value)} />
+      </Field>
+      <label className="small">
+        <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> {t("fi.configAck")}
+      </label>
+      <div className="button-row">
+        <button
+          type="button"
+          className="primary"
+          disabled={act.busy}
+          onClick={() =>
+            act
+              .run(() => post<{ preview: ConfigPreview }>("/api/configuration/preview", { configuration: parsed(), warningsAcknowledged: ack }), t("fi.configTitle"))
+              .then((r) => r && setPreview(r.preview))
+          }
+        >
+          {t("fi.configRun")}
+        </button>
+        <button
+          type="button"
+          disabled={act.busy}
+          onClick={() =>
+            act
+              .run(() => post<{ diff: { section: string; added: string[]; removed: string[] }[] }>("/api/configuration/diff", { from: EMPTY_SNAPSHOT, to: parsed() }), t("fi.configTitle"))
+              .then((r) => r && setDiff(r.diff))
+          }
+        >
+          {t("fi.configDiff")}
+        </button>
+      </div>
+      <Notice notice={act.notice} />
+      {preview ? (
+        <div className="panel">
+          <p>
+            <strong>{preview.activatable ? t("fi.configActivatable") : t("fi.configNotActivatable")}</strong>
+          </p>
+          <ul>
+            {preview.results.map((r, i) => (
+              <li key={i} className="small">
+                [{r.severity}] {r.code} — {r.message} ({r.path})
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {diff ? (
+        <ul>
+          {diff.map((d) => (
+            <li key={d.section} className="small">
+              {d.section}: +{d.added.join(", ") || "—"} / −{d.removed.join(", ") || "—"}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 function Institution(): React.JSX.Element {
   const { t } = useLang();
   const b = useLoad(() => get<{ bundles: RoleBundleView[] }>("/api/role-bundles"), []);
@@ -551,6 +653,7 @@ function Institution(): React.JSX.Element {
           </dl>
         </div>
       ) : null}
+      <ConfigurationPreview />
     </div>
   );
 }

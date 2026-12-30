@@ -192,6 +192,7 @@ import {
 } from "./pilot/reviewer-grants.js";
 
 import { ROLE_BUNDLE_LIST, ROLE_BUNDLES, bundlePermissions, homeSectionsFor, isRoleBundleId } from "./founder/role-bundles.js";
+import { diffConfigurations, previewConfiguration, type ConfigurationSnapshot } from "./founder/config-validators.js";
 import { PRODUCT_VERSION } from "./product-version.js";
 
 /** Product version (package.json, single-sourced via src/server/product-version.ts).
@@ -4739,6 +4740,41 @@ export function buildRouter(): Router {
       await requireStepUpAsync(ctx.app, ctx.user);
       parse(emptyBody, ctx.body);
       return { body: { hold: await releaseLegalHoldAsync(ctx.app, String(ctx.params["matterId"]), actor(ctx.user)) } };
+    },
+  });
+
+  // ---------------------------------------------------------------- FI-2 institutional configuration environment
+  // Stateless preview/diff over a configuration snapshot supplied by the
+  // caller. Nothing is persisted and nothing is activated here: activation
+  // is a separate recorded act, and previewConfiguration's activatable flag
+  // is the fail-closed gate (blocking results ⇒ false; warnings ⇒ false
+  // unless the caller records an acknowledgment).
+  const asConfigurationSnapshot = (value: unknown): ConfigurationSnapshot => {
+    if (typeof value !== "object" || value === null) throw badRequest("CONFIG_SNAPSHOT_INVALID", "A configuration snapshot object is required.");
+    const s = value as Record<string, unknown>;
+    for (const key of ["departments", "assignedBundles", "approvalChains", "policyRequirements", "workflowStates", "workflowTransitions"]) {
+      if (!Array.isArray(s[key])) throw badRequest("CONFIG_SNAPSHOT_INVALID", `Configuration snapshot field "${key}" must be an array.`);
+    }
+    if (typeof s["workflowInitialState"] !== "string") throw badRequest("CONFIG_SNAPSHOT_INVALID", "Configuration snapshot field \"workflowInitialState\" must be a string.");
+    return s as unknown as ConfigurationSnapshot;
+  };
+  r.add({
+    method: "POST",
+    path: "/api/configuration/preview",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const body = (typeof ctx.body === "object" && ctx.body !== null ? ctx.body : {}) as Record<string, unknown>;
+      const snapshot = asConfigurationSnapshot(body["configuration"]);
+      return { body: { preview: previewConfiguration(snapshot, body["warningsAcknowledged"] === true) } };
+    },
+  });
+  r.add({
+    method: "POST",
+    path: "/api/configuration/diff",
+    access: "session",
+    handler: async (ctx: Ctx) => {
+      const body = (typeof ctx.body === "object" && ctx.body !== null ? ctx.body : {}) as Record<string, unknown>;
+      return { body: { diff: diffConfigurations(asConfigurationSnapshot(body["from"]), asConfigurationSnapshot(body["to"])) } };
     },
   });
 

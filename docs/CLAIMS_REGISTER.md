@@ -8,7 +8,7 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 
 | Status | Count |
 |---|---|
-| Proposed | 5 |
+| Proposed | 6 |
 | Designed | 6 |
 | Implemented | 10 |
 | Internally tested | 29 |
@@ -19,7 +19,7 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 | Commercially validated | 0 |
 | Unsupported | 2 |
 | Contradicted | 5 |
-| **Total** | **76** |
+| **Total** | **77** |
 
 No claim is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated: under the assurance register's authentication rule, external states require an authenticated external record in `docs/INDEPENDENT_ASSURANCE.md`, which carries no completed entries at baseline.
 
@@ -103,5 +103,6 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-074 | The governed-learning enforcement inventory maps each of the seven §14 protected objects — authorization rules, evidence requirements, institutional policies, release conditions, verification requirements, historical … | Repository | Proposed | Proposed | no |
 | CR-075 | An end-to-end demonstration in the repository runs a recorded Aletheia AI advisor output through the production release gate twice — once as produced, and once with a single change (the draft it proposes has gained a … | Repository | Internally tested | Internally tested | no |
 | CR-082 | An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemen… | Console / API | Internally tested | Implemented and internally tested | no |
+| CR-083 | An institutional configuration environment validates a workspace before it can be activated: missing authority, circular approvals, contradictory requirements, and unreachable workflow states are reported, and a confi… | Repository | Proposed | Proposed | no |
 
 Full claim text, evidence locations, and known limitations for every entry are in `evidence/claims_register.json`. The Phase Zero view of this register is `docs/excellence/CLAIM_REGISTER.json` (generated).
