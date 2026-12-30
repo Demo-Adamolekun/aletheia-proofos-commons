@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#081615">
-<title>Aletheia ProofOS Commons v22 — Shared security and audit infrastructure for small organizations</title>
+<title>Aletheia ProofOS Commons v23.0.0 — Shared security and audit infrastructure for small organizations</title>
 <meta name="description" content="Aletheia ProofOS Commons is the open-source foundation of Aletheia ProofOS, shared security and audit infrastructure for small organizations, built around Computational Organizational Psychology: an Integrity Graph of organizational state, deterministic compliance detection and a Resolution Book, bound to a deterministic Proof Spine that alone authorizes execution. Built by Santa Barbara Legal Clinic. Development build, not production ready.">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -122,6 +122,14 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     </ul>
     <p>Reach the Santa Barbara Legal Clinic at 3395 Padaro Lane, Carpinteria, CA 93013, or by phone at (805) 888-2993.</p>
     <p class="fineprint">The Santa Barbara Legal Clinic&rsquo;s website is at its own domain, santabarbaralegalclinic.com.</p>
+  </section>
+
+  <section id="why-now">
+    <h2>Why now</h2>
+    <p>Two dated requirements now name the record this system produces.</p>
+    <p>From 2 December 2027, the European Union's AI Act applies its high-risk obligations to the systems listed in Annex III — including creditworthiness assessment, employment, education, and access to essential services. Those obligations include record-keeping (Article 12), human oversight (Article 14), and, for deployers, keeping the logs the system generates (Article 26). The date was set by Regulation (EU) 2026/1744, which moved it from 2 August 2026.</p>
+    <p>From 1 January 2027, Colorado's automated decision-making law (Senate Bill 26-189) requires deployers in lending, insurance, employment, housing, education, health care, and government services to notify people before use, explain an adverse outcome within 30 days, correct inaccurate data on request, offer human review, and keep records for three years.</p>
+    <p>Aletheia ProofOS does not certify compliance with either law. It produces the underlying record — who authorized a decision, under which policy, on what evidence — in a form a third party can verify without trusting the system that made it.</p>
   </section>
 
   <section id="demo">
@@ -449,7 +457,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
   <section id="evidence">
     <h2>The evidence</h2>
-    <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (November 29, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. The limitations that bound these results are recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> and summarised under <a href="#limits">Current limitations</a> below. Where a result comes from an earlier version, the table says so.</p>
+    <p>Every number below was run and recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a> (December 28, 2026) and <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>. The limitations that bound these results are recorded in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a> and summarised under <a href="#limits">Current limitations</a> below. Where a result comes from an earlier version, the table says so.</p>
     <p>A 100-scenario synthetic decision benchmark (v2) has been authored with its ground truth hash-recorded before any run. It has not been run, and no benchmark results are claimed.</p>
 
     <div class="score-grid" role="group" aria-label="Headline results">
@@ -605,7 +613,7 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     <p>Aletheia ProofOS Commons v22.0.0 &mdash; built by <a href="https://santabarbaralegalclinic.com/">Santa Barbara Legal Clinic</a>. Open source under the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/LICENSE">Mozilla Public License 2.0</a>.</p>
     <p>Santa Barbara Legal Clinic &middot; 3395 Padaro Lane, Carpinteria, CA 93013 &middot; (805) 888-2993 &middot; <a href="https://santabarbaralegalclinic.com/">santabarbaralegalclinic.com</a></p>
     <p><small>Repository: <code>840c28d</code> &middot; Source manifest: <code>c23716c1994b</code> &mdash; the repository state this site was published from. <a href="evaluate.html">how to check this</a></small></p>
-    <p>Figures on this page are as of November 29, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> in the repository. If a number here disagrees with those files, the files win.</p>
+    <p>Figures on this page are as of December 28, 2026, and come from <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/BUILD_VALIDATION.json">BUILD_VALIDATION.json</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/REVIEWER_FAST_PATH.md">docs/REVIEWER_FAST_PATH.md</a> and the <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/README.md">README</a> in the repository. If a number here disagrees with those files, the files win.</p>
   </div>
 </footer>
 
