@@ -82,6 +82,7 @@ by hand: its SHA-256 must equal the `sha256` recorded for its path in
 
 This capability is registered as CR-082 in
 `evidence/claims_register.json`. Its status moves only on the register
-owner's evidence rules: generation and tests landed first (Proposed),
-the console download surface and this document follow, and live-demo
+owner's evidence rules: it entered at Internally tested on landing,
+with the generation, the independent verifier, the console download
+surface, and the integration suite in the same landing; live-demo
 verification after a republish is what a further transition requires.
