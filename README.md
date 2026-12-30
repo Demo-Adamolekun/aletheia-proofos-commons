@@ -1,6 +1,6 @@
 # Aletheia ProofOS
 
-Open infrastructure that lets small organizations produce independently verifiable records of their own decisions, and test the claims their governed workflows make: that a human authorized each consequential action, that advisory AI stayed inside its authority, and that the evidence still verifies independently afterward.
+For the compliance or operational-risk lead at a regional financial institution: the person who, months after a decision is made, has to show who authorized it, under which policy, and on what evidence. Aletheia ProofOS makes that showing possible. Every consequential decision is recorded as evidence that anyone can verify independently — who authorized the action, under which policy, on what evidence — without trusting the system that produced the record.
 
 It is shared security and audit infrastructure for small organizations.
 
@@ -9,6 +9,8 @@ It is shared security and audit infrastructure for small organizations.
 **[Live demo](https://aletheiaproofos.com/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Demo-Adamolekun/aletheia-proofos-commons/badge)](https://scorecard.dev/viewer/?uri=github.com/Demo-Adamolekun/aletheia-proofos-commons)
+
+Ademola Adamolekun founded the Santa Barbara Legal Clinic to build Aletheia ProofOS — the computational organizational psychology platform that makes institutional decisions authorized by people, governed in execution, and independently verifiable long after the fact.
 
 [![Watch the walkthrough — Chapter 1 of 7: The Problem](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-v3-still-ch1.jpg)](https://demo-adamolekun.github.io/aletheia-proofos-commons/)
 
@@ -31,6 +33,18 @@ This repository is checked by OpenSSF Scorecard. The checks are heuristics; ther
 
 Aletheia ProofOS is development-stage software (verified classification: development-only, pilot with synthetic data only, no-go for production). The records show signed evidence of the recorded steps and their order, under authorization — it does not certify that the underlying statements were true. A verifier cannot show that every event was captured, and the system does not defend against an attacker with write access to its database. Aletheia ProofOS is not a certification service. The full record is `docs/LIMITATIONS.md`.
 
+### External review
+
+**The November 2026 code review.** Nicholas Bulka of Brightfield reviewed the platform on November 19, 2026 — a read of the design documents and source code; the system was not built or run. He found the core concept sound and the proof-spine core coherent, and he itemized the defects of the early scaffold: a release gate the application never called, shared-secret signing behind a claim of cryptographic enforcement, decorative mathematical certificates, a placeholder interface, a mock AI adapter, dependencies faked for an offline build, counts that did not reconcile, and documents that contradicted each other. The Santa Barbara Legal Clinic's response, mapping each finding to the current state, is published with the review ([review summary](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). Each of the eight findings is addressed there: the gate is called on the running request paths, record signing is Ed25519 and publicly verifiable, the decorative modules were removed outright, the console and the AI adapter are real, the store is PostgreSQL, and the published counts are generated from the tree. The response also states what remains limited: the key service runs on a software PKCS#11 token, not a physical hardware token, and the repository's historical documents still describe the versions they were written for.
+
+**The internal evaluation.** On December 26, 2026, the Santa Barbara Legal Clinic ran the six Verdict Tests against the live demonstration and published the record ([internal evaluation](docs/assurance/INTERNAL_EVALUATION_2026-12-26.md)): all six passed. It is the steward's own run, labelled internal; one part was not executed — the separate live-fire advisory-airlock audit — and the report says so.
+
+**The accessibility audit.** On December 29, 2026, the console and the landing pages were audited with axe-core: the console pages audited showed zero violations, and the landing-page findings were fixed and re-audited to zero ([audit](docs/assurance/ACCESSIBILITY_AUDIT_2026-12-29.md)). The human screen-reader pass has not been performed; it remains open.
+
+**The December 2026 README critiques.** Two outside critiques of this README, relayed by the founder on December 30, 2026, found that it promised AI-system testing it did not show, cited validation figures from a superseded record, and left a reviewer to guess at what OII scores, what the platform costs to run, what the next year holds, and who built it. The corrections are in this README and the landing page; the per-item dispositions, including the points where the record showed no change was warranted, are recorded in the pull requests that carried them.
+
+**Still open.** The independent, hands-on evaluation — an evaluator working the Verdict Test circuit on a provisioned instance and authenticating their own findings — has been commissioned under a signed agreement and has not yet been performed. No completed independent evaluation of the running system exists, and none is claimed. The human Tier B gates (penetration test, screen-reader audit, commissioned cryptographic review) also remain open; they are recorded in `docs/validation/KNOWN_FAILURES.md`.
+
 ### Try it in five minutes
 
 The live demo opens with a guided tour: seven short segments that drive the console's genuine flows, in about five minutes. Nothing in the tour simulates a verdict, a refusal, an authorization, or a verification result — every outcome shown is the system's own response, rendered.
@@ -47,6 +61,16 @@ The verification path the tour depends on was repaired and verified live on 2026
 The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 
 **An AI output, tested end to end.** `scripts/ai-output-gate-demo.mjs` runs a recorded Aletheia AI advisor output through the release gate twice: once as produced, and once with a single change — the draft it proposes has gained a government identifier. The platform's own redaction scan finds the identifier, and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (`REDACTION_BLOCKING_FINDINGS`); the other ten are unchanged, and the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. The recorded run and the package are in `evidence/ai-output-gate-demo/`; what the demonstration shows, and what it does not, is stated in `docs/AI_OUTPUT_GATE_DEMO.md`.
+
+### What it takes to run
+
+**Setup.** Evaluating the platform takes no installation: the public demo runs in a browser, and a pilot institution's evaluation instance is provisioned for it by the Santa Barbara Legal Clinic. Self-hosting requirements are the ones in `docs/DEPLOYMENT.md`: Node.js 22, PostgreSQL 16, Python 3.11 or later for the standalone verifier, and a TLS-terminating reverse proxy for any non-localhost use.
+
+**Hardware.** No specialized hardware. The demonstration runs on a hosted deployment (Replit); a self-hosted pilot instance needs one small server or virtual machine, and the key service runs on a software PKCS#11 token (SoftHSM2) — no hardware token is used or claimed.
+
+**Running cost.** The Santa Barbara Legal Clinic's actual spend on the demonstration deployment in December 2026: a $20 hosting top-up (December 29) and the hosting subscription's $21.94 monthly renewal (December 30, Replit Core). The AI advisor runs on Anthropic API credit ($5 added the same month). Participation in the pilot program costs an institution nothing, as stated below. A self-hosting institution's costs are its own hosting and database, at the same small scale.
+
+**Skill.** Evaluating needs no engineering skill: the Verdict Tests are worked in the console, in a browser, and the tour teaches the flows it uses. Self-hosting needs working familiarity with Node.js and PostgreSQL operations; nothing in the deployment requires a specialist.
 
 ### Institutional Pilot Evaluator Program
 
@@ -169,8 +193,6 @@ document linked below.
 - [View the Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md)
 - Public-interest case studies — examination record integrity, on the documented public record: [Arkansas](docs/public-interest/ARKANSAS_CASE_STUDY.md) · [California / NCBE](docs/public-interest/CALIFORNIA_NCBE_CASE_STUDY.md) · [both studies together](docs/public-interest/EXAMINATION_RECORD_INTEGRITY_CASE_STUDIES.md)
 
-An external validation of Aletheia ProofOS was performed by Nicholas Bulka of Brightfield; you can see the full report [here](docs/assurance/BULKA_EXTERNAL_VALIDATION.md).
-
 An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated November 19, 2026, is published [here](docs/assurance/BULKA_REVIEW_2026-11-19.md), together with the Santa Barbara Legal Clinic’s response, dated December 27, 2026, [here](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md).
 
 **For reviewers:** the [For reviewers page](https://demo-adamolekun.github.io/aletheia-proofos-commons/reviewers.html) sequences the case studies, the live guided tour, the Verification Lab, the assurance register, the claims register and the commissioned evaluation, each one click from the artefact itself.
@@ -179,7 +201,18 @@ An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated N
 
 An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
 
-The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Clinic does not edit, soften, delay, or approve them.
+The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Santa Barbara Legal Clinic does not edit, soften, delay, or approve them.
+
+### The next twelve months
+
+The plan the $125,000 fellowship request was written against, stated as a plan. These are commitments of work, not results:
+
+- **Complete the independent evaluation.** The commissioned evaluation runs on its dedicated instance; when the evaluator's report is returned, it is published in full, favourable or not, with the evaluator's independence disclosure alongside it.
+- **Run the founding pilot cohort.** Three institutions, three different decision workflows, working the Verdict Tests on synthetic data and recording their findings in their own words.
+- **Finish the verification build-out already in the queue.** An evaluator evidence export that produces the complete evidence package in one action; evaluation suites gating merges in continuous integration; a fixed-format evidence card for every authorization decision; and framework policy packs, shipped as data. Each lands only when its tests and live verification support the claim made for it.
+- **Keep the demonstration and the record public.** Attested releases as the work lands, the claims register maintained claim by claim, and the limitations published beside the results.
+
+The binding constraint is the one the Status section states: the platform is development-only. The year's work — an authenticated independent evaluation, pilot evidence from institutions other than the steward, and the verification build-out — is what would have to be true before any stronger classification is claimed.
 
 ### What it is
 
