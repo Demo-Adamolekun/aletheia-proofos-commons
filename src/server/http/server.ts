@@ -10,6 +10,7 @@ import { hasPermission, type Permission } from "../auth/permissions.js";
 import { resolveSessionAsync, type SessionUser } from "../auth/users.js";
 import { securityLogAsync } from "../auth/security-log.js";
 import { AppError, newId } from "../util.js";
+import { canonicalRedirectTarget } from "./canonical-host.js";
 import type { RequestContext, Router } from "./router.js";
 
 export const SESSION_COOKIE = "aletheia_session";
@@ -149,6 +150,20 @@ async function handle(app: AppContext, router: Router, webRoot: string | null, r
   try {
     const url = new URL(req.url ?? "/", "http://localhost");
     method = (req.method ?? "GET").toUpperCase();
+
+    // Canonical-host redirect, before static files and routes: a
+    // request on the original Replit deployment hostname is answered
+    // with a permanent redirect to the same path and query on the
+    // canonical custom domain (see canonical-host.ts). Every other
+    // host is served normally.
+    const redirectTarget = canonicalRedirectTarget(req.headers.host, req.url ?? "/");
+    if (redirectTarget) {
+      status = 301;
+      routeTemplate = "canonical-redirect";
+      res.writeHead(301, { Location: redirectTarget });
+      res.end();
+      return;
+    }
 
     if (!url.pathname.startsWith("/api/")) {
       if ((method === "GET" || method === "HEAD") && webRoot && serveStatic(webRoot, url.pathname, res)) {
