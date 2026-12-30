@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_4792792e5e5b81dd69e15346c2a18246",
+  "manifestId": "srcmanifest_38f887526a1924b63999a0454430df11",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1058,6 +1058,10 @@
       "sha256": "9900229a080d17aa0975a94f407486e9c56d904c3ed71be24131f1ea12a5a9b3"
     },
     {
+      "path": "src/server/http/canonical-host.ts",
+      "sha256": "1c07202338bc03439e0074c2412af7f95a1be9692eaf8fa93a314a143c446bd6"
+    },
+    {
       "path": "src/server/http/metrics.ts",
       "sha256": "b4bba1321df1362a0cbdb05ede095f70bbeeeb1b247101a7b5d917031bd02f86"
     },
@@ -1067,7 +1071,7 @@
     },
     {
       "path": "src/server/http/server.ts",
-      "sha256": "5d1be1f729b74a4527b2c4e283d105350881127a4d4227556062d9c22ebad85f"
+      "sha256": "cf6cea49bdeeedb40dc07bfdad84f585994402186b356cc74fec4fa67ed0aefe"
     },
     {
       "path": "src/server/http/validate.ts",
@@ -1970,6 +1974,10 @@
       "sha256": "61575106bf538c107a296a997631b0c3321b0d80b8209c509d8bc610fc030415"
     },
     {
+      "path": "tests/unit/canonical-host.test.ts",
+      "sha256": "79fd328db6a5742fca33cf6d9cf0a4bfd65e9f761eb481b608af25a03986b469"
+    },
+    {
       "path": "tests/unit/config-v22.test.ts",
       "sha256": "dfc911ff500d0f31164d115b05bb8c8337574bd18b5134f7400b2f4120da9ccf"
     },
@@ -2478,8 +2486,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 611,
-  "manifestHash": "sha256:4792792e5e5b81dd69e15346c2a18246ecec1d1f24ef61ed5100ea4d3de804f3",
-  "supersedesRef": "sha256:da2f3ba6bf011b729afe19342aae06e861dd47242cf263410cce7010d4fca57a",
-  "createdAt": "2026-12-30T15:39:16.383Z"
+  "fileCount": 613,
+  "manifestHash": "sha256:38f887526a1924b63999a0454430df11b55c3269917b337299dd643b13dbbd59",
+  "supersedesRef": "sha256:df90767ca43bc1a25d6e6cbca38993baad609a423373c3d15035f5b5bb19174e",
+  "createdAt": "2026-12-30T17:59:06.347Z"
 }
