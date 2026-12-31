@@ -3,7 +3,7 @@
 **This is an internal evaluation.** It was performed by the Santa Barbara Legal Clinic, the project's steward, using its own tooling and Muse, against the Clinic's own published demonstration. It is **not** an independent evaluation and **not** an external evaluation: the evaluator built the system under evaluation. It is published under this label so that its results are read at their true weight, and so that the record distinguishes it from the independent evaluation under the Institutional Pilot Evaluator Program, which remains outstanding.
 
 - **System:** Aletheia ProofOS, version 22.0.1
-- **Target:** the published demonstration, https://aletheia-proofos-commons.replit.app, deployment `658c9ce5` (live at the time of the run)
+- **Target:** the published demonstration, https://aletheiaproofos.com, deployment `658c9ce5` (live at the time of the run)
 - **Date:** 2026-12-26
 - **Scope:** the six Verdict Tests defined in the program's Evaluation Instructions (document 10, 2026-12-25), executed as specified, with one recorded adaptation: the Instructions scope the tests inside a provisioned evaluator instance; this internal run executed them against the public demonstration deployment — the same build and the same synthetic matters — supplemented by offline runs of the standalone verifiers. Pass conditions are the Instructions' own, defined before the results below were collected.
 - **Data:** synthetic demonstration data only.
