@@ -13,4 +13,4 @@ no state, writes nothing, and authorizes nothing: every value it returns
 is advisory input to a human decision recorded elsewhere.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

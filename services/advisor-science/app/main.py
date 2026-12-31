@@ -16,9 +16,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
+from . import measurement as measurement_module
+from . import optimization as optimization_module
 from .measurement import Observation, intervention_effect
 from .optimization import Candidate, optimize_resolution
 from .prediction import predict as run_prediction
+from .receipts import build_receipt, dependency_versions
 from .telemetry import setup_telemetry
 
 app = FastAPI(
@@ -132,7 +135,51 @@ def post_intervention_effect(body: InterventionEffectIn) -> dict:
         Observation(group=o.group, outcome=o.outcome, covariates=dict(o.covariates))
         for o in body.observations
     ]
-    return intervention_effect(observations, seed=body.seed, bootstrap_resamples=body.bootstrap_resamples)
+    result = intervention_effect(observations, seed=body.seed, bootstrap_resamples=body.bootstrap_resamples)
+    # The receipt's input record is the request in canonical shape
+    # (docs/COMPUTATION_RECEIPTS.md): observations in request order,
+    # with the computation's parameters. Rebuilding this record from a
+    # re-sent request is the reproduction step for the input hash.
+    input_record = {
+        "observations": [
+            {"group": o.group, "outcome": o.outcome, "covariates": dict(o.covariates)}
+            for o in body.observations
+        ],
+        "seed": body.seed,
+        "bootstrapResamples": body.bootstrap_resamples,
+    }
+    receipt = build_receipt(
+        algorithm_id=measurement_module.ALGORITHM_ID,
+        algorithm_version=measurement_module.ALGORITHM_VERSION,
+        implementation_version=__version__,
+        input_record=input_record,
+        input_references={
+            "kind": "recorded-observations",
+            "observationCount": len(observations),
+            "interventionCount": sum(1 for o in observations if o.group == "intervention"),
+            "comparisonCount": sum(1 for o in observations if o.group == "comparison"),
+            "covariates": sorted({name for o in observations for name in o.covariates}),
+        },
+        result=result,
+        dependencies=dependency_versions("numpy", "scipy", "statsmodels"),
+        parameters={"seed": body.seed, "bootstrapResamples": body.bootstrap_resamples},
+        random_seed=body.seed,
+        numerical_tolerance=None,
+        uncertainty={
+            "bootstrapCi95": "result.bootstrapCi95",
+            "adjustedEffectCi95": "result.adjustedEffect.ci95",
+            "welchPValue": "result.welchPValue",
+        },
+        reproduction_instructions=(
+            "Re-send the identical request body to POST /v1/measurement/intervention-effect. "
+            "Rebuild the input record from the request (observations in request order, seed, "
+            "bootstrapResamples) and recompute both hashes with app/receipts.py "
+            "(recompute_input_hash / recompute_output_hash over the result without its receipt). "
+            "The hashes match when the dependency versions in this receipt match the "
+            "recomputing environment."
+        ),
+    )
+    return {**result, "receipt": receipt}
 
 
 @app.post("/v1/prediction/recurrence")
@@ -163,9 +210,57 @@ def post_resolution_optimize(body: ResolutionOptimizeIn) -> dict:
         )
         for c in body.candidates
     ]
-    return optimize_resolution(
+    result = optimize_resolution(
         candidates,
         budget=body.budget,
         risk_cap=body.risk_cap,
         uncertainty_penalty=body.uncertainty_penalty,
     )
+    # The receipt's input record is the request in canonical shape
+    # (docs/COMPUTATION_RECEIPTS.md): candidates in request order, with
+    # the budget, risk cap and uncertainty penalty that constrained the
+    # solve. Those numeric parameters are bound by the input hash; the
+    # receipt envelope itself stays float-free.
+    input_record = {
+        "candidates": [
+            {
+                "id": c.id,
+                "benefit": c.benefit,
+                "cost": c.cost,
+                "risk": c.risk,
+                "uncertainty": c.uncertainty,
+                "excluded": c.excluded,
+            }
+            for c in body.candidates
+        ],
+        "budget": body.budget,
+        "riskCap": body.risk_cap,
+        "uncertaintyPenalty": body.uncertainty_penalty,
+    }
+    receipt = build_receipt(
+        algorithm_id=optimization_module.ALGORITHM_ID,
+        algorithm_version=optimization_module.ALGORITHM_VERSION,
+        implementation_version=__version__,
+        input_record=input_record,
+        input_references={
+            "kind": "resolution-candidates",
+            "candidateCount": len(candidates),
+            "candidateIds": [c.id for c in candidates],
+            "excludedCandidateIds": [c.id for c in candidates if c.excluded],
+        },
+        result=result,
+        dependencies=dependency_versions("numpy", "cvxpy", "ecos"),
+        parameters={"solver": "ECOS_BB"},
+        random_seed=None,
+        numerical_tolerance={"solver": "ECOS_BB", "source": "solver-defaults", "setByCaller": False},
+        uncertainty=None,
+        reproduction_instructions=(
+            "Re-send the identical request body to POST /v1/resolution/optimize. "
+            "Rebuild the input record from the request (candidates in request order, budget, "
+            "riskCap, uncertaintyPenalty) and recompute both hashes with app/receipts.py "
+            "(recompute_input_hash / recompute_output_hash over the result without its receipt). "
+            "The hashes match when the dependency versions in this receipt match the "
+            "recomputing environment."
+        ),
+    )
+    return {**result, "receipt": receipt}

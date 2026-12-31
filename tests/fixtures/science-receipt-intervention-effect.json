@@ -1,0 +1,72 @@
+{
+ "adjustedEffect": {
+  "ci95": [
+   0.7330420644724809,
+   5.266957935527519
+  ],
+  "coefficient": 3.0,
+  "covariates": [],
+  "pValue": 0.021311641128756713,
+  "rSquared": 0.7714285714285715,
+  "stdError": 0.8164965809277261,
+  "tValue": 3.674234614174767
+ },
+ "bootstrapCi95": [
+  1.6666666666666667,
+  4.333333333333333
+ ],
+ "bootstrapResamples": 500,
+ "comparisonCount": 3,
+ "comparisonMean": 2.0,
+ "comparisonStd": 1.0,
+ "hedgesG": 2.4000000000000004,
+ "interventionCount": 3,
+ "interventionMean": 5.0,
+ "interventionStd": 1.0,
+ "meanDifference": 3.0,
+ "receipt": {
+  "algorithmId": "aletheia.measurement.intervention-effect",
+  "algorithmVersion": "1.0.0",
+  "computationId": "1fd18f3a-c6a4-43f3-8203-d870628d346b",
+  "dependencies": {
+   "numpy": "2.6.0",
+   "python": "3.12.3",
+   "scipy": "1.18.1",
+   "statsmodels": "0.15.0"
+  },
+  "environment": {
+   "runtime": "python",
+   "runtimeVersion": "3.12.3"
+  },
+  "executedAt": "2026-12-31T18:36:58.794Z",
+  "format": "aletheia.computation-receipt/v1",
+  "implementationVersion": "1.1.0",
+  "inputHash": "4cb153c5ca700e50c8c56575b196015a514e145765278a5b73e69b7875b3cf8f",
+  "inputReferences": {
+   "comparisonCount": 3,
+   "covariates": [],
+   "interventionCount": 3,
+   "kind": "recorded-observations",
+   "observationCount": 6
+  },
+  "model": null,
+  "numericalTolerance": null,
+  "outputHash": "3635498609fe64d8d0520f4524c1a27a8d547c041aa8ed9b2e8e6f19ec2b4042",
+  "parameters": {
+   "bootstrapResamples": 500,
+   "seed": 20261226
+  },
+  "randomSeed": 20261226,
+  "receiptHash": "e76e8b78aa60c4568362292073494cc893fa06033992e04bc3a2e483b2fc74bb",
+  "reproductionInstructions": "Re-send the identical request body to POST /v1/measurement/intervention-effect. Rebuild the input record from the request (observations in request order, seed, bootstrapResamples) and recompute both hashes with app/receipts.py (recompute_input_hash / recompute_output_hash over the result without its receipt). The hashes match when the dependency versions in this receipt match the recomputing environment.",
+  "status": "completed",
+  "uncertainty": {
+   "adjustedEffectCi95": "result.adjustedEffect.ci95",
+   "bootstrapCi95": "result.bootstrapCi95",
+   "welchPValue": "result.welchPValue"
+  }
+ },
+ "seed": 20261226,
+ "welchPValue": 0.021311641128756713,
+ "welchT": 3.6742346141747673
+}

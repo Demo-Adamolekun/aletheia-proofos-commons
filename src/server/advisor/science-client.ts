@@ -12,6 +12,7 @@
 
 import { context, propagation } from "@opentelemetry/api";
 import { SPAN_SCIENCE_CALL, withSpan } from "../telemetry.js";
+import { canonicalJson, sha256Hex } from "../domain/decision-receipt.js";
 import { AppError } from "../util.js";
 
 export interface ScienceObservation {
@@ -30,6 +31,41 @@ export interface AdjustedEffect {
   rSquared: number;
 }
 
+/**
+ * Computation receipt (format aletheia.computation-receipt/v1;
+ * docs/COMPUTATION_RECEIPTS.md). Every measurement and optimization
+ * response carries one. The envelope is float-free by construction, so
+ * its canonical form — and therefore the receipt hash — is identical
+ * under the service's Python canonical JSON and this client's; the
+ * client recomputes the receipt hash before believing the receipt. The
+ * input and output hashes bind the float-bearing records; recomputing
+ * them is the Python-side reproduction step the receipt's instructions
+ * describe, not something this client claims to do. A receipt proves
+ * what was computed, from what inputs, by what code — never that the
+ * method was the right one.
+ */
+export interface ComputationReceipt {
+  format: "aletheia.computation-receipt/v1";
+  computationId: string;
+  algorithmId: string;
+  algorithmVersion: string;
+  implementationVersion: string;
+  executedAt: string;
+  environment: { runtime: string; runtimeVersion: string };
+  status: string;
+  inputReferences: Record<string, unknown>;
+  inputHash: string;
+  outputHash: string;
+  dependencies: Record<string, string>;
+  model: null;
+  parameters: Record<string, unknown>;
+  randomSeed: number | null;
+  numericalTolerance: Record<string, unknown> | null;
+  uncertainty: Record<string, string> | null;
+  reproductionInstructions: string;
+  receiptHash: string;
+}
+
 export interface InterventionEffectResult {
   interventionCount: number;
   comparisonCount: number;
@@ -45,6 +81,7 @@ export interface InterventionEffectResult {
   bootstrapResamples: number;
   seed: number;
   adjustedEffect: AdjustedEffect;
+  receipt: ComputationReceipt;
 }
 
 export interface ResolutionCandidate {
@@ -75,6 +112,7 @@ export interface ResolutionOptimizeResult {
   riskCap: number;
   uncertaintyPenalty: number;
   candidates: ResolutionCandidateOutcome[];
+  receipt: ComputationReceipt;
 }
 
 export type ScienceFailureReason = "not_configured" | "unreachable" | "rejected" | "invalid_response";
@@ -101,6 +139,74 @@ function num(value: unknown, field: string): number {
 function numPair(value: unknown, field: string): [number, number] {
   if (!Array.isArray(value) || value.length !== 2) throw new Error(`science response field ${field} is invalid`);
   return [num(value[0], field), num(value[1], field)];
+}
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+
+/**
+ * Validate a computation receipt and verify its envelope hash. The
+ * binding to the algorithm is part of the check: a receipt issued for
+ * a different computation does not validate this response. Any failure
+ * throws, and the caller surfaces the whole response as
+ * invalid_response — a result whose receipt does not verify is not
+ * believed in part.
+ */
+function checkComputationReceipt(value: unknown, expectedAlgorithmId: string): ComputationReceipt {
+  if (!isRecord(value)) throw new Error("science response field receipt is invalid");
+  if (value["format"] !== "aletheia.computation-receipt/v1") throw new Error("science response field receipt.format is invalid");
+  const str = (v: unknown, f: string): string => {
+    if (typeof v !== "string" || v.length === 0) throw new Error(`science response field receipt.${f} is invalid`);
+    return v;
+  };
+  const hash = (v: unknown, f: string): string => {
+    const s = str(v, f);
+    if (!SHA256_HEX.test(s)) throw new Error(`science response field receipt.${f} is invalid`);
+    return s;
+  };
+  const strRecord = (v: unknown, f: string): Record<string, string> => {
+    if (!isRecord(v) || Object.values(v).some((x) => typeof x !== "string")) throw new Error(`science response field receipt.${f} is invalid`);
+    return v as Record<string, string>;
+  };
+  if (value["algorithmId"] !== expectedAlgorithmId) throw new Error("science response field receipt.algorithmId does not match the computation");
+  if (value["status"] !== "completed") throw new Error("science response field receipt.status is invalid");
+  const environment = value["environment"];
+  if (!isRecord(environment)) throw new Error("science response field receipt.environment is invalid");
+  if (!isRecord(value["inputReferences"])) throw new Error("science response field receipt.inputReferences is invalid");
+  if (!isRecord(value["parameters"])) throw new Error("science response field receipt.parameters is invalid");
+  if (value["model"] !== null) throw new Error("science response field receipt.model is invalid");
+  const randomSeed = value["randomSeed"];
+  if (randomSeed !== null && (typeof randomSeed !== "number" || !Number.isInteger(randomSeed))) throw new Error("science response field receipt.randomSeed is invalid");
+  const numericalTolerance = value["numericalTolerance"];
+  if (numericalTolerance !== null && !isRecord(numericalTolerance)) throw new Error("science response field receipt.numericalTolerance is invalid");
+  const uncertainty = value["uncertainty"];
+  if (uncertainty !== null) strRecord(uncertainty, "uncertainty");
+  const receipt: ComputationReceipt = {
+    format: "aletheia.computation-receipt/v1",
+    computationId: str(value["computationId"], "computationId"),
+    algorithmId: expectedAlgorithmId,
+    algorithmVersion: str(value["algorithmVersion"], "algorithmVersion"),
+    implementationVersion: str(value["implementationVersion"], "implementationVersion"),
+    executedAt: str(value["executedAt"], "executedAt"),
+    environment: { runtime: str(environment["runtime"], "environment.runtime"), runtimeVersion: str(environment["runtimeVersion"], "environment.runtimeVersion") },
+    status: value["status"],
+    inputReferences: value["inputReferences"],
+    inputHash: hash(value["inputHash"], "inputHash"),
+    outputHash: hash(value["outputHash"], "outputHash"),
+    dependencies: strRecord(value["dependencies"], "dependencies"),
+    model: null,
+    parameters: value["parameters"],
+    randomSeed: randomSeed as number | null,
+    numericalTolerance: numericalTolerance as Record<string, unknown> | null,
+    uncertainty: uncertainty as Record<string, string> | null,
+    reproductionInstructions: str(value["reproductionInstructions"], "reproductionInstructions"),
+    receiptHash: hash(value["receiptHash"], "receiptHash"),
+  };
+  // Envelope integrity: the hash recomputes over the receipt exactly as
+  // received, minus the hash itself. The envelope is float-free, so the
+  // canonical form agrees byte-for-byte with the service's.
+  const { receiptHash, ...envelope } = value;
+  if (sha256Hex(canonicalJson(envelope)) !== receiptHash) throw new Error("science response field receipt.receiptHash does not recompute from the envelope");
+  return receipt;
 }
 
 function checkInterventionEffect(value: unknown): InterventionEffectResult {
@@ -137,6 +243,7 @@ function checkInterventionEffect(value: unknown): InterventionEffectResult {
       covariates: covariates as string[],
       rSquared: num(adj["rSquared"], "adjustedEffect.rSquared"),
     },
+    receipt: checkComputationReceipt(value["receipt"], "aletheia.measurement.intervention-effect"),
   };
 }
 
@@ -167,6 +274,7 @@ function checkResolutionOptimize(value: unknown): ResolutionOptimizeResult {
     riskCap: num(value["riskCap"], "riskCap"),
     uncertaintyPenalty: num(value["uncertaintyPenalty"], "uncertaintyPenalty"),
     candidates,
+    receipt: checkComputationReceipt(value["receipt"], "aletheia.resolution.optimize"),
   };
 }
 

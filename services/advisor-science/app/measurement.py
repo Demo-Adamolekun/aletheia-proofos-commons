@@ -29,6 +29,12 @@ from scipy import stats
 GROUPS = ("intervention", "comparison")
 DEFAULT_BOOTSTRAP_RESAMPLES = 2000
 
+# Computation identity for the receipt (docs/COMPUTATION_RECEIPTS.md).
+# The version changes when the computation's method or its receipt
+# semantics change, never for a refactor that changes no result.
+ALGORITHM_ID = "aletheia.measurement.intervention-effect"
+ALGORITHM_VERSION = "1.0.0"
+
 
 @dataclass(frozen=True)
 class Observation:

@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { AdvisorScienceClient } from "../../src/server/advisor/science-client.js";
+import { telemetryOptimizeReceiptFixture } from "../helpers/science-receipts.js";
 import { verifyChain, type ChainEvent } from "../../src/server/events.js";
 import { initTelemetry, shutdownTelemetry, telemetryEnabled } from "../../src/server/instrumentation.js";
 import { SPAN_VERIFY, withSpan } from "../../src/server/telemetry.js";
@@ -71,6 +72,7 @@ test("science client sends no traceparent header when telemetry is off", async (
             riskCap: 1,
             uncertaintyPenalty: 1,
             candidates: [],
+            receipt: telemetryOptimizeReceiptFixture,
           }),
       };
     },
