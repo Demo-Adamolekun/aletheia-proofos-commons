@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_aab8662d81e08a19a5a71e20502c0e92",
+  "manifestId": "srcmanifest_1683ab50f22b628c45b314337325f4d0",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1159,7 +1159,7 @@
     },
     {
       "path": "src/server/proofspine/execution.ts",
-      "sha256": "813710894787c4d4ea54ca7a1e5b21870d90a62cdd0b327006f04f0465fe8fd5"
+      "sha256": "6cf95c3a831c01b7dc89934b5c7020db8e1c9e637b0cb8893436328926b2a16e"
     },
     {
       "path": "src/server/proofspine/export-v2.ts",
@@ -1227,7 +1227,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "9f447b438919615176c860427465581a8a35e6caeb5c1d740800dcf784cc3e51"
+      "sha256": "001bb0aac3cee7f4deea872db312e9d7a7b15c6547560fa0885410812c6bf0c0"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1283,7 +1283,7 @@
     },
     {
       "path": "tests/e2e/guided-journey.e2e.mjs",
-      "sha256": "4fb6d94d58a89eff2358fdb4cccb9ae5b0d2122313091d2e2b6553b08edb3e1a"
+      "sha256": "fcc29c5ebd168c83c9e4c0cce09f66bdff5fdb903d753a2f0fb607f4d87a740b"
     },
     {
       "path": "tests/e2e/licensing-vertical-slice.e2e.mjs",
@@ -1295,11 +1295,11 @@
     },
     {
       "path": "tests/e2e/v21-client-coverage.e2e.mjs",
-      "sha256": "ae471fa0b9975d6c0fd38d02a73dae5b871dbe0ab53dd546b4adc7dfe884062f"
+      "sha256": "f383295d3be923fccc44e860575afd5d5f5a72ae5e304218637d5cd72e81f50c"
     },
     {
       "path": "tests/e2e/v21-client-matter.e2e.mjs",
-      "sha256": "99bf2d74a4f86efaf17d665f270dd05eae54fc3c28b8f86746e4b15face3ddee"
+      "sha256": "8dec2dcb3ad5c53d2538c52a384fd04967444cba9977fa03caba30ea2cc6bda4"
     },
     {
       "path": "tests/e2e/v22-client-gap.e2e.mjs",
@@ -1311,7 +1311,7 @@
     },
     {
       "path": "tests/e2e/v22-client-gap3.e2e.mjs",
-      "sha256": "2dda790a88648ff99f06f1fe5288c7fa31ad0406db4c0e3cb9b173c38171772f"
+      "sha256": "9c7df691b4dce5457fa3e8adb0c04ccdf7a0716894546e136befd1379aa76f56"
     },
     {
       "path": "tests/e2e/v22-client-gap4.e2e.mjs",
@@ -1591,7 +1591,7 @@
     },
     {
       "path": "tests/integration/architecture.test.ts",
-      "sha256": "168ba6bfc40874c4694ffa82ce9c727fa41014daa677a1b60dddf52a418e2ef1"
+      "sha256": "827c90292dc51076d6e12195fdd9c8be8a07ac96025abd0c0180b9afe9fc1412"
     },
     {
       "path": "tests/integration/attested-matter-events.test.ts",
@@ -1950,6 +1950,10 @@
       "sha256": "3a5e88e5bc2f5c6da12851d2c855f2d6da3e784e36745db45ca4d1b5283c105e"
     },
     {
+      "path": "tests/integration/walkthrough-fixes.test.ts",
+      "sha256": "1a159673a899a504d402d5ede9a3ae1c143669ac32c6200b97d19108b65ee068"
+    },
+    {
       "path": "tests/integration/whole-package-tamper.test.ts",
       "sha256": "15c92105bec5d4424abdedcb81ffa5a6b7867f35cbb36ae8682020311821af29"
     },
@@ -2056,6 +2060,10 @@
     {
       "path": "tests/unit/event-key-history.test.ts",
       "sha256": "86cfb4564b0ba1ade94ba1d57093d55e900fb3be6e1f2076fe58a8628914375f"
+    },
+    {
+      "path": "tests/unit/execution-explanation.test.ts",
+      "sha256": "91a03904e5e39ede7c9ebcee9aee4def481d9fd7b18d8d1ffb5f2785a6bd7392"
     },
     {
       "path": "tests/unit/fi-role-bundles.test.ts",
@@ -2375,7 +2383,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "1b6c4928bda24e1d0e06adb782d6eef971b4316da9db091ce31409b41047177e"
+      "sha256": "66e75c8c2d090fb34161768663e2b4fea9bd04f2ecb92b742acfd0658f49d0f4"
     },
     {
       "path": "web/src/api.ts",
@@ -2399,7 +2407,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "9cd14451011f3ecb213f37f2479384aa0f62818201c148814f263209a6d3af24"
+      "sha256": "640561c9a57dccf4410b4144ac276f00addc9c13af2ce96e6d58e55f8bc40899"
     },
     {
       "path": "web/src/main.tsx",
@@ -2419,7 +2427,7 @@
     },
     {
       "path": "web/src/pages/Action.tsx",
-      "sha256": "01a76ccac9fb371d25212989c0b7235d3bfa3f60f1bb31af7eeeb47921ead933"
+      "sha256": "75d5019fe9f5f045813b7aaad38254b270d134b897e05b782cd11a7645604567"
     },
     {
       "path": "web/src/pages/Admin.tsx",
@@ -2427,7 +2435,7 @@
     },
     {
       "path": "web/src/pages/Audit.tsx",
-      "sha256": "57878c02fe0af5285a32f0fec31433eaab5b9ba39d4acf5e3404625ca6eec4d0"
+      "sha256": "7b29dd208b1b99702012a3345f5dbaa6d965fe7cbd7f4c44cd542cdc7beae936"
     },
     {
       "path": "web/src/pages/ComplianceWorkspace.tsx",
@@ -2471,11 +2479,11 @@
     },
     {
       "path": "web/src/pages/Matter.tsx",
-      "sha256": "a56869b1f125beb25ef1ecb40820c02b64c956dae7cc951cc56552c29361c137"
+      "sha256": "15c2892056f8b83dbfbeeccda01713bc6f47fa2096359942924b752823062d86"
     },
     {
       "path": "web/src/pages/Matters.tsx",
-      "sha256": "d3e15c18dd8af0cd76a8f68dac34545f677d475c5533fdc693025a299ce6bf3b"
+      "sha256": "ec36ad5a38a192bf671c4434394d73ffe76756ad0ee4647f3516a56635079f12"
     },
     {
       "path": "web/src/pages/PasswordReset.tsx",
@@ -2511,7 +2519,7 @@
     },
     {
       "path": "web/src/styles.css",
-      "sha256": "0107d57e671474c1d5ff924f2cc5ff878875fde713e31a9722220850859e6045"
+      "sha256": "187b4d477ae080f8595a3d07db08749a40d6cf8177c0621b855e95713a1cecf7"
     },
     {
       "path": "web/src/types.ts",
@@ -2519,15 +2527,15 @@
     },
     {
       "path": "web/src/ui.tsx",
-      "sha256": "9c1c1f78b8e6cdb16db9e07d8e63e706237158f0c24a89673ad2f98db09f3a1f"
+      "sha256": "898f24a4614bd9e5e082e49a8143533764711d9e411183c4b40ae7d4df6c5d8a"
     },
     {
       "path": "web/src/webauthn-client.ts",
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 623,
-  "manifestHash": "sha256:aab8662d81e08a19a5a71e20502c0e92956ba934245820e7acdb59a97243a22a",
-  "supersedesRef": "sha256:e56fcfa58d9e7c482125e1960dd7d9ac2c36512e78d21b9389acbe4354ddf3a8",
-  "createdAt": "2026-12-31T06:00:08.427Z"
+  "fileCount": 625,
+  "manifestHash": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
+  "supersedesRef": "sha256:aab8662d81e08a19a5a71e20502c0e92956ba934245820e7acdb59a97243a22a",
+  "createdAt": "2026-12-31T07:32:51.287Z"
 }
