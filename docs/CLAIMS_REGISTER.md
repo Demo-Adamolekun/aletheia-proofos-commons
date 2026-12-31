@@ -2,7 +2,7 @@
 
 **Generated from `evidence/claims_register.json` — do not edit by hand.** Regenerate from the JSON; the JSON is the register of record (CR-1, extended to the Master Execution Directive §4 eleven-state taxonomy per reconciliation E-5).
 
-Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · inspected 2026-12-25.
+This view states the register's current counts, generated from `evidence/claims_register.json`. The Phase Zero baseline the register was established at is documented in `docs/excellence/BASELINE.md`; its frozen view is `docs/excellence/CLAIM_REGISTER.json`.
 
 ## Counts by status
 

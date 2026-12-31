@@ -20,6 +20,10 @@
 //     characters plus "…" (a 220-character claim renders in full).
 //   * The prose paragraph after the counts table is part of the format;
 //     it states the position while the four external states are empty.
+//   * The header names the source register and points at the Phase Zero
+//     baseline documentation (docs/excellence/BASELINE.md). The register
+//     JSON's baseline_commit / version / inspection_date fields describe
+//     that frozen baseline and are not printed over the live counts.
 //
 // Fail-closed rules:
 //   * counts_by_status in the JSON must agree with the counts computed
@@ -85,7 +89,7 @@ export function renderClaimsRegister(register) {
   );
   lines.push("");
   lines.push(
-    `Baseline: main \`${register.baseline_commit}\` · package ${register.version} · inspected ${register.inspection_date}.`
+    "This view states the register's current counts, generated from `evidence/claims_register.json`. The Phase Zero baseline the register was established at is documented in `docs/excellence/BASELINE.md`; its frozen view is `docs/excellence/CLAIM_REGISTER.json`."
   );
   lines.push("");
   lines.push("## Counts by status");
