@@ -1,5 +1,13 @@
 # Aletheia PKCS#11 Key Service (Python / PyKCS11)
 
+**Status — independent reference implementation (designation of record in
+`docs/KEYS.md`, "Key-service implementations"):** a complete, tested second
+implementation of the key-service boundary, retained deliberately as
+independent-implementation evidence for the interface (register claim
+CR-069). The TypeScript key service is the implementation of record and
+the only one wired to a deployment path; this service is not deployed,
+is not a fallback, and is not experimental.
+
 A key service that holds Ed25519 signing keys behind the **PKCS#11
 interface (SoftHSM in the demonstration environment; hardware HSM in
 production)** and exposes the key-service operation surface over HTTP:

@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f32e660f2b98044f2d47f43a046fdee5",
+  "manifestId": "srcmanifest_1a657641f807750772b6d15d50cd0075",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -419,7 +419,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ba0a2fa910b76682f0948e4b45cef24cd5012cb1af575a4f05b3895ba91faada"
+      "sha256": "0342a26ca1e9a340bf51f98fed943a9b929c9cf4f42a8f1fa3159923c05a8e91"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -831,7 +831,7 @@
     },
     {
       "path": "src/server/db/postgres.ts",
-      "sha256": "44ba4be1e1e83dd585b79d9c9d4a7fc84c749249dc3cbfc3d2ac2e3ac1e7a0a7"
+      "sha256": "0b5403981d63e60201c504e1a604b4cf664798a5005784c57b1d5ef699cd2f07"
     },
     {
       "path": "src/server/db/store.ts",
@@ -2535,7 +2535,7 @@
     }
   ],
   "fileCount": 625,
-  "manifestHash": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
-  "supersedesRef": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
-  "createdAt": "2026-12-31T13:42:54.274Z"
+  "manifestHash": "sha256:1a657641f807750772b6d15d50cd00753b9ea3910f6e36decdf903b04bdf13eb",
+  "supersedesRef": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
+  "createdAt": "2026-12-31T18:17:27.921Z"
 }
