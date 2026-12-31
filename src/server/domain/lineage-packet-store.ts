@@ -134,6 +134,36 @@ export interface LineagePacketChainView {
   chainErrors: string[];
 }
 
+/** Newest-first ordering for the chain read. The chain itself is the
+ * authority on order: packets link by previousPacketHash, so walking
+ * the links from the genesis packet gives the formation order on any
+ * store. Timestamps cannot do this job — formation steps routinely
+ * share a createdAt millisecond, and the stores break such ties
+ * differently (SQLite by rowid, Postgres by the translated id), which
+ * is the divergence the PostgreSQL chain test caught. When the links
+ * do not form a single path covering every packet (a broken or forked
+ * chain — reported in the verdict, never hidden), fall back to a
+ * deterministic createdAt-descending, packetId-descending order. */
+function newestFirst(packets: LineagePacket[]): LineagePacket[] {
+  const byPrevious = new Map<string | null, LineagePacket>();
+  for (const p of packets) {
+    if (!byPrevious.has(p.previousPacketHash)) byPrevious.set(p.previousPacketHash, p);
+  }
+  const genesisFirst: LineagePacket[] = [];
+  const seen = new Set<string>();
+  let cursor = byPrevious.get(null) ?? null;
+  while (cursor !== null && !seen.has(cursor.packetHash)) {
+    genesisFirst.push(cursor);
+    seen.add(cursor.packetHash);
+    cursor = byPrevious.get(cursor.packetHash) ?? null;
+  }
+  if (genesisFirst.length === packets.length) return genesisFirst.reverse();
+  return [...packets].sort((a, b) => {
+    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+    return a.packetId < b.packetId ? 1 : -1;
+  });
+}
+
 /** Read one artifact's chain (tenant-scoped), newest first, with the
  * chain walk's verdict attached — a broken chain is reported as a
  * finding, never silently re-ordered into looking whole. */
@@ -143,7 +173,7 @@ export async function listLineagePacketChain(store: Store, tenantId: string, mat
   const walk = verifyLineagePacketChain(packets);
   return {
     artifactRef,
-    packets: [...packets].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
+    packets: newestFirst(packets),
     chainOk: walk.ok,
     chainErrors: walk.errors,
   };

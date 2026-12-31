@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_48492568e330af2670d2eac8dc5e044b",
+  "manifestId": "srcmanifest_609879a1635b9fbc3b7c60a0d8fd365e",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -967,7 +967,7 @@
     },
     {
       "path": "src/server/domain/lineage-packet-store.ts",
-      "sha256": "3a0d79b13fe0bf42e204d61ca6e149d361206664016aff7a8392be86483d1212"
+      "sha256": "53663f4ffc64937b51984112d72437364ff8ef46072fd5d777d9ab93fdca6370"
     },
     {
       "path": "src/server/domain/lineage-packet-writes.ts",
@@ -2535,7 +2535,7 @@
     }
   ],
   "fileCount": 625,
-  "manifestHash": "sha256:48492568e330af2670d2eac8dc5e044bc1f66c125ec3f1cc3387cf9fecbf2535",
-  "supersedesRef": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
-  "createdAt": "2026-12-30T22:47:26.398Z"
+  "manifestHash": "sha256:609879a1635b9fbc3b7c60a0d8fd365e13d89b556e6016bd90fbed233ce9ac9b",
+  "supersedesRef": "sha256:48492568e330af2670d2eac8dc5e044bc1f66c125ec3f1cc3387cf9fecbf2535",
+  "createdAt": "2026-12-31T00:29:58.541Z"
 }
