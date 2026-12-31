@@ -35,7 +35,7 @@
 #
 # Build with: docker buildx build --network=host -f Dockerfile.cell -t aletheia-proofos-commons:22.0.0 --load .
 
-FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+FROM node@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY .docker-cache/npm-cache.tar /tmp/npm-cache.tar
@@ -63,7 +63,7 @@ RUN node scripts/build.mjs \
  && node scripts/security-lint.mjs \
  && npm prune --omit=dev
 
-FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
+FROM node@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS runtime
 ENV NODE_ENV=production \
     ALETHEIA_DATA_DIR=/data \
     ALETHEIA_HOST=0.0.0.0 \
