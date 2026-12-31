@@ -194,6 +194,21 @@ exercised against the live Anthropic API. Before relying on it:
 2. If it fails with `ADVISOR_OUTPUT_INVALID` or `ADVISOR_ERROR`, check the server log. No recommendation is
    recorded on failure.
 
+**Rotating the API key.** The key is read from the environment at startup and appears nowhere in
+the source, so rotation is a secret change plus a restart: put the replacement key in
+`ANTHROPIC_API_KEY` in the deployment's secret store and restart (republish). No code or
+configuration change is needed, and the model, base URL and API version rotate the same way
+(`ALETHEIA_ANTHROPIC_MODEL`, `ALETHEIA_ANTHROPIC_BASE_URL`, `ALETHEIA_ANTHROPIC_VERSION`). If the
+key is absent at startup the process refuses to start with `ANTHROPIC_API_KEY is required when
+ALETHEIA_ADVISOR=anthropic` — a clear failure, not a silent fall-back to another advisor. If a key
+expires or is revoked while running, recommendations fail per-request with `ADVISOR_ERROR` (the
+upstream status and error type are in the server log; the key never is) and nothing is recorded;
+the rest of the deployment is unaffected. `GET /api/health` reports the advisor separately as
+`advisor: "ok" | "unavailable" | "not_configured"` — the advisor probes the upstream's model list
+with the configured key (result cached for 60 seconds) — so a dead key is visible there before it
+fails a user. The advisor field never changes the health status itself: the advisor is
+advisory-only, and its outage must not read as the deployment being down.
+
 The advisor is advisory only: its output is an immutable `advisoryOnly`
 recommendation and there is no path from advisor output to execution
 ("Brain may improve; Proof Spine must authorize").

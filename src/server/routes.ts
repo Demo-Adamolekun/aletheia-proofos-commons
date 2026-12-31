@@ -688,8 +688,26 @@ export function buildRouter(): Router {
       } catch {
         policy = "unavailable";
       }
+      // The AI advisor's availability is reported, and deliberately
+      // does NOT enter the ok computation below: the advisor is
+      // advisory-only, so an expired Anthropic key must be visible to
+      // the operator (here, before a user hits a failed
+      // recommendation) without marking the deployment degraded —
+      // health drives platform restart/alert behaviour, and the
+      // platform is not down because an advisory upstream is. The
+      // probe result is cached inside the advisor, so polling this
+      // endpoint does not poll the upstream.
+      let advisor = "not_configured";
+      const anthropic = ctx.app.advisors.get("anthropic");
+      if (anthropic?.checkAvailability) {
+        try {
+          advisor = (await anthropic.checkAvailability()) === "ok" ? "ok" : "unavailable";
+        } catch {
+          advisor = "unavailable";
+        }
+      }
       const ok = database === "ok" && signing === "ok" && policy === "ok";
-      return { status: ok ? 200 : 503, body: { status: ok ? "ok" : "degraded", version: VERSION, database, signing, policy } };
+      return { status: ok ? 200 : 503, body: { status: ok ? "ok" : "degraded", version: VERSION, database, signing, policy, advisor } };
     },
   });
   // ---------------------------------------------------------------- metrics (v19 WS5, V18-OPS-005)
