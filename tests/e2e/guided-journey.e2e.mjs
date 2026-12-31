@@ -217,6 +217,75 @@ try {
     await page.getByRole("button", { name: signInName }).click();
   };
 
+  // Stored-journey handling (round-2 coverage): the journey state parser
+  // fails closed on every malformed shape — each variant below is placed
+  // in sessionStorage before the guide loads, and each must start a fresh
+  // journey at Segment 1 rather than resume a state it cannot trust. A
+  // well-formed stored journey with progress resumes where it left off,
+  // shows the resume banner, and the two-click restart clears it.
+  // (The remounts below navigate by hash only — #/matters and back — so
+  //  the guide page remounts and re-reads storage without a document
+  //  reload; a reload would also orphan the V8 coverage ranges this
+  //  script exists to collect.)
+  await page.goto(url, { waitUntil: "networkidle" });
+  const remountGuideWithStored = async (raw) => {
+    await page.goto(`${url}/#/matters`, { waitUntil: "networkidle" });
+    await page.evaluate((stored) => window.sessionStorage.setItem("aletheia-guide-journey", stored), raw);
+    await page.goto(`${url}/#/guide`, { waitUntil: "networkidle" });
+  };
+  const validStored = () => ({
+    version: 1,
+    startedAt: new Date().toISOString(),
+    currentSegment: 1,
+    furthestSegment: 1,
+    statuses: ["not-started", "active", "not-started", "not-started", "not-started", "not-started", "not-started", "not-started"],
+    evidence: [{}, {}, {}, {}, {}, {}, {}, {}],
+    segmentStartedAt: [null, new Date().toISOString(), null, null, null, null, null, null],
+    handoff: null,
+  });
+  const malformed = [
+    ["not JSON at all", "{not json"],
+    ["a JSON scalar", "42"],
+    ["the wrong version", JSON.stringify({ ...validStored(), version: 2 })],
+    ["a non-string start time", JSON.stringify({ ...validStored(), startedAt: 42 })],
+    ["a current segment out of range", JSON.stringify({ ...validStored(), currentSegment: 99 })],
+    ["a furthest segment behind the current one", JSON.stringify({ ...validStored(), currentSegment: 3, furthestSegment: 2 })],
+    ["a statuses array of the wrong length", JSON.stringify({ ...validStored(), statuses: [] })],
+    ["an unknown status value", JSON.stringify({ ...validStored(), statuses: ["not-started", "active", "bogus", "not-started", "not-started", "not-started", "not-started", "not-started"] })],
+    ["an evidence array of the wrong length", JSON.stringify({ ...validStored(), evidence: [] })],
+    ["a non-object evidence entry", JSON.stringify({ ...validStored(), evidence: [{}, {}, {}, {}, {}, {}, {}, "x"] })],
+    ["a segment-start array of the wrong length", JSON.stringify({ ...validStored(), segmentStartedAt: [] })],
+    ["a non-string segment start", JSON.stringify({ ...validStored(), segmentStartedAt: [null, 42, null, null, null, null, null, null] })],
+    ["a non-object hand-off", JSON.stringify({ ...validStored(), handoff: "x" })],
+    ["a hand-off with an out-of-range segment", JSON.stringify({ ...validStored(), handoff: { returnSegment: 99, targetEmail: "a@b.invalid", targetRole: "caseworker" } })],
+    ["a hand-off with a non-string target", JSON.stringify({ ...validStored(), handoff: { returnSegment: 1, targetEmail: 42, targetRole: "caseworker" } })],
+  ];
+  for (const [name, raw] of malformed) {
+    await remountGuideWithStored(raw);
+    await page.getByRole("heading", { name: "The Problem" }).waitFor();
+    await page.getByRole("button", { name: "Begin — sign in as the caseworker" }).waitFor();
+    step(`stored journey rejected (${name}): a fresh journey starts`);
+  }
+  await remountGuideWithStored(JSON.stringify(validStored()));
+  await page.getByRole("heading", { name: "The Problem" }).waitFor();
+  step("a well-formed stored journey at its current segment resumes as stored");
+  const resumedStored = validStored();
+  resumedStored.statuses[1] = "complete";
+  resumedStored.statuses[2] = "skipped";
+  resumedStored.currentSegment = 1;
+  resumedStored.furthestSegment = 3;
+  resumedStored.evidence[1] = { email: CASEWORKER };
+  resumedStored.segmentStartedAt[3] = new Date().toISOString();
+  await remountGuideWithStored(JSON.stringify(resumedStored));
+  await page.getByRole("heading", { name: "Computational Deliberation" }).waitFor();
+  await page.getByText(/Welcome back — you left off at/).waitFor();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  step("stored journey resumed at the first incomplete segment; resume banner dismissed");
+  await page.getByRole("button", { name: "Restart the tour" }).click();
+  await page.getByRole("button", { name: "Restart — clear my progress?" }).click();
+  await page.getByRole("heading", { name: "The Problem" }).waitFor();
+  step("two-click restart cleared the resumed journey back to Segment 1");
+
   await page.goto(`${url}/#/guide`, { waitUntil: "networkidle" });
 
   // Segment 1 — The Problem, signed out.
@@ -241,7 +310,75 @@ try {
   step("hand-off signed in as the caseworker with the demo-hint credentials");
 
   await page.getByRole("button", { name: "Continue" }).click();
+
+  // Segment 2, the failure and absence paths first (round-2 coverage):
+  // the worked-example load failing (503 fault injection, retried to a
+  // recovery), the example absent from the graph (the segment marks
+  // itself incomplete and says why), the example present without its
+  // recorded approval or date attributes, a detection request that
+  // fails, and a detection run that returns no retention finding. Each
+  // is a state the panel genuinely renders; the happy path below then
+  // runs on the same segment and completes it.
+  const remountGuide = async () => {
+    await page.goto(`${url}/#/matters`, { waitUntil: "networkidle" });
+    await page.goto(`${url}/#/guide`, { waitUntil: "networkidle" });
+  };
+  await page.route("**/api/v1/graph/nodes", async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Graph unavailable (synthetic fault injection)." } }) });
+  });
   await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("heading", { name: "Organizational Intelligence" }).waitFor();
+  await page.getByRole("button", { name: "Try again" }).waitFor();
+  await page.unroute("**/api/v1/graph/nodes");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByText("Case records are retained for seven years").waitFor();
+  step("segment 2: worked-example load failure shows a retry that recovers");
+  await page.route("**/api/v1/graph/nodes", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ nodes: [] }) });
+  });
+  await remountGuide();
+  await page.getByText(/is not present in this deployment's records/).waitFor();
+  await page.getByText(/This step stopped:/).waitFor();
+  await page.unroute("**/api/v1/graph/nodes");
+  step("segment 2: absent worked example marks the step incomplete and says why");
+  await page.route("**/api/v1/graph/nodes", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    for (const n of body.nodes ?? []) {
+      if (n.attributes) {
+        delete n.attributes.retentionYears;
+        delete n.attributes.recordCreatedAt;
+        delete n.attributes.executedAt;
+      }
+    }
+    await route.fulfill({ response: res, json: body });
+  });
+  await page.route("**/api/v1/graph/nodes/*/edges", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ edges: [] }) });
+  });
+  await remountGuide();
+  await page.getByText("No approval is recorded for this execution.").waitFor();
+  await page.unroute("**/api/v1/graph/nodes");
+  await page.unroute("**/api/v1/graph/nodes/*/edges");
+  step("segment 2: example without recorded approval or date attributes renders its fallbacks");
+  await remountGuide();
+  await page.getByText("Case records are retained for seven years").waitFor();
+  await page.route("**/api/v1/graph/detections", async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Detection unavailable (synthetic fault injection)." } }) });
+  });
+  await page.getByRole("button", { name: "Run detection" }).click();
+  await page.getByText(/This step stopped:/).waitFor();
+  await page.unroute("**/api/v1/graph/detections");
+  step("segment 2: a failed detection request stops the step, recorded as incomplete");
+  await page.route("**/api/v1/graph/detections", async (route) => {
+    // A fabricated run response (no server run is executed): a completed
+    // run whose detections do not include the retention finding.
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ run: { id: "run_synthetic_empty", detectedAt: new Date().toISOString(), detections: [] } }) });
+  });
+  await page.getByRole("button", { name: "Run detection" }).click();
+  await page.getByText(/did not return the retention finding/).waitFor();
+  await page.unroute("**/api/v1/graph/detections");
+  step("segment 2: a detection run without the retention finding stops the step honestly");
 
   // Segment 2 — Organizational Intelligence on the worked example.
   await page.getByRole("heading", { name: "Organizational Intelligence" }).waitFor();

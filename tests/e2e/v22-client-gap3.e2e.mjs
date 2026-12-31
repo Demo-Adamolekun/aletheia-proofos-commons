@@ -325,7 +325,7 @@ try {
   matter2Url = cw2.url();
   matter2Id = matter2Url.split("/matters/")[1].split("/")[0];
   await cw2.getByRole("tab", { name: "Evidence" }).click();
-  await cw2.getByText("No release has been attempted.").waitFor();
+  await cw2.getByText("No authorization decisions are recorded for this matter.").waitFor();
   await cw2.getByText("No receipts yet.").waitFor();
   await cw2.getByText("Not yet closed.").waitFor();
   // NOTE: matter creation always inserts the creator into matter_acl

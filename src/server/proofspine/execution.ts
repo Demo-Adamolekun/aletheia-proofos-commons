@@ -13,7 +13,7 @@
 // records, decide with the pure function, sign and persist the evaluation, and on PERMIT
 // insert the execution, mark the action executed and enqueue the outbox message).
 
-import { ServiceUnavailableError } from "../util.js";
+import { AppError, ServiceUnavailableError } from "../util.js";
 import type { Check } from "../../../core/gate-decision.js";
 import type { AppContext } from "../context.js";
 import { executeProtectedActionPg, previewGatePg, type PgGateDeps } from "./execution-pg.js";
@@ -59,4 +59,52 @@ export async function executeProtectedActionAsync(app: AppContext, req: ExecuteR
 /** Async preview: the Postgres production gate, PG-only. Never authorizes anything. */
 export async function previewGateAsync(app: AppContext, actionId: string, requesterId: string, pgDeps?: PgGateDeps) {
   return previewGatePg(requirePgGate(app, pgDeps), actionId, requesterId);
+}
+
+/**
+ * Execute, and never let a refusal surface as a bare failure
+ * (walkthrough fix, 2026-12-30). A gate DENY already returns its named
+ * checks, and an AppError already carries a precise, user-safe message —
+ * both pass through untouched. But an UNHANDLED failure inside the gate
+ * (a signing or storage fault, say) rolls the transaction back and would
+ * otherwise reach the user as the generic "The request failed." text,
+ * naming nothing — while the same user can already see exactly which
+ * gate checks fail on the gate preview. So on that path only, compute
+ * the read-only preview for the same action and requester and name its
+ * failing checks in the error. The preview shows that user nothing they
+ * cannot already see, authorizes nothing, and if the preview itself
+ * fails the original error is rethrown unchanged.
+ */
+export async function withGateExplanation(
+  run: () => Promise<ExecuteResponse>,
+  explain: () => Promise<{ checks: Check[] }>,
+): Promise<ExecuteResponse> {
+  try {
+    return await run();
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    let failing: Check[] | null = null;
+    try {
+      failing = (await explain()).checks.filter((c) => !c.passed);
+    } catch {
+      failing = null;
+    }
+    if (failing && failing.length > 0) {
+      throw new AppError(
+        500,
+        "EXECUTION_FAILED",
+        `The release could not be completed. The release gate currently refuses this action: ${failing.map((c) => c.code).join(", ")}.`,
+        { failingChecks: failing.map((c) => ({ id: c.id, code: c.code })) },
+      );
+    }
+    throw err;
+  }
+}
+
+/** executeProtectedActionAsync with withGateExplanation applied (the API routes use this). */
+export async function executeProtectedActionExplainedAsync(app: AppContext, req: ExecuteRequest, pgDeps?: PgGateDeps): Promise<ExecuteResponse> {
+  return withGateExplanation(
+    () => executeProtectedActionAsync(app, req, pgDeps),
+    () => previewGateAsync(app, req.actionId, req.requesterId, pgDeps),
+  );
 }

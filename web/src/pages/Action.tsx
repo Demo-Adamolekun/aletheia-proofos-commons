@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { execute, get, patch, post } from "../api";
 import { actionLabel, checkLabel, findingLabel, originLabel, reason, when } from "../messages";
 import { useLang } from "../i18n";
-import { Field, Hash, LoadError, Notice, Status, errorText, useAction, useLoad } from "../ui";
+import { Field, Hash, LoadError, Loading, Notice, Status, errorText, useAction, useLoad } from "../ui";
 import type { ActionDetail, Finding, GateCheck, GateResult, ReleasePreflight, User } from "../types";
 
 /** The document exactly as it would be released, with automated findings highlighted. */
@@ -300,6 +300,11 @@ function ReleasePanel({ user, data, reload }: { user: User; data: ActionDetail; 
       setResult(res);
       reload();
       preview.reload();
+    } else {
+      // A failed attempt (walkthrough fix, 2026-12-30): refresh the
+      // checklist beside the error so the failing checks the refusal
+      // names are the ones on screen, not a stale preview.
+      preview.reload();
     }
   };
   const releaseAsAdmin = async () => {
@@ -307,6 +312,8 @@ function ReleasePanel({ user, data, reload }: { user: User; data: ActionDetail; 
     if (res) {
       setResult(res);
       reload();
+      preview.reload();
+    } else {
       preview.reload();
     }
   };
@@ -519,7 +526,7 @@ function DraftEditor({ data, reload }: { data: ActionDetail; reload: () => void 
       <Notice notice={save.notice} />
       <div className="button-row">
         <button type="button" className="primary" disabled={flow.busy} onClick={() => flow.run(() => post(`/api/actions/${action.id}/submit`, { expectedRevision: action.revision }), t("action.submitted")).then((r) => r && reload())}>
-          {t("action.submitApproval")}
+          {flow.busy ? t("action.submitting") : t("action.submitApproval")}
         </button>
       </div>
       <Notice notice={flow.notice} />
@@ -538,7 +545,10 @@ export function ActionPage({ user, matterId, actionId }: { user: User; matterId:
     return () => clearInterval(t);
   }, [data?.action.status, reload]);
   if (error) return <LoadError error={error} onRetry={reload} />;
-  if (!data) return <p className="muted">{t("action.loading")}</p>;
+  if (!data) return <Loading label={t("action.loading")} />;
+  // Same rule as the matter page (walkthrough fix, 2026-12-30): never
+  // render one action's record under another action's URL.
+  if (data.action.id !== actionId) return <Loading label={t("action.loading")} />;
   const { action } = data;
   const isProposer = action.proposedBy === user.id;
   const editable = isProposer && action.status === "draft" && user.permissions.includes("actions.update");
