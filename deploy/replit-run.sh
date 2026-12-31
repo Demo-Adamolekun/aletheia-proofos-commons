@@ -34,6 +34,31 @@ grep '^KEY_SERVICE_' "$KS_DIR/ks.out" \
   | sed 's/host\.docker\.internal/127.0.0.1/' > "$KS_DIR/ks.env"
 set -a; . "$KS_DIR/ks.env"; set +a
 
+# Optional OpenTelemetry collector sidecar (Phase 6 observability).
+# The Reserved VM runs every process from this one script, so the
+# collector — when wanted — runs here as a third internal process,
+# exactly as the key service does. It is strictly opt-in: only when the
+# operator points ALETHEIA_OTEL_COLLECTOR_BIN at a collector binary
+# (otelcol-contrib; not part of the app image) AND no external OTLP
+# endpoint is already configured. With it absent, telemetry stays off
+# (the SDK initializes only when OTEL_EXPORTER_OTLP_ENDPOINT is set)
+# and startup behaviour is unchanged. Traces/metrics are operational,
+# disposable data — they land in $ALETHEIA_OTEL_DIR on the deployment
+# filesystem and are never evidence records.
+OTEL_PID=""
+if [ -n "${ALETHEIA_OTEL_COLLECTOR_BIN:-}" ] && [ -x "${ALETHEIA_OTEL_COLLECTOR_BIN}" ] && [ -z "${OTEL_EXPORTER_OTLP_ENDPOINT:-}" ]; then
+  OTEL_DIR="${ALETHEIA_OTEL_DIR:-./.aletheia-otel}"
+  mkdir -p "$OTEL_DIR"
+  sed "s#/var/lib/otel#${OTEL_DIR}#g" deploy/otel/collector.yaml > "$OTEL_DIR/collector.yaml"
+  "$ALETHEIA_OTEL_COLLECTOR_BIN" --config "$OTEL_DIR/collector.yaml" \
+    > "$OTEL_DIR/collector.log" 2>&1 &
+  OTEL_PID=$!
+  trap 'kill "$KS_PID" 2>/dev/null || true; [ -n "$OTEL_PID" ] && kill "$OTEL_PID" 2>/dev/null || true' EXIT
+  export OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:4318"
+  export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
+  echo "replit-run: OTEL collector sidecar started (pid $OTEL_PID), traces+metrics -> $OTEL_DIR"
+fi
+
 # F4 (v23 Phase 1): the demo routes signing through the key service above.
 # NODE_ENV=production activates the production guard: startup fails if any
 # signer is file-backed. No file signer is configured here.

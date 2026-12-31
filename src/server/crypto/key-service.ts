@@ -61,7 +61,10 @@
 // rejection, export refusal, rotation, and revocation-list enforcement
 // (tests/unit/key-service.test.ts).
 
+import { context, propagation } from "@opentelemetry/api";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+
+import { SPAN_KEY_SIGN, withSpan } from "../telemetry.js";
 import { createHash, randomBytes, timingSafeEqual, verify as edVerify, createPublicKey } from "node:crypto";
 import type { Pkcs11Signer } from "./signer.js";
 import { keyIdFor, type KeyMetadata } from "./keystore.js";
@@ -179,6 +182,14 @@ function readBody(req: IncomingMessage, limitBytes = 1024 * 1024): Promise<strin
  * refuses to start without a live signing key.
  */
 export async function startKeyService(opts: KeyServiceOptions): Promise<KeyServiceHandle> {
+  // Telemetry (Phase 6): the key service is its own process, so it must
+  // initialize the SDK itself to emit the sign span. Off-safe: with no
+  // OTEL endpoint configured this is a no-op, and initTelemetry never
+  // throws. Dynamic import keeps the SDK out of this module's static
+  // graph, mirroring the signer import below.
+  await import("../instrumentation.js")
+    .then((m) => m.initTelemetry())
+    .catch(() => undefined);
   const authToken = opts.authToken ?? randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(Buffer.from(authToken, "utf8")).digest();
   const issuer = opts.issuer ?? "aletheia-key-service";
@@ -291,7 +302,15 @@ export async function startKeyService(opts: KeyServiceOptions): Promise<KeyServi
           if (entry.metadata.status !== "active") return send(res, 403, { error: "KEY_NOT_ACTIVE", detail: `key ${body.keyId} is ${entry.metadata.status}` });
           if (body.keyId !== activeKeyId) return send(res, 403, { error: "KEY_NOT_ACTIVE", detail: "only the active key signs" });
           const message = Buffer.from(body.messageB64u, "base64url");
-          const { signature } = signer.sign(message);
+          // Telemetry (Phase 6): a sign span, continuing the caller's
+          // trace when the app propagated W3C context. Attributes carry
+          // the operation code only — never the message, the signature,
+          // or key material (telemetry-policy.ts enforces this again at
+          // export). withSpan is a no-op when no SDK is registered.
+          const parent = propagation.extract(context.active(), req.headers);
+          const { signature } = context.with(parent, () =>
+            withSpan(SPAN_KEY_SIGN, { "aletheia.key_operation": "sign" }, () => signer.sign(message)),
+          ) as { keyId: string; signature: Buffer };
           return send(res, 200, { keyId: body.keyId, signatureB64u: signature.toString("base64url") });
         }
         if (req.method === "POST" && url.pathname === "/rotate") {
@@ -403,9 +422,14 @@ export class KeyServiceSigner {
 
   async signAsync(message: Uint8Array): Promise<{ keyId: string; signature: Buffer }> {
     if (!this.meta) throw new Error("key service signer not initialized");
+    // W3C trace-context propagation (Phase 6): when a trace is active,
+    // inject traceparent so the key service's sign span joins the same
+    // trace. No-op when telemetry is off (no active span => no header).
+    const carrier: Record<string, string> = {};
+    propagation.inject(context.active(), carrier);
     const res = await fetch(`${this.config.url.replace(/\/$/, "")}/sign`, {
       method: "POST",
-      headers: { ...this.headers(), "content-type": "application/json" },
+      headers: { ...this.headers(), "content-type": "application/json", ...carrier },
       body: JSON.stringify({ keyId: this.config.keyId, messageB64u: Buffer.from(message).toString("base64url") }),
       signal: AbortSignal.timeout(this.timeout()),
     });

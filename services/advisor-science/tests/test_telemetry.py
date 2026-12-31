@@ -39,3 +39,41 @@ def test_setup_telemetry_never_raises_on_bad_configuration():
     assert isinstance(result, bool)
     res = client.get("/health")
     assert res.status_code == 200
+
+
+# --- Phase 6: attribute policy + metrics ---
+
+from app.telemetry import sanitize_attributes, sanitize_event_attributes
+
+
+def test_sanitize_attributes_drops_credentials_content_and_unknown_keys():
+    cleaned = sanitize_attributes(
+        {
+            "aletheia.science_path": "/v1/resolution/optimize",
+            "aletheia.authorized": True,
+            "http.route": "/v1/measurement/evaluate",
+            "http.response.status_code": 200,
+            "authorization": "Bearer abc",
+            "aletheia.matter_title": "Smith v. Jones",
+            "user.email": "a@example.com",
+            "db.statement": "SELECT * FROM matters WHERE id = 'm-123'",
+            "some.future.attr": "x",
+            "exception.message": "record content here",
+        }
+    )
+    assert cleaned["aletheia.science_path"] == "/v1/resolution/optimize"
+    assert cleaned["http.route"] == "/v1/measurement/evaluate"
+    assert "authorization" not in cleaned
+    assert "aletheia.matter_title" not in cleaned
+    assert "user.email" not in cleaned
+    assert "some.future.attr" not in cleaned
+    assert "exception.message" not in cleaned
+    # db.statement survives only as its operation keyword.
+    assert cleaned["db.statement"] == "SELECT …"
+
+
+def test_sanitize_event_attributes_keeps_only_exception_type():
+    cleaned = sanitize_event_attributes(
+        {"exception.type": "ValueError", "exception.message": "secret text", "exception.stacktrace": "..."}
+    )
+    assert cleaned == {"exception.type": "ValueError"}

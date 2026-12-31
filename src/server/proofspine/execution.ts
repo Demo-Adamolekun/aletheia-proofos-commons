@@ -16,6 +16,7 @@
 import { AppError, ServiceUnavailableError } from "../util.js";
 import type { Check } from "../../../core/gate-decision.js";
 import type { AppContext } from "../context.js";
+import { SPAN_AUTHORIZE, withSpan } from "../telemetry.js";
 import { executeProtectedActionPg, previewGatePg, type PgGateDeps } from "./execution-pg.js";
 import type { EvaluationOrigin } from "./records.js";
 
@@ -53,7 +54,19 @@ export function requirePgGate(app: AppContext, pgDeps?: PgGateDeps): PgGateDeps 
  * app.pgGate (tests); with neither, this throws instead of falling back to SQLite.
  */
 export async function executeProtectedActionAsync(app: AppContext, req: ExecuteRequest, pgDeps?: PgGateDeps): Promise<ExecuteResponse> {
-  return executeProtectedActionPg(requirePgGate(app, pgDeps), req);
+  // Telemetry (Phase 6): the aletheia.authorize span belongs at THIS
+  // seam — the single protected-execution path every caller (API route,
+  // admin route, advisory airlock, scheduled jobs) funnels through —
+  // recording only the operation code and the PERMIT/DENY outcome.
+  // (The span's original home, validateAuthorizationBinding in
+  // authorization.ts, is not on the production execution path; the gate
+  // decides in execution-pg.ts.) The span changes nothing about the
+  // decision: withSpan rethrows unchanged and is a no-op without an SDK.
+  return withSpan(SPAN_AUTHORIZE, { "aletheia.operation": "execute" }, async (span) => {
+    const result = await executeProtectedActionPg(requirePgGate(app, pgDeps), req);
+    span.setAttribute("aletheia.authorized", result.decision === "PERMIT");
+    return result;
+  }) as Promise<ExecuteResponse>;
 }
 
 /** Async preview: the Postgres production gate, PG-only. Never authorizes anything. */
