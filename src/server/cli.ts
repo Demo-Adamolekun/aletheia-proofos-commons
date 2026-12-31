@@ -345,11 +345,23 @@ async function main(argv: string[]): Promise<number> {
       const app = await openCliApp(config);
       const supplied = process.env["ALETHEIA_DEMO_PASSWORD"] ?? null;
       try {
+        // One canonical account per role (administrator@, caseworker@,
+        // reviewer@, auditor@) so every role the console offers can be
+        // signed in on the public demo with the shared password, PLUS the
+        // reviewer1/reviewer2 pair: the guided journey's two-reviewer
+        // flows need two distinct reviewer accounts, and the public site
+        // names reviewer1. Do not "deduplicate" reviewer@ against
+        // reviewer1/reviewer2 — they serve different purposes. (Before
+        // this change the seed created no admin-role account at all and
+        // no reviewer@ account, so those two sign-ins were rejected as
+        // INVALID_CREDENTIALS — the accounts did not exist.)
         const people: [string, string, Role[]][] = [
           ["caseworker@demo.invalid", "Casey Caseworker (demo)", ["caseworker"]],
+          ["reviewer@demo.invalid", "Rowan Reviewer (demo)", ["reviewer"]],
           ["reviewer1@demo.invalid", "Riley Reviewer (demo)", ["reviewer"]],
           ["reviewer2@demo.invalid", "Robin Reviewer (demo)", ["reviewer"]],
           ["auditor@demo.invalid", "Avery Auditor (demo)", ["auditor"]],
+          ["administrator@demo.invalid", "Alex Administrator (demo)", ["admin"]],
         ];
         const caseworker = { id: "" };
         for (const [email, name, roles] of people) {

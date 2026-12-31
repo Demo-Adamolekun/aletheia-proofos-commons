@@ -68,7 +68,7 @@ services:
       # Fail closed: compose errors if the operator has not set these.
       KEY_SERVICE_URL: "${KEY_SERVICE_URL:?set KEY_SERVICE_URL to http://host.docker.internal:<key-service-port> (see docs/DEMO_DEPLOYMENT.md §3 step 4)}"
       ALETHEIA_ALLOW_DEMO_SEED: "1"
-      ALETHEIA_DEMO_PASSWORD: "${ALETHEIA_DEMO_PASSWORD:?set ALETHEIA_DEMO_PASSWORD — the shared password for the four demo accounts}"
+      ALETHEIA_DEMO_PASSWORD: "${ALETHEIA_DEMO_PASSWORD:?set ALETHEIA_DEMO_PASSWORD — the shared password for the demo accounts}"
       # Science service (demo overlay service below) so the advisor's
       # measurement/optimization tools — and their trace — have a target.
       ADVISOR_SCIENCE_URL: "http://advisor-science:8080"
