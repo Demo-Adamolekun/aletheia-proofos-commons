@@ -32,10 +32,21 @@ dataset, and predict the caller's recorded input rows. Deterministic
 for a given seed.
 
 Organisational outcomes only. No per-person data or scores.
+
+Torch posture: torch is a candidate-only dependency. The two
+classification zoos contain no torch model at all; the forecast-error
+zoo's ``pytorch_mlp`` candidate joins only when torch is importable,
+so this module — and the whole service — imports and serves in
+environments without torch. The committed comparison artifact was
+generated with torch present and stays byte-reproducible in such an
+environment (research/REPRODUCTION.md); a torch-less comparison
+reports ``torch: not-installed`` in its library block and names the
+omitted candidate in ``omittedModels`` rather than failing.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import platform
 from dataclasses import dataclass, field
 
@@ -49,11 +60,26 @@ from sklearn.model_selection import StratifiedGroupKFold, TimeSeriesSplit
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from . import prediction_data as pdata
+from .receipts import build_receipt, library_versions
 
 ARTIFACT_ID = "advisor-science-model-comparison"
 ARTIFACT_VERSION = "1.0.0"
 BOOTSTRAP_RESAMPLES = 1000
 OPERATING_THRESHOLD = 0.5
+
+_RECEIPT_ALGORITHM_IDS = {
+    "recurrence": "prediction.recurrence",
+    "remediation_outcome": "prediction.remediation-outcome",
+    "forecast_error": "prediction.forecast-error",
+}
+
+
+def _torch_available() -> bool:
+    """True when torch is importable in this environment."""
+    try:
+        return importlib.util.find_spec("torch") is not None
+    except (ImportError, ValueError):
+        return False
 
 
 # --------------------------------------------------------------------------
@@ -197,13 +223,15 @@ def _models(function: str, seed: int) -> dict[str, tuple[str, object]]:
             "random_forest": ("candidate", RandomForestClassifier(n_estimators=80, random_state=seed, n_jobs=1)),
             "gradient_boosting": ("candidate", HistGradientBoostingClassifier(max_iter=100, random_state=seed)),
         }
-    return {
+    zoo = {
         "statsmodels_ols": ("baseline", StatsOLS()),
         "decision_tree_depth3": ("baseline2", DecisionTreeRegressor(max_depth=3, random_state=seed)),
         "random_forest": ("candidate", RandomForestRegressor(n_estimators=80, random_state=seed, n_jobs=1)),
         "gradient_boosting": ("candidate", HistGradientBoostingRegressor(max_iter=100, random_state=seed)),
-        "pytorch_mlp": ("candidate", TorchMLPRegressor(seed=seed)),
     }
+    if _torch_available():
+        zoo["pytorch_mlp"] = ("candidate", TorchMLPRegressor(seed=seed))
+    return zoo
 
 
 def _is_clf(function: str) -> bool:
@@ -320,7 +348,12 @@ def run_comparison(function: str, seed: int = pdata.DEFAULT_SEED, *, signal: boo
     import sklearn
     import scipy
     import statsmodels
-    import torch
+
+    torch_version: str | None = None
+    if _torch_available():
+        import torch
+
+        torch_version = torch.__version__
 
     ds = pdata.GENERATORS[function](seed, signal=signal)
     clf = _is_clf(function)
@@ -410,7 +443,7 @@ def run_comparison(function: str, seed: int = pdata.DEFAULT_SEED, *, signal: boo
     else:
         served_by = "baseline"
         abstention = "candidate did not beat baseline by more than the 95% bootstrap CI of the difference, or failed the calibration gate"
-    return {
+    report = {
         "artifactId": ARTIFACT_ID,
         "artifactVersion": ARTIFACT_VERSION,
         "function": function,
@@ -455,7 +488,7 @@ def run_comparison(function: str, seed: int = pdata.DEFAULT_SEED, *, signal: boo
             "scipy": scipy.__version__,
             "statsmodels": statsmodels.__version__,
             "sklearn": sklearn.__version__,
-            "torch": torch.__version__,
+            "torch": torch_version if torch_version is not None else "not-installed",
             "device": "cpu",
         },
         "outOfScope": (
@@ -468,6 +501,11 @@ def run_comparison(function: str, seed: int = pdata.DEFAULT_SEED, *, signal: boo
             "operating as specified, not performance on real organisational outcomes."
         ),
     }
+    if torch_version is None and not clf:
+        report["omittedModels"] = [
+            "pytorch_mlp (torch is not installed in this environment; the candidate was not evaluated)"
+        ]
+    return report
 
 
 def _round(metrics: dict) -> dict:
@@ -564,4 +602,10 @@ def predict(function: str, rows: list[dict], seed: int = pdata.DEFAULT_SEED, *, 
         base["predictions"] = [
             {"predictedAbsoluteError": round(float(max(0.0, p)), 6)} for p in preds
         ]
+    base["receipt"] = build_receipt(
+        algorithm_id=_RECEIPT_ALGORITHM_IDS[function],
+        input_obj={"function": function, "rows": rows, "seed": seed},
+        output_obj=base,
+        libraries=library_versions("numpy", "scipy", "scikit-learn", "statsmodels", "torch"),
+    )
     return base

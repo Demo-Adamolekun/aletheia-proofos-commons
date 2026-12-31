@@ -123,6 +123,60 @@ functions are not validated on real organisational outcomes — the
 recorded results show the protocol operating as specified on synthetic
 data, nothing more.
 
+**Integration determination (Phase 4 review, 2026-12-31).** The three
+prediction endpoints are implemented, tested, and served by this
+service, and they are deliberately **not integrated into the product**:
+the console has no client for them and no screen presents their
+output. The determination is the same for each endpoint, for reasons
+that are properties of the present system, not of the endpoints'
+quality:
+
+1. **No product workflow produces their inputs.** Each endpoint takes
+   caller-supplied feature rows (for recurrence: prior failure counts,
+   windows since last failure, evidence coverage, family base rate,
+   and the control family; for remediation outcome: severity, effort,
+   implementation window, intervention type; for forecast error:
+   horizon, historical volatility, trend, the forecast's log value).
+   Nothing in the application derives those features from its recorded
+   matters, controls, or evidence — the feature definitions exist only
+   in this service's synthetic data generators. An integration would
+   have to invent a feature pipeline and a data source, not wire an
+   existing one.
+2. **The serving models are trained on synthetic demonstration
+   data.** By the serving design above, the model that answers is
+   refit on the synthetic dataset. Presenting its predictions inside
+   an operational product surface would put synthetic-data predictions
+   in front of users in a context that invites operational reliance,
+   before any validation on real organisational outcomes exists.
+3. **Admission is a software property, not validation.** The
+   baseline-first protocol guarantees a candidate serves only when it
+   beats the frozen baseline by more than the bootstrap CI (and passes
+   the calibration gate) *on the synthetic data*. That is the protocol
+   operating as specified; it is not evidence about real institutions.
+
+The endpoints therefore remain what they are documented to be:
+research and evaluation instruments, available on the service to any
+caller the deployment chooses to give the service's token, returning
+receipts like every other computation, and abstaining to the baseline
+— with the reason stated — whenever no candidate earns admission.
+Integration becomes justified when a real workflow records the
+outcomes these functions predict (so features can be derived from
+recorded data rather than supplied by hand) and a validation exercise
+on real organisational data exists to label the output with. Until
+then, adding a console surface for them would manufacture a use case
+to raise a coverage number, which this project does not do.
+
+Per endpoint: **recurrence** (`/v1/prediction/recurrence`) — the
+probability that a control family fails again in the next window,
+from its recorded failure history. **Remediation outcome**
+(`/v1/prediction/remediation-outcome`) — the probability that a
+remediation achieves its intended outcome, from severity, effort, and
+window features. **Forecast error** (`/v1/prediction/forecast-error`)
+— the predicted absolute error of an organisational forecast; the
+only function whose candidate zoo includes the PyTorch MLP, and the
+only one affected when torch is unavailable (the candidate is then
+omitted and the comparison says so).
+
 ## Libraries, and why
 
 - **NumPy / SciPy** — descriptives, effect sizes, the bootstrap, and
@@ -160,7 +214,13 @@ failing suite fails the build) and in the service's CI workflow.
 
 ## Deploy alongside the console
 
-The console reaches the service at `ADVISOR_SCIENCE_URL`. A compose
+The console reaches the service at `ADVISOR_SCIENCE_URL`. In the
+hosted (Replit Reserved VM) deployment the service runs as a sibling
+process inside the same deployment — `deploy/demo-science-service.sh`,
+started by `deploy/replit-run.sh`, bound to localhost, authenticated
+with a per-deployment bearer token (`ADVISOR_SCIENCE_TOKEN`) that the
+console presents on every call; `/health` stays open for readiness
+probes. See `docs/DEMO_DEPLOYMENT.md` §1a. A compose
 service definition for a deployment that wants it:
 
 ```yaml
@@ -174,5 +234,9 @@ service definition for a deployment that wants it:
 
 with `ADVISOR_SCIENCE_URL: "http://advisor-science:8080"` in the app
 service's environment when both run on the same compose network. The
-service needs no secrets and no volumes: it is stateless, and it is not
-reachable from outside the deployment unless the operator publishes it.
+service is stateless and needs no volumes. It holds one secret only
+when the deployment sets one: if `ADVISOR_SCIENCE_TOKEN` is set in the
+service's environment, every `/v1/` route requires it as a bearer
+token (the hosted deployment sets it; the compose overlay and local
+development do not). It is not reachable from outside the deployment
+unless the operator publishes it.

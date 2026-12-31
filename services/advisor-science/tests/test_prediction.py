@@ -110,7 +110,16 @@ def test_endpoints_serve_with_comparison_reference():
 def test_prediction_deterministic_same_seed():
     first = predict("remediation_outcome", [REMEDIATION_ROW], seed=7)
     second = predict("remediation_outcome", [REMEDIATION_ROW], seed=7)
+    # The computation is deterministic for a given seed: identical
+    # predictions, decision, and receipt computation id (which is
+    # derived from the input/output hashes). Only the receipt's
+    # wall-clock timestamp may differ between the two calls.
+    first_receipt = first.pop("receipt")
+    second_receipt = second.pop("receipt")
     assert first == second
+    assert first_receipt["computationId"] == second_receipt["computationId"]
+    assert first_receipt["inputHash"] == second_receipt["inputHash"]
+    assert first_receipt["outputHash"] == second_receipt["outputHash"]
 
 
 def test_comparison_artifact_fields_complete():
