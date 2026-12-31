@@ -89,8 +89,9 @@ deployment, of which only the app is reachable from outside:
    generated once into the science work dir at mode 0600, the key
    service's posture), `/health` open for readiness probes. The run
    script waits for it (generously, because a cold first boot installs
-   the Python stack into a venv via
-   `deploy/prepare-science-service.sh`) and sources the printed
+   the Python stack into an isolated environment — a venv, with a
+   `pip --target` fallback for Pythons without a working venv module —
+   via `deploy/prepare-science-service.sh`) and sources the printed
    `ADVISOR_SCIENCE_URL` / `ADVISOR_SCIENCE_TOKEN` into the app's
    environment. If it never becomes healthy the demo still boots
    without it: the advisor's science tools then answer their typed

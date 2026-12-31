@@ -41,6 +41,12 @@ mkdir -p "$WORK_DIR"
 
 bash "$REPO_ROOT/deploy/prepare-science-service.sh" "$WORK_DIR"
 
+# Which environment layout did prepare produce? ("<hash> venv|target")
+LAYOUT="venv"
+if [ -f "$WORK_DIR/requirements.sha256" ]; then
+  read -r _stamp_hash LAYOUT < "$WORK_DIR/requirements.sha256" || LAYOUT="venv"
+fi
+
 # Per-deployment bearer token: generated once, persisted 0600, reused
 # on restart so the app's environment keeps working across restarts.
 if [ -f "$TOKEN_FILE" ]; then
@@ -62,12 +68,18 @@ if [ -f "$PID_FILE" ]; then
   rm -f "$PID_FILE"
 fi
 
-echo "science-service: starting uvicorn on $HOST:$PORT (log: $LOG)" >&2
+echo "science-service: starting uvicorn on $HOST:$PORT (layout: $LAYOUT, log: $LOG)" >&2
 (
   cd "$SERVICE_DIR"
-  ADVISOR_SCIENCE_TOKEN="$TOKEN" nohup "$WORK_DIR/venv/bin/uvicorn" app.main:app \
-    --host "$HOST" --port "$PORT" --workers 1 \
-    >> "$LOG" 2>&1 &
+  if [ "$LAYOUT" = "target" ]; then
+    PYTHONPATH="$WORK_DIR/pylibs" ADVISOR_SCIENCE_TOKEN="$TOKEN" nohup python3 -m uvicorn app.main:app \
+      --host "$HOST" --port "$PORT" --workers 1 \
+      >> "$LOG" 2>&1 &
+  else
+    ADVISOR_SCIENCE_TOKEN="$TOKEN" nohup "$WORK_DIR/venv/bin/uvicorn" app.main:app \
+      --host "$HOST" --port "$PORT" --workers 1 \
+      >> "$LOG" 2>&1 &
+  fi
   echo $! > "$PID_FILE"
 )
 
