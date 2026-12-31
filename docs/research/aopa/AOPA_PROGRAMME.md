@@ -87,6 +87,20 @@ AODA's interventions-only rule (CR-030) is unchanged.
   **not** in method v1; the verdict rule is a stated decision rule,
   not a significance test, and is never described as one. This is
   a limitation of the method, recorded in §6.
+- **Method v2 (programme runs, `aopa-programme/1`)**, specified in
+  `AOPA_PROGRAMME_RUN_SPEC.md` (`aopa-programme-run-spec/1`),
+  extends v1 with the Milestone 15 run machinery: multiple
+  walk-forward folds over an expanding window, timestamped
+  point-in-time feature observations (a value usable in the
+  period it describes is refused as leakage-shaped),
+  delisting-aware survivorship (delisted instruments remain in
+  the universe at weight and return zero), and descriptive regime
+  segmentation of the reported results. Method v2's Model C is
+  Model B with the organizational tilt multiplied in, so the
+  C−B paired difference isolates the added organizational signal;
+  v1's Model C applies the OII tilt instead of the governance
+  tilt. The two methods are never conflated. Method v1
+  (`aopa-research/1`) is unchanged.
 
 ## 4. How each guardrail is enforced in the artefact itself
 
@@ -104,9 +118,44 @@ A run whose verdict is `not_demonstrated` or `inconclusive` is a
 result of this programme and is published alongside any
 `incremental_value_demonstrated` run. Reporting only favourable
 verdicts would be a superiority claim by selection, which §2.3
-forbids. No run has been executed yet: at this stage the
-programme's result set is **empty**, and this document claims no
-results and no research value.
+forbids.
+
+**First recorded run (method v2, 2026-12-30).** Dataset
+`aopa-synth-20261230` (seed 20261230, canonical hash
+`a68018697bf17d81f3e94ef45502e592c2e5b77d524d76ec2a02027b52193dfe`),
+generated in-repository by `aopa-dataset-generator/1`: 12
+synthetic instruments over 120 periods, 3 of them delisting
+mid-run and remaining in the universe; 72 out-of-sample periods
+across 6 walk-forward folds; transaction costs 10 basis points
+of turnover. The full record, including per-period returns,
+per-fold and per-regime figures, and the reference-calculation
+cross-check (agreement within 0 basis points against the 1
+basis point tolerance), is the run artefact at
+`evidence/aopa-programme/run-seed-20261230.json`
+(summary hash
+`780d7589bc6fd5e198ae154b3c1ffc7a361aad68f5e2950a8e5bf2553f96dd88`).
+
+Results as computed (basis points, out-of-sample): Model A total
+−316, volatility 50, maximum drawdown 561, costs 8; Model B total
+−536, volatility 56, maximum drawdown 754, costs 19; Model C
+total −213, volatility 60, maximum drawdown 703, costs 23. The
+C−B paired difference is mean +4 basis points per period, win
+share 764 permille, standard error 1 basis point; the C−A paired
+difference is mean +1, win share 611 permille, standard error 3.
+Under the pre-stated verdict rule the run's verdict is
+`incremental_value_demonstrated`. Two facts accompany that
+verdict wherever it is reported: **all three models' total
+returns were negative over this out-of-sample span** — the
+verdict concerns the paired incremental difference against
+Model B, not profitability — and the generator's
+data-generating process makes its signals carry information by
+construction (specification §11), so the verdict demonstrates
+the machinery on synthetic data and is not evidence of
+investment value. Regime segmentation of the out-of-sample span
+(expansion 31 periods, contraction 31, recovery 10, stress 0):
+in contraction, totals were A −453, B −700, C −557; in
+expansion, A +104, B +115, C +229; in recovery, A +34, B +49,
+C +116.
 
 ## 6. Limitations
 
@@ -115,7 +164,9 @@ results and no research value.
   synthetic data is not evidence of investment value.
 - The verdict rule is a pre-stated decision rule, not a
   statistical-significance test (§3); regime analysis is out of
-  method v1.
+  method v1. Method v2 adds descriptive regime segmentation
+  (labels are dataset inputs, not estimated states); it is not
+  regime inference and not a significance test either.
 - Model C's inputs are OII research values, which are themselves
   unvalidated (see the OII programme's limitations); AOPA results
   inherit that status.

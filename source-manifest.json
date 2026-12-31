@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_90d5e5a5065c249be18232131e150b5d",
+  "manifestId": "srcmanifest_11db38e038967865117bb2103fff1b74",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -436,6 +436,10 @@
     {
       "path": "scripts/ai-output-gate-demo.mjs",
       "sha256": "86fc736770e623d37c149a29edeaf18454497a7602207c13a1a124154245292b"
+    },
+    {
+      "path": "scripts/aopa-programme-run.mjs",
+      "sha256": "038fd303f171e89aef1070735593af2c8d6c8ddf9862988bdb42a5a7b89a53bd"
     },
     {
       "path": "scripts/api-invariant-10000.mjs",
@@ -1036,6 +1040,14 @@
     {
       "path": "src/server/domain/refused-actions.ts",
       "sha256": "3420aec08547f92a3c519f1283046c8bc58715146c9a9773ac90c7bff8ac13be"
+    },
+    {
+      "path": "src/server/domain/research/aopa-dataset.ts",
+      "sha256": "01e8d1054a50639bc5dcc04d1e956f84cdd699dab50154694502046813be26fd"
+    },
+    {
+      "path": "src/server/domain/research/aopa-programme.ts",
+      "sha256": "d00a671626bf14bc4faec12e4efda8119579453c7a819a7da0eef8f37736f2b2"
     },
     {
       "path": "src/server/domain/research/aopa.ts",
@@ -2002,6 +2014,10 @@
       "sha256": "3d35bfba1aafb389f4876c0468a10c3f280aff38783986eb7315ecaf653ecc98"
     },
     {
+      "path": "tests/unit/aopa-programme.test.ts",
+      "sha256": "08d7fe58a3fa8c70f64067aaf7d432128617712540bdfa085f29d56770807ea5"
+    },
+    {
       "path": "tests/unit/aopa-research.test.ts",
       "sha256": "44503be11d02c9828a19c0bd30b03f693c12085fc218e083d468c33e8306b050"
     },
@@ -2530,8 +2546,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 624,
-  "manifestHash": "sha256:90d5e5a5065c249be18232131e150b5d873e887773e7e61cdedd09a2c10be424",
-  "supersedesRef": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
-  "createdAt": "2026-12-30T22:53:08.384Z"
+  "fileCount": 628,
+  "manifestHash": "sha256:11db38e038967865117bb2103fff1b741b9945f083038fb41e7b6fc84a10b61f",
+  "supersedesRef": "sha256:90d5e5a5065c249be18232131e150b5d873e887773e7e61cdedd09a2c10be424",
+  "createdAt": "2026-12-31T06:00:05.671Z"
 }
