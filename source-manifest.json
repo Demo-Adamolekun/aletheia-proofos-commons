@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f32e660f2b98044f2d47f43a046fdee5",
+  "manifestId": "srcmanifest_0f702db73dcedae41fa3ea9f124ce4df",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -499,7 +499,7 @@
     },
     {
       "path": "scripts/generate-claims-register.mjs",
-      "sha256": "4d6e7c7282251f0d836ba7c18a26a622e2f47bd1102cee9f17bf78bf0a32408b"
+      "sha256": "99123ffb6db2a7dfadd8efce9a5abb2c87717c73d5f7ff692d2ec0bbe7b05d75"
     },
     {
       "path": "scripts/generate-design-lineage.mjs",
@@ -2535,7 +2535,7 @@
     }
   ],
   "fileCount": 625,
-  "manifestHash": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
-  "supersedesRef": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
-  "createdAt": "2026-12-31T13:42:54.274Z"
+  "manifestHash": "sha256:0f702db73dcedae41fa3ea9f124ce4df93da738cf29e424d5867d992a7db1de3",
+  "supersedesRef": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
+  "createdAt": "2026-12-31T18:17:27.036Z"
 }
