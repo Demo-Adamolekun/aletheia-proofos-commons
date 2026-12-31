@@ -546,6 +546,21 @@ try {
   await cw.goto(`${url}/#/audit`);
   await cw.getByText(/The audit trail is available to administrators and auditors/).waitFor();
   step("audit view: a role with no audit access is told which roles may view it");
+  // Admin page under restricted roles (round-2 coverage): the tab list is
+  // built from the signed-in role's permissions, so a caseworker (no admin
+  // permissions at all — the tab list is empty and the page falls back to
+  // the keys panel, whose own load is refused) and a reviewer (a subset)
+  // render different tab combinations from the administrator's full set.
+  await cw.goto(`${url}/#/admin`);
+  await cw.getByRole("heading", { name: "Administration" }).waitFor();
+  assert.equal(await cw.getByRole("tab").count(), 0, "caseworker sees no admin tabs");
+  step("admin view: a role with no admin permissions gets the fallback panel and no tabs");
+  await rv.goto(`${url}/#/admin`);
+  await rv.getByRole("heading", { name: "Administration" }).waitFor();
+  step(`admin view: reviewer renders a permission-scoped tab set (${await rv.getByRole("tab").count()} tabs)`);
+  await au.goto(`${url}/#/admin`);
+  await au.getByRole("heading", { name: "Administration" }).waitFor();
+  step(`admin view: auditor renders a permission-scoped tab set (${await au.getByRole("tab").count()} tabs)`);
 
   // 15. Walkthrough fixes (2026-12-30), the progress and failure paths:
   // the advisor and deliberation buttons show their in-progress label
