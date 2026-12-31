@@ -83,33 +83,47 @@ export function packetChainHead(packets: LineagePacket[]): LineagePacket | null 
  * write wherever the output is store-backed (RFC-074 rollout step
  * 2's transactional discipline, applied at the store boundary here).
  */
-export async function recordLineagePacket(store: Store, tenantId: string, input: LineagePacketInput): Promise<LineagePacket> {
+/** The append itself, for callers already inside a transaction — the
+ * producing paths (LP-2) call this in the same transaction as the
+ * output's own write, which is the RFC's chain-denial discipline:
+ * the output does not exist in its next stage until its packet does. */
+export async function recordLineagePacketInTx(tx: TxStore, tenantId: string, input: LineagePacketInput): Promise<LineagePacket> {
   if (input.tenantId !== tenantId) throw new AppError(400, "LINEAGE_TENANT_MISMATCH", "The packet's tenant does not match the recording tenant.");
   const packet = buildLineagePacket(input);
-  return store.transaction(async (tx) => {
-    const existing = await packetsForArtifact(tx, tenantId, packet.artifactRef);
-    const head = packetChainHead(existing);
-    const expected = head ? head.packetHash : null;
-    if (packet.previousPacketHash !== expected) {
-      throw conflict(
-        "LINEAGE_CHAIN_HEAD_MISMATCH",
-        `The packet names previous packet ${packet.previousPacketHash ?? "null"} but the chain head for this artifact is ${expected ?? "null"}; a packet whose previous-hash does not match the current chain head is non-conformant on its face.`,
-      );
-    }
-    const sealed = sealRecord(packet);
-    await tx.run(
-      "INSERT INTO lineage_packets (id, tenant_id, matter_id, artifact_ref, packet_hash, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      packet.packetId,
-      packet.tenantId,
-      packet.matterId,
-      packet.artifactRef,
-      packet.packetHash,
-      sealed.json,
-      sealed.hash,
-      packet.createdAt,
+  const existing = await packetsForArtifact(tx, tenantId, packet.artifactRef);
+  const head = packetChainHead(existing);
+  const expected = head ? head.packetHash : null;
+  if (packet.previousPacketHash !== expected) {
+    throw conflict(
+      "LINEAGE_CHAIN_HEAD_MISMATCH",
+      `The packet names previous packet ${packet.previousPacketHash ?? "null"} but the chain head for this artifact is ${expected ?? "null"}; a packet whose previous-hash does not match the current chain head is non-conformant on its face.`,
     );
-    return packet;
-  });
+  }
+  const sealed = sealRecord(packet);
+  await tx.run(
+    "INSERT INTO lineage_packets (id, tenant_id, matter_id, artifact_ref, packet_hash, record_json, record_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    packet.packetId,
+    packet.tenantId,
+    packet.matterId,
+    packet.artifactRef,
+    packet.packetHash,
+    sealed.json,
+    sealed.hash,
+    packet.createdAt,
+  );
+  return packet;
+}
+
+export async function recordLineagePacket(store: Store, tenantId: string, input: LineagePacketInput): Promise<LineagePacket> {
+  return store.transaction(async (tx) => recordLineagePacketInTx(tx, tenantId, input));
+}
+
+/** The artifact's current chain state inside a transaction: packet
+ * count and head hash, for a producing path about to append. */
+export async function lineageChainStateInTx(tx: TxStore, tenantId: string, artifactRef: string): Promise<{ count: number; headHash: string | null }> {
+  const packets = await packetsForArtifact(tx, tenantId, artifactRef);
+  if (packets.length === 0) return { count: 0, headHash: null };
+  return { count: packets.length, headHash: packetChainHead(packets)!.packetHash };
 }
 
 export interface LineagePacketChainView {
@@ -118,6 +132,36 @@ export interface LineagePacketChainView {
   packets: LineagePacket[];
   chainOk: boolean;
   chainErrors: string[];
+}
+
+/** Newest-first ordering for the chain read. The chain itself is the
+ * authority on order: packets link by previousPacketHash, so walking
+ * the links from the genesis packet gives the formation order on any
+ * store. Timestamps cannot do this job — formation steps routinely
+ * share a createdAt millisecond, and the stores break such ties
+ * differently (SQLite by rowid, Postgres by the translated id), which
+ * is the divergence the PostgreSQL chain test caught. When the links
+ * do not form a single path covering every packet (a broken or forked
+ * chain — reported in the verdict, never hidden), fall back to a
+ * deterministic createdAt-descending, packetId-descending order. */
+function newestFirst(packets: LineagePacket[]): LineagePacket[] {
+  const byPrevious = new Map<string | null, LineagePacket>();
+  for (const p of packets) {
+    if (!byPrevious.has(p.previousPacketHash)) byPrevious.set(p.previousPacketHash, p);
+  }
+  const genesisFirst: LineagePacket[] = [];
+  const seen = new Set<string>();
+  let cursor = byPrevious.get(null) ?? null;
+  while (cursor !== null && !seen.has(cursor.packetHash)) {
+    genesisFirst.push(cursor);
+    seen.add(cursor.packetHash);
+    cursor = byPrevious.get(cursor.packetHash) ?? null;
+  }
+  if (genesisFirst.length === packets.length) return genesisFirst.reverse();
+  return [...packets].sort((a, b) => {
+    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
+    return a.packetId < b.packetId ? 1 : -1;
+  });
 }
 
 /** Read one artifact's chain (tenant-scoped), newest first, with the
@@ -129,7 +173,7 @@ export async function listLineagePacketChain(store: Store, tenantId: string, mat
   const walk = verifyLineagePacketChain(packets);
   return {
     artifactRef,
-    packets: [...packets].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
+    packets: newestFirst(packets),
     chainOk: walk.ok,
     chainErrors: walk.errors,
   };

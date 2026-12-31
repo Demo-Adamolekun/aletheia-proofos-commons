@@ -1121,5 +1121,32 @@ class WholePackageTamperTests(unittest.TestCase):
                    ", ".join(accepted)))
 
 
+
+
+class LineagePacketChainTests(unittest.TestCase):
+    """RFC-074 LP-2 verifier parity: the Python chain walk runs the
+    shared conformance vectors (tests/fixtures/lineage-packets/
+    chain.json) and must return the recorded verdict, with the
+    recorded error wording, on every case — the same fixture the
+    server module and the JS offline verifier are tested against."""
+
+    def test_shared_chain_vectors(self):
+        import json
+
+        here = os.path.dirname(os.path.abspath(__file__))
+        fixture_path = os.path.join(here, "..", "..", "tests", "fixtures", "lineage-packets", "chain.json")
+        with open(fixture_path, encoding="utf-8") as fh:
+            fixture = json.load(fh)
+        self.assertGreaterEqual(len(fixture["cases"]), 4)
+        for case in fixture["cases"]:
+            result = av.verify_lineage_packet_chain(case["packets"])
+            self.assertEqual(result["ok"], case["expectedOk"], "%s: %s" % (case["name"], result["errors"]))
+            if case["expectedErrorIncludes"] is not None:
+                self.assertTrue(
+                    any(case["expectedErrorIncludes"] in e for e in result["errors"]),
+                    "%s: %s" % (case["name"], result["errors"]),
+                )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

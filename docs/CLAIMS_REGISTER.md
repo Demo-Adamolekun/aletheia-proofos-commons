@@ -10,8 +10,8 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 |---|---|
 | Proposed | 5 |
 | Designed | 6 |
-| Implemented | 10 |
-| Internally tested | 29 |
+| Implemented | 9 |
+| Internally tested | 30 |
 | Deployed | 19 |
 | Externally reproduced | 0 |
 | Independently evaluated | 0 |
@@ -98,7 +98,7 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-069 | An independent second implementation of the key-service signing boundary exists in Python over PyKCS11 (services/key-service-pkcs11): it signs Ed25519 through the PKCS#11 interface against a SoftHSMv2 token, fails clo… | Repository | Implemented | Implemented | no |
 | CR-070 | The platform emits OpenTelemetry traces across the Node platform and the Python science service with explicit W3C trace-context propagation: a captured trace contains the Node science-call span and the Python server s… | Repository | Internally tested | Implemented and internally tested | no |
 | CR-071 | Nine institutional role bundles — executive sponsor through external evaluator — shape each user's home surface, with permissions enforced on the server for every role, and external evaluators scoped to assigned matters. | Repository | Proposed | Proposed | no |
-| CR-072 | Lineage Packet object (RFC-074) — one sealed, hash-chained packet per significant output, citing its formation records; chain walk verifies linkage. | Repository | Implemented | Implemented | — |
+| CR-072 | Lineage Packet object (RFC-074) — one sealed, hash-chained packet per significant output, citing its formation records; chain walk verifies linkage. | Repository | Internally tested | Implemented and internally tested | — |
 | CR-073 | When a gate decision is authorized and recorded, the platform issues exactly one Decision Receipt (aletheia.decision-receipt/v1): an append-only, Ed25519-signed record binding the decision to its authorizing evaluatio… | Repository | Implemented | Implemented | no |
 | CR-074 | The governed-learning enforcement inventory maps each of the seven §14 protected objects — authorization rules, evidence requirements, institutional policies, release conditions, verification requirements, historical … | Repository | Proposed | Proposed | no |
 | CR-075 | An end-to-end demonstration in the repository runs a recorded Aletheia AI advisor output through the production release gate twice — once as produced, and once with a single change (the draft it proposes has gained a … | Repository | Internally tested | Internally tested | no |

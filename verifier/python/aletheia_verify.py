@@ -3736,5 +3736,147 @@ def main(argv) -> int:
     return 0 if report["valid"] else 1
 
 
+# ---------------------------------------------------------------------------
+# RFC-074 — Lineage Packet chain walk (Concordance), offline port.
+#
+# The same walk the server implements in
+# src/server/domain/lineage-packet.ts (verifyLineagePacketChain),
+# implemented here from the same conformance vectors
+# (tests/fixtures/lineage-packets/chain.json) so a packet chain can be
+# checked without the server: every packet's hash recomputes over its
+# recorded fields (the nulls are covered), exactly one packet is
+# first, every later packet names its predecessor, no link is forked
+# or missing, and no packet belongs to another artifact's chain. A
+# packet is a claim, sealed: this walk reports that the chain exists
+# and recomputes, never that the formation it describes is true.
+
+LINEAGE_STAGES = ("intake", "advisory", "draft", "review", "release_candidate")
+PACKET_WRITER_KINDS = ("service", "human_operator")
+_SHA256_REF_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+def _is_int(v) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _lineage_packet_errors(p) -> list:
+    errors = []
+    if not isinstance(p, dict):
+        return ["packet is not an object"]
+    if p.get("type") != "lineage_packet":
+        errors.append("packet type is not lineage_packet")
+    if p.get("schema") != "aletheia.lineage-packet/v1":
+        errors.append("packet schema is not aletheia.lineage-packet/v1")
+    if not p.get("packetId"):
+        errors.append("packet has no packetId")
+    if not p.get("tenantId"):
+        errors.append("packet has no tenantId")
+    if not p.get("matterId"):
+        errors.append("packet has no matterId")
+    if not p.get("artifactRef"):
+        errors.append("packet has no artifactRef")
+    if not _is_int(p.get("artifactVersion")) or p.get("artifactVersion", 0) < 1:
+        errors.append("artifactVersion must be a positive integer")
+    if p.get("stage") not in LINEAGE_STAGES:
+        errors.append("stage %s is not in the closed stage set" % json.dumps(p.get("stage")))
+    if not p.get("correlationId"):
+        errors.append("packet carries no correlationId (RFC-066 scope field)")
+    if p.get("writerKind") not in PACKET_WRITER_KINDS:
+        errors.append("writer kind %s cannot write a packet" % json.dumps(p.get("writerKind")))
+    inp = p.get("inputLineage")
+    if not isinstance(inp, dict) or not isinstance(inp.get("sourceHashes"), list):
+        errors.append("input lineage source hashes are malformed")
+    else:
+        for h in inp["sourceHashes"]:
+            if not isinstance(h, str) or not _SHA256_REF_RE.match(h):
+                errors.append("input source hash %s is not a sha256:<hex> reference" % json.dumps(h))
+    if isinstance(inp, dict):
+        if inp.get("snapshotHash") is not None and not (isinstance(inp.get("snapshotHash"), str) and _SHA256_REF_RE.match(inp["snapshotHash"])):
+            errors.append("snapshot hash is neither null (no advisory run) nor a sha256:<hex> reference")
+        if not inp.get("configurationRef"):
+            errors.append("packet has no configuration reference")
+    adv = p.get("advisoryLineage")
+    if not isinstance(adv, dict):
+        errors.append("advisory lineage is missing — absent elements are recorded as nulls, never omitted")
+    else:
+        if adv.get("traceHash") is not None and not (isinstance(adv.get("traceHash"), str) and _SHA256_REF_RE.match(adv["traceHash"])):
+            errors.append("trace hash is neither null nor a sha256:<hex> reference")
+        if adv.get("debatePackageHash") is not None and not (isinstance(adv.get("debatePackageHash"), str) and _SHA256_REF_RE.match(adv["debatePackageHash"])):
+            errors.append("debate package hash is neither null nor a sha256:<hex> reference")
+    human = p.get("humanLineage")
+    if not isinstance(human, dict) or not isinstance(human.get("draftRevisionRefs"), list):
+        errors.append("human lineage draft revision references are malformed")
+    if not (isinstance(p.get("outputHash"), str) and _SHA256_REF_RE.match(p["outputHash"])):
+        errors.append("output hash is not a sha256:<hex> reference")
+    span = p.get("eventSpan")
+    if not isinstance(span, dict) or not _is_int(span.get("fromSeq")) or not _is_int(span.get("toSeq")) or span.get("fromSeq", -1) < 0 or span.get("toSeq", 0) < span.get("fromSeq", 0):
+        errors.append("event span is malformed (fromSeq and toSeq are non-negative event-log sequence numbers, toSeq >= fromSeq)")
+    if p.get("previousPacketHash") is not None and not (isinstance(p.get("previousPacketHash"), str) and _SHA256_REF_RE.match(p["previousPacketHash"])):
+        errors.append("previous packet hash is neither null (first packet for the artifact) nor a sha256:<hex> reference")
+    if p.get("previousPacketHash") is None and p.get("stage") != "intake":
+        errors.append("the first packet for an artifact (previousPacketHash null) must carry the intake stage, which is where the null is explained (RFC-074)")
+    if not isinstance(p.get("retrospective"), bool):
+        errors.append("retrospective marking must be an explicit boolean")
+    return errors
+
+
+def verify_lineage_packet_chain(packets) -> dict:
+    """Walk one artifact's Lineage Packet chain. Returns
+    {"ok": bool, "ordered": [...], "errors": [...]} with the same
+    verdicts and error wording as the server and JS implementations."""
+    errors = []
+    if not isinstance(packets, list) or len(packets) == 0:
+        return {"ok": False, "ordered": [], "errors": ["chain is empty"]}
+    artifact = packets[0].get("artifactRef") if isinstance(packets[0], dict) else None
+    for p in packets:
+        for e in _lineage_packet_errors(p):
+            errors.append("packet %s: %s" % (p.get("packetId") if isinstance(p, dict) else None, e))
+        if isinstance(p, dict):
+            if p.get("artifactRef") != artifact:
+                errors.append("packet %s belongs to artifact %s, not %s — chains are per artifact, and a packet citing another artifact's chain is non-conformant" % (p.get("packetId"), p.get("artifactRef"), artifact))
+            ph = p.get("packetHash")
+            if not (isinstance(ph, str) and _SHA256_REF_RE.match(ph)):
+                errors.append("packet %s: packet hash is not a sha256:<hex> reference" % p.get("packetId"))
+            else:
+                rest = {k: v for k, v in p.items() if k != "packetHash"}
+                if "sha256:" + hash_of(rest) != ph:
+                    errors.append("packet %s: packet hash does not recompute over the recorded lineage (the nulls are covered: an absent element flipped to a reference after writing is a different packet)" % p.get("packetId"))
+    if errors:
+        return {"ok": False, "ordered": [], "errors": errors}
+    by_hash = {}
+    for p in packets:
+        if p["packetHash"] in by_hash:
+            errors.append("duplicate packet hash %s (packets %s and %s)" % (p["packetHash"], by_hash[p["packetHash"]]["packetId"], p["packetId"]))
+        by_hash[p["packetHash"]] = p
+    firsts = [p for p in packets if p["previousPacketHash"] is None]
+    if len(firsts) != 1:
+        errors.append("chain must have exactly one first packet (previousPacketHash null); found %d" % len(firsts))
+    child_of = {}
+    for p in packets:
+        prev = p["previousPacketHash"]
+        if prev is None:
+            continue
+        if prev in child_of:
+            errors.append("chain forks at %s: packets %s and %s both name it as their previous packet" % (prev, child_of[prev]["packetId"], p["packetId"]))
+        child_of[prev] = p
+        if prev not in by_hash:
+            errors.append("packet %s names previous packet %s, which is not in the chain — the chain is broken at that link (a suppressed or removed packet breaks the chain here, by design)" % (p["packetId"], prev))
+    if errors:
+        return {"ok": False, "ordered": [], "errors": errors}
+    ordered = []
+    cursor = firsts[0]
+    while cursor is not None:
+        ordered.append(cursor)
+        cursor = child_of.get(cursor["packetHash"])
+    if len(ordered) != len(packets):
+        errors.append("chain walk visited %d of %d packets — the remaining packets do not link to the chain head" % (len(ordered), len(packets)))
+        return {"ok": False, "ordered": [], "errors": errors}
+    for i in range(1, len(ordered)):
+        if ordered[i]["eventSpan"]["fromSeq"] < ordered[i - 1]["eventSpan"]["fromSeq"]:
+            errors.append("packet %s covers an event span starting before its predecessor's — the packet disagrees with the chain's order (the event log is the sequence authority; a disagreement is a finding)" % ordered[i]["packetId"])
+    return {"ok": len(errors) == 0, "ordered": ordered, "errors": errors}
+
+
+
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

@@ -3,7 +3,7 @@ import { execute, get, patch, post } from "../api";
 import { actionLabel, checkLabel, findingLabel, originLabel, reason, when } from "../messages";
 import { useLang } from "../i18n";
 import { Field, Hash, LoadError, Notice, Status, errorText, useAction, useLoad } from "../ui";
-import type { ActionDetail, Finding, GateCheck, GateResult, ReleasePreflight, User } from "../types";
+import type { ActionDetail, Finding, GateCheck, GateResult, LineagePacket, LineagePacketChain, ReleasePreflight, User } from "../types";
 
 /** The document exactly as it would be released, with automated findings highlighted. */
 function DocumentView({ content, findings, selected, onToggle }: { content: string; findings: Finding[]; selected?: string[]; onToggle?: (fingerprint: string) => void }): React.JSX.Element {
@@ -527,6 +527,80 @@ function DraftEditor({ data, reload }: { data: ActionDetail; reload: () => void 
   );
 }
 
+/**
+ * RFC-074 (Concordance): the formation view — this artifact's Lineage
+ * Packet chain, newest first. Each packet is the sealed answer, written
+ * at the time, to "how was this formed and reviewed?": its stage, the
+ * hashes and references it cites, and the previous packet it chains
+ * to. A packet recorded after the fact is marked retrospective and
+ * presented as worth less, visibly. A broken chain is shown as a
+ * finding, never smoothed over.
+ */
+function FormationPanel({ matterId, data }: { matterId: string; data: ActionDetail }): React.JSX.Element {
+  const { t } = useLang();
+  const { action } = data;
+  const chain = useLoad(() => get<{ chain: LineagePacketChain }>(`/api/matters/${matterId}/artifacts/${action.id}/packets`), [matterId, action.id]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const detail = useLoad(
+    () => (selected ? get<{ packet: LineagePacket; citations: { ok: boolean; errors: string[] } }>(`/api/packets/${selected}`) : Promise.resolve(null)),
+    [selected],
+  );
+  const packets = chain.data?.chain.packets ?? [];
+  return (
+    <section className="side-section">
+      <h3>{t("formation.title")}</h3>
+      <p className="muted small">{t("formation.note")}</p>
+      {chain.error ? (
+        <LoadError error={chain.error} onRetry={chain.reload} />
+      ) : !chain.data ? (
+        <p className="muted small">{t("formation.loading")}</p>
+      ) : packets.length === 0 ? (
+        <p className="muted small">{t("formation.none")}</p>
+      ) : (
+        <>
+          <p className="small">
+            {chain.data.chain.chainOk ? (
+              <span className="verdict verdict-pass">{t("formation.chainOk")}</span>
+            ) : (
+              <span className="verdict verdict-block">{t("formation.chainBroken")}</span>
+            )}{" "}
+            {chain.data.chain.chainErrors[0] ?? ""}
+          </p>
+          <ul className="decisions">
+            {packets.map((p) => (
+              <li key={p.packetId}>
+                <button type="button" className="link" onClick={() => setSelected(p.packetId)}>
+                  {t("formation.stage." + p.stage)} · {t("formation.version", { v: String(p.artifactVersion) })}
+                </button>{" "}
+                <Hash value={p.packetHash.replace(/^sha256:/, "")} />
+                <span className="muted small"> {when(p.createdAt)}</span>
+                {p.retrospective ? <span className="verdict verdict-block"> {t("formation.retrospective")}</span> : null}
+              </li>
+            ))}
+          </ul>
+          {selected && detail.data ? (
+            <div className="small">
+              <p>
+                {t("formation.output")} <Hash value={detail.data.packet.outputHash.replace(/^sha256:/, "")} />
+              </p>
+              <p>
+                {detail.data.citations.ok ? t("formation.citationsOk") : `${t("formation.citationsBroken")} ${detail.data.citations.errors[0] ?? ""}`}
+              </p>
+              {detail.data.packet.advisoryLineage.recommendationRef ? (
+                <p>
+                  {t("formation.recommendation")} <code>{detail.data.packet.advisoryLineage.recommendationRef}</code>
+                </p>
+              ) : (
+                <p className="muted">{t("formation.noRecommendation")}</p>
+              )}
+            </div>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function ActionPage({ user, matterId, actionId }: { user: User; matterId: string; actionId: string }): React.JSX.Element {
   const { t } = useLang();
   const { data, error, reload } = useLoad(() => get<ActionDetail>(`/api/actions/${actionId}`), [actionId]);
@@ -601,6 +675,7 @@ export function ActionPage({ user, matterId, actionId }: { user: User; matterId:
         <aside className="action-side">
           <ReleasePanel user={user} data={data} reload={reload} />
           <PreflightPanel data={data} />
+          <FormationPanel matterId={matterId} data={data} />
           <ApprovalsPanel user={user} data={data} reload={reload} />
           <RedactionPanel user={user} data={data} reload={reload} />
           <OutcomePanel user={user} data={data} />

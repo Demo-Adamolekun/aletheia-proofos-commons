@@ -1934,3 +1934,107 @@ async function run(pkg, options, r, summary) {
     documents: present.length,
   };
 }
+
+// ---------------------------------------------------------------------------
+// RFC-074 — Lineage Packet chain walk (Concordance), offline port.
+//
+// The same walk the server implements in
+// src/server/domain/lineage-packet.ts (verifyLineagePacketChain),
+// implemented here from the same conformance vectors
+// (tests/fixtures/lineage-packets/chain.json) so a packet chain can be
+// checked without the server: every packet's hash recomputes over its
+// recorded fields (the nulls are covered), exactly one packet is
+// first, every later packet names its predecessor, no link is forked
+// or missing, and no packet belongs to another artifact's chain. A
+// packet is a claim, sealed: this walk reports that the chain exists
+// and recomputes, never that the formation it describes is true.
+
+const LINEAGE_STAGES = ["intake", "advisory", "draft", "review", "release_candidate"];
+const PACKET_WRITER_KINDS = ["service", "human_operator"];
+const SHA256_REF_RE = /^sha256:[0-9a-f]{64}$/;
+
+/** @param {any} p @returns {string[]} */
+function lineagePacketErrors(p) {
+  const errors = [];
+  if (!isObj(p)) return ["packet is not an object"];
+  if (p.type !== "lineage_packet") errors.push("packet type is not lineage_packet");
+  if (p.schema !== "aletheia.lineage-packet/v1") errors.push("packet schema is not aletheia.lineage-packet/v1");
+  if (!p.packetId) errors.push("packet has no packetId");
+  if (!p.tenantId) errors.push("packet has no tenantId");
+  if (!p.matterId) errors.push("packet has no matterId");
+  if (!p.artifactRef) errors.push("packet has no artifactRef");
+  if (!Number.isInteger(p.artifactVersion) || p.artifactVersion < 1) errors.push("artifactVersion must be a positive integer");
+  if (!LINEAGE_STAGES.includes(p.stage)) errors.push(`stage ${JSON.stringify(p.stage)} is not in the closed stage set`);
+  if (!p.correlationId) errors.push("packet carries no correlationId (RFC-066 scope field)");
+  if (!PACKET_WRITER_KINDS.includes(p.writerKind)) errors.push(`writer kind ${JSON.stringify(p.writerKind)} cannot write a packet`);
+  const input = p.inputLineage;
+  if (!isObj(input) || !Array.isArray(input.sourceHashes)) errors.push("input lineage source hashes are malformed");
+  else for (const h of input.sourceHashes) if (!SHA256_REF_RE.test(h)) errors.push(`input source hash ${JSON.stringify(h)} is not a sha256:<hex> reference`);
+  if (isObj(input)) {
+    if (input.snapshotHash !== null && !SHA256_REF_RE.test(input.snapshotHash ?? "")) errors.push("snapshot hash is neither null (no advisory run) nor a sha256:<hex> reference");
+    if (!input.configurationRef) errors.push("packet has no configuration reference");
+  }
+  const adv = p.advisoryLineage;
+  if (!isObj(adv)) errors.push("advisory lineage is missing — absent elements are recorded as nulls, never omitted");
+  else {
+    if (adv.traceHash !== null && !SHA256_REF_RE.test(adv.traceHash ?? "")) errors.push("trace hash is neither null nor a sha256:<hex> reference");
+    if (adv.debatePackageHash !== null && !SHA256_REF_RE.test(adv.debatePackageHash ?? "")) errors.push("debate package hash is neither null nor a sha256:<hex> reference");
+  }
+  const human = p.humanLineage;
+  if (!isObj(human) || !Array.isArray(human.draftRevisionRefs)) errors.push("human lineage draft revision references are malformed");
+  if (!SHA256_REF_RE.test(p.outputHash ?? "")) errors.push("output hash is not a sha256:<hex> reference");
+  const span = p.eventSpan;
+  if (!isObj(span) || !Number.isInteger(span.fromSeq) || !Number.isInteger(span.toSeq) || span.fromSeq < 0 || span.toSeq < span.fromSeq) errors.push("event span is malformed (fromSeq and toSeq are non-negative event-log sequence numbers, toSeq >= fromSeq)");
+  if (p.previousPacketHash !== null && !SHA256_REF_RE.test(p.previousPacketHash ?? "")) errors.push("previous packet hash is neither null (first packet for the artifact) nor a sha256:<hex> reference");
+  if (p.previousPacketHash === null && p.stage !== "intake") errors.push("the first packet for an artifact (previousPacketHash null) must carry the intake stage, which is where the null is explained (RFC-074)");
+  if (typeof p.retrospective !== "boolean") errors.push("retrospective marking must be an explicit boolean");
+  return errors;
+}
+
+/** @param {any[]} packets @returns {Promise<{ok: boolean, ordered: any[], errors: string[]}>} */
+export async function verifyLineagePacketChain(packets) {
+  const errors = [];
+  if (!Array.isArray(packets) || packets.length === 0) return { ok: false, ordered: [], errors: ["chain is empty"] };
+  const artifact = packets[0].artifactRef;
+  for (const p of packets) {
+    for (const e of lineagePacketErrors(p)) errors.push(`packet ${p.packetId}: ${e}`);
+    if (isObj(p)) {
+      if (p.artifactRef !== artifact) errors.push(`packet ${p.packetId} belongs to artifact ${p.artifactRef}, not ${artifact} — chains are per artifact, and a packet citing another artifact's chain is non-conformant`);
+      if (!SHA256_REF_RE.test(p.packetHash ?? "")) errors.push(`packet ${p.packetId}: packet hash is not a sha256:<hex> reference`);
+      else {
+        const { packetHash, ...rest } = p;
+        if (`sha256:${await hashOf(rest)}` !== p.packetHash) errors.push(`packet ${p.packetId}: packet hash does not recompute over the recorded lineage (the nulls are covered: an absent element flipped to a reference after writing is a different packet)`);
+      }
+    }
+  }
+  if (errors.length > 0) return { ok: false, ordered: [], errors };
+  const byHash = new Map();
+  for (const p of packets) {
+    if (byHash.has(p.packetHash)) errors.push(`duplicate packet hash ${p.packetHash} (packets ${byHash.get(p.packetHash).packetId} and ${p.packetId})`);
+    byHash.set(p.packetHash, p);
+  }
+  const firsts = packets.filter((p) => p.previousPacketHash === null);
+  if (firsts.length !== 1) errors.push(`chain must have exactly one first packet (previousPacketHash null); found ${firsts.length}`);
+  const childOf = new Map();
+  for (const p of packets) {
+    if (p.previousPacketHash === null) continue;
+    if (childOf.has(p.previousPacketHash)) errors.push(`chain forks at ${p.previousPacketHash}: packets ${childOf.get(p.previousPacketHash).packetId} and ${p.packetId} both name it as their previous packet`);
+    childOf.set(p.previousPacketHash, p);
+    if (!byHash.has(p.previousPacketHash)) errors.push(`packet ${p.packetId} names previous packet ${p.previousPacketHash}, which is not in the chain — the chain is broken at that link (a suppressed or removed packet breaks the chain here, by design)`);
+  }
+  if (errors.length > 0) return { ok: false, ordered: [], errors };
+  const ordered = [];
+  let cursor = firsts[0];
+  while (cursor) {
+    ordered.push(cursor);
+    cursor = childOf.get(cursor.packetHash);
+  }
+  if (ordered.length !== packets.length) {
+    errors.push(`chain walk visited ${ordered.length} of ${packets.length} packets — the remaining packets do not link to the chain head`);
+    return { ok: false, ordered: [], errors };
+  }
+  for (let i = 1; i < ordered.length; i++) {
+    if (ordered[i].eventSpan.fromSeq < ordered[i - 1].eventSpan.fromSeq) errors.push(`packet ${ordered[i].packetId} covers an event span starting before its predecessor's — the packet disagrees with the chain's order (the event log is the sequence authority; a disagreement is a finding)`);
+  }
+  return { ok: errors.length === 0, ordered, errors };
+}

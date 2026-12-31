@@ -25,8 +25,8 @@
  },
  "counts_by_status": {
   "Deployed": 19,
-  "Internally tested": 27,
-  "Implemented": 10,
+  "Internally tested": 28,
+  "Implemented": 9,
   "Designed": 6,
   "Proposed": 5,
   "Contradicted": 5,
@@ -1829,15 +1829,15 @@
    "surface": "Repository",
    "source_location": "src/server/domain/lineage-packet.ts",
    "capability_category": "Lineage",
-   "status": "Implemented",
-   "legacy_status": "Implemented",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
    "verified_live": null,
-   "implementation_location": "src/server/domain/lineage-packet.ts, src/server/domain/lineage-packet-store.ts, migrations/039_lineage_packets.sql, migrations/pg/046_lineage_packets.sql",
-   "test_location": "tests/unit/lineage-packet.test.ts (Production CI unit suite)",
+   "implementation_location": "src/server/domain/lineage-packet.ts, src/server/domain/lineage-packet-store.ts, src/server/domain/lineage-packet-writes.ts, src/server/routes.ts (packet reads), src/server/cli.ts (packets verify), core/verify-core.js, verifier/python/aletheia_verify.py, web/src/pages/Action.tsx (formation view), migrations/039_lineage_packets.sql, migrations/pg/046_lineage_packets.sql",
+   "test_location": "tests/unit/lineage-packet.test.ts, tests/unit/lineage-packet-verifier-parity.test.ts, tests/integration/lineage-packet-api.test.ts, tests/integration/lineage-packet-pg.test.ts, verifier/python/test_aletheia_verify.py (shared vectors in tests/fixtures/lineage-packets/chain.json)",
    "evidence_location": [
-    "tests/unit/lineage-packet.test.ts"
+    "tests/fixtures/lineage-packets/chain.json"
    ],
-   "known_limitations": "The object and its append-only store only: no API surface, producing-path writes, console formation view, CLI chain walk, or offline-verifier parity yet (LP-2). Producing paths, when they land, are pilot-scope only. No verification profile may cite packets until LP-2's verifier leg lands and records a run. CR-027 is not transitioned by this entry: the clinic surface does not serve packets."
+   "known_limitations": "Pilot scope only: packets are written for action outputs (creation, revision, submission); a recommendation that never becomes an action gets no packet yet, and no verification profile cites packets. CR-027 is not transitioned by this entry: the clinic surface does not serve packets."
   },
   {
    "capability_category": "Decision records (DR family)",

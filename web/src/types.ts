@@ -622,6 +622,35 @@ export interface ReleasePreflight {
   state: "current" | "expired";
 }
 
+/** RFC-074: a Lineage Packet — one sealed, hash-chained record of how
+ * an output was formed and reviewed (Concordance). Cited, not carried:
+ * lineage fields hold hashes and references only. */
+export interface LineagePacket {
+  packetId: string;
+  matterId: string;
+  artifactRef: string;
+  artifactVersion: number;
+  stage: "intake" | "advisory" | "draft" | "review" | "release_candidate";
+  correlationId: string;
+  inputLineage: { sourceHashes: string[]; snapshotHash: string | null; configurationRef: string };
+  advisoryLineage: { recommendationRef: string | null; traceHash: string | null; debatePackageHash: string | null; stressTestRef: string | null };
+  humanLineage: { draftRevisionRefs: string[]; decisionRef: string | null };
+  outputHash: string;
+  eventSpan: { fromSeq: number; toSeq: number };
+  previousPacketHash: string | null;
+  retrospective: boolean;
+  writerKind: "service" | "human_operator";
+  packetHash: string;
+  createdAt: string;
+}
+
+export interface LineagePacketChain {
+  artifactRef: string;
+  packets: LineagePacket[];
+  chainOk: boolean;
+  chainErrors: string[];
+}
+
 export interface EvaluationSummary extends GateResult {
   evaluationId: string;
   phase: string;
