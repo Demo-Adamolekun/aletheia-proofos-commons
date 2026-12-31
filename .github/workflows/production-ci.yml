@@ -955,11 +955,11 @@ jobs:
         # is missing/unparsable. The script is stdlib-only: no npm ci needed.
         run: node scripts/generate-evidence-matrix.mjs --check
       - name: Regenerate State of proof counts from the claims register and fail on drift
-          # scripts/generate-state-of-proof.mjs regenerates the claims-counts
+      # scripts/generate-state-of-proof.mjs regenerates the claims-counts
         # block of site/state-of-proof.html from evidence/claims_register.json.
         # --check exits 1 if the committed page differs from the register.
         # The script is stdlib-only: no npm ci needed.
-      run: node scripts/generate-state-of-proof.mjs --check
+        run: node scripts/generate-state-of-proof.mjs --check
       - name: Upload generated matrix on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -971,11 +971,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-  # CB-03 (Evaluation-as-CI Gate): runs the production evaluation
+    # CB-03 (Evaluation-as-CI Gate): runs the production evaluation
     # artefacts — the standalone JS + Python verifiers over the published
     # explorer records, the evidence v2 conformance corpus, the seeded
     # 10,000-case differential check, the gate/identity model checks, and
-        # the Python verifier tests — under the versioned thresholds in
+# the Python verifier tests — under the versioned thresholds in
     # eval-gates/gates.json (schema eval-gates/1.0). A suite crossing its
     # threshold fails this job, which blocks the merge. The job executes
     # the same artefacts the production verifiers execute;
