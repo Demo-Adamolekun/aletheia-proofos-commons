@@ -39,9 +39,12 @@ report that accompanies this guide; the summary is:
   in plain text that every person, policy, and piece of evidence is
   fictional and synthetic.
 - **Demo accounts** (created by `seed-demo`, passwords printed once by
-  that command or set via `ALETHEIA_DEMO_PASSWORD`):
-  `caseworker@demo.invalid`, `reviewer1@demo.invalid`,
-  `reviewer2@demo.invalid`, `auditor@demo.invalid`.
+  that command or set via `ALETHEIA_DEMO_PASSWORD`): one canonical
+  account per role — `administrator@demo.invalid`,
+  `caseworker@demo.invalid`, `reviewer@demo.invalid`,
+  `auditor@demo.invalid` — plus the `reviewer1@demo.invalid` /
+  `reviewer2@demo.invalid` pair the guided journey's two-reviewer
+  flows require.
 - **Seeded matters** (references vary per run, format `M-2026-######`):
   `SYNTHETIC: Notice to quit — habitability dispute` (Jordan Example,
   housing), `SYNTHETIC: SNAP benefits reduction` (Taylor Sample,
@@ -213,7 +216,7 @@ chains are intact. Two defences, one procedural and one in the code:
 
 - **Keep the launcher's work dir outside anything a redeploy can
   replace.** It holds the token; §3 step 4 already says keep it outside
-  the repo. On a workspace-synced host (the Replit deployment, where the
+  the repo. On a workspace-synced host (the hosted deployment, where the
   work dir is `./.aletheia-keyservice` inside the workspace) that means
   the directory must sit in the deployment's persistent storage and must
   not be overwritten by a workspace merge — the 2026-12-17 demo sync
@@ -492,8 +495,8 @@ Pages is for a landing page, never the app.
    fetch of the public URL, and only then linking the URL from the
    README, the landing site and this guide.
    **Update 2026-11-30 — closed by a different route.** A hosted
-   demo now exists: the application is published on Replit as a
-   Reserved VM at https://aletheia-proofos-commons.replit.app
+   demo now exists: the application is published at
+   https://aletheiaproofos.com
    (verified live 2026-11-30: health check ok — database, signing
    and policy all ok — public sign-in with the shared demo account,
    three synthetic matters listed). Hosting uses the non-container
@@ -502,5 +505,5 @@ Pages is for a landing page, never the app.
    the "no hosting account / no public demo URL" part of this gap.
    The README, landing site, pilot and partners pages now link the
    URL (commit 7f5010cc). Note for future publishes: the
-   development database is now the stale copy — the Replit publish
+   development database is now the stale copy — the publish
    option to copy it over production must stay off.

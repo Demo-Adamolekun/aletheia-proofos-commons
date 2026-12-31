@@ -103,6 +103,12 @@ test("init, demo seeding, key rotation and revocation, chain verification and ba
     const seed = cli(dir, ["seed-demo"], { ALETHEIA_DEMO_PASSWORD: "demo-password-for-tests-only" });
     assert.equal(seed.code, 0, seed.err);
     assert.match(seed.out, /reviewer2@demo\.invalid/);
+    // The canonical one-per-role accounts: reviewer@ and administrator@
+    // must be seeded too (an earlier seed created neither, so those
+    // sign-ins were rejected on the public demo — the accounts did not
+    // exist).
+    assert.match(seed.out, /reviewer@demo\.invalid/);
+    assert.match(seed.out, /administrator@demo\.invalid/);
     assert.match(seed.out, /flagged as synthetic/);
 
     const before = JSON.parse(cli(dir, ["keys", "export-trusted"]).out);

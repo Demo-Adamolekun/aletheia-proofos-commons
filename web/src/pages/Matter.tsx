@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { download, get, patch, post } from "../api";
 import { actionLabel, categoryLabel, originLabel, recipientLabel, reason as reasonText, when } from "../messages";
-import { Empty, Field, Hash, LoadError, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
+import { Empty, Field, Hash, LoadError, Loading, Notice, Status, SyntheticTag, Tabs, errorText, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
 import type { ActionProposal, ActionView, AdminUser, Consent, Deliberation, EvaluationEnvelope, LedgerRecord, MatterAcl, MatterControlCoverage, MatterDetail, MatterEvent, MatterReadiness, MatterView, Meta, PackagePreview, ProposalDecision, Receipt, Recommendation, RefusedActionRecord, ReplayRecord, User } from "../types";
@@ -313,6 +313,10 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
   const { matter, recommendations, actions, proposals } = detail;
   const [drafting, setDrafting] = useState<Recommendation | "blank" | null>(null);
   const gen = useAction();
+  // Which advisor is generating right now, so its button can say so
+  // (walkthrough fix, 2026-12-30): generation previously disabled the
+  // buttons silently and the suggestion surfaced only after a reload.
+  const [genAdvisor, setGenAdvisor] = useState<string | null>(null);
   const can = (p: string): boolean => user.permissions.includes(p);
   const open = matter.status === "open";
   const advisors = meta?.advisors ?? [];
@@ -362,9 +366,15 @@ function WorkTab({ user, meta, detail, reload }: { user: User; meta: Meta | null
                   key={a.id}
                   type="button"
                   disabled={gen.busy}
-                  onClick={() => gen.run(() => post(`/api/matters/${matter.id}/recommendations/generate`, { advisor: a.id }), t("matter.suggestionRecorded")).then((r) => r && reload())}
+                  onClick={() => {
+                    setGenAdvisor(a.id);
+                    void gen
+                      .run(() => post(`/api/matters/${matter.id}/recommendations/generate`, { advisor: a.id }), t("matter.suggestionRecorded"))
+                      .then((r) => r && reload())
+                      .finally(() => setGenAdvisor(null));
+                  }}
                 >
-                  {a.isAiModel ? t("matter.askAi") : t("matter.templateSuggestion")}
+                  {gen.busy && genAdvisor === a.id ? t("matter.generating") : a.isAiModel ? t("matter.askAi") : t("matter.templateSuggestion")}
                 </button>
               ))}
             </div>
@@ -417,6 +427,7 @@ function DeliberationSection({ user, meta, matter }: { user: User; meta: Meta | 
   const advisors = meta?.advisors ?? [];
   const list = useLoad(() => get<{ deliberations: Deliberation[] }>(`/api/matters/${matter.id}/deliberations`), [matter.id]);
   const run = useAction();
+  const [runAdvisor, setRunAdvisor] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const deliberations = list.data?.deliberations ?? [];
   return (
@@ -430,9 +441,15 @@ function DeliberationSection({ user, meta, matter }: { user: User; meta: Meta | 
                 key={a.id}
                 type="button"
                 disabled={run.busy}
-                onClick={() => run.run(() => post(`/api/matters/${matter.id}/deliberations`, { advisor: a.id }), t("delib.recorded")).then((r) => r && list.reload())}
+                onClick={() => {
+                  setRunAdvisor(a.id);
+                  void run
+                    .run(() => post(`/api/matters/${matter.id}/deliberations`, { advisor: a.id }), t("delib.recorded"))
+                    .then((r) => r && list.reload())
+                    .finally(() => setRunAdvisor(null));
+                }}
               >
-                {a.isAiModel ? t("delib.run") : t("delib.runTemplate")}
+                {run.busy && runAdvisor === a.id ? t("delib.generating") : a.isAiModel ? t("delib.run") : t("delib.runTemplate")}
               </button>
             ))}
           </div>
@@ -442,7 +459,7 @@ function DeliberationSection({ user, meta, matter }: { user: User; meta: Meta | 
       <p className="muted small">{t("delib.provenance")}</p>
       <Notice notice={run.notice} />
       {list.error ? <LoadError error={list.error} onRetry={list.reload} /> : null}
-      {!list.data && !list.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {!list.data && !list.error ? <Loading label={t("common.loading")} /> : null}
       {list.data && deliberations.length === 0 ? <Empty>{t("delib.none")}</Empty> : null}
       {deliberations.map((d) => (
         <article key={d.id} className="suggestion">
@@ -496,7 +513,7 @@ function DeliberationContributions({ matterId, deliberationId }: { matterId: str
   const { t } = useLang();
   const detail = useLoad(() => get<{ deliberation: Deliberation }>(`/api/matters/${matterId}/deliberations/${deliberationId}`), [matterId, deliberationId]);
   if (detail.error) return <LoadError error={detail.error} onRetry={detail.reload} />;
-  if (!detail.data) return <p className="muted">{t("common.loading")}</p>;
+  if (!detail.data) return <Loading label={t("common.loading")} />;
   const d = detail.data.deliberation;
   return (
     <div>
@@ -539,7 +556,7 @@ function ControlCoverageSection({ user, matter }: { user: User; matter: MatterVi
       <h2>{t("controls.coverageHeading")}</h2>
       <p className="muted small">{t("controls.coverageIntro")}</p>
       {r.error ? <LoadError error={r.error} onRetry={r.reload} /> : null}
-      {!r.data && !r.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {!r.data && !r.error ? <Loading label={t("common.loading")} /> : null}
       {coverage ? (
         <>
           <p>
@@ -588,7 +605,7 @@ function RefusalsSection({ user, matter }: { user: User; matter: MatterView }): 
     <section>
       <h2>{t("refusals.heading")}</h2>
       {r.error ? <LoadError error={r.error} onRetry={r.reload} /> : null}
-      {!r.data && !r.error ? <p className="muted">{t("common.loading")}</p> : null}
+      {!r.data && !r.error ? <Loading label={t("common.loading")} /> : null}
       {r.data && r.data.refusals.length === 0 ? <Empty>{t("refusals.noneMatter")}</Empty> : null}
       {r.data && r.data.refusals.length > 0 ? (
         <ul className="rows">
@@ -826,14 +843,21 @@ function EvidenceTab({ user, matter, reload }: { user: User; matter: MatterView;
     }
   };
   if (ev.error) return <LoadError error={ev.error} onRetry={ev.reload} />;
-  if (!ev.data) return <p className="muted">{t("matter.loadingEvidence")}</p>;
+  if (!ev.data) return <Loading label={t("matter.loadingEvidence")} />;
   const [{ evaluations }, { receipts, replays, ledger }] = ev.data;
+  // The export control is ALWAYS on this tab (walkthrough fix, 2026-12-30):
+  // the matter page's own guidance sends every role here to export, and a
+  // silent absence reads as a broken page. Export itself stays behind the
+  // server's evidence.export permission — a role without it sees the
+  // control, a note naming the permission, and the server's own refusal
+  // when it tries. Nothing here is a second authorization path.
+  const canExport = can("evidence.export");
   return (
     <div>
-      {can("evidence.export") ? (
-        <section className="panel">
-          <h3>{t("matter.evidencePackage")}</h3>
-          <p>{t("matter.evidencePackageNote")}</p>
+      <section className="panel">
+        <h3>{t("matter.evidencePackage")}</h3>
+        <p>{t("matter.evidencePackageNote")}</p>
+        {canExport ? null : <p className="small muted">{t("matter.exportPermissionNote")}</p>}
           <div className="button-row">
             <button type="button" className="primary" disabled={exp.busy} onClick={() => exp.run(() => download(`/api/matters/${matter.id}/evidence-package?mode=full`, "evidence.json"), (name) => t("matter.downloaded", { name }))}>
               {t("matter.downloadPackage")}
@@ -855,8 +879,7 @@ function EvidenceTab({ user, matter, reload }: { user: User; matter: MatterView;
           <p className="small muted">{t("matter.previewNote")}</p>
           {previewError ? <Notice notice={{ kind: "error", text: previewError }} /> : null}
           {preview ? <ManifestPreview preview={preview} /> : null}
-        </section>
-      ) : null}
+      </section>
 
       <h3>{t("matter.authDecisions")}</h3>
       {evaluations.length === 0 ? <Empty>{t("matter.noAttempts")}</Empty> : null}
@@ -951,7 +974,7 @@ function TimelineTab({ matter }: { matter: MatterView }): React.JSX.Element {
   const { t: tr } = useLang();
   const t = useLoad(() => get<{ events: MatterEvent[]; chain: { valid: boolean; errors: string[] } }>(`/api/matters/${matter.id}/events`), [matter.id]);
   if (t.error) return <LoadError error={t.error} onRetry={t.reload} />;
-  if (!t.data) return <p className="muted">{tr("matter.loadingTimeline")}</p>;
+  if (!t.data) return <Loading label={tr("matter.loadingTimeline")} />;
   return (
     <div>
       <p className={t.data.chain.valid ? "chain-ok" : "chain-bad"}>
@@ -983,7 +1006,7 @@ function AclTab({ user, matter }: { user: User; matter: MatterView }): React.JSX
   const act = useAction();
   const [grantId, setGrantId] = useState("");
   if (a.error) return <LoadError error={a.error} onRetry={a.reload} />;
-  if (!a.data) return <p className="muted">{t("acl.loading")}</p>;
+  if (!a.data) return <Loading label={t("acl.loading")} />;
   const canManage = user.permissions.includes("users.manage");
   const displayName = (id: string): string => users.data?.users.find((u) => u.id === id)?.displayName ?? id;
   const listed = new Set(a.data.acl.map((x) => x.userId));
@@ -1074,7 +1097,7 @@ function ReadinessTab({ matterId }: { matterId: string }): React.JSX.Element {
   const { t } = useLang();
   const r = useLoad(() => get<MatterReadiness>(`/api/matters/${matterId}/readiness`), [matterId]);
   if (r.error) return <LoadError error={r.error} onRetry={r.reload} />;
-  if (!r.data) return <p className="muted">{t("common.loading")}</p>;
+  if (!r.data) return <Loading label={t("common.loading")} />;
   return <ReadinessChecklist readiness={r.data} matterId={matterId} />;
 }
 
@@ -1085,7 +1108,12 @@ export function MatterPage({ user, meta, matterId }: { user: User; meta: Meta | 
   const [editing, setEditing] = useState(false);
   const save = useAction();
   if (error) return <LoadError error={error} onRetry={reload} />;
-  if (!data) return <p className="muted">{t("matter.loading")}</p>;
+  if (!data) return <Loading label={t("matter.loading")} />;
+  // The displayed matter must always be the one the URL names
+  // (walkthrough fix, 2026-12-30): while the newly addressed matter is
+  // still loading, the previous matter's record is stale for this URL —
+  // show the loading state, never the wrong matter.
+  if (data.matter.id !== matterId) return <Loading label={t("matter.loading")} />;
   const { matter } = data;
   return (
     <section>
