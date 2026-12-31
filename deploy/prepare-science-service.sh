@@ -42,6 +42,13 @@ STAMP="$WORK_DIR/requirements.sha256"
 
 mkdir -p "$WORK_DIR"
 
+# pip unpacks wheels under TMPDIR; deployment VMs (and CI sandboxes)
+# often mount /tmp as a small tmpfs that the torch wheel alone would
+# fill, so installs stage inside the work dir, on the same filesystem
+# as the environment being built.
+mkdir -p "$WORK_DIR/.tmp"
+export TMPDIR="$WORK_DIR/.tmp"
+
 REQ_HASH="$(sha256sum "$REQUIREMENTS" | awk '{print $1}')"
 STAMPED_HASH=""
 STAMPED_LAYOUT=""

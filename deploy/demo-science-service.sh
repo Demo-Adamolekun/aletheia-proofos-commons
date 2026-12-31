@@ -41,10 +41,14 @@ mkdir -p "$WORK_DIR"
 
 bash "$REPO_ROOT/deploy/prepare-science-service.sh" "$WORK_DIR"
 
-# Which environment layout did prepare produce? ("<hash> venv|target")
+# Which environment layout did prepare produce? ("<hash> venv|target";
+# the stamp has no trailing newline, so read reports failure after a
+# successful read — validate the value instead of trusting the status)
 LAYOUT="venv"
 if [ -f "$WORK_DIR/requirements.sha256" ]; then
-  read -r _stamp_hash LAYOUT < "$WORK_DIR/requirements.sha256" || LAYOUT="venv"
+  _stamp_hash=""
+  read -r _stamp_hash LAYOUT < "$WORK_DIR/requirements.sha256" || true
+  [ "$LAYOUT" = "target" ] || LAYOUT="venv"
 fi
 
 # Per-deployment bearer token: generated once, persisted 0600, reused
