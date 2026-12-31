@@ -207,7 +207,7 @@ The evaluation instrument is a structured evaluation packet and report form that
 
 ### The next twelve months
 
-The plan the $125,000 fellowship request was written against, stated as a plan. These are commitments of work, not results:
+The project's plan for the next twelve months, stated as a plan. These are commitments of work, not results:
 
 - **Complete the independent evaluation.** The commissioned evaluation runs on its dedicated instance; when the evaluator's report is returned, it is published in full, favourable or not, with the evaluator's independence disclosure alongside it.
 - **Run the founding pilot cohort.** Three institutions, three different decision workflows, working the Verdict Tests on synthetic data and recording their findings in their own words.
