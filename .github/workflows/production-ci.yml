@@ -963,8 +963,8 @@ jobs:
       - name: Upload generated matrix on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-    with:
-            name: evidence-matrix
+      with:
+        name: evidence-matrix
           path: docs/V20_EVIDENCE_MATRIX.md
   eval-gate:
     name: Evaluation gate (CB-03)
