@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_7b1dd06ce3d2ac7f0b90a702db7e594c",
+  "manifestId": "srcmanifest_e56fcfa58d9e7c482125e1960dd7d9ac",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -35,11 +35,11 @@
   "files": [
     {
       "path": "Dockerfile",
-      "sha256": "11915e0e35b66e12b199369cce63ec9fea7c13de6da811e1c35c4ca40071779c"
+      "sha256": "0c266d0b81b312085cece024d26b5f0daf3132f4fe102c171741dfa4c19e4296"
     },
     {
       "path": "Dockerfile.cell",
-      "sha256": "4c2cc526470f9edf5f1fa6f22405b9a5742c114a9183d581afe89c2fd10b3e44"
+      "sha256": "5223518c48a6894a610f6a6d9ed49255c021fdd263927d2050920e469b147394"
     },
     {
       "path": "core/canonical.js",
@@ -1711,7 +1711,7 @@
     },
     {
       "path": "tests/integration/import-graph.test.ts",
-      "sha256": "379dc1ac1cc24d19c999c95b8b3f1c4a14f8861d13d592aeaa277b7c786ae6b5"
+      "sha256": "1c66fd479dc4605e419b335361fd67f0c0a7ddb48695fc2ba6b5bd657d41103e"
     },
     {
       "path": "tests/integration/instance-signing.test.ts",
@@ -2242,6 +2242,10 @@
       "sha256": "56def99e341e1f53ab6f686bf2d9ce20d9d481789afd173423551043c312546b"
     },
     {
+      "path": "tests/unit/runtime-sdk.test.ts",
+      "sha256": "f30b53e7d832e59c6d29fc779881ad4f01d78690819427cafb1a9f640b1fd69f"
+    },
+    {
       "path": "tests/unit/shadow-review.test.ts",
       "sha256": "18a15220ae72205e5ea36106ca9481dd9dbc69fa30c9d9ee06f8d8c09907f1c9"
     },
@@ -2518,8 +2522,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 621,
-  "manifestHash": "sha256:7b1dd06ce3d2ac7f0b90a702db7e594c7755c3ae9232ba8fbb35261a1aee0906",
-  "supersedesRef": "sha256:a96f4380e9f1c410a84dede33a701c39c47482e0fb0875364144264ba21e39d8",
-  "createdAt": "2026-12-30T22:29:32.560Z"
+  "fileCount": 622,
+  "manifestHash": "sha256:e56fcfa58d9e7c482125e1960dd7d9ac2c36512e78d21b9389acbe4354ddf3a8",
+  "supersedesRef": "sha256:7b1dd06ce3d2ac7f0b90a702db7e594c7755c3ae9232ba8fbb35261a1aee0906",
+  "createdAt": "2026-12-31T01:04:02.258Z"
 }
