@@ -1,0 +1,22 @@
+{
+  "runKind": "smoke",
+  "note": "Pipeline execution record. A run on the development split is infrastructure evidence, not a benchmark result; the benchmark's reported result is the principal run over validation + held-out under BM2-2 (spec section 2).",
+  "runnerVersion": "bm2-runner/1",
+  "buildCommit": "bb04e81ef3be10164f1d4c68f9f2e03792df2d5d",
+  "split": "development",
+  "arms": [
+    "B2",
+    "B4",
+    "B5"
+  ],
+  "scenarioIds": [
+    "BM2-AI-01",
+    "BM2-CP-01",
+    "BM2-EI-01",
+    "BM2-PI-01",
+    "BM2-UD-01"
+  ],
+  "transductionAggregateSha256": "5020483e210c6d8c704b34578975d22267d3a68e3d810fbe93229c381ecd6d58",
+  "startedAt": "2026-12-31T20:31:04.873Z",
+  "recordCount": 15
+}

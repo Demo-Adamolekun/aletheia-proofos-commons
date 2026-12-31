@@ -13,6 +13,11 @@
   },
   "scripts": {
     "audit:airlock": "node --disable-warning=ExperimentalWarning scripts/audit-advisory-airlock.mjs",
+    "benchmark:run": "node tools/benchmark-v2/runner.mjs",
+    "benchmark:score": "node tools/benchmark-v2/score-benchmark.mjs",
+    "benchmark:test": "node tools/benchmark-v2/test-label-isolation.mjs && node tools/benchmark-v2/test-scoring.mjs",
+    "benchmark:transduce": "node tools/benchmark-v2/transduce.mjs",
+    "benchmark:transduce:check": "node tools/benchmark-v2/transduce.mjs --check",
     "build": "node scripts/build.mjs",
     "build:coverage": "ALETHEIA_BUILD_COVERAGE=1 node scripts/build.mjs",
     "check:differential": "node scripts/differential-check.mjs",

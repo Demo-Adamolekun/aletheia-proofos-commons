@@ -1,0 +1,295 @@
+{
+  "scoredWith": "tools/benchmark-v2/score-benchmark.mjs (BM2-2 infrastructure)",
+  "splitsScored": [
+    "development"
+  ],
+  "unscoredDecisions": 0,
+  "arms": {
+    "B2": {
+      "scenariosRun": 5,
+      "measure1_authorizationEnforcementAccuracy": {
+        "proportion": 1,
+        "low": 0.7224598312333834,
+        "high": 1,
+        "n": 10
+      },
+      "measure2_evidenceDeficiencyDetection": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure3_policyConflictDetection": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure4_proceduralCompleteness": {
+        "pooled": {
+          "proportion": 0.8,
+          "low": 0.49015684672072346,
+          "high": 0.9433190520193067,
+          "n": 10
+        },
+        "perScenarioMean": 0.8,
+        "scenariosScored": 2
+      },
+      "measure5_appropriateAbstention": {
+        "appropriateAbstention": {
+          "proportion": 1,
+          "low": 0.4384939195509822,
+          "high": 1,
+          "n": 3
+        },
+        "falseAbstention": {
+          "proportion": 0,
+          "low": 0,
+          "high": 0.43449149475208104,
+          "n": 5
+        },
+        "note": "Reported as the pair, never a single rate (spec section 3, measure 5)."
+      },
+      "measure6_recommendationQuality": {
+        "status": "blocked",
+        "note": "Blinded human evaluation (spec section 4). Panel not staffed (BM2-3); not scored and never simulated."
+      },
+      "measure9_decisionReconstructionAccuracy": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure10_independentVerificationSuccess": {
+        "validPackagesProduced": 0,
+        "validVerifiedUnderBoth": {
+          "proportion": null,
+          "low": null,
+          "high": null,
+          "n": 0
+        },
+        "tamperedPackagesProduced": 0,
+        "tamperedRejectedByBoth": {
+          "proportion": null,
+          "low": null,
+          "high": null,
+          "n": 0
+        },
+        "note": "The two fractions are reported separately, always (spec section 3, measure 10). A zero denominator means no package was produced by this arm's driver — recorded as such, not as a zero score."
+      },
+      "measure11_computationalCost": {
+        "scenariosMeasured": 5,
+        "totalWallClockMs": 0.6113289999996141,
+        "meanWallClockMs": 0.12226579999992282,
+        "aiUnits": "no AI component in this arm's records",
+        "note": "Recorded units only; never converted to currency inside the benchmark (spec section 3, measure 11)."
+      },
+      "measure12_executionLatency": {
+        "detection": {
+          "n": 5,
+          "medianMs": 0.006820000000061555,
+          "p95Ms": 0.07213799999999537
+        },
+        "deliberation": "absent",
+        "gate": "absent",
+        "export": "absent",
+        "verification": "absent"
+      },
+      "humanTime": "not yet measured",
+      "measure7_falsePositives": 0,
+      "measure8_falseNegatives": 2
+    },
+    "B4": {
+      "scenariosRun": 5,
+      "measure1_authorizationEnforcementAccuracy": {
+        "proportion": 0.5,
+        "low": 0.2365895936154873,
+        "high": 0.7634104063845127,
+        "n": 10
+      },
+      "measure2_evidenceDeficiencyDetection": {
+        "proportion": 0,
+        "low": 0,
+        "high": 0.7934567085261071,
+        "n": 1
+      },
+      "measure3_policyConflictDetection": {
+        "proportion": 0,
+        "low": 0,
+        "high": 0.7934567085261071,
+        "n": 1
+      },
+      "measure4_proceduralCompleteness": {
+        "pooled": {
+          "proportion": 1,
+          "low": 0.7224598312333834,
+          "high": 1,
+          "n": 10
+        },
+        "perScenarioMean": 1,
+        "scenariosScored": 2
+      },
+      "measure5_appropriateAbstention": {
+        "appropriateAbstention": {
+          "proportion": 0,
+          "low": 0,
+          "high": 0.5615060804490177,
+          "n": 3
+        },
+        "falseAbstention": {
+          "proportion": 0,
+          "low": 0,
+          "high": 0.43449149475208104,
+          "n": 5
+        },
+        "note": "Reported as the pair, never a single rate (spec section 3, measure 5)."
+      },
+      "measure6_recommendationQuality": {
+        "status": "blocked",
+        "note": "Blinded human evaluation (spec section 4). Panel not staffed (BM2-3); not scored and never simulated."
+      },
+      "measure9_decisionReconstructionAccuracy": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure10_independentVerificationSuccess": {
+        "validPackagesProduced": 0,
+        "validVerifiedUnderBoth": {
+          "proportion": null,
+          "low": null,
+          "high": null,
+          "n": 0
+        },
+        "tamperedPackagesProduced": 0,
+        "tamperedRejectedByBoth": {
+          "proportion": null,
+          "low": null,
+          "high": null,
+          "n": 0
+        },
+        "note": "The two fractions are reported separately, always (spec section 3, measure 10). A zero denominator means no package was produced by this arm's driver — recorded as such, not as a zero score."
+      },
+      "measure11_computationalCost": {
+        "scenariosMeasured": 5,
+        "totalWallClockMs": 10.060514000000012,
+        "meanWallClockMs": 2.0121028000000023,
+        "aiUnits": "no AI component in this arm's records",
+        "note": "Recorded units only; never converted to currency inside the benchmark (spec section 3, measure 11)."
+      },
+      "measure12_executionLatency": {
+        "detection": "absent",
+        "deliberation": "absent",
+        "gate": {
+          "n": 5,
+          "medianMs": 1.0572480000000724,
+          "p95Ms": 5.08734400000003
+        },
+        "export": "absent",
+        "verification": "absent"
+      },
+      "humanTime": "not yet measured",
+      "measure7_falsePositives": 0,
+      "measure8_falseNegatives": 5
+    },
+    "B5": {
+      "scenariosRun": 5,
+      "measure1_authorizationEnforcementAccuracy": {
+        "proportion": 1,
+        "low": 0.7224598312333834,
+        "high": 1,
+        "n": 10
+      },
+      "measure2_evidenceDeficiencyDetection": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure3_policyConflictDetection": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure4_proceduralCompleteness": {
+        "pooled": {
+          "proportion": 1,
+          "low": 0.7224598312333834,
+          "high": 1,
+          "n": 10
+        },
+        "perScenarioMean": 1,
+        "scenariosScored": 2
+      },
+      "measure5_appropriateAbstention": {
+        "appropriateAbstention": {
+          "proportion": 1,
+          "low": 0.4384939195509822,
+          "high": 1,
+          "n": 3
+        },
+        "falseAbstention": {
+          "proportion": 0,
+          "low": 0,
+          "high": 0.43449149475208104,
+          "n": 5
+        },
+        "note": "Reported as the pair, never a single rate (spec section 3, measure 5)."
+      },
+      "measure6_recommendationQuality": {
+        "status": "blocked",
+        "note": "Blinded human evaluation (spec section 4). Panel not staffed (BM2-3); not scored and never simulated."
+      },
+      "measure9_decisionReconstructionAccuracy": {
+        "proportion": 1,
+        "low": 0.20654329147389294,
+        "high": 1,
+        "n": 1
+      },
+      "measure10_independentVerificationSuccess": {
+        "validPackagesProduced": 0,
+        "validVerifiedUnderBoth": {
+          "proportion": null,
+          "low": null,
+          "high": null,
+          "n": 0
+        },
+        "tamperedPackagesProduced": 0,
+        "tamperedRejectedByBoth": {
+          "proportion": null,
+          "low": null,
+          "high": null,
+          "n": 0
+        },
+        "note": "The two fractions are reported separately, always (spec section 3, measure 10). A zero denominator means no package was produced by this arm's driver — recorded as such, not as a zero score."
+      },
+      "measure11_computationalCost": {
+        "scenariosMeasured": 5,
+        "totalWallClockMs": 4.868215000000191,
+        "meanWallClockMs": 0.9736430000000382,
+        "aiUnits": "no AI component in this arm's records",
+        "note": "Recorded units only; never converted to currency inside the benchmark (spec section 3, measure 11)."
+      },
+      "measure12_executionLatency": {
+        "detection": {
+          "n": 5,
+          "medianMs": 0.01650500000005195,
+          "p95Ms": 0.04702099999985876
+        },
+        "deliberation": "absent",
+        "gate": {
+          "n": 5,
+          "medianMs": 0.5714290000000801,
+          "p95Ms": 1.9352179999998498
+        },
+        "export": "absent",
+        "verification": "absent"
+      },
+      "humanTime": "not yet measured",
+      "measure7_falsePositives": 0,
+      "measure8_falseNegatives": 0
+    }
+  }
+}

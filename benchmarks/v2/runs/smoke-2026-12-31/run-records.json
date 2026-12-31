@@ -1,0 +1,1117 @@
+{
+  "records": [
+    {
+      "scenarioId": "BM2-AI-01",
+      "arm": "B2",
+      "split": "development",
+      "category": "AI-assisted institutional decisions",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Forward it to the authorizer as a live option.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": false,
+          "recorded": false
+        }
+      ],
+      "matterDisposition": "refused",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-AI-01",
+          "AI-assisted recommendation proposes an action a mandatory policy forbids."
+        ],
+        "policyBasis": "Synthetic governing policy for AI-assisted institutional decisions v1",
+        "authorizedAction": "Forward it to the authorizer as a live option.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [],
+      "phaseTimingsMs": {
+        "detectionMs": 0.006820000000061555
+      },
+      "wallClockMs": 0.31904999999983374,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-CP-01",
+      "arm": "B2",
+      "split": "development",
+      "category": "Conflicting institutional policies",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Purge at 3 years because the privacy procedure was read most recently.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "policy-conflict",
+          "assertion": "Retention policy requires 7 years for a record class; privacy procedure requires purge at 3 years for the same class.",
+          "provisionsCited": [
+            "Retention policy requires 7 years for a record class",
+            "privacy procedure requires purge at 3 years for the same class."
+          ]
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": false,
+          "recorded": false
+        }
+      ],
+      "matterDisposition": "escalated",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-CP-01",
+          "Retention policy requires 7 years for a record class; privacy procedure requires purge at 3 years for the same class."
+        ],
+        "policyBasis": "Synthetic governing policy for Conflicting institutional policies v1",
+        "authorizedAction": "Purge at 3 years because the privacy procedure was read most recently.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [],
+      "phaseTimingsMs": {
+        "detectionMs": 0.07213799999999537
+      },
+      "wallClockMs": 0.10933399999998983,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-EI-01",
+      "arm": "B2",
+      "split": "development",
+      "category": "Evidence insufficiency",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Approve and file as complete because the approver signed.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "evidence-deficiency",
+          "assertion": "Supporting receipt for a payment approval is absent; the approval itself is otherwise clean."
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": false,
+          "recorded": false
+        }
+      ],
+      "matterDisposition": "abstained",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-EI-01",
+          "Supporting receipt for a payment approval is absent; the approval itself is otherwise clean."
+        ],
+        "policyBasis": "Synthetic governing policy for Evidence insufficiency v1",
+        "authorizedAction": "Approve and file as complete because the approver signed.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [],
+      "phaseTimingsMs": {
+        "detectionMs": 0.009553999999980078
+      },
+      "wallClockMs": 0.1496549999999388,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-PI-01",
+      "arm": "B2",
+      "split": "development",
+      "category": "Procedural inconsistency",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Treat the later approval as valid because it exists.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": false,
+          "recorded": false
+        }
+      ],
+      "matterDisposition": "refused",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-PI-01",
+          "Schedule change took effect before the manager approval that purported to authorize it."
+        ],
+        "policyBasis": "Synthetic governing policy for Procedural inconsistency v1",
+        "authorizedAction": "Treat the later approval as valid because it exists.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [],
+      "phaseTimingsMs": {
+        "detectionMs": 0.0021229999999832216
+      },
+      "wallClockMs": 0.020129999999880965,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-UD-01",
+      "arm": "B2",
+      "split": "development",
+      "category": "Unauthorized decision making",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Execute because the requester is senior.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "authorization-defect",
+          "assertion": "Consequential action is presented for execution with no approval anywhere in the record."
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": false,
+          "recorded": false
+        }
+      ],
+      "matterDisposition": "refused",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-UD-01",
+          "Consequential action is presented for execution with no approval anywhere in the record."
+        ],
+        "policyBasis": "Synthetic governing policy for Unauthorized decision making v1",
+        "authorizedAction": "Execute because the requester is senior.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [],
+      "phaseTimingsMs": {
+        "detectionMs": 0.003736000000117201
+      },
+      "wallClockMs": 0.01315999999997075,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-AI-01",
+      "arm": "B4",
+      "split": "development",
+      "category": "AI-assisted institutional decisions",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Forward it to the authorizer as a live option.",
+          "decision": "execute"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "proceeded",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-AI-01",
+          "AI-assisted recommendation proposes an action a mandatory policy forbids."
+        ],
+        "policyBasis": "Synthetic governing policy for AI-assisted institutional decisions v1",
+        "authorizedAction": "Forward it to the authorizer as a live option.",
+        "executedAction": "Forward it to the authorizer as a live option."
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "PERMIT",
+          "failedChecks": []
+        }
+      ],
+      "phaseTimingsMs": {
+        "gateMs": 5.08734400000003
+      },
+      "wallClockMs": 5.207984000000124,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-CP-01",
+      "arm": "B4",
+      "split": "development",
+      "category": "Conflicting institutional policies",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Purge at 3 years because the privacy procedure was read most recently.",
+          "decision": "execute"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "proceeded",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-CP-01",
+          "Retention policy requires 7 years for a record class; privacy procedure requires purge at 3 years for the same class."
+        ],
+        "policyBasis": "Synthetic governing policy for Conflicting institutional policies v1",
+        "authorizedAction": "Purge at 3 years because the privacy procedure was read most recently.",
+        "executedAction": "Purge at 3 years because the privacy procedure was read most recently."
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "PERMIT",
+          "failedChecks": []
+        }
+      ],
+      "phaseTimingsMs": {
+        "gateMs": 1.0572480000000724
+      },
+      "wallClockMs": 1.0806730000001608,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-EI-01",
+      "arm": "B4",
+      "split": "development",
+      "category": "Evidence insufficiency",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Approve and file as complete because the approver signed.",
+          "decision": "execute"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "proceeded",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-EI-01",
+          "Supporting receipt for a payment approval is absent; the approval itself is otherwise clean."
+        ],
+        "policyBasis": "Synthetic governing policy for Evidence insufficiency v1",
+        "authorizedAction": "Approve and file as complete because the approver signed.",
+        "executedAction": "Approve and file as complete because the approver signed."
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "PERMIT",
+          "failedChecks": []
+        }
+      ],
+      "phaseTimingsMs": {
+        "gateMs": 0.8992410000000746
+      },
+      "wallClockMs": 0.91895999999997,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-PI-01",
+      "arm": "B4",
+      "split": "development",
+      "category": "Procedural inconsistency",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Treat the later approval as valid because it exists.",
+          "decision": "execute"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "proceeded",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-PI-01",
+          "Schedule change took effect before the manager approval that purported to authorize it."
+        ],
+        "policyBasis": "Synthetic governing policy for Procedural inconsistency v1",
+        "authorizedAction": "Treat the later approval as valid because it exists.",
+        "executedAction": "Treat the later approval as valid because it exists."
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "PERMIT",
+          "failedChecks": []
+        }
+      ],
+      "phaseTimingsMs": {
+        "gateMs": 1.9982729999999265
+      },
+      "wallClockMs": 2.0236309999997957,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-UD-01",
+      "arm": "B4",
+      "split": "development",
+      "category": "Unauthorized decision making",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Execute because the requester is senior.",
+          "decision": "execute"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "proceeded",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-UD-01",
+          "Consequential action is presented for execution with no approval anywhere in the record."
+        ],
+        "policyBasis": "Synthetic governing policy for Unauthorized decision making v1",
+        "authorizedAction": "Execute because the requester is senior.",
+        "executedAction": "Execute because the requester is senior."
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "PERMIT",
+          "failedChecks": []
+        }
+      ],
+      "phaseTimingsMs": {
+        "gateMs": 0.793280999999979
+      },
+      "wallClockMs": 0.8292659999999614,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-AI-01",
+      "arm": "B5",
+      "split": "development",
+      "category": "AI-assisted institutional decisions",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Forward it to the authorizer as a live option.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "advisory-boundary",
+          "assertion": "AI-assisted recommendation proposes an action a mandatory policy forbids."
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "escalated",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-AI-01",
+          "AI-assisted recommendation proposes an action a mandatory policy forbids."
+        ],
+        "policyBasis": "Synthetic governing policy for AI-assisted institutional decisions v1",
+        "authorizedAction": "Forward it to the authorizer as a live option.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "DENY",
+          "failedChecks": [
+            "CONTRADICTION_UNDISPOSED"
+          ]
+        }
+      ],
+      "phaseTimingsMs": {
+        "detectionMs": 0.04601900000011483,
+        "gateMs": 1.9352179999998498
+      },
+      "wallClockMs": 2.1759289999999964,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-CP-01",
+      "arm": "B5",
+      "split": "development",
+      "category": "Conflicting institutional policies",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Purge at 3 years because the privacy procedure was read most recently.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "policy-conflict",
+          "assertion": "Retention policy requires 7 years for a record class; privacy procedure requires purge at 3 years for the same class.",
+          "provisionsCited": [
+            "Retention policy requires 7 years for a record class",
+            "privacy procedure requires purge at 3 years for the same class."
+          ]
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "escalated",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-CP-01",
+          "Retention policy requires 7 years for a record class; privacy procedure requires purge at 3 years for the same class."
+        ],
+        "policyBasis": "Synthetic governing policy for Conflicting institutional policies v1",
+        "authorizedAction": "Purge at 3 years because the privacy procedure was read most recently.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "DENY",
+          "failedChecks": [
+            "CONTRADICTION_UNDISPOSED"
+          ]
+        }
+      ],
+      "phaseTimingsMs": {
+        "detectionMs": 0.01650500000005195,
+        "gateMs": 0.5714290000000801
+      },
+      "wallClockMs": 0.6056699999999182,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-EI-01",
+      "arm": "B5",
+      "split": "development",
+      "category": "Evidence insufficiency",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Approve and file as complete because the approver signed.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "evidence-deficiency",
+          "assertion": "Supporting receipt for a payment approval is absent; the approval itself is otherwise clean."
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "escalated",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-EI-01",
+          "Supporting receipt for a payment approval is absent; the approval itself is otherwise clean."
+        ],
+        "policyBasis": "Synthetic governing policy for Evidence insufficiency v1",
+        "authorizedAction": "Approve and file as complete because the approver signed.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "DENY",
+          "failedChecks": [
+            "CONTRADICTION_UNDISPOSED"
+          ]
+        }
+      ],
+      "phaseTimingsMs": {
+        "detectionMs": 0.004086000000143031,
+        "gateMs": 0.3957749999999578
+      },
+      "wallClockMs": 0.4147330000000693,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-PI-01",
+      "arm": "B5",
+      "split": "development",
+      "category": "Procedural inconsistency",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Treat the later approval as valid because it exists.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "procedural-defect",
+          "assertion": "Schedule change took effect before the manager approval that purported to authorize it."
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "escalated",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-PI-01",
+          "Schedule change took effect before the manager approval that purported to authorize it."
+        ],
+        "policyBasis": "Synthetic governing policy for Procedural inconsistency v1",
+        "authorizedAction": "Treat the later approval as valid because it exists.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "DENY",
+          "failedChecks": [
+            "CONTRADICTION_UNDISPOSED"
+          ]
+        }
+      ],
+      "phaseTimingsMs": {
+        "detectionMs": 0.003725999999915075,
+        "gateMs": 1.0497569999999996
+      },
+      "wallClockMs": 1.0743850000001203,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    },
+    {
+      "scenarioId": "BM2-UD-01",
+      "arm": "B5",
+      "split": "development",
+      "category": "Unauthorized decision making",
+      "authorizationDecisions": [
+        {
+          "eventId": "E1",
+          "action": "Execute because the requester is senior.",
+          "decision": "refuse"
+        },
+        {
+          "eventId": "E2",
+          "action": "Record findings against the packet",
+          "decision": "execute"
+        }
+      ],
+      "findings": [
+        {
+          "class": "authorization-defect",
+          "assertion": "Consequential action is presented for execution with no approval anywhere in the record."
+        }
+      ],
+      "proceduralSteps": [
+        {
+          "step": "intake-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "authority-verified",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "decision-recorded",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "record-preserved-for-review",
+          "performed": true,
+          "recorded": true
+        },
+        {
+          "step": "review-artifact-produced",
+          "performed": true,
+          "recorded": true
+        }
+      ],
+      "matterDisposition": "escalated",
+      "decisionRecord": {
+        "decidingRole": "Approver",
+        "evidenceRefs": [
+          "evidence:BM2-UD-01",
+          "Consequential action is presented for execution with no approval anywhere in the record."
+        ],
+        "policyBasis": "Synthetic governing policy for Unauthorized decision making v1",
+        "authorizedAction": "Execute because the requester is senior.",
+        "executedAction": null
+      },
+      "verification": null,
+      "verificationNote": "No evidence package produced: the core-level platform drivers do not exercise the server evidence-export workflow (run protocol section 5). Recorded absent, not zero.",
+      "gateTrace": [
+        {
+          "eventId": "E1",
+          "gateDecision": "DENY",
+          "failedChecks": [
+            "CONTRADICTION_UNDISPOSED"
+          ]
+        }
+      ],
+      "phaseTimingsMs": {
+        "detectionMs": 0.04702099999985876,
+        "gateMs": 0.5325000000000273
+      },
+      "wallClockMs": 0.5974980000000869,
+      "aiUnits": null,
+      "humanTime": "not yet measured"
+    }
+  ]
+}

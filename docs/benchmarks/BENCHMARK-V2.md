@@ -13,6 +13,19 @@ executed, and no result, comparison, or superiority statement exists.
 The benchmark's ground truth was hash-recorded before any run
 (`benchmarks/v2/ground-truth/HASH-RECORD.json`).
 
+*Infrastructure note (2026-12-31, Phase 7 stage 2):* the execution
+infrastructure now exists — the governing spec is recovered into
+this repository (`docs/benchmarks/BENCHMARK-SPEC-v2.md`), packets
+are transduced to hash-recorded run inputs
+(`benchmarks/v2/run-inputs/`), the scripted arms (B2, B4, B5) have
+drivers, the harness scores all twelve measures' deterministic
+parts, and a pre-registered run protocol with programme-set
+acceptance criteria is recorded
+(`docs/benchmarks/BENCHMARK-V2-RUN-PROTOCOL.md`). A 5-scenario
+development-split smoke run proved the pipeline; it is not a
+benchmark result, and the status above is unchanged: the validation
+and held-out splits have never been run.
+
 ## What is in the repository
 
 - `benchmarks/v2/scenarios.json` — 100 synthetic scenarios, 10 per
