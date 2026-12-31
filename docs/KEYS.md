@@ -42,6 +42,26 @@ and serves public-key, list and verify duties only; startup asserts on
 the `releaseSigner` actually built and refuses if it is file-backed.
 Environment-variable presence no longer satisfies the guard.
 
+## Key-service implementations — designation of record
+
+Two implementations of the key-service boundary exist in this repository,
+with distinct, deliberate roles:
+
+- **Implementation of record:** the TypeScript key service
+  (`src/server/crypto/key-service.ts` with
+  `src/server/crypto/pkcs11-cli-provider.ts`, launched in the deployment by
+  `deploy/demo-key-service.mjs`). This is the only key service wired to a
+  deployment path, and the one the production posture above refers to.
+- **Independent reference implementation:** the Python service in
+  `services/key-service-pkcs11` (PyKCS11, library-level token access). It
+  is a complete, tested second implementation of the same boundary,
+  retained deliberately as independent-implementation evidence for the
+  interface (register claim CR-069). It is **not** wired to any deployment
+  path, is not a fallback for the implementation of record, and is not
+  experimental: its claim is interface correctness only, as its own README
+  states. Wiring a caller to it would be a deployment decision requiring
+  its own change; nothing in the deployment depends on it.
+
 ## The institution root (F5)
 
 The root is offline. It signs only keyset statements (which keys, for what

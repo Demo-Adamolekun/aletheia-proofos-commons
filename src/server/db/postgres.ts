@@ -1,9 +1,9 @@
 // PostgreSQL adapter (V18-OPS-001).
 //
 // What this is: an async adapter over the `pg` driver (dependency `pg`
-// 8.16.3 — NOT in package.json; the build stream owns package.json, so the
-// adapter loads `pg` through a dynamic import and this file compiles against
-// the minimal declarations in pg-types.d.ts), a migration runner for
+// 8.16.3, declared in package.json `dependencies`; the adapter loads `pg`
+// through a dynamic import so the SQLite path never loads it, and this file
+// compiles against the minimal declarations in pg-types.d.ts), a migration runner for
 // migrations/pg/*.sql, separate database roles (migrations/pg/roles.sql),
 // and a SERIALIZABLE transaction helper with retry on serialization failure
 // (SQLSTATE 40001) for the release gate.
@@ -63,8 +63,8 @@ interface PgPoolLike {
 }
 
 async function loadPg(): Promise<{ Pool: new (config: Record<string, unknown>) => PgPoolLike }> {
-  // Dynamic import: `pg` is an optional runtime dependency for the Postgres
-  // deployment flavour. The SQLite path never loads it.
+  // Dynamic import: the SQLite path never loads `pg`; it is loaded only
+  // when the Postgres adapter connects.
   const mod = (await import("pg")) as unknown as { Pool: new (config: Record<string, unknown>) => PgPoolLike };
   if (!mod.Pool) throw new Error("The 'pg' package is installed but does not export Pool. Install pg@8.16.3.");
   return mod;
