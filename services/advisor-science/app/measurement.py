@@ -26,6 +26,8 @@ import numpy as np
 import statsmodels.api as sm
 from scipy import stats
 
+from .receipts import build_receipt, library_versions
+
 GROUPS = ("intervention", "comparison")
 DEFAULT_BOOTSTRAP_RESAMPLES = 2000
 
@@ -112,7 +114,7 @@ def intervention_effect(
     # an ndarray, not a DataFrame — index it positionally, not with .iloc.
     conf_int = np.asarray(model.conf_int(alpha=0.05), dtype=float)
 
-    return {
+    result = {
         "interventionCount": len(intervention),
         "comparisonCount": len(comparison),
         "interventionMean": float(np.mean(y1)),
@@ -136,3 +138,16 @@ def intervention_effect(
             "rSquared": float(model.rsquared),
         },
     }
+    result["receipt"] = build_receipt(
+        algorithm_id="measurement.intervention-effect",
+        input_obj={
+            "observations": [
+                {"group": o.group, "outcome": o.outcome, "covariates": o.covariates} for o in observations
+            ],
+            "seed": seed,
+            "bootstrapResamples": bootstrap_resamples,
+        },
+        output_obj=result,
+        libraries=library_versions("numpy", "scipy", "statsmodels"),
+    )
+    return result

@@ -20,6 +20,8 @@ from dataclasses import dataclass
 import cvxpy as cp
 import numpy as np
 
+from .receipts import build_receipt, library_versions
+
 
 @dataclass(frozen=True)
 class Candidate:
@@ -76,7 +78,7 @@ def optimize_resolution(
     problem.solve(solver=cp.ECOS_BB)
 
     if problem.status not in (cp.OPTIMAL, cp.OPTIMAL_INACCURATE):
-        return {
+        result = {
             "status": str(problem.status),
             "selectedIds": [],
             "objectiveValue": None,
@@ -92,9 +94,10 @@ def optimize_resolution(
                 for i, c in enumerate(candidates)
             ],
         }
+        return _with_receipt(result, candidates, budget, risk_cap, uncertainty_penalty)
 
     chosen = np.array(x.value).reshape(-1) > 0.5
-    return {
+    result = {
         "status": str(problem.status),
         "selectedIds": [c.id for i, c in enumerate(candidates) if chosen[i]],
         "objectiveValue": float(adjusted @ chosen),
@@ -110,3 +113,29 @@ def optimize_resolution(
             for i, c in enumerate(candidates)
         ],
     }
+    return _with_receipt(result, candidates, budget, risk_cap, uncertainty_penalty)
+
+
+def _with_receipt(result: dict, candidates: list[Candidate], budget: float, risk_cap: float, uncertainty_penalty: float) -> dict:
+    result["receipt"] = build_receipt(
+        algorithm_id="resolution.optimize",
+        input_obj={
+            "candidates": [
+                {
+                    "id": c.id,
+                    "benefit": c.benefit,
+                    "cost": c.cost,
+                    "risk": c.risk,
+                    "uncertainty": c.uncertainty,
+                    "excluded": c.excluded,
+                }
+                for c in candidates
+            ],
+            "budget": budget,
+            "riskCap": risk_cap,
+            "uncertaintyPenalty": uncertainty_penalty,
+        },
+        output_obj=result,
+        libraries=library_versions("numpy", "cvxpy", "ecos"),
+    )
+    return result

@@ -9,6 +9,8 @@ that writes, executes, approves, or dispatches anything.
 
 from __future__ import annotations
 
+import hmac
+import os
 from typing import Literal
 
 from fastapi import FastAPI, Request
@@ -37,6 +39,29 @@ app = FastAPI(
 # configuration, and a no-op when OTEL_EXPORTER_OTLP_ENDPOINT is unset
 # (off-safe). See docs/observability/OPENTELEMETRY.md.
 setup_telemetry(app)
+
+
+# Inter-service authentication. When ADVISOR_SCIENCE_TOKEN is set in the
+# service's environment, every /v1/ computation route requires the
+# caller to present it as a bearer token — the single-deployment
+# topology (the app and this service are sibling processes inside one
+# deployment; see deploy/demo-science-service.sh) shares one generated
+# secret between exactly two processes, mirroring the key service's
+# KEY_SERVICE_TOKEN posture. When the variable is unset — local
+# development, CI, the compose demo overlay — no check is applied and
+# behaviour is exactly as before. /health stays unauthenticated: it
+# exposes only the service name and version, and readiness probes (the
+# deployment run script) must be able to poll it before they hold the
+# token. The token is read from the environment per request so tests
+# and operators can rotate it without code changes.
+@app.middleware("http")
+async def require_bearer_token(request: Request, call_next):
+    token = os.environ.get("ADVISOR_SCIENCE_TOKEN", "")
+    if token and request.url.path.startswith("/v1/"):
+        presented = request.headers.get("authorization", "")
+        if not hmac.compare_digest(presented, f"Bearer {token}"):
+            return JSONResponse(status_code=401, content={"detail": "unauthorized"})
+    return await call_next(request)
 
 
 @app.exception_handler(ValueError)
