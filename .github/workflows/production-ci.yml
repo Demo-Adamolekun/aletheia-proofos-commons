@@ -972,10 +972,10 @@ jobs:
     permissions:
       contents: read
     # CB-03 (Evaluation-as-CI Gate): runs the production evaluation
-    # artefacts — the standalone JS + Python verifiers over the published
-    # explorer records, the evidence v2 conformance corpus, the seeded
-    # 10,000-case differential check, the gate/identity model checks, and
-    # the Python verifier tests — under the versioned thresholds in
+      # artefacts — the standalone JS + Python verifiers over the published
+      # explorer records, the evidence v2 conformance corpus, the seeded
+      # 10,000-case differential check, the gate/identity model checks, and
+      # the Python verifier tests — under the versioned thresholds in
     # eval-gates/gates.json (schema eval-gates/1.0). A suite crossing its
     # threshold fails this job, which blocks the merge. The job executes
     # the same artefacts the production verifiers execute;
