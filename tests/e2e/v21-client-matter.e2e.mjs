@@ -547,7 +547,147 @@ try {
   await cw.getByText(/The audit trail is available to administrators and auditors/).waitFor();
   step("audit view: a role with no audit access is told which roles may view it");
 
-  // 15. Sign out; wrong password fails; sign in again.
+  // 15. Walkthrough fixes (2026-12-30), the progress and failure paths:
+  // the advisor and deliberation buttons show their in-progress label
+  // while the request is in flight (requests held at the route so the
+  // busy state is observed, not raced); the Work-tab sections whose
+  // loading state the fix changed show their error state with a retry
+  // when their request fails (503 fault injection — the same fail-closed
+  // response class these scripts already expect); the preflight button
+  // shows its running label and its history list has the same error
+  // state; and a release attempt whose execution call fails refreshes
+  // the gate checklist beside the error instead of leaving it stale.
+  await nav(cw, matter2Url);
+  await cw.locator(".doc-title").waitFor();
+  let releaseGenerate;
+  const generateHeld = new Promise((r) => { releaseGenerate = r; });
+  await cw.route(`**/api/matters/${matter2.matter.id}/recommendations/generate`, async (route) => {
+    await generateHeld;
+    await route.continue();
+  });
+  await cw.getByRole("button", { name: "Get a template suggestion" }).click();
+  await cw.getByRole("button", { name: "Generating a suggestion…" }).waitFor();
+  releaseGenerate();
+  await cw.getByText("Suggestion recorded.").waitFor();
+  await cw.unroute(`**/api/matters/${matter2.matter.id}/recommendations/generate`);
+  step("advisor generation shows its in-progress label while in flight");
+  await cw.route(`**/api/matters/${matter2.matter.id}/recommendations/generate`, async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Suggestions unavailable (synthetic fault injection)." } }) });
+  });
+  await cw.getByRole("button", { name: "Get a template suggestion" }).click();
+  await cw.getByText("Suggestions unavailable (synthetic fault injection).").waitFor();
+  await cw.getByRole("button", { name: "Get a template suggestion" }).waitFor();
+  await cw.unroute(`**/api/matters/${matter2.matter.id}/recommendations/generate`);
+  step("advisor generation failure: the error is shown and the button is usable again");
+  let releaseDelib;
+  const delibHeld = new Promise((r) => { releaseDelib = r; });
+  await cw.route(`**/api/matters/${matter2.matter.id}/deliberations`, async (route) => {
+    if (route.request().method() === "POST") await delibHeld;
+    await route.continue();
+  });
+  await cw.getByRole("button", { name: "Run a template deliberation" }).click();
+  await cw.getByRole("button", { name: "Running the deliberation…" }).waitFor();
+  releaseDelib();
+  await cw.getByText("Deliberation recorded.").waitFor();
+  await cw.unroute(`**/api/matters/${matter2.matter.id}/deliberations`);
+  step("deliberation run shows its in-progress label while in flight");
+  await cw.getByRole("button", { name: "View the six contributions" }).first().click();
+  await cw.getByRole("button", { name: "Hide contributions" }).first().waitFor();
+  step("deliberation entry expands to its six contributions");
+  await cw.route(`**/api/matters/${matter2.matter.id}/deliberations`, async (route) => {
+    if (route.request().method() === "POST") {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Deliberations unavailable (synthetic fault injection)." } }) });
+    } else await route.continue();
+  });
+  await cw.getByRole("button", { name: "Run a template deliberation" }).click();
+  await cw.getByText("Deliberations unavailable (synthetic fault injection).").first().waitFor();
+  await cw.unroute(`**/api/matters/${matter2.matter.id}/deliberations`);
+  step("deliberation failure: the error is shown beside the recorded deliberation");
+  await cw.route(`**/api/matters/${matter2.matter.id}/deliberations`, async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Deliberations unavailable (synthetic fault injection)." } }) });
+    } else await route.continue();
+  });
+  await cw.route(`**/api/matters/${matter2.matter.id}/control-coverage`, async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Control coverage unavailable (synthetic fault injection)." } }) });
+  });
+  await nav(cw, matter2Url);
+  await cw.getByText("Deliberations unavailable (synthetic fault injection).").waitFor();
+  await cw.getByText("Control coverage unavailable (synthetic fault injection).").waitFor();
+  await cw.unroute(`**/api/matters/${matter2.matter.id}/deliberations`);
+  await cw.unroute(`**/api/matters/${matter2.matter.id}/control-coverage`);
+  await cw.locator(".notice-error", { hasText: "Deliberations unavailable" }).getByRole("button", { name: "Try again" }).click();
+  await cw.getByText(/Input snapshot/).first().waitFor();
+  await cw.locator(".notice-error", { hasText: "Control coverage unavailable" }).getByRole("button", { name: "Try again" }).click();
+  await cw.locator(".notice-error", { hasText: "Control coverage unavailable" }).waitFor({ state: "detached" });
+  step("work-tab sections: deliberation and control-coverage error states offer a retry that recovers");
+  await au.route(`**/api/matters/${matter2.matter.id}/refusals`, async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Refusals unavailable (synthetic fault injection)." } }) });
+  });
+  await nav(au, matter2Url);
+  await au.getByText("Refusals unavailable (synthetic fault injection).").waitFor();
+  await au.unroute(`**/api/matters/${matter2.matter.id}/refusals`);
+  await au.locator(".notice-error", { hasText: "Refusals unavailable" }).getByRole("button", { name: "Try again" }).click();
+  await au.getByText("Nothing has been refused on this matter.").waitFor();
+  step("refusals section: error state offers a retry that recovers");
+  await nav(cw, matter2Url);
+  await cw.locator(".doc-title").waitFor();
+  await cw.getByRole("button", { name: "Draft an action" }).click();
+  await cw.getByLabel("Title").fill("Heat notice — follow-up");
+  await cw.getByLabel("Address (email or URL)").fill("jamie@example.invalid");
+  await cw.getByLabel("Document to release").fill("Dear Jamie Example, we are following up on the heating report. Synthetic text.");
+  await cw.getByRole("button", { name: "Save draft" }).click();
+  await cw.getByRole("button", { name: "Submit for approval" }).waitFor();
+  const action3Url = cw.url();
+  const action3Id = action3Url.split("/actions/")[1];
+  let releaseSubmit;
+  const submitHeld = new Promise((r) => { releaseSubmit = r; });
+  await cw.route(`**/api/actions/${action3Id}/submit`, async (route) => {
+    await submitHeld;
+    await route.continue();
+  });
+  await cw.getByRole("button", { name: "Submit for approval" }).click();
+  await cw.getByRole("button", { name: "Submitting…" }).waitFor();
+  releaseSubmit();
+  await cw.locator(".status", { hasText: "Awaiting approval" }).first().waitFor();
+  await cw.unroute(`**/api/actions/${action3Id}/submit`);
+  step("submit shows its in-progress label while in flight");
+  let releasePreflight;
+  const preflightHeld = new Promise((r) => { releasePreflight = r; });
+  await cw.route(`**/api/actions/${action3Id}/preflights`, async (route) => {
+    if (route.request().method() === "POST") await preflightHeld;
+    await route.continue();
+  });
+  await cw.getByRole("button", { name: "Run preflight" }).click();
+  await cw.getByRole("button", { name: "Running preflight…" }).waitFor();
+  releasePreflight();
+  await cw.getByText("Preflight recorded.").waitFor();
+  await cw.unroute(`**/api/actions/${action3Id}/preflights`);
+  // The recorded preflight lists as current, predicting the block the
+  // missing approval causes.
+  await cw.getByText("Would be blocked").waitFor();
+  step("preflight run shows its in-progress label while in flight; the recorded preflight lists");
+  await cw.route(`**/api/actions/${action3Id}/preflights`, async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Preflight history unavailable (synthetic fault injection)." } }) });
+    } else await route.continue();
+  });
+  await nav(cw, action3Url);
+  await cw.getByText("Preflight history unavailable (synthetic fault injection).").waitFor();
+  await cw.unroute(`**/api/actions/${action3Id}/preflights`);
+  await cw.locator(".notice-error", { hasText: "Preflight history unavailable" }).getByRole("button", { name: "Try again" }).click();
+  await cw.locator(".notice-error", { hasText: "Preflight history unavailable" }).waitFor({ state: "detached" });
+  step("preflight history: error state offers a retry that recovers");
+  await cw.route(`**/api/actions/${action3Id}/execute`, async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "EXECUTION_FAILED", message: "Execution failed (synthetic fault injection)." } }) });
+  });
+  await cw.getByRole("button", { name: "Release to Jamie Example" }).click();
+  await cw.getByText("Execution failed (synthetic fault injection).").waitFor();
+  await cw.locator(".status", { hasText: "Awaiting approval" }).first().waitFor();
+  await cw.unroute(`**/api/actions/${action3Id}/execute`);
+  step("failed release attempt: the error is shown and the action stays awaiting approval");
+
+  // 16. Sign out; wrong password fails; sign in again.
   await cw.getByRole("button", { name: "Sign out" }).click();
   await cw.getByLabel("Email").waitFor();
   await cw.getByLabel("Email").fill("casey@demo.invalid");
