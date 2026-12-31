@@ -58,7 +58,7 @@
 # `serve` requires ALETHEIA_POSTGRES_URL and fails closed without one.
 # /data holds keys and deliveries, not the database.
 
-FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+FROM node@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -91,7 +91,7 @@ RUN node scripts/build.mjs \
  && npm prune --omit=dev \
  && rm -rf node_modules/@types
 
-FROM node@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
+FROM node@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS runtime
 LABEL org.opencontainers.image.title="Aletheia ProofOS Commons"
 LABEL org.opencontainers.image.version="23.0.0"
 LABEL org.opencontainers.image.licenses="MPL-2.0"
