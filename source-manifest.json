@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_a54421f0be3796d6213025e3b697aab6",
+  "manifestId": "srcmanifest_9bee22ace1f6f78a54c498c9cb9cc1eb",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -412,6 +412,10 @@
     {
       "path": "migrations/pg/047_decision_receipts.sql",
       "sha256": "92dfd76147e3413805aa5839cea986963d9f88787e7edfebc0eba2682a718033"
+    },
+    {
+      "path": "migrations/pg/048_app_role_grants_post034.sql",
+      "sha256": "2b42bab8c6f4a260876c1e2757110776b84057e67e926552113cad1b6780f3d1"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -1799,7 +1803,7 @@
     },
     {
       "path": "tests/integration/postgres-app-role-grants.test.ts",
-      "sha256": "0bd8e91fcf2cb818322425cdde955dc71bcb56ad97186b24c5f823d529ae4ff3"
+      "sha256": "4aa1845d0448c7ba085924c4dc9182c384ff31e63b95c1cc0ce697b23c680f10"
     },
     {
       "path": "tests/integration/postgres-camelcase-aliases.test.ts",
@@ -2538,8 +2542,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 626,
-  "manifestHash": "sha256:a54421f0be3796d6213025e3b697aab67bf83c25617a64c8b688930e34071feb",
-  "supersedesRef": "sha256:0f702db73dcedae41fa3ea9f124ce4df93da738cf29e424d5867d992a7db1de3",
-  "createdAt": "2026-12-31T19:50:12.180Z"
+  "fileCount": 627,
+  "manifestHash": "sha256:9bee22ace1f6f78a54c498c9cb9cc1ebe59cb9fb1d1b799c55b2677c32a54d77",
+  "supersedesRef": "sha256:a54421f0be3796d6213025e3b697aab67bf83c25617a64c8b688930e34071feb",
+  "createdAt": "2026-12-31T22:51:44.242Z"
 }
