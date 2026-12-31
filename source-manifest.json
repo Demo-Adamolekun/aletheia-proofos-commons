@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_0f702db73dcedae41fa3ea9f124ce4df",
+  "manifestId": "srcmanifest_dc6dabdfe83fa2db60e887978b0f61f3",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -691,7 +691,7 @@
     },
     {
       "path": "src/server/advisor/science-client.ts",
-      "sha256": "40a4c7af42fce88ea3ae072d4234749587d364481c543c30a2e63139f76291bc"
+      "sha256": "d873d2fd9081fe6de639c1caa2170c8e34c5aa6b0c8c6e2c778776a0193dae3c"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -1374,6 +1374,10 @@
       "sha256": "44f96236b18de8b55b493136ca3dd8fd327a6f1683fd01cf94dde506e96d1234"
     },
     {
+      "path": "tests/fixtures/science-receipt-intervention-effect.json",
+      "sha256": "46edf5c59ff5af97239b54390641b774d94b2bfce661fba5116b13ee50d41604"
+    },
+    {
       "path": "tests/fixtures/system-chain-attestations-2026-11-30.json",
       "sha256": "3f31da5abc23b074a60934409a59a83490ba9239fd79f22ea31bc40dced58e18"
     },
@@ -1536,6 +1540,10 @@
     {
       "path": "tests/helpers/harness.ts",
       "sha256": "d7bed385a5f4cb695b1145c629dd1679c7d58b65ba5569890ee7b5e291e4291f"
+    },
+    {
+      "path": "tests/helpers/science-receipts.ts",
+      "sha256": "d14b91007b8e5f15d879fba569243f5a65c0cdbae2e21a547ab26e78f5758468"
     },
     {
       "path": "tests/helpers/smtp-test-server.ts",
@@ -1971,7 +1979,7 @@
     },
     {
       "path": "tests/unit/advisor-tools.test.ts",
-      "sha256": "32f45d556bea457a538abaf3655cabe09f6162634feb953b4370ce0aef3ff763"
+      "sha256": "e77f2f721a698d74fadca6f397c5ab3335f9531e75cdbf5d6f55f4f855c9246e"
     },
     {
       "path": "tests/unit/advisor-usage.test.ts",
@@ -2258,6 +2266,10 @@
       "sha256": "f30b53e7d832e59c6d29fc779881ad4f01d78690819427cafb1a9f640b1fd69f"
     },
     {
+      "path": "tests/unit/science-receipt.test.ts",
+      "sha256": "516a590bd0e545e654751165af6c72e1e96643672b4db3a2e6cee6a5c816e8e2"
+    },
+    {
       "path": "tests/unit/shadow-review.test.ts",
       "sha256": "18a15220ae72205e5ea36106ca9481dd9dbc69fa30c9d9ee06f8d8c09907f1c9"
     },
@@ -2267,7 +2279,7 @@
     },
     {
       "path": "tests/unit/telemetry.test.ts",
-      "sha256": "881fb01654ed28cef9d6187ac83bc37c95a24356fed602b174692b842a4fa084"
+      "sha256": "bec1deb85cf8736249c07e0ba2962c20e51837e380ab5575ff8bb5e582f4f2b4"
     },
     {
       "path": "tests/unit/totp-v19.test.ts",
@@ -2534,8 +2546,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 625,
-  "manifestHash": "sha256:0f702db73dcedae41fa3ea9f124ce4df93da738cf29e424d5867d992a7db1de3",
-  "supersedesRef": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
-  "createdAt": "2026-12-31T18:17:27.036Z"
+  "fileCount": 628,
+  "manifestHash": "sha256:dc6dabdfe83fa2db60e887978b0f61f3a16f27a2c6179824fea9acfcc5bc3ecf",
+  "supersedesRef": "sha256:5e040115ed6a2c1a3ed21f10ea029b7404b157e1c57c3e7bedf9586ef21ef722",
+  "createdAt": "2026-12-31T20:06:28.610Z"
 }

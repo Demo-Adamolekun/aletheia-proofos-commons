@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AdvisorScienceClient } from "../../src/server/advisor/science-client.js";
 import { advisorToolNames, buildAdvisorTools, runAdvisorTool, type AdvisorToolHost } from "../../src/server/advisor/tools.js";
+import { effectReceiptFixture, optimizeReceiptFixture } from "../helpers/science-receipts.js";
 
 class RecordingHost implements AdvisorToolHost {
   calls: string[] = [];
@@ -33,6 +34,7 @@ const effectPayload = {
   meanDifference: 3, welchT: 3.674, welchPValue: 0.021,
   hedgesG: 2.449, bootstrapCi95: [1.0, 5.0], bootstrapResamples: 2000, seed: 20261226,
   adjustedEffect: { coefficient: 3, stdError: 0.816, tValue: 3.674, pValue: 0.021, ci95: [0.7, 5.3], covariates: [], rSquared: 0.77 },
+  receipt: effectReceiptFixture,
 };
 
 const optimizePayload = {
@@ -40,6 +42,7 @@ const optimizePayload = {
   totalBenefit: 5, totalAdjustedBenefit: 5, totalCost: 1, totalRisk: 1,
   budget: 5, riskCap: 5, uncertaintyPenalty: 1,
   candidates: [{ id: "x", adjustedBenefit: 5, selected: true, excluded: false }],
+  receipt: optimizeReceiptFixture,
 };
 
 function stubScience(payloads: Record<string, unknown>): AdvisorScienceClient {

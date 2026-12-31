@@ -123,6 +123,18 @@ functions are not validated on real organisational outcomes — the
 recorded results show the protocol operating as specified on synthetic
 data, nothing more.
 
+## Computation receipts
+
+The measurement and optimization responses carry a computation receipt
+(format `aletheia.computation-receipt/v1`, built by `app/receipts.py`):
+algorithm id and version, implementation version, input references and
+canonical input hash, canonical output hash, dependency versions read from
+the running environment, parameter configuration, random seed where one
+exists, execution timestamp and environment, and reproduction instructions.
+The receipt proves what was computed, from what inputs, by what code; it
+does not establish that the method was the right one. Full specification:
+`docs/COMPUTATION_RECEIPTS.md`.
+
 ## Libraries, and why
 
 - **NumPy / SciPy** — descriptives, effect sizes, the bootstrap, and
