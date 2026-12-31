@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { get } from "../api";
+import { ApiError, download, get } from "../api";
 import { EvidenceJsonError, decodeEvidenceBytes, parseEvidenceJson, verifyPackage } from "../../../core/verify-core.js";
 import type { VerifyCheck, VerifyReport } from "../types";
 import { Notice } from "../ui";
@@ -92,6 +92,97 @@ function VerifyStatuses({ report }: { report: VerifyReport }): React.JSX.Element
   );
 }
 
+/** The evidence-pack/1.0 manifest, as the manifest route serves it. */
+interface EvidencePackManifestView {
+  schema: string;
+  register: { claimCount: number; countsByStatus: Record<string, number> };
+  sections: { evidence: string[]; proposed: string[] };
+  files: { path: string }[];
+  packHash: string;
+}
+
+/**
+ * CB-01 — the Evaluator Evidence Pack surface. One download produces the
+ * complete pack from live system state (register extract, artefacts for
+ * claims at Implemented or above, limitations text, SHA-256 manifest).
+ * The manifest summary is shown before downloading; the export itself is
+ * permission-gated server-side (evidence.export), and a role without it
+ * is told so plainly instead of being offered a dead button.
+ */
+function EvidencePackPanel(): React.JSX.Element {
+  const { t } = useLang();
+  const [manifest, setManifest] = useState<EvidencePackManifestView | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    get<EvidencePackManifestView>("/api/evidence-pack/manifest")
+      .then((m) => {
+        if (live) setManifest(m);
+      })
+      .catch((err: unknown) => {
+        if (!live) return;
+        if (err instanceof ApiError && err.status === 403) setDenied(true);
+        else setFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const runDownload = async (): Promise<void> => {
+    setBusy(true);
+    setDone(null);
+    try {
+      const name = await download("/api/evidence-pack", "aletheia-evidence-pack.zip");
+      setDone(name);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="panel">
+      <h2>{t("verify.packTitle")}</h2>
+      <p>{t("verify.packNote")}</p>
+      {manifest ? (
+        <>
+          <p className="small">
+            {t("verify.packSummary", {
+              claims: String(manifest.register.claimCount),
+              evidence: String(manifest.sections.evidence.length),
+              proposed: String(manifest.sections.proposed.length),
+              files: String(manifest.files.length + 1),
+              hash: manifest.packHash.slice(0, 12),
+            })}
+          </p>
+          <div className="actions">
+            <button type="button" className="primary" disabled={busy} onClick={() => void runDownload()}>
+              {busy ? t("verify.packBusy") : t("verify.packButton")}
+            </button>
+          </div>
+          {done ? (
+            <p className="small" role="status">
+              {t("verify.packDownloaded", { name: done })}
+            </p>
+          ) : null}
+        </>
+      ) : denied ? (
+        <p className="small muted">{t("verify.packDenied")}</p>
+      ) : failed ? (
+        <p className="small muted">{t("verify.packFailed")}</p>
+      ) : (
+        <p className="small muted">{t("verify.packLoading")}</p>
+      )}
+    </section>
+  );
+}
+
 export function VerifyPage(): React.JSX.Element {
   const { t } = useLang();
   const [pkgFile, setPkgFile] = useState<File | null>(null);
@@ -177,6 +268,7 @@ export function VerifyPage(): React.JSX.Element {
           <p className="small muted">{t("verify.validMeans")}</p>
         </div>
       ) : null}
+      <EvidencePackPanel />
       <section className="panel">
         <h2>{t("verify.offlineTitle")}</h2>
         <p>{t("verify.offlineNote")}</p>
