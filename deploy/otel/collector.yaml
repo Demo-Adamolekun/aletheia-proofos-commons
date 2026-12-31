@@ -45,6 +45,15 @@ exporters:
       max_megabytes: 10
       max_days: 3
       localtime: true
+  # Metrics get their own durable file (Phase 6): before this, the
+  # metrics pipeline exported to debug only, so the OTEL metrics the
+  # services now define left no inspectable record.
+  file/metrics:
+    path: /var/lib/otel/metrics.json
+    rotation:
+      max_megabytes: 10
+      max_days: 3
+      localtime: true
 
 service:
   pipelines:
@@ -55,4 +64,4 @@ service:
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [debug]
+      exporters: [debug, file/metrics]

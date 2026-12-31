@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_0f702db73dcedae41fa3ea9f124ce4df",
+  "manifestId": "srcmanifest_8854da3f7e61c790ec902ee4085fe8f7",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -419,7 +419,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ba0a2fa910b76682f0948e4b45cef24cd5012cb1af575a4f05b3895ba91faada"
+      "sha256": "b8cc188bdc5fb184fafba3cebed99b68625ba0208a690859dd45c66e6501378a"
     },
     {
       "path": "scripts/a11y-check-v20.mjs",
@@ -775,7 +775,7 @@
     },
     {
       "path": "src/server/crypto/key-service.ts",
-      "sha256": "decf198449771321c0c071729274c4b8a898670367f17c57b83d4c4bca8c2fe4"
+      "sha256": "2aea9533fad7b30c860faa1d39cdc3e28a71cfbc4703ee7abd9a2ef2691913a1"
     },
     {
       "path": "src/server/crypto/keyset.ts",
@@ -1095,7 +1095,7 @@
     },
     {
       "path": "src/server/instrumentation.ts",
-      "sha256": "c5142bf1d9637426a9f4533083cfee63c743bd7f94bf83213ea5aec20304fe68"
+      "sha256": "9e82e184cdb5d5e835d3cdc700ec867c40d366313739c67178dd920a9d4c0b48"
     },
     {
       "path": "src/server/learning/learning-reports.ts",
@@ -1159,7 +1159,7 @@
     },
     {
       "path": "src/server/proofspine/execution.ts",
-      "sha256": "6cf95c3a831c01b7dc89934b5c7020db8e1c9e637b0cb8893436328926b2a16e"
+      "sha256": "3d48f1e66780104215329efdfa4506afd0c18dd6a5fe8c43aa57e0e1c491cef8"
     },
     {
       "path": "src/server/proofspine/export-v2.ts",
@@ -1234,8 +1234,12 @@
       "sha256": "20538f57c267bcb54ea77b52b769cabc93095ab917948e70a082126e16da188b"
     },
     {
+      "path": "src/server/telemetry-policy.ts",
+      "sha256": "9dcfc1bde78c8300575e664acd9876e5d2cbe4a54967045668e982518515dc34"
+    },
+    {
       "path": "src/server/telemetry.ts",
-      "sha256": "6dde970139d0fbec8c13ba6f1f69009b80cc33db2c336af77803cdcc00d51845"
+      "sha256": "f2e2451a1d7e2c931a5f6278faf7c6af376527394cff295c7eeaa320f45cec69"
     },
     {
       "path": "src/server/transports/transports.ts",
@@ -2267,7 +2271,7 @@
     },
     {
       "path": "tests/unit/telemetry.test.ts",
-      "sha256": "881fb01654ed28cef9d6187ac83bc37c95a24356fed602b174692b842a4fa084"
+      "sha256": "988e1e9358196534cc850cbf22ec5382d84b1e33e7603eb03203813e00fba9fe"
     },
     {
       "path": "tests/unit/totp-v19.test.ts",
@@ -2534,8 +2538,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 625,
-  "manifestHash": "sha256:0f702db73dcedae41fa3ea9f124ce4df93da738cf29e424d5867d992a7db1de3",
-  "supersedesRef": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
-  "createdAt": "2026-12-31T18:17:27.036Z"
+  "fileCount": 626,
+  "manifestHash": "sha256:8854da3f7e61c790ec902ee4085fe8f73700dd2c992d8446c849848021c86cdf",
+  "supersedesRef": "sha256:c1e1cab42a9f902871d8b35337d9bcf36cc2e8dc3ca116a717be1de9cabfedc9",
+  "createdAt": "2026-12-31T20:05:00.156Z"
 }

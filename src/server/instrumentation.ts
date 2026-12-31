@@ -25,6 +25,43 @@
 // (the preload path calls initTelemetry() as a side effect of import).
 
 import type { NodeSDK } from "@opentelemetry/sdk-node";
+import type { ReadableSpan, Span, SpanProcessor } from "@opentelemetry/sdk-trace";
+import type { Context } from "@opentelemetry/api";
+
+import { sanitizeAttributes, sanitizeEventAttributes } from "./telemetry-policy.js";
+
+/**
+ * Export-boundary enforcement of the telemetry attribute policy
+ * (telemetry-policy.ts). Wraps the real exporter processor: on span end,
+ * attributes and event attributes are replaced by their sanitized form
+ * before anything leaves the process. ReadableSpan's attribute bags are
+ * plain objects at runtime; the SDK types them read-only, hence the
+ * deliberate narrow cast — this processor is the one place that mutates
+ * a completed span, and it only ever REMOVES data.
+ */
+export class PolicySpanProcessor implements SpanProcessor {
+  readonly #delegate: SpanProcessor;
+  constructor(delegate: SpanProcessor) {
+    this.#delegate = delegate;
+  }
+  onStart(span: Span, parentContext: Context): void {
+    this.#delegate.onStart(span, parentContext);
+  }
+  onEnd(span: ReadableSpan): void {
+    const mutable = span as { attributes: Record<string, unknown>; events: Array<{ attributes?: Record<string, unknown> }> };
+    mutable.attributes = sanitizeAttributes(span.attributes) as Record<string, unknown>;
+    for (const event of mutable.events ?? []) {
+      if (event.attributes) event.attributes = sanitizeEventAttributes(event.attributes) as Record<string, unknown>;
+    }
+    this.#delegate.onEnd(span);
+  }
+  async forceFlush(): Promise<void> {
+    await this.#delegate.forceFlush();
+  }
+  async shutdown(): Promise<void> {
+    await this.#delegate.shutdown();
+  }
+}
 
 let sdk: NodeSDK | null = null;
 let started = false;
@@ -45,27 +82,58 @@ export async function initTelemetry(
   try {
     // Dynamic imports: the SDK packages are loaded only on this branch,
     // so a plain local run pays no SDK startup cost at all.
-    const [{ NodeSDK }, { getNodeAutoInstrumentations }, { OTLPTraceExporter }, { resourceFromAttributes }, semconv] =
-      await Promise.all([
-        import("@opentelemetry/sdk-node"),
-        import("@opentelemetry/auto-instrumentations-node"),
-        import("@opentelemetry/exporter-trace-otlp-http"),
-        import("@opentelemetry/resources"),
-        import("@opentelemetry/semantic-conventions"),
-      ]);
+    const [
+      { NodeSDK },
+      { getNodeAutoInstrumentations },
+      { OTLPTraceExporter },
+      { OTLPMetricExporter },
+      { PeriodicExportingMetricReader },
+      { BatchSpanProcessor },
+      { resourceFromAttributes },
+      semconv,
+    ] = await Promise.all([
+      import("@opentelemetry/sdk-node"),
+      import("@opentelemetry/auto-instrumentations-node"),
+      import("@opentelemetry/exporter-trace-otlp-http"),
+      import("@opentelemetry/exporter-metrics-otlp-http"),
+      import("@opentelemetry/sdk-metrics"),
+      import("@opentelemetry/sdk-trace"),
+      import("@opentelemetry/resources"),
+      import("@opentelemetry/semantic-conventions"),
+    ]);
     const endpoint = (env["OTEL_EXPORTER_OTLP_ENDPOINT"] as string).trim().replace(/\/+$/, "");
     const resource = resourceFromAttributes({
       [semconv.ATTR_SERVICE_NAME]: env["OTEL_SERVICE_NAME"] ?? "aletheia-proofos",
-      [semconv.ATTR_SERVICE_VERSION]: "22.0.1",
+      [semconv.ATTR_SERVICE_VERSION]: env["npm_package_version"] ?? "23.0.0",
       [semconv.ATTR_DEPLOYMENT_ENVIRONMENT_NAME]:
         env["OTEL_DEPLOYMENT_ENVIRONMENT"] ?? env["NODE_ENV"] ?? "development",
     });
+    // Metrics (Phase 6): before this, the Collector's metrics pipeline
+    // received only SDK/runtime defaults because no code defined a
+    // meter. The same endpoint enables the OTLP metrics exporter; the
+    // instruments themselves live in telemetry.ts (API-only call sites).
+    const metricExportIntervalMillis = Number(env["OTEL_METRIC_EXPORT_INTERVAL"] ?? "15000");
     sdk = new NodeSDK({
       resource,
-      // OTLP/HTTP: the exporter takes the full traces URL. The env
+      // OTLP/HTTP: the exporter takes the full signal URL. The env
       // endpoint is the collector base (research decision 2 pins
       // http/protobuf + :4318), so append the signal path here.
-      traceExporter: new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }),
+      // Every span passes the attribute-policy processor before the
+      // batch processor may export it (telemetry-policy.ts).
+      spanProcessors: [
+        new PolicySpanProcessor(
+          new BatchSpanProcessor({ exporter: new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }) }),
+        ),
+      ],
+      metricReaders: [
+        new PeriodicExportingMetricReader({
+          exporter: new OTLPMetricExporter({ url: `${endpoint}/v1/metrics` }),
+          exportIntervalMillis:
+            Number.isFinite(metricExportIntervalMillis) && metricExportIntervalMillis > 0
+              ? metricExportIntervalMillis
+              : 15000,
+        }),
+      ],
       instrumentations: [
         getNodeAutoInstrumentations({
           // fs instrumentation is span noise at this scale; HTTP and pg
