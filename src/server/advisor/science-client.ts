@@ -30,6 +30,26 @@ export interface AdjustedEffect {
   rSquared: number;
 }
 
+/**
+ * Self-describing computation receipt (Section 09 fields), attached by
+ * the science service to every computation response: which algorithm
+ * and version produced the number, when, over exactly which inputs,
+ * and with which library versions. Optional in this client's contract
+ * so a deployment whose service predates receipts still validates; when
+ * a receipt is present it is validated field by field like everything
+ * else.
+ */
+export interface ScienceReceipt {
+  algorithmId: string;
+  algorithmVersion: string;
+  serviceVersion: string;
+  computationId: string;
+  computedAt: string;
+  inputHash: string;
+  outputHash: string;
+  libraries: Record<string, string>;
+}
+
 export interface InterventionEffectResult {
   interventionCount: number;
   comparisonCount: number;
@@ -45,6 +65,7 @@ export interface InterventionEffectResult {
   bootstrapResamples: number;
   seed: number;
   adjustedEffect: AdjustedEffect;
+  receipt?: ScienceReceipt;
 }
 
 export interface ResolutionCandidate {
@@ -75,6 +96,7 @@ export interface ResolutionOptimizeResult {
   riskCap: number;
   uncertaintyPenalty: number;
   candidates: ResolutionCandidateOutcome[];
+  receipt?: ScienceReceipt;
 }
 
 export type ScienceFailureReason = "not_configured" | "unreachable" | "rejected" | "invalid_response";
@@ -85,6 +107,14 @@ type FetchImpl = (url: string, init: { method: string; headers: Record<string, s
 export interface AdvisorScienceClientOptions {
   /** Base URL of the science service, or null when the deployment does not run one. */
   baseUrl: string | null;
+  /**
+   * Bearer token the service requires when ADVISOR_SCIENCE_TOKEN is set
+   * in its environment (the single-deployment sibling-process posture:
+   * one generated secret shared by exactly the app and the service).
+   * Null/absent when the service runs unauthenticated (local dev, CI,
+   * the compose demo overlay).
+   */
+  authToken?: string | null;
   fetchImpl?: FetchImpl;
   timeoutMs?: number;
 }
@@ -101,6 +131,37 @@ function num(value: unknown, field: string): number {
 function numPair(value: unknown, field: string): [number, number] {
   if (!Array.isArray(value) || value.length !== 2) throw new Error(`science response field ${field} is invalid`);
   return [num(value[0], field), num(value[1], field)];
+}
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+
+function checkReceipt(value: unknown): ScienceReceipt {
+  if (!isRecord(value)) throw new Error("science response field receipt is invalid");
+  for (const f of ["algorithmId", "algorithmVersion", "serviceVersion", "computationId", "computedAt"] as const) {
+    if (typeof value[f] !== "string" || (value[f] as string).length === 0) throw new Error(`science response field receipt.${f} is invalid`);
+  }
+  for (const f of ["inputHash", "outputHash"] as const) {
+    if (typeof value[f] !== "string" || !SHA256_HEX.test(value[f] as string)) throw new Error(`science response field receipt.${f} is invalid`);
+  }
+  const libraries = value["libraries"];
+  if (!isRecord(libraries) || Object.values(libraries).some((v) => typeof v !== "string")) {
+    throw new Error("science response field receipt.libraries is invalid");
+  }
+  return {
+    algorithmId: value["algorithmId"] as string,
+    algorithmVersion: value["algorithmVersion"] as string,
+    serviceVersion: value["serviceVersion"] as string,
+    computationId: value["computationId"] as string,
+    computedAt: value["computedAt"] as string,
+    inputHash: value["inputHash"] as string,
+    outputHash: value["outputHash"] as string,
+    libraries: libraries as Record<string, string>,
+  };
+}
+
+/** Validate the receipt when the service attached one; absent is tolerated (older service). */
+function optionalReceipt(value: Record<string, unknown>): ScienceReceipt | undefined {
+  return value["receipt"] === undefined ? undefined : checkReceipt(value["receipt"]);
 }
 
 function checkInterventionEffect(value: unknown): InterventionEffectResult {
@@ -137,6 +198,7 @@ function checkInterventionEffect(value: unknown): InterventionEffectResult {
       covariates: covariates as string[],
       rSquared: num(adj["rSquared"], "adjustedEffect.rSquared"),
     },
+    receipt: optionalReceipt(value),
   };
 }
 
@@ -167,6 +229,7 @@ function checkResolutionOptimize(value: unknown): ResolutionOptimizeResult {
     riskCap: num(value["riskCap"], "riskCap"),
     uncertaintyPenalty: num(value["uncertaintyPenalty"], "uncertaintyPenalty"),
     candidates,
+    receipt: optionalReceipt(value),
   };
 }
 
@@ -217,19 +280,34 @@ export function checkCandidates(value: unknown): ResolutionCandidate[] {
 
 export class AdvisorScienceClient {
   readonly #baseUrl: string | null;
+  readonly #authToken: string | null;
   readonly #fetchImpl: FetchImpl;
   readonly #timeoutMs: number;
 
   constructor(options: AdvisorScienceClientOptions) {
     this.#baseUrl = options.baseUrl === null ? null : options.baseUrl.replace(/\/+$/, "");
+    this.#authToken = typeof options.authToken === "string" && options.authToken.length > 0 ? options.authToken : null;
     this.#fetchImpl = options.fetchImpl ?? ((url, init) => fetch(url, init));
     this.#timeoutMs = options.timeoutMs ?? 15000;
   }
 
-  /** Build a client from the environment: ADVISOR_SCIENCE_URL unset means the deployment runs no science service. */
+  /**
+   * Build a client from the environment: ADVISOR_SCIENCE_URL unset
+   * means the deployment runs no science service. ADVISOR_SCIENCE_TOKEN
+   * is the bearer token the deployment's launcher generated for the
+   * sibling science process; ADVISOR_SCIENCE_TIMEOUT_MS optionally
+   * overrides the per-attempt timeout (default 15000).
+   */
   static fromEnv(env: NodeJS.ProcessEnv): AdvisorScienceClient {
     const url = env["ADVISOR_SCIENCE_URL"];
-    return new AdvisorScienceClient({ baseUrl: typeof url === "string" && url.length > 0 ? url : null });
+    const token = env["ADVISOR_SCIENCE_TOKEN"];
+    const timeoutRaw = env["ADVISOR_SCIENCE_TIMEOUT_MS"];
+    const timeoutMs = typeof timeoutRaw === "string" && /^\d+$/.test(timeoutRaw) ? Number(timeoutRaw) : undefined;
+    return new AdvisorScienceClient({
+      baseUrl: typeof url === "string" && url.length > 0 ? url : null,
+      authToken: typeof token === "string" && token.length > 0 ? token : null,
+      timeoutMs: timeoutMs !== undefined && timeoutMs > 0 ? timeoutMs : undefined,
+    });
   }
 
   get configured(): boolean {
@@ -252,12 +330,26 @@ export class AdvisorScienceClient {
     if (this.#baseUrl === null) {
       return { ok: false, reason: "not_configured", detail: "ADVISOR_SCIENCE_URL is not set on this deployment" };
     }
+    // Computations are pure and side-effect-free, so exactly one retry
+    // on a transport failure is safe: it covers the sibling process's
+    // cold-start window in the deployment without ever masking a real
+    // answer. Rejections and invalid responses are never retried — the
+    // service answered, and its answer stands.
+    let result = await this.#attempt(path, body, check);
+    if (!result.ok && result.reason === "unreachable") {
+      result = await this.#attempt(path, body, check);
+    }
+    return result;
+  }
+
+  async #attempt<T>(path: string, body: unknown, check: (value: unknown) => T): Promise<ScienceResult<T>> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.#timeoutMs);
     let text: string;
     let status: number;
     try {
       const headers: Record<string, string> = { "content-type": "application/json" };
+      if (this.#authToken !== null) headers["authorization"] = `Bearer ${this.#authToken}`;
       propagation.inject(context.active(), headers);
       const res = await this.#fetchImpl(`${this.#baseUrl}${path}`, {
         method: "POST",
