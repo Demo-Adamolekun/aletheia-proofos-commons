@@ -9,8 +9,8 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 | Status | Count |
 |---|---|
 | Proposed | 5 |
-| Designed | 6 |
-| Implemented | 11 |
+| Designed | 5 |
+| Implemented | 12 |
 | Internally tested | 29 |
 | Deployed | 19 |
 | Externally reproduced | 0 |
@@ -62,7 +62,7 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-033 | The platform computes no score of any person. | README | Internally tested | Implemented and internally tested | — |
 | CR-034 | Aletheia Runtime is the proposed programmable environment for building applications on Aletheia infrastructure. | README | Proposed | Proposed | — |
 | CR-035 | Aletheia Core is the computational engine: organizational modeling, compliance analysis, and decision support over the institution's own records. | README | Designed | Proposed | — |
-| CR-036 | The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. | README | Designed | Proposed | — |
+| CR-036 | The system is built around Computational Organizational Psychology: a formal model of how organizations decide, computed over the institution's own records. | README | Implemented | Implemented and internally tested | — |
 | CR-037 | The running advisor is a deterministic template advisor, labelled in-product as not an AI model, advisory only. | Live demo | Deployed | Implemented and demonstrated | yes |
 | CR-038 | Deployments can enable Aletheia AI, an Anthropic-backed advisor (clinic website card 03). | Clinic website | Implemented | Implemented and internally tested | — |
 | CR-039 | Aletheia Compliance Intelligence — the first complete commercial workflow: a synthetic financial-compliance demonstration (Alder Creek Community Bank; 10,000 transactions; dual approval above threshold; measured preci… | Programme record (first public use landed with PR #245) | Internally tested | Implemented and internally tested | — |
