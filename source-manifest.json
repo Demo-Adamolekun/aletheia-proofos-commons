@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_1683ab50f22b628c45b314337325f4d0",
+  "manifestId": "srcmanifest_a2fcb5bf8f1bffccc713671450ddccc4",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -524,6 +524,10 @@
     {
       "path": "scripts/generate-rfcs-site.mjs",
       "sha256": "06424ea2b3cf96da7cd9cba6b31ab89cb5e9c81866791925c37b535fa68249c0"
+    },
+    {
+      "path": "scripts/generate-state-of-proof.mjs",
+      "sha256": "ce7d369489ab4ede10fae1c6e28337826c41f6d2226a7ff88550c59914ab0b89"
     },
     {
       "path": "scripts/generate-v2-conformance.mjs",
@@ -2534,8 +2538,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 625,
-  "manifestHash": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
-  "supersedesRef": "sha256:aab8662d81e08a19a5a71e20502c0e92956ba934245820e7acdb59a97243a22a",
-  "createdAt": "2026-12-31T07:32:51.287Z"
+  "fileCount": 626,
+  "manifestHash": "sha256:a2fcb5bf8f1bffccc713671450ddccc4731322f9bfc980e758e3a10e93032793",
+  "supersedesRef": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
+  "createdAt": "2026-12-31T13:55:53.204Z"
 }
