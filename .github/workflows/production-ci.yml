@@ -954,12 +954,12 @@ jobs:
         # exits 1 if the committed matrix differs, or if any row's evidence
         # is missing/unparsable. The script is stdlib-only: no npm ci needed.
         run: node scripts/generate-evidence-matrix.mjs --check
-            - name: Regenerate State of proof counts from the claims register and fail on drift
-              # scripts/generate-state-of-proof.mjs regenerates the claims-counts
-            # block of site/state-of-proof.html from evidence/claims_register.json.
-            # --check exits 1 if the committed page differs from the register.
-            # The script is stdlib-only: no npm ci needed.
-            run: node scripts/generate-state-of-proof.mjs --check
+      - name: Regenerate State of proof counts from the claims register and fail on drift
+        # scripts/generate-state-of-proof.mjs regenerates the claims-counts
+      # block of site/state-of-proof.html from evidence/claims_register.json.
+      # --check exits 1 if the committed page differs from the register.
+      # The script is stdlib-only: no npm ci needed.
+      run: node scripts/generate-state-of-proof.mjs --check
       - name: Upload generated matrix on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
