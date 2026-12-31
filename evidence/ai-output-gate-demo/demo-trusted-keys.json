@@ -1,0 +1,18 @@
+{
+  "format": "aletheia.trusted-keys/v1",
+  "issuer": "Demonstration Legal Aid (synthetic)",
+  "generatedAt": "2026-12-30T15:00:00.000Z",
+  "keys": [
+    {
+      "keyId": "ed25519:9077da79bc4597d60f78737b2d144470",
+      "alg": "Ed25519",
+      "publicKey": "SVnUhjYSQ1cKAcoOrNBdadEP5gJUQWObvmwXevdRI_c",
+      "fingerprint": "9077da79bc4597d60f78737b2d1444705d47ed8638e6e95494b88f0d8bcc34f5",
+      "status": "active",
+      "validFrom": "2026-12-01T00:00:00.000Z",
+      "validUntil": null,
+      "revokedAt": null,
+      "revocationReason": null
+    }
+  ]
+}

@@ -46,6 +46,8 @@ deployment, and limits. Read in this order if you are new to the code.
 | [`CRYPTOGRAPHY.md`](CRYPTOGRAPHY.md) | What cryptography is used, why, and what it does not prove |
 | [`EVIDENCE_FORMAT.md`](EVIDENCE_FORMAT.md) | Evidence package format and verification specification (v2) |
 | [`THREAT_MODEL.md`](THREAT_MODEL.md) | Threats, controls, and what is explicitly not defended |
+| [`DATABASE_TAMPERING_MITIGATION_PLAN.md`](DATABASE_TAMPERING_MITIGATION_PLAN.md) | The database-tampering question: what detects it today, what is not yet externally anchored, and the sequenced plan that closes the gap |
+| [`assurance/POSTMORTEM_2026-12-27_HOSTING_OUTAGE.md`](assurance/POSTMORTEM_2026-12-27_HOSTING_OUTAGE.md) | Postmortem of the 2026-12-27 to 2026-12-29 hosting outage: a frozen hosting account took the demonstration, clinic site, and evaluator instance down together; timeline, root cause, and what has and has not been fixed |
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Systemd, container, first-day checklist, operations, upgrades |
 | [`ENVIRONMENT.md`](ENVIRONMENT.md) | The recorded build environments, version by version |
 | [`VERIFICATION.md`](VERIFICATION.md) | The verification gate and the re-run commands |

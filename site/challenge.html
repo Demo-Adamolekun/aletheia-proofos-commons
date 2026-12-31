@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Break-it challenge — Aletheia ProofOS Commons v22</title>
+<title>Break-it challenge — Aletheia ProofOS Commons v23.0.0</title>
 <meta name="description" content="A public invitation to try to defeat the Aletheia ProofOS proof chain: make a modified evidence package verify as genuine, or make the public demo execute without the required human authorization. Synthetic data only. Attempts and outcomes are published in the attempt log.">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -64,6 +64,11 @@
       <h3>Limitations</h3>
       <p>This is a development build, not production ready, and no claim is made here that it is secure or ready for real use. The challenge tests two specific claims &mdash; that a modified package does not verify as genuine, and that the public demo does not execute without the required human authorization. It does not test, and a result in either arm does not establish, anything beyond those claims. Verification can establish that a record has not changed since it was sealed; it cannot establish that the record was true when it was written, or that a decision recorded in it was fair. The project&rsquo;s full limitations are on the <a href="index.html#limits">home page</a> and in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/CHALLENGE.md">docs/CHALLENGE.md</a>.</p>
     </div>
+  </section>
+
+  <section>
+    <h2>An AI output, tested end to end</h2>
+    <p>The repository contains a recorded end-to-end test of an AI advisor&rsquo;s output through the release gate: <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/scripts/ai-output-gate-demo.mjs"><code>scripts/ai-output-gate-demo.mjs</code></a> runs a recorded advisor output through the gate twice &mdash; once as produced, and once with a single change, the draft it proposes having gained a government identifier. The platform&rsquo;s own redaction scan finds the identifier, and the gate&rsquo;s decision flips from PERMIT to DENY on exactly one of its eleven checks (<code>REDACTION_BLOCKING_FINDINGS</code>); the other ten are unchanged, and the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. The recorded run and the package are in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/evidence/ai-output-gate-demo"><code>evidence/ai-output-gate-demo/</code></a>; what the demonstration shows, and what it does not, is stated in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/AI_OUTPUT_GATE_DEMO.md">docs/AI_OUTPUT_GATE_DEMO.md</a>.</p>
   </section>
 
   <section>

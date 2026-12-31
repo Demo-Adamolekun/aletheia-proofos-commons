@@ -213,7 +213,7 @@ chains are intact. Two defences, one procedural and one in the code:
 
 - **Keep the launcher's work dir outside anything a redeploy can
   replace.** It holds the token; §3 step 4 already says keep it outside
-  the repo. On a workspace-synced host (the Replit deployment, where the
+  the repo. On a workspace-synced host (the hosted deployment, where the
   work dir is `./.aletheia-keyservice` inside the workspace) that means
   the directory must sit in the deployment's persistent storage and must
   not be overwritten by a workspace merge — the 2026-12-17 demo sync
@@ -492,8 +492,8 @@ Pages is for a landing page, never the app.
    fetch of the public URL, and only then linking the URL from the
    README, the landing site and this guide.
    **Update 2026-11-30 — closed by a different route.** A hosted
-   demo now exists: the application is published on Replit as a
-   Reserved VM at https://aletheia-proofos-commons.replit.app
+   demo now exists: the application is published at
+   https://aletheiaproofos.com
    (verified live 2026-11-30: health check ok — database, signing
    and policy all ok — public sign-in with the shared demo account,
    three synthetic matters listed). Hosting uses the non-container
@@ -502,5 +502,5 @@ Pages is for a landing page, never the app.
    the "no hosting account / no public demo URL" part of this gap.
    The README, landing site, pilot and partners pages now link the
    URL (commit 7f5010cc). Note for future publishes: the
-   development database is now the stale copy — the Replit publish
+   development database is now the stale copy — the publish
    option to copy it over production must stay off.

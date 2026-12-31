@@ -11,7 +11,7 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 | Proposed | 5 |
 | Designed | 6 |
 | Implemented | 10 |
-| Internally tested | 27 |
+| Internally tested | 30 |
 | Deployed | 19 |
 | Externally reproduced | 0 |
 | Independently evaluated | 0 |
@@ -19,7 +19,7 @@ Baseline: main `dc39821e63ddb20262ee28ee5455901de3b442b7` · package 22.0.1 · i
 | Commercially validated | 0 |
 | Unsupported | 2 |
 | Contradicted | 5 |
-| **Total** | **74** |
+| **Total** | **77** |
 
 No claim is classified Externally reproduced, Independently evaluated, Institutionally adopted, or Commercially validated: under the assurance register's authentication rule, external states require an authenticated external record in `docs/INDEPENDENT_ASSURANCE.md`, which carries no completed entries at baseline.
 
@@ -101,5 +101,8 @@ No claim is classified Externally reproduced, Independently evaluated, Instituti
 | CR-072 | Lineage Packet object (RFC-074) — one sealed, hash-chained packet per significant output, citing its formation records; chain walk verifies linkage. | Repository | Implemented | Implemented | — |
 | CR-073 | When a gate decision is authorized and recorded, the platform issues exactly one Decision Receipt (aletheia.decision-receipt/v1): an append-only, Ed25519-signed record binding the decision to its authorizing evaluatio… | Repository | Implemented | Implemented | no |
 | CR-074 | The governed-learning enforcement inventory maps each of the seven §14 protected objects — authorization rules, evidence requirements, institutional policies, release conditions, verification requirements, historical … | Repository | Proposed | Proposed | no |
+| CR-075 | An end-to-end demonstration in the repository runs a recorded Aletheia AI advisor output through the production release gate twice — once as produced, and once with a single change (the draft it proposes has gained a … | Repository | Internally tested | Internally tested | no |
+| CR-082 | An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemen… | Console / API | Internally tested | Implemented and internally tested | no |
+| CR-080 | The Aletheia Runtime SDK provides a TypeScript runtime client and a Python verification client over the Institutional Intelligence API surface: scoped-credential auth, idempotency keys, cursor pagination, structured e… | Repository | Internally tested | Implemented and internally tested | no |
 
 Full claim text, evidence locations, and known limitations for every entry are in `evidence/claims_register.json`. The Phase Zero view of this register is `docs/excellence/CLAIM_REGISTER.json` (generated).
