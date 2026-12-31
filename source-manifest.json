@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_d1c79a084450b858fccb2b3e9c6f6ae9",
+  "manifestId": "srcmanifest_f32e660f2b98044f2d47f43a046fdee5",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -499,7 +499,7 @@
     },
     {
       "path": "scripts/generate-claims-register.mjs",
-      "sha256": "99123ffb6db2a7dfadd8efce9a5abb2c87717c73d5f7ff692d2ec0bbe7b05d75"
+      "sha256": "4d6e7c7282251f0d836ba7c18a26a622e2f47bd1102cee9f17bf78bf0a32408b"
     },
     {
       "path": "scripts/generate-design-lineage.mjs",
@@ -751,7 +751,7 @@
     },
     {
       "path": "src/server/cli.ts",
-      "sha256": "738711a6241327cf762f5aedb707eb582445c78a766105e1a3d3ccee701c11c1"
+      "sha256": "a27cdb8b73e4f7ea54e2862bb3f049c09cf2865836a701b769165c3da14ee3dc"
     },
     {
       "path": "src/server/config.ts",
@@ -1599,7 +1599,7 @@
     },
     {
       "path": "tests/integration/cli.test.ts",
-      "sha256": "58fb30ae7c74b379a9bd6a10d1fce48cfe20893315f4e9174cb13b323a53fc39"
+      "sha256": "5dd86b9142edf02d5d2dfa531e2293b41946d37fb32ec86e4a2d2bc96e4a6e89"
     },
     {
       "path": "tests/integration/consolidation-inventory.test.ts",
@@ -2535,7 +2535,7 @@
     }
   ],
   "fileCount": 625,
-  "manifestHash": "sha256:d1c79a084450b858fccb2b3e9c6f6ae9587f3b64ae204e8286ecc8eddf643b67",
+  "manifestHash": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
   "supersedesRef": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
-  "createdAt": "2026-12-31T13:50:40.119Z"
+  "createdAt": "2026-12-31T13:42:54.274Z"
 }
