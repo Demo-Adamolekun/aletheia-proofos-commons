@@ -47,11 +47,31 @@ export interface AdvisorSource {
   usage?: { inputTokens: number; outputTokens: number } | null;
 }
 
+/**
+ * Coarse availability of an advisor's upstream, for operator surfaces
+ * (the /api/health advisor field). Deliberately a small closed set: it
+ * tells an operator which class of problem to look for — a rejected
+ * credential, an unreachable upstream, or another upstream failure —
+ * and never carries the credential, a header, or upstream response
+ * detail. "not_configured" is not a value here; it is the health
+ * route's statement when no advisor with a check is configured.
+ */
+export type AdvisorAvailability = "ok" | "auth_failed" | "unreachable" | "error";
+
 export interface Advisor {
   readonly id: "template" | "anthropic";
   readonly label: string;
   readonly isAiModel: boolean;
   recommend(matter: AdvisorMatter): Promise<{ output: AdvisorOutput; source: AdvisorSource }>;
+  /**
+   * Probe the upstream without producing a recommendation, so an
+   * expired or replaced credential is visible on the health surface
+   * before a user hits a failed recommendation. Optional: only
+   * advisors backed by an external credential implement it (the
+   * deterministic template advisor has no upstream to probe).
+   * Implementations never throw and never log credential material.
+   */
+  checkAvailability?(): Promise<AdvisorAvailability>;
 }
 
 export const ACTION_TYPE_VALUES: readonly ActionType[] = ["send_client_notice", "release_records_to_third_party", "submit_agency_filing"];

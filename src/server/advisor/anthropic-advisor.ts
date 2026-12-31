@@ -14,7 +14,7 @@
 
 import { AppError } from "../util.js";
 import { jsonLogger, type Logger } from "../context.js";
-import { checkAdvisorOutput, type Advisor, type AdvisorMatter, type AdvisorOutput, type AdvisorSource } from "./types.js";
+import { checkAdvisorOutput, type Advisor, type AdvisorAvailability, type AdvisorMatter, type AdvisorOutput, type AdvisorSource } from "./types.js";
 
 const SYSTEM_PROMPT = [
   "You are an advisory assistant for staff at a legal aid organization.",
@@ -44,6 +44,10 @@ export interface AnthropicAdvisorOptions {
   /** Receives upstream failure detail (HTTP status plus Anthropic's error type/message; never
    *  the API key or any request header). Defaults to the structured stderr logger. */
   logger?: Logger;
+  /** How long an availability probe result is reused before re-probing (default 60s). The probe
+   *  exists for the health surface, which is polled; without the cache every poll would be an
+   *  upstream call. Tests set this small; deployments leave the default. */
+  availabilityCacheMs?: number;
 }
 
 /** The documented Messages API authenticates API keys with the "x-api-key" header, so a base URL
@@ -73,9 +77,55 @@ export class AnthropicAdvisor implements Advisor {
       fetchImpl: globalThis.fetch,
       authScheme: defaultAuthScheme(options.baseUrl),
       logger: jsonLogger(process.stderr),
+      availabilityCacheMs: 60_000,
       ...options,
     };
     this.label = `Claude (${options.model}) via Anthropic API — advisory only`;
+  }
+
+  #availabilityCache: { at: number; value: AdvisorAvailability } | null = null;
+
+  /**
+   * Probe the upstream's model list with the configured credential —
+   * the cheapest authenticated call the API offers, and no generation
+   * is requested or billed. This is what makes an expired or rotated
+   * key observable before it fails a user's recommendation: credential
+   * replacement is a secret change plus a restart (the key is read
+   * from the environment at startup; nothing in the source names a
+   * key), and after that restart this probe is how the operator
+   * confirms the new key works.
+   *
+   * Never throws, never logs the key or any header. Failures are
+   * classified coarsely (see AdvisorAvailability) and logged with the
+   * upstream error detail logUpstreamError already records. Results
+   * are cached for availabilityCacheMs so health polling does not
+   * become an upstream call per poll.
+   */
+  async checkAvailability(): Promise<AdvisorAvailability> {
+    const cached = this.#availabilityCache;
+    if (cached && Date.now() - cached.at < this.options.availabilityCacheMs) return cached.value;
+    let value: AdvisorAvailability;
+    try {
+      const response = await this.options.fetchImpl(`${this.options.baseUrl.replace(/\/$/, "")}/v1/models`, {
+        method: "GET",
+        headers: {
+          ...(this.options.authScheme === "x-api-key" ? { "x-api-key": this.options.apiKey } : { authorization: `Bearer ${this.options.apiKey}` }),
+          "anthropic-version": this.options.apiVersion,
+        },
+        signal: AbortSignal.timeout(Math.min(this.options.timeoutMs, 10_000)),
+      });
+      if (response.ok) {
+        value = "ok";
+      } else {
+        await this.logUpstreamError(response);
+        value = response.status === 401 || response.status === 403 ? "auth_failed" : "error";
+      }
+    } catch (error) {
+      this.options.logger.error("anthropic advisor availability probe unreachable", { error: error instanceof Error ? error.message : String(error) });
+      value = "unreachable";
+    }
+    this.#availabilityCache = { at: Date.now(), value };
+    return value;
   }
 
   async recommend(matter: AdvisorMatter): Promise<{ output: AdvisorOutput; source: AdvisorSource }> {
