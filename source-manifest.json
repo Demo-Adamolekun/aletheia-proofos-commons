@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_e6b3342228df42ae5182f544bf0a6728",
+  "manifestId": "srcmanifest_a54421f0be3796d6213025e3b697aab6",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -414,10 +414,6 @@
       "sha256": "92dfd76147e3413805aa5839cea986963d9f88787e7edfebc0eba2682a718033"
     },
     {
-      "path": "migrations/pg/048_app_role_grants_post034.sql",
-      "sha256": "2b42bab8c6f4a260876c1e2757110776b84057e67e926552113cad1b6780f3d1"
-    },
-    {
       "path": "migrations/pg/roles.sql",
       "sha256": "6cb450ea1430b9684666e54578ef29a210afda2081c0d3e526d295079fdaf05c"
     },
@@ -503,7 +499,7 @@
     },
     {
       "path": "scripts/generate-claims-register.mjs",
-      "sha256": "4d6e7c7282251f0d836ba7c18a26a622e2f47bd1102cee9f17bf78bf0a32408b"
+      "sha256": "99123ffb6db2a7dfadd8efce9a5abb2c87717c73d5f7ff692d2ec0bbe7b05d75"
     },
     {
       "path": "scripts/generate-design-lineage.mjs",
@@ -528,6 +524,10 @@
     {
       "path": "scripts/generate-rfcs-site.mjs",
       "sha256": "06424ea2b3cf96da7cd9cba6b31ab89cb5e9c81866791925c37b535fa68249c0"
+    },
+    {
+      "path": "scripts/generate-state-of-proof.mjs",
+      "sha256": "ce7d369489ab4ede10fae1c6e28337826c41f6d2226a7ff88550c59914ab0b89"
     },
     {
       "path": "scripts/generate-v2-conformance.mjs",
@@ -1799,7 +1799,7 @@
     },
     {
       "path": "tests/integration/postgres-app-role-grants.test.ts",
-      "sha256": "4aa1845d0448c7ba085924c4dc9182c384ff31e63b95c1cc0ce697b23c680f10"
+      "sha256": "0bd8e91fcf2cb818322425cdde955dc71bcb56ad97186b24c5f823d529ae4ff3"
     },
     {
       "path": "tests/integration/postgres-camelcase-aliases.test.ts",
@@ -2539,7 +2539,7 @@
     }
   ],
   "fileCount": 626,
-  "manifestHash": "sha256:e6b3342228df42ae5182f544bf0a672899afd59d0c90e47691ba8413edfe58ef",
-  "supersedesRef": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
-  "createdAt": "2026-12-31T18:49:29.231Z"
+  "manifestHash": "sha256:a54421f0be3796d6213025e3b697aab67bf83c25617a64c8b688930e34071feb",
+  "supersedesRef": "sha256:0f702db73dcedae41fa3ea9f124ce4df93da738cf29e424d5867d992a7db1de3",
+  "createdAt": "2026-12-31T19:50:12.180Z"
 }
