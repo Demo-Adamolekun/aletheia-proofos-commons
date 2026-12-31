@@ -39,9 +39,12 @@ report that accompanies this guide; the summary is:
   in plain text that every person, policy, and piece of evidence is
   fictional and synthetic.
 - **Demo accounts** (created by `seed-demo`, passwords printed once by
-  that command or set via `ALETHEIA_DEMO_PASSWORD`):
-  `caseworker@demo.invalid`, `reviewer1@demo.invalid`,
-  `reviewer2@demo.invalid`, `auditor@demo.invalid`.
+  that command or set via `ALETHEIA_DEMO_PASSWORD`): one canonical
+  account per role — `administrator@demo.invalid`,
+  `caseworker@demo.invalid`, `reviewer@demo.invalid`,
+  `auditor@demo.invalid` — plus the `reviewer1@demo.invalid` /
+  `reviewer2@demo.invalid` pair the guided journey's two-reviewer
+  flows require.
 - **Seeded matters** (references vary per run, format `M-2026-######`):
   `SYNTHETIC: Notice to quit — habitability dispute` (Jordan Example,
   housing), `SYNTHETIC: SNAP benefits reduction` (Taylor Sample,
