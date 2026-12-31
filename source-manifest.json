@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_f32e660f2b98044f2d47f43a046fdee5",
+  "manifestId": "srcmanifest_f5946afd3a01ffc68e3d60f8fb24cab0",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -691,7 +691,7 @@
     },
     {
       "path": "src/server/advisor/science-client.ts",
-      "sha256": "40a4c7af42fce88ea3ae072d4234749587d364481c543c30a2e63139f76291bc"
+      "sha256": "c2962ab55bd8e69fad033d8ebb2ed9d8008071f59fc0ba9d927943e7bf99532d"
     },
     {
       "path": "src/server/advisor/template-advisor.ts",
@@ -2258,6 +2258,10 @@
       "sha256": "f30b53e7d832e59c6d29fc779881ad4f01d78690819427cafb1a9f640b1fd69f"
     },
     {
+      "path": "tests/unit/science-client.test.ts",
+      "sha256": "4b78381683d5ef454774ae8be57aad1834cf1a3903aeddb484ac2b35b38b0887"
+    },
+    {
       "path": "tests/unit/shadow-review.test.ts",
       "sha256": "18a15220ae72205e5ea36106ca9481dd9dbc69fa30c9d9ee06f8d8c09907f1c9"
     },
@@ -2534,8 +2538,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 625,
-  "manifestHash": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
-  "supersedesRef": "sha256:1683ab50f22b628c45b314337325f4d0ffc6a8bb91df73edecf5cac07b479799",
-  "createdAt": "2026-12-31T13:42:54.274Z"
+  "fileCount": 626,
+  "manifestHash": "sha256:f5946afd3a01ffc68e3d60f8fb24cab0eda9c54bc820408c7eab52aab4391d5f",
+  "supersedesRef": "sha256:f32e660f2b98044f2d47f43a046fdee588ce41bc79711ed801a09b3c5c07a88d",
+  "createdAt": "2026-12-31T18:34:09.784Z"
 }

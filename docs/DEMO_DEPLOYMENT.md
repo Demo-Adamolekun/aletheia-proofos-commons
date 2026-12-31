@@ -75,6 +75,33 @@ report that accompanies this guide; the summary is:
   (`src/server/proofspine/pg-gate-fixture.ts`) is test-only and is
   itself labelled synthetic. The repo ships no client dataset.
 
+## 1a. The Replit deployment's processes, including the science service
+
+The hosted demo (Replit Reserved VM, entry point
+`deploy/replit-run.sh`) runs three sibling processes inside the single
+deployment, of which only the app is reachable from outside:
+
+1. the SoftHSM **key service** (`deploy/demo-key-service.mjs`) —
+   localhost, bearer-token authenticated;
+2. the **Advisor Science Service** (`deploy/demo-science-service.sh`,
+   Python/FastAPI) — bound to `127.0.0.1:8091`, bearer-token
+   authenticated on every `/v1/` route (`ADVISOR_SCIENCE_TOKEN`,
+   generated once into the science work dir at mode 0600, the key
+   service's posture), `/health` open for readiness probes. The run
+   script waits for it (generously, because a cold first boot installs
+   the Python stack into a venv via
+   `deploy/prepare-science-service.sh`) and sources the printed
+   `ADVISOR_SCIENCE_URL` / `ADVISOR_SCIENCE_TOKEN` into the app's
+   environment. If it never becomes healthy the demo still boots
+   without it: the advisor's science tools then answer their typed
+   not-configured / unreachable results rather than invented numbers,
+   and the science logs are dumped into the deployment log;
+3. the **app** itself (`npm run start`), after Postgres migrations.
+
+The compose overlay (§2 onward) wires the same service as a container
+(`deploy/docker-compose.demo.yml`); there the token is unset and the
+service runs unauthenticated, as it does in local development and CI.
+
 ## 2. Compose as-is vs the minimal changes needed
 
 `docker-compose.yml` as shipped is **not sufficient for a demo as-is**.
