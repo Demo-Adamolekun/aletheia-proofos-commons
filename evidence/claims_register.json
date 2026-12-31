@@ -35,7 +35,7 @@
  ],
  "counts_by_status": {
   "Deployed": 19,
-  "Internally tested": 28,
+  "Internally tested": 29,
   "Implemented": 10,
   "Designed": 6,
   "Proposed": 5,
@@ -1185,13 +1185,15 @@
    "legacy_status": "Implemented and internally tested",
    "verified_live": null,
    "implementation_location": null,
-   "test_location": null,
+   "test_location": "tests/unit/mobile-m5-validation.test.ts (Production CI unit suite)",
    "demonstration_location": null,
    "evidence_location": [
-    "PRs #63/#64/#114 merged (M2, M3 shell, M4)"
+    "PRs #63/#64/#114 merged (M2, M3 shell, M4)",
+    "tests/unit/mobile-m5-validation.test.ts",
+    "docs/mobile/MOBILE_M1_M5_M6.md"
    ],
-   "known_limitations": "M1 device half, M5, and M6 are open; no installable build exists or is claimed. Legacy status: Partially implemented.",
-   "last_verified": "2026-12-25",
+   "known_limitations": "M1 device half is open (ready-to-run device protocol recorded in docs/mobile/MOBILE_M1_M5_M6.md; run table empty — no device run has occurred); M5's executable half is merged (tests/unit/mobile-m5-validation.test.ts: adversarial, conformance, and static accessibility validation over the pinned corpus) and M6 is prepared on paper only (prerequisites are the founder's: Expo / Apple Developer / Google Play accounts, signing custody, tester list); no installable build exists or is claimed. Legacy status: Partially implemented.",
+   "last_verified": "2026-12-29",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
    "independent_reproduction_status": "None recorded",
@@ -1213,7 +1215,6 @@
    "demonstration_location": null,
    "evidence_location": [
     "Packet sent by Demo 2026-12-25 (his Dec 14 authorization; sites-live condition met Dec 15)",
-    "Response on record: two AI-draft PDFs, each stating on its face that it records no personal findings, approval, or publication decision by Bulka; all six Verdict Tests Blocked; Week 0 not started",
     "Scope and Disclosure Agreement signed by both parties, 2026-12-27 (per the founder's statement; signed record kept internally)"
    ],
    "known_limitations": "The completed independence disclosure is outstanding, and the evaluation begins only on the evaluator's written Week 0 confirmation. The site's own qualification (no evaluation run, no findings) is accurate and is preserved in this entry. Nothing in this entry is an evaluation result.",
@@ -1240,7 +1241,7 @@
    "evidence_location": [
     "docs/INDEPENDENT_ASSURANCE.md at dc39821: register table carries the single 'no review authenticated' line"
    ],
-   "known_limitations": "A statement about the register itself, verified against the register at the baseline commit. The Brightfield drafts (CR-047) are not authenticated findings and do not change this entry.",
+   "known_limitations": "A statement about the register itself, verified against the register at the baseline commit.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
@@ -1899,29 +1900,55 @@
    "version": "22.0.1"
   },
   {
-   "property": [],
-   "version": "22.0.1",
-   "last_verified": "2026-12-29",
-   "independent_reproduction_status": "None recorded",
-   "external_validation_status": null,
+   "capability_category": "Advisor",
+   "claim": "An end-to-end demonstration in the repository runs a recorded Aletheia AI advisor output through the production release gate twice — once as produced, and once with a single change (the draft it proposes has gained a government identifier) — and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (redaction: REDACTION_BLOCKING_FINDINGS). Both runs are recorded in an evidence package (aletheia.evidence-package/v2) that both standalone verifiers accept and replay without mismatch, and a copy with the denial flipped back to PERMIT is rejected by both verifiers.",
+   "commit": null,
+   "demonstration_location": "evidence/ai-output-gate-demo/ (run-output.json is the recorded transcript; evidence-package.json the verifiable record; tampered-package.json the rejected copy)",
+   "evidence_location": [
+    "scripts/ai-output-gate-demo.mjs",
+    "evidence/ai-output-gate-demo/run-output.json",
+    "docs/AI_OUTPUT_GATE_DEMO.md"
+   ],
    "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-075",
+   "implementation_location": "scripts/ai-output-gate-demo.mjs, driving core/gate-decision.js (decide), core/redaction-scan.js (scanForEvidence) and core/policy.js (defaultPolicyDefinition) — the same core functions the server calls and both verifiers replay",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Internally tested on landing (2026-12-30). The advisor outputs are recorded fixtures in the advisor-output format; no live model was called, and the demonstration measures the gate's response to a changed output, not any model's quality. The package is assembled by the demonstration script in the evidence-package v2 format, not exported by a running deployment (the deployment gate and export path require PostgreSQL). Not verified live on the hosted demo: the demonstration is a repository artefact, and its verification path is the two standalone verifiers, which any reader can run. Full limitations: docs/AI_OUTPUT_GATE_DEMO.md.",
+   "last_verified": "2026-12-30",
+   "legacy_status": "Internally tested",
+   "property": [],
+   "source_location": "scripts/ai-output-gate-demo.mjs",
+   "status": "Internally tested",
+   "surface": "Repository",
+   "test_location": "scripts/ai-output-gate-demo.mjs (self-verifying: runs both standalone verifiers over the produced package and the tampered copy as subprocesses and exits non-zero unless all ten recorded expectations hold)",
+   "verified_live": false,
+   "version": "23.0.0"
+  },
+  {
+   "capability_category": "Independent evaluation (CB family)",
+   "claim": "An evaluator or admin can produce, in one action, a complete and self-contained evidence pack from live system state (GET /api/evidence-pack): a register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest conforming to evidence-pack/1.0. Proposed claims are carried in a separate, clearly labelled section with no evidence asserted for them, and two exports from unchanged state produce identical manifests and identical archives.",
    "commit": null,
    "demonstration_location": null,
-   "id": "CR-080",
-   "claim": "The Aletheia Runtime SDK provides a TypeScript runtime client and a Python verification client over the Institutional Intelligence API surface: scoped-credential auth, idempotency keys, cursor pagination, structured errors, and the blocked authorization outcome as a first-class result.",
-   "surface": "Repository",
-   "source_location": "sdk/typescript/src/; sdk/python/aletheia_sdk/",
-   "capability_category": "Runtime SDK",
-   "status": "Internally tested",
-   "legacy_status": "Implemented and internally tested",
-   "verified_live": false,
-   "implementation_location": "sdk/typescript/src/client.ts; sdk/typescript/src/errors.ts; sdk/typescript/src/verification.ts; sdk/python/aletheia_sdk/__init__.py",
-   "test_location": "tests/unit/runtime-sdk.test.ts (synthetic in-memory transport; Production CI unit suite)",
    "evidence_location": [
-    "tests/unit/runtime-sdk.test.ts",
-    "docs/sdk/RUNTIME_SDK.md"
+    "docs/EVIDENCE_PACK.md",
+    "scripts/verify-evidence-pack.mjs"
    ],
-   "known_limitations": "Built on the API-1/API-2 surface as specified; the parallel lane's generated types are the re-binding point. Tested against synthetic transports only — no live-server claim."
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "external_validation_status": null,
+   "id": "CR-082",
+   "implementation_location": "src/server/evidence-pack.ts; src/server/zip.ts; src/server/routes.ts (GET /api/evidence-pack; GET /api/evidence-pack/manifest)",
+   "independent_reproduction_status": "None recorded",
+   "known_limitations": "Entered at Internally tested on landing (CB-01, 2026-12-30), on the strength of the integration suite landed with it: the routes serve the pack to evidence.export holders and refuse other roles, the console download surface is in the same landing, the independent verifier accepts the exported pack, and two exports from unchanged state are byte-identical. Not verified live: the unassisted download from the live demo follows the next republish, and Implemented requires that check. The pack bundles each evidence reference that resolves to a file in the repository; a reference that names no repository file is carried verbatim in the extract as a reference, not a file.",
+   "last_verified": "2026-12-30",
+   "legacy_status": "Implemented and internally tested",
+   "property": [],
+   "source_location": "docs/EVIDENCE_PACK.md",
+   "status": "Internally tested",
+   "surface": "Console / API",
+   "test_location": "tests/integration/evidence-pack.test.ts; tests/unit/zip.test.ts",
+   "verified_live": false,
+   "version": "23.0.0"
   }
  ]
 }
