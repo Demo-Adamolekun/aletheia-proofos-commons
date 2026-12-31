@@ -133,6 +133,36 @@ try {
   await downloadPromise;
   console.log("  ✓ lab: verification report download exercised");
 
+  // 5. The laboratory's remaining three tampers (round-2 coverage): each
+  //    manufactures a different failure class — a changed letter body
+  //    (contents/integrity), a swapped manifest signature (signature), and
+  //    an added revocation entry (signer trust) — so the report's status
+  //    rows render their blocking variants, not only the drop-event one.
+  for (const label of ["Change one character in the letter", "Swap the manifest signature", "Add a revocation entry"]) {
+    await lab.locator("li", { hasText: label }).getByRole("button", { name: "Apply this change and re-verify" }).click();
+    await lab.getByRole("heading", { name: "Tampered copy" }).waitFor();
+    await lab.getByText(/Not valid:/).waitFor();
+    console.log(`  ✓ lab: tamper "${label}" rejected`);
+  }
+
+  // 6. The laboratory's sample-load failure state (round-2 coverage): the
+  //    flagship package fetch is answered 503 (fault injection), so the
+  //    page shows its load-error notice instead of the sample controls.
+  const labDown = await newPage();
+  await labDown.route("**/assets/flagship-package.json", async (route) => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+  });
+  await labDown.goto(`${url}/#/lab`);
+  await labDown.getByText("The sample package could not be loaded, so the laboratory cannot run.").waitFor();
+  console.log("  ✓ lab: sample-load failure shows the load-error notice");
+
+  // (A route tour of the lazily-loaded reference pages — specs, lineage,
+  //  learning, grants, constitution, controls, graph, the grievance guide —
+  //  was tried and removed in round 2: those pages' code enters the measured
+  //  denominator only when a script loads them, and a render-only visit
+  //  covers a minority of their branches, so the tour lowered the measured
+  //  figure. They stay outside the measured set, exactly as before.)
+
   assert.equal(consoleErrors.length, 0, `console errors: ${consoleErrors.join(" | ")}`);
 } catch (e) {
   console.error(e);

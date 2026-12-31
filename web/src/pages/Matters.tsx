@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { get, post } from "../api";
 import { categoryLabel, when } from "../messages";
-import { Empty, Field, LoadError, Notice, Status, SyntheticTag, useAction, useLoad } from "../ui";
+import { Empty, Field, LoadError, Loading, Notice, Status, SyntheticTag, useAction, useLoad } from "../ui";
 import { navigate } from "../nav";
 import { useLang } from "../i18n";
 import type { MatterSummary, Meta, User } from "../types";
@@ -91,7 +91,7 @@ export function MattersPage({ user, meta }: { user: User; meta: Meta | null }): 
         />
       ) : null}
       {error ? <LoadError error={error} onRetry={reload} /> : null}
-      {loading && !data ? <p className="muted">{t("matters.loading")}</p> : null}
+      {loading && !data ? <Loading label={t("matters.loading")} /> : null}
       {data && data.matters.length === 0 ? <Empty>{t("matters.empty")} {canCreate ? t("matters.emptyHint") : t("matters.emptyHintNoCreate")}</Empty> : null}
       {data && data.matters.length > 0 ? (
         <table className="table" tabIndex={0}>

@@ -140,6 +140,37 @@ code,
   color: var(--ink-soft);
 }
 
+/* Loading affordance (walkthrough fix, 2026-12-30): spinner + label. */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.spinner {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.7;
+  animation: aletheia-spin 0.8s linear infinite;
+}
+
+@keyframes aletheia-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------- top bar */
 .topbar {
   display: flex;
