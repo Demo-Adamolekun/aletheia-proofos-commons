@@ -1728,7 +1728,7 @@ function Segment6Panel({ journey, user, onComplete, onIncomplete, onBeginHandoff
     <div>
       <Signpost segment={6} journey={journey} />
       <Notice notice={action.notice} />
-      <p>{t("guide.s6.exportNote")}</p>
+      <p>{t(journey.statuses[4] === "complete" ? "guide.s6.exportNote" : "guide.s6.exportNoteAlt")}</p>
       <p className="muted small">{t("guide.s6.liveNote")}</p>
       {!pkg ? (
         <button type="button" className="primary" onClick={() => void exportPackage()} disabled={busy}>
@@ -1801,10 +1801,16 @@ function Segment6Panel({ journey, user, onComplete, onIncomplete, onBeginHandoff
 function Segment7Panel({ journey, user, onComplete, onBeginHandoff }: SegmentPanelProps): React.JSX.Element {
   const { t } = useLang();
   const complete = journey.statuses[7] === "complete";
+  // The closing table describes this visit, not an ideal one: each
+  // cell tied to an earlier step states what happened here when the
+  // step ran, and what the step does when it did not (judge-critique
+  // Finding 3, 2027-01-01). The per-step "What you did" list above
+  // already marks skips; the table no longer contradicts it.
+  const ran = (segment: number): boolean => journey.statuses[segment] === "complete";
   const rows: [string, string][] = [
-    ["guide.s7.row1a", "guide.s7.row1b"],
-    ["guide.s7.row2a", "guide.s7.row2b"],
-    ["guide.s7.row3a", "guide.s7.row3b"],
+    ["guide.s7.row1a", ran(6) ? "guide.s7.row1b" : "guide.s7.row1bAlt"],
+    ["guide.s7.row2a", ran(4) ? "guide.s7.row2b" : "guide.s7.row2bAlt"],
+    ["guide.s7.row3a", ran(5) ? "guide.s7.row3b" : "guide.s7.row3bAlt"],
     ["guide.s7.row4a", "guide.s7.row4b"],
   ];
   return (
@@ -1855,7 +1861,7 @@ function Segment7Panel({ journey, user, onComplete, onBeginHandoff }: SegmentPan
         <thead>
           <tr>
             <th>{t("guide.s7.colConventional")}</th>
-            <th>{t("guide.s7.colProof")}</th>
+            <th>{t(ran(4) && ran(5) && ran(6) ? "guide.s7.colProof" : "guide.s7.colProofAlt")}</th>
           </tr>
         </thead>
         <tbody>
