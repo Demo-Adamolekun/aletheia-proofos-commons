@@ -155,7 +155,7 @@ export const ABOUT: Section[] = [
     heading: "Who makes this",
     // [i18n: about.relationship]
     body: [
-      "The Santa Barbara Legal Clinic is the institution behind this app. AgentCounselor is its console and verification product. Aletheia ProofOS Commons is the open-source system underneath both — the evidence format, the decision gate, and the independent verifiers this app is built from. The Clinic is the first user of its own system; that relationship is disclosed, not hidden.",
+      "Santa Barbara Legal Clinic is the institution behind this app. AgentCounselor is its console and verification product. Aletheia ProofOS Commons is the open-source system underneath both — the evidence format, the decision gate, and the independent verifiers this app is built from. The Clinic is the first user of its own system; that relationship is disclosed, not hidden.",
     ],
   },
   {
