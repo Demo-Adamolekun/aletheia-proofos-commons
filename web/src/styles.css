@@ -866,6 +866,13 @@ summary {
 .gate-name {
   font-weight: 650;
 }
+.gate-why {
+  /* Check messages carry long unbroken hashes and key ids; on a phone
+     they must wrap instead of pushing the report off-screen (found on
+     the verification doorway at 390px). */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
 .gate .code {
   grid-column: 3;
   color: var(--seal);
@@ -1171,6 +1178,18 @@ summary {
 }
 .guide-compare th {
   background: var(--surface-2, #f4f1e8);
+}
+/* The verification doorway is phone-first: it is the page the printed
+   QR code opens. Pasted JSON must be editable without horizontal
+   scrolling or pinch-zoom (a <16px textarea triggers focus zoom on
+   mobile Safari), and the verify button spans the width. */
+@media (max-width: 640px) {
+  .doorway textarea {
+    font-size: 1rem;
+  }
+  .doorway .actions .primary {
+    width: 100%;
+  }
 }
 @media (max-width: 640px) {
   .guide-example {
