@@ -1,0 +1,125 @@
+{
+ "artifactId": "aletheia.windowed-recurrence-report",
+ "artifactVersion": "1.0.0",
+ "dataset": {
+  "coveredPeriodRange": [
+   9,
+   47
+  ],
+  "coveredRows": 2764,
+  "generatorVersion": "1.0.0",
+  "hash": "3f0ea938f8341c86c91eb390ec1c418c017412117525fef0312ad0a36aff4e05",
+  "n": 3456,
+  "periodRange": [
+   0,
+   47
+  ],
+  "seed": 20261226,
+  "signal": true,
+  "synthetic": true,
+  "target": "failure_in_next_window"
+ },
+ "evaluatedModel": "statsmodels_logit",
+ "evaluatedModelRole": "frozen interpretable baseline; candidate admission is decided by the model-comparison artefact (scripts/run_model_comparison.py), not by this report",
+ "evaluationDesign": "out-of-fold predicted probabilities under TimeSeriesSplit(n_splits=4, gap=3); every prediction comes from a model that never trained on the window it predicts; features use only the look-back windows before the prediction window",
+ "forecastError": {
+  "brierScore": 0.043076,
+  "meanAbsoluteError": 0.085653,
+  "note": "forecast error is stated for the evaluated baseline over the covered windows; per-window figures above are the record this summary reads from"
+ },
+ "function": "recurrence",
+ "labels": "computational predictions evaluated against synthetic observed outcomes (observed_fact within the synthetic dataset); synthetic data only; not independently verified events",
+ "libraries": {
+  "numpy": "2.6.0",
+  "python": "3.12.3"
+ },
+ "overall": {
+  "brierScore": 0.043076,
+  "calibrationGap": -0.001062,
+  "forecasts": 2764,
+  "meanAbsoluteError": 0.085653,
+  "meanPredicted": 0.064061,
+  "observedRate": 0.065123
+ },
+ "regeneration": "cd services/advisor-science && python scripts/windowed_recurrence_report.py",
+ "windowSpecification": "consecutive blocks of 6 periods over the out-of-fold-covered periods, in period order; the specification is fixed in the generating script before measuring",
+ "windows": [
+  {
+   "brierScore": 0.04534,
+   "calibrationGap": -0.014412,
+   "forecasts": 388,
+   "meanAbsoluteError": 0.079322,
+   "meanPredicted": 0.037134,
+   "observedRate": 0.051546,
+   "periodEnd": 14,
+   "periodStart": 9,
+   "window": "periods 9-14"
+  },
+  {
+   "brierScore": 0.048878,
+   "calibrationGap": -0.032747,
+   "forecasts": 432,
+   "meanAbsoluteError": 0.066855,
+   "meanPredicted": 0.022809,
+   "observedRate": 0.055556,
+   "periodEnd": 20,
+   "periodStart": 15,
+   "window": "periods 15-20"
+  },
+  {
+   "brierScore": 0.0522,
+   "calibrationGap": -0.025398,
+   "forecasts": 432,
+   "meanAbsoluteError": 0.095374,
+   "meanPredicted": 0.062565,
+   "observedRate": 0.087963,
+   "periodEnd": 26,
+   "periodStart": 21,
+   "window": "periods 21-26"
+  },
+  {
+   "brierScore": 0.043367,
+   "calibrationGap": 0.017759,
+   "forecasts": 432,
+   "meanAbsoluteError": 0.102853,
+   "meanPredicted": 0.110352,
+   "observedRate": 0.092593,
+   "periodEnd": 32,
+   "periodStart": 27,
+   "window": "periods 27-32"
+  },
+  {
+   "brierScore": 0.036778,
+   "calibrationGap": 0.040492,
+   "forecasts": 432,
+   "meanAbsoluteError": 0.093132,
+   "meanPredicted": 0.084473,
+   "observedRate": 0.043981,
+   "periodEnd": 38,
+   "periodStart": 33,
+   "window": "periods 33-38"
+  },
+  {
+   "brierScore": 0.038814,
+   "calibrationGap": 0.002458,
+   "forecasts": 432,
+   "meanAbsoluteError": 0.083497,
+   "meanPredicted": 0.064958,
+   "observedRate": 0.0625,
+   "periodEnd": 44,
+   "periodStart": 39,
+   "window": "periods 39-44"
+  },
+  {
+   "brierScore": 0.029695,
+   "calibrationGap": 0.007165,
+   "forecasts": 216,
+   "meanAbsoluteError": 0.070133,
+   "meanPredicted": 0.062721,
+   "observedRate": 0.055556,
+   "periodEnd": 47,
+   "periodStart": 45,
+   "window": "periods 45-47"
+  }
+ ]
+}

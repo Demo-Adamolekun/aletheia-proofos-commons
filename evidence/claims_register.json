@@ -739,7 +739,7 @@
    "evidence_location": [
     "Product audit row 18 (signals implemented, CI-verified, privacy-preserving: cohort suppression, never authority)"
    ],
-   "known_limitations": "The forecast-error loop (prediction vs outcome, calibration, drift) is not built — the claim's 'in part' is load-bearing. Legacy mapping records the partial state.",
+   "known_limitations": "The windowed predicted-vs-observed recurrence report is built: buildWindowedRecurrenceReport (src/server/learning/learning-reports.ts) reports prediction vs outcome and per-window calibration over recorded forecast/outcome pairs, and the generated artefact (evidence/learning-loop/windowed-recurrence-report.json, from services/advisor-science/scripts/windowed_recurrence_report.py) scores the frozen statsmodels_logit baseline over synthetic records — 2,764 covered rows, 7 windows (periods 9–47), overall Brier 0.043076, MAE 0.085653, calibration gap −0.001062; the figures are computational predictions scored against synthetic observed outcomes, not independently verified events. Drift detection is not built — the claim's 'in part' remains load-bearing for drift. Legacy mapping records the partial state.",
    "last_verified": "2026-12-25",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
