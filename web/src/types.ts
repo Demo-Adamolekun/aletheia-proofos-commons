@@ -126,6 +126,9 @@ export interface AdvisoryContribution {
   roleName: string;
   roleVersion: number;
   advisoryOnly: true;
+  /** Who produced this contribution's text: the scripted role analysis (fixed rules, not an AI model). */
+  producer: { kind: string; name: string; version: string; isAiModel: boolean; model: string | null; providerRequestId: string | null };
+  /** Provenance of the substrate that produced the candidate path this contribution analysed — not of the contribution's own text. */
   source: { kind: string; name: string; version: string; isAiModel: boolean; model: string | null; providerRequestId: string | null };
   snapshotId: string;
   snapshotHash: string;
@@ -142,6 +145,9 @@ export interface Deliberation {
   id: string;
   matterId: string;
   advisoryOnly: true;
+  /** Who produced the synthesis: the deterministic orchestrator (fixed rules, not an AI model). */
+  producer: { kind: string; name: string; version: string; isAiModel: boolean; model: string | null; providerRequestId: string | null };
+  /** Provenance of the substrate that produced the candidate path the deliberation analysed — not of the synthesis. */
   source: { kind: string; name: string; version: string; isAiModel: boolean; model: string | null; providerRequestId: string | null };
   snapshotId: string;
   snapshotHash: string;
