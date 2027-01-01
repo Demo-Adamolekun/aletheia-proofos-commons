@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_1f16abfc6b5e0a315d9ccb14a0f70230",
+  "manifestId": "srcmanifest_9094221fdfb2e5b7da9125a477523bbd",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -695,7 +695,7 @@
     },
     {
       "path": "src/server/advisor/roles.ts",
-      "sha256": "b2c7c4514f322935a696bd83c5c39bc8326b7243d570b38e60b6ca79dc89cf73"
+      "sha256": "edbee8e782cdd25e23860fa40583b5dcc07990785ecea7f7a9a56bbfdcdf9d6d"
     },
     {
       "path": "src/server/advisor/science-client.ts",
@@ -711,7 +711,7 @@
     },
     {
       "path": "src/server/advisor/types.ts",
-      "sha256": "d51aa44206beb1a467f0691bf5542514ae111f435b08ba495fd5166abe471017"
+      "sha256": "8a799ad200227e986d52cad850c986ebac511c8226ad91bce238ed6b1d6122c5"
     },
     {
       "path": "src/server/app.ts",
@@ -1575,7 +1575,7 @@
     },
     {
       "path": "tests/integration/advisory-deliberation-pg.test.ts",
-      "sha256": "4cefcd787113b13f2d91af227fb1c82ef5f64d3c5726a6753449068025183821"
+      "sha256": "2a70aa60c32932cbe591ed6a14f12661b6e8098e3e4ea393fff8eaa1bc153263"
     },
     {
       "path": "tests/integration/aoca-api.test.ts",
@@ -1995,7 +1995,7 @@
     },
     {
       "path": "tests/unit/advisory-roles.test.ts",
-      "sha256": "a17b70f544f7b5ac8dfcff90e5f058d75738ed0c3dc9700e6b0110a9d3987040"
+      "sha256": "c4651120fe051ea7baa526967a9453b35f2364bc9db446540a7379855fc58412"
     },
     {
       "path": "tests/unit/ai-touchpoint-sweep.test.ts",
@@ -2427,7 +2427,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "640561c9a57dccf4410b4144ac276f00addc9c13af2ce96e6d58e55f8bc40899"
+      "sha256": "0bb61108c4058ea6818d3742f07d578a2705bceba9d692bb0cb6af287a6f843a"
     },
     {
       "path": "web/src/main.tsx",
@@ -2543,7 +2543,7 @@
     },
     {
       "path": "web/src/types.ts",
-      "sha256": "539fc7b16df0a14ee545126a64c76ede63258f0ce2e0231811f5f35a3df9607a"
+      "sha256": "e0e178b0e8c5daef895441eadd5aae56907b11d0456c9c987b84f891f79ccef6"
     },
     {
       "path": "web/src/ui.tsx",
@@ -2555,7 +2555,7 @@
     }
   ],
   "fileCount": 630,
-  "manifestHash": "sha256:1f16abfc6b5e0a315d9ccb14a0f702309779689ae9cb59c5695ef37e3b5638ac",
-  "supersedesRef": "sha256:7cb638da086d5889c4e00f18f6bcfc7cd83f88bd5c815f2ca55a273691bcdd3a",
-  "createdAt": "2027-01-01T14:14:25.969Z"
+  "manifestHash": "sha256:9094221fdfb2e5b7da9125a477523bbd8df0ac56db800cf78f3f51dc4d451f15",
+  "supersedesRef": "sha256:1f16abfc6b5e0a315d9ccb14a0f702309779689ae9cb59c5695ef37e3b5638ac",
+  "createdAt": "2027-01-01T16:53:47.970Z"
 }
