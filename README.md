@@ -4,8 +4,6 @@ Aletheia ProofOS is a system for recording an institution's consequential decisi
 
 It is shared security and audit infrastructure for small organizations.
 
-For the compliance or operational-risk lead at a regional financial institution: the person who, months after a decision is made, has to show who authorized it, under which policy, and on what evidence. This is the record you would show.
-
 > **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
 **[Live demo](https://aletheiaproofos.com/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
@@ -328,7 +326,7 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 ### Ecosystem
 
-Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
+Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself. The Clinic operates those services for institutions as Aletheia ProofOS Enterprise — see [Commons and Enterprise](#commons-and-enterprise).
 
 ### Development
 
