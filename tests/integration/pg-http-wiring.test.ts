@@ -137,6 +137,10 @@ test("HTTP workflow on Postgres: domain writes land in Postgres, gate permits, d
   const health = await cw.get("/api/health");
   assert.equal(health.status, 200, `health: ${health.text}`);
   assert.equal(health.body.status, "ok");
+  // The landing page reads this endpoint cross-origin to decide
+  // whether the demo is up; the allow-origin header is what makes
+  // the answer readable to that probe at all.
+  assert.equal(health.headers.get("access-control-allow-origin"), "*");
 
   const policies = await cw.get("/api/policies");
   assert.equal(policies.status, 200, `policies: ${policies.text}`);

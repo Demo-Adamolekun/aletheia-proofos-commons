@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_1f16abfc6b5e0a315d9ccb14a0f70230",
+  "manifestId": "srcmanifest_bf0e867bd92efd42f8c6bae451e99b12",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1239,7 +1239,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "001bb0aac3cee7f4deea872db312e9d7a7b15c6547560fa0885410812c6bf0c0"
+      "sha256": "1d44f4c92cceb4cf9f13c84dc797f311954c31112c5bbcb8c7477f9f3743f376"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "tests/integration/pg-http-wiring.test.ts",
-      "sha256": "921833c6cd784bdba88ace3ccf0e784761b379930a55196a67662b565ad0aea1"
+      "sha256": "295d33b81ca8fb6fc894e3ff7a51b7738f087188255604ec195b6a8f6e30fa39"
     },
     {
       "path": "tests/integration/pilot-provision.test.ts",
@@ -2555,7 +2555,7 @@
     }
   ],
   "fileCount": 630,
-  "manifestHash": "sha256:1f16abfc6b5e0a315d9ccb14a0f702309779689ae9cb59c5695ef37e3b5638ac",
-  "supersedesRef": "sha256:7cb638da086d5889c4e00f18f6bcfc7cd83f88bd5c815f2ca55a273691bcdd3a",
-  "createdAt": "2027-01-01T14:14:25.969Z"
+  "manifestHash": "sha256:bf0e867bd92efd42f8c6bae451e99b122c83e73df10583965a87c4fc6eefc471",
+  "supersedesRef": "sha256:1f16abfc6b5e0a315d9ccb14a0f702309779689ae9cb59c5695ef37e3b5638ac",
+  "createdAt": "2027-01-01T16:18:56.279Z"
 }
