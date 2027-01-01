@@ -168,7 +168,7 @@ import { decisionLatencyHours, finalizeMatterAsync } from "./proofspine/ledger.j
 import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
 import { buildEvidencePack, buildEvidencePackManifest } from "./evidence-pack.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
-import { eventKeysForPublication, publishedTrustedKeys } from "./crypto/keystore.js";
+import { eventKeysForPublication, mergeKeyMetadataForTrust, publishedTrustedKeys } from "./crypto/keystore.js";
 import { listEventsAsync, listScopesAsync, matterScope, SYSTEM_SCOPE, verifyChain } from "./events.js";
 import { signPayloadForPurposeAsync, verifyEnvelope, type Envelope } from "./crypto/signing.js";
 import { currentSourceManifest, verifySourceManifestDoc } from "./source-manifest.js";
@@ -4151,7 +4151,26 @@ export function buildRouter(): Router {
       const row = await ctx.app.store.get<{ envelope_json: string; envelope_hash: string }>("SELECT envelope_json, envelope_hash FROM gate_evaluations WHERE id = ?", String(ctx.params["evaluationId"]));
       if (!row) throw notFound("Evaluation");
       const envelope = JSON.parse(row.envelope_json) as Envelope<unknown>;
-      return { body: { envelope, envelopeHash: row.envelope_hash, signatureCheck: verifyEnvelope(envelope, ctx.app.keystore.list()) } };
+      // Verify against the EFFECTIVE trust set, not the file keystore
+      // alone. Gate evaluations are signed by the app's release signer
+      // (records.ts / records-pg.ts): in a key-service deployment that
+      // signer is the key service, whose key is NOT in the file
+      // keystore's keyset.json — verifying against
+      // ctx.app.keystore.list() alone reported UNKNOWN_KEY for every
+      // key-service-signed evaluation on the live demo (2026-12-31,
+      // matter M-2027-282942), while the gate itself and both standalone
+      // verifiers accepted the same envelopes. The set below is the one
+      // the system publishes and embeds for verifiers: the release
+      // keystore plus the event-key sources (eventKeysForPublication —
+      // the gate's signer/trust union incl. the persisted event-key
+      // history), merged with the release signer's own keys under the
+      // trust merge (recorded windows, restrictive status). No check is
+      // weakened: verifyEnvelope still enforces each key's status,
+      // validity window and purpose, and a key in no source still
+      // returns UNKNOWN_KEY.
+      const published = publishedTrustedKeys(ctx.app.keystore, eventKeysForPublication(ctx.app), ctx.app.config.institutionName, ctx.app.clock.now().toISOString());
+      const trustedKeys = mergeKeyMetadataForTrust(published.keys, ctx.app.releaseSigner.list());
+      return { body: { envelope, envelopeHash: row.envelope_hash, signatureCheck: verifyEnvelope(envelope, trustedKeys) } };
     },
   });
   r.add({
