@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_3df4a30abea150ba91e5b2a77dd61b3c",
+  "manifestId": "srcmanifest_e9dfff3a7de750b97b4417bfb0f8b6e2",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1107,7 +1107,7 @@
     },
     {
       "path": "src/server/learning/learning-reports.ts",
-      "sha256": "888008ff197f2f8e97fd1fdef5189b78ff84a0ce0724fa53087ba8e64bb5a77f"
+      "sha256": "c3dde8ab93f79373190cbd1f65e238481b4c28f423fe287d7c0d7ce6b0ed1a16"
     },
     {
       "path": "src/server/learning/learning-signals.ts",
@@ -1323,7 +1323,7 @@
     },
     {
       "path": "tests/e2e/v22-client-gap4.e2e.mjs",
-      "sha256": "5c77cfb755323c576e213a2f06ea1a9d9978a05175d1ca004793aa45d89ac505"
+      "sha256": "d5c124a1a89a339726c6d5d6b7a293967b5c9455d5798971a632f4ea6ca8786a"
     },
     {
       "path": "tests/e2e/v22-client-gap5.e2e.mjs",
@@ -2342,10 +2342,6 @@
       "sha256": "7f44c3f61af2d8356397dc93db6823dae1186c32b0979f1049470699b33c07f0"
     },
     {
-      "path": "tests/unit/windowed-recurrence-report.test.ts",
-      "sha256": "38f997b33ae9df599b532c59267f36f6f8e8b57a58bc92f050f022f82ffe5c2b"
-    },
-    {
       "path": "tests/unit/wp2-release-signer.test.ts",
       "sha256": "eef4512fccfc99650ccef400f078092b1db155671cb4e54f5d6e0629fb49fdd9"
     },
@@ -2546,8 +2542,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 628,
-  "manifestHash": "sha256:3df4a30abea150ba91e5b2a77dd61b3ce0364f2e4b0585af996c2daaeca0875b",
+  "fileCount": 627,
+  "manifestHash": "sha256:e9dfff3a7de750b97b4417bfb0f8b6e23fae8b17e345b2fe9711983198ad9e1b",
   "supersedesRef": "sha256:9bee22ace1f6f78a54c498c9cb9cc1ebe59cb9fb1d1b799c55b2677c32a54d77",
-  "createdAt": "2027-01-01T02:09:44.073Z"
+  "createdAt": "2027-01-01T03:09:59.220Z"
 }
