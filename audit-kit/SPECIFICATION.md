@@ -45,6 +45,7 @@ kit's acceptance test (§9).
 | `verifier/python/aletheia_verify.py` | `verifier/python/aletheia_verify.py` | Vendored copy, byte-identical; single self-contained file, Python standard library only |
 | `sample/flagship-package.json` | `tests/fixtures/flagship/flagship-package.json` | Copy, byte-identical |
 | `sample/flagship-trusted-keys.json` | `tests/fixtures/flagship/flagship-trusted-keys.json` | Copy, byte-identical |
+| `verify-qr.svg` | `site/verify-qr.svg` | Vendored copy, byte-identical; the verification-doorway QR code offered by the README quickstart as the phone route to the same verification surface |
 | `README.md`, `VALIDATION_SCRIPT.md`, `DISCREPANCY_REPORT.md`, `SPECIFICATION.md`, `PROVENANCE.md`, `sample/README.md` | Written for the kit | Kit-native documents |
 
 Vendoring (rather than referencing the canonical paths) is
