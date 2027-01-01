@@ -42,6 +42,46 @@ and serves public-key, list and verify duties only; startup asserts on
 the `releaseSigner` actually built and refuses if it is file-backed.
 Environment-variable presence no longer satisfies the guard.
 
+## Startup signer-trust rules (Phase 1 durable fix, 2026-12-31)
+
+Chain authentication trusts the key-service keys merged with
+`<keyDir>/event-key-history.json` (see `src/server/db/pg-gate.ts`). An
+event signed by a key that never reaches either source is unverifiable
+forever — this happened twice in December 2026 when instances signed
+production events with local file keys minted in key directories that
+were not the production one. Startup now enforces three rules
+(`src/server/crypto/startup-trust.ts`, wired in `src/server/app.ts`):
+
+1. **Production requires the key service.** With `NODE_ENV=production`
+   and no `KEY_SERVICE_URL`, startup refuses — at config load, at app
+   startup, and at `aletheia init`, before any key material is created
+   or loaded. The error names the missing configuration:
+   `KEY_SERVICE_URL`. There is no file-keystore fallback in production
+   posture.
+2. **A locally minted event key is never silent.** When a
+   non-production instance binds the file matter-event keystore, the
+   keystore's public metadata is written into
+   `<keyDir>/event-key-history.json` at startup (previously this
+   happened only when the Postgres gate attached). If the startup
+   minted the key, a warning is logged beginning `NEW SIGNING KEY
+   CREATED at startup:` naming the key ID and stating that its events
+   verify only against that key directory's history. If the metadata
+   cannot be recorded, production startup refuses; other postures log
+   the failure as a warning.
+3. **The signer is validated against the trust set before serving.**
+   The effective signer's key ID must appear in the key-service list
+   merged with the keyDir history — for a file signer, in the recorded
+   history itself. A mismatch refuses startup in production and warns
+   loudly otherwise.
+
+Operator consequence: never run any Aletheia process (serve, worker,
+seed, init) against a production database with a key directory other
+than the deployment's own, and never with `KEY_SERVICE_URL` unset.
+A process that does will either refuse to start (production posture)
+or leave `NEW SIGNING KEY CREATED` / `startup trust check` warnings in
+its log — treat either as an incident: events signed by that key
+cannot be made verifiable after the fact.
+
 ## The institution root (F5)
 
 The root is offline. It signs only keyset statements (which keys, for what

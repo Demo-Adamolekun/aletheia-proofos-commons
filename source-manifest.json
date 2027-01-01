@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_9bee22ace1f6f78a54c498c9cb9cc1eb",
+  "manifestId": "srcmanifest_53827c36827f2df1e76748246a58d4ae",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -414,10 +414,6 @@
       "sha256": "92dfd76147e3413805aa5839cea986963d9f88787e7edfebc0eba2682a718033"
     },
     {
-      "path": "migrations/pg/048_app_role_grants_post034.sql",
-      "sha256": "2b42bab8c6f4a260876c1e2757110776b84057e67e926552113cad1b6780f3d1"
-    },
-    {
       "path": "migrations/pg/roles.sql",
       "sha256": "6cb450ea1430b9684666e54578ef29a210afda2081c0d3e526d295079fdaf05c"
     },
@@ -715,7 +711,7 @@
     },
     {
       "path": "src/server/app.ts",
-      "sha256": "17924ac90c5bf27380791068bb88e833e31a7562536a88b1988a04f8d4783e43"
+      "sha256": "953a2efe582bd1e5478a0b36ea7701404853f20925e4a730c8b91e04e875f9e3"
     },
     {
       "path": "src/server/auth/enrolment.ts",
@@ -816,6 +812,10 @@
     {
       "path": "src/server/crypto/signing.ts",
       "sha256": "84b4fcf262b1baad4ee03070cbf31581a8d2a33bf713d629151e7e90b774118d"
+    },
+    {
+      "path": "src/server/crypto/startup-trust.ts",
+      "sha256": "5727df99a30a254ded4f194ab2782da0399dbdd173159d4fbc2047ac8d664ab3"
     },
     {
       "path": "src/server/crypto/tsa.ts",
@@ -1803,7 +1803,7 @@
     },
     {
       "path": "tests/integration/postgres-app-role-grants.test.ts",
-      "sha256": "4aa1845d0448c7ba085924c4dc9182c384ff31e63b95c1cc0ce697b23c680f10"
+      "sha256": "0bd8e91fcf2cb818322425cdde955dc71bcb56ad97186b24c5f823d529ae4ff3"
     },
     {
       "path": "tests/integration/postgres-camelcase-aliases.test.ts",
@@ -2274,6 +2274,10 @@
       "sha256": "0e6b89121085b81cd6c322bb6dd9b4ec931a3a7f7ba01eed844dafa262c2054a"
     },
     {
+      "path": "tests/unit/startup-signer-trust.test.ts",
+      "sha256": "32f6e5502ba4f14fa42c70f6333d3fd586211862bb18bea9af1ef56bdf5eec98"
+    },
+    {
       "path": "tests/unit/telemetry.test.ts",
       "sha256": "881fb01654ed28cef9d6187ac83bc37c95a24356fed602b174692b842a4fa084"
     },
@@ -2542,8 +2546,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 627,
-  "manifestHash": "sha256:9bee22ace1f6f78a54c498c9cb9cc1ebe59cb9fb1d1b799c55b2677c32a54d77",
+  "fileCount": 628,
+  "manifestHash": "sha256:53827c36827f2df1e76748246a58d4ae31bc752553a57db77847cabcf2572cf3",
   "supersedesRef": "sha256:a54421f0be3796d6213025e3b697aab67bf83c25617a64c8b688930e34071feb",
-  "createdAt": "2026-12-31T22:51:44.242Z"
+  "createdAt": "2027-01-01T00:49:02.089Z"
 }
