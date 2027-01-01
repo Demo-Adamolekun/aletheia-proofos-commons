@@ -65,6 +65,38 @@ In December 2026, the Santa Barbara Legal Clinic ran its six published acceptanc
 
 Still to come: an independent, hands-on evaluation of the running system, by an evaluator working on their own instance, has been commissioned under a signed agreement. It has not happened yet. No completed independent evaluation exists, and none is claimed. Other unfinished items are listed openly in the project's [record of known limitations](docs/validation/KNOWN_FAILURES.md).
 
+### Commons and Enterprise
+
+Aletheia ProofOS is one system with two forms.
+
+**Aletheia ProofOS Commons** is the public project in this repository, licensed
+MPL-2.0. It is the verification core: the signed transparency log and its
+published checkpoints, the human authorization gates, the evidence exports, the
+two independent verifiers, the claims register, and the public demonstration.
+Anyone may run it, inspect it, and verify its records without the operator's
+permission or participation. The Commons is maintained by the Santa Barbara
+Legal Clinic.
+
+**Aletheia ProofOS Enterprise** is the deployment tier the Santa Barbara Legal
+Clinic operates for institutions on top of the Commons: dedicated instances with
+their own databases and signing keys, deployment and support services, and the
+institutional modeling layer — the computational organizational psychology
+measures and portfolio research programmes specified in this repository.
+Enterprise deployments run the same Commons code. A record produced by an
+Enterprise instance verifies with the same public tools, against the same
+formats, as a record produced anywhere else; the tier adds operation and
+analysis, never a private version of the evidence.
+
+The modeling layer is research-restricted. It works on synthetic or authorized
+research data only, it is not part of the public demonstration, and its measures
+enter operational use only through the same claims-register discipline as
+everything else in this repository: specified first, implemented second,
+described publicly only at the status the evidence supports.
+
+Enterprise is currently in pilot evaluation rather than general commercial
+availability. Institutions interested in an evaluation instance can use the
+contact route on the project site.
+
 ### Institutional Pilot Evaluator Program
 
 Santa Barbara Legal Clinic, steward of Aletheia ProofOS, runs a
