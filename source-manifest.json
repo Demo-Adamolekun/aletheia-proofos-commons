@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_54fa813eb8c76b83158936c343527c19",
+  "manifestId": "srcmanifest_1f16abfc6b5e0a315d9ccb14a0f70230",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -715,7 +715,7 @@
     },
     {
       "path": "src/server/app.ts",
-      "sha256": "17924ac90c5bf27380791068bb88e833e31a7562536a88b1988a04f8d4783e43"
+      "sha256": "953a2efe582bd1e5478a0b36ea7701404853f20925e4a730c8b91e04e875f9e3"
     },
     {
       "path": "src/server/auth/enrolment.ts",
@@ -816,6 +816,10 @@
     {
       "path": "src/server/crypto/signing.ts",
       "sha256": "84b4fcf262b1baad4ee03070cbf31581a8d2a33bf713d629151e7e90b774118d"
+    },
+    {
+      "path": "src/server/crypto/startup-trust.ts",
+      "sha256": "5727df99a30a254ded4f194ab2782da0399dbdd173159d4fbc2047ac8d664ab3"
     },
     {
       "path": "src/server/crypto/tsa.ts",
@@ -1107,7 +1111,7 @@
     },
     {
       "path": "src/server/learning/learning-reports.ts",
-      "sha256": "c3dde8ab93f79373190cbd1f65e238481b4c28f423fe287d7c0d7ce6b0ed1a16"
+      "sha256": "888008ff197f2f8e97fd1fdef5189b78ff84a0ce0724fa53087ba8e64bb5a77f"
     },
     {
       "path": "src/server/learning/learning-signals.ts",
@@ -1235,7 +1239,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "ba0923782163cba5e1844991d21cf69b49603244198d916e1f724aaa08f8e40a"
+      "sha256": "001bb0aac3cee7f4deea872db312e9d7a7b15c6547560fa0885410812c6bf0c0"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1323,7 +1327,7 @@
     },
     {
       "path": "tests/e2e/v22-client-gap4.e2e.mjs",
-      "sha256": "5c77cfb755323c576e213a2f06ea1a9d9978a05175d1ca004793aa45d89ac505"
+      "sha256": "d5c124a1a89a339726c6d5d6b7a293967b5c9455d5798971a632f4ea6ca8786a"
     },
     {
       "path": "tests/e2e/v22-client-gap5.e2e.mjs",
@@ -1652,10 +1656,6 @@
     {
       "path": "tests/integration/error-contract.test.ts",
       "sha256": "46580a528acf7bcb462c803362138bef63617e53619ccc5b574d403a50ffb105"
-    },
-    {
-      "path": "tests/integration/evaluation-detail-trust.test.ts",
-      "sha256": "3d771b33d146e8f56a9ab03972de2b61035395b2187b97e42045e70939fb5f60"
     },
     {
       "path": "tests/integration/event-key-trust-pg.test.ts",
@@ -2278,6 +2278,10 @@
       "sha256": "0e6b89121085b81cd6c322bb6dd9b4ec931a3a7f7ba01eed844dafa262c2054a"
     },
     {
+      "path": "tests/unit/startup-signer-trust.test.ts",
+      "sha256": "32f6e5502ba4f14fa42c70f6333d3fd586211862bb18bea9af1ef56bdf5eec98"
+    },
+    {
       "path": "tests/unit/telemetry.test.ts",
       "sha256": "881fb01654ed28cef9d6187ac83bc37c95a24356fed602b174692b842a4fa084"
     },
@@ -2344,6 +2348,10 @@
     {
       "path": "tests/unit/webhook-transport.test.ts",
       "sha256": "7f44c3f61af2d8356397dc93db6823dae1186c32b0979f1049470699b33c07f0"
+    },
+    {
+      "path": "tests/unit/windowed-recurrence-report.test.ts",
+      "sha256": "38f997b33ae9df599b532c59267f36f6f8e8b57a58bc92f050f022f82ffe5c2b"
     },
     {
       "path": "tests/unit/wp2-release-signer.test.ts",
@@ -2546,8 +2554,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 628,
-  "manifestHash": "sha256:54fa813eb8c76b83158936c343527c1944496e06c79cefd3109cccf74eed836e",
-  "supersedesRef": "sha256:9bee22ace1f6f78a54c498c9cb9cc1ebe59cb9fb1d1b799c55b2677c32a54d77",
-  "createdAt": "2027-01-01T02:08:19.398Z"
+  "fileCount": 630,
+  "manifestHash": "sha256:1f16abfc6b5e0a315d9ccb14a0f702309779689ae9cb59c5695ef37e3b5638ac",
+  "supersedesRef": "sha256:7cb638da086d5889c4e00f18f6bcfc7cd83f88bd5c815f2ca55a273691bcdd3a",
+  "createdAt": "2027-01-01T14:14:25.969Z"
 }
