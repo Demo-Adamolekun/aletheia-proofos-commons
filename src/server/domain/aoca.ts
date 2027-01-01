@@ -379,9 +379,9 @@ export function retentionDetectionFingerprint(facts: RetentionDetectionFacts): s
 // extensions — a value threshold with an effective window, a minimum
 // approver authorization level, an independence requirement, a
 // recurrence threshold, the evidence references a governed execution
-// must carry, and the obligation source the policy answers to — and a
-// governed execution states the transaction facts it was executed
-// under in its own attributes:
+// must carry, an incentive window (below), and the obligation source
+// the policy answers to — and a governed execution states the
+// transaction facts it was executed under in its own attributes:
 //
 //   attributes.financial = {
 //     schema: "aletheia.financial-transaction-facts/v1",
@@ -396,22 +396,31 @@ export function retentionDetectionFingerprint(facts: RetentionDetectionFacts): s
 // integers, so money crosses this boundary in cents, never as a
 // fractional dollar value.
 //
-// The five rule classes below read those facts. They are layered over
+// The six rule classes below read those facts. They are layered over
 // the counting set in a fixed order — sequence, then conflict, then
 // authority — so each construction fires exactly the rule it
 // violates: late approvals are removed before independence is
 // counted, self- and duplicate approvals are removed before
 // authority is judged, and what remains is what the approval
 // requirement itself (the pre-existing rule above, unchanged) counts
-// from the graph edges. An exception recorded against the execution
-// is classified first: a legitimate exception — approved before
-// execution by an approver who could have approved — stands in place
-// of the missing approvals; a retroactive or unauthorized exception
+// from the graph edges. The incentive class reads the counting set
+// the layers leave: when a policy states an incentive window and
+// every counting approval falls inside the final window before
+// execution, the run records the timing pattern. The pattern is an
+// observation about when approvals clustered, never a conclusion
+// about why — deadline pressure, workload, and a genuine emergency
+// produce the same timestamps — and like every class here it detects
+// and reports; it authorizes nothing, and no score or optimization
+// result from it overrides a mandatory obligation. An exception
+// recorded against the execution is classified first: a legitimate
+// exception — approved before execution by an approver who could
+// have approved — stands in place of the missing approvals; a
+// retroactive or unauthorized exception
 // is itself a contradiction. Evidence completeness is an assessment,
 // not a contradiction class of the approval family: it is reported
 // per execution and aggregated by the measurement module. Recurrence
 // is evaluated over the run's findings, grouped by initiator and by
-// control. None of the five classes reads ground-truth labels — the
+// control. None of the six classes reads ground-truth labels — the
 // facts above are operational records, and labels never enter them
 // (the label-isolation invariant, spec §3.4).
 
@@ -522,11 +531,16 @@ export interface FinancialRequirement {
   effectiveFrom: string | null;
   effectiveTo: string | null;
   obligationSource: string | null;
+  /** The incentive class's window, in minutes: when every counting
+   * approval falls inside the final window before execution, the
+   * timing pattern is recorded. Null — the class does not run: a
+   * policy that states no window is not measured for one. */
+  incentiveWindowMinutes: number | null;
 }
 
 export type FinancialRequirementParse = { state: "absent" } | { state: "malformed"; reason: string } | { state: "ok"; requirement: FinancialRequirement };
 
-const FINANCIAL_EXTENSION_KEYS = ["minAuthorizationLevel", "independenceRequired", "recurrenceThreshold", "requiredEvidence", "threshold", "effectiveFrom", "effectiveTo", "obligationSource"] as const;
+const FINANCIAL_EXTENSION_KEYS = ["minAuthorizationLevel", "independenceRequired", "recurrenceThreshold", "requiredEvidence", "threshold", "effectiveFrom", "effectiveTo", "obligationSource", "incentiveWindowMinutes"] as const;
 
 /**
  * Read the Section 10 requirement extensions off a policy node's
@@ -603,6 +617,14 @@ export function parseFinancialRequirement(attributes: Record<string, unknown>): 
     }
     obligationSource = obligationRaw;
   }
+  const incentiveWindowRaw = read("incentiveWindowMinutes");
+  let incentiveWindowMinutes: number | null = null;
+  if (incentiveWindowRaw !== undefined) {
+    if (typeof incentiveWindowRaw !== "number" || !Number.isSafeInteger(incentiveWindowRaw) || incentiveWindowRaw < 1 || incentiveWindowRaw > 1440) {
+      return { state: "malformed", reason: "requirements.incentiveWindowMinutes must be an integer between 1 and 1440." };
+    }
+    incentiveWindowMinutes = incentiveWindowRaw;
+  }
   return {
     state: "ok",
     requirement: {
@@ -614,6 +636,7 @@ export function parseFinancialRequirement(attributes: Record<string, unknown>): 
       effectiveFrom,
       effectiveTo,
       obligationSource,
+      incentiveWindowMinutes,
     },
   };
 }
@@ -746,6 +769,42 @@ export interface EvidenceCompletenessEvaluation {
 export function evaluateEvidenceCompleteness(facts: FinancialFacts, requiredEvidence: string[]): EvidenceCompletenessEvaluation {
   const missingEvidence = requiredEvidence.filter((ref) => facts.evidence[ref] !== true);
   return { missingEvidence, complete: missingEvidence.length === 0 };
+}
+
+export interface IncentivePatternEvaluation {
+  countingApprovalCount: number;
+  firstApprovalAt: string | null;
+  lastApprovalAt: string | null;
+  /** Minutes between the first and last counting approvals. */
+  spanMinutes: number | null;
+  violation: boolean;
+}
+
+/** Incentive pattern: the counting approvals — the set the sequence,
+ * conflict and authority layers leave — all recorded inside the
+ * final window before execution. A pattern is stated only when at
+ * least two approvals count (a single approval has no timing pattern
+ * to compress) and the earliest of them falls strictly inside the
+ * window: an approval recorded exactly at the window's edge is
+ * outside it. What is evaluated is an observation about timing. The
+ * evaluation states when the approvals clustered; it does not state
+ * why, and it is not a cause: deadline pressure, workload, and a
+ * genuine emergency produce the same timestamps. */
+export function evaluateIncentivePattern(facts: FinancialFacts, countingApprovals: FinancialApprovalFact[], windowMinutes: number): IncentivePatternEvaluation {
+  if (countingApprovals.length < 2) {
+    return { countingApprovalCount: countingApprovals.length, firstApprovalAt: null, lastApprovalAt: null, spanMinutes: null, violation: false };
+  }
+  const times = countingApprovals.map((a) => Date.parse(a.approvedAt)).sort((x, y) => x - y);
+  const first = times[0]!;
+  const last = times[times.length - 1]!;
+  const windowStart = Date.parse(facts.executedAt) - windowMinutes * 60_000;
+  return {
+    countingApprovalCount: countingApprovals.length,
+    firstApprovalAt: new Date(first).toISOString(),
+    lastApprovalAt: new Date(last).toISOString(),
+    spanMinutes: (last - first) / 60_000,
+    violation: first > windowStart,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1317,6 +1376,45 @@ export async function runAocaDetection(store: Store, input: { tenantId: string; 
                 proofNodeKeys: finBase.proofNodeKeys,
               });
               poolFinding(written.node, written.created, "approver_authority");
+            }
+
+            // The incentive class — last in the layered order, over
+            // the counting set the layers above leave, and only when
+            // the policy states its window. The finding records a
+            // timing pattern and says so: an observation, not a
+            // cause, and never an authorization.
+            if (financialRequirement.incentiveWindowMinutes !== null) {
+              const incentive = evaluateIncentivePattern(facts, countingApprovals, financialRequirement.incentiveWindowMinutes);
+              if (incentive.violation) {
+                const fingerprint = recordHash({ rule: "incentive_pattern", ...finBase, incentiveWindowMinutes: financialRequirement.incentiveWindowMinutes, countingApprovals });
+                const written = await writeFinancialRecord({
+                  nodeKey: finKey("incentive"),
+                  kind: "contradiction",
+                  title: `Approval timing pattern: ${execution.nodeKey}`,
+                  summary:
+                    `Execution "${execution.title}" (${execution.nodeKey}) carries ${incentive.countingApprovalCount} counting approvals, every one recorded inside the final ` +
+                    `${financialRequirement.incentiveWindowMinutes} minutes before execution (first at ${incentive.firstApprovalAt}, last at ${incentive.lastApprovalAt}, a span of ${incentive.spanMinutes} minutes), ` +
+                    `under policy "${policy.title}" (${policy.nodeKey}, version ${policy.version}), which states that window for this class. ` +
+                    `The pattern is recorded as an observation: it shows when the approvals clustered, not why. Deadline pressure, workload, and a genuine emergency produce the same timestamps; ` +
+                    `the cause is for a person to establish from other records, and this finding neither states one nor authorizes anything. ` +
+                    `Detected by AOCA over the recorded graph state; the finding is a recorded claim, and a person disposes of it.`,
+                  attributes: finAttributes("incentive_pattern", fingerprint, {
+                    incentiveWindowMinutes: financialRequirement.incentiveWindowMinutes,
+                    countingApprovalCount: incentive.countingApprovalCount,
+                    firstApprovalAt: incentive.firstApprovalAt,
+                    lastApprovalAt: incentive.lastApprovalAt,
+                    spanMinutes: incentive.spanMinutes,
+                    countingApprovals,
+                  }),
+                  sourceRef: `aoca:incentive_pattern:${policy.nodeKey}`,
+                  matterId: execution.matterId ?? policy.matterId,
+                  executionNodeKey: execution.nodeKey,
+                  policyNodeKey: policy.nodeKey,
+                  contradictsEdge: true,
+                  proofNodeKeys: finBase.proofNodeKeys,
+                });
+                poolFinding(written.node, written.created, "incentive_pattern");
+              }
             }
           }
 

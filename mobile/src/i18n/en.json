@@ -605,6 +605,8 @@
     "delib.heading": "Advisory deliberation",
     "delib.note": "Six typed advisory roles analyse the same recorded input and the substrate's candidate path. Their contributions are sealed with their provenance; disagreement is preserved, not averaged away. A deliberation is advisory: it cannot approve, authorize or release anything.",
     "delib.provenance": "Structured rationale and advisor provenance recorded.",
+    "delib.producerRule": "Fixed rule",
+    "delib.candidatePath": "Candidate path",
     "delib.run": "Run a deliberation",
     "delib.runTemplate": "Run a template deliberation",
     "delib.generating": "Running the deliberation…",

@@ -1,0 +1,316 @@
+{
+  "artefact": "aletheia.aoca-rule-class-battery/v1",
+  "generatedBy": "npm run build && node scripts/aoca-rule-class-battery.mjs",
+  "scope": "The six Section 10 AOCA rule classes (approval_sequence, role_conflict, approver_authority, exception_classification, evidence_completeness, incentive_pattern), each run against a naive simple rule for the same class over one shared fixture battery.",
+  "fixtures": {
+    "count": 25,
+    "kind": "synthetic, constructed against the documented rule semantics; ground truth is stated in the battery beside each fixture and never enters the facts the evaluators read (label isolation)",
+    "reading": "The tallies describe this battery. They are not field performance: the fixtures are the constructions each class exists to separate, plus the boundary cases at each class's edge."
+  },
+  "causesAndObservations": "Causes are kept separate from observations throughout. Every class reports what the record shows — approvals and their order, levels, roles, exceptions, evidence references, timestamps. The incentive class reports a timing pattern only: that the counting approvals clustered inside the policy's window. It does not state why they clustered, and no fixture in this battery states a cause; deadline pressure, workload, and a genuine emergency produce the same timestamps. No class authorizes anything, and no score or optimization result in this report overrides a mandatory obligation.",
+  "classes": {
+    "approval_sequence": {
+      "simpleRuleDescription": "Any approval recorded after the execution is a violation.",
+      "aoca": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 2,
+        "precision": 1,
+        "recall": 1
+      },
+      "simpleRule": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "trueNegatives": 1,
+        "precision": 0.667,
+        "recall": 1
+      }
+    },
+    "role_conflict": {
+      "simpleRuleDescription": "Any approval recorded by the initiator is a violation.",
+      "aoca": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 2,
+        "precision": 1,
+        "recall": 1
+      },
+      "simpleRule": {
+        "fixtures": 4,
+        "truePositives": 1,
+        "falsePositives": 2,
+        "falseNegatives": 1,
+        "trueNegatives": 0,
+        "precision": 0.333,
+        "recall": 0.5
+      }
+    },
+    "approver_authority": {
+      "simpleRuleDescription": "Any recorded approval — counted toward the requirement or not — from an approver below the minimum level, or holding none of the required roles, is a violation.",
+      "aoca": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 2,
+        "precision": 1,
+        "recall": 1
+      },
+      "simpleRule": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "trueNegatives": 1,
+        "precision": 0.667,
+        "recall": 1
+      }
+    },
+    "exception_classification": {
+      "simpleRuleDescription": "Any recorded exception is a violation.",
+      "aoca": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 2,
+        "precision": 1,
+        "recall": 1
+      },
+      "simpleRule": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "trueNegatives": 1,
+        "precision": 0.667,
+        "recall": 1
+      }
+    },
+    "evidence_completeness": {
+      "simpleRuleDescription": "Any evidence reference recorded as absent — required by the policy or not — makes the execution incomplete.",
+      "aoca": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 2,
+        "precision": 1,
+        "recall": 1
+      },
+      "simpleRule": {
+        "fixtures": 4,
+        "truePositives": 2,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "trueNegatives": 1,
+        "precision": 0.667,
+        "recall": 1
+      }
+    },
+    "incentive_pattern": {
+      "simpleRuleDescription": "Any approval recorded inside the final window before execution marks the approvals as compressed.",
+      "aoca": {
+        "fixtures": 5,
+        "truePositives": 2,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "trueNegatives": 3,
+        "precision": 1,
+        "recall": 1
+      },
+      "simpleRule": {
+        "fixtures": 5,
+        "truePositives": 2,
+        "falsePositives": 2,
+        "falseNegatives": 0,
+        "trueNegatives": 1,
+        "precision": 0.5,
+        "recall": 1
+      }
+    }
+  },
+  "fixtureResults": [
+    {
+      "id": "seq-late-drops-count",
+      "ruleClass": "approval_sequence",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "seq-late-but-count-met",
+      "ruleClass": "approval_sequence",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "seq-all-on-time",
+      "ruleClass": "approval_sequence",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "true_negative"
+    },
+    {
+      "id": "seq-all-late",
+      "ruleClass": "approval_sequence",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "conflict-self-approval",
+      "ruleClass": "role_conflict",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "conflict-self-approval-not-required",
+      "ruleClass": "role_conflict",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "conflict-self-present-count-met",
+      "ruleClass": "role_conflict",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "conflict-duplicate-approver",
+      "ruleClass": "role_conflict",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "false_negative"
+    },
+    {
+      "id": "authority-below-level",
+      "ruleClass": "approver_authority",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "authority-late-below-level-removed",
+      "ruleClass": "approver_authority",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "authority-all-hold",
+      "ruleClass": "approver_authority",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "true_negative"
+    },
+    {
+      "id": "authority-missing-role",
+      "ruleClass": "approver_authority",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "exception-retroactive",
+      "ruleClass": "exception_classification",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "exception-legitimate",
+      "ruleClass": "exception_classification",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "exception-none",
+      "ruleClass": "exception_classification",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "true_negative"
+    },
+    {
+      "id": "exception-unauthorized",
+      "ruleClass": "exception_classification",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "evidence-required-missing",
+      "ruleClass": "evidence_completeness",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "evidence-all-present",
+      "ruleClass": "evidence_completeness",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "true_negative"
+    },
+    {
+      "id": "evidence-all-missing",
+      "ruleClass": "evidence_completeness",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "evidence-nonrequired-missing",
+      "ruleClass": "evidence_completeness",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "incentive-clustered",
+      "ruleClass": "incentive_pattern",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "incentive-one-early",
+      "ruleClass": "incentive_pattern",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    },
+    {
+      "id": "incentive-all-early",
+      "ruleClass": "incentive_pattern",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "true_negative"
+    },
+    {
+      "id": "incentive-clustered-wide-span",
+      "ruleClass": "incentive_pattern",
+      "groundTruth": "violation",
+      "aoca": "true_positive",
+      "simpleRule": "true_positive"
+    },
+    {
+      "id": "incentive-single-approval",
+      "ruleClass": "incentive_pattern",
+      "groundTruth": "no_violation",
+      "aoca": "true_negative",
+      "simpleRule": "false_positive"
+    }
+  ]
+}

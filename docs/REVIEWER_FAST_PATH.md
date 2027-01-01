@@ -35,7 +35,10 @@ packs ready under `docs/human-gates/`.
 
 Read `V21_TO_V22_ENGINEERING_AUDIT.md` (§§4–7: the defect table, the
 executed regression protections, the weighted-score table) and
-`BUILD_VALIDATION.json` (the executed command log). Expected: weighted
+`BUILD_VALIDATION.json` **at the `v22.0.0` tag** (the executed command
+log of the v22 validation record, dated 2026-11-28; the copy on `main`
+is the later 2026-12-28 record and does not contain these figures).
+Expected: weighted
 **8.39 vs 7.53** (Δ +0.86; deployment 8.0 and testing 8.5 in the
 revised scoring — see `BUILD_VALIDATION.json` `weighted_scores_detail`);
 full suite **574 tests, 573 pass / 0 fail / 1

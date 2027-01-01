@@ -54,6 +54,28 @@ export interface Advisor {
   recommend(matter: AdvisorMatter): Promise<{ output: AdvisorOutput; source: AdvisorSource }>;
 }
 
+/**
+ * The producer provenance of every RFC-073 role contribution and of the
+ * orchestrator's synthesis. The six role analyses (roles.ts) and the
+ * synthesis (orchestrator.ts) are deterministic scripted code — fixed
+ * rules, no model — whatever substrate produced the candidate path they
+ * analyse. A contribution's own text is therefore labelled with THIS
+ * source as its producer. The substrate's provenance travels separately
+ * as a record's `source`, which names who produced the candidate path
+ * under analysis — never the role text. (Before this field existed, a
+ * contribution carried only the substrate's `source`, so a rule-built
+ * role text sealed under an AI substrate displayed the model's name as
+ * though the model had written it.)
+ */
+export const ROLE_PRODUCER_SOURCE: AdvisorSource = {
+  kind: "template",
+  name: "rfc-073-scripted-role-analysis",
+  version: "1",
+  isAiModel: false,
+  model: null,
+  providerRequestId: null,
+};
+
 export const ACTION_TYPE_VALUES: readonly ActionType[] = ["send_client_notice", "release_records_to_third_party", "submit_agency_filing"];
 export const RECIPIENT_KIND_VALUES: readonly RecipientKind[] = ["client", "third_party", "agency"];
 
