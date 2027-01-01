@@ -1,4 +1,4 @@
-// Client-coverage runner: collect V8 JS coverage from the thirteen coverage
+// Client-coverage runner: collect V8 JS coverage from the fourteen coverage
 // e2e scripts and convert it to the web/src branch summary with the >=80%
 // gate. This is the single command the CI client-coverage job runs.
 //
@@ -27,12 +27,15 @@
 // Section 10 added a thirteenth, "compliance" (v24-client-compliance),
 // which drives the Compliance Workspace page (import, detection, failures
 // queue, sealed report, evaluation, measurement); without it the page
-// would sit outside the measured set.
+// would sit outside the measured set. The enrolment landing page added
+// a fourteenth, "enrol" (enrol.e2e), which drives the #/enrol page
+// (no-token notice, invalid/expired token errors, successful enrolment
+// and sign-in); without it the page would sit outside the measured set.
 // Each writes its raw V8 ranges to coverage-client/<name>.json (explicit
 // ALETHEIA_E2E_JS_COVERAGE_OUT per script — the scripts' built-in defaults
 // are scattered across evidence/v20, evidence/v21 and evidence/v22, so
 // relying on them would silently mix stale outputs). The converter then
-// merges the thirteen and writes coverage-client/client-coverage-branch-summary.json.
+// merges the fourteen and writes coverage-client/client-coverage-branch-summary.json.
 // Its exit code IS the gate: 0 iff web/src branch >= 80%.
 // coverage-client/ is gitignored scratch output, not evidence; CI uploads
 // it as an artifact. No test is added or altered here and no coverage is
@@ -60,6 +63,7 @@ const SCRIPTS = [
   ["portfolio", "tests/e2e/v23-client-portfolio.e2e.mjs"],
   ["guide", "tests/e2e/guided-journey.e2e.mjs"],
   ["compliance", "tests/e2e/v24-client-compliance.e2e.mjs"],
+  ["enrol", "tests/e2e/enrol.e2e.mjs"],
 ];
 
 if (!existsSync(join(root, "dist", "web", "assets", "app.js.map"))) {
