@@ -960,6 +960,12 @@ jobs:
         # --check exits 1 if the committed page differs from the register.
         # The script is stdlib-only: no npm ci needed.
         run: node scripts/generate-state-of-proof.mjs --check
+      - name: Regenerate claims register document from the register and fail on drift
+        # scripts/generate-claims-register.mjs regenerates
+        # docs/CLAIMS_REGISTER.md from evidence/claims_register.json.
+        # --check exits 1 if the committed document differs from the
+        # register. The script is stdlib-only: no npm ci needed.
+        run: node scripts/generate-claims-register.mjs --check
       - name: Upload generated matrix on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
