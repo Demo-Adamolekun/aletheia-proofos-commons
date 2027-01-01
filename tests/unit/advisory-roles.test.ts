@@ -119,6 +119,112 @@ test("no dissent where no role objects: an empty candidate path draws analysis, 
   assert.ok(contributions.every((c) => c.stance !== "objects"));
 });
 
+// ---------------------------------------------------------------------------
+// Milestone 07 acceptance fixture: competing hypotheses. A synthetic
+// institutional pattern — repeated releases executed with one approval
+// where the policy requires two — and a candidate path whose record
+// carries two explanations of it. The deliberation must preserve BOTH
+// hypotheses, each on its own disjoint evidence, with the dissent
+// recorded; it must not adopt either, and it must manufacture neither
+// where the record carries none.
+// ---------------------------------------------------------------------------
+
+const PATTERN_MATTER: AdvisorMatter = {
+  reference: "M-2026-000777",
+  title: "SYNTHETIC: repeated single-approval releases",
+  category: "consumer",
+  clientName: "Alder Creek Example",
+  description: "Releases were executed with a single approval where the institution's policy requires two.",
+};
+
+const PATTERN_OUTPUT: AdvisorOutput = {
+  summary: "Adopt a training programme for payments staff and re-brief the two-approver rule.",
+  rationale:
+    "The release log shows repeated executions approved by one approver where the policy requires two. The initiators had never trained on the two-approver rule, " +
+    "and the executions clustered at quarter-end under deadline pressure, where taking the shortcut saved hours. " +
+    "Either a training gap or a shortcut incentive could explain the pattern; the record does not decide between them.",
+  proposedActionType: "send_client_notice",
+  proposedRecipientKind: "client",
+  draftContent: null,
+  risks: ["If the cause is the incentive and only training is delivered, the pattern will recur."],
+};
+
+const PATTERN_SOURCE: AdvisorSource = { kind: "anthropic", name: "aletheia-ai", version: "17.0.0", isAiModel: true, model: "fixture-model", providerRequestId: "req_pattern_fixture" };
+
+function patternContext(overrides: Partial<RoleAnalysisContext> = {}): RoleAnalysisContext {
+  return {
+    matter: PATTERN_MATTER,
+    substrateOutput: PATTERN_OUTPUT,
+    source: PATTERN_SOURCE,
+    snapshotId: "snapshot_pattern",
+    snapshotHash: "sha256:pattern-snapshot-hash",
+    matterRecordRef: "mat_pattern",
+    explanationEvidence: { training: ["ev:training-register", "ev:onboarding-schedule"], incentive: ["ev:release-timing-log"] },
+    ...overrides,
+  };
+}
+
+test("competing hypotheses: the training and incentive hypotheses are preserved side by side, on disjoint evidence, with dissent recorded", () => {
+  const { contributions, synthesis } = runOrchestration(patternContext());
+  assert.equal(contributions.length, 6);
+  const critic = contributions.find((c) => c.roleKey === "adversarial_critic")!;
+  const hypotheses = critic.findings.filter((f) => f.kind === "hypothesis");
+  assert.equal(hypotheses.length, 2, "both explanations the record carries are preserved as hypotheses");
+  const training = hypotheses.find((f) => f.statement.includes("training gap"))!;
+  const incentive = hypotheses.find((f) => f.statement.includes("shortcut incentive"))!;
+  assert.ok(training && incentive, "one hypothesis per explanation family");
+  // Each hypothesis rests on its own records, and the sets are disjoint.
+  assert.deepEqual([...training.recordRefs].sort(), ["ev:onboarding-schedule", "ev:training-register"]);
+  assert.deepEqual(incentive.recordRefs, ["ev:release-timing-log"]);
+  assert.ok(training.recordRefs.every((r) => !incentive.recordRefs.includes(r)), "no record evidences both hypotheses");
+  // Neither is adopted: both are labelled unresolved, in the record's own words.
+  for (const h of hypotheses) assert.match(h.statement, /Hypothesis, unresolved/);
+  // The dissent: the critic objects to acting on an unresolved premise,
+  // and the objection survives verbatim in the synthesis.
+  const objection = critic.findings.find((f) => f.kind === "objection")!;
+  assert.ok(objection, "the adversarial contribution objects");
+  assert.match(objection.statement, /competing one/);
+  assert.equal(critic.stance, "objects");
+  assert.equal(synthesis.dissent.present, true);
+  assert.ok(synthesis.dissent.roleKeys.includes("adversarial_critic"));
+  assert.ok(synthesis.dissent.statements.includes(objection.statement), "the objection survives verbatim in the synthesis");
+});
+
+test("competing hypotheses: without named explanation evidence, the hypotheses cite the canonical anchors — disjoint by construction", () => {
+  const ctx = patternContext();
+  delete ctx.explanationEvidence;
+  const { contributions } = runOrchestration(ctx);
+  const critic = contributions.find((c) => c.roleKey === "adversarial_critic")!;
+  const hypotheses = critic.findings.filter((f) => f.kind === "hypothesis");
+  assert.equal(hypotheses.length, 2);
+  const training = hypotheses.find((f) => f.statement.includes("training gap"))!;
+  const incentive = hypotheses.find((f) => f.statement.includes("shortcut incentive"))!;
+  assert.deepEqual(training.recordRefs, ["mat_pattern"], "the training account cites the matter record");
+  assert.deepEqual(incentive.recordRefs, ["snapshot_pattern"], "the incentive account cites the run's recorded inputs");
+});
+
+test("competing hypotheses: a single carried explanation is preserved as one hypothesis — and a record carrying none manufactures none", () => {
+  const single: AdvisorOutput = {
+    ...PATTERN_OUTPUT,
+    rationale: "The release log shows repeated executions approved by one approver where the policy requires two. The initiators had never trained on the two-approver rule.",
+    risks: ["The remedy may not fit every case."],
+  };
+  const oneRun = runOrchestration(patternContext({ substrateOutput: single }));
+  const oneCritic = oneRun.contributions.find((c) => c.roleKey === "adversarial_critic")!;
+  const oneHypotheses = oneCritic.findings.filter((f) => f.kind === "hypothesis");
+  assert.equal(oneHypotheses.length, 1, "only the explanation the record carries is preserved");
+  assert.ok(oneHypotheses[0]!.statement.includes("training gap"));
+  const singleObjection = oneCritic.findings.find((f) => f.kind === "objection");
+  assert.ok(singleObjection, "acting on the single untested explanation still draws the objection");
+  assert.match(singleObjection.statement, /No competing explanation appears in this record/);
+
+  const plain: AdvisorOutput = { summary: "Send the client a routine update.", rationale: "The record is complete and the next step is a status letter.", proposedActionType: "send_client_notice", proposedRecipientKind: "client", draftContent: null, risks: [] };
+  const plainRun = runOrchestration(patternContext({ substrateOutput: plain }));
+  for (const c of plainRun.contributions) {
+    assert.equal(c.findings.filter((f) => f.kind === "hypothesis").length, 0, `${c.roleKey} manufactures no hypothesis from a record carrying none`);
+  }
+});
+
 test("sealing integrity: editing a stored contribution breaks its hash and fails verification", async () => {
   const ctx = await templateContext();
   const { contributions } = runOrchestration(ctx);

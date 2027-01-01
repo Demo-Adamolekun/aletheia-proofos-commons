@@ -130,7 +130,7 @@ export interface AdvisoryContribution {
   snapshotId: string;
   snapshotHash: string;
   stance: "supports" | "concerns" | "objects" | "neutral";
-  findings: { kind: "observation" | "risk" | "objection" | "path_critique"; statement: string; recordRefs: string[] }[];
+  findings: { kind: "observation" | "risk" | "objection" | "path_critique" | "hypothesis"; statement: string; recordRefs: string[] }[];
   dissent: boolean;
   recordHash: string;
   integrityVerified: boolean;
