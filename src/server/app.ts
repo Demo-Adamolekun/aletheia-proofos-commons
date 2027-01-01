@@ -10,6 +10,7 @@ import { migratePostgres, postgresSchemaCurrency } from "./db/postgres.js";
 import { attachPostgresGate } from "./db/pg-gate.js";
 import { openStore, PostgresStore, SqliteStore, appendEventStore, resolvePostgresUrl, type Store } from "./db/store.js";
 import { KeyStore } from "./crypto/keystore.js";
+import { assertEventSignerTrusted, recordLocalEventSignerAtStartup } from "./crypto/startup-trust.js";
 import { signerFromConfig, signerFromEnv, FileKeyStoreAsyncSigner, isFileBackedSigner, type AsyncSigner } from "./crypto/signer.js";
 import { KeyServiceSigner } from "./crypto/key-service.js";
 import { packageRoot, systemClock, type Clock } from "./util.js";
@@ -239,12 +240,46 @@ function buildApp(options: AppOptions, store: Store, asyncEventSigner: KeyServic
         "KEY_SERVICE_URL is set: matter-event signing requires the key service, which was not initialised. Refusing to start.",
       );
     }
+    // Startup trust validation (Phase 1 durable fix): the key service's
+    // key must be in the effective trust set — the service's own list
+    // merged with the keyDir history, the merge the release path uses —
+    // before anything is served. Production: a mismatch refuses
+    // startup; other postures warn loudly (crypto/startup-trust.ts).
+    assertEventSignerTrusted({
+      keyDir: config.keyDir,
+      keyId: asyncEventSigner.activeKeyId,
+      // The service's key list as this process knows it: the active
+      // key initialize() fetched and derive-compared (ADR 015), plus
+      // the list() cache (populated by listAsync() at gate attach).
+      liveServiceKeys: [asyncEventSigner.activeKeyMetadata(), ...asyncEventSigner.list()],
+      production,
+      log,
+      signerKind: "key service",
+    });
     log.info("matter-event signing via key service (no file matter-event key loaded)");
   } else {
     // Independent key lifecycle: revoking the release-signature key does not erase
     // the ability to authenticate historical matter-event signatures.
-    const matterEventKeys = KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, clock.now().toISOString()).store;
+    const matterEventInit = KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, clock.now().toISOString());
+    const matterEventKeys = matterEventInit.store;
     void signerFromConfig({ backend: "file", fileStore: matterEventKeys });
+    // Startup trust recording (Phase 1 durable fix): persist the file
+    // event signer's public metadata into <keyDir>/event-key-history.json
+    // NOW, not only when the Postgres gate attaches — an instance that
+    // signs without attaching the gate (or with an ephemeral keyDir)
+    // otherwise leaves no durable record of its key, and every event it
+    // signed is orphaned. A key minted by this startup is announced
+    // loudly; the signer is then validated against the recorded trust
+    // set (crypto/startup-trust.ts).
+    recordLocalEventSignerAtStartup({
+      keyDir: config.keyDir,
+      signer: matterEventKeys,
+      created: matterEventInit.created,
+      issuer: config.institutionName,
+      nowIso: clock.now().toISOString(),
+      production,
+      log,
+    });
     db.bindMatterEventSigner(matterEventKeys);
     if (store.kind === "postgres") store.bindMatterEventSigner(matterEventKeys);
     return buildAppWithStore(options, config, clock, log, db, keystore, store, releaseSigner);
@@ -346,6 +381,20 @@ export async function initializeDeploymentAsync(
 ): Promise<InitResult> {
   mkdirSync(config.dataDir, { recursive: true, mode: 0o700 });
   mkdirSync(dirname(resolve(config.dbPath)), { recursive: true });
+  // Phase 1 durable fix: in production posture, init signs the
+  // keys.initialized system event with the matter-event signer; without
+  // the key service that signer would be a file keystore. Refuse BEFORE
+  // any key material is created or loaded — init previously initialized
+  // the file keystores first and refused only at the release-signer
+  // step below, minting production key material on a startup that was
+  // going to fail. The serve path refuses at the same posture in
+  // buildApp (and loadConfig gates the CLI entry); this is the same
+  // refusal at init's own front door.
+  if (process.env["NODE_ENV"] === "production" && signerFromEnv().backend !== "key-service") {
+    throw new Error(
+      "refusing to start in production (NODE_ENV=production) at deployment init: KEY_SERVICE_URL is not set — production event signing requires the key service, not a file keystore; configure KEY_SERVICE_URL (key-service backend) — see docs/KEYS.md",
+    );
+  }
   const now = clock.now().toISOString();
   // Test-only override: the harness passes its SqliteStore in, and init
   // works on that store's database (which init must NOT close: the caller
@@ -368,9 +417,26 @@ export async function initializeDeploymentAsync(
     // resolves the async signer from the environment when no file signer
     // is bound, so the event is signed by the service.
     const keyServiceSelected = signerFromEnv().backend === "key-service";
-    const matterEventKeys = keyServiceSelected
+    const matterEventInit = keyServiceSelected
       ? null
-      : KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, now).store;
+      : KeyStore.initialize(join(config.keyDir, "matter-events"), config.keyPassphrase, now);
+    const matterEventKeys = matterEventInit?.store ?? null;
+    if (matterEventInit) {
+      // Startup trust recording, as in buildApp (Phase 1 durable fix):
+      // the file event signer's public metadata goes into
+      // <keyDir>/event-key-history.json at startup, a freshly minted key
+      // is announced loudly, and the signer is validated against the
+      // recorded trust set before init signs anything with it.
+      recordLocalEventSignerAtStartup({
+        keyDir: config.keyDir,
+        signer: matterEventInit.store,
+        created: matterEventInit.created,
+        issuer: config.institutionName,
+        nowIso: now,
+        production: process.env["NODE_ENV"] === "production",
+        log: logger,
+      });
+    }
     if (matterEventKeys) db.bindMatterEventSigner(matterEventKeys);
     let appStore: Store;
     if (opts.storeOverride) {
@@ -408,6 +474,15 @@ export async function initializeDeploymentAsync(
       if (!(await ksSigner.initialize())) {
         throw new Error("Key service did not initialize (KEY_SERVICE_URL unreachable or key unknown). Refusing to initialize; release signing is unavailable.");
       }
+      // Startup trust validation, as in buildApp (Phase 1 durable fix).
+      assertEventSignerTrusted({
+        keyDir: config.keyDir,
+        keyId: ksSigner.activeKeyId,
+        liveServiceKeys: [ksSigner.activeKeyMetadata(), ...ksSigner.list()],
+        production: process.env["NODE_ENV"] === "production",
+        log: logger,
+        signerKind: "key service",
+      });
       initReleaseSigner = ksSigner;
     } else {
       initReleaseSigner = new FileKeyStoreAsyncSigner(store);

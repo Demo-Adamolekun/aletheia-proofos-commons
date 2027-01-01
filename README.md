@@ -19,6 +19,10 @@ Watch the four-minute walkthrough — deliberation, the authorization gate, gove
 What would your institution need to be able to prove about last quarter's decisions?
 
 
+### Why now
+
+The record this system produces is becoming a dated legal requirement. The EU AI Act's high-risk obligations for Annex III systems — record-keeping (Article 12), human oversight (Article 14), and deployer log retention (Article 26) — apply from 2 December 2027, under Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744. Colorado's automated decision-making law, Senate Bill 26-189, applies from 1 January 2027 to consequential decisions in lending, insurance, employment, housing, education, health care, and government services, and requires notice, an explanation of adverse outcomes, correction and human review, and three years of records. Aletheia ProofOS is not a compliance certification for either law; it is infrastructure for producing the record both laws call for, in a form that can be verified independently. The control library's mappings to the EU AI Act, the NIST AI Risk Management Framework, and ISO/IEC 42001 are described on the documentation site.
+
 ### Status
 
 Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. The current public validation record, `BUILD_VALIDATION.json` in this repository (2026-12-28), records the platform's present test position on PostgreSQL: 457 of 462 integration tests pass with no failures — five are skipped by design, as environment gates — 112 of 112 security tests pass, and 696 of 698 unit tests pass. The one unit-test failure is environmental: in the campaign sandbox a proxy routed a loopback address the key-service test expected to be refused, so its refusal assertion timed out; the same test is green in CI, and the record states the cause rather than smoothing it over (the one cancellation in that run followed from the same hang). Two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus and on the published sample packages. Mutation testing was not re-run locally for this record; the CI Mutation check on the release pull request is its evidence, and the record says so. The record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
@@ -53,6 +57,8 @@ The live demo opens with a guided tour: seven short segments that drive the cons
 The tour runs on the principle stated throughout: **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
 The verification path the tour depends on was repaired and verified live on 2026-12-26: gate previews return named-check decisions rather than errors, and a fresh export of the licensing matter verifies under both standalone verifiers and both published trust anchors.
+
+The console's refusal and evidence surfaces were corrected on 2026-12-30, after a walkthrough of the public demo run in the evaluator's order found them wanting. A refused release now names the failing gate checks in the refusal itself — including when an attempt fails inside the gate, where the error previously named nothing. The matter's Evidence tab always shows the export control: a role without the export permission is told so on the tab and gets the server's named refusal when it tries, rather than a silently missing button; the export itself remains behind the same permission and the same gate. Generation, submission, and page loads show their progress instead of disabling or sitting silent.
 
 The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 
@@ -201,7 +207,7 @@ The evaluation instrument is a structured evaluation packet and report form that
 
 ### The next twelve months
 
-The plan the $125,000 fellowship request was written against, stated as a plan. These are commitments of work, not results:
+The project's plan for the next twelve months, stated as a plan. These are commitments of work, not results:
 
 - **Complete the independent evaluation.** The commissioned evaluation runs on its dedicated instance; when the evaluator's report is returned, it is published in full, favourable or not, with the evaluator's independence disclosure alongside it.
 - **Run the founding pilot cohort.** Three institutions, three different decision workflows, working the Verdict Tests on synthetic data and recording their findings in their own words.
@@ -313,6 +319,8 @@ The platform computes no score of any person. Its engines work over recorded sta
 Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.
 
 ### Development
+
+A Runtime SDK (`sdk/`) wraps the API surface for integrators: a TypeScript runtime client (scoped-credential auth, idempotency keys, cursor pagination, structured errors, and the blocked authorization outcome as a first-class result) and a Python verification client. See `docs/sdk/RUNTIME_SDK.md`.
 
 Aletheia is under active research and development. The Proof Spine provides the existing verification foundation; additional computational components and scientific methodologies remain under development, and each is labeled with the status the code supports — in this README, on the documentation site, and in the console's Design Lineage view. The current platform is intended for synthetic evaluation only.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pilot program — Aletheia ProofOS Commons v22</title>
+<title>Pilot program — Aletheia ProofOS Commons v23.0.0</title>
 <meta name="description" content="The Aletheia ProofOS Commons pilot program: a supervised proof workflow for regulated institutions, explained through a mockup walkthrough of the AgentCounselor Console working a fictional administrative-review matter from intake to a replayable audit packet. Synthetic data only.">
 <link rel="stylesheet" href="styles.css">
 <style>
@@ -162,7 +162,7 @@
   <section>
     <h2>The advisor configuration — your election</h2>
     <p>Each pilot instance is provisioned for one institution, with its own database, keys and named people — accounts are issued through single-use invite links, and there are no shared passwords. By default the instance runs the deterministic template advisor: offline, advisory only, no commercial AI.</p>
-    <p>An institution may instead elect the <strong>Aletheia AI Pilot</strong> configuration, in which the live Aletheia AI advisor (Anthropic-backed) drafts and recommends during the pilot, under the same Verdict Tests and the same gate — the configuration changes who drafts, never who authorizes. The advisor is an advisory layer; it cannot approve, release or sign. Pilot data is synthetic only; because the advisor sends matter facts to a third party (the model provider), any later use with real data is the institution's own written decision, never a default. Call costs fall to the institution's own key, or to the hosting account's credits where the instance is hosted for it. The public demo always uses the template advisor.</p>
+    <p>An institution may instead elect the <strong>Aletheia AI Pilot</strong> configuration, in which the live Aletheia AI advisor (Anthropic-backed) drafts and recommends during the pilot, under the same Verdict Tests and the same gate — the configuration changes who drafts, never who authorizes. The advisor is an advisory layer; it cannot approve, release or sign. Pilot data is synthetic only; because the advisor sends matter facts to a third party (the model provider), any later use with real data is the institution's own written decision, never a default. Call costs fall to the institution's own key, or to the hosting account's credits where the instance is hosted for it. The public demo offers both advisors: the deterministic template advisor, and Aletheia AI, the Anthropic-backed advisor, which is live in the demo; neither can approve, release or sign.</p>
   </section>
 
   <section>
@@ -406,7 +406,7 @@
       <ul>
         <li><strong>Synthetic data only</strong>, at every phase of the pilot, without exception.</li>
         <li><strong>Outside reviews are pending:</strong> no independent penetration test, screen-reader audit by a person, or separate review of the authorization and cryptography code has been done. The review packs are prepared; the reviews have not happened.</li>
-        <li><strong>Hosted demo, with limits:</strong> the application is hosted on Replit as a Reserved VM at <a href="https://aletheiaproofos.com">https://aletheiaproofos.com</a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. The base stack runs in the project&rsquo;s continuous integration (CI), but <code>docker compose up</code> has never been run on an ordinary host outside CI. Hosting the development build does not make it production ready. A pilot participant may use the hosted demo for synthetic-data evaluation and may also run it locally, on a machine they control.</li>
+        <li><strong>Hosted demo, with limits:</strong> the application is hosted at <a href="https://aletheiaproofos.com">https://aletheiaproofos.com</a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. The base stack runs in the project&rsquo;s continuous integration (CI), but <code>docker compose up</code> has never been run on an ordinary host outside CI. Hosting the development build does not make it production ready. A pilot participant may use the hosted demo for synthetic-data evaluation and may also run it locally, on a machine they control.</li>
         <li><strong>Our first external partner has joined.</strong> Brightfield has joined as the first external founding pilot partner, represented by Nicholas Bulka, Senior Software Engineer; its synthetic-data evaluation and its independent technical review are still to come, and no results exist yet. Santa Barbara Legal Clinic is the first pilot user, and the software is developed and evaluated with synthetic data only. Participation begins with a written agreement, and institutions are named as partners once they have signed.</li>
         <li><strong>Classification C — development-only, pilot with synthetic data only, no-go for production</strong>, per BUILD_VALIDATION.json dated 2026-11-28. The pilot evaluates an honestly limited build — that is why it is a pilot.</li>
         <li><strong>No score of our own.</strong> We publish dated, checkable results instead; see the <a href="index.html#evidence">evidence</a> on the home page.</li>

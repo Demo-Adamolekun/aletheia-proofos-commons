@@ -89,9 +89,13 @@ const WAIVED_CYCLES: string[][] = [
 ];
 
 const EXTS = [".ts", ".tsx", ".js", ".mjs", ".cjs"];
-const TOPS = ["core", "src", "web", "verifier", "tests", "scripts"] as const;
+const TOPS = ["core", "src", "web", "verifier", "tests", "scripts", "sdk"] as const;
 
 function layerOf(rel: string): Layer {
+  // The Runtime SDK (sdk/) is a client library over the API surface: it
+  // imports nothing in-repo outside itself, so it sits in the src layer
+  // for graph purposes and its files are collected via TOPS below.
+  if (rel.startsWith("sdk/")) return "src";
   if (rel.startsWith("core/")) return "core";
   if (rel.startsWith("verifier/")) return "verifier";
   if (rel.startsWith("web/")) return "web";
