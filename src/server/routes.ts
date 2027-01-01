@@ -160,7 +160,7 @@ import { findingsForActionAsync, listRedactionReviewsAsync, recordRedactionRevie
 import { getContentAsync } from "./domain/contents.js";
 import { getActivePolicyAsync, getPolicyVersionAsync, listPolicyVersionsAsync } from "./domain/policies.js";
 import { activateRuleTemplateAsync, getRuleTemplateAsync, listMatterRuleCitationsAsync, listRuleTemplatesAsync, recordMatterRuleCitationsAsync, registerRuleTemplateAsync, reclassifyRuleTemplateAsync, resolveRuleTemplateCitationsAsync, retireRuleTemplateAsync } from "./domain/rule-templates.js";
-import { executeProtectedActionAsync, previewGateAsync } from "./proofspine/execution.js";
+import { executeProtectedActionExplainedAsync, previewGateAsync } from "./proofspine/execution.js";
 import { listPreflightsAsync, runPreflightAsync } from "./proofspine/preflight.js";
 import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync } from "./proofspine/jobs.js";
 import { replayEvaluationAsync } from "./proofspine/replay.js";
@@ -3998,7 +3998,7 @@ export function buildRouter(): Router {
       // within the last 5 minutes (step-up), checked server-side.
       await requireStepUpAsync(ctx.app, ctx.user);
       parse(emptyBody, ctx.body);
-      const result = await executeProtectedActionAsync(
+      const result = await executeProtectedActionExplainedAsync(
         ctx.app,
         {
           actionId: String(ctx.params["actionId"]),
@@ -4020,7 +4020,7 @@ export function buildRouter(): Router {
       await requireActionMatter(ctx, String(ctx.params["actionId"]));
       await requireStepUpAsync(ctx.app, ctx.user);
       parse(emptyBody, ctx.body);
-      const result = await executeProtectedActionAsync(
+      const result = await executeProtectedActionExplainedAsync(
         ctx.app,
         {
           actionId: String(ctx.params["actionId"]),

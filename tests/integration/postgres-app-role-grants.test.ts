@@ -15,10 +15,25 @@
 // privileges are back — then applies 034 a second time to prove it is
 // idempotent. It runs ONLY when ALETHEIA_TEST_POSTGRES_URL names a
 // disposable test database (same gate as the other PG suites).
+//
+// The second half covers PG 048, the same cure for the post-034 era:
+// migrations 039, 043, 044, 046 and 047 created twelve tables without
+// inline grants (decision_receipts is the one that broke live releases
+// — DR-1 receipt issuance runs inside every gate execution, so the
+// missing grant failed every release on a forward-migrated deployment
+// while preflight kept passing). A final guard test needs no database
+// at all: it derives every table created by migrations 013+ from the
+// migration files themselves and fails if any of them is granted to
+// aletheia_app by neither its own migration nor a later one — so the
+// next grant-less migration fails CI instead of failing live. (The
+// 001–012 bootstrap tables are out of the guard's scope: roles.sql's
+// two-pass bootstrap grant covers the initial schema, and the
+// forward-migration discipline this guard enforces starts where the
+// project's own cure migrations, 031 and 034, start.)
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PostgresDatabase, migratePostgres } from "../../src/server/db/postgres.js";
 
@@ -142,4 +157,132 @@ test("postgres app-role grants: PG 034 restores roles.sql privileges for the 013
   } finally {
     await pg.close();
   }
+});
+
+const POST034_TABLES = [
+  "decision_receipts",
+  "policy_delegations",
+  "policy_documents",
+  "policy_evaluations",
+  "policy_exceptions",
+  "policy_conflict_dispositions",
+  "policy_conflict_queue",
+  "policy_drafts",
+  "policy_simulation_reports",
+  "policy_translation_proposals",
+  "policy_translation_validations",
+  "lineage_packets",
+] as const;
+
+test("postgres app-role grants: PG 048 restores roles.sql privileges for the 039–047 tables", async (t) => {
+  if (!url || !/test/.test(new URL(url).pathname)) {
+    t.skip("ALETHEIA_TEST_POSTGRES_URL is not set to a test database; no real PostgreSQL was run in this environment.");
+    return;
+  }
+  const pg = new PostgresDatabase({ connectionString: url });
+  await pg.connect();
+  try {
+    await pg.exec(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_app') THEN
+          CREATE ROLE aletheia_app;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_migrator') THEN
+          CREATE ROLE aletheia_migrator;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aletheia_auditor') THEN
+          CREATE ROLE aletheia_auditor;
+        END IF;
+      END $$;
+    `);
+    await migratePostgres(pg, join(process.cwd(), "migrations", "pg"), new Date().toISOString());
+
+    // Isolate 048: strip every privilege it is responsible for, for all
+    // three roles.
+    const tableList = POST034_TABLES.join(", ");
+    await pg.exec(`REVOKE ALL ON ${tableList} FROM aletheia_app, aletheia_migrator, aletheia_auditor`);
+    assert.equal(
+      await hasTablePrivilege(pg, "aletheia_app", "decision_receipts", "INSERT"),
+      false,
+      "precondition: revoke must remove the app role's access before 048 is applied",
+    );
+
+    const sql048 = readFileSync(join(process.cwd(), "migrations", "pg", "048_app_role_grants_post034.sql"), "utf8");
+    await pg.exec(sql048);
+
+    for (const table of POST034_TABLES) {
+      for (const privilege of ["SELECT", "INSERT", "UPDATE", "DELETE"] as const) {
+        assert.equal(
+          await hasTablePrivilege(pg, "aletheia_app", table, privilege),
+          true,
+          `aletheia_app must hold ${privilege} on ${table} after PG 048`,
+        );
+        assert.equal(
+          await hasTablePrivilege(pg, "aletheia_migrator", table, privilege),
+          true,
+          `aletheia_migrator must hold ${privilege} on ${table} after PG 048`,
+        );
+      }
+      assert.equal(
+        await hasTablePrivilege(pg, "aletheia_auditor", table, "SELECT"),
+        true,
+        `aletheia_auditor must hold SELECT on ${table} after PG 048`,
+      );
+      assert.equal(
+        await hasTablePrivilege(pg, "aletheia_auditor", table, "INSERT"),
+        false,
+        `aletheia_auditor must NOT hold INSERT on ${table} (read-only role)`,
+      );
+    }
+
+    // Idempotent: a second application changes nothing and still passes.
+    await pg.exec(sql048);
+    assert.equal(
+      await hasTablePrivilege(pg, "aletheia_app", "decision_receipts", "INSERT"),
+      true,
+      "PG 048 must be safe to re-apply",
+    );
+  } finally {
+    await pg.close();
+  }
+});
+
+test("postgres app-role grants: every table created by migrations 013+ is granted to aletheia_app by its own or a later migration", () => {
+  const dir = join(process.cwd(), "migrations", "pg");
+  const files = readdirSync(dir)
+    .filter((f) => /^\d{3}_.+\.sql$/.test(f))
+    .sort();
+  const createdIn = new Map<string, number>();
+  const grantedIn = new Map<string, number>();
+  files.forEach((file, idx) => {
+    const sql = readFileSync(join(dir, file), "utf8");
+    for (const m of sql.matchAll(/CREATE TABLE(?: IF NOT EXISTS)?\s+([a-z_][a-z0-9_]*)/gi)) {
+      const table = m[1]!.toLowerCase();
+      if (!createdIn.has(table)) createdIn.set(table, idx);
+    }
+    for (const m of sql.matchAll(/GRANT\s+[^;]*?ON\s+(?:TABLE\s+)?([a-z0-9_,\s]+?)\s+TO\s+aletheia_app/gi)) {
+      const list = m[1]!;
+      if (/ALL TABLES/i.test(list)) continue;
+      for (const part of list.split(",")) {
+        const table = part.trim().toLowerCase();
+        if (/^[a-z_][a-z0-9_]*$/.test(table) && !grantedIn.has(table)) grantedIn.set(table, idx);
+      }
+    }
+  });
+  const firstGuardedIdx = files.findIndex((f) => f.startsWith("013_"));
+  assert.ok(firstGuardedIdx >= 0, "migration 013 must exist for the guard's scope to be meaningful");
+  const ungranted: string[] = [];
+  for (const [table, idx] of createdIn) {
+    if (idx < firstGuardedIdx) continue; // 001–012: covered by roles.sql's two-pass bootstrap grant
+    const grantIdx = grantedIn.get(table);
+    if (grantIdx === undefined || grantIdx < idx) ungranted.push(`${table} (created in ${files[idx]})`);
+  }
+  assert.deepEqual(
+    ungranted,
+    [],
+    "tables created by migrations 013+ with no aletheia_app grant in their own or any later migration — " +
+      "grant them inline or add a grants migration (see PG 031/034/048): " +
+      ungranted.join(", "),
+  );
 });

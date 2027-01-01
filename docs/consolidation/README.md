@@ -74,6 +74,12 @@ documents themselves.
 - CN-REG (40A): Staged → **Documented in part** — matrix published
   as the suite's coverage contract; the fixture build remains
   staged; cases 5, 11, and 12 recorded partial/blocked.
+- CN-REG (40A) fixture build: Staged → **Built in part**
+  (2026-12-27) — cases 1–10 implemented at the level the
+  machinery enforces in `tests/integration/regression-matrix
+  .test.ts`; cases 11 and 12 remain blocked on OB-1 (22Y) and
+  stage 16 respectively, recorded as named skips in the suite;
+  recorded in REGRESSION_MATRIX.md §5.
 - CN-DOC (35A): Staged → **Documented** — tracing published;
   mechanical enforcement remains with the docs-and-claims
   automation items.
