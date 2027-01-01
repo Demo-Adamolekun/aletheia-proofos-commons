@@ -235,6 +235,17 @@ export function AuditPage({ user }: { user: User }): React.JSX.Element {
     ...(can("jobs.read") ? [{ id: "jobs", label: t("audit.jobsTab") }] : []),
   ];
   const [tab, setTab] = useState(tabs[0]?.id ?? "jobs");
+  // A role with no audit access at all (walkthrough fix, 2026-12-30):
+  // say which roles may view the audit trail instead of mounting a tab
+  // whose only possible outcome is the server's bare refusal.
+  if (tabs.length === 0) {
+    return (
+      <section>
+        <h1>{t("audit.title")}</h1>
+        <Empty>{t("audit.notPermitted")}</Empty>
+      </section>
+    );
+  }
   return (
     <section>
       <h1>{t("audit.title")}</h1>

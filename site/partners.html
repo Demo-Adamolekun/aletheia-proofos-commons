@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Founding partners — Aletheia ProofOS Commons v22</title>
+<title>Founding partners — Aletheia ProofOS Commons v23.0.0</title>
 <meta name="description" content="An invitation to three founding institutional pilot partners to evaluate Aletheia ProofOS Commons v22: verifiable, authorization-bound proof systems for consequential decisions. Synthetic data only, no fees, no production deployment, no endorsement before evaluation.">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -69,7 +69,7 @@
 
   <section>
     <h2>What a visitor can see: the live demo and guided evidence</h2>
-    <p>The application is hosted as a live demo on Replit (Reserved VM): <a href="https://aletheiaproofos.com"><strong>Open the live demo console</strong></a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It is a development build, uses synthetic data only, and is not production ready. What follows is what a visitor can inspect, and what a pilot partner would walk through:</p>
+    <p>The application is available as a live demo: <a href="https://aletheiaproofos.com"><strong>Open the live demo console</strong></a>. Sign in as <code>caseworker@demo.invalid</code> with the shared public demo password <code>ProofOSDemo2026</code>. It is a development build, uses synthetic data only, and is not production ready. What follows is what a visitor can inspect, and what a pilot partner would walk through:</p>
     <ol class="steps">
       <li>
         <h3>The hosted console and licensing-decision walkthrough</h3>
@@ -151,7 +151,7 @@
       <li><strong>Synthetic data only.</strong> Every pilot activity uses fictional data. No confidential client information is ever entered into the system, shared with the Santa Barbara Legal Clinic, or used in any demonstration.</li>
       <li><strong>No fees.</strong> There is no charge to participate. The software is open source under MPL-2.0.</li>
       <li><strong>No replacement of existing systems.</strong> The pilot evaluates alongside the partner's current tools. Nothing is migrated, integrated, or switched off.</li>
-      <li><strong>No production deployment required.</strong> The pilot can use the hosted synthetic-data demo on Replit, run locally, or run in the partner's own test environment. The hosted demo is not a production deployment, and no real system or real data is connected to it.</li>
+      <li><strong>No production deployment required.</strong> The pilot can use the hosted synthetic-data demo, run locally, or run in the partner's own test environment. The hosted demo is not a production deployment, and no real system or real data is connected to it.</li>
       <li><strong>No endorsement before evaluation.</strong> Partners are not asked to endorse the project, the Santa Barbara Legal Clinic, or the software at any point — before, during, or after the pilot. Any public statement is made only after the evaluation, only with explicit agreement, and only in wording the partner approves.</li>
       <li><strong>The partner owns their evaluation.</strong> The partner's verification report and findings are theirs. The Santa Barbara Legal Clinic may publish findings only with the partner's agreement.</li>
       <li><strong>Withdrawal at any time.</strong> A partner may leave the pilot at any phase, for any reason, without explanation, and any of their material is removed from pilot publications on request.</li>
@@ -161,7 +161,7 @@
   <section>
     <h2>Frequently asked questions</h2>
     <h3>Is this secure?</h3>
-    <p>No security claim is made for production use — this is a development build, and the outside security reviews (an independent penetration test and a separate review of the authentication and cryptography code) are still pending. What has been verified is specific and published: the test suite (468 of 610 passing, 142 PostgreSQL-gated skipped), mutation testing (55/55 killed), the ZAP baseline scan (0 fail, 1 informational warning, 61 pass), and the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
+    <p>No security claim is made for production use — this is a development build, and the outside security reviews (an independent penetration test and a separate review of the authentication and cryptography code) are still pending. What has been verified is specific and published: the current test-suite, mutation-testing, and baseline-scan results are recorded with their dates on the evidence dashboard and in the repository&rsquo;s validation record (BUILD_VALIDATION.json), alongside the two-verifier tamper and revocation demonstrations. The pilot's phase 3 exists precisely so partners can try to break the system in a controlled setting. See the <a href="dashboard.html">evidence dashboard</a> for the full status.</p>
     <h3>Who runs this — and isn't it one person?</h3>
     <p>Today the project has a single maintainer, and we will not pretend otherwise. The pilot is a program of Santa Barbara Legal Clinic, which maintains the software; its phases, its support, and the closing decision depend on no external funding decision. The software is open source under MPL-2.0, and everything needed to evaluate and verify it is public and self-contained. The structural protection is the design itself: the evidence format verifies without the Santa Barbara Legal Clinic, the vendor, or the live system, so a partner's records never depend on this project surviving. And the pilot asks for no dependency — no integration, no migration, no real data — so a partner's total exposure is the staff time they chose to spend, and they keep their evaluation report, their evidence packages, and the evaluation kit either way.</p>
     <h3>What does it cost?</h3>

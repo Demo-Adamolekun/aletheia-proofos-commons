@@ -463,8 +463,13 @@ export function App(): React.JSX.Element {
     );
   const parts = path.split("/").filter(Boolean);
   let page;
-  if (parts[0] === "matters" && parts[1] && parts[2] === "actions" && parts[3]) page = <ActionPage user={user} matterId={parts[1]} actionId={parts[3]} />;
-  else if (parts[0] === "matters" && parts[1]) page = <MatterPage user={user} meta={meta} matterId={parts[1]} />;
+  // Keyed by the URL's own ids (walkthrough fix, 2026-12-30): navigating
+  // from one matter (or action) to another remounts the page, so no
+  // per-matter state — open tab, editor, gate result — can linger under
+  // the wrong URL; the pages additionally refuse to render a record
+  // whose id does not match the URL while the new one loads.
+  if (parts[0] === "matters" && parts[1] && parts[2] === "actions" && parts[3]) page = <ActionPage key={parts[3]} user={user} matterId={parts[1]} actionId={parts[3]} />;
+  else if (parts[0] === "matters" && parts[1]) page = <MatterPage key={parts[1]} user={user} meta={meta} matterId={parts[1]} />;
   else if (parts[0] === "portfolio") page = <PortfolioPage />;
   else if (parts[0] === "verify") page = <VerifyPage />;
   else if (parts[0] === "lab") page = <VerificationLabPage />;

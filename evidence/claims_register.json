@@ -36,7 +36,7 @@
  "counts_by_status": {
   "Deployed": 19,
   "Internally tested": 29,
-  "Implemented": 11,
+  "Implemented": 12,
   "Designed": 5,
   "Proposed": 5,
   "Contradicted": 5,
@@ -1186,13 +1186,15 @@
    "legacy_status": "Implemented and internally tested",
    "verified_live": null,
    "implementation_location": null,
-   "test_location": null,
+   "test_location": "tests/unit/mobile-m5-validation.test.ts (Production CI unit suite)",
    "demonstration_location": null,
    "evidence_location": [
-    "PRs #63/#64/#114 merged (M2, M3 shell, M4)"
+    "PRs #63/#64/#114 merged (M2, M3 shell, M4)",
+    "tests/unit/mobile-m5-validation.test.ts",
+    "docs/mobile/MOBILE_M1_M5_M6.md"
    ],
-   "known_limitations": "M1 device half, M5, and M6 are open; no installable build exists or is claimed. Legacy status: Partially implemented.",
-   "last_verified": "2026-12-25",
+   "known_limitations": "M1 device half is open (ready-to-run device protocol recorded in docs/mobile/MOBILE_M1_M5_M6.md; run table empty — no device run has occurred); M5's executable half is merged (tests/unit/mobile-m5-validation.test.ts: adversarial, conformance, and static accessibility validation over the pinned corpus) and M6 is prepared on paper only (prerequisites are the founder's: Expo / Apple Developer / Google Play accounts, signing custody, tester list); no installable build exists or is claimed. Legacy status: Partially implemented.",
+   "last_verified": "2026-12-29",
    "version": "22.0.1",
    "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
    "independent_reproduction_status": "None recorded",
@@ -1938,16 +1940,41 @@
    "id": "CR-082",
    "implementation_location": "src/server/evidence-pack.ts; src/server/zip.ts; src/server/routes.ts (GET /api/evidence-pack; GET /api/evidence-pack/manifest)",
    "independent_reproduction_status": "None recorded",
-   "known_limitations": "Entered at Internally tested on landing (CB-01, 2026-12-30), on the strength of the integration suite landed with it: the routes serve the pack to evidence.export holders and refuse other roles, the console download surface is in the same landing, the independent verifier accepts the exported pack, and two exports from unchanged state are byte-identical. Not verified live: the unassisted download from the live demo follows the next republish, and Implemented requires that check. The pack bundles each evidence reference that resolves to a file in the repository; a reference that names no repository file is carried verbatim in the extract as a reference, not a file.",
+   "known_limitations": "Entered at Internally tested on landing (CB-01, 2026-12-30), on the strength of the integration suite landed with it: the routes serve the pack to evidence.export holders and refuse other roles, the console download surface is in the same landing, the independent verifier accepts the exported pack, and two exports from unchanged state are byte-identical. Verified live on December 30, 2026: an evaluator-role (auditor) account downloaded the pack unaided from the live demo at aletheiaproofos.com, and the standalone verifier accepted the live-downloaded pack clean (104 files verified, 150 artefact references resolved; packHash 532aef03d94e…), run against a clean checkout of main ce88ebdd. The pack bundles each evidence reference that resolves to a file in the repository; a reference that names no repository file is carried verbatim in the extract as a reference, not a file.",
    "last_verified": "2026-12-30",
    "legacy_status": "Implemented and internally tested",
    "property": [],
    "source_location": "docs/EVIDENCE_PACK.md",
-   "status": "Internally tested",
+   "status": "Implemented",
    "surface": "Console / API",
    "test_location": "tests/integration/evidence-pack.test.ts; tests/unit/zip.test.ts",
-   "verified_live": false,
+   "verified_live": true,
    "version": "23.0.0"
+  },
+  {
+   "property": [],
+   "version": "22.0.1",
+   "last_verified": "2026-12-29",
+   "independent_reproduction_status": "None recorded",
+   "external_validation_status": null,
+   "evidence_owner": "Santa Barbara Legal Clinic (steward)",
+   "commit": null,
+   "demonstration_location": null,
+   "id": "CR-080",
+   "claim": "The Aletheia Runtime SDK provides a TypeScript runtime client and a Python verification client over the Institutional Intelligence API surface: scoped-credential auth, idempotency keys, cursor pagination, structured errors, and the blocked authorization outcome as a first-class result.",
+   "surface": "Repository",
+   "source_location": "sdk/typescript/src/; sdk/python/aletheia_sdk/",
+   "capability_category": "Runtime SDK",
+   "status": "Internally tested",
+   "legacy_status": "Implemented and internally tested",
+   "verified_live": false,
+   "implementation_location": "sdk/typescript/src/client.ts; sdk/typescript/src/errors.ts; sdk/typescript/src/verification.ts; sdk/python/aletheia_sdk/__init__.py",
+   "test_location": "tests/unit/runtime-sdk.test.ts (synthetic in-memory transport; Production CI unit suite)",
+   "evidence_location": [
+    "tests/unit/runtime-sdk.test.ts",
+    "docs/sdk/RUNTIME_SDK.md"
+   ],
+   "known_limitations": "Built on the API-1/API-2 surface as specified; the parallel lane's generated types are the re-binding point. Tested against synthetic transports only — no live-server claim."
   }
  ]
 }
