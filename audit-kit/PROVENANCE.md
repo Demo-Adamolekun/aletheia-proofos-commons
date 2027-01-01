@@ -8,6 +8,13 @@ drift between a copy and its canonical source.
 
 - **Packaged:** 2026-12-31
 - **From:** `main` at commit `494be0d7` (merge of PR #459)
+- **Updated:** 2027-01-01 — the Python verifier's pin above was
+  refreshed for a naming fix applied identically to the canonical
+  file and this copy in the same change (`load_trusted_keys` →
+  `load_published_keyset`, `TRUSTED_KEYS_FORMAT` →
+  `PUBLISHED_KEYSET_FORMAT`; the format value
+  `aletheia.trusted-keys/v1` is unchanged). The two files remain
+  byte-identical, as the refreshed pin records.
 - **Kit specification:** `SPECIFICATION.md` version 1.0
 - **Check a copy:** `sha256sum audit-kit/<path>` and compare with
   the table; check the canonical file the same way at the same
@@ -18,7 +25,7 @@ drift between a copy and its canonical source.
 | --- | --- | --- |
 | `verifier/aletheia-verify.mjs` | `verifier/aletheia-verify.mjs` | `743cec27d1a43cabc27f852d9f0a4695372837b0382ac87cc6a1f3c00d4ac6cd` |
 | `verifier/product-version.mjs` | `verifier/product-version.mjs` | `e165448b5b81c3f98658d5fc7c9ee2651e81edacc38b313011e689fd0607f600` |
-| `verifier/python/aletheia_verify.py` | `verifier/python/aletheia_verify.py` | `f4f9ec79891987e3cb4516434353b29f42c3f29f24bdb7a424db80c38651ffdb` |
+| `verifier/python/aletheia_verify.py` | `verifier/python/aletheia_verify.py` | `a2f2eb24220ef269641d9982cac184dc024851d0032eeb7d0df00b87ae55b964` |
 | `core/canonical.js` | `core/canonical.js` | `7ee0a631399ac1bf85471df215b623a4b484e5664fc01aa7586fae00d6c323b3` |
 | `core/cms.js` | `core/cms.js` | `83d98fe89ec9cf011a5eb02fe4fe5be976ca379ae6dc0c4ef94546d03e40eeed` |
 | `core/gate-decision.js` | `core/gate-decision.js` | `9f4940f4436978a19e5e781341ef380da5cade13f2525a98d895356849c6f1fe` |
