@@ -690,6 +690,7 @@
     "matter.exportPermissionNote": "Exporting evidence is a permissioned act, and your role does not hold the evidence-export permission: the server will refuse the download and name the refusal. Reviewers and auditors can export this matter's package.",
     "matter.downloadPackage": "Download evidence package",
     "matter.downloadHashesOnly": "Download without document text",
+    "matter.downloadCompanionSheet": "Download companion sheet",
     "matter.downloadKeys": "Download public keys",
     "matter.previewPackage": "Preview package manifest",
     "matter.previewNote": "The same signed file the download produces, shown here before you download it. The manifest lists every record the package contains; the records themselves are checked on the Verify page.",

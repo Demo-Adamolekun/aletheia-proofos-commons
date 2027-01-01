@@ -166,6 +166,7 @@ import { cancelJobAsync, listJobsAsync, listOutboxAsync, scheduleExecutionAsync 
 import { replayEvaluationAsync } from "./proofspine/replay.js";
 import { decisionLatencyHours, finalizeMatterAsync } from "./proofspine/ledger.js";
 import { buildEvidencePackageV2 } from "./proofspine/export-v2.js";
+import { renderCompanionSheet } from "./proofspine/companion-sheet.js";
 import { buildEvidencePack, buildEvidencePackManifest } from "./evidence-pack.js";
 import { resolveRevocationList } from "./crypto/revocation.js";
 import { eventKeysForPublication, publishedTrustedKeys } from "./crypto/keystore.js";
@@ -4211,6 +4212,32 @@ export function buildRouter(): Router {
           contentType: "application/json; charset=utf-8",
           data: `${JSON.stringify(pkg, null, 2)}\n`,
           filename: `aletheia-evidence-${reference}-${mode}.json`,
+        },
+      };
+    },
+  });
+  // --------------------------------------------- doorway companion sheet
+  // The verification-doorway companion sheet: an UNSIGNED sheet that
+  // travels with an evidence package and points its holder at
+  // https://aletheiaproofos.com/verify (QR code + the address as text).
+  // It is generated from matter-level facts only — it does not build
+  // an export, so it records no export event and can never alter a
+  // package's bytes. Same permission as the export itself: the sheet
+  // names the matter reference, which the export already discloses to
+  // anyone holding it. See src/server/proofspine/companion-sheet.ts.
+  r.add({
+    method: "GET",
+    path: "/api/matters/:matterId/evidence-package/companion-sheet",
+    access: "evidence.export",
+    handler: async (ctx: Ctx) => {
+      await requireMatter(ctx, String(ctx.params["matterId"]));
+      const matter = await getMatterRowAsync(ctx.app.store, String(ctx.params["matterId"]));
+      const html = renderCompanionSheet({ institution: ctx.app.config.institutionName, matterReference: matter.reference });
+      return {
+        raw: {
+          contentType: "text/html; charset=utf-8",
+          data: html,
+          filename: `aletheia-evidence-${matter.reference}-companion-sheet.html`,
         },
       };
     },

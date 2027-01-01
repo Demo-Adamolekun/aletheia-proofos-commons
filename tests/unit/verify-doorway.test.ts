@@ -74,6 +74,13 @@ test("doorway routing: the app shell maps the /verify path to the public doorway
   assert.ok(doorwayAt !== -1 && sessionGateAt !== -1 && doorwayAt < sessionGateAt, "the doorway branch must come before the sign-in branch");
 });
 
+test("companion sheet: the server module names the same doorway URL and embeds the pinned QR asset", () => {
+  const sheet = readText("src/server/proofspine/companion-sheet.ts");
+  assert.ok(sheet.includes(`COMPANION_SHEET_DOORWAY_URL = "${DOORWAY_URL}"`), "companion-sheet.ts must name the doorway URL");
+  assert.ok(sheet.includes('COMPANION_SHEET_LINK_TEXT = "aletheiaproofos.com/verify"'), "companion-sheet.ts must show the doorway address as the visible link text");
+  assert.ok(sheet.includes('"site", "verify-qr.svg"'), "companion-sheet.ts must load the pinned site/verify-qr.svg asset rather than a second QR copy");
+});
+
 test("doorway paste flow: the flagship sample pasted as text verifies VALID", async () => {
   const pkg = parsePasted(flagshipText);
   const report = await verifyPackage(pkg, { trustedKeys: structuredClone(flagshipKeys), tsaRootFingerprint: PIN, failClosed: true });
