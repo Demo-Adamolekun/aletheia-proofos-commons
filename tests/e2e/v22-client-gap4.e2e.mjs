@@ -309,7 +309,13 @@ try {
   const credRow = pCreds.locator("li", { hasText: "cred_gap4" });
   await credRow.waitFor();
   const credText = (await credRow.textContent()) ?? "";
-  assert.ok(((credText.match(/2026/g) ?? []).length) >= 2, `credential row shows created + last-used dates: ${credText}`);
+  // Both mocked timestamps are "now", so the row must render the current
+  // year twice (created + last-used). The year is derived from nowIso, not
+  // written as a literal: a literal year fails every run after it rolls
+  // over (the /2026/ form of this assertion failed all runs from
+  // 2027-01-01 until this fix).
+  const expectedYear = String(new Date(nowIso).getFullYear());
+  assert.ok(((credText.match(new RegExp(expectedYear, "g")) ?? []).length) >= 2, `credential row shows created + last-used dates: ${credText}`);
   step("WebAuthn credential with a last-used date renders both dates (page ends on Security)");
 
   // ── G7. A scheduled release for a bare draft is DENIED at tick. ────
