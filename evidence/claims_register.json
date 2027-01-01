@@ -35,9 +35,9 @@
  ],
  "counts_by_status": {
   "Deployed": 19,
-  "Internally tested": 29,
+  "Internally tested": 30,
   "Implemented": 12,
-  "Designed": 5,
+  "Designed": 4,
   "Proposed": 5,
   "Contradicted": 5,
   "Unsupported": 2
@@ -379,10 +379,11 @@
    "legacy_status": "Proposed",
    "verified_live": null,
    "implementation_location": null,
-   "test_location": "tests/integration/appendix-c.test.ts (skipped test is the record)",
+   "test_location": "tests/integration/appendix-c.test.ts",
    "demonstration_location": null,
    "evidence_location": [
-    "docs/CLAIMS_AND_EVIDENCE.md — RECORDED, NOT RUN"
+    "docs/CLAIMS_AND_EVIDENCE.md — RECORDED, NOT RUN",
+    "2027-01-01: the code learns from a release since 2026-12-31, so the skipped test is now a real one. Every record kept from before the learning run is compared after it, each of the five proof records still gives its recorded hash, and a bundle exported beforehand still verifies — tests/integration/appendix-c.test.ts, docs/CLAIMS_AND_EVIDENCE.md. Status left as it is; the limitation below describes 2026-12-25"
    ],
    "known_limitations": "Invariant in waiting, per the source document: no post-release learning subsystem exists in the codebase; none was invented to satisfy the test.",
    "last_verified": "2026-12-25",
@@ -737,7 +738,8 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "Product audit row 18 (signals implemented, CI-verified, privacy-preserving: cohort suppression, never authority)"
+    "Product audit row 18 (signals implemented, CI-verified, privacy-preserving: cohort suppression, never authority)",
+    "2026-12-31: a forecast is put on record before a change is carried out, and the server marks it supported, missed or unclear against what was measured afterwards — tests/integration/forecasts-pg.test.ts, docs/build-specs/forecasts-build-spec.md. Such a forecast is a range for a share, not a probability, so the windowed report named in the limitation below does not read it"
    ],
    "known_limitations": "The windowed predicted-vs-observed recurrence report is built: buildWindowedRecurrenceReport (src/server/learning/learning-reports.ts) reports prediction vs outcome and per-window calibration over recorded forecast/outcome pairs, and the generated artefact (evidence/learning-loop/windowed-recurrence-report.json, from services/advisor-science/scripts/windowed_recurrence_report.py) scores the frozen statsmodels_logit baseline over synthetic records — 2,764 covered rows, 7 windows (periods 9–47), overall Brier 0.043076, MAE 0.085653, calibration gap −0.001062; the figures are computational predictions scored against synthetic observed outcomes, not independently verified events. Drift detection is not built — the claim's 'in part' remains load-bearing for drift. Legacy mapping records the partial state.",
    "last_verified": "2026-12-25",
@@ -813,7 +815,8 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "Product audit row 30: no AOPA code; src/server/domain/portfolio.ts is a cross-matter operations board, explicitly not AOPA"
+    "Product audit row 30: no AOPA code; src/server/domain/portfolio.ts is a cross-matter operations board, explicitly not AOPA",
+    "2026-12-31: one run of the published method, version 2, on 1,000 made-up markets of each kind: docs/research/aopa/AOPA_REPORT.md, evidence/aopa-research/results.json, scripts/aopa-study.mjs. Synthetic data only; it says nothing about real returns. Status left as it is"
    ],
    "known_limitations": "Documentation/design only at baseline. Reinstated by Demo 2026-12-24 at Stage 4 under research guardrails. Legacy status: Research only.",
    "last_verified": "2026-12-25",
@@ -839,7 +842,8 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "Product audit row 29: no code; nearest designs RFC-008 / RFC-030 are design-only"
+    "Product audit row 29: no code; nearest designs RFC-008 / RFC-030 are design-only",
+    "2026-12-31: one run of the published method, version 2, on synthetic institutions: docs/research/oii/OII_REPORT.md, evidence/oii-research/results.json, scripts/oii-study.mjs. The index cannot bear a ranking: only 63.4% of the pairs of organizations keep their order under at least 95% of the other weights tried. Status left as it is"
    ],
    "known_limitations": "Documentation/design only at baseline; no OII score is computed, shown, or exported anywhere in the running system. Legacy status: Research only.",
    "last_verified": "2026-12-25",
@@ -889,7 +893,8 @@
    "test_location": null,
    "demonstration_location": null,
    "evidence_location": [
-    "README labels the layer 'proposed' in every public use (programme record)"
+    "README labels the layer 'proposed' in every public use (programme record)",
+    "2026-12-31: an API for programs with scoped, expiring credentials that can ask and read and nothing else, an OpenAPI description of all 252 routes, and a typed client — docs/sdk/RUNTIME_API.md, docs/api/openapi.json, tests/integration/runtime-api-pg.test.ts. Not published. Status left as it is; the limitation above (\"no SDK, no API-key model, no OpenAPI\") describes 2026-12-25"
    ],
    "known_limitations": "A running HTTP API exists (~128 routes at the Dec 15 inventory plus slice additions); there is no SDK, no API-key/developer-account model, and no OpenAPI specification (prose docs/API.md only). The Runtime as a programmable environment is proposed, exactly as labelled.",
    "last_verified": "2026-12-25",
@@ -906,19 +911,20 @@
    "source_location": "README.md — Architecture",
    "capability_category": "Organizational model",
    "property": [],
-   "status": "Designed",
+   "status": "Internally tested",
    "legacy_status": "Proposed",
    "verified_live": null,
-   "implementation_location": null,
-   "test_location": null,
-   "demonstration_location": null,
+   "implementation_location": "The Core is exercised as one orchestrated run over the existing modules — financial-import.ts / financial-dataset.ts (ingest), integrity-graph.ts + aoca.ts (detection), advisory-deliberation.ts (PCA), aoda.ts, resolution-book.ts, constitution-engine.ts, the Proof Spine release gate, governed-execution.ts, the evidence-package export, financial-measurement.ts, learning/* — composed by tests/integration/integrated-compliance-scenario.test.ts. No separate Core module exists.",
+   "test_location": "tests/integration/integrated-compliance-scenario.test.ts (PostgreSQL integration battery; one matter through every stage, blocked and successful gate runs, both standalone verifiers at exit 0 on the package and exit 1 on a tampered copy)",
+   "demonstration_location": "docs/INTEGRATED_SCENARIO.md; evidence/integrated-scenario/scenario-record.json (one recorded run's stage outputs)",
    "evidence_location": [
-    "Product audit row 19: no Core module exists; integration is de facto — Governed Execution completes the flow in substance"
+    "Product audit row 19: no Core module exists; integration is de facto — Governed Execution completes the flow in substance",
+    "Integrated compliance scenario run, 2026-12-30: one synthetic matter through ingest, detection, deliberation, AODA evaluation, resolution, constitutional evaluation, the release gate (three refusals, then PERMIT and delivery), governed execution, both-verifier package verification, outcome measurement, and the learning report — recorded in evidence/integrated-scenario/scenario-record.json"
    ],
-   "known_limitations": "The named integration layer has not been built as its own milestone; the components it names are classified individually in this register (CR-021…CR-030). The layer is an architectural designation, not a module.",
-   "last_verified": "2026-12-25",
-   "version": "22.0.1",
-   "commit": "dc39821e63ddb20262ee28ee5455901de3b442b7",
+   "known_limitations": "The Core is a formalized orchestration over the existing modules, not a separate engine module; the components it names are classified individually in this register (CR-021…CR-030). The integrated run is synthetic end to end and runs in the integration battery against a disposable database; it has not run against a live institution's records.",
+   "last_verified": "2026-12-30",
+   "version": "23.0.0",
+   "commit": "099114d68401f666765b7800528b6c5c6a2e364d",
    "independent_reproduction_status": "None recorded",
    "external_validation_status": "None",
    "evidence_owner": "Santa Barbara Legal Clinic (steward)"
