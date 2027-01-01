@@ -4,10 +4,12 @@
 // candidate path for a matter; the Advisory Orchestrator runs the six
 // typed roles over the RFC-067 retrieval snapshot recorded for the
 // run; each role's analysis is sealed as a contribution record
-// (aletheia.advisory-contribution/v1) carrying the substrate's full
-// provenance; and the orchestrator's synthesis is sealed as a
-// deliberation record (aletheia.deliberation/v1) citing every
-// contribution by hash, with dissent preserved verbatim.
+// (aletheia.advisory-contribution/v1) carrying two provenances — its
+// own producer (the scripted role analysis: fixed rules, no model) and
+// the substrate's full provenance for the candidate path it analysed;
+// and the orchestrator's synthesis is sealed as a deliberation record
+// (aletheia.deliberation/v1) citing every contribution by hash, with
+// dissent preserved verbatim.
 //
 // Advisory only, mechanically: these records are not an input to the
 // release gate, the Proof Spine dispatcher, Governed Execution
@@ -20,7 +22,7 @@ import { matterScope, type Actor } from "../events.js";
 import { openRecord, sealRecord } from "../crypto/hash.js";
 import { AppError, badRequest, conflict, newId } from "../util.js";
 import type { AdvisorMatter, AdvisorOutput, AdvisorSource, AdvisoryRoleKey, RoleFinding, RoleStance } from "../advisor/types.js";
-import { checkAdvisorSource, isDissentingOutput } from "../advisor/types.js";
+import { checkAdvisorSource, isDissentingOutput, ROLE_PRODUCER_SOURCE } from "../advisor/types.js";
 import { getAdvisoryRole } from "../advisor/roles.js";
 import { runOrchestration, type DeliberationSynthesis } from "../advisor/orchestrator.js";
 import { assembleAndStoreSnapshotAsync } from "./retrieval-snapshots.js";
@@ -37,7 +39,15 @@ export interface AdvisoryContributionRecord {
   roleName: string;
   roleVersion: number;
   advisoryOnly: true;
-  /** Full provenance of the substrate that produced the candidate path this contribution analysed. */
+  /**
+   * Who produced THIS contribution's text: the scripted role analysis
+   * (ROLE_PRODUCER_SOURCE — fixed rules, no model). Absent on records
+   * sealed before the field existed; the view supplies it for those
+   * (see withProducer), because the scripted registry is the only
+   * producer this code has ever had.
+   */
+  producer?: AdvisorSource;
+  /** Full provenance of the substrate that produced the candidate path this contribution analysed. Never the provenance of the contribution's own text. */
   source: AdvisorSource;
   /** The RFC-067 snapshot every role in the run read: id and hash. */
   snapshotId: string;
@@ -49,6 +59,8 @@ export interface AdvisoryContributionRecord {
 }
 
 export interface AdvisoryContributionView extends AdvisoryContributionRecord {
+  /** Always present in a view: withProducer supplies it for records sealed before the field existed. */
+  producer: AdvisorSource;
   recordHash: string;
   integrityVerified: boolean;
 }
@@ -58,6 +70,9 @@ export interface DeliberationRecord {
   id: string;
   matterId: string;
   advisoryOnly: true;
+  /** Who produced the synthesis: the deterministic orchestrator (ROLE_PRODUCER_SOURCE). Absent on records sealed before the field existed; see withProducer. */
+  producer?: AdvisorSource;
+  /** Full provenance of the substrate that produced the candidate path the deliberation analysed. Never the provenance of the synthesis itself. */
   source: AdvisorSource;
   snapshotId: string;
   snapshotHash: string;
@@ -70,9 +85,22 @@ export interface DeliberationRecord {
 }
 
 export interface DeliberationView extends DeliberationRecord {
+  /** Always present in a view: withProducer supplies it for records sealed before the field existed. */
+  producer: AdvisorSource;
   recordHash: string;
   integrityVerified: boolean;
   contributions: AdvisoryContributionView[];
+}
+
+/**
+ * Records sealed before the producer field existed carry no producer of
+ * their own. Their texts were nonetheless produced by the same scripted
+ * registry — the only producer this code has ever had — so the VIEW
+ * (never the stored record, whose seal covers exactly what was sealed)
+ * supplies ROLE_PRODUCER_SOURCE for them, and the UI labels them by it.
+ */
+function withProducer<T extends { producer?: AdvisorSource }>(record: T): T & { producer: AdvisorSource } {
+  return { ...record, producer: record.producer ?? ROLE_PRODUCER_SOURCE };
 }
 
 function integrityFailure(message: string): AppError {
@@ -102,9 +130,9 @@ async function loadDeliberationView(db: Store | TxStore, row: { record_json: str
     }
     const opened = openRecord<AdvisoryContributionRecord>(crow.record_json, crow.record_hash);
     if (!opened.valid) throw integrityFailure(`Contribution ${contributionId} no longer verifies against its record hash.`);
-    contributions.push({ ...opened.record, recordHash: crow.record_hash, integrityVerified: true });
+    contributions.push({ ...withProducer(opened.record), recordHash: crow.record_hash, integrityVerified: true });
   }
-  return { ...record, recordHash: row.record_hash, integrityVerified: valid, contributions };
+  return { ...withProducer(record), recordHash: row.record_hash, integrityVerified: valid, contributions };
 }
 
 async function storeDeliberationAsync(app: AppContext, matter: MatterRow, advisorMatter: AdvisorMatter, substrate: { output: AdvisorOutput; source: AdvisorSource }, actor: Actor & { userId: string }): Promise<DeliberationView> {
@@ -142,6 +170,7 @@ async function storeDeliberationAsync(app: AppContext, matter: MatterRow, adviso
         roleName: role.name,
         roleVersion: role.version,
         advisoryOnly: true,
+        producer: ROLE_PRODUCER_SOURCE,
         source,
         snapshotId: snapshot.snapshotId,
         snapshotHash: snapshot.snapshotHash,
@@ -169,6 +198,7 @@ async function storeDeliberationAsync(app: AppContext, matter: MatterRow, adviso
       id: deliberationId,
       matterId: matter.id,
       advisoryOnly: true,
+      producer: ROLE_PRODUCER_SOURCE,
       source,
       snapshotId: snapshot.snapshotId,
       snapshotHash: snapshot.snapshotHash,
