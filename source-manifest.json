@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_2fe080650597deb1ea2733fd59acacf1",
+  "manifestId": "srcmanifest_1abb2bfb630e5faffa01ad9689c27979",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -2467,7 +2467,7 @@
     },
     {
       "path": "web/src/navigation.ts",
-      "sha256": "3ff99043f0ffbb3d51d38db778fef030b95aa1d68293ee390930598a9cc75142"
+      "sha256": "43a115189b5fa3db888010a0b72107852d8d63c5082d1fea48f22634c5f9f655"
     },
     {
       "path": "web/src/pages/Action.tsx",
@@ -2583,7 +2583,7 @@
     }
   ],
   "fileCount": 637,
-  "manifestHash": "sha256:2fe080650597deb1ea2733fd59acacf1ca9bd8863d573549e51ee4c07d887a05",
-  "supersedesRef": "sha256:7f4c06dcac8533d1b2f95f92def4a15c9e58b859b8dba19ca0e6d2330710b3ef",
-  "createdAt": "2027-01-01T21:32:11.522Z"
+  "manifestHash": "sha256:1abb2bfb630e5faffa01ad9689c2797967d53be3765f786baf431cb23c82f752",
+  "supersedesRef": "sha256:2fe080650597deb1ea2733fd59acacf1ca9bd8863d573549e51ee4c07d887a05",
+  "createdAt": "2027-01-01T21:48:33.964Z"
 }
