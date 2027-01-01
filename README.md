@@ -1,8 +1,10 @@
 # Aletheia ProofOS
 
-For the compliance or operational-risk lead at a regional financial institution: the person who, months after a decision is made, has to show who authorized it, under which policy, and on what evidence. Aletheia ProofOS makes that showing possible. Every consequential decision is recorded as evidence that anyone can verify independently — who authorized the action, under which policy, on what evidence — without trusting the system that produced the record.
+Aletheia ProofOS is a system for recording an institution's consequential decisions so they can be examined later. A decision is proposed, the discussion — including any dissent — is kept, a named person must authorize it before anything is carried out, and the system produces a signed record of the whole process that anyone can verify independently, without trusting the system that produced it. It is open infrastructure for institutional decision accountability, built for organizations that cannot afford to simply trust.
 
 It is shared security and audit infrastructure for small organizations.
+
+For the compliance or operational-risk lead at a regional financial institution: the person who, months after a decision is made, has to show who authorized it, under which policy, and on what evidence. This is the record you would show.
 
 > **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
@@ -10,40 +12,11 @@ It is shared security and audit infrastructure for small organizations.
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE) [![Production CI](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml/badge.svg)](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/actions/workflows/production-ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Demo-Adamolekun/aletheia-proofos-commons/badge)](https://scorecard.dev/viewer/?uri=github.com/Demo-Adamolekun/aletheia-proofos-commons)
 
-Ademola Adamolekun founded the Santa Barbara Legal Clinic to build Aletheia ProofOS — the computational organizational psychology platform that makes institutional decisions authorized by people, governed in execution, and independently verifiable long after the fact.
-
 [![Watch the walkthrough — Chapter 1 of 7: The Problem](https://github.com/Demo-Adamolekun/aletheia-proofos-commons/releases/download/v22.0.1/demo-v3-still-ch1.jpg)](https://demo-adamolekun.github.io/aletheia-proofos-commons/)
 
 Watch the four-minute walkthrough — deliberation, the authorization gate, governed execution, and verification you can run yourself.
 
 What would your institution need to be able to prove about last quarter's decisions?
-
-
-### Why now
-
-The record this system produces is becoming a dated legal requirement. The EU AI Act's high-risk obligations for Annex III systems — record-keeping (Article 12), human oversight (Article 14), and deployer log retention (Article 26) — apply from 2 December 2027, under Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744. Colorado's automated decision-making law, Senate Bill 26-189, applies from 1 January 2027 to consequential decisions in lending, insurance, employment, housing, education, health care, and government services, and requires notice, an explanation of adverse outcomes, correction and human review, and three years of records. Aletheia ProofOS is not a compliance certification for either law; it is infrastructure for producing the record both laws call for, in a form that can be verified independently. The control library's mappings to the EU AI Act, the NIST AI Risk Management Framework, and ISO/IEC 42001 are described on the documentation site.
-
-### Status
-
-Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. The current public validation record, `BUILD_VALIDATION.json` in this repository (2026-12-28), records the platform's present test position on PostgreSQL: 457 of 462 integration tests pass with no failures — five are skipped by design, as environment gates — 112 of 112 security tests pass, and 696 of 698 unit tests pass. The one unit-test failure is environmental: in the campaign sandbox a proxy routed a loopback address the key-service test expected to be refused, so its refusal assertion timed out; the same test is green in CI, and the record states the cause rather than smoothing it over (the one cancellation in that run followed from the same hang). Two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus and on the published sample packages. Mutation testing was not re-run locally for this record; the CI Mutation check on the release pull request is its evidence, and the record says so. The record classifies the platform as development-only. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
-
-This repository is checked by OpenSSF Scorecard. The checks are heuristics; there are false positives and false negatives, and an aggregate score tells you nothing about what individual behaviours a repository is or is not doing.
-
-### Scope and non-goals
-
-Aletheia ProofOS is development-stage software (verified classification: development-only, pilot with synthetic data only, no-go for production). The records show signed evidence of the recorded steps and their order, under authorization — it does not certify that the underlying statements were true. A verifier cannot show that every event was captured, and the system does not defend against an attacker with write access to its database. Aletheia ProofOS is not a certification service. The full record is `docs/LIMITATIONS.md`.
-
-### External review
-
-**The November 2026 code review.** Nicholas Bulka of Brightfield reviewed the platform on November 19, 2026 — a read of the design documents and source code; the system was not built or run. He found the core concept sound and the proof-spine core coherent, and he itemized the defects of the early scaffold: a release gate the application never called, shared-secret signing behind a claim of cryptographic enforcement, decorative mathematical certificates, a placeholder interface, a mock AI adapter, dependencies faked for an offline build, counts that did not reconcile, and documents that contradicted each other. The Santa Barbara Legal Clinic's response, mapping each finding to the current state, is published with the review ([review summary](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). Each of the eight findings is addressed there: the gate is called on the running request paths, record signing is Ed25519 and publicly verifiable, the decorative modules were removed outright, the console and the AI adapter are real, the store is PostgreSQL, and the published counts are generated from the tree. The response also states what remains limited: the key service runs on a software PKCS#11 token, not a physical hardware token, and the repository's historical documents still describe the versions they were written for.
-
-**The internal evaluation.** On December 26, 2026, the Santa Barbara Legal Clinic ran the six Verdict Tests against the live demonstration and published the record ([internal evaluation](docs/assurance/INTERNAL_EVALUATION_2026-12-26.md)): all six passed. It is the steward's own run, labelled internal; one part was not executed — the separate live-fire advisory-airlock audit — and the report says so.
-
-**The accessibility audit.** On December 29, 2026, the console and the landing pages were audited with axe-core: the console pages audited showed zero violations, and the landing-page findings were fixed and re-audited to zero ([audit](docs/assurance/ACCESSIBILITY_AUDIT_2026-12-29.md)). The human screen-reader pass has not been performed; it remains open.
-
-**The December 2026 README critiques.** Two outside critiques of this README, relayed by the founder on December 30, 2026, found that it promised AI-system testing it did not show, cited validation figures from a superseded record, and left a reviewer to guess at what OII scores, what the platform costs to run, what the next year holds, and who built it. The corrections are in this README and the landing page; the per-item dispositions, including the points where the record showed no change was warranted, are recorded in the pull requests that carried them.
-
-**Still open.** The independent, hands-on evaluation — an evaluator working the Verdict Test circuit on a provisioned instance and authenticating their own findings — has been commissioned under a signed agreement and has not yet been performed. No completed independent evaluation of the running system exists, and none is claimed. The human Tier B gates (penetration test, screen-reader audit, commissioned cryptographic review) also remain open; they are recorded in `docs/validation/KNOWN_FAILURES.md`.
 
 ### Try it in five minutes
 
@@ -56,23 +29,41 @@ The live demo opens with a guided tour: seven short segments that drive the cons
 
 The tour runs on the principle stated throughout: **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
-The verification path the tour depends on was repaired and verified live on 2026-12-26: gate previews return named-check decisions rather than errors, and a fresh export of the licensing matter verifies under both standalone verifiers and both published trust anchors.
-
-The console's refusal and evidence surfaces were corrected on 2026-12-30, after a walkthrough of the public demo run in the evaluator's order found them wanting. A refused release now names the failing gate checks in the refusal itself — including when an attempt fails inside the gate, where the error previously named nothing. The matter's Evidence tab always shows the export control: a role without the export permission is told so on the tab and gets the server's named refusal when it tries, rather than a silently missing button; the export itself remains behind the same permission and the same gate. Generation, submission, and page loads show their progress instead of disabling or sitting silent.
+A refused release names the gate checks that failed, in the refusal itself. The matter's Evidence tab always shows the export control: a role without the export permission is told so on the tab and receives the server's named refusal when it tries, rather than a silently missing button. A fresh export of the licensing matter verifies under both standalone verifiers and both published trust anchors. The dated repair record behind these behaviours is in the project's validation documentation.
 
 The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 
-**An AI output, tested end to end.** `scripts/ai-output-gate-demo.mjs` runs a recorded Aletheia AI advisor output through the release gate twice: once as produced, and once with a single change — the draft it proposes has gained a government identifier. The platform's own redaction scan finds the identifier, and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (`REDACTION_BLOCKING_FINDINGS`); the other ten are unchanged, and the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. The recorded run and the package are in `evidence/ai-output-gate-demo/`; what the demonstration shows, and what it does not, is stated in `docs/AI_OUTPUT_GATE_DEMO.md`.
+**An AI output, tested end to end.** `scripts/ai-output-gate-demo.mjs` runs a recorded Aletheia AI advisor output through the release gate twice: once as produced, and once with a single change — the draft it proposes has gained a government identifier. The platform's own redaction scan finds the identifier, and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (`REDACTION_BLOCKING_FINDINGS`); the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. What the demonstration shows, and what it does not, is stated in `docs/AI_OUTPUT_GATE_DEMO.md`.
 
-### What it takes to run
+### Why now
 
-**Setup.** Evaluating the platform takes no installation: the public demo runs in a browser, and a pilot institution's evaluation instance is provisioned for it by the Santa Barbara Legal Clinic. Self-hosting requirements are the ones in `docs/DEPLOYMENT.md`: Node.js 22, PostgreSQL 16, Python 3.11 or later for the standalone verifier, and a TLS-terminating reverse proxy for any non-localhost use.
+The record this system produces is becoming a dated legal requirement. The EU AI Act's high-risk obligations for Annex III systems — record-keeping (Article 12), human oversight (Article 14), and deployer log retention (Article 26) — apply from 2 December 2027, under Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744. Colorado's automated decision-making law, Senate Bill 26-189, applies from 1 January 2027 to consequential decisions in lending, insurance, employment, housing, education, health care, and government services, and requires notice, an explanation of adverse outcomes, correction and human review, and three years of records. Aletheia ProofOS is not a compliance certification for either law; it is infrastructure for producing the record both laws call for, in a form that can be verified independently. The control library's mappings to the EU AI Act, the NIST AI Risk Management Framework, and ISO/IEC 42001 are described on the documentation site.
 
-**Hardware.** No specialized hardware. The demonstration runs on a hosted deployment (Replit); a self-hosted pilot instance needs one small server or virtual machine, and the key service runs on a software PKCS#11 token (SoftHSM2) — no hardware token is used or claimed.
+### What it is
 
-**Running cost.** The Santa Barbara Legal Clinic's actual spend on the demonstration deployment in December 2026: a $20 hosting top-up (December 29) and the hosting subscription's $21.94 monthly renewal (December 30, Replit Core). The AI advisor runs on Anthropic API credit ($5 added the same month). Participation in the pilot program costs an institution nothing, as stated below. A self-hosting institution's costs are its own hosting and database, at the same small scale.
+A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
 
-**Skill.** Evaluating needs no engineering skill: the Verdict Tests are worked in the console, in a browser, and the tour teaches the flows it uses. Self-hosting needs working familiarity with Node.js and PostgreSQL operations; nothing in the deployment requires a specialist.
+Aletheia ProofOS Commons gives small organizations practical means to close it: a toolkit for testing authorization claims against defined verdict tests, accountable human review, and independently verifiable records of organizational decisions. Its own predictive functions are admitted only where they beat an interpretable baseline on a recorded comparison. A deterministic authorization layer — the Proof Spine — binds approved content, applicable rules, and released artifacts into a checkable record. The goal is not to replace one trusted intermediary with another. It is to make independent verification a capability ordinary organizations can exercise themselves.
+
+It is built first for legal aid offices, clinics, nonprofits, and community groups. The same infrastructure serves any institution whose decisions must be provable afterward: court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms, and corporate legal departments.
+
+### Status
+
+Aletheia ProofOS Commons is a working prototype under active development. It is not production-ready, and the public demo runs on synthetic data only. The current public validation record, `BUILD_VALIDATION.json` in this repository, records the platform's present test position on PostgreSQL — the integration, security, and unit suites, with failures and skips stated rather than smoothed over — and classifies the platform as development-only. Two independent verifiers — one in JavaScript, one in Python — agree on a 100-vector conformance corpus and on the published sample packages. Its limits are published alongside its results, deliberately: a verification tool that hides its own limits would fail its own test.
+
+This repository is checked by OpenSSF Scorecard. The checks are heuristics; there are false positives and false negatives, and an aggregate score tells you nothing about what individual behaviours a repository is or is not doing.
+
+### Scope and non-goals
+
+Aletheia ProofOS is development-stage software (verified classification: development-only, pilot with synthetic data only, no-go for production). The records show signed evidence of the recorded steps and their order, under authorization — it does not certify that the underlying statements were true. A verifier cannot show that every event was captured, and the system does not defend against an attacker with write access to its database. Aletheia ProofOS is not a certification service. The full record is `docs/LIMITATIONS.md`.
+
+### External review
+
+In November 2026, an outside reviewer — Nicholas Bulka of Brightfield — read the platform's design documents and source code. He found the central idea sound, and he listed serious problems in the early version. His review and the Santa Barbara Legal Clinic's response, showing what was changed in reply to each point, are published in full ([review](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). The response also says plainly what is still limited.
+
+In December 2026, the Santa Barbara Legal Clinic ran its six published acceptance tests against the live demonstration and published the results. That was the Clinic's own test run, and it is labelled as such.
+
+Still to come: an independent, hands-on evaluation of the running system, by an evaluator working on their own instance, has been commissioned under a signed agreement. It has not happened yet. No completed independent evaluation exists, and none is claimed. Other unfinished items are listed openly in the project's [record of known limitations](docs/validation/KNOWN_FAILURES.md).
 
 ### Institutional Pilot Evaluator Program
 
@@ -153,19 +144,7 @@ the closing decision options: **continue, revise, pause, stop, or
 proceed to a separate adoption assessment**. An unfavourable
 evaluation is a legitimate and valuable program outcome.
 
-**What are the current limitations?** Aletheia ProofOS is
-development-stage software (verified classification: development-
-only, pilot with synthetic data only, no-go for production). The
-pilot uses synthetic data exclusively; nothing connects to an
-institution's production systems. No independent penetration
-test or human accessibility audit has been performed yet. The
-records show signed evidence of the recorded steps and their
-order, under authorization — it does not certify that the
-underlying statements were true. A verifier cannot show that
-every event was captured, and the system does not defend
-against an attacker with write access to its database. Current, checkable status for every
-material claim is maintained in the project's claims and
-assurance documentation linked below.
+**What are the current limitations?** The classification and limits stated under Status and Scope and non-goals above apply in full to the pilot: development-only software, synthetic data exclusively, nothing connected to an institution's production systems. No independent penetration test or human accessibility audit has been performed yet. Current, checkable status for every material claim is maintained in the project's claims and assurance documentation linked below.
 
 #### The six Verdict Tests
 
@@ -201,9 +180,17 @@ An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated N
 
 #### Independent evaluations
 
-An independent evaluation of Aletheia ProofOS has been commissioned under a signed agreement with Nicholas Bulka of Brightfield — pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md). A dedicated evaluation instance has been provisioned for the evaluation. The evaluation commences on the evaluator's written Week 0 confirmation; no findings have been authenticated yet, and none are reported until they are.
+The commissioned independent evaluation — Nicholas Bulka of Brightfield, pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md) — is described under External review above: commissioned under a signed agreement, not yet performed, and no findings reported until they are authenticated. The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Santa Barbara Legal Clinic does not edit, soften, delay, or approve them.
 
-The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Santa Barbara Legal Clinic does not edit, soften, delay, or approve them.
+### What it takes to run
+
+**Setup.** Evaluating the platform takes no installation: the public demo runs in a browser, and a pilot institution's evaluation instance is provisioned for it by the Santa Barbara Legal Clinic. Self-hosting requirements are the ones in `docs/DEPLOYMENT.md`: Node.js 22, PostgreSQL 16, Python 3.11 or later for the standalone verifier, and a TLS-terminating reverse proxy for any non-localhost use.
+
+**Hardware.** No specialized hardware. The demonstration runs on an ordinary hosted deployment; a self-hosted pilot instance needs one small server or virtual machine, and the key service runs on a software PKCS#11 token (SoftHSM2) — no hardware token is used or claimed.
+
+**Running cost.** Participation in the pilot program costs an institution nothing, as stated below. The public demonstration runs on ordinary commercial hosting at small scale — its total cost is measured in tens of dollars a month, including the AI advisor's usage. An institution hosting the system itself pays for its own hosting and database, at the same small scale.
+
+**Skill.** Evaluating needs no engineering skill: the Verdict Tests are worked in the console, in a browser, and the tour teaches the flows it uses. Self-hosting needs working familiarity with Node.js and PostgreSQL operations; nothing in the deployment requires a specialist.
 
 ### The next twelve months
 
@@ -216,21 +203,13 @@ The project's plan for the next twelve months, stated as a plan. These are commi
 
 The binding constraint is the one the Status section states: the platform is development-only. The year's work — an authenticated independent evaluation, pilot evidence from institutions other than the steward, and the verification build-out — is what would have to be true before any stronger classification is claimed.
 
-**Evaluator Evidence Pack.** An evaluator working in the console can download the complete evidence pack in one action. It is generated from live system state at the moment of the request and contains the claims register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest (evidence-pack/1.0). Proposed claims are carried in a separate section, with no evidence asserted for them. The repository ships an independent verifier (`scripts/verify-evidence-pack.mjs`) that re-checks every hash in the pack and re-derives from the register of record the artefacts the pack must contain. The format is specified in [docs/EVIDENCE_PACK.md](docs/EVIDENCE_PACK.md).
-
-### What it is
-
-A legal aid clinic can be responsible for an AI-assisted decision without possessing the means to examine how the system behaved, what changed, or whether the resulting action was properly authorized. That is not merely an information gap. It is an unequal distribution of evidentiary power.
-
-Aletheia ProofOS Commons gives small organizations practical means to close it: a toolkit for testing authorization claims against defined verdict tests, accountable human review, and independently verifiable records of organizational decisions. Its own predictive functions are admitted only where they beat an interpretable baseline on a recorded comparison. A deterministic authorization layer — the Proof Spine — binds approved content, applicable rules, and released artifacts into a checkable record. The goal is not to replace one trusted intermediary with another. It is to make independent verification a capability ordinary organizations can exercise themselves.
-
-It is built first for legal aid offices, clinics, nonprofits, and community groups. The same infrastructure serves any institution whose decisions must be provable afterward: court-connected programs, university clinics, government agencies, healthcare and benefits administrators, law firms, and corporate legal departments.
-
 ### Proof Spine
 
 The Proof Spine separates computational intelligence from execution authority. Every consequential action within a governed workflow must satisfy applicable authorization requirements before execution: two-person approval where the policy requires it, no self-approval, fail-closed on any missing check. Proof artifacts — signed evidence packages appended to a signed transparency log — can be independently evaluated through the Node and Python verifiers, offline, against keys the evaluator chooses to trust.
 
 Every authorized decision issues a Decision Receipt: a signed, append-only record binding the decision to the evaluation that authorized it, the person who decided it, and the policy version in force — verifiable offline with the signer's public key. See [docs/DECISION_RECEIPT.md](docs/DECISION_RECEIPT.md). The cryptography underneath — every primitive, library, and test that covers it, including the gaps — is inventoried in [docs/assurance/CRYPTOGRAPHY_INVENTORY.md](docs/assurance/CRYPTOGRAPHY_INVENTORY.md).
+
+**Evaluator Evidence Pack.** An evaluator working in the console can download the complete evidence pack in one action. It is generated from live system state at the moment of the request and contains the claims register extract, the verification artefacts for every claim at Implemented or above, the current limitations text, and a SHA-256 manifest (evidence-pack/1.0). Proposed claims are carried in a separate section, with no evidence asserted for them. The repository ships an independent verifier (`scripts/verify-evidence-pack.mjs`) that re-checks every hash in the pack and re-derives from the register of record the artefacts the pack must contain. The format is specified in [docs/EVIDENCE_PACK.md](docs/EVIDENCE_PACK.md).
 
 ### Method
 
@@ -300,7 +279,7 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 **Aletheia Compliance Intelligence** is the platform's first complete commercial workflow, demonstrated end to end on synthetic financial data: a versioned, seeded dataset generator produces a fictional bank's transaction records under two policy versions; bulk import materializes them; AOCA detects violations and classifies legitimate exceptions; outcomes are measured before and after an intervention window; and a sealed compliance report, bound by hash to its evidence package, closes the workflow. Ground truth is assigned by construction and held in an isolated store the detector never reads, so the precision and recall the evaluation harness reports are measured, not asserted. The console's Compliance Workspace runs the whole workflow. Dataset card and measured results: `docs/FINANCIAL_DEMO.md`.
 
-**The Golden Scenario** is the platform's worked example of an unauthorized institutional decision, demonstrated end to end on synthetic data: at a fictional hospitality group, a manager's adverse-action recommendation rests on a deliberately compromised record — two conflicting policy versions, an expired delegation, an incomplete investigation, contradictory witness statements, an outstanding independent review, and a missing mandatory approval. The release gate denies the proposed action and names its reasons; the corrective path (dispositions, the completed review, the missing approval) is recorded; the gate then permits, the selected resolution is carried out as a governed execution order, and the evidence package verifies independently in both verifiers. Ground truth is held in an isolated store and joined to the record only by the evaluation harness. The scenario runs as the live demo's second guided journey and as a permanent regression test. Its limitations are stated in the document: the expired delegation is recorded as a sealed Constitution Engine delegation and is rejected by the engine's evaluation of the blocked attempt, evidence completeness is an evaluation input to that evaluation (Route B), and the release gate remains the sole decider for its protected action types — the evaluation is a record beside the gate, not an authorization pathway. Full account: `docs/GOLDEN_SCENARIO.md`.
+**The Golden Scenario** is the platform's worked example of an unauthorized institutional decision, demonstrated end to end on synthetic data: at a fictional hospitality group, a manager's adverse-action recommendation rests on a deliberately compromised record — two conflicting policy versions, an expired delegation, an incomplete investigation, contradictory witness statements, an outstanding independent review, and a missing mandatory approval. The release gate denies the proposed action and names its reasons; the corrective path (dispositions, the completed review, the missing approval) is recorded; the gate then permits, the selected resolution is carried out as a governed execution order, and the evidence package verifies independently in both verifiers. Ground truth is held in an isolated store and joined to the record only by the evaluation harness. The scenario runs as the live demo's second guided journey and as a permanent regression test. Its limitations are stated in the full account: `docs/GOLDEN_SCENARIO.md`.
 
 **Governance:** computational infrastructure for institutional accountability and decision quality.
 
@@ -314,6 +293,7 @@ The platform computes no score of any person. Its engines work over recorded sta
 **AOPA**, the Aletheia Organizational Portfolio Algorithm, and **OII**, the Organizational Integrity Index, are research programmes, evaluated on synthetic data only. AOPA studies how organizational evidence bears on portfolio research — research only, no live client capital, no superiority claims. OII, as specified, computes a weighted score — over synthetic organizations only — across seven dimensions of human-supplied, recorded governance values (governance accountability, compliance performance, control effectiveness, evidence reliability, incentive alignment, remediation effectiveness, organizational adaptability). Evidence coverage and uncertainty are inseparable parts of the same record, and the method abstains rather than score when coverage is inadequate. No OII score is computed anywhere in the running system; it assigns no worth to any institution and makes no creditworthiness claim. Neither makes claims about any real institution today.
 
 **Portfolio research:** AOPA's research programme — organizational intelligence applied to investment research questions, on synthetic data.
+
 ### Ecosystem
 
 Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself.

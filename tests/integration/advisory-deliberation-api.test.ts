@@ -28,6 +28,8 @@ import { createActionAsync, submitActionAsync } from "../../src/server/domain/ac
 import { finalizeMatterAsync } from "../../src/server/proofspine/ledger.js";
 import { recordRedactionReviewAsync } from "../../src/server/domain/redaction-reviews.js";
 import { recordApprovalAsync } from "../../src/server/domain/approvals.js";
+import { TemplateAdvisor } from "../../src/server/advisor/template-advisor.js";
+import { ROLE_PRODUCER_SOURCE, type Advisor } from "../../src/server/advisor/types.js";
 import type { SessionUser } from "../../src/server/auth/users.js";
 
 const ROLE_KEYS = ["sensor", "simulator", "rule_keeper", "legibility", "adversarial_critic", "consequence_checker"];
@@ -76,8 +78,10 @@ test("deliberation: six sealed contributions and one deliberation, provenance at
       assert.equal(c.integrityVerified, true);
       assert.equal(c.snapshotHash, d.snapshotHash, "every contribution cites the run's one snapshot");
       assert.equal(c.snapshotId, d.snapshotId);
-      assert.deepEqual(c.source, d.source, "every contribution carries the substrate's full provenance");
+      assert.deepEqual(c.source, d.source, "every contribution carries the substrate's full provenance — for the candidate path it analysed");
+      assert.deepEqual(c.producer, ROLE_PRODUCER_SOURCE, "every contribution is labelled with its own producer: the scripted role analysis");
     }
+    assert.deepEqual(d.producer, ROLE_PRODUCER_SOURCE, "the synthesis is labelled with its own producer: the deterministic orchestrator");
     // Dissent: the template substrate proposed an action it states it
     // did not fact-analyse; the Adversarial Review objection is in the
     // synthesis verbatim.
@@ -99,6 +103,66 @@ test("deliberation: six sealed contributions and one deliberation, provenance at
     assert.equal(single.status, 200);
     assert.equal(single.body.deliberation.recordHash, d.recordHash);
     assert.equal(single.body.deliberation.contributions.length, 6);
+  } finally {
+    await env.close();
+  }
+});
+
+test("producer labelling under an AI substrate: the model's name sits on the candidate path's provenance, never on a role text", async () => {
+  // A fixture standing in the AI slot: it returns one model answer
+  // (summary, draft, and a list of risks) as the candidate path.
+  const MODEL_RISK = "The notice date is missing, so the response deadline cannot be verified from the record.";
+  const aiAdvisor: Advisor = {
+    id: "anthropic",
+    label: "Fixture AI advisor",
+    isAiModel: true,
+    async recommend() {
+      return {
+        output: {
+          summary: "Fixture model summary of the matter.",
+          rationale: "Fixture model rationale.",
+          proposedActionType: "send_client_notice",
+          proposedRecipientKind: "client",
+          draftContent: "Dear Jordan Example, this is a fixture draft notice.",
+          risks: [MODEL_RISK],
+        },
+        source: { kind: "anthropic", name: "anthropic-messages-api", version: "2023-06-01", isAiModel: true, model: "fixture-model", providerRequestId: "req_fixture" },
+      };
+    },
+  };
+  const env = await startTestEnv({
+    advisors: new Map<string, Advisor>([
+      ["template", new TemplateAdvisor()],
+      ["anthropic", aiAdvisor],
+    ]),
+  });
+  try {
+    const { client: cw, matterId } = await newMatter(env);
+    const res = await cw.post(`/api/matters/${matterId}/deliberations`, { advisor: "anthropic" });
+    assert.equal(res.status, 201, res.text);
+    const d = res.body.deliberation;
+    // The substrate's provenance names the model — on the candidate path.
+    assert.equal(d.source.isAiModel, true);
+    assert.equal(d.source.model, "fixture-model");
+    // The synthesis and every role text are produced by fixed rules, and
+    // are labelled so — none of them carries the model's name as producer.
+    assert.deepEqual(d.producer, ROLE_PRODUCER_SOURCE, "the synthesis is labelled as orchestrator-produced, not model-produced");
+    assert.equal(d.contributions.length, 6);
+    for (const c of d.contributions) {
+      assert.deepEqual(c.producer, ROLE_PRODUCER_SOURCE, `${c.roleKey}: the role text's producer is the scripted role analysis`);
+      assert.equal(c.producer.isAiModel, false, `${c.roleKey}: the producer is not labelled an AI model`);
+      assert.equal(c.producer.model, null, `${c.roleKey}: no model name attaches to the role text`);
+      assert.deepEqual(c.source, d.source, `${c.roleKey}: the model's provenance is carried as the candidate path's source`);
+    }
+    // The hybrid part, stated plainly: two roles quote the substrate's
+    // risk list verbatim inside their fixed templates. The finding text
+    // therefore contains model-written words, inside a rule-built
+    // finding — which is why the record separates producer (the rule)
+    // from source (the candidate path the words came from).
+    const simulator = d.contributions.find((c: { roleKey: string }) => c.roleKey === "simulator");
+    assert.ok(simulator.findings.some((f: { statement: string }) => f.statement.includes(MODEL_RISK)), "Impact Simulation quotes the model's risk inside its template");
+    const critic = d.contributions.find((c: { roleKey: string }) => c.roleKey === "adversarial_critic");
+    assert.ok(critic.findings.some((f: { statement: string }) => f.statement.includes(MODEL_RISK)), "Adversarial Review quotes the model's risk inside its template");
   } finally {
     await env.close();
   }

@@ -465,14 +465,13 @@ function DeliberationSection({ user, meta, matter }: { user: User; meta: Meta | 
         <article key={d.id} className="suggestion">
           <header>
             <strong>{d.synthesis.agreementSummary}</strong>
-            <span className={d.source.isAiModel ? "source source-ai" : "source"}>
-              {d.source.isAiModel ? t("action.sourceAi", { model: d.source.model ?? "" }) : d.source.kind === "human" ? t("action.sourceHuman") : t("action.sourceTemplate")}
-            </span>
+            <span className="source">{t("delib.producerRule")}</span>
           </header>
           <p>
             <span className={d.dissentPresent ? "verdict verdict-block" : "verdict verdict-pass"}>{d.dissentPresent ? t("delib.dissent") : t("delib.noDissent")}</span>{" "}
             <span className="muted small">
-              {t("delib.snapshot")}: {d.snapshotHash.slice(0, 12)}… · {when(d.createdAt)}
+              {t("delib.candidatePath")}: {d.source.name}@{d.source.version} ·{" "}
+              {d.source.isAiModel ? t("action.sourceAi", { model: d.source.model ?? "" }) : d.source.kind === "human" ? t("action.sourceHuman") : t("action.sourceTemplate")} · {t("delib.snapshot")}: {d.snapshotHash.slice(0, 12)}… · {when(d.createdAt)}
             </span>
           </p>
           {d.synthesis.dissent.present ? (
@@ -535,7 +534,8 @@ function DeliberationContributions({ matterId, deliberationId }: { matterId: str
           </ul>
           <footer>
             <span className="muted small">
-              {c.source.name}@{c.source.version} · {c.source.isAiModel ? t("action.sourceAi", { model: c.source.model ?? "" }) : t("action.sourceTemplate")} · {c.recordHash.slice(0, 12)}…
+              {t("delib.producerRule")} · {c.producer.name}@{c.producer.version} · {t("delib.candidatePath")}: {c.source.name}@{c.source.version} ·{" "}
+              {c.source.isAiModel ? t("action.sourceAi", { model: c.source.model ?? "" }) : c.source.kind === "human" ? t("action.sourceHuman") : t("action.sourceTemplate")} · {c.recordHash.slice(0, 12)}…
             </span>
           </footer>
         </article>

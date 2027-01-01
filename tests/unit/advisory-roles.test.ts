@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ADVISORY_ROLES, getAdvisoryRole, type RoleAnalysisContext } from "../../src/server/advisor/roles.js";
 import { runOrchestration } from "../../src/server/advisor/orchestrator.js";
-import { checkAdvisorSource, checkRoleOutput, type AdvisorOutput, type AdvisorSource } from "../../src/server/advisor/types.js";
+import { checkAdvisorSource, checkRoleOutput, ROLE_PRODUCER_SOURCE, type AdvisorOutput, type AdvisorSource } from "../../src/server/advisor/types.js";
 import { TemplateAdvisor } from "../../src/server/advisor/template-advisor.js";
 import { openRecord, sealRecord } from "../../src/server/crypto/hash.js";
 import type { AdvisorMatter } from "../../src/server/advisor/types.js";
@@ -70,6 +70,16 @@ test("provenance validation: a contribution cannot be constructed from an incomp
   assert.throws(() => checkAdvisorSource({ ...TEMPLATE_SOURCE, name: "" }), /name is invalid/);
   assert.throws(() => checkAdvisorSource({ ...TEMPLATE_SOURCE, kind: "oracle" }), /kind is invalid/);
   assert.throws(() => checkAdvisorSource(null), /must be an object/);
+});
+
+test("producer provenance: the roles' own producer label is a fixed rule — never an AI model, whatever the substrate", () => {
+  // The six role analyses are scripted code. Their producer label must
+  // say so, and must be a well-formed advisor source in its own right.
+  assert.deepEqual(checkAdvisorSource(ROLE_PRODUCER_SOURCE), ROLE_PRODUCER_SOURCE);
+  assert.equal(ROLE_PRODUCER_SOURCE.kind, "template");
+  assert.equal(ROLE_PRODUCER_SOURCE.isAiModel, false, "the producer of a role text is not an AI model");
+  assert.equal(ROLE_PRODUCER_SOURCE.model, null, "no model name attaches to a rule-built text");
+  assert.equal(ROLE_PRODUCER_SOURCE.providerRequestId, null);
 });
 
 test("determinism (template substrate): the same matter and snapshot produce identical contributions and synthesis", async () => {

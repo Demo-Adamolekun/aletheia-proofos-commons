@@ -605,6 +605,8 @@
     "delib.heading": "Deliberación asesora",
     "delib.note": "Seis roles asesores tipificados analizan la misma entrada registrada y la ruta candidata del sustrato. Sus contribuciones se sellan con su procedencia; el desacuerdo se preserva, no se promedia. Una deliberación es asesora: no puede aprobar, autorizar ni liberar nada.",
     "delib.provenance": "Fundamentación estructurada y procedencia del asesor registradas.",
+    "delib.producerRule": "Regla fija",
+    "delib.candidatePath": "Ruta candidata",
     "delib.run": "Ejecutar una deliberación",
     "delib.runTemplate": "Ejecutar una deliberación de plantilla",
     "delib.generating": "Ejecutando la deliberación…",
