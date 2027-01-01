@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_7cb638da086d5889c4e00f18f6bcfc7c",
+  "manifestId": "srcmanifest_1f16abfc6b5e0a315d9ccb14a0f70230",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -715,7 +715,7 @@
     },
     {
       "path": "src/server/app.ts",
-      "sha256": "17924ac90c5bf27380791068bb88e833e31a7562536a88b1988a04f8d4783e43"
+      "sha256": "953a2efe582bd1e5478a0b36ea7701404853f20925e4a730c8b91e04e875f9e3"
     },
     {
       "path": "src/server/auth/enrolment.ts",
@@ -816,6 +816,10 @@
     {
       "path": "src/server/crypto/signing.ts",
       "sha256": "84b4fcf262b1baad4ee03070cbf31581a8d2a33bf713d629151e7e90b774118d"
+    },
+    {
+      "path": "src/server/crypto/startup-trust.ts",
+      "sha256": "5727df99a30a254ded4f194ab2782da0399dbdd173159d4fbc2047ac8d664ab3"
     },
     {
       "path": "src/server/crypto/tsa.ts",
@@ -2274,6 +2278,10 @@
       "sha256": "0e6b89121085b81cd6c322bb6dd9b4ec931a3a7f7ba01eed844dafa262c2054a"
     },
     {
+      "path": "tests/unit/startup-signer-trust.test.ts",
+      "sha256": "32f6e5502ba4f14fa42c70f6333d3fd586211862bb18bea9af1ef56bdf5eec98"
+    },
+    {
       "path": "tests/unit/telemetry.test.ts",
       "sha256": "881fb01654ed28cef9d6187ac83bc37c95a24356fed602b174692b842a4fa084"
     },
@@ -2546,8 +2554,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 628,
-  "manifestHash": "sha256:7cb638da086d5889c4e00f18f6bcfc7cd83f88bd5c815f2ca55a273691bcdd3a",
-  "supersedesRef": "sha256:e9dfff3a7de750b97b4417bfb0f8b6e23fae8b17e345b2fe9711983198ad9e1b",
-  "createdAt": "2027-01-01T04:10:57.758Z"
+  "fileCount": 630,
+  "manifestHash": "sha256:1f16abfc6b5e0a315d9ccb14a0f702309779689ae9cb59c5695ef37e3b5638ac",
+  "supersedesRef": "sha256:7cb638da086d5889c4e00f18f6bcfc7cd83f88bd5c815f2ca55a273691bcdd3a",
+  "createdAt": "2027-01-01T14:14:25.969Z"
 }
