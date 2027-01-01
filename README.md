@@ -4,8 +4,6 @@ Aletheia ProofOS is a system for recording an institution's consequential decisi
 
 It is shared security and audit infrastructure for small organizations.
 
-For the compliance or operational-risk lead at a regional financial institution: the person who, months after a decision is made, has to show who authorized it, under which policy, and on what evidence. This is the record you would show.
-
 > **Intelligence may recommend. Human authority must authorize. Proof must survive.**
 
 **[Live demo](https://aletheiaproofos.com/#/guide)** · **[Documentation](https://demo-adamolekun.github.io/aletheia-proofos-commons/)** · **[Institutional Pilot Evaluator Program](#institutional-pilot-evaluator-program)** · MPL-2.0
