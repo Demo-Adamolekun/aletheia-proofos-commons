@@ -15,6 +15,13 @@ drift between a copy and its canonical source.
   `PUBLISHED_KEYSET_FORMAT`; the format value
   `aletheia.trusted-keys/v1` is unchanged). The two files remain
   byte-identical, as the refreshed pin records.
+- **Updated:** 2027-01-01 — `verify-qr.svg` added: a byte-identical
+  copy of `site/verify-qr.svg`, the verification-doorway QR code
+  (its SHA-256 is pinned in the table below and in
+  `tests/unit/verify-doorway.test.ts`), so the README quickstart
+  can offer the doorway's phone route beside the offline
+  verifiers. The canonical source lands with the doorway change
+  (PR #485); this kit addition is sequenced after it.
 - **Kit specification:** `SPECIFICATION.md` version 1.0
 - **Check a copy:** `sha256sum audit-kit/<path>` and compare with
   the table; check the canonical file the same way at the same
@@ -40,6 +47,7 @@ drift between a copy and its canonical source.
 | `core/verify-core.js` | `core/verify-core.js` | `f13a7b7d7d8e6a793ba49799f93d360b0b96bdde73b05b4c49d5c956767761cb` |
 | `sample/flagship-package.json` | `tests/fixtures/flagship/flagship-package.json` | `91208de92b91cf3e708c1f73195f753b8e66382a23c63f6c0c0fff4e27dc7d19` |
 | `sample/flagship-trusted-keys.json` | `tests/fixtures/flagship/flagship-trusted-keys.json` | `99d7d1db5794dc4dd40137bc0e5e5b7e5e886fc54e23f9a57a4a35113ab510d9` |
+| `verify-qr.svg` | `site/verify-qr.svg` | `a383c9fb916a9e26ff9455ec0a907c2a461cf22b099ccb687c8a295ad8fbea74` |
 
 The `core/` set is the complete static import closure of
 `verifier/aletheia-verify.mjs` (computed from the import graph at

@@ -31,6 +31,7 @@ underlying components do not already make.
 | `sample/flagship-package.json` | The flagship sample evidence package (synthetic data), copied from `tests/fixtures/flagship/flagship-package.json`. |
 | `sample/flagship-trusted-keys.json` | The trusted-keys file for the sample package, copied from `tests/fixtures/flagship/flagship-trusted-keys.json`. |
 | `sample/README.md` | What the sample package is, where it came from, and its known warnings. |
+| `verify-qr.svg` | The verification-doorway QR code (a byte-identical copy of `site/verify-qr.svg`): scan it to open the doorway — **aletheiaproofos.com/verify** — and run the same check in a phone browser. |
 | `PROVENANCE.md` | Every vendored file, its canonical source path in this repository, and its SHA-256 at packaging time — so a reviewer can confirm the kit's copies are the project's real files and detect any later drift. |
 
 ## Quickstart
@@ -60,6 +61,18 @@ file explains why a test authority is correct for a synthetic
 sample. `VALIDATION_SCRIPT.md` walks through every step, including
 how to verify a package you export from the live demo yourself and
 what each line of the output means.
+
+### The same check from a phone
+
+![QR code linking to aletheiaproofos.com/verify](verify-qr.svg)
+
+The verification doorway — **aletheiaproofos.com/verify** — opens
+the same verification surface in a phone browser, with no account
+and nothing to install: scan the code, or type the address, then
+choose the package file (or paste its text). The check runs in the
+browser on the phone itself. It is the convenient route to the same
+verdict; the two verifiers above remain the offline route, and they
+are the ones this kit exists to hand you.
 
 ## What this kit is not
 
