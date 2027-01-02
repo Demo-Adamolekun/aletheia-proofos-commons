@@ -145,10 +145,15 @@ if (!/^\d+\.\d+\.\d+$/.test(String(ts ?? ""))) fail(`typescript devDependency is
 //        site (the landing page published from this repository's site/
 //        directory). It appears only as the target of the guided tour's
 //        user-clicked pilot-program link; the app never fetches it.
+//      - aletheiaproofos.com, this project's own canonical demo domain
+//        (see src/server/http/canonical-host.ts). It appears only as
+//        the verification doorway's published URL constant
+//        (web/src/verify-url.ts) — the address the landing page's QR
+//        code encodes; the app never fetches it.
 //    Template-built URLs (http://${...}) are not literals and are skipped:
 //    the only such site builds the listen URL from the configured host.
 //    Anything else remote is a phone-home risk and fails the lint.
-const ALLOWED_REMOTE_HOSTS = new Set(["api.anthropic.com", "mozilla.org", "santabarbaralegalclinic.com", "demo-adamolekun.github.io"]);
+const ALLOWED_REMOTE_HOSTS = new Set(["api.anthropic.com", "mozilla.org", "santabarbaralegalclinic.com", "demo-adamolekun.github.io", "aletheiaproofos.com"]);
 for (const file of shipped) {
   const text = readFileSync(file, "utf8");
   for (const m of text.matchAll(/https?:\/\/[A-Za-z0-9][^\s"'`)]+/g)) {
