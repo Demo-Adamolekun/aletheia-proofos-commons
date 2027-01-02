@@ -39,6 +39,11 @@ export interface GrievanceReviewRequest {
   completedBy: string | null;
   completedAt: string | null;
   reviewedRevision: number | null;
+  /** The completing reviewer's finding, in their own words, recorded
+   * at completion (migration 041/049). Null while the review is
+   * outstanding: a completion without a finding is refused by the
+   * completion route, so a completed record always carries one. */
+  finding: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,6 +59,7 @@ interface ReviewRequestDbRow {
   completed_by: string | null;
   completed_at: string | null;
   reviewed_revision: number | null;
+  finding: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -70,13 +76,14 @@ function rowToReviewRequest(row: ReviewRequestDbRow): GrievanceReviewRequest {
     completedBy: row.completed_by,
     completedAt: row.completed_at,
     reviewedRevision: row.reviewed_revision === null ? null : Number(row.reviewed_revision),
+    finding: row.finding ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
 const REVIEW_COLUMNS =
-  "id, tenant_id, dataset_id, matter_id, status, requested_at, requested_by_role, completed_by, completed_at, reviewed_revision, created_at, updated_at";
+  "id, tenant_id, dataset_id, matter_id, status, requested_at, requested_by_role, completed_by, completed_at, reviewed_revision, finding, created_at, updated_at";
 
 export async function createGrievanceReviewRequest(
   store: Store,
@@ -85,7 +92,7 @@ export async function createGrievanceReviewRequest(
   const id = newId("grr");
   await store.run(
     `INSERT INTO grievance_review_requests (${REVIEW_COLUMNS.replace(/, /g, ", ")})
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     input.tenantId,
     input.datasetId,
@@ -93,6 +100,7 @@ export async function createGrievanceReviewRequest(
     "requested",
     input.requestedAt,
     input.requestedByRole,
+    null,
     null,
     null,
     null,
@@ -135,22 +143,29 @@ export async function getGrievanceReviewRequestForDataset(
  * Complete the review (the corrective path's review act, spec §09):
  * the completing user records that the independent review of the
  * grievance has been completed for the action revision currently in
- * force. Completion is a state change on this record only — it
- * authorizes nothing by itself; the gate reads the resulting state
- * the next time it evaluates.
+ * force, together with their finding — the reviewer's own words,
+ * required: a completion that carries no finding is refused here
+ * and at the route, so the record can never stand as a review that
+ * says nothing. Completion is a state change on this record only —
+ * it authorizes nothing by itself; the gate reads the resulting
+ * state the next time it evaluates.
  */
 export async function completeGrievanceReview(
   store: Store,
-  input: { tenantId: string; datasetId: string; completedBy: string; completedAt: string; reviewedRevision: number },
+  input: { tenantId: string; datasetId: string; completedBy: string; completedAt: string; reviewedRevision: number; finding: string },
 ): Promise<GrievanceReviewRequest> {
   const existing = await getGrievanceReviewRequestForDataset(store, input.tenantId, input.datasetId);
   if (!existing) throw new Error(`no grievance review request exists for dataset ${input.datasetId}`);
   if (existing.status === "completed") return existing;
+  if (input.finding.trim().length === 0) {
+    throw new Error("completing the independent review requires the reviewer's finding, in their own words");
+  }
   await store.run(
-    "UPDATE grievance_review_requests SET status = 'completed', completed_by = ?, completed_at = ?, reviewed_revision = ?, updated_at = ? WHERE id = ?",
+    "UPDATE grievance_review_requests SET status = 'completed', completed_by = ?, completed_at = ?, reviewed_revision = ?, finding = ?, updated_at = ? WHERE id = ?",
     input.completedBy,
     input.completedAt,
     input.reviewedRevision,
+    input.finding,
     input.completedAt,
     existing.id,
   );

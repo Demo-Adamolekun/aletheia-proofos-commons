@@ -1,0 +1,21 @@
+-- SPDX-License-Identifier: MPL-2.0
+--
+-- GS-1 independent review — the reviewer's finding, in their own
+-- words. Until now completing the review recorded only who completed
+-- it, when, and which action revision it reviewed: the guided tour
+-- could complete it with one click and no finding at all, and the
+-- record then stood as if a reviewer had examined the grievance and
+-- said nothing (judge-critique Finding 4, 2027-01-01). The review
+-- completion now requires the finding text and stores it on the
+-- review record:
+--
+--   grievance_review_requests.finding — the completing reviewer's
+--                       finding, entered by the reviewer at
+--                       completion; NULL on a request not yet
+--                       completed. The completion route refuses a
+--                       completion that carries no finding.
+--
+-- Migration numbering: SQLite 041 / PG 049 — the next numbers free
+-- at landing time (main through SQLite 040 / PG 048).
+
+ALTER TABLE grievance_review_requests ADD COLUMN finding TEXT;

@@ -719,7 +719,7 @@ export async function seedGrievanceScenario(
       category: "employment",
       clientName: GRIEVANCE_INSTITUTION,
       description:
-        "SYNTHETIC DEMONSTRATION RECORD. The previous comparable decision (spec §1.1 artefact 9): a prior scheduling grievance at the same fictional institution, referred for independent review and resolved on the record. Seeded closed; its decision and verification records are intact.",
+        "SYNTHETIC DEMONSTRATION RECORD. The previous comparable decision (spec §1.1 artefact 9): a prior scheduling grievance at the same fictional institution, referred for independent review and resolved on the record. Seeded closed. What it carries is exactly this: a decision record and its outcome, recorded as Integrity Graph records on this matter (decision:pc-prior-scheduling-grievance and outcome:pc-prior-scheduling-grievance). It carries no actions and no evidence package, and nothing beyond those records is claimed for it.",
       isSynthetic: true,
     },
     actor,

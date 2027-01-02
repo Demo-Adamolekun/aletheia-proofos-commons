@@ -165,10 +165,18 @@ test("Golden Scenario (GS-1): the unauthorized institutional decision, end to en
     });
     assert.equal(d2.status, 201, d2.text);
 
-    const review = await rv2.post(`/api/v1/grievance/datasets/${datasetId}/review/complete`, {});
+    // Completing the review requires the reviewer's finding, in
+    // their own words: a completion carrying no finding is refused
+    // and changes nothing (judge-critique Finding 4, 2027-01-01).
+    const noFinding = await rv2.post(`/api/v1/grievance/datasets/${datasetId}/review/complete`, {});
+    assert.equal(noFinding.status, 400, noFinding.text);
+    const FINDING =
+      "I read the grievance file, both witness statements and the two policy versions. The schedule change was posted late at one location, the review Compliance requested was never carried out, and the delegation the manager relied on had expired. The proposed determination should not issue on this record; the grievance goes to mediation under the policy in force at filing.";
+    const review = await rv2.post(`/api/v1/grievance/datasets/${datasetId}/review/complete`, { finding: FINDING });
     assert.equal(review.status, 200, review.text);
     assert.equal(review.body.reviewRequest.status, "completed");
     assert.equal(review.body.reviewRequest.reviewedRevision, 1, "the review records the action revision it reviewed");
+    assert.equal(review.body.reviewRequest.finding, FINDING, "the review records the reviewer's finding verbatim");
 
     // The release policy requires a redaction review of a client
     // notice before release, whatever the scan finds: the reviewer
