@@ -690,7 +690,19 @@ export function buildRouter(): Router {
         policy = "unavailable";
       }
       const ok = database === "ok" && signing === "ok" && policy === "ok";
-      return { status: ok ? 200 : 503, body: { status: ok ? "ok" : "degraded", version: VERSION, database, signing, policy } };
+      // The public landing page probes this endpoint cross-origin to
+      // decide whether the live demo is up before it may show its
+      // "temporarily offline" fallback. Without the allow-origin
+      // header the browser hides the answer from the page's script,
+      // and the probe cannot distinguish a healthy demo from a dead
+      // one — the false-offline failure of 2027-01-01. The endpoint
+      // is public, carries no credentials and no per-user data, so
+      // any origin may read it.
+      return {
+        status: ok ? 200 : 503,
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: { status: ok ? "ok" : "degraded", version: VERSION, database, signing, policy },
+      };
     },
   });
   // ---------------------------------------------------------------- metrics (v19 WS5, V18-OPS-005)
