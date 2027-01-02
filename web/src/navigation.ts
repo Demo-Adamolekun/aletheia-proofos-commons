@@ -116,8 +116,11 @@ export const NAV_FUNCTIONS: NavFunction[] = [
  * guided demo's second scenario, dispatched on its own public route
  * (App.tsx treats it under the same public shell as the guide) and
  * reached from the guide surface rather than the function groups.
+ * The enrol page is likewise dispatched on its own public route: the
+ * single-use enrolment link arrives out of band (ADR 040), so it is
+ * reached from the link, not from any surface in the app.
  */
-export const ENTRY_COMPONENTS: string[] = ["DemoPage", "RequestPasswordResetPage", "ResetPasswordPage", "GrievanceGuidePage"];
+export const ENTRY_COMPONENTS: string[] = ["DemoPage", "RequestPasswordResetPage", "ResetPasswordPage", "GrievanceGuidePage", "EnrolPage"];
 
 /** Every top-level href the function navigation can render. */
 export function navHrefs(): string[] {

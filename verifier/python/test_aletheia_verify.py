@@ -829,13 +829,13 @@ class WeakKeyTrustTests(unittest.TestCase):
             self.assertFalse(av.is_usable_public_key(raw), name)
         self.assertFalse(av.is_usable_public_key(bytes(31)), "short input")
 
-    def test_load_trusted_keys_refuses_weak_keys(self):
+    def test_load_published_keyset_refuses_weak_keys(self):
         genuine = av.ed25519_public_from_secret(b"weak-key-test-genuine-seed-000000")
-        keys, problems = av.load_trusted_keys({"format": av.TRUSTED_KEYS_FORMAT, "keys": [self._meta(genuine)]})
+        keys, problems = av.load_published_keyset({"format": av.PUBLISHED_KEYSET_FORMAT, "keys": [self._meta(genuine)]})
         self.assertEqual(problems, [])
         self.assertEqual(len(keys), 1)
         for name, raw in self._weak_keys():
-            keys, problems = av.load_trusted_keys({"format": av.TRUSTED_KEYS_FORMAT, "keys": [self._meta(raw)]})
+            keys, problems = av.load_published_keyset({"format": av.PUBLISHED_KEYSET_FORMAT, "keys": [self._meta(raw)]})
             self.assertEqual(keys, {}, name)
             self.assertTrue(any("not a usable Ed25519 public key" in p for p in problems), (name, problems))
 
