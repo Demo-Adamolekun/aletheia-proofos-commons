@@ -700,6 +700,7 @@
     "matter.exportPermissionNote": "Exportar evidencia es un acto sujeto a permiso, y su rol no tiene el permiso de exportación de evidencia: el servidor rechazará la descarga y nombrará el rechazo. Las personas revisoras y auditoras pueden exportar el paquete de este caso.",
     "matter.downloadPackage": "Descargar paquete de evidencia",
     "matter.downloadHashesOnly": "Descargar sin el texto del documento",
+    "matter.downloadCompanionSheet": "Descargar hoja complementaria",
     "matter.downloadKeys": "Descargar claves públicas",
     "matter.previewPackage": "Ver el manifiesto del paquete",
     "matter.previewNote": "El mismo archivo firmado que produce la descarga, mostrado aquí antes de descargarlo. El manifiesto enumera cada registro que contiene el paquete; los registros se comprueban en la página de verificación.",
