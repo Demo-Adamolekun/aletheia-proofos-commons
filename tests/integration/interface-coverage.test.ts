@@ -23,11 +23,6 @@
 //     console view is recorded remaining work in RFC-075's rollout.
 //   * GET /api/admin/pending-changes/:pendingChangeId — single-item read;
 //     the Admin pending-approvals tab lists and decides from the list.
-//   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
-//     single-use enrolment link target: the person arrives from an
-//     out-of-band link issued at provisioning, not from a UI page. A
-//     dedicated enrol landing page in the client is recorded
-//     remaining work.
 //
 // Closed in v20 (previously exceptions, now wired in the UI):
 //   * OIDC / TOTP / WebAuthn / step-up — web/src/pages/Security.tsx and the
@@ -38,6 +33,13 @@
 //     request files a pending change; a second administrator approves it).
 //   * /api/matters/:matterId/acl (+ POST, grant, revoke) — Matter page,
 //     Access tab.
+//
+// Closed after v23 (previously an exception, now wired in the UI):
+//   * POST /api/auth/enrol (v23 pilot provisioning, ADR 040) — the
+//     single-use enrolment link target now lands on a dedicated enrol
+//     page in the client (web/src/pages/Enrol.tsx, #/enrol?token=..),
+//     which renders signed-out and surfaces the server's invalid/expired
+//     token errors. Covered by tests/e2e/enrol.e2e.mjs.
 //
 // Further documented exceptions:
 //   * /api/v1/rule-templates… and /api/v1/matters/:matterId/rule-citations
