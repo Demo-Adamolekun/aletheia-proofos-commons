@@ -623,17 +623,27 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
 
 <script>
 (function () {
-  // Demo reachability check. The demonstration console serves its logo as
-  // an image asset; while the hosting is down, the host answers every path
-  // with an HTML placeholder page, which an image load rejects. If neither
-  // demo host serves the image while a known-live control image loads, the
-  // guided-tour call to action is replaced in place with the recorded
-  // walkthrough and the offline verification route. If the control image
-  // also fails, the visitor's own connection is the likelier problem and
-  // the page is left unchanged.
+  // Demo reachability check. The offline fallback below may be shown
+  // only when the demo is genuinely down, so this check reads the
+  // demo's own health endpoint — /api/health is public, and the app
+  // serves it with a cross-origin allow header precisely so this page
+  // can read the answer. (The previous version probed image assets;
+  // an image load can fail for reasons that have nothing to do with
+  // the demo's health, and on 2027-01-01 it reported a running demo
+  // as "temporarily offline".)
+  //
+  // A single failed probe proves nothing — a dropped packet, a waking
+  // host — so a failure is always re-checked: the primary host is
+  // retried once after a pause, then the mirror host is asked. Only
+  // when every health probe has failed, while a control request shows
+  // the visitor's own connection is working, is the guided-tour call
+  // to action replaced in place with the recorded walkthrough and the
+  // offline verification route. Any ambiguity — including a browser
+  // without fetch — leaves the page unchanged.
   var cta = document.getElementById('demo-cta');
   var fallback = document.getElementById('demo-offline-fallback');
   if (!cta || !fallback) return;
+  if (typeof fetch !== 'function' || typeof Promise !== 'function') return;
   var settled = false;
   function leaveUnchanged() { settled = true; }
   function showFallback() {
@@ -642,19 +652,45 @@ node verifier/aletheia-verify.mjs /tmp/v2-package-cms-tampered.json \
     cta.style.display = 'none';
     fallback.hidden = false;
   }
-  function probe(src, onLoad, onFail) {
-    var img = new Image();
-    var done = false;
-    var timer = setTimeout(function () { if (!done) { done = true; onFail(); } }, 8000);
-    img.onload = function () { if (!done) { done = true; clearTimeout(timer); onLoad(); } };
-    img.onerror = function () { if (!done) { done = true; clearTimeout(timer); onFail(); } };
-    img.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'probe=' + Date.now();
+  function healthOk(url) {
+    return fetch(url + '?probe=' + Date.now(), { method: 'GET', cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) return false;
+        return res.json().then(
+          function (body) { return !!body && body.status === 'ok'; },
+          function () { return false; }
+        );
+      })
+      .catch(function () { return false; });
   }
-  probe('https://github.com/favicon.ico', function () {
-    probe('https://aletheiaproofos.com/assets/sblc-logo.png', leaveUnchanged, function () {
-      probe('https://aletheia-proofos-commons.replit.app/assets/sblc-logo.png', leaveUnchanged, showFallback);
-    });
-  }, leaveUnchanged);
+  function visitorOnline() {
+    // A no-cors request's response cannot be read; it settles only
+    // the one question asked here — can this browser reach anything
+    // at all right now? If it cannot, the visitor's connection is the
+    // likelier problem and the page is left unchanged.
+    return fetch('https://github.com/favicon.ico?probe=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { return true; })
+      .catch(function () { return false; });
+  }
+  function delay(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+  var PRIMARY = 'https://aletheiaproofos.com/api/health';
+  var MIRROR = 'https://aletheia-proofos-commons.replit.app/api/health';
+  healthOk(PRIMARY).then(function (ok) {
+    if (ok) { leaveUnchanged(); return null; }
+    return delay(1500)
+      .then(function () { return healthOk(PRIMARY); })
+      .then(function (retried) {
+        if (retried) { leaveUnchanged(); return null; }
+        return healthOk(MIRROR).then(function (mirrorOk) {
+          if (mirrorOk) { leaveUnchanged(); return null; }
+          return visitorOnline().then(function (online) {
+            if (online) { showFallback(); } else { leaveUnchanged(); }
+          });
+        });
+      });
+  });
 })();
 </script>
 
