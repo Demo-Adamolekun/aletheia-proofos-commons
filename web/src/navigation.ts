@@ -116,8 +116,12 @@ export const NAV_FUNCTIONS: NavFunction[] = [
  * guided demo's second scenario, dispatched on its own public route
  * (App.tsx treats it under the same public shell as the guide) and
  * reached from the guide surface rather than the function groups.
+ * The verification doorway is likewise a public entry: App.tsx maps
+ * the /verify path to it before the session gate, so a recipient can
+ * check a sealed copy with no account; the signed-in console's own
+ * verification surface is VerifyPage, placed under Verify above.
  */
-export const ENTRY_COMPONENTS: string[] = ["DemoPage", "RequestPasswordResetPage", "ResetPasswordPage", "GrievanceGuidePage"];
+export const ENTRY_COMPONENTS: string[] = ["DemoPage", "RequestPasswordResetPage", "ResetPasswordPage", "GrievanceGuidePage", "DoorwayVerifyPage"];
 
 /** Every top-level href the function navigation can render. */
 export function navHrefs(): string[] {

@@ -12,7 +12,7 @@ import { MattersPage } from "./pages/Matters";
 import { PortfolioPage } from "./pages/Portfolio";
 import { MatterPage } from "./pages/Matter";
 import { ActionPage } from "./pages/Action";
-import { VerificationLabPage, VerifyPage } from "./pages/Verify";
+import { DoorwayVerifyPage, VerificationLabPage, VerifyPage } from "./pages/Verify";
 import { AuditPage } from "./pages/Audit";
 import { AdminPage } from "./pages/Admin";
 import { PolicyPage } from "./pages/Policy";
@@ -32,6 +32,11 @@ import { GrievanceGuidePage } from "./pages/GrievanceGuide";
 
 function useHashRoute(): { path: string; query: URLSearchParams } {
   const read = (): { path: string; query: URLSearchParams } => {
+    // The verification doorway: the short /verify path (the QR code's
+    // target) arrives with no hash; the server has already served this
+    // shell for it, so map it to the doorway route instead of the
+    // default console route.
+    if (!window.location.hash && (window.location.pathname === "/verify" || window.location.pathname === "/verify/")) return { path: "/doorway", query: new URLSearchParams() };
     const hash = window.location.hash.replace(/^#/, "") || "/matters";
     const [pathPart, queryPart] = hash.split("?");
     return { path: pathPart ?? "/matters", query: new URLSearchParams(queryPart ?? "") };
@@ -376,6 +381,24 @@ export function App(): React.JSX.Element {
           {t("nav.skip")}
         </a>
         <main className="page" id="main" tabIndex={-1}>
+          <VerificationLabPage />
+        </main>
+      </>
+    );
+  }
+  // The verification doorway is public, like the laboratory: a person
+  // arriving from the printed QR code or the short /verify URL checks
+  // their own package in the browser, with no session. The laboratory
+  // (flagship sample + tampering bench) renders below it on the same
+  // page, so the sample is one scroll away, not a navigation.
+  if (path === "/doorway") {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <main className="page" id="main" tabIndex={-1}>
+          <DoorwayVerifyPage />
           <VerificationLabPage />
         </main>
       </>
