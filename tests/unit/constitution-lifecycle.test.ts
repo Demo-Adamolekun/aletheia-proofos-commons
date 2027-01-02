@@ -260,6 +260,32 @@ describe("RFC-028 constitution amendment lifecycle", () => {
     assert.equal(ledger.ratificationEvents(proposal.id).length, 1);
   });
 
+  test("terminal state: a canonized proposal refuses a second ratification", () => {
+    const ledger = new ConstitutionLedger();
+    const p = proposeReady(ledger, "CL_1");
+    ledger.ratify(p.id, { actor: ADMIN, rationale: "ok" }, T1);
+    throwsCode(() => ledger.ratify(p.id, { actor: ADMIN, rationale: "again" }, T2), "INVALID_TRANSITION");
+    assert.equal(ledger.history("TEN_001", "CL_1").length, 1);
+  });
+
+  test("terminal state: a rejected proposal refuses ratification", () => {
+    const ledger = new ConstitutionLedger();
+    const p = proposeReady(ledger, "CL_1");
+    ledger.recordRatificationDecision(p.id, { actor: ADMIN, decision: "reject", rationale: "no" }, T1);
+    throwsCode(() => ledger.ratify(p.id, { actor: ADMIN, rationale: "ok" }, T2), "INVALID_TRANSITION");
+    assert.equal(ledger.history("TEN_001", "CL_1").length, 0);
+    assert.equal(ledger.getProposal(p.id)?.status, "rejected");
+  });
+
+  test("terminal state: a canonized proposal refuses a rejection decision", () => {
+    const ledger = new ConstitutionLedger();
+    const p = proposeReady(ledger, "CL_1");
+    const v = ledger.ratify(p.id, { actor: ADMIN, rationale: "ok" }, T1).version;
+    throwsCode(() => ledger.recordRatificationDecision(p.id, { actor: ADMIN, decision: "reject", rationale: "changed" }, T2), "INVALID_TRANSITION");
+    assert.equal(ledger.getProposal(p.id)?.status, "canonized");
+    assert.equal(ledger.effectiveVersion("TEN_001", "CL_1")?.id, v.id);
+  });
+
   test("out-of-order transitions are refused", () => {
     const ledger = new ConstitutionLedger();
     const p = ledger.propose({ tenantId: "TEN_001", clauseId: "CL_3", proposedText: "x", changeReason: "y", proposedBy: PROPOSER, advisoryOrigin: { originKind: "human", originRef: "usr_prop", debateRecordId: null } }, T0);

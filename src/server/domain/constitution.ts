@@ -374,6 +374,9 @@ export class ConstitutionLedger {
     now: string,
   ): HumanRatificationEvent {
     const p = this.mustGetProposal(proposalId);
+    if (p.status === "canonized" || p.status === "rejected") {
+      throw conflict("INVALID_TRANSITION", `A ratification decision can only be recorded for a proposal that has not been decided; this proposal is ${p.status}.`);
+    }
     requireRatifier(input.actor);
     if (input.actor.actorId === p.proposedBy) {
       const err = conflict("SELF_RATIFICATION_NOT_PERMITTED", "You proposed this amendment, so you cannot ratify or reject it.");
@@ -391,6 +394,9 @@ export class ConstitutionLedger {
     now: string,
   ): { ratification: HumanRatificationEvent; version: ConstitutionVersion } {
     const p = this.mustGetProposal(proposalId);
+    if (p.status === "canonized" || p.status === "rejected") {
+      throw conflict("INVALID_TRANSITION", `Ratification can only be recorded for a proposal that has not been decided; this proposal is ${p.status}.`);
+    }
     requireRatifier(input.actor);
     if (input.actor.actorId === p.proposedBy) {
       throw conflict("SELF_RATIFICATION_NOT_PERMITTED", "You proposed this amendment, so you cannot ratify it.");
