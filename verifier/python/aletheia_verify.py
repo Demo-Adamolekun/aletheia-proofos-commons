@@ -58,7 +58,7 @@ TIMESTAMP_TOKEN_FORMAT = "aletheia.rfc3161-timestamp/v1"
 TSA_SHA256_OID = "2.16.840.1.101.3.4.2.1"
 SECRET_ENVELOPE_FORMAT = "aletheia.totp-secret-envelope/v1"
 ENVELOPE_ENCRYPTION_FORMAT = "aletheia.envelope-encryption/v1"
-TRUSTED_KEYS_FORMAT = "aletheia.trusted-keys/v1"
+PUBLISHED_KEYSET_FORMAT = "aletheia.trusted-keys/v1"
 PACKAGE_MEMBERS = ["format", "notice", "manifest", "records", "contents", "embeddedKeyset"]
 PACKAGE_MEMBERS_V2 = PACKAGE_MEMBERS + ["transparencyLog", "timestamp", "timestampUnavailableReason", "revocationList", "systemChain", "migrationCheckpoint", "saltedCommitments", "envelopeEncryption"]
 PACKAGE_NOTICES = {
@@ -1845,10 +1845,15 @@ def item_id(collection, item):
     return str(item.get("id"))
 
 
-def load_trusted_keys(keyset):
+def load_published_keyset(keyset):
+    # The keyset is the institution's PUBLISHED public keys (distributed
+    # out of band, e.g. SPECIFICATION.md's trusted-keys file): every value
+    # handled here — public key bytes, key IDs, fingerprints, and the
+    # problem strings returned to the caller — is public data by design.
+    # This verifier never possesses private key material.
     problems, keys = [], {}
-    if not isinstance(keyset, dict) or keyset.get("format") != TRUSTED_KEYS_FORMAT or not isinstance(keyset.get("keys"), list):
-        return keys, ['trusted keys file must have format "%s"' % TRUSTED_KEYS_FORMAT]
+    if not isinstance(keyset, dict) or keyset.get("format") != PUBLISHED_KEYSET_FORMAT or not isinstance(keyset.get("keys"), list):
+        return keys, ['trusted keys file must have format "%s"' % PUBLISHED_KEYSET_FORMAT]
     for k in keyset["keys"]:
         try:
             raw = b64url_decode(k["publicKey"])
@@ -2145,7 +2150,7 @@ def _run_reveal(reveal, r, trusted_keys=None, fingerprints=None, allow_embedded_
     if keyset is None:
         r.error("reveal.trust", "No trusted keys supplied. Provide the institution's published trusted-keys file or a key fingerprint.")
         return "failed"
-    keys, load_problems = load_trusted_keys(keyset)
+    keys, load_problems = load_published_keyset(keyset)
     for p in load_problems:
         r.error("reveal.trust", p)
     if len(keys) == 0:
@@ -2689,7 +2694,7 @@ def _run(pkg, trusted_keys, fingerprints, allow_embedded_keys, replay, r, summar
         r.error("trust", "No trusted keys supplied.")
         return
     if not (keyset_statement is not None or root_fingerprint):
-        keys, problems = load_trusted_keys(keyset)
+        keys, problems = load_published_keyset(keyset)
         for p in problems:
             r.error("trust.keys", p)
         if not keys:
