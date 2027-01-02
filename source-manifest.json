@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_087ecec182d03c3939c5cbb188922fa9",
+  "manifestId": "srcmanifest_5e5c54729449b51bdc8e083df97184e8",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -635,7 +635,7 @@
     },
     {
       "path": "scripts/run-client-coverage.mjs",
-      "sha256": "3105c8d942b9f84f889ee73c5a2a853111cc42c982fcfa149cd18a39cd4e19c9"
+      "sha256": "5084d754c8405534c8536183fc77dd737ca46d854d190987cbbb9a59cdfdcaf8"
     },
     {
       "path": "scripts/run-v2-conformance.mjs",
@@ -1298,6 +1298,10 @@
       "sha256": "9e285220043aa169f45efdf043c313571475887556b17bb1f822a83ae0abc4a1"
     },
     {
+      "path": "tests/e2e/enrol.e2e.mjs",
+      "sha256": "80cd1408bc91a3ad2111e93d1c30177467e592cb7417c27cc8c66ba4b6605d1e"
+    },
+    {
       "path": "tests/e2e/guided-journey.e2e.mjs",
       "sha256": "fcc29c5ebd168c83c9e4c0cce09f66bdff5fdb903d753a2f0fb607f4d87a740b"
     },
@@ -1747,7 +1751,7 @@
     },
     {
       "path": "tests/integration/interface-coverage.test.ts",
-      "sha256": "09f8078f434c938f4829845df6fe5a8ceaea7f7e45a4105f23c8a55093543e5e"
+      "sha256": "5f99667a09c0e4ac0ad96c7bf476827aa4455ea2ea231a8f52e6aeae687859f6"
     },
     {
       "path": "tests/integration/learning-signals-api.test.ts",
@@ -2387,7 +2391,7 @@
     },
     {
       "path": "verifier/python/aletheia_verify.py",
-      "sha256": "f4f9ec79891987e3cb4516434353b29f42c3f29f24bdb7a424db80c38651ffdb"
+      "sha256": "a2f2eb24220ef269641d9982cac184dc024851d0032eeb7d0df00b87ae55b964"
     },
     {
       "path": "verifier/python/batch_verify.py",
@@ -2399,7 +2403,7 @@
     },
     {
       "path": "verifier/python/test_aletheia_verify.py",
-      "sha256": "8df5ee6648c88b72846d2fa583d52852acb476efac4a1a46394872e72b247c27"
+      "sha256": "87d00d6757d56e9f9ae67acf1619625ab4bfa09227b2c235e3fb2a8ac7673652"
     },
     {
       "path": "verifier/python/test_merkle_log.py",
@@ -2411,7 +2415,7 @@
     },
     {
       "path": "web/src/App.tsx",
-      "sha256": "66e75c8c2d090fb34161768663e2b4fea9bd04f2ecb92b742acfd0658f49d0f4"
+      "sha256": "17ab47748b553f23f78a434865c936ffdbeaa03e50f4c4ef86ad6e1026422bde"
     },
     {
       "path": "web/src/api.ts",
@@ -2435,7 +2439,7 @@
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "3f57c50626824d643964f3353df3ce2335f192d12920eab08804d9a7bd28258b"
+      "sha256": "d41cf2bd17174a64cb57c5bd9c3f7d7ae7a754594b0a85da5d0d97dc1671d14c"
     },
     {
       "path": "web/src/main.tsx",
@@ -2451,7 +2455,7 @@
     },
     {
       "path": "web/src/navigation.ts",
-      "sha256": "3ff99043f0ffbb3d51d38db778fef030b95aa1d68293ee390930598a9cc75142"
+      "sha256": "eb3887cf282117d0b5e93c50128492c8a76f41558de990665f42c1726938c684"
     },
     {
       "path": "web/src/pages/Action.tsx",
@@ -2480,6 +2484,10 @@
     {
       "path": "web/src/pages/Demo.tsx",
       "sha256": "8d77546ecb81da9cbf666dfb568e4fbca3419f790ba662ab17ff8bd2ac7979e0"
+    },
+    {
+      "path": "web/src/pages/Enrol.tsx",
+      "sha256": "81db33c1ff57224ddd535534e0c31cc7355c7f5210cd776b84322a07ae82e54a"
     },
     {
       "path": "web/src/pages/Grants.tsx",
@@ -2562,8 +2570,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 632,
-  "manifestHash": "sha256:087ecec182d03c3939c5cbb188922fa93d1ca2227616d14b214e9a87947f6127",
-  "supersedesRef": "sha256:77941d81afb14af73f582635129d0d2f95338ad3a088e4c7f41a37a84561c13a",
-  "createdAt": "2027-01-01T19:21:35.698Z"
+  "fileCount": 634,
+  "manifestHash": "sha256:5e5c54729449b51bdc8e083df97184e84a9cea53140e4aa4c861bde780af55fe",
+  "supersedesRef": "sha256:9503b4b5865757e20d4626ba7f94f7864de3e7b8a86038cdc6518ede01a99cb3",
+  "createdAt": "2027-01-01T23:59:39.939Z"
 }

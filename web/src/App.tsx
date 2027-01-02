@@ -25,6 +25,7 @@ import { ControlsPage } from "./pages/Controls";
 import { GraphPage } from "./pages/Graph";
 import { ComplianceWorkspacePage } from "./pages/ComplianceWorkspace";
 import { RequestPasswordResetPage, ResetPasswordPage } from "./pages/PasswordReset";
+import { EnrolPage } from "./pages/Enrol";
 import { MfaEnrolment, SecurityPage } from "./pages/Security";
 import { DemoPage } from "./pages/Demo";
 import { GuidePage } from "./pages/Guide";
@@ -425,6 +426,20 @@ export function App(): React.JSX.Element {
           {t("nav.skip")}
         </a>
         {token ? <ResetPasswordPage token={token} /> : <RequestPasswordResetPage />}
+      </>
+    );
+  }
+  // Enrolment is reachable without a session: the single-use link is
+  // issued at provisioning (or by an administrator) and arrives out of
+  // band. Without this branch the link fell through to the sign-in page
+  // and the token was never redeemed.
+  if (path === "/enrol") {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          {t("nav.skip")}
+        </a>
+        <EnrolPage token={query.get("token")} />
       </>
     );
   }

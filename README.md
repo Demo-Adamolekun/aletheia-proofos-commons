@@ -61,7 +61,7 @@ Aletheia ProofOS is development-stage software (verified classification: develop
 
 ### External review
 
-In November 2026, an outside reviewer — Nicholas Bulka of Brightfield — read the platform's design documents and source code. He found the central idea sound, and he listed serious problems in the early version. His review and the Santa Barbara Legal Clinic's response, showing what was changed in reply to each point, are published in full ([review](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). The response also says plainly what is still limited.
+In November 2026, an outside reviewer — Nicholas Bulka of Brightfield — read the platform's design documents and source code. He found the central idea sound, and he listed serious problems in the early version. His review and the Santa Barbara Legal Clinic's response, showing what was changed in reply to each point, are published as a summary ([review](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). The response also says plainly what is still limited.
 
 In December 2026, the Santa Barbara Legal Clinic ran its six published acceptance tests against the live demonstration and published the results. That was the Clinic's own test run, and it is labelled as such.
 
