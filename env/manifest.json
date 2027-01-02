@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "name": "aletheia-proofos-commons",
+  "description": "Environments-as-code manifest for Aletheia ProofOS Commons. This file is the single source of truth for the workspace environment: the Nix channel, the runtime versions that channel resolves to, the packages replit.nix must request, the database migration tail a workspace must carry, and the secret NAMES a deployment requires. Secret values are never recorded here or anywhere else in the repository; they live only in the workspace secret store (Replit Secrets).",
+  "appliesToWorkspaces": [
+    {
+      "id": "main-demo",
+      "description": "The main Aletheia ProofOS demo workspace (Replit Reserved VM deployment, deploy/replit-run.sh entry point)."
+    },
+    {
+      "id": "brightfield",
+      "description": "The Brightfield evaluation workspace, running the same repository and therefore the same environment contract."
+    }
+  ],
+  "nix": {
+    "channel": "stable-25_05",
+    "replitConfigSection": "[nix]",
+    "note": "The Brightfield publish failure was root-caused to the Replit workspace Nix environment; pinning channel = \"stable-25_05\" in the .replit [nix] section is the verified fix (landed in PR #497). An unpinned workspace floats to whatever channel Replit defaults to and can resolve different tool versions than the ones the deployment was verified against.",
+    "packages": [
+      "pkgs.nodejs_22",
+      "pkgs.python3",
+      "pkgs.softhsm",
+      "pkgs.opensc",
+      "pkgs.postgresql_16"
+    ]
+  },
+  "runtimes": {
+    "node": {
+      "nixPackage": "pkgs.nodejs_22",
+      "versionInChannel": "22.20.0",
+      "requiredRange": ">=22.13.0",
+      "requiredRangeSource": "package.json engines.node",
+      "replitModule": "nodejs-22"
+    },
+    "postgresql": {
+      "nixPackage": "pkgs.postgresql_16",
+      "versionInChannel": "16.10",
+      "requiredMajor": 16,
+      "note": "PostgreSQL 16 is the system of record (v21 full cutover, ADR 020). replit.nix requests pkgs.postgresql_16 for the psql client tools used by migrations/pg/roles.sql."
+    },
+    "python3": {
+      "nixPackage": "pkgs.python3",
+      "note": "Required on PATH by scripts/pkcs11-sign-helper.py (stdlib only); without it the deployment VM has no python3 and signing fails closed at key-service startup."
+    }
+  },
+  "database": {
+    "migrationsDirectory": "migrations/pg",
+    "migrationRange": "001-048",
+    "latestMigration": "048_app_role_grants_post034.sql",
+    "note": "A workspace whose migration tail stops short of the latest migration serves against a lagging schema: health passes and requests fail on the first query that touches a missing table. deploy/replit-run.sh applies pending migrations at boot when ALETHEIA_PG_AUTO_MIGRATE=0 and a migrator/app Postgres URL is set."
+  },
+  "requiredSecrets": [
+    {
+      "name": "ALETHEIA_PORT",
+      "requiredValue": "5000",
+      "store": "Replit Secrets / deployment environment",
+      "note": "The Replit deployment requires ALETHEIA_PORT to be 5000. This is a required value, not a secret value; it is recorded here because the deployment fails without it."
+    },
+    {
+      "name": "ALETHEIA_POSTGRES_URL",
+      "anyOfGroup": "postgres-connection",
+      "store": "Replit Secrets / deployment environment",
+      "note": "App-role (aletheia_app) PostgreSQL connection string. Required in production; DATABASE_URL is accepted as an alternative source by src/server/db/store.ts and deploy/replit-run.sh. Entries sharing an anyOfGroup are alternatives: at least one member of the group must be set."
+    },
+    {
+      "name": "DATABASE_URL",
+      "anyOfGroup": "postgres-connection",
+      "store": "Replit Secrets / deployment environment",
+      "note": "Alternative Postgres connection string, used when ALETHEIA_POSTGRES_URL is unset."
+    },
+    {
+      "name": "ALETHEIA_POSTGRES_MIGRATOR_URL",
+      "store": "Replit Secrets / deployment environment",
+      "note": "Migrator-role connection string used by `npm run db:migrate` (scripts/db-migrate.mjs prefers this over ALETHEIA_POSTGRES_URL). Required for the boot-time migration step in deploy/replit-run.sh."
+    },
+    {
+      "name": "AI_INTEGRATIONS_ANTHROPIC_API_KEY",
+      "store": "Replit Secrets",
+      "note": "Replit AI Integrations key for the Anthropic advisor path (src/server/pilot/provision.ts). Set in Replit Secrets; never in the repository."
+    },
+    {
+      "name": "AI_INTEGRATIONS_ANTHROPIC_BASE_URL",
+      "store": "Replit Secrets",
+      "note": "Replit AI Integrations base URL paired with AI_INTEGRATIONS_ANTHROPIC_API_KEY."
+    },
+    {
+      "name": "ALETHEIA_KEY_PASSPHRASE",
+      "store": "Replit Secrets / deployment environment",
+      "note": "Encrypts private signing keys at rest (PKCS#8, AES-256-CBC). If it is lost, signing ability is lost with it; existing evidence stays verifiable with the public keys."
+    }
+  ],
+  "provisionedAtBoot": [
+    {
+      "name": "KEY_SERVICE_URL",
+      "note": "Published by deploy/demo-key-service.mjs at boot and exported by deploy/replit-run.sh; not a stored secret."
+    },
+    {
+      "name": "KEY_SERVICE_TOKEN",
+      "note": "Provisioned by deploy/demo-key-service.mjs at boot (per-instance) and exported by deploy/replit-run.sh; not a stored secret."
+    },
+    {
+      "name": "KEY_SERVICE_KEY_ID",
+      "note": "Published by deploy/demo-key-service.mjs at boot and exported by deploy/replit-run.sh; not a stored secret."
+    }
+  ],
+  "requiredSettings": [
+    {
+      "name": "ALETHEIA_PG_AUTO_MIGRATE",
+      "requiredValue": "0",
+      "note": "Documented deployment posture: migrations are applied by the migrator role (at boot via deploy/replit-run.sh), never by the app role."
+    },
+    {
+      "name": "NODE_ENV",
+      "requiredValue": "production",
+      "note": "deploy/replit-run.sh defaults NODE_ENV to production, which activates the production guard: startup fails if any signer is file-backed."
+    }
+  ]
+}
