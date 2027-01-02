@@ -2,8 +2,10 @@
 // Demo seed coverage: `aletheia seed-demo` seeds the public demo's worked
 // cases — the original three synthetic matters plus the dispute cases
 // (credit-reporting dispute, hotel billing dispute, workers' compensation
-// dispute) — while pilot provisioning keeps its own separate seed of
-// exactly the original three (PILOT_SEED_MATTERS in pilot/provision.ts).
+// dispute) — and the guided tour's Integrity Graph worked example (the
+// seven-year retention policy and the year-three purge), while pilot
+// provisioning keeps its own separate seed of exactly the original three
+// (PILOT_SEED_MATTERS in pilot/provision.ts).
 // The two seeds are separate literal lists by design: widening the demo
 // must never change what a pilot instance is provisioned with.
 //
@@ -133,6 +135,40 @@ test("seed-demo seeds six synthetic matters: the original three plus the dispute
         [...NEW_TITLES].sort(),
         "the draft release actions sit on the three dispute matters",
       );
+      // The guided tour's worked example (five-minute tour, Steps 2
+      // and 5): the seven-year retention policy and the year-three
+      // purge must be in the graph seed-demo leaves behind, recorded
+      // in the structured shapes AOCA's retention rule reads — until
+      // they were seeded, Step 2 stopped with "the worked example
+      // was not found" on the live demo (2027-01-01).
+      const nodes = await pg.query<{ node_key: string; kind: string; attributes: unknown }>(
+        "SELECT node_key, kind, attributes FROM integrity_graph_nodes ORDER BY node_key",
+      );
+      const byKey = new Map(nodes.map((n) => [n.node_key, n]));
+      for (const key of ["proof:retention-pkt", "policy:retention", "records-administrator", "actor:records-admin", "execution:purge-at-year-3"]) {
+        assert.ok(byKey.has(key), `worked-example node present: ${key}`);
+      }
+      const policyAttrs = ((): Record<string, unknown> => {
+        const a = byKey.get("policy:retention")?.attributes;
+        return (typeof a === "string" ? JSON.parse(a) : a) as Record<string, unknown>;
+      })();
+      assert.equal(policyAttrs["retentionYears"], 7, "the policy states its seven-year term as data");
+      assert.equal(policyAttrs["requiredApprovals"], 1);
+      assert.deepEqual(policyAttrs["requiredRoles"], ["records-administrator"]);
+      const purgeAttrs = ((): Record<string, unknown> => {
+        const a = byKey.get("execution:purge-at-year-3")?.attributes;
+        return (typeof a === "string" ? JSON.parse(a) : a) as Record<string, unknown>;
+      })();
+      assert.equal(purgeAttrs["disposal"], true, "the purge states it is a disposal");
+      assert.equal(purgeAttrs["recordCreatedAt"], "2020-01-01");
+      assert.equal(purgeAttrs["executedAt"], "2023-01-01", "disposed at year three, four years before the deadline");
+      const edges = await pg.query<{ edge_type: string; from_node_key: string; to_node_key: string }>(
+        "SELECT edge_type, from_node_key, to_node_key FROM integrity_graph_edges ORDER BY edge_type",
+      );
+      const edgeSet = new Set(edges.map((e) => `${e.edge_type}:${e.from_node_key}->${e.to_node_key}`));
+      assert.ok(edgeSet.has("governs:policy:retention->execution:purge-at-year-3"), "the policy governs the purge");
+      assert.ok(edgeSet.has("approved_by:execution:purge-at-year-3->actor:records-admin"), "the purge's approval is recorded");
+      assert.ok(edgeSet.has("assigned_to:actor:records-admin->records-administrator"), "the approver holds the required role");
     } finally {
       await pg.close();
     }
