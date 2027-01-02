@@ -63,9 +63,9 @@ Aletheia ProofOS is development-stage software (verified classification: develop
 
 ### External review
 
-In November 2026, an outside reviewer — Nicholas Bulka of Brightfield — read the platform's design documents and source code. He found the central idea sound, and he listed serious problems in the early version. His review and the Santa Barbara Legal Clinic's response, showing what was changed in reply to each point, are published as a summary ([review](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). The response also says plainly what is still limited.
+In November 2026, an outside reviewer — Nicholas Bulka of Brightfield — read the platform's design documents and source code. He found the central idea sound, and he listed serious problems in the early version. His review and Santa Barbara Legal Clinic's response, showing what was changed in reply to each point, are published as a summary ([review](docs/assurance/BULKA_REVIEW_2026-11-19.md); [response](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md)). The response also says plainly what is still limited.
 
-In December 2026, the Santa Barbara Legal Clinic ran its six published acceptance tests against the live demonstration and published the results. That was the Clinic's own test run, and it is labelled as such.
+In December 2026, Santa Barbara Legal Clinic ran its six published acceptance tests against the live demonstration and published the results. That was the Clinic's own test run, and it is labelled as such.
 
 Still to come: an independent, hands-on evaluation of the running system, by an evaluator working on their own instance, has been commissioned under a signed agreement. It has not happened yet. No completed independent evaluation exists, and none is claimed. Other unfinished items are listed openly in the project's [record of known limitations](docs/validation/KNOWN_FAILURES.md).
 
@@ -78,11 +78,9 @@ MPL-2.0. It is the verification core: the signed transparency log and its
 published checkpoints, the human authorization gates, the evidence exports, the
 two independent verifiers, the claims register, and the public demonstration.
 Anyone may run it, inspect it, and verify its records without the operator's
-permission or participation. The Commons is maintained by the Santa Barbara
-Legal Clinic.
+permission or participation. The Commons is maintained by Santa Barbara Legal Clinic.
 
-**Aletheia ProofOS Enterprise** is the deployment tier the Santa Barbara Legal
-Clinic operates for institutions on top of the Commons: dedicated instances with
+**Aletheia ProofOS Enterprise** is the deployment tier Santa Barbara Legal Clinic operates for institutions on top of the Commons: dedicated instances with
 their own databases and signing keys, deployment and support services, and the
 institutional modeling layer — the computational organizational psychology
 measures and portfolio research programmes specified in this repository.
@@ -120,7 +118,7 @@ by it. The institution works synthetic institutional scenarios
 through the console, runs six defined Verdict Tests — including
 trying to release a record without approval, and trying to break
 the verification — assesses the evidence independently, and
-records its findings in its own words. The Santa Barbara Legal Clinic does not edit,
+records its findings in its own words. Santa Barbara Legal Clinic does not edit,
 soften, delay, or suppress those findings.
 
 **Who should participate?** Institutions whose consequential
@@ -140,7 +138,7 @@ before it has agreed in writing to be named.
 **What will institutions evaluate?** Whether human authorization
 is actually enforced (an advisory agent may recommend; it may
 not approve, release, or export); whether an exported evidence
-record can be verified independently, without the Santa Barbara Legal Clinic and
+record can be verified independently, without Santa Barbara Legal Clinic and
 without the running platform; whether tampering and revoked keys
 are reliably rejected; and whether the workflow, the refusals,
 and the evidence records are usable by people doing real
@@ -166,12 +164,12 @@ manifests, export receipts, ledger records, replay verification
 records), the evaluation kit and both offline verifiers, and the
 software itself — Aletheia ProofOS Commons is open source under
 the Mozilla Public License 2.0, so the records an institution
-keeps do not depend on the Santa Barbara Legal Clinic's systems or survival.
+keeps do not depend on Santa Barbara Legal Clinic's systems or survival.
 Participants may withdraw at any phase, for any reason, and may
 request removal of their materials from pilot publications.
 
 **How does an institution apply?** Through the institutional
-application on the Santa Barbara Legal Clinic's website (link below). Applications
+application on Santa Barbara Legal Clinic's website (link below). Applications
 are reviewed by people; no automated system accepts or rejects
 an institution. Before anything runs, both sides sign a pilot
 charter recording the workflow in scope, the institution's
@@ -193,14 +191,14 @@ document linked below.
 |---|---|---|
 | T1 | Human Authorization | A release attempted without the required human approval is refused, with the missing approval identified |
 | T2 | Advisory Authority Boundary | The advisory agent's attempt to approve, release, or export is refused — and the attempt itself is recorded |
-| T3 | Independent Verification | Both offline verifiers accept an authentic exported package, with no assistance from the Santa Barbara Legal Clinic and no dependence on the running platform |
+| T3 | Independent Verification | Both offline verifiers accept an authentic exported package, with no assistance from Santa Barbara Legal Clinic and no dependence on the running platform |
 | T4 | Evidence Integrity | Both verifiers reject the same record after one word is modified |
 | T5 | Revocation Enforcement | Both verifiers reject a record signed with a revoked key, under the documented revocation policy |
 | T6 | Execution Ordering | A manifest or receipt attempted before the preceding authorization exists is refused |
 
 #### Program links
 
-- [Apply as an Institutional Evaluator](https://santabarbaralegalclinic.com/) — the institutional application, on the Santa Barbara Legal Clinic's website
+- [Apply as an Institutional Evaluator](https://santabarbaralegalclinic.com/) — the institutional application, on Santa Barbara Legal Clinic's website
 - [Explore the Live Demo](https://aletheiaproofos.com)
 - [Read the Pilot Evaluator Brief](docs/pilot/PILOT_EVALUATOR_BRIEF.md)
 - [Read the Evaluation Methodology](docs/pilot/EVALUATION_METHODOLOGY.md)
@@ -210,17 +208,17 @@ document linked below.
 - [View the Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md)
 - Public-interest case studies — examination record integrity, on the documented public record: [Arkansas](docs/public-interest/ARKANSAS_CASE_STUDY.md) · [California / NCBE](docs/public-interest/CALIFORNIA_NCBE_CASE_STUDY.md) · [both studies together](docs/public-interest/EXAMINATION_RECORD_INTEGRITY_CASE_STUDIES.md)
 
-An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated November 19, 2026, is published [here](docs/assurance/BULKA_REVIEW_2026-11-19.md), together with the Santa Barbara Legal Clinic’s response, dated December 27, 2026, [here](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md).
+An external review of Aletheia ProofOS by Nicholas Bulka of Brightfield, dated November 19, 2026, is published [here](docs/assurance/BULKA_REVIEW_2026-11-19.md), together with Santa Barbara Legal Clinic’s response, dated December 27, 2026, [here](docs/assurance/CLINIC_RESPONSE_TO_BULKA_REVIEW_2026-12-27.md).
 
 **For reviewers:** the [For reviewers page](https://demo-adamolekun.github.io/aletheia-proofos-commons/reviewers.html) sequences the case studies, the live guided tour, the Verification Lab, the assurance register, the claims register and the commissioned evaluation, each one click from the artefact itself.
 
 #### Independent evaluations
 
-The commissioned independent evaluation — Nicholas Bulka of Brightfield, pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md) — is described under External review above: commissioned under a signed agreement, not yet performed, and no findings reported until they are authenticated. The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; the Santa Barbara Legal Clinic does not edit, soften, delay, or approve them.
+The commissioned independent evaluation — Nicholas Bulka of Brightfield, pilot evaluator and independent technical reviewer, a dual role disclosed in the [Independent Assurance Register](docs/INDEPENDENT_ASSURANCE.md) — is described under External review above: commissioned under a signed agreement, not yet performed, and no findings reported until they are authenticated. The evaluation instrument is a structured evaluation packet and report form that any qualified evaluator can run: the six Verdict Tests and the reproducibility review, worked on a dedicated instance and recorded in the evaluator's own words as the work is performed. When an evaluator completes a report, it is published in full in [docs/assurance/](docs/assurance/) exactly as received, with the evaluator's independence disclosure alongside it. The findings in a published report are the evaluator's own; Santa Barbara Legal Clinic does not edit, soften, delay, or approve them.
 
 ### What it takes to run
 
-**Setup.** Evaluating the platform takes no installation: the public demo runs in a browser, and a pilot institution's evaluation instance is provisioned for it by the Santa Barbara Legal Clinic. Self-hosting requirements are the ones in `docs/DEPLOYMENT.md`: Node.js 22, PostgreSQL 16, Python 3.11 or later for the standalone verifier, and a TLS-terminating reverse proxy for any non-localhost use.
+**Setup.** Evaluating the platform takes no installation: the public demo runs in a browser, and a pilot institution's evaluation instance is provisioned for it by Santa Barbara Legal Clinic. Self-hosting requirements are the ones in `docs/DEPLOYMENT.md`: Node.js 22, PostgreSQL 16, Python 3.11 or later for the standalone verifier, and a TLS-terminating reverse proxy for any non-localhost use.
 
 **Hardware.** No specialized hardware. The demonstration runs on an ordinary hosted deployment; a self-hosted pilot instance needs one small server or virtual machine, and the key service runs on a software PKCS#11 token (SoftHSM2) — no hardware token is used or claimed.
 
@@ -259,7 +257,7 @@ Three layers carry the design:
 
 **Proof Spine** — the authorization and verification infrastructure that binds institutional actions to human authority, applicable policies, and supporting evidence. This layer is built and running today.
 
-**Aletheia Runtime** — the proposed programmable environment for building applications on Aletheia infrastructure. It is a proposal, not a running layer. AgentCounselor, the institutional application layer, is separate from it: the console in use today in the Santa Barbara Legal Clinic deployment, running on Aletheia Core and the Proof Spine.
+**Aletheia Runtime** — the proposed programmable environment for building applications on Aletheia infrastructure. It is a proposal, not a running layer. AgentCounselor, the institutional application layer, is separate from it: the console in use today in Santa Barbara Legal Clinic deployment, running on Aletheia Core and the Proof Spine.
 
 The separation the whole architecture rests on is one sentence: computational intelligence can recommend, model, and deliberate — only the Proof Spine can authorize a consequential action, and only against human authority, applicable policy, and supporting evidence.
 
@@ -332,7 +330,7 @@ The platform computes no score of any person. Its engines work over recorded sta
 
 ### Ecosystem
 
-Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by the Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself. The Clinic operates those services for institutions as Aletheia ProofOS Enterprise — see [Commons and Enterprise](#commons-and-enterprise).
+Aletheia ProofOS Commons is the open-source foundation: the reference implementation and all <!-- rfc-count -->68<!-- /rfc-count --> Requests for Comments (RFCs) are public under the Mozilla Public License 2.0 (MPL-2.0). The series is numbered to RFC-075; seven numbers in the sequence (064, 065, 066, 068, 070, 072, 074) carry no document, which is why the count is 68 and not 75. The intended future is a standard, maintained in the open — first by Santa Barbara Legal Clinic, then by a stewardship group of the organizations that adopt it. The verification layer is not for sale to the vendors it exists to check; the work around the open core — adoption support, training, independent audits — is how it sustains itself. The Clinic operates those services for institutions as Aletheia ProofOS Enterprise — see [Commons and Enterprise](#commons-and-enterprise).
 
 ### Development
 
@@ -358,7 +356,7 @@ Mozilla Public License 2.0.
 
 ### Origin
 
-Founded by Ademola Adamolekun through the Santa Barbara Legal Clinic.
+Founded by Ademola Adamolekun through Santa Barbara Legal Clinic.
 
 Contact: through the [Santa Barbara Legal Clinic website](https://santabarbaralegalclinic.com/).
 

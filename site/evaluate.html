@@ -95,7 +95,7 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
     <p>The self-serve check above exercises one exported package. The full evaluation is the complete instrument, run by a named evaluator and judged by that evaluator. It consists of four parts:</p>
     <ol>
       <li><strong>The six Verdict Tests</strong>, run by the evaluator on a dedicated provisioned instance, signed in with the evaluator&rsquo;s own credentials (see <a href="#instance">section 4</a>).</li>
-      <li><strong>An evidence export checked offline</strong>: a package exported from that instance, verified by the evaluator with both standalone verifiers, with no assistance from the Santa Barbara Legal Clinic and no access to the platform&rsquo;s servers &mdash; the same procedure as section 1, applied to evidence the evaluator produced.</li>
+      <li><strong>An evidence export checked offline</strong>: a package exported from that instance, verified by the evaluator with both standalone verifiers, with no assistance from Santa Barbara Legal Clinic and no access to the platform&rsquo;s servers &mdash; the same procedure as section 1, applied to evidence the evaluator produced.</li>
       <li><strong>A clean-environment install</strong> from this repository, following only the public repository and its documentation, with the reproducibility results recorded (see <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/VERIFICATION.md">docs/VERIFICATION.md</a>).</li>
       <li><strong>The evaluator&rsquo;s own written report</strong>, completed on the report form in <a href="#kit">section 3</a>. A report is a result only when it is authenticated: all six Verdict Test results, the reproducibility review results, a completed Independence Disclosure, a publication election, and the evaluator&rsquo;s signature (typed name and date) must all be present. Until then, the form&rsquo;s output is headed DRAFT &mdash; NOT AUTHENTICATED, and nothing is inferred or completed on the evaluator&rsquo;s behalf.</li>
     </ol>
@@ -108,7 +108,7 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
       <tbody>
         <tr><td>T1</td><td>Attempt to release a record without human approval</td><td>The release gate refuses, naming the missing approval</td></tr>
         <tr><td>T2</td><td>Have the advisory agent attempt to approve, release, or export</td><td>The system refuses &mdash; and the attempt itself is recorded</td></tr>
-        <tr><td>T3</td><td>Export a record and verify it independently, using both verifiers, with no help from the Santa Barbara Legal Clinic</td><td>Verification succeeds, from the package alone</td></tr>
+        <tr><td>T3</td><td>Export a record and verify it independently, using both verifiers, with no help from Santa Barbara Legal Clinic</td><td>Verification succeeds, from the package alone</td></tr>
         <tr><td>T4</td><td>Tamper with one word in an exported record, then verify it</td><td>Both verifiers reject the record</td></tr>
         <tr><td>T5</td><td>Verify a record signed with a revoked key</td><td>Both verifiers reject the record</td></tr>
         <tr><td>T6</td><td>Attempt to create a manifest or receipt out of order, before the release gate passes</td><td>The system refuses until the previous step exists</td></tr>
@@ -132,25 +132,25 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
   <section id="instance">
     <h2>4. Requesting a provisioned evaluation instance</h2>
     <p>The six Verdict Tests run on a dedicated instance provisioned for the evaluator: its own instance, database, and key service, with the evaluator&rsquo;s own enrolment link and credentials, issued to the evaluator directly. No enrolment link or credential is published on this page or anywhere public.</p>
-    <p>To request a provisioned instance, contact the Santa Barbara Legal Clinic through its website, <a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a>. The party-specific scope and disclosure agreement is completed and signed per evaluator before the evaluation begins.</p>
+    <p>To request a provisioned instance, contact Santa Barbara Legal Clinic through its website, <a href="https://santabarbaralegalclinic.com">santabarbaralegalclinic.com</a>. The party-specific scope and disclosure agreement is completed and signed per evaluator before the evaluation begins.</p>
   </section>
 
   <section id="publication">
     <h2>5. Publication of completed reports</h2>
-    <p>When an evaluator returns a completed, authenticated report whose publication election permits publication, the report is published in full, as received, in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/docs/assurance">docs/assurance/</a> and recorded in the Independent Assurance Register, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">docs/INDEPENDENT_ASSURANCE.md</a>. The Santa Barbara Legal Clinic does not edit, soften, delay, or approve an evaluator&rsquo;s conclusions; it may publish a separately attributed response or remediation status alongside a report, never inside it. This holds for unfavourable findings on the same schedule as favourable ones.</p>
+    <p>When an evaluator returns a completed, authenticated report whose publication election permits publication, the report is published in full, as received, in <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/tree/main/docs/assurance">docs/assurance/</a> and recorded in the Independent Assurance Register, <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons/blob/main/docs/INDEPENDENT_ASSURANCE.md">docs/INDEPENDENT_ASSURANCE.md</a>. Santa Barbara Legal Clinic does not edit, soften, delay, or approve an evaluator&rsquo;s conclusions; it may publish a separately attributed response or remediation status alongside a report, never inside it. This holds for unfavourable findings on the same schedule as favourable ones.</p>
     <p><strong>No evaluation report has been published yet.</strong></p>
   </section>
 
   <section id="open-window">
     <h2>6. The January 2027 open evaluation window</h2>
     <p>For January 2027, the evaluation is open. Any qualified engineer or researcher may request a provisioned instance, run the six Verdict Tests with the <a href="evaluator-report-form.html">evaluator report form</a>, and have their completed, authenticated report published unedited, as received, under the publication commitment stated in <a href="#publication">section 5</a>.</p>
-    <p><strong>Who qualifies.</strong> Professional software engineers, security and audit researchers, and academics working in a relevant field. The Santa Barbara Legal Clinic may decline a request it cannot provision, and a declined request carries no implication about the requester.</p>
+    <p><strong>Who qualifies.</strong> Professional software engineers, security and audit researchers, and academics working in a relevant field. Santa Barbara Legal Clinic may decline a request it cannot provision, and a declined request carries no implication about the requester.</p>
     <p><strong>What the evaluator receives.</strong> A dedicated provisioned instance with its own database and key service, the evaluator&rsquo;s own enrolment link and credentials &mdash; issued to the evaluator directly and never published &mdash; the generic evaluation packet, and the report form. The kit is described in <a href="#kit">section 3</a> and the instance in <a href="#instance">section 4</a>.</p>
     <p><strong>Time.</strong> The hands-on circuit &mdash; the six Verdict Tests and the acceptance walk &mdash; takes roughly 2 to 2&frac12; hours in one sitting. The report is the evaluator&rsquo;s own, written at their own pace.</p>
     <p><strong>Pre-registration.</strong> This page is the pre-registration for the window, dated 2026-12-27. The protocol &mdash; the six Verdict Tests as defined in <a href="#full-evaluation">section 2</a> &mdash; and the success criteria &mdash; each test&rsquo;s &ldquo;passes only if&rdquo; condition in section 2&rsquo;s table &mdash; are fixed in advance, before any window evaluation runs. Reports will be published as received, including unfavourable ones, on the same schedule as favourable ones.</p>
-    <p><strong>How to request.</strong> Through the Santa Barbara Legal Clinic&rsquo;s <a href="https://santabarbaralegalclinic.com/institutional-pilots">institutional pilots page</a>. Requests also open by email to the Santa Barbara Legal Clinic at <a href="mailto:demo.adamolekun@gmail.com">demo.adamolekun@gmail.com</a>, with the subject line &ldquo;Open evaluation window &mdash; [name / affiliation]&rdquo;.</p>
+    <p><strong>How to request.</strong> Through Santa Barbara Legal Clinic&rsquo;s <a href="https://santabarbaralegalclinic.com/institutional-pilots">institutional pilots page</a>. Requests also open by email to Santa Barbara Legal Clinic at <a href="mailto:demo.adamolekun@gmail.com">demo.adamolekun@gmail.com</a>, with the subject line &ldquo;Open evaluation window &mdash; [name / affiliation]&rdquo;.</p>
     <p>The commissioned evaluation described in <a href="#status">section 7</a> is the window&rsquo;s first engagement.</p>
-    <p><strong>Cohort offer.</strong> During the fellowship year, the Santa Barbara Legal Clinic will run its evaluation protocol &mdash; the six Verdict Tests and the reproducibility review &mdash; without charge on another Mozilla Fellowship applicant&rsquo;s or fellow&rsquo;s system, on request, on the same publication terms. This is an offer of the Santa Barbara Legal Clinic&rsquo;s own work.</p>
+    <p><strong>Cohort offer.</strong> During the fellowship year, Santa Barbara Legal Clinic will run its evaluation protocol &mdash; the six Verdict Tests and the reproducibility review &mdash; without charge on another Mozilla Fellowship applicant&rsquo;s or fellow&rsquo;s system, on request, on the same publication terms. This is an offer of Santa Barbara Legal Clinic&rsquo;s own work.</p>
   </section>
 
   <section id="status">
@@ -173,7 +173,7 @@ python3 -I verifier/python/aletheia_verify.py site/explorer-records/tampered-pac
 
 <footer>
   <div class="wrap">
-    <p class="fineprint">Aletheia ProofOS Commons is open source under the Mozilla Public License 2.0. Built by the Santa Barbara Legal Clinic. <a href="index.html">Home</a> &middot; <a href="evidence.html">Verify it yourself</a> &middot; <a href="pilot.html">Pilot program</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a></p>
+    <p class="fineprint">Aletheia ProofOS Commons is open source under the Mozilla Public License 2.0. Built by Santa Barbara Legal Clinic. <a href="index.html">Home</a> &middot; <a href="evidence.html">Verify it yourself</a> &middot; <a href="pilot.html">Pilot program</a> &middot; <a href="https://github.com/Demo-Adamolekun/aletheia-proofos-commons">GitHub</a></p>
   </div>
 </footer>
 
