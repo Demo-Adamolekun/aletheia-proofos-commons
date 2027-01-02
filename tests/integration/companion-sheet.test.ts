@@ -85,7 +85,7 @@ test("companion sheet: served beside a genuine export, alters nothing, and the e
     const html = sheet.text;
     assert.ok(html.includes(reference), "sheet must name the matter reference it travels with");
     assert.ok(html.includes("aletheiaproofos.com/verify"), "sheet must show the doorway address as visible text");
-    assert.ok(html.includes("https://aletheiaproofos.com/verify"), "sheet must link the doorway URL");
+    assert.ok([...html.matchAll(/href="([^"]+)"/g)].some((m) => m[1] === "https://aletheiaproofos.com/verify"), "sheet must link the doorway URL");
     const qrAsset = readFileSync(join(packageRoot(), "site", "verify-qr.svg"), "utf8");
     assert.ok(html.includes(qrAsset), "sheet must embed the pinned doorway QR asset byte-for-byte");
     assert.ok(html.includes(SHEET_INSTRUCTION_EN), "sheet must carry the staged English instruction sentence");

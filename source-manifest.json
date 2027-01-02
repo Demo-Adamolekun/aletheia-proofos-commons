@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_a3d1a2bbb7994d6a977d81dac5fa0a62",
+  "manifestId": "srcmanifest_41b7ba0b82f0b5c4e1e861a8d6944994",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -1631,7 +1631,7 @@
     },
     {
       "path": "tests/integration/companion-sheet.test.ts",
-      "sha256": "7e31c7b49567bef0b4dfd70307de618365d01843427546c9bc99e5301c4639f8"
+      "sha256": "e1b1d627b29975b19065e8ad22fa12e72d482a8a684557399a19d587e850c1af"
     },
     {
       "path": "tests/integration/consolidation-inventory.test.ts",
@@ -2591,7 +2591,7 @@
     }
   ],
   "fileCount": 639,
-  "manifestHash": "sha256:a3d1a2bbb7994d6a977d81dac5fa0a62a4dc894e045a4756ea290eab5e3d3130",
-  "supersedesRef": "sha256:37284a82fe5225d4b69e96dafd08f1b43a6df725a477d50e929661b9b3435025",
-  "createdAt": "2027-01-02T08:45:54.391Z"
+  "manifestHash": "sha256:41b7ba0b82f0b5c4e1e861a8d6944994afad52d93f946f69dcc4da59b91e549a",
+  "supersedesRef": "sha256:a3d1a2bbb7994d6a977d81dac5fa0a62a4dc894e045a4756ea290eab5e3d3130",
+  "createdAt": "2027-01-02T09:51:34.115Z"
 }
