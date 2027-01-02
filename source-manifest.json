@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_067f71ff0ee63d8fd26fd4b5be250adf",
+  "manifestId": "srcmanifest_c24ef45dc92b433e0bf9656ec61495f6",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -258,6 +258,10 @@
       "sha256": "d715f413e217dbb9eb0480cfb830cae18e81adfc5b7b46548009c46ce47bd7e2"
     },
     {
+      "path": "migrations/041_grievance_review_finding.sql",
+      "sha256": "c84c1b20ae05dad572eadf1f14bdc9c410b34a55cbb5c49cadeb833d2acf2134"
+    },
+    {
       "path": "migrations/pg/001_initial.sql",
       "sha256": "089abb4696e761563facb0f9e22d18d1bde77088fad0cc311a8394a9c8691efb"
     },
@@ -416,6 +420,10 @@
     {
       "path": "migrations/pg/048_app_role_grants_post034.sql",
       "sha256": "2b42bab8c6f4a260876c1e2757110776b84057e67e926552113cad1b6780f3d1"
+    },
+    {
+      "path": "migrations/pg/049_grievance_review_finding.sql",
+      "sha256": "33346c407361ffd67c984d5d964db97f0c798c3ad455a4e31bfbb3181a998db8"
     },
     {
       "path": "migrations/pg/roles.sql",
@@ -963,7 +971,7 @@
     },
     {
       "path": "src/server/domain/grievance-import.ts",
-      "sha256": "a76e94727698f1f9b9419c531b19218411431c9f227f6b379723a2087a67c4b7"
+      "sha256": "7a4787eae61759fca590b3b92166a8c2fcac5224fa439e6ee529f8755e848d27"
     },
     {
       "path": "src/server/domain/grievance-report.ts",
@@ -971,7 +979,7 @@
     },
     {
       "path": "src/server/domain/grievance-review.ts",
-      "sha256": "7ec5c3956803a556c55a8dd061c2657a2a87f4469a18a80aa10a60a56ec5b718"
+      "sha256": "5ef253f0e429e8cd5cdcc8fdfffda7651e94bea3e4fcb13d71797a38e3ed0c32"
     },
     {
       "path": "src/server/domain/integrity-graph.ts",
@@ -1247,7 +1255,7 @@
     },
     {
       "path": "src/server/routes.ts",
-      "sha256": "85fe4d990d43a83da812625a6398ff2c1cb2a6ec39701960361351458645e780"
+      "sha256": "d740cb7416670cffdee6c78a5872b2c0cf02fa3b23dd30d6d2e2403eeca32274"
     },
     {
       "path": "src/server/source-manifest.ts",
@@ -1723,7 +1731,7 @@
     },
     {
       "path": "tests/integration/golden-scenario.test.ts",
-      "sha256": "9e35d4472d93147ce827ead4dbce3e9a1f6033b7ed015aa7037bc9dc15319639"
+      "sha256": "0a531688f42b6ad3b54356b3717153db9f41ef611d6ce5435dd082e240492629"
     },
     {
       "path": "tests/integration/governed-execution-api.test.ts",
@@ -2443,7 +2451,7 @@
     },
     {
       "path": "web/src/guide/grievance-segments.tsx",
-      "sha256": "50b483ed6c64a26bbdda98f4a7bb7e96afb68e11a6edad42eb215cf248afddc1"
+      "sha256": "22dc5fd49219f28ef9099efe1ce5c8e7031984cd2437b2a7457ea069c55fc7b9"
     },
     {
       "path": "web/src/guide/handoff.tsx",
@@ -2455,11 +2463,11 @@
     },
     {
       "path": "web/src/guide/segments.tsx",
-      "sha256": "d4e4ae9101e9e69b8ed1139f9a37b0cc7f9f73bdf1c9362ee26d1819e1e3839c"
+      "sha256": "e6f3a0b779f181847219985971427c2536b575472ccb941b00eb1bb6a8404a4a"
     },
     {
       "path": "web/src/i18n.tsx",
-      "sha256": "682be12dbaf54f84bf766a6b273670035399011d46ecd191f84aff667636e24a"
+      "sha256": "5035778fbd768f6c9b2fbc193e630a79fcb959cc393ec1b8376df0579e928c40"
     },
     {
       "path": "web/src/main.tsx",
@@ -2594,8 +2602,8 @@
       "sha256": "976536f69c18e45bbe3f4ab64914b67843f90eab591f48ccf487b213b9c6ba67"
     }
   ],
-  "fileCount": 640,
-  "manifestHash": "sha256:067f71ff0ee63d8fd26fd4b5be250adf3ba85789732aa8dce432e61f335518a2",
-  "supersedesRef": "sha256:d74a8bdcca53f8f93f915667184fc0f615c64376790811d4a53d19f50caa94f8",
-  "createdAt": "2027-01-02T13:49:31.032Z"
+  "fileCount": 642,
+  "manifestHash": "sha256:c24ef45dc92b433e0bf9656ec61495f6923f3123e2f9bfee87585bbc56aec4bb",
+  "supersedesRef": "sha256:067f71ff0ee63d8fd26fd4b5be250adf3ba85789732aa8dce432e61f335518a2",
+  "createdAt": "2027-01-02T14:45:18.696Z"
 }

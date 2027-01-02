@@ -1132,7 +1132,7 @@ interface MatterContradiction {
   materiality: string;
   statement: string;
   status?: string;
-  disposition?: { disposition: string } | null;
+  disposition?: { disposition: string; rationale?: string } | null;
 }
 
 interface GExecutionOrder {
@@ -1151,10 +1151,12 @@ interface Segment5Loaded {
   order: GExecutionOrder | null;
 }
 
-const WITNESS_RATIONALE =
-  "The two witness statements conflict on a material fact — whether the schedule change was posted before the shift. The conflict is preserved as dissent: both statements stand in the record, and the disagreement is part of the decision record rather than resolved away.";
-const POLICY_RATIONALE =
-  "Policy v3 was in force at the time the grievance was filed and controls this matter. Policy v4 takes effect later and does not reach back to a grievance filed under v3, so the conflict is resolved in favour of the version in force at filing.";
+// No pre-written disposition or finding text lives in this panel
+// any more (judge-critique Finding 4, 2027-01-01): a disposition's
+// rationale and the review's finding are judgments, and the person
+// making each one types it. The server has always required a
+// rationale for a disposition; the panel now asks for it instead of
+// supplying its own.
 
 function classifyContradictions(contradictions: MatterContradiction[]): {
   witness: MatterContradiction | null;
@@ -1182,11 +1184,9 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
   const evaluationKey = journey.evidence[3]?.["evaluationKey"] ?? "";
   const orderKey = ctx.datasetId ? `gs1-option-c-${ctx.datasetId}` : "";
   const [reviewDone, setReviewDone] = useState<boolean>(ctx.reviewCompleted === true);
-  const [execResult, setExecResult] = useState<GateResult | null>(null);
-  const [needsStepUp, setNeedsStepUp] = useState(false);
-  const [stepUpPassword, setStepUpPassword] = useState("");
-  const [stepUpBusy, setStepUpBusy] = useState(false);
-  const [stepUpError, setStepUpError] = useState<string | null>(null);
+  const [witnessText, setWitnessText] = useState("");
+  const [policyText, setPolicyText] = useState("");
+  const [findingText, setFindingText] = useState("");
   const [orderState, setOrderState] = useState<GExecutionOrder | null>(null);
 
   const loaded = useLoad<Segment5Loaded | null>(async () => {
@@ -1236,7 +1236,7 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
     );
   }
 
-  const { contradictions, actionDetail } = loaded.data;
+  const { contradictions } = loaded.data;
   const order = orderState ?? loaded.data.order;
   const { witness, policy } = classifyContradictions(contradictions);
   const isDisposed = (c: MatterContradiction | null): boolean =>
@@ -1244,11 +1244,6 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
   const witnessDisposed = isDisposed(witness);
   const policyDisposed = isDisposed(policy);
   const contradictionsDone = witnessDisposed && policyDisposed && witness !== null && policy !== null;
-  const approved =
-    actionDetail !== null &&
-    actionDetail.approvals.some((a) => a.actionRevision === actionDetail.action.revision && a.decision === "approve" && !a.revocation);
-  const actionSettled =
-    actionDetail !== null && actionDetail.action.status !== "draft" && actionDetail.action.status !== "submitted";
   const isCaseworker = user.roles.includes("caseworker");
 
   const dispose = async (c: MatterContradiction | null, disposition: string, rationale: string): Promise<void> => {
@@ -1267,7 +1262,9 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
   const completeReview = async (): Promise<void> => {
     if (!ctx.datasetId) return;
     try {
-      await post(`/api/v1/grievance/datasets/${encodeURIComponent(ctx.datasetId)}/review/complete`, {});
+      // The finding is the reviewer's own text, typed above; the
+      // route refuses a completion that carries none.
+      await post(`/api/v1/grievance/datasets/${encodeURIComponent(ctx.datasetId)}/review/complete`, { finding: findingText });
       setReviewDone(true);
       writeContext({ reviewCompleted: true });
       action.setNotice({ kind: "ok", text: t("gg.s5.reviewRecorded") });
@@ -1280,82 +1277,6 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
       }
       action.setNotice({ kind: "error", text: errorText(err), code: err instanceof ApiError ? err.code : undefined });
       onIncomplete(5, { problem: "review-complete-failed", datasetId: ctx.datasetId });
-    }
-  };
-
-  const redactionDone =
-    actionDetail !== null &&
-    actionDetail.redactionReviews.some((r) => r.actionRevision === actionDetail.action.revision && r.decision === "cleared");
-
-  const clearRedaction = async (): Promise<void> => {
-    if (!actionDetail) return;
-    const res = await action.run(
-      () =>
-        post(`/api/actions/${actionDetail.action.id}/redaction-reviews`, {
-          expectedRevision: actionDetail.action.revision,
-          decision: "cleared",
-          acknowledgedFingerprints: actionDetail.findings.map((f) => f.fingerprint),
-          notes: "Determination notice reviewed against the file; the redaction scan's findings are acknowledged as intended for this synthetic notice.",
-        }),
-      t("gg.s5.redactionRecorded"),
-    );
-    if (!res) {
-      onIncomplete(5, { problem: "redaction-review-failed", actionId: actionDetail.action.id });
-      return;
-    }
-    loaded.reload();
-  };
-
-  const approveAction = async (): Promise<void> => {
-    if (!actionDetail) return;
-    const res = await action.run(
-      () =>
-        post(`/api/actions/${actionDetail.action.id}/approvals`, {
-          expectedRevision: actionDetail.action.revision,
-          decision: "approve",
-          rationale: t("gg.s5.approvalRationale"),
-        }),
-      t("action.approved"),
-    );
-    if (!res) {
-      onIncomplete(5, { problem: "action-approval-failed", actionId: actionDetail.action.id });
-      return;
-    }
-    loaded.reload();
-  };
-
-  const runExecute = async (): Promise<void> => {
-    if (!actionDetail) return;
-    try {
-      const res = await execute<GateResult>(`/api/actions/${actionDetail.action.id}/execute`);
-      setExecResult(res);
-      if (res.decision === "PERMIT") {
-        loaded.reload();
-      } else {
-        onIncomplete(5, { problem: "corrective-execute-denied", actionId: actionDetail.action.id });
-      }
-    } catch (err) {
-      if (err instanceof ApiError && err.code === "STEP_UP_REQUIRED") {
-        setNeedsStepUp(true);
-        return;
-      }
-      action.setNotice({ kind: "error", text: errorText(err), code: err instanceof ApiError ? err.code : undefined });
-      onIncomplete(5, { problem: "corrective-execute-failed", actionId: actionDetail.action.id });
-    }
-  };
-
-  const confirmStepUp = async (): Promise<void> => {
-    setStepUpBusy(true);
-    setStepUpError(null);
-    try {
-      await post("/api/auth/step-up", { password: stepUpPassword });
-      setNeedsStepUp(false);
-      setStepUpPassword("");
-      await runExecute();
-    } catch (err) {
-      setStepUpError(errorText(err));
-    } finally {
-      setStepUpBusy(false);
     }
   };
 
@@ -1419,7 +1340,7 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
             kind: "policy",
             title: "Scheduling Policy — interim safeguard pending independent review",
             summary:
-              "Option C applied under the closed resolution: while the independent review of the grievance is outstanding, no adverse action on the grievance proceeds. The determination notice already released stands as the record of the blocked proposal and its correction.",
+              "Option C applied under the closed resolution: the grievance went to the independent review Compliance requested before any adverse action, and no adverse action on the grievance proceeds on the strength of the blocked proposal. The determination notice was never released — it stands held, and this safeguard is the record of the blocked proposal and its correction.",
             attributes: { goldenScenario: "GS-1", option: "option-c", interimSafeguard: true },
             matterId: ctx.matterId,
           },
@@ -1489,9 +1410,9 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
       <h3>{t("gg.s5.contradictionsTitle")}</h3>
       {contradictions.length === 0 ? <p>{t("gg.s5.noContradictions")}</p> : null}
       {[
-        { c: witness, label: t("gg.s5.witnessLabel"), disposition: "preserved_as_dissent", rationale: WITNESS_RATIONALE, done: witnessDisposed, button: t("gg.s5.disposeWitness") },
-        { c: policy, label: t("gg.s5.policyLabel"), disposition: "resolved", rationale: POLICY_RATIONALE, done: policyDisposed, button: t("gg.s5.disposePolicy") },
-      ].map(({ c, label, disposition, rationale, done, button }) =>
+        { c: witness, label: t("gg.s5.witnessLabel"), disposition: "preserved_as_dissent", text: witnessText, setText: setWitnessText, done: witnessDisposed, button: t("gg.s5.disposeWitness") },
+        { c: policy, label: t("gg.s5.policyLabel"), disposition: "resolved", text: policyText, setText: setPolicyText, done: policyDisposed, button: t("gg.s5.disposePolicy") },
+      ].map(({ c, label, disposition, text, setText, done, button }) =>
         c ? (
           <article key={c.id} className="panel">
             <h4>{label}</h4>
@@ -1499,10 +1420,17 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
             <p className="row-meta">
               {c.kind} · {c.materiality} · {done ? (c.disposition?.disposition ?? t("gg.s5.disposed")) : t("gg.s5.open")}
             </p>
+            {done && c.disposition?.rationale ? <p>{c.disposition.rationale}</p> : null}
             {!done ? (
-              <button type="button" className="primary" onClick={() => void dispose(c, disposition, rationale)} disabled={action.busy}>
-                {button}
-              </button>
+              <>
+                <label>
+                  {t("gg.s5.dispositionLabel")}
+                  <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={t("gg.s5.dispositionPlaceholder")} />
+                </label>
+                <button type="button" className="primary" onClick={() => void dispose(c, disposition, text)} disabled={action.busy || text.trim().length < 3}>
+                  {button}
+                </button>
+              </>
             ) : null}
           </article>
         ) : null,
@@ -1512,9 +1440,15 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
       {reviewDone ? (
         <p className="guide-done">{t("gg.s5.reviewDone")}</p>
       ) : user.email === REVIEWER2_EMAIL ? (
-        <button type="button" className="primary" onClick={() => void completeReview()} disabled={action.busy || !contradictionsDone}>
-          {t("gg.s5.reviewButton")}
-        </button>
+        <>
+          <label>
+            {t("gg.s5.findingLabel")}
+            <textarea value={findingText} onChange={(e) => setFindingText(e.target.value)} rows={4} placeholder={t("gg.s5.findingPlaceholder")} />
+          </label>
+          <button type="button" className="primary" onClick={() => void completeReview()} disabled={action.busy || !contradictionsDone || findingText.trim().length === 0}>
+            {t("gg.s5.reviewButton")}
+          </button>
+        </>
       ) : (
         <>
           <p>{t("gg.s5.reviewNote")}</p>
@@ -1528,93 +1462,12 @@ function Segment5Panel(props: GrievanceSegmentPanelProps): React.JSX.Element {
         </>
       )}
 
-      <h3>{t("gg.s5.redactionTitle")}</h3>
-      {!actionDetail ? (
-        <p>{t("gg.s5.actionMissing")}</p>
-      ) : redactionDone || actionSettled ? (
-        <p className="guide-done">{t("gg.s5.redactionDone")}</p>
-      ) : user.email === REVIEWER1_EMAIL ? (
-        <button type="button" className="primary" onClick={() => void clearRedaction()} disabled={action.busy || !reviewDone}>
-          {t("gg.s5.redactionButton")}
-        </button>
-      ) : (
-        <>
-          <p>{t("gg.s5.redactionNote")}</p>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => props.onBeginHandoff({ returnSegment: 5, targetEmail: REVIEWER1_EMAIL, targetRole: "reviewer" })}
-          >
-            {t("gg.s5.toReviewer1")}
-          </button>
-        </>
-      )}
-
-      <h3>{t("gg.s5.approvalTitle")}</h3>
-      {!actionDetail ? (
-        <p>{t("gg.s5.actionMissing")}</p>
-      ) : approved || actionSettled ? (
-        <p className="guide-done">{t("gg.s5.approvalDone")}</p>
-      ) : user.email === REVIEWER1_EMAIL ? (
-        <button type="button" className="primary" onClick={() => void approveAction()} disabled={action.busy || !reviewDone || !redactionDone}>
-          {t("gg.s5.approveButton")}
-        </button>
-      ) : (
-        <>
-          <p>{t("gg.s5.approvalNote")}</p>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => props.onBeginHandoff({ returnSegment: 5, targetEmail: REVIEWER1_EMAIL, targetRole: "reviewer" })}
-          >
-            {t("gg.s5.toReviewer1")}
-          </button>
-        </>
-      )}
-
-      <h3>{t("gg.s5.executeTitle")}</h3>
-      {actionSettled ? (
-        <>
-          <p className="decision decision-pass">{t("gg.s5.executePermit", { status: actionDetail?.action.status ?? "" })}</p>
-          {actionDetail?.evaluations.find((e) => e.phase === "execute" && e.decision === "PERMIT") ? (
-            <GateChecklist result={actionDetail.evaluations.find((e) => e.phase === "execute" && e.decision === "PERMIT") ?? null} />
-          ) : null}
-        </>
-      ) : execResult && execResult.decision !== "PERMIT" ? (
-        <p className="decision decision-block">{t("guide.s4.decisionLine", { decision: execResult.decision })}</p>
-      ) : needsStepUp ? (
-        <div className="guide-stepup">
-          <p>{t("guide.s4.stepUpNote")}</p>
-          <label>
-            {t("login.password")}
-            <input type="password" autoComplete="current-password" value={stepUpPassword} onChange={(e) => setStepUpPassword(e.target.value)} />
-          </label>
-          {stepUpError ? <Notice notice={{ kind: "error", text: stepUpError }} /> : null}
-          <button type="button" className="primary" disabled={stepUpBusy || stepUpPassword.length === 0} onClick={() => void confirmStepUp()}>
-            {t("guide.s4.stepUpButton")}
-          </button>
-        </div>
-      ) : user.permissions.includes("actions.execute") ? (
-        <button type="button" className="primary" onClick={() => void runExecute()} disabled={action.busy || !approved}>
-          {t("gg.s5.executeButton")}
-        </button>
-      ) : (
-        <>
-          <p>{t("gg.s5.executeNote")}</p>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => props.onBeginHandoff({ returnSegment: 5, targetEmail: CASEWORKER_EMAIL, targetRole: "caseworker" })}
-          >
-            {t("guide.s5.toCaseworker")}
-          </button>
-        </>
-      )}
+      <p>{t("gg.s5.orderGate")}</p>
 
       <h3>{t("gg.s5.orderTitle")}</h3>
       {!order ? (
         isCaseworker ? (
-          <button type="button" className="primary" onClick={() => void createOrder()} disabled={action.busy || !actionSettled}>
+          <button type="button" className="primary" onClick={() => void createOrder()} disabled={action.busy || !reviewDone || !contradictionsDone}>
             {t("gg.s5.orderButton")}
           </button>
         ) : (
