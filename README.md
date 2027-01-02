@@ -31,6 +31,8 @@ A refused release names the gate checks that failed, in the refusal itself. The 
 
 The same check runs without the demo: the published sample records in `site/explorer-records/` — one valid, one tampered, one signed with a key the trusted set marks revoked — verify offline with both verifiers. The exact commands and the expected results are in `docs/CHALLENGE.md`.
 
+- **Community Audit Kit** (`audit-kit/`) — both standalone verifiers, a sample evidence package, a validation script, and a discrepancy-report form, packaged for independent offline verification of evidence packages exported from the demo. See `audit-kit/SPECIFICATION.md` for what a valid result establishes and what it does not.
+
 **An AI output, tested end to end.** `scripts/ai-output-gate-demo.mjs` runs a recorded Aletheia AI advisor output through the release gate twice: once as produced, and once with a single change — the draft it proposes has gained a government identifier. The platform's own redaction scan finds the identifier, and the gate's decision flips from PERMIT to DENY on exactly one of its eleven checks (`REDACTION_BLOCKING_FINDINGS`); the human approval recorded for the changed draft does not override the block. Both runs are recorded in an evidence package that the two standalone verifiers accept, and a copy with the denial flipped back to PERMIT is rejected by both. What the demonstration shows, and what it does not, is stated in `docs/AI_OUTPUT_GATE_DEMO.md`.
 
 ### Why now
