@@ -3,7 +3,7 @@ import { ApiError, download, get } from "../api";
 import { EvidenceJsonError, decodeEvidenceBytes, parseEvidenceJson, verifyPackage } from "../../../core/verify-core.js";
 import type { VerifyCheck, VerifyReport } from "../types";
 import { Notice } from "../ui";
-import { t as translate, useLang } from "../i18n";
+import { LanguageSwitcher, t as translate, useLang } from "../i18n";
 
 /**
  * Run the browser verifier over a package object already in memory.
@@ -613,6 +613,123 @@ export function VerificationLabPage(): React.JSX.Element {
           </li>
         </ul>
       </section>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The verification doorway (the /verify path, which the app shell maps
+// to the internal #/doorway route so the console's #/verify page keeps
+// its route; and the /verify path the app
+// shell maps to it): a public surface — no sign-in — where a person who
+// arrives from the printed QR code or the short URL can check a sealed
+// evidence package of their own: open the file, or paste its JSON, and
+// read the verdict in plain language. It runs the same core verifier as
+// the console page and the laboratory, entirely in the browser: the
+// package is never uploaded and no server is asked for the verdict.
+// The trusted-keys input mirrors the console page's recommended path
+// (a keys file obtained independently); with no keys supplied it falls
+// back to the package's embedded keyset, which the report itself marks
+// as not independently trusted. The server-published keys option of the
+// console page is not offered here: /api/keys/trusted requires a
+// session, and this page must work with none.
+// ---------------------------------------------------------------------------
+
+function parsePastedJson(text: string, name: string): unknown {
+  try {
+    return parseEvidenceJson(decodeEvidenceBytes(new TextEncoder().encode(text)));
+  } catch (error) {
+    throw new Error(error instanceof EvidenceJsonError ? translate("verify.notValidJson", undefined, { name, error: error.message }) : translate("verify.notJson", undefined, { name }));
+  }
+}
+
+export function DoorwayVerifyPage(): React.JSX.Element {
+  const { t } = useLang();
+  const [pkgFile, setPkgFile] = useState<File | null>(null);
+  const [pkgText, setPkgText] = useState("");
+  const [keysFile, setKeysFile] = useState<File | null>(null);
+  const [keysText, setKeysText] = useState("");
+  const [report, setReport] = useState<VerifyReport | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setReport(null);
+    try {
+      const pkg = pkgFile ? await readJsonFile(pkgFile) : pkgText.trim() ? parsePastedJson(pkgText, "package.json") : (() => { throw new Error(t("verify.choosePackage")); })();
+      const trustedKeys = keysFile ? await readJsonFile(keysFile) : keysText.trim() ? parsePastedJson(keysText, "keys.json") : undefined;
+      setReport(await verifyPackage(pkg, trustedKeys ? { trustedKeys } : { allowEmbeddedKeys: true }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="narrow doorway">
+      <p className="fineprint">
+        <LanguageSwitcher />
+      </p>
+      <h1>{t("verify.title")}</h1>
+      <p>{t("verify.lede")}</p>
+      <form className="panel form-grid" onSubmit={run}>
+        <div className="field">
+          <label htmlFor="d-pkg">{t("verify.packageFile")}</label>
+          <input id="d-pkg" type="file" accept="application/json,.json" onChange={(e) => setPkgFile(e.target.files?.[0] ?? null)} />
+        </div>
+        <div className="field">
+          <label htmlFor="d-pkg-text">{t("doorway.pastePackage")}</label>
+          <textarea id="d-pkg-text" className="code-input" rows={6} value={pkgText} onChange={(e) => setPkgText(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="d-keys">{t("verify.keysFile")}</label>
+          <input id="d-keys" type="file" accept="application/json,.json" onChange={(e) => setKeysFile(e.target.files?.[0] ?? null)} />
+        </div>
+        <div className="field">
+          <label htmlFor="d-keys-text">{t("doorway.pasteKeys")}</label>
+          <textarea id="d-keys-text" className="code-input" rows={4} value={keysText} onChange={(e) => setKeysText(e.target.value)} />
+        </div>
+        <p className="hint">{t("doorway.keysHint")}</p>
+        <div className="actions">
+          <button type="submit" className="primary" disabled={busy || (!pkgFile && !pkgText.trim())}>
+            {busy ? t("verify.verifying") : t("verify.button")}
+          </button>
+        </div>
+      </form>
+      {error ? <Notice notice={{ kind: "error", text: error }} /> : null}
+      {report ? (
+        <div className="verify-report" aria-live="polite">
+          <p className={report.valid ? "decision decision-pass" : "decision decision-block"}>
+            {report.valid ? t("verify.valid") : t("verify.notValid")}: {report.errorCount} {report.errorCount === 1 ? t("verify.problem") : t("verify.problems")}, {report.warningCount}{" "}
+            {report.warningCount === 1 ? t("verify.warning") : t("verify.warnings")}.
+          </p>
+          <VerifyStatuses report={report} />
+          {report.summary.matterReference ? (
+            <p className="small">
+              {t("verify.matterLine", { ref: report.summary.matterReference ?? "", institution: report.summary.institution ?? "", when: report.summary.generatedAt ?? "" })}
+            </p>
+          ) : null}
+          <ol className="gate">
+            {report.checks.map((c, i) => (
+              <li key={i} className={c.severity === "error" ? "gate-fail" : c.severity === "warning" ? "gate-warn" : "gate-pass"}>
+                <span className="glyph" aria-hidden="true">
+                  {c.severity === "error" ? "✗" : c.severity === "warning" ? "!" : "✓"}
+                </span>
+                <span className="gate-name">{c.id}</span>
+                <span className="gate-why">{c.message}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="small muted">{t("verify.validMeans")}</p>
+        </div>
+      ) : null}
+      <p>
+        <a href="#/lab">{t("doorway.openSample")}</a>
+      </p>
     </section>
   );
 }
