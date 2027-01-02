@@ -1,6 +1,6 @@
 {
   "type": "source_manifest",
-  "manifestId": "srcmanifest_9503b4b5865757e20d4626ba7f94f786",
+  "manifestId": "srcmanifest_5e5c54729449b51bdc8e083df97184e8",
   "version": "23.0.0",
   "scope": {
     "include": [
@@ -2391,7 +2391,7 @@
     },
     {
       "path": "verifier/python/aletheia_verify.py",
-      "sha256": "f4f9ec79891987e3cb4516434353b29f42c3f29f24bdb7a424db80c38651ffdb"
+      "sha256": "a2f2eb24220ef269641d9982cac184dc024851d0032eeb7d0df00b87ae55b964"
     },
     {
       "path": "verifier/python/batch_verify.py",
@@ -2403,7 +2403,7 @@
     },
     {
       "path": "verifier/python/test_aletheia_verify.py",
-      "sha256": "8df5ee6648c88b72846d2fa583d52852acb476efac4a1a46394872e72b247c27"
+      "sha256": "87d00d6757d56e9f9ae67acf1619625ab4bfa09227b2c235e3fb2a8ac7673652"
     },
     {
       "path": "verifier/python/test_merkle_log.py",
@@ -2571,7 +2571,7 @@
     }
   ],
   "fileCount": 634,
-  "manifestHash": "sha256:9503b4b5865757e20d4626ba7f94f7864de3e7b8a86038cdc6518ede01a99cb3",
-  "supersedesRef": "sha256:087ecec182d03c3939c5cbb188922fa93d1ca2227616d14b214e9a87947f6127",
-  "createdAt": "2027-01-01T23:23:10.375Z"
+  "manifestHash": "sha256:5e5c54729449b51bdc8e083df97184e84a9cea53140e4aa4c861bde780af55fe",
+  "supersedesRef": "sha256:9503b4b5865757e20d4626ba7f94f7864de3e7b8a86038cdc6518ede01a99cb3",
+  "createdAt": "2027-01-01T23:59:39.939Z"
 }
