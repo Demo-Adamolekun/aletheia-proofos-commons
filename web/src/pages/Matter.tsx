@@ -865,6 +865,9 @@ function EvidenceTab({ user, matter, reload }: { user: User; matter: MatterView;
             <button type="button" disabled={exp.busy} onClick={() => exp.run(() => download(`/api/matters/${matter.id}/evidence-package?mode=hashes-only`, "evidence-hashes-only.json"), (name) => t("matter.downloaded", { name }))}>
               {t("matter.downloadHashesOnly")}
             </button>
+            <button type="button" disabled={exp.busy} onClick={() => exp.run(() => download(`/api/matters/${matter.id}/evidence-package/companion-sheet`, "companion-sheet.html"), (name) => t("matter.downloaded", { name }))}>
+              {t("matter.downloadCompanionSheet")}
+            </button>
             <button type="button" className="link" onClick={() => exp.run(() => download("/api/keys/trusted?download=1", "aletheia-trusted-keys.json"), t("matter.keysDownloaded"))}>
               {t("matter.downloadKeys")}
             </button>
